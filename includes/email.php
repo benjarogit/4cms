@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: email.php                                            *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -28,6 +28,7 @@ class Email {
   var $auth_type = "LOGIN"; // Default: "LOGIN". Set to "PLAIN" if required.
   var $no_error = 0;
   var $use_smtp;
+  var $smtp_auth;
   var $to;
   var $subject;
   var $body;

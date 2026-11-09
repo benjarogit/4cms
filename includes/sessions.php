@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: sessions.php                                         *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -112,7 +112,8 @@ class Session
 
     public function get_session_id()
     {
-        if (defined('SID') && SID == '') {
+        // The SID constant is empty if the client sent the session cookie (SID is deprecated as of PHP 8.5)
+        if (isset($_COOKIE[session_name()])) {
             $this->mode = "cookie";
         }
 

@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: config.php                                           *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -22,7 +22,7 @@
 
 date_default_timezone_set('CET');
 
-$db_servertype = "mysql";
+$db_servertype = "mysqli";
 $db_host = "";
 $db_name = "";
 $db_user = "";

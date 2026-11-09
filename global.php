@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: global.php                                           *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -88,7 +88,7 @@ unset($self_url);
 unset($url);
 unset($script_url);
 
-$db_servertype = "mysql";
+$db_servertype = "mysqli";
 $db_host = "localhost";
 $db_name = "";
 $db_user = "";
@@ -386,6 +386,10 @@ if (!defined("4IMAGES_ACTIVE")) {
 //-----------------------------------------------------
 //--- Start DB ----------------------------------------
 //-----------------------------------------------------
+// The ext/mysql extension was removed in PHP 7, fall back to mysqli
+if (strtolower($db_servertype) == 'mysql' && !function_exists('mysql_connect')) {
+    $db_servertype = 'mysqli';
+}
 include_once(ROOT_PATH.'includes/db_'.strtolower($db_servertype).'.php');
 $site_db = new Db($db_host, $db_user, $db_password, $db_name);
 

@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: constants.php                                        *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -139,7 +139,7 @@ define('TEMPLATE_DIR', 'templates');
 
 
 // Script version
-define('SCRIPT_VERSION', '1.10');
+define('SCRIPT_VERSION', '1.11');
 
 
 // Debug contants

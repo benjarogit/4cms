@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: db_mysql.php                                         *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -142,14 +142,14 @@ class Db {
     return @mysql_num_fields($this->query_id);
   }
 
-  function get_fieldname($query_id = -1, $offset) {
+  function get_fieldname($query_id, $offset) {
     if ($query_id != -1) {
       $this->query_id = $query_id;
     }
     return @mysql_field_name($this->query_id, $offset);
   }
 
-  function get_fieldtype($query_id = -1, $offset) {
+  function get_fieldtype($query_id, $offset) {
     if ($query_id != -1) {
       $this->query_id = $query_id;
     }

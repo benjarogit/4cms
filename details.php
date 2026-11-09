@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: details.php                                          *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -47,7 +47,7 @@ $sql = "SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_descriptio
         WHERE i.image_id = $image_id AND i.image_active = 1 AND c.cat_id = i.cat_id";
 $image_row = $site_db->query_firstrow($sql);
 $cat_id = (isset($image_row['cat_id'])) ? $image_row['cat_id'] : 0;
-$is_image_owner = ($image_row['user_id'] > USER_AWAITING && $user_info['user_id'] == $image_row['user_id']) ? 1 : 0;
+$is_image_owner = (isset($image_row['user_id']) && $image_row['user_id'] > USER_AWAITING && $user_info['user_id'] == $image_row['user_id']) ? 1 : 0;
 
 if (!check_permission("auth_viewcat", $cat_id) || !check_permission("auth_viewimage", $cat_id) || !$image_row) {
   redirect($url);
@@ -275,9 +275,9 @@ if ($action == "postcomment" && isset($HTTP_POST_VARS[URL_ID])) {
             ORDER BY comment_date DESC
             LIMIT 1";
     $spam_row = $site_db->query_firstrow($sql);
-    $spamtime = $spam_row['comment_date'] + 180;
+    $spamtime = (isset($spam_row['comment_date']) ? $spam_row['comment_date'] : 0) + 180;
 
-    if ($session_info['session_ip'] == $spam_row['comment_ip'] && time() <= $spamtime && $user_info['user_level'] != ADMIN)  {
+    if (isset($spam_row['comment_ip']) && $session_info['session_ip'] == $spam_row['comment_ip'] && time() <= $spamtime && $user_info['user_level'] != ADMIN)  {
       $msg .= (($msg != "") ? "<br />" : "").$lang['spamming'];
       $error = 1;
     }

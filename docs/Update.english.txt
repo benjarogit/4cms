@@ -118,6 +118,10 @@
        ...............................
        - No update-script required
 
+       Update 1.10 -> 1.11
+       ...............................
+       - No update-script required
+
   7. You must ensure you remove "install.php" and any "update_*_to_*.php" files.
      Additionally you may delete all files in "data/database/default" and
      the "docs" directory if you wish.

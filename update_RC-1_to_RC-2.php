@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: update_RC-1_to_RC-2.php                              *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -265,7 +265,7 @@ if ($action == "addsearchindex") {
   </tr>
 </table>
 <p align="center">Powered by <b>4images</b> <?php echo SCRIPT_VERSION ?><br />
-  Copyright &copy; 2002-2023 <a href="http://www.4homepages.de" target="_blank">4homepages.de</a>
+  Copyright &copy; 2002-2026 <a href="http://www.4homepages.de" target="_blank">4homepages.de</a>
 </p>
 </body>
 </html>

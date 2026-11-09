@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: settings.php                                         *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -169,8 +169,8 @@ function show_account_activation_options($setting_name, $setting_value) {
 
 function show_setting_row($setting_name, $value_option = "", $htmlspecialchars = 0) {
   global $config, $setting;
-	$config_value = $config[$setting_name];
-  $config_value = ($htmlspecialchars) ? htmlspecialchars($config[$setting_name]) : $config[$setting_name];
+  $config_value = (isset($config[$setting_name])) ? $config[$setting_name] : "";
+  $config_value = ($htmlspecialchars) ? htmlspecialchars($config_value) : $config_value;
   $setting[$setting_name] = replace_url($setting[$setting_name]);
   if ($value_option == "") {
     show_input_row($setting[$setting_name], "setting_item[".$setting_name."]", $config_value);

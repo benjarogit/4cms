@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: install.php                                          *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -159,6 +159,7 @@ $db_user         = (isset($HTTP_POST_VARS['db_user'])) ? trim($HTTP_POST_VARS['d
 $db_password     = (isset($HTTP_POST_VARS['db_password'])) ? trim($HTTP_POST_VARS['db_password']) : "";
 $table_prefix    = (isset($HTTP_POST_VARS['table_prefix'])) ? trim($HTTP_POST_VARS['table_prefix']) : "4images_";
 
+$admin_email     = (isset($HTTP_POST_VARS['admin_email'])) ? trim($HTTP_POST_VARS['admin_email']) : "";
 $admin_user      = (isset($HTTP_POST_VARS['admin_user'])) ? trim($HTTP_POST_VARS['admin_user']) : "";
 $admin_password  = (isset($HTTP_POST_VARS['admin_password'])) ? trim($HTTP_POST_VARS['admin_password']) : "";
 $admin_password2 = (isset($HTTP_POST_VARS['admin_password2'])) ? trim($HTTP_POST_VARS['admin_password2']) : "";
@@ -208,6 +209,11 @@ if ($action == "startinstall") {
     }
     */
 
+    // input is slashed (addslashes_array), validate the plain value; the column is varchar(255)
+    if ($admin_email == "" || !check_email(stripslashes($admin_email)) || strlen(stripslashes($admin_email)) > 255) {
+        $error['admin_email'] = 1;
+    }
+
     if ($admin_user == "") {
         $error['admin_user'] = 1;
     }
@@ -239,7 +245,8 @@ if ($action == "startinstall") {
         include(ROOT_PATH.'includes/db_utils.php');
 
         $db_file = ROOT_PATH.DATABASE_DIR."/default/".strtolower($db_servertype)."_default.sql";
-        $cont = @fread(@fopen($db_file, 'r'), @filesize($db_file));
+        $db_fp = @fopen($db_file, 'r');
+        $cont = ($db_fp) ? @fread($db_fp, @filesize($db_file)) : '';
         if (empty($cont)) {
             $error_log[] = "Could not load: ".$db_file;
         }
@@ -260,8 +267,15 @@ if ($action == "startinstall") {
             $admin_pass_hashed = salted_hash($admin_password);
             $current_time = time();
             $sql = "UPDATE ".$table_prefix."users
-              SET user_name = '$admin_user', user_password = '$admin_pass_hashed', user_joindate = $current_time, user_lastaction = $current_time, user_lastvisit = $current_time
+              SET user_name = '$admin_user', user_email = '$admin_email', user_password = '$admin_pass_hashed', user_joindate = $current_time, user_lastaction = $current_time, user_lastvisit = $current_time
               WHERE user_name = 'admin'";
+            if (!$site_db->query($sql)) {
+                $error_log[] = $sql;
+            }
+
+            $sql = "UPDATE ".$table_prefix."settings
+              SET setting_value = '$admin_email'
+              WHERE setting_name = 'site_email'";
             if (!$site_db->query($sql)) {
                 $error_log[] = $sql;
             }
@@ -282,10 +296,10 @@ if ($action == "startinstall") {
             $config_file .= ' *    ----------------------------------------------------------------    *'."\n";
             $config_file .= ' *                                                                        *'."\n";
             $config_file .= ' *             File: config.php                                           *'."\n";
-            $config_file .= ' *        Copyright: (C) 2002-2023 4homepages.de                          *'."\n";
+            $config_file .= ' *        Copyright: (C) 2002-2026 4homepages.de                          *'."\n";
             $config_file .= ' *            Email: 4images@4homepages.de                                *'."\n";
             $config_file .= ' *              Web: http://www.4homepages.de                             *'."\n";
-            $config_file .= ' *    Scriptversion: 1.10                                                 *'."\n";
+            $config_file .= ' *    Scriptversion: 1.11                                                 *'."\n";
             $config_file .= ' *                                                                        *'."\n";
             $config_file .= ' *    Dieses Script ist KEINE Freeware. Bitte lesen Sie die Lizenz-       *'."\n";
             $config_file .= ' *    bedingungen (Lizenz.txt) für weitere Informationen.                 *'."\n";
@@ -487,6 +501,16 @@ if ($action == "intro") {
           </tr>
           <tr class="tablerow2">
             <td>
+              <p class="rowtitle"><b><?php echo $lang['admin_email'] ?></b></p>
+            </td>
+            <td>
+              <p>
+                <input type="text" size="30" name="admin_email" value="<?php echo stripslashes($admin_email); ?>">
+              </p>
+            </td>
+          </tr>
+          <tr class="tablerow">
+            <td>
               <p><b><?php echo $lang['admin_user'] ?></b></p>
             </td>
             <td>
@@ -495,7 +519,7 @@ if ($action == "intro") {
               </p>
             </td>
           </tr>
-          <tr class="tablerow">
+          <tr class="tablerow2">
             <td>
               <p class="rowtitle"><b><?php echo $lang['admin_password'] ?></b></p>
             </td>
@@ -505,7 +529,7 @@ if ($action == "intro") {
               </p>
             </td>
           </tr>
-          <tr class="tablerow2">
+          <tr class="tablerow">
             <td>
               <p class="rowtitle"><b><?php echo $lang['admin_password2'] ?></b></p>
             </td>

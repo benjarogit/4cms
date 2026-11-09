@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: categories.php                                       *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -499,7 +499,7 @@ if ($action == "savecat") {
               ORDER BY cat_order DESC
               LIMIT 1";
             $catorder = $site_db->query_firstrow($sql);
-            $cat_order = $catorder['cat_order'] + 10;
+            $cat_order = (isset($catorder['cat_order']) ? $catorder['cat_order'] : 0) + 10;
             $do_update_cat_order = 0;
         } else {
             $do_update_cat_order = 1;
@@ -619,7 +619,7 @@ if ($action == "updatecat") {
               ORDER BY cat_order DESC
               LIMIT 1";
             $catorder = $site_db->query_firstrow($sql);
-            $cat_order = $catorder['cat_order'] + 10;
+            $cat_order = (isset($catorder['cat_order']) ? $catorder['cat_order'] : 0) + 10;
             $do_update_cat_order = 0;
         } else {
             $do_update_cat_order = 1;

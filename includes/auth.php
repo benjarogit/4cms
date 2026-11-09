@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: auth.php                                             *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -23,7 +23,7 @@ if (!defined('ROOT_PATH')) {
   die("Security violation");
 }
 
-function get_auth_subcat_ids($cid = 0, $cat_id = 0, $cat_parent_cache) {
+function get_auth_subcat_ids($cid, $cat_id, $cat_parent_cache) {
   global $cat_subcat_ids;
 
   if (!isset($cat_parent_cache[$cid])) {

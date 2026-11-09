@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: db_mysqli.php                                        *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -35,6 +35,10 @@ class Db
 
     public function __construct($db_host, $db_user, $db_password = "", $db_name = "", $db_pconnect = 0)
     {
+        // Since PHP 8.1 mysqli throws exceptions by default, we handle errors ourselves
+        if (function_exists('mysqli_report')) {
+            mysqli_report(MYSQLI_REPORT_OFF);
+        }
         $connect_handle = "mysqli_connect";
         if (!$this->connection = @$connect_handle($db_host, $db_user, $db_password)) {
             $this->error("Could not connect to the database server (".safe_htmlspecialchars($db_host).", ".safe_htmlspecialchars($db_user).").", 1);
@@ -91,7 +95,7 @@ class Db
         }
     }
 
-    public function fetch_array(mysqli_result $query_result = null, $assoc = 0)
+    public function fetch_array($query_result = null, $assoc = 0)
     {
         if ($query_result != null) {
             $this->query_result = $query_result;
@@ -101,7 +105,7 @@ class Db
         }
     }
 
-    public function free_result(mysqli_result $query_result = null)
+    public function free_result($query_result = null)
     {
         if ($query_result != null) {
             $this->query_result = $query_result;
@@ -121,7 +125,7 @@ class Db
         return $result;
     }
 
-    public function get_numrows(mysqli_result $query_result = null)
+    public function get_numrows($query_result = null)
     {
         if ($query_result != null) {
             $this->query_result = $query_result;
@@ -146,7 +150,7 @@ class Db
         }
     }
 
-    public function get_numfields(mysqli_result $query_result = null)
+    public function get_numfields($query_result = null)
     {
         if ($query_result != null) {
             $this->query_result = $query_result;
@@ -154,7 +158,7 @@ class Db
         return @mysqli_num_fields($this->query_result);
     }
 
-    public function get_fieldname($offset, mysqli_result $query_result = null)
+    public function get_fieldname($offset, $query_result = null)
     {
         if ($query_result != null) {
             $this->query_result = $query_result;
@@ -164,7 +168,7 @@ class Db
         return $finfo->name;
     }
 
-    public function get_fieldtype($offset, mysqli_result $query_result = null)
+    public function get_fieldtype($offset, $query_result = null)
     {
         if ($query_result != null) {
             $this->query_result = $query_result;

@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: backup.php                                           *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -166,13 +166,17 @@ if ($action == "makebackup") {
     if ($config['gz_compress'] == 1 && extension_loaded("zlib")) {
         $file_name = "backup".date("YmdHi").".sql.gz";
         $fp = gzopen(ROOT_PATH.DATABASE_DIR."/".$file_name, "w9");
-        $ok = gzwrite($fp, $contents);
-        gzclose($fp);
+        $ok = ($fp) ? gzwrite($fp, $contents) : false;
+        if ($fp) {
+            gzclose($fp);
+        }
     } else {
         $file_name = "backup".date("YmdHi").".sql";
         $fp = fopen(ROOT_PATH.DATABASE_DIR."/".$file_name, "w");
-        $ok = fwrite($fp, $contents);
-        fclose($fp);
+        $ok = ($fp) ? fwrite($fp, $contents) : false;
+        if ($fp) {
+            fclose($fp);
+        }
     }
 
     $msg = ($ok) ? sprintf("<p><b>%s</b></p>", $lang['make_backup_success']) : sprintf("<p><b>%s</b></p>", $lang['make_backup_error']);

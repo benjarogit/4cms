@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: upload.php                                           *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -55,6 +55,10 @@ class Upload {
   var $field_name;
   var $file_name;
   var $extension;
+  var $name;
+  var $mime_type;
+  var $upload_file;
+  var $HTTP_POST_FILES;
 
   var $image_size = 0;
   var $image_size_ok = 0;

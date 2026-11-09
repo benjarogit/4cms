@@ -1,4 +1,17 @@
 =========================================================
+ChangeLog Version 1.11
+=========================================================
+- PHP 8.5 compatibility
+- Fixed: uncaught mysqli exceptions (PHP 8.1+) are handled by 4images again
+- Fixed: the removed "mysql" database type (PHP 7+) automatically falls back to mysqli (default database type is now mysqli)
+- Fixed fatal errors on PHP 8.0+ if the cache directory is not writable
+- Fixed fatal error at the end of ZIP downloads (single images and lightbox) on PHP 8.0+
+- Fixed fatal errors on PHP 8.0+ if files cannot be opened for writing
+- Fixed captcha images without text on some systems because the fonts were not found
+- Admin email address is now entered during installation and saved for the admin user and as the site email address
+
+
+=========================================================
 ChangeLog Version 1.10
 =========================================================
 - Added ability to ignore images on "Validate images" page

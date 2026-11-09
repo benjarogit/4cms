@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: paging.php                                           *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -26,6 +26,7 @@ if (!defined('ROOT_PATH')) {
 class Paging {
   var $page,$offset,$perpage,$num_rows_all,$link_args;
   var $first,$last,$total_pages,$config,$desc,$next,$back;
+  var $paging_next,$paging_back,$paging_lastpage,$paging_firstpage,$range;
 
   function __construct($page = 1, $perpage = 0, $num_rows_all = 0, $link_args = "") {
     global $lang, $config;

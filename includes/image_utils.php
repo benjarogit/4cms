@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: image_utils.php                                      *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -89,8 +89,10 @@ function resize_image_gd($src, $dest, $quality, $width, $height, $image_info) {
 
     $image_handle = "image".$types[$image_info[2]];
     $image_handle($thumb, $dest, $quality);
-    imagedestroy($image);
-    imagedestroy($thumb);
+    if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+        imagedestroy($image);
+        imagedestroy($thumb);
+    }
   }
   return (file_exists($dest)) ? 1 : 0;
 }

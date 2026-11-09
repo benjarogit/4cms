@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: admin.php                                            *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -417,7 +417,7 @@ $lang['save_settings_success'] = "Configuración guardada";
 /*-- Setting-Group 1 --*/
 $setting_group[1]="Configuración general";
 $setting['site_name'] = "Nombre del sitio";
-$setting['site_email'] = "correo del administrador";
+$setting['site_email'] = "Correo del administrador";
 $setting['use_smtp'] = "Usar servidor SMTP";
 $setting['smtp_host'] = "Servidor SMTP";
 $setting['smtp_username'] = "Nombre de usuario SMTP";

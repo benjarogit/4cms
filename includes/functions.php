@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: functions.php                                        *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -466,7 +466,7 @@ function show_image($image_row, $mode = "", $show_link = 1, $detailed_view = 0) 
   return true;
 }
 
-function get_thumbnail_code($media_file_name, $thumb_file_name = "", $image_id, $cat_id, $image_name = "", $mode = "", $show_link = 1, $open_window = 0) {
+function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = "", $mode = "", $show_link = 1, $open_window = 0) {
   global $site_sess, $config;
 
   if (!check_media_type($media_file_name)) {
@@ -595,7 +595,7 @@ function get_random_image_cache() {
     if (empty($total_images)) {
       return $random_image_cache;
     }
-    mt_srand((double)microtime() * 1000000);
+    mt_srand((int)((float)microtime() * 1000000));
     $number = ($total_images > 1) ? mt_rand(0, $total_images - 1) : 0;
 
     $sql = "SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_description, i.image_keywords, i.image_date, i.image_active, i.image_media_file, i.image_thumb_file, i.image_download_url, i.image_allow_comments, i.image_comments, i.image_downloads, i.image_votes, i.image_rating, i.image_hits, c.cat_name".get_user_table_field(", u.", "user_name")."
@@ -1093,7 +1093,7 @@ function get_random_key($db_table = "", $db_column = "") {
   return $key;
 }
 
-function get_subcat_ids($cid = 0, $cat_id = 0, $cat_parent_cache) {
+function get_subcat_ids($cid, $cat_id, $cat_parent_cache) {
   global $subcat_ids;
 
   if (!isset($cat_parent_cache[$cid])) {

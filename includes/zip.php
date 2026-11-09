@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: zip.php                                              *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -63,6 +63,7 @@ class Zipfile {
   function close() {
     if ($this->tmpfp) {
       @fclose($this->tmpfp);
+      $this->tmpfp = null;
     }
   }
 
@@ -196,7 +197,7 @@ class Zipfile {
     // this is required because otherwise our content-length in conjunction with content-encoding: gzip
     // would cause archive corruption
     @ini_set('zlib.output_compression', '0');
-    @ini_set('output_handler', NULL);
+    @ini_set('output_handler', '');
 
     // should work for all browsers (at least for the major three: moz, opera, ie)
     header('Content-Type: application/octet-stream');

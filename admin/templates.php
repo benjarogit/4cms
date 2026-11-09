@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: templates.php                                        *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -139,7 +139,7 @@ if ($action == "savetemplate") {
     $content = un_htmlspecialchars($content);
     $content = stripslashes($content);
     $fp = @fopen(ROOT_PATH.TEMPLATE_DIR."/".$template_folder."/".$template_file_name, "w+");
-    if (@fwrite($fp, $content)) {
+    if ($fp && @fwrite($fp, $content)) {
       $msg = $lang['template_edit_success'];
     }
     else {

@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: install.php                                          *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -39,6 +39,7 @@ $lang['db_password'] = "Database password";
 $lang['table_prefix'] = "Prefix for tables in database";
 
 $lang['admin'] = "Admin configuration";
+$lang['admin_email'] = "Admin email";
 $lang['admin_user'] = "Admin username";
 $lang['admin_password'] = "Admin password";
 $lang['admin_password2'] = "Admin password (Confirm)";

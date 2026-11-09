@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: admin_functions.php                                  *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                * 
  *              Web: http://www.4homepages.de                             * 
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -259,7 +259,7 @@ function show_admin_header($headinsert = "") {
 }
 
 function show_admin_footer() {
-  global $site_db, $start_time, $alluserinfo, $do_gzip_compress, $nozip, $config;
+  global $site_db, $start_time, $alluserinfo, $do_gzip_compress, $nozip, $config, $HTTP_SERVER_VARS;
 ?>
   </body>
 </html>

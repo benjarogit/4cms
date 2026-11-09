@@ -119,6 +119,10 @@
        ...............................
        - Es wird kein Update-Script benötigt
 
+       Update 1.10 -> 1.11
+       ...............................
+       - Es wird kein Update-Script benötigt
+
   7. Löschen Sie die Datei "install.php" und alle "update_*_to_*.php" von Ihrem Server.
      Zusäztlich können Sie die Dateien im Ordner "data/database/default" und den
      Ordner "docs" löschen.

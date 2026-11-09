@@ -5,10 +5,10 @@
  *    ----------------------------------------------------------------    *
  *                                                                        *
  *             File: captcha_utils.php                                    *
- *        Copyright: (C) 2002-2023 4homepages.de                          *
+ *        Copyright: (C) 2002-2026 4homepages.de                          *
  *            Email: 4images@4homepages.de                                *
  *              Web: http://www.4homepages.de                             *
- *    Scriptversion: 1.10                                                 *
+ *    Scriptversion: 1.11                                                 *
  *                                                                        *
  **************************************************************************
  *                                                                        *
@@ -30,7 +30,7 @@ $captcha_length = max((int)$captcha_length, 1);
 $captcha_width  = max((int)$captcha_width, 1);
 $captcha_height = max((int)$captcha_height, 1);
 
-srand((double)microtime()*1000000);
+srand((int)((float)microtime() * 1000000));
 
 function captcha_validate($code)
 {
@@ -99,7 +99,9 @@ function captcha_image()
 
     header("Content-type: image/jpeg");
     imagejpeg($image);
-    imagedestroy($image);
+    if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+        imagedestroy($image);
+    }
 }
 
 function captcha_get_text_system($code)
@@ -215,7 +217,7 @@ function captcha_filter_image($image)
             $srcX+$i,
             $srcY,
             $dstW+$i,
-            $dstH+$width_extra*(sin(deg2rad(2*$i*$h))+sin(deg2rad($i*$h))),
+            (int)($dstH+$width_extra*(sin(deg2rad(2*$i*$h))+sin(deg2rad($i*$h)))),
             $srcW+$i,
             $srcH
         );
@@ -237,7 +239,9 @@ function captcha_get_font()
             if ($file[0] == '.') {
                 continue;
             }
-            $files[] = $path.'/'.$file;
+            // GD/FreeType does not reliably resolve relative font paths
+            $real_file = realpath($path.'/'.$file);
+            $files[] = ($real_file !== false) ? $real_file : $path.'/'.$file;
         }
         closedir($res);
     }
@@ -317,7 +321,7 @@ function captcha_get_code_from_string($str, $length = 5)
     }
 
     $code = '';
-    srand((double)microtime()*1000000);
+    srand((int)((float)microtime() * 1000000));
 
     while (strlen($code) < $length) {
         $code .= $str[mt_rand(0, strlen($str)-1)];
@@ -334,7 +338,7 @@ function captcha_get_code_from_file($file)
         $files[$file] = file($file);
     }
 
-    srand((double)microtime()*1000000);
+    srand((int)((float)microtime() * 1000000));
     return $files[$file][array_rand($files[$file])];
 }
 
