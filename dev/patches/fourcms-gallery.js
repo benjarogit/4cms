@@ -4,6 +4,7 @@
     const modes = new Set(["system", "light", "dark"]);
     const system = window.matchMedia("(prefers-color-scheme: dark)");
     const root = document.documentElement;
+    const scriptUrl = document.currentScript?.src;
     let mode = "system";
     let transient = false;
     let selector;
@@ -17,9 +18,26 @@
         }
     }
 
+    // The two script-free notices live at member.php. Keep tab-only preferences
+    // in the tab and never put a user identifier or a URL query in this cookie.
+    function mirrorPalette(value) {
+        if (!scriptUrl) return;
+        try {
+            const member = new URL("../../member.php", scriptUrl);
+            if (member.origin !== location.origin || member.pathname.includes(";")) return;
+            const explicit = value === "dark" || value === "light";
+            const secure = location.protocol === "https:" ? "; Secure" : "";
+            document.cookie = "fourcms_gallery_palette=" + (explicit ? value : "")
+                + "; Path=" + member.pathname + "; SameSite=Lax" + secure + (explicit ? "" : "; Max-Age=0");
+        } catch {
+            // Cookies are optional. The notices follow the OS when no choice reaches PHP.
+        }
+    }
+
     function followStorage() {
         const local = read("localStorage", storageKey);
         const tab = read("sessionStorage", fallbackKey);
+        if (local.available) mirrorPalette(local.mode);
         if (local.available || tab.available) {
             mode = tab.mode ?? local.mode ?? "system";
         }
@@ -42,6 +60,7 @@
         try {
             window.localStorage.setItem(storageKey, value);
             saved = true;
+            mirrorPalette(value);
         } catch {
             // Some browsing contexts deny persistent storage.
         }

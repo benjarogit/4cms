@@ -910,6 +910,27 @@ def check_public_lightbox(request, query, password):
               " DELETE FROM fixture_users WHERE user_id=1816;")
 
 
+def check_upload_notice_palette(web):
+    # Exercise Apache itself. PHP 8.6's development server rejects the request
+    # before the gallery runs. Generate the body inside the disposable fixture.
+    limit = int(execute(["docker", "exec", web, "php", "-r", "echo ini_parse_quantity(ini_get('post_max_size'));"]))
+    require(0 < limit <= 16 * 1024 * 1024, "Unexpected fixture POST limit.")
+    script = r"""
+        head -c "$1" /dev/zero | curl --silent --show-error --max-time 15 --noproxy '*' \
+            --connect-to 4cms.localhost:8411:127.0.0.1:80 --header 'Expect:' \
+            --cookie fourcms_gallery_palette=dark --data-binary @- \
+            --write-out '\n%{http_code} %header{cache-control}' \
+            'http://4cms.localhost:8411/member.php?action=uploadimage&l=deutsch'
+    """
+    output = execute(["docker", "exec", web, "sh", "-ec", script, "upload", str(limit + 1)])
+    body, status = output.rsplit("\n", 1)
+    require(status == "413 no-store" and '<html lang="de" data-gallery-theme="dark">' in body
+            and 'class="fourcms-recovery-main"' in body and "<script" not in body,
+            f"Apache upload notice failed with {status!r}.")
+    print("Apache returned the script-free dark upload notice with HTTP 413.")
+    return limit
+
+
 def check_public_gallery(request, query, site, cache_enabled, admin_password):
     status, empty_rankings, _ = request("/top.php", jar="/tmp/empty-rankings.cookies")
     require(status == 200 and "No images are available for this selection." in empty_rankings
@@ -3620,11 +3641,13 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
 
         web = start_web(read_only)
 
-        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None, binary=False):
+        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None, binary=False, palette=None):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
                     "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80",
                     "--cookie", jar, "--cookie-jar", jar,
                     "--write-out", "\n%{http_code}\t%header{" + header + "}", "http://4cms.localhost:8411" + route]
+            if palette is not None:
+                args.extend(["--cookie", "fourcms_gallery_palette=" + palette])
             data = None
             if uploads:
                 for field, value in (form or {}).items():
@@ -3812,6 +3835,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_public_account(request, admin_password)
+        upload_limit = check_upload_notice_palette(web)
         if read_only:
             config_contents = config_path.read_text(encoding="utf-8")
             require(config_contents.endswith("?>"), "Fixture config did not end with a PHP closing tag.")
@@ -4015,6 +4039,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             require(FormValue("token", changed_mail[1]).value is None and query(password_query) == changed,
                     "The link stayed valid while the stored mailbox differed.")
             query("UPDATE fixture_users SET user_email = 'fixture@example.invalid' WHERE user_id = 1;")
+            for palette in ("light", "dark", "unknown"):
+                status, themed, cache = request(recovery_route, jar=jar, palette=palette)
+                attribute = f' data-gallery-theme="{palette}"' if palette != "unknown" else ""
+                require(status == 200 and cache == "no-store" and f'<html lang="es"{attribute}>' in themed
+                        and "<script" not in themed and 'class="fourcms-recovery-main"' in themed,
+                        "The script-free recovery page did not apply the allowed gallery palette.")
             status, body, cache = request(recovery_route, jar=jar)
             token = FormValue("token", body).value
             recovery_csrf = FormValue("recovery_csrf", body).value
@@ -4115,6 +4145,10 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
 
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
+        # Only the single warning from the deliberate one-byte excess is expected.
+        expected = rf"PHP Warning:\s+PHP Request Startup: POST Content-Length of {upload_limit + 1} bytes exceeds the limit of {upload_limit} bytes in Unknown on line 0"
+        logs, removed = re.subn(expected, "", logs, count=1)
+        print(f"Expected oversized POST diagnostics matched: {removed}")
         diagnostics = ("PHP Fatal error", "PHP Warning", "PHP Notice", "PHP Deprecated")
         observed = sorted(kind for kind in diagnostics if kind in logs)
         require(not observed, "Unexpected PHP diagnostics: " + ", ".join(observed))

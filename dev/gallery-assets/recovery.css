@@ -1,39 +1,3 @@
-/* These documents render outside the gallery shell. Recovery deliberately
-   disallows scripts, so the system preference must work with CSS alone. */
-.fourcms-recovery {
-    --gallery-paper: #eef2f6;
-    --gallery-surface: #fbfcfe;
-    --gallery-rule: #c6d2de;
-    --gallery-input-rule: #718497;
-    --gallery-ink: #172a3d;
-    --gallery-link: #234f76;
-    --gallery-action: #254a6a;
-    --gallery-action-hover: #193a57;
-    --gallery-action-ink: #f6f9fc;
-    --gallery-focus: #1d5e91;
-    margin: 0;
-    background: var(--gallery-paper);
-    color: var(--gallery-ink);
-    color-scheme: light;
-    font: 1rem/1.55 system-ui, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-    .fourcms-recovery {
-        --gallery-paper: #101a26;
-        --gallery-surface: #182737;
-        --gallery-rule: #3b5064;
-        --gallery-input-rule: #8099b1;
-        --gallery-ink: #e9f0f7;
-        --gallery-link: #afcfee;
-        --gallery-action: #ffd478;
-        --gallery-action-hover: #ffe1a1;
-        --gallery-action-ink: #152b3e;
-        --gallery-focus: #ffd478;
-        color-scheme: dark;
-    }
-}
-
 .fourcms-recovery-main {
     box-sizing: border-box;
     width: min(100% - 2rem, 34rem);

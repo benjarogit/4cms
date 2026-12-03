@@ -65,7 +65,7 @@ function fourcmsGalleryUploadTooLarge(int $category): never
         . ($category > 0 && fourcmsGalleryCanUpload($category) ? '&amp;' . URL_CAT_ID . '=' . $category : ''));
     http_response_code(413);
     header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="', $locale, '"><meta charset="utf-8">',
+    echo '<!doctype html><html lang="', $locale, '"', fourcmsMemberThemeAttribute(), '><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<title>', $title, '</title><link rel="stylesheet" href="templates/default_960px/fourcms-gallery.css">',
         '<body class="fourcms-recovery"><main class="fourcms-recovery-main"><h1>', $title, '</h1><p>', $message,

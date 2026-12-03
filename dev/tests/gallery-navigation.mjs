@@ -190,6 +190,57 @@ try {
             console.log("Discussion layout and long text passed at", width);
         }
     }
+    // Standalone notices have no scripts. Exercise the actual server-rendered
+    // palette with a system preference opposite to the explicit gallery choice.
+    const home = "http://4cms.localhost:8411/?l=deutsch";
+    const notice = "http://4cms.localhost:8411/member.php?action=passwordreset&l=deutsch";
+    const prefer = value => page("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-color-scheme", value }],
+    });
+    const scheme = "getComputedStyle(document.body).colorScheme";
+    for (const choice of ["light", "dark", "system"]) {
+        const os = choice === "dark" ? "light" : "dark";
+        await prefer(os);
+        await page("Page.navigate", { url: home });
+        await expect("document.querySelector('[data-gallery-theme-control]')?.hidden === false");
+        await evaluate(`(() => {
+            const select = document.querySelector('select[data-gallery-theme]');
+            select.value = '${choice}';
+            select.dispatchEvent(new Event('change'));
+        })()`);
+        await expect(scheme + " === " + JSON.stringify(choice === "system" ? os : choice));
+        await expect("!document.cookie.includes('fourcms_gallery_palette=')");
+        const paper = await evaluate("getComputedStyle(document.body).backgroundColor");
+        await page("Page.navigate", { url: notice });
+        await expect("document.querySelector('.fourcms-recovery-main') && document.readyState === 'complete'");
+        assert.equal(await evaluate("document.documentElement.getAttribute('data-gallery-theme')"), choice === "system" ? null : choice);
+        assert.equal(await evaluate("getComputedStyle(document.body).backgroundColor"), paper);
+        assert.equal(await evaluate("document.scripts.length"), 0);
+        const changed = os === "light" ? "dark" : "light";
+        await prefer(changed);
+        await expect(scheme + " === " + JSON.stringify(choice === "system" ? changed : choice));
+        console.log("Standalone palette passed for", choice);
+    }
+    // System just removed the session mirror. Simulate a retained browser choice
+    // before the first ordinary gallery visit of another session.
+    await evaluate("localStorage.setItem('fourcms.gallery.theme', 'dark')");
+    await prefer("light");
+    await page("Page.navigate", { url: home });
+    await expect("document.querySelector('select[data-gallery-theme]')?.value === 'dark'");
+    await page("Page.navigate", { url: notice });
+    await expect("document.querySelector('.fourcms-recovery-main') && document.documentElement.dataset.galleryTheme === 'dark'");
+    await expect(scheme + " === 'dark'");
+    console.log("A regular gallery visit restores the saved palette for standalone pages");
+
+    await page("Network.enable");
+    await page("Network.setBlockedURLs", { urls: ["*fourcms-gallery.js*"] });
+    await page("Page.navigate", { url: home });
+    await expect("document.querySelector('[data-gallery-theme-control]')?.hidden && document.readyState === 'complete'");
+    for (const os of ["light", "dark"]) {
+        await prefer(os);
+        await expect(scheme + " === " + JSON.stringify(os));
+    }
+    console.log("Gallery follows system changes without its script");
 } finally {
     browser.kill();
     await closed;

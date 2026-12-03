@@ -1,4 +1,5 @@
-.fourcms-gallery {
+.fourcms-gallery,
+.fourcms-recovery {
     --gallery-paper: #eef2f6;
     --gallery-surface: #fbfcfe;
     --gallery-mat: #e0e8f0;
@@ -13,23 +14,21 @@
     --gallery-action-ink: #f6f9fc;
     --gallery-focus: #1d5e91;
     --gallery-alert: #8a352d;
+    color-scheme: light;
+}
+
+.fourcms-gallery {
     display: flex;
     min-height: 100vh;
     flex-direction: column;
-    margin: 0;
-    background: var(--gallery-paper);
-    color: var(--gallery-ink);
-    color-scheme: light;
-    font: 1rem/1.55 system-ui, sans-serif;
 }
 
-html[data-gallery-theme="dark"] .fourcms-gallery,
-html.dark .fourcms-gallery {
+@utility fourcms-night-palette {
     --gallery-paper: #101a26;
     --gallery-surface: #182737;
     --gallery-mat: #24394d;
     --gallery-rule: #3b5064;
-    --gallery-input-rule: #657f98;
+    --gallery-input-rule: #8099b1;
     --gallery-ink: #e9f0f7;
     --gallery-muted: #b0c1d1;
     --gallery-link: #afcfee;
@@ -39,6 +38,26 @@ html.dark .fourcms-gallery {
     --gallery-focus: #ffd478;
     --gallery-alert: #f1ada1;
     color-scheme: dark;
+}
+
+html[data-gallery-theme="dark"] :is(.fourcms-gallery, .fourcms-recovery),
+html.dark .fourcms-gallery {
+    @apply fourcms-night-palette;
+}
+
+/* Before script initialization, and on pages without scripts, follow the OS. */
+@media (prefers-color-scheme: dark) {
+    html:not([data-gallery-theme]) :is(.fourcms-gallery, .fourcms-recovery) {
+        @apply fourcms-night-palette;
+    }
+}
+
+.fourcms-gallery,
+.fourcms-recovery {
+    margin: 0;
+    background: var(--gallery-paper);
+    color: var(--gallery-ink);
+    font: 1rem/1.55 system-ui, sans-serif;
 }
 
 .fourcms-gallery *,
