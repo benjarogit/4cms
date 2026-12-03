@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Direkte Bildauswahl und eigenständige Galeriehinweise
+
+- Auf der Startseite lässt sich jedes der bis zu sechs Vorschaubilder direkt auswählen. Die Punkte tragen Bildtitel und Position als zugänglichen Namen. Eine längliche Markierung und `aria-current` kennzeichnen die Auswahl. Die Pfeile und die Ansage des Bildwechsels bleiben erhalten. Ohne JavaScript bleibt das erste Bild verlinkt.
+- Auf Tablets hat die Textspalte genügend Platz für alle sechs Ziele und beide Pfeile. Damit liegen die Bedienelemente auch bei breiten Bildern außerhalb des Motivs.
+- Passwortwiederherstellung und der Hinweis auf zu große Uploads verwenden jetzt die Galeriepalette, gut lesbare Systemschrift und eine schmale, umbrechende Ansicht. Passwortfelder und Schaltfläche nutzen die verfügbare Breite. Die eigenständigen Seiten folgen weiterhin dem Systemfarbschema. Die gespeicherte Galeriewahl gilt dort noch nicht. Die Wiederherstellung bleibt skriptfrei.
+- Das Update ersetzt bekannte CSS- und JavaScript-Stände ohne Datenbankänderung. Chromium prüfte die Auswahl einschließlich Eingabetaste und Abständen bei sechs Breiten von 320 bis 1440 Pixeln. Für die Sonderseiten wurden eine echte Meldung zu einem ungültigen Link und nachgebildete Formular- und Uploadansichten bei vier Breiten in Hell und Dunkel geprüft. Die isolierten PHP-Läufe während der Arbeit deckten Einrichtung und Wiederherstellung ab. Die abschließende Paketprobe mit 4images 1.11 ergab bytegleiche Archive.
+
+`9d709c0` / `c3df7ae` · Chromium `.local/evidence/standalone-browser.txt`, `.local/evidence/picker-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/standalone-http*.txt` · `.local/evidence/picker-distribution.txt`
+
 ### Gemeinsame Fehleransicht und mehr Platz im Leuchtkasten
 
 2026-12-03 · `e365571`

@@ -2,7 +2,9 @@
 
 [Deutsch](HANDOFF.de.md)
 
-Continue the public gallery review with the remaining account and recovery flows. Check the separate recovery page against the gallery appearance settings while preserving its minimal layout and privacy protections. Integrating the original archive in the browser and reviewing distribution rights remain open.
+Continue reviewing gallery views and investigate carrying appearance preferences into standalone pages without scripts. Browser integration of the original archive and distribution rights review remain open.
+
+Direct highlight selection and standalone gallery notices · `9d709c0` / `c3df7ae` · Chromium `.local/evidence/standalone-browser.txt`, `.local/evidence/picker-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/standalone-http*.txt` · `.local/evidence/picker-distribution.txt`
 
 Shared error pages and full-width Lightbox · `e365571` · Chromium `.local/evidence/error-browser.txt`, `.local/evidence/error-lightbox-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/error-http-run2-*.txt` · ZIP `.local/evidence/error-distribution.txt`
 

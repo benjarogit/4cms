@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Direct highlight selection and standalone gallery notices
+
+- Visitors can select any of up to six homepage previews directly. Each marker has an accessible name containing its position and image title. An elongated marker and `aria-current` identify the selection. Arrows and live announcements remain available. The first image stays linked without JavaScript.
+- The tablet caption column reserves room for all six targets and both arrows, keeping the controls clear of landscape images.
+- Password recovery and oversized upload notices now use the gallery palette, system typography and a narrow layout that wraps long text. Password fields and the submit button fill the available width. These standalone pages still follow the system colour scheme. They do not yet inherit the saved gallery override. Recovery remains script-free.
+- The update replaces recognised CSS and JavaScript versions without database changes. Chromium exercised selection, Enter activation and spacing at six widths from 320 to 1440 pixels. Standalone checks used a real invalid-link response and simulated form and upload layouts at four widths in both colour schemes. Isolated PHP runs during development covered setup and recovery. The final packaging rehearsal with 4images 1.11 produced byte-identical archives.
+
+`9d709c0` / `c3df7ae` · Chromium `.local/evidence/standalone-browser.txt`, `.local/evidence/picker-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/standalone-http*.txt` · `.local/evidence/picker-distribution.txt`
+
 ### Shared error pages and a wider Lightbox
 
 2026-12-03 · `e365571`
