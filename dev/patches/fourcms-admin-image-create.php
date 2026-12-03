@@ -1,0 +1,290 @@
+<?php
+
+if (!defined('IN_CP')) {
+    http_response_code(404);
+    exit;
+}
+
+require_once ROOT_PATH . 'includes/fourcms-category-upload-guard.php';
+
+function fourcmsImageCreateCopy(): array
+{
+    return match (fourcmsAdminLabels()[0]) {
+        'de' => [
+            'retry' => 'Das Bild wurde nicht angelegt. Prüfe die Eingaben und wähle lokale Dateien erneut aus.',
+            'attention' => 'Das Ergebnis ist unklar. Prüfe Bildliste und Dateien vor einem neuen Versuch.',
+            'expired' => 'Das Formular wurde bereits abgesendet oder ist abgelaufen. Öffne ein neues Formular.',
+            'unavailable' => 'Die Bilddaten konnten nicht geladen werden.',
+        ],
+        'es' => [
+            'retry' => 'No se creó la imagen. Revisa los datos y vuelve a seleccionar los archivos locales.',
+            'attention' => 'El resultado es incierto. Revisa la lista y los archivos antes de reintentar.',
+            'expired' => 'El formulario ya se envió o caducó. Abre uno nuevo.',
+            'unavailable' => 'No se pudieron cargar los datos de las imágenes.',
+        ],
+        default => [
+            'retry' => 'The image was not created. Review the fields and select local files again.',
+            'attention' => 'The result is uncertain. Check the image list and files before trying again.',
+            'expired' => 'The form was already submitted or has expired. Open a new form.',
+            'unavailable' => 'Could not load the image settings.',
+        ],
+    };
+}
+
+function fourcmsImageCreateReference(string $value, bool $thumbnail): bool
+{
+    if (!fourcmsImageEditReference($value)) {
+        return false;
+    }
+    if (is_remote($value)) {
+        return (bool) ($thumbnail ? check_remote_thumb($value) : check_remote_media($value));
+    }
+    return (bool) ($thumbnail ? check_thumb_type($value) : check_media_type($value));
+}
+
+function fourcmsImageCreateValidate(array $input, array $rows, array $categories, array $owners, array $additional): array
+{
+    global $lang, $user_info;
+    $errors = $fields = $uploads = [];
+    foreach ($rows as $number => $defaults) {
+        $post = [];
+        foreach (array_keys($defaults) as $field) {
+            if (array_key_exists($field . '_' . $number, $input)) {
+                $post[$field] = $input[$field . '_' . $number];
+            }
+        }
+        [$values, $errors[$number]] = fourcmsImageEditInput($post, $defaults, $additional);
+        $values['user_id'] = $values['user_id'] === '0' ? (string) $user_info['user_id'] : $values['user_id'];
+        $rows[$number] = $values;
+        $empty = ['user_id' => $user_info['user_id'], 'image_download_url' => '', 'image_keywords' => '',
+            'image_media_file' => '', 'image_thumb_file' => ''];
+        [$fields[$number], $fieldErrors] = fourcmsImageEditFields($empty, $values + [
+            'image_date' => '', 'delete_thumb_file' => '0', 'update_counters' => '0',
+        ], $categories, $owners, $additional);
+        $errors[$number] += $fieldErrors;
+        foreach (['file' => false, 'thumb_file' => true] as $field => $thumbnail) {
+            $reference = $values['remote_' . $field];
+            $column = $thumbnail ? 'image_thumb_file' : 'image_media_file';
+            try {
+                $uploads[$number][$column] = fourcmsImageEditUpload($field . '_' . $number, $thumbnail);
+            } catch (InvalidArgumentException) {
+                $errors[$number][$field] = $lang['invalid_file_type'];
+                continue;
+            }
+            if ($reference !== '') {
+                if (!fourcmsImageCreateReference($reference, $thumbnail)) {
+                    $errors[$number]['remote_' . $field] = $lang['invalid_file_type'];
+                } else {
+                    $fields[$number][$column] = $reference;
+                }
+            } elseif (!$thumbnail && $uploads[$number][$column] === null) {
+                $errors[$number][$field] = $lang['no_image_file'];
+            }
+        }
+    }
+    return [$rows, array_filter($errors), $fields, $uploads];
+}
+
+function fourcmsImageCreateInsert(array $fields, array $uploads): array
+{
+    global $site_db;
+    $created = [];
+    try {
+        $category = $fields['cat_id'];
+        foreach (['image_media_file' => MEDIA_PATH, 'image_thumb_file' => THUMB_PATH] as $column => $root) {
+            if ($uploads[$column] !== null) {
+                [$source, $name] = $uploads[$column];
+                if ($column === 'image_thumb_file' && $uploads['image_media_file'] !== null) {
+                    $name = get_file_name($fields['image_media_file']) . '.' . get_file_extension($name);
+                }
+                $fields[$column] = fourcmsReviewPublishFile($source, rtrim($root, '/'), $category, $name, $column, $created);
+            }
+        }
+        // Keep the high-water mark to identify an insert that persists despite a server-side error.
+        $lastId = (int) fourcmsReviewQuery('SELECT MAX(image_id) FROM ' . IMAGES_TABLE, [])->fetch_row()[0];
+    } catch (RuntimeException) {
+        return [fourcmsReviewDiscard($created) ? 'retry' : 'attention', null];
+    }
+
+    $id = null;
+    $confirmed = false;
+    try {
+        $columns = implode(', ', array_map(static fn (string $field): string => "`$field`", array_keys($fields)));
+        $markers = implode(', ', array_fill(0, count($fields), '?'));
+        fourcmsReviewQuery('INSERT INTO ' . IMAGES_TABLE . " ($columns) VALUES ($markers)", array_values($fields));
+        $id = (int) $site_db->connection->insert_id;
+        $confirmed = $id > 0 && fourcmsImageEditStoredValues($fields, fourcmsImageEditRow($id));
+    } catch (FourcmsReviewQueryError) {
+        // A single-row MyISAM insert can survive a failed AFTER INSERT trigger.
+    }
+
+    if ($confirmed) {
+        return [fourcmsImageEditIndex($id, $fields) ? 'saved' : 'index', $id];
+    }
+
+    try {
+        $inserted = fourcmsReviewQuery('SELECT image_id FROM ' . IMAGES_TABLE . ' WHERE image_id > ? ORDER BY image_id LIMIT 2',
+            [$lastId])->fetch_all(MYSQLI_NUM);
+        $insertedId = isset($inserted[0][0]) ? (int) $inserted[0][0] : null;
+        if (count($inserted) > 1 || ($id !== null && $id > 0 && $insertedId !== $id)) {
+            return ['attention', null];
+        }
+        if ($insertedId !== null) {
+            fourcmsReviewQuery('DELETE FROM ' . IMAGES_TABLE . ' WHERE image_id = ?', [$insertedId]);
+            if (fourcmsImageEditRow($insertedId) !== null) {
+                return ['attention', null];
+            }
+        }
+        return [fourcmsReviewDiscard($created) ? 'retry' : 'attention', null];
+    } catch (FourcmsReviewQueryError) {
+        return ['attention', null];
+    }
+}
+
+function fourcmsImageCreateRedirect(?string $receipt = null): never
+{
+    global $site_sess;
+    $route = 'images.php?action=addimages';
+    if ($receipt !== null) {
+        $route .= '&batch_receipt=' . $receipt;
+    }
+    header('Location: ' . $site_sess->url($route, '&'), true, $receipt === null ? 302 : 303);
+    exit;
+}
+
+function fourcmsImageCreateDispatch(bool $writing, array $input): never
+{
+    global $site_db, $site_sess, $user_info, $lang, $action;
+    $action = 'addimages';
+    header('Cache-Control: no-store');
+    if ($writing) {
+        fourcmsReviewRequirePost();
+    }
+    $copy = fourcmsImageCreateCopy();
+    $count = $input['num_newimages'] ?? '1';
+    if (!is_string($count) || preg_match('/\A(?:[1-9]|10)\z/', $count) !== 1) {
+        fourcmsReviewFail('bad_request', 400);
+    }
+    $ticket = $input['batch_ticket'] ?? null;
+    $session = $site_sess->get_session_var('fourcms_image_create');
+    $batches = is_array($session) ? $session : [];
+    $receipt = $input['batch_receipt'] ?? null;
+    $errors = $results = [];
+
+    if ($writing && (!is_string($ticket) || !isset($batches[$ticket]['count']) || $batches[$ticket]['count'] !== (int) $count
+        || $batches[$ticket]['expires'] < time() || $batches[$ticket]['owner'] !== (int) $user_info['user_id'])) {
+        http_response_code(409);
+        fourcmsImageCreateRender([], [], [], [], [0 => ['general' => $copy['expired']]]);
+    }
+
+    try {
+        [$categories] = fourcmsImagesCategories();
+        $owners = fourcmsImageEditOwners();
+        $additional = fourcmsImageEditAdditional($site_db->get_table_fields(IMAGES_TABLE));
+    } catch (RuntimeException) {
+        http_response_code(503);
+        fourcmsImageCreateRender([], [], [], [], [0 => ['general' => $copy['unavailable']]]);
+    }
+
+    $defaults = [
+        'image_name' => '', 'image_description' => '', 'image_keywords' => '', 'remote_file' => '', 'remote_thumb_file' => '',
+        'image_download_url' => '', 'cat_id' => '0', 'user_id' => (string) $user_info['user_id'],
+        'image_active' => '1', 'image_allow_comments' => '1',
+    ];
+    foreach ($additional as $field => $definition) {
+        $defaults[$field] = $definition[1] === 'radio' ? '1' : '';
+    }
+    $rows = array_fill(1, (int) $count, $defaults);
+
+    if (!$writing && $receipt !== null) {
+        if (!is_string($receipt) || !isset($batches[$receipt]['receipt'])
+            || $batches[$receipt]['expires'] < time() || $batches[$receipt]['owner'] !== (int) $user_info['user_id']) {
+            fourcmsImageCreateRedirect();
+        }
+        [$rows, $errors, $results] = $batches[$receipt]['receipt'];
+        unset($batches[$receipt]);
+    }
+
+    if ($writing) {
+        [$rows, $errors, $fields, $uploads] = fourcmsImageCreateValidate($input, $rows, $categories, $owners, $additional);
+        if ($errors === []) {
+            $lock = fourcmsCategoryWriteLock();
+            if ($lock === null) {
+                http_response_code(503);
+                fourcmsImageCreateRender($rows, $categories, $owners, $additional,
+                    [0 => ['general' => fourcmsReviewLabels()['busy']]], [], $ticket);
+            }
+            // The native PHP session lock serializes submissions of the same ticket.
+            unset($batches[$ticket]);
+            $site_sess->set_session_var('fourcms_image_create', $batches);
+            try {
+                fourcmsReviewQuery('LOCK TABLES ' . CATEGORIES_TABLE . ' READ, ' . USERS_TABLE . ' READ, '
+                    . IMAGES_TABLE . ' WRITE, ' . WORDMATCH_TABLE . ' WRITE, ' . WORDLIST_TABLE . ' WRITE', []);
+                try {
+                    [$latestCategories] = fourcmsImagesCategories();
+                    $latestOwners = fourcmsImageEditOwners();
+                    foreach ($fields as $number => $image) {
+                        if (!isset($latestCategories[$image['cat_id']], $latestOwners[$image['user_id']])) {
+                            $errors[$number][!isset($latestCategories[$image['cat_id']]) ? 'cat_id' : 'user_id']
+                                = fourcmsImageEditCopy()['invalid'];
+                            continue;
+                        }
+                        foreach (['image_media_file' => 'remote_file', 'image_thumb_file' => 'remote_thumb_file']
+                            as $column => $field) {
+                            if ($uploads[$number][$column] === null && $image[$column] !== ''
+                                && !fourcmsImageCreateReference($image[$column], $column === 'image_thumb_file')) {
+                                $errors[$number][$field] = $lang['invalid_file_type'];
+                            }
+                        }
+                        if ($image['image_download_url'] !== '' && !fourcmsImageEditReference($image['image_download_url'])) {
+                            $errors[$number]['image_download_url'] = fourcmsImageEditCopy()['invalid'];
+                        }
+                        if (isset($errors[$number])) {
+                            continue;
+                        }
+                        [$status, $id] = fourcmsImageCreateInsert($image, $uploads[$number]);
+                        if ($status === 'retry') {
+                            $errors[$number]['general'] = $copy['retry'];
+                            continue;
+                        }
+                        $message = match ($status) {
+                            'saved' => $lang['image_add_success'],
+                            'index' => fourcmsImageEditCopy()['index'],
+                            default => $copy['attention'],
+                        };
+                        $results[$number] = ['id' => $id, 'message' => $message];
+                        unset($rows[$number]);
+                    }
+                } finally {
+                    fourcmsReviewQuery('UNLOCK TABLES', []);
+                }
+            } catch (RuntimeException) {
+                $errors[0]['general'] = $copy['attention'];
+                $rows = [];
+            } finally {
+                fourcmsUploadCategoryRelease($lock);
+            }
+            $retryRows = $retryErrors = [];
+            foreach ($rows as $number => $row) {
+                $newNumber = count($retryRows) + 1;
+                $retryRows[$newNumber] = $row;
+                $retryErrors[$newNumber] = $errors[$number];
+            }
+            if (isset($errors[0])) {
+                $retryErrors[0] = $errors[0];
+            }
+            $receipt = bin2hex(random_bytes(16));
+            $batches[$receipt] = ['owner' => (int) $user_info['user_id'], 'expires' => time() + 1800,
+                'receipt' => [$retryRows, $retryErrors, $results]];
+            $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
+            fourcmsImageCreateRedirect($receipt);
+        }
+        unset($batches[$ticket]);
+        http_response_code(422);
+    }
+
+    $ticket = bin2hex(random_bytes(16));
+    $batches[$ticket] = ['count' => count($rows), 'expires' => time() + 1800, 'owner' => (int) $user_info['user_id']];
+    $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
+    fourcmsImageCreateRender($rows, $categories, $owners, $additional, $errors, $results, $ticket);
+}

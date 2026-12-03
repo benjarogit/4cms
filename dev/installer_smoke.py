@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 from xml.etree import ElementTree
 
 from baseline_smoke import FormValue, ROOT, require
@@ -1376,6 +1376,136 @@ def check_published_images(request, query, site):
     print("ACP published images: authorized list, safe thumbnail states, complete search controls, pagination and legacy actions passed.")
 
 
+def check_published_image_create(request, query, site, read_only, database=None):
+    route = "/admin/images.php"
+    form_route = route + "?action=addimages&num_newimages=2"
+    save_route = route + "?action=saveimages"
+    category = "1851"
+    name = "Batch north & coast"
+    second = "Batch evening"
+    rows = "FROM fixture_images WHERE cat_id=1851"
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1851,'Batch category','');")
+    media = site / "data/media/1851"
+    thumbs = site / "data/thumbnails/1851"
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
+    source = site / "data/media/batch-image.png"
+    preview = site / "data/thumbnails/batch-preview.png"
+    second_source = site / "data/media/batch-second.png"
+    second_preview = site / "data/thumbnails/batch-second-thumb.png"
+    uploads = retry_uploads = None
+    if not read_only:
+        for directory in (media, thumbs):
+            directory.mkdir()
+            directory.chmod(0o777)
+        for path in (source, preview, second_source, second_preview):
+            path.write_bytes(png)
+        (media / source.name).write_bytes(b"existing file")
+        uploads = {"file_1": f"/var/www/html/data/media/{source.name}",
+                   "thumb_file_1": f"/var/www/html/data/thumbnails/{preview.name}",
+                   "file_2": f"/var/www/html/data/media/{second_source.name}",
+                   "thumb_file_2": f"/var/www/html/data/thumbnails/{second_preview.name}"}
+        retry_uploads = {"file_1": uploads["file_2"], "thumb_file_1": uploads["thumb_file_2"]}
+
+    def fields(page):
+        return {key: FormValue(key, page).value for key in ("__csrf", "batch_ticket", "num_newimages")}
+
+    def follow(location):
+        target = urlsplit(urljoin(save_route, location))
+        require(target.path == route and "batch_receipt=" in target.query,
+                f"The batch redirected outside the ACP creation receipt. {location}")
+        return target.path + "?" + target.query
+
+    try:
+        require(request(save_route)[0] == 405, "Direct creation accepted GET.")
+        require(request(route + "?action=addimages&num_newimages=11")[0] == 400,
+                "The direct creation form exceeded the supported batch size.")
+        status, form, cache = request(form_route)
+        initial = fields(form)
+        require(status == 200 and "no-store" in cache and all(initial.values())
+                and initial["num_newimages"] == "2" and 'name="file_2"' in form
+                and 'name="remote_thumb_file_2"' in form and '<table' not in form,
+                "The ACP did not render two modern and protected image forms.")
+        posted = initial | {
+            "image_name_1": name, "image_name_2": second, "cat_id_1": category, "cat_id_2": category,
+            "remote_file_1": "https://example.invalid/test.png" if read_only else "",
+            "remote_thumb_file_1": "https://example.invalid/test-thumb.png" if read_only else "",
+            "remote_file_2": "https://example.invalid/another.png" if read_only else "", "user_id_2": "-1",
+            "image_active_2": "0", "image_allow_comments_2": "0", "image_keywords_1": "batchtestingword",
+        }
+        missing_csrf = {key: value for key, value in posted.items() if key != "__csrf"}
+        require(request(save_route, missing_csrf, uploads=uploads)[0] == 403,
+                "Direct creation accepted a POST without its CSRF token.")
+        status, invalid, _ = request(save_route, posted | {"image_name_2": ""}, uploads=uploads)
+        require(status == 422 and name.replace("&", "&amp;") in invalid and 'aria-invalid="true"' in invalid
+                and query("SELECT COUNT(*) " + rows) == "0",
+                "Batch validation did not retain the draft or ran writes before validation.")
+        posted |= fields(invalid)
+        if database is not None:
+            key = hashlib.sha256(b"fresh_setup:4cms-review:fixture_images_temp").hexdigest()
+            with subprocess.Popen(["docker", "exec", "-i", database, "sh", "-ec",
+                                   'exec mariadb --unbuffered --skip-column-names -u "$MARIADB_USER" '
+                                   '--password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"'],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as locker:
+                try:
+                    locker.stdin.write(f"SELECT GET_LOCK('{key}', 0);\n")
+                    locker.stdin.flush()
+                    require(locker.stdout.readline().strip() == "1", "The batch fixture could not hold the writer lock.")
+                    status, busy, _ = request(save_route, posted, uploads=uploads)
+                    require(status == 503 and fields(busy)["batch_ticket"] == posted["batch_ticket"]
+                            and name.replace("&", "&amp;") in busy and query("SELECT COUNT(*) " + rows) == "0",
+                            "A busy writer discarded the batch or made changes before acquiring its lock.")
+                finally:
+                    locker.stdin.close()
+        query("DELIMITER //\n"
+              "CREATE TRIGGER reject_batch_image AFTER INSERT ON fixture_images FOR EACH ROW "
+              "BEGIN IF NEW.image_name = 'Batch evening' THEN "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'batch fixture'; END IF; END//\n"
+              "DELIMITER ;\n")
+        try:
+            status, _, location = request(save_route, posted, uploads=uploads, header="location")
+            require(status == 303, f"The partly rejected batch returned HTTP {status} instead of a receipt.")
+        finally:
+            query("DROP TRIGGER reject_batch_image;")
+        receipt = follow(location)
+        status, body, _ = request(receipt)
+        retry = fields(body)
+        require(status == 200 and "Image added" in body and "The image was not created" in body
+                and retry['num_newimages'] == '1' and FormValue("image_name_1", body).value == second
+                and 'name="image_name_2"' not in body and query("SELECT COUNT(*) " + rows) == "1",
+                "The receipt did not separate the successful row from the safely rejected row.")
+        require(request(receipt)[0] == 302 and request(save_route, posted, uploads=uploads)[0] == 409,
+                "A receipt or stale batch ticket could be reused.")
+        require(query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
+                      "JOIN fixture_images USING (image_id) WHERE cat_id=1851 AND word_text='batchtestingword';") == "1",
+                "A verified image was not indexed from its stored metadata.")
+        if not read_only:
+            require((media / source.name).read_bytes() == b"existing file"
+                    and (media / "batch-image_2.png").read_bytes() == png
+                    and (thumbs / "batch-image_2.png").read_bytes() == png
+                    and not (media / second_source.name).exists() and not (thumbs / second_source.name).exists(),
+                    "The local batch altered the original, mismatched paired filenames, or left files for a rejected row.")
+        retry |= {key[:-1] + "1": value for key, value in posted.items() if key.endswith("_2")}
+        status, _, location = request(save_route, retry, uploads=retry_uploads, header="location")
+        require(status == 303, "The remaining row could not be saved as a new verified batch.")
+        _, body, _ = request(follow(location))
+        require("Image added" in body and 'name="batch_ticket"' not in body
+                and query("SELECT CONCAT(user_id, ':', image_active, ':', image_allow_comments) "
+                          + rows + " AND image_name='Batch evening';") == "-1:0:0",
+                "Retry did not preserve the owner and visibility choices.")
+    finally:
+        query("DELETE m FROM fixture_wordmatch m JOIN fixture_images i USING (image_id) WHERE i.cat_id=1851;"
+              "DELETE FROM fixture_wordlist WHERE word_text='batchtestingword';"
+              "DELETE FROM fixture_images WHERE cat_id=1851;"
+              "DELETE FROM fixture_categories WHERE cat_id=1851;")
+        if not read_only:
+            for path in (source, preview, second_source, second_preview, media / source.name,
+                         media / "batch-image_2.png", thumbs / "batch-image_2.png", media / second_source.name,
+                         thumbs / second_source.name):
+                path.unlink(missing_ok=True)
+            media.rmdir()
+            thumbs.rmdir()
+
+
 def check_published_image_edit(request, query, site, web, read_only):
     route = "/admin/images.php"
     edit = route + "?action=editimage&image_id=1911"
@@ -2215,6 +2345,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         check_comments(request, query)
         check_published_images(request, query, site)
         check_published_image_edit(request, query, site, web, read_only)
+        check_published_image_create(request, query, site, read_only, database)
+        print("ACP direct image creation: batch validation, duplicate prevention, confirmed inserts, indexing and partial recovery passed.")
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")

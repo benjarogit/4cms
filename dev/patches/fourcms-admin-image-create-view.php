@@ -1,0 +1,251 @@
+<?php
+
+if (!defined('IN_CP')) {
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/fourcms-admin-image-edit-view.php';
+
+function fourcmsImageCreateViewCopy(): array
+{
+    global $config;
+    return match ($config['language_dir'] ?? '') {
+        'deutsch' => [
+            'empty' => 'Lege zuerst eine Kategorie an.',
+            'count' => 'Anzahl der Bilder', 'new_batch' => 'Neue Stapelanlage öffnen',
+            'results' => 'Ergebnis der Stapelanlage', 'reselect' => 'Wähle die lokalen Dateien für die noch offenen Bilder erneut aus.',
+            'visibility' => 'Sichtbarkeit', 'optional' => 'optional', 'local_file' => 'Lokale Datei',
+            'source' => 'Wähle eine lokale Datei oder gib einen Dateiverweis an.',
+        ],
+        'spanish' => [
+            'empty' => 'Crea primero una categoría.',
+            'count' => 'Número de imágenes', 'new_batch' => 'Abrir un nuevo lote',
+            'results' => 'Resultado de la carga por lotes', 'reselect' => 'Vuelve a seleccionar los archivos locales de las imágenes pendientes.',
+            'visibility' => 'Visibilidad', 'optional' => 'opcional', 'local_file' => 'Archivo local',
+            'source' => 'Selecciona un archivo local o indica una referencia a un archivo.',
+        ],
+        default => [
+            'empty' => 'Create a category before adding images.',
+            'count' => 'Number of images', 'new_batch' => 'Open a new batch',
+            'results' => 'Batch results', 'reselect' => 'Select the local files again for the remaining images.',
+            'visibility' => 'Visibility', 'optional' => 'optional', 'local_file' => 'Local file',
+            'source' => 'Choose a local file or enter a file reference.',
+        ],
+    };
+}
+
+function fourcmsImageCreateRow(int $number, array $values, array $categories, array $owners, array $additional, array $errors): void
+{
+    global $lang, $config;
+    $escape = 'fourcmsAdminEscape';
+    $edit = fourcmsImageEditViewCopy();
+    $copy = fourcmsImageCreateViewCopy();
+    $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
+    $rowFieldErrors = array_diff_key($errors, ['general' => true]);
+    $fieldErrors = [];
+    foreach ($rowFieldErrors as $field => $message) {
+        $fieldErrors[$field . '_' . $number] = $message;
+    }
+
+    $renderField = static function (
+        string $field,
+        string $label,
+        string $type = 'text',
+        ?array $options = null,
+        string $hint = '',
+        bool $required = false,
+        ?int $maxLength = null,
+    ) use ($number, $values, $fieldErrors): void {
+        fourcmsImageEditField(
+            $field . '_' . $number,
+            $label,
+            (string) ($values[$field] ?? ''),
+            $fieldErrors,
+            $type,
+            $options,
+            $hint,
+            required: $required,
+            maxLength: $maxLength,
+        );
+    };
+    $formats = (string) ($config['allowed_mediatypes'] ?? '');
+    ?>
+    <section class="card" aria-labelledby="create-image-row-<?= $number ?>">
+        <div class="card-header">
+            <h2 class="card-title" id="create-image-row-<?= $number ?>"><?= $escape($lang['image']) ?> <?= $number ?></h2>
+        </div>
+        <div class="card-body fourcms-image-edit-stack">
+            <?php if ($errors !== []): ?>
+                <div class="alert alert-danger mb-0" role="alert">
+                    <?php if (isset($errors['general'])): ?><p class="mb-0"><?= $escape($errors['general']) ?></p><?php endif; ?>
+                    <?php if ($rowFieldErrors !== []): ?>
+                        <p class="fw-semibold mb-1"><?= $escape($edit['review']) ?></p>
+                        <ul class="mb-0">
+                            <?php foreach (array_unique($rowFieldErrors) as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <div class="fourcms-image-edit-form">
+                <div class="fourcms-image-edit-stack">
+                    <fieldset class="fourcms-image-edit-media">
+                        <legend><?= $escape($edit['details']) ?></legend>
+                        <div class="fourcms-image-edit-fields">
+                            <div class="fourcms-image-edit-wide">
+                                <?php $renderField('image_name', $lang['field_image_name'], required: true, maxLength: 255); ?>
+                            </div>
+                            <?php
+                            $renderField('cat_id', $lang['field_category'], options: ['' => $lang['select_category']] + $categories, required: true);
+                            $renderField('user_id', $lang['user'], options: $owners);
+                            $renderField('image_description', $lang['field_description'], 'textarea');
+                            $renderField('image_keywords', $lang['field_keywords'], 'textarea', hint: $edit['keywords_hint']);
+                            ?>
+                        </div>
+                    </fieldset>
+                    <fieldset class="fourcms-image-edit-media">
+                        <legend><?= $escape($copy['visibility']) ?></legend>
+                        <div class="fourcms-image-edit-fields">
+                            <?php
+                            $renderField('image_active', $edit['visible'], options: $yesNo);
+                            $renderField('image_allow_comments', $lang['field_allow_comments'], options: $yesNo);
+                            ?>
+                        </div>
+                    </fieldset>
+                    <?php if ($additional !== []): ?>
+                        <fieldset class="fourcms-image-edit-media">
+                            <legend><?= $escape($edit['additional']) ?></legend>
+                            <div class="fourcms-image-edit-fields">
+                                <?php foreach ($additional as $field => [$label, $type, $required]): ?>
+                                    <?php
+                                    $renderField(
+                                        $field,
+                                        strip_tags($label),
+                                        $type === 'textarea' ? 'textarea' : 'text',
+                                        $type === 'radio' ? $yesNo : null,
+                                        required: (int) $required === 1,
+                                    );
+                                    ?>
+                                <?php endforeach; ?>
+                            </div>
+                        </fieldset>
+                    <?php endif; ?>
+                </div>
+                <div class="fourcms-image-edit-stack">
+                    <fieldset class="fourcms-image-edit-media">
+                        <legend><?= $escape($lang['image_file']) ?></legend>
+                        <p class="form-hint mb-0"><?= $escape($copy['source']) ?></p>
+                        <?php
+                        $renderField('file', $copy['local_file'], 'file', hint: $formats !== '' ? $lang['allowed_mediatypes_desc'] . $formats : '');
+                        $renderField('remote_file', $edit['reference']);
+                        ?>
+                    </fieldset>
+                    <fieldset class="fourcms-image-edit-media">
+                        <legend><?= $escape($lang['thumb'] . ' (' . $copy['optional'] . ')') ?></legend>
+                        <?php
+                        $renderField('thumb_file', $copy['local_file'], 'file', hint: $lang['allowed_mediatypes_desc'] . 'jpg, gif, png');
+                        $renderField('remote_thumb_file', $edit['reference']);
+                        ?>
+                    </fieldset>
+                    <?php $renderField('image_download_url', $lang['field_download_url'], maxLength: 255); ?>
+                </div>
+            </div>
+        </div>
+    </section>
+    <?php
+}
+
+function fourcmsImageCreateRender(
+    array $rows,
+    array $categories,
+    array $owners,
+    array $additional,
+    array $errors = [],
+    array $results = [],
+    string $ticket = '',
+): never {
+    global $lang, $site_sess, $l;
+    $escape = 'fourcmsAdminEscape';
+    $edit = fourcmsImageEditViewCopy();
+    $copy = fourcmsImageCreateViewCopy();
+    $count = count($rows);
+    $overallErrors = $errors[0] ?? [];
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">');
+    ?>
+    <div class="fourcms-image-edit">
+        <form class="card" method="get" action="<?= fourcmsImagesHref('images.php') ?>">
+            <input type="hidden" name="action" value="addimages">
+            <?php if ($site_sess->mode === 'get'): ?>
+                <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
+            <?php endif; ?>
+            <?php if (is_string($l) && $l !== ''): ?>
+                <input type="hidden" name="l" value="<?= $escape($l) ?>">
+            <?php endif; ?>
+            <div class="card-body fourcms-image-edit-fields">
+                <div>
+                    <label class="form-label" for="image-create-count"><?= $escape($copy['count']) ?></label>
+                    <select class="form-select" id="image-create-count" name="num_newimages">
+                        <?php for ($number = 1; $number <= 10; $number++): ?>
+                            <option value="<?= $number ?>"<?= $number === max(1, $count) ? ' selected' : '' ?>><?= $number ?></option>
+                        <?php endfor; ?>
+                    </select>
+                </div>
+                <button class="btn align-self-end" type="submit"><?= $escape($copy['new_batch']) ?></button>
+            </div>
+        </form>
+
+        <?php if ($overallErrors !== []): ?>
+            <div class="alert alert-danger mb-0" role="alert">
+                <?php foreach (array_unique($overallErrors) as $error): ?><p class="mb-0"><?= $escape($error) ?></p><?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($results !== []): ?>
+            <section class="card" aria-labelledby="image-create-results">
+                <div class="card-header">
+                    <h2 class="card-title" id="image-create-results"><?= $escape($copy['results']) ?></h2>
+                </div>
+                <ul class="list-group list-group-flush" role="list">
+                    <?php foreach ($results as $number => $result): ?>
+                        <li class="list-group-item fourcms-image-edit-heading">
+                            <?php if ($number > 0): ?><strong><?= $escape($lang['image']) ?> <?= (int) $number ?></strong><?php endif; ?>
+                            <span class="text-break"><?= $escape($result['message']) ?></span>
+                            <?php if ($result['id'] !== null): ?>
+                                <a class="btn btn-sm ms-lg-auto" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . (int) $result['id']) ?>"
+                                    aria-label="<?= $escape($lang['edit'] . ' · ' . $lang['image'] . ' ' . (int) $result['id']) ?>"><?= $escape($lang['edit']) ?></a>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
+
+        <?php if ($rows !== [] && $categories === []): ?>
+            <div class="card">
+                <div class="card-body">
+                    <p><?= $escape($copy['empty']) ?></p>
+                    <a class="btn btn-primary" href="<?= fourcmsImagesHref('categories.php?action=addcat') ?>"><?= $escape($lang['nav_categories_add']) ?></a>
+                </div>
+            </div>
+        <?php elseif ($rows !== []): ?>
+            <?php if ($errors !== [] || $results !== []): ?>
+                <p class="alert alert-info mb-0" role="status"><?= $escape($copy['reselect']) ?></p>
+            <?php endif; ?>
+            <form class="fourcms-image-edit-stack" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref('images.php?action=saveimages') ?>">
+                <?php fourcmsImagesToken(); ?>
+                <input type="hidden" name="num_newimages" value="<?= $count ?>">
+                <input type="hidden" name="batch_ticket" value="<?= $escape($ticket) ?>">
+                <?php foreach ($rows as $number => $values): ?>
+                    <?php fourcmsImageCreateRow((int) $number, $values, $categories, $owners, $additional, $errors[$number] ?? []); ?>
+                <?php endforeach; ?>
+                <div class="fourcms-image-edit-actions">
+                    <a class="btn" href="<?= fourcmsImagesHref('images.php?action=modifyimages') ?>"><?= $escape($edit['cancel']) ?></a>
+                    <button class="btn btn-primary" type="submit"><?= $escape($lang['nav_images_add']) ?></button>
+                </div>
+            </form>
+        <?php endif; ?>
+    </div>
+    <?php
+    show_admin_footer();
+    exit;
+}

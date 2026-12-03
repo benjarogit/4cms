@@ -1,39 +1,51 @@
 {
   "path": "admin/images.php",
-  "after": "e3b2648e04b6bf0b6aaa21fe401fbb39008063bdad083d88ceb404b5a6e7db25",
+  "after": "555393f29261a9f1ba8e27ec32e72c0135f7b6e5b370805d2b14a3b0d287ed96",
   "inputs": {
     "0ea7b3853b622bcd016b9515c6ccb8d4f68a00e68f1d0596d56e00240d0a52a9": [
       {
-        "offset": 29492,
-        "length": 11755,
-        "text": ""
-      },
-      {
         "offset": 8052,
-        "length": 12536,
+        "length": 33195,
         "text": ""
       },
       {
-        "offset": 1747,
+        "offset": 1746,
         "length": 496,
         "text": ""
       },
       {
+        "offset": 1609,
+        "length": 0,
+        "text": "if ($action === '' || $action === 'modifyimages' || $action === 'findimages') {\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images-view.php';\n    fourcmsImagesList($action === 'findimages' ? $fourcmsImagesSearch : []);\n}\nif ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n}\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n}\n"
+      },
+      {
         "offset": 1580,
-        "length": 28,
-        "text": "// Preserve search inputs before the legacy bootstrap adds SQL escapes.\n$fourcmsImagesSearch = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\nrequire('admin_global.php');\nif ($action === '' || $action === 'modifyimages' || $action === 'findimages') {\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images-view.php';\n    fourcmsImagesList($action === 'findimages' ? $fourcmsImagesSearch : []);\n}\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n}"
+        "length": 0,
+        "text": "// Preserve search inputs before the legacy bootstrap adds SQL escapes.\n$fourcmsImagesSearch = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\n"
       }
     ],
     "0870afefcfb9f80aa4f29213382e8fd53ae4b59bb74bc8026339456a90785135": [
       {
         "offset": 8005,
-        "length": 12536,
+        "length": 21440,
         "text": ""
       },
       {
-        "offset": 2057,
+        "offset": 2056,
         "length": 0,
-        "text": "\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n}"
+        "text": "}\nif ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n}\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n"
+      }
+    ],
+    "e3b2648e04b6bf0b6aaa21fe401fbb39008063bdad083d88ceb404b5a6e7db25": [
+      {
+        "offset": 8451,
+        "length": 8904,
+        "text": ""
+      },
+      {
+        "offset": 2056,
+        "length": 0,
+        "text": "}\nif ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n"
       }
     ]
   }
