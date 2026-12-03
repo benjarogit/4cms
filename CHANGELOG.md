@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Read and link individual gallery comments
+
+- Image discussions now show the actual number of loaded posts. Each post has a byline, linked date, subject and full-width text. Following a date highlights the post. Existing `#comment` links still work. Long names and subjects wrap on small screens.
+- Removed the nested layout tables, spacer graphic and empty column headings. Empty discussions show a localized message. When replies are allowed and posts exist, a shortcut leads to the form. Reading and posting permissions still apply separately.
+- Expand a member name for account details, status and available contact links. Guests retain their name and role. Moderation actions and administrator-only IP information stay with the relevant post. The existing form, formatting and verification flow remain in place.
+- The optional local demo import adds two labeled guest posts to “Gewebe aus Licht und Schatten”. Repeating it recognizes the unchanged pair. A customized discussion stops that optional step. Omit `--discussion` for subsequent catalogue imports. See the demo README for commands. Sample posts are excluded from the release package.
+- Update the detail route, gallery context, both templates and built CSS together. Review custom `comment_bit.html` changes before integrating. No schema migration is needed. Distribution rights and publication approval remain open.
+- Chromium checked direct links, long text and layout at 320, 390, 768 and 1440 pixels in light or dark system mode. Other engines remain unverified. HTTP tests covered empty, mixed and hidden discussions, member contact visibility, moderation links and form access. Temporary tables verified repeat imports, counter recovery and preservation of edits. All seven recognized route inputs converged. Two rehearsal archives were byte-identical and standalone integration passed. · `f2f8a70` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/discussion-{check84,check85,check86,browser,seed-check,history,distribution}.txt`
+
 ### Preview neighboring images on the detail page
 
 - Previous and next links now show direction, title and an uncropped local thumbnail. The links stack on narrow screens. The title stays usable when a thumbnail is missing or external. Decorative previews have empty alternative text so the title is announced once.

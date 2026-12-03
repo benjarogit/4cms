@@ -2,11 +2,13 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Read and link individual gallery comments · `f2f8a70` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/discussion-{check84,check85,check86,browser,seed-check,history,distribution}.txt`
+
+Chromium checked direct links, long text and layout at 320, 390, 768 and 1440 pixels in light or dark system mode. Other engines remain unverified. HTTP tests covered empty, mixed and hidden discussions, member contact visibility, moderation links and form access. Temporary tables verified repeat imports, counter recovery and preservation of edits. All seven recognized route inputs converged. Two rehearsal archives were byte-identical and standalone integration passed.
+
 Preview neighboring images on the detail page · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
 
 The gallery navigation test follows links in both directions at 320, 768 and 1440 pixels and matches preview filenames to demo titles. HTTP tests check the text link with a missing thumbnail. The original and five recognized earlier route versions produced the same result. Rehearsal archives were byte-identical and standalone integration passed. Browser coverage is limited to Chromium.
-
-Review the discussion area below the image next. The empty state still shows redundant author and comment column headings.
 
 Browse ACP images across subcategories and switch views · `f5ed144` · PHP 8.4.28, PHP 8.5.13, PHP 8.6.0 · `.local/evidence/media-list-` (`http84.txt`, `http85.txt`, `http86.txt`, `browser.txt`, `colors.txt`, `upgrade.txt`, `distribution.txt`)
 

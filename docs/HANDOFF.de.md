@@ -2,11 +2,13 @@
 
 [English](HANDOFF.md)
 
+Einzelne Galeriekommentare lesen und verlinken · `f2f8a70` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/discussion-{check84,check85,check86,browser,seed-check,history,distribution}.txt`
+
+Chromium prüfte Direktlinks, lange Texte und Layout bei 320, 390, 768 und 1440 Pixeln mit heller oder dunkler Systemdarstellung. Andere Browser-Engines bleiben ungeprüft. HTTP-Tests umfassten leere, gemischte und verborgene Diskussionen, Kontaktfreigaben, Moderationslinks und Formularzugriff. Temporäre Tabellen bestätigten wiederholte Importe, Zählerkorrektur und den Erhalt eigener Änderungen. Alle sieben bekannten Eingangsstände der Detailroute ergaben dasselbe Ergebnis. Zwei Testarchive waren bytegleich und die eigenständige Integration gelang.
+
 Vorschau auf benachbarte Bilder in der Detailansicht · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
 
 Der Navigationstest folgt den Links in beide Richtungen bei 320, 768 und 1440 Pixeln und gleicht die Vorschaudateien mit den Demotiteln ab. HTTP-Tests prüfen den Textlink bei fehlender Vorschau. Das Original und fünf bekannte frühere Stände der Detailroute ergaben dasselbe Ergebnis. Die Testarchive waren bytegleich und die eigenständige Integration gelang. Die Browserprüfung beschränkt sich auf Chromium.
-
-Als Nächstes den Kommentarbereich unter dem Bild überarbeiten. Auch bei leerer Diskussion erscheinen noch die überflüssigen Spaltenüberschriften für Autor und Kommentar.
 
 Bilder im ACP über Unterkategorien hinweg finden und die Ansicht wechseln · `f5ed144` · PHP 8.4.28, PHP 8.5.13, PHP 8.6.0 · `.local/evidence/media-list-` (`http84.txt`, `http85.txt`, `http86.txt`, `browser.txt`, `colors.txt`, `upgrade.txt`, `distribution.txt`)
 

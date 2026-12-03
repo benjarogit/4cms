@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Einzelne Galeriekommentare lesen und verlinken
+
+- Die Diskussion zeigt die tatsächliche Anzahl der geladenen Beiträge. Jeder Beitrag erhält eine Autorenzeile, ein verlinktes Datum, einen Betreff und die volle Breite für den Text. Der Datumslink hebt den Beitrag hervor. Bestehende `#comment`-Verweise funktionieren weiter. Lange Namen und Titel brechen auf schmalen Bildschirmen um.
+- Die verschachtelten Layouttabellen, die Abstandsgrafik und leere Spaltenüberschriften entfallen. Eine leere Diskussion zeigt einen lokalisierten Hinweis. Wer schreiben darf, kann bei vorhandenen Beiträgen direkt zum Formular springen. Lese- und Schreibrechte gelten weiterhin getrennt.
+- Ein Klick auf den Mitgliedsnamen öffnet Kontoinformationen, Status und verfügbare Kontaktlinks. Bei Gästen stehen Name und Rolle. Moderationsaktionen und die nur für Administratoren sichtbare IP-Angabe bleiben beim jeweiligen Beitrag. Formular, Formatierung und Verifizierung bleiben erhalten.
+- Der optionale lokale Demoimport ergänzt zwei gekennzeichnete Gastbeiträge zu „Gewebe aus Licht und Schatten“. Ein erneuter Lauf erkennt das unveränderte Paar. Eine individuell bearbeitete Diskussion stoppt diesen optionalen Schritt. Bei späteren Katalogimporten `--discussion` weglassen. Die Demoanleitung enthält die Befehle. Die Beispielbeiträge gehören nicht zum Veröffentlichungspaket.
+- Detailroute, Galeriekontext, beide Vorlagen und gebautes CSS gemeinsam aktualisieren. Eigene Anpassungen an `comment_bit.html` vor der Integration prüfen. Keine Datenbankmigration erforderlich. Vertriebsrechte und Veröffentlichungsfreigabe bleiben offen.
+- Chromium prüfte Direktlinks, lange Texte und Layout bei 320, 390, 768 und 1440 Pixeln mit heller oder dunkler Systemdarstellung. Andere Browser-Engines bleiben ungeprüft. HTTP-Tests umfassten leere, gemischte und verborgene Diskussionen, Kontaktfreigaben, Moderationslinks und Formularzugriff. Temporäre Tabellen bestätigten wiederholte Importe, Zählerkorrektur und den Erhalt eigener Änderungen. Alle sieben bekannten Eingangsstände der Detailroute ergaben dasselbe Ergebnis. Zwei Testarchive waren bytegleich und die eigenständige Integration gelang. · `f2f8a70` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/discussion-{check84,check85,check86,browser,seed-check,history,distribution}.txt`
+
 ### Vorschau auf benachbarte Bilder in der Detailansicht
 
 - Die Links zum vorherigen und nächsten Bild zeigen Richtung, Titel und eine unbeschnittene lokale Vorschau. Auf schmalen Bildschirmen stehen die Links untereinander. Bei fehlenden oder externen Vorschaudateien bleibt der Titel anklickbar. Der leere Alternativtext verhindert, dass Screenreader den Titel doppelt vorlesen.
