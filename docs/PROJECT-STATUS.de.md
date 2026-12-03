@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Das ACP hat eine gemeinsame responsive Seitenleiste mit geöffnetem aktivem Bereich und Fokusübergabe beim Layoutwechsel. `0315c49` · Chromium `.local/evidence/acp-backend-reference-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/acp-final-*.txt`
+
 - Archiv und Git-Tag von 4images 1.11 wurden abgeglichen. Die unveränderte ZIP bleibt die Baseline und entspricht der dokumentierten SHA-256-Prüfsumme. Siehe [Baseline-Nachweis](UPSTREAM-BASELINE.de.md) und [quellengestützte Funktionsmatrix](INVENTORY.de.md).
 - Eigener Entwicklungsstack mit PHP, lokalem Webport und projektspezifischer MariaDB 10.11.19. Der Docker-Standardadresspool war ausgeschöpft. Compose nutzt ein geprüftes, explizit konfiguriertes Subnetz. Die Datenbank veröffentlicht keinen Hostport. Die Anwendung läuft unter [4cms localhost](http://4cms.localhost:8411/).
 - Der [lokale Paketprobelauf](DISTRIBUTION.de.md) erzeugt aus einem festgelegten Commit ein Prüfsummenmanifest und ein separat getestetes ZIP. Die Rechteprüfung für die öffentliche Weitergabe steht aus. Das öffentliche Galerie-Template `default_960px` bietet Schnellsuche und einen nach Kategorierechten gefilterten Baum in der Kopfzeile. Die Demo zeigt verschachtelte Alben mit minimalistischen Motiven.
@@ -32,7 +34,7 @@
 - Die Bildbearbeitung nutzt ein responsives Formular mit geprüften Metadaten, Dateiersatz und Kategorieverschiebung unter der gemeinsamen Sperre.
 - Der gemeinsame Tabler-Rahmen bietet aufklappbare Navigation, eine Übersicht mit hervorgehobener Upload-Warteschlange und die ausdrückliche Auswahl System, Hell und Dunkel.
 
-- Die Revisionen `58b0467`, `2f570f5` und `1f294d9` gliedern die Galerie-Startseite neu und bündeln ACP-Aktionen in einer Leiste. Lokale Browsernachweise stehen in `.local/evidence/home-discovery-*` und `.local/evidence/acp-structure-*`. Der gemeinsame HTTP-Test bestand unter PHP 8.4.28, 8.5.13 und 8.6.0. Einzelne ACP-Abläufe und Galeriedetailseiten brauchen einen abgestimmten Design-Durchgang.
+- Die Revisionen `58b0467`, `2f570f5` und `1f294d9` gliedern die Galerie-Startseite neu und bündeln ACP-Aktionen in der damaligen Leiste. Seit `0315c49` übernimmt das die Seitenleiste. Lokale Browsernachweise stehen in `.local/evidence/home-discovery-*` und `.local/evidence/acp-structure-*`. Der gemeinsame HTTP-Test bestand unter PHP 8.4.28, 8.5.13 und 8.6.0. Einzelne ACP-Abläufe und Galeriedetailseiten brauchen einen abgestimmten Design-Durchgang.
 - Revision `d7cf43b` prüft die Dateiaktivierung und zusammengehörige Wiederherstellung an einer isolierten 4images-1.11-Testinstallation mit PHP 8.4.28, 8.5.13 und 8.6.0. Die Nachweise stehen in `.local/evidence/restructured-gallery-acp-final-php*.txt`.
 
 - Kategorie-Revision `a3b29a4` ergänzt einen kompakten Baum mit Zeilenaktionen und filtert die Positionsauswahl bei verfügbarem JavaScript nach übergeordneter Kategorie. Nachweise stehen in `.local/evidence/category-workspace-http-php*.txt`, `.local/evidence/category-workspace-browser.txt` und `.local/evidence/acp-category-workspace-*.png`.

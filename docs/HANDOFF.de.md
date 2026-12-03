@@ -2,6 +2,8 @@
 
 [English](HANDOFF.md)
 
+Das ACP hat eine gemeinsame responsive Seitenleiste mit geöffnetem aktivem Bereich und Fokusübergabe beim Layoutwechsel. `0315c49` · Chromium `.local/evidence/acp-backend-reference-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/acp-final-*.txt`
+
 Übertrage die von WoltLab inspirierte Aufgabengliederung nach der Kategorieverwaltung auf weitere häufig genutzte ACP-Abläufe. Führe die visuelle Linie von CrozzTube in den gemeinsamen Oberflächen fort. Übertrage die Galeriegestaltung auf Suchergebnisse und weitere öffentliche Übersichten. Die lokale Demo enthält die Revisionen `58b0467`, `2f570f5` und `1f294d9`. Browsernachweise stehen in `.local/evidence/home-discovery-*` und `.local/evidence/acp-structure-*`. HTTP-Nachweise unter PHP 8.4.28, 8.5.13 und 8.6.0 stehen in `.local/evidence/restructured-gallery-acp-final-php*.txt`.
 
 Der öffentliche Bildbetrachter in `default_960px` verwendet Revision `73dd803`. Halte Bild, Aktionsrouten und Navigation zu Nachbarbildern zusammen. Wenn Kommentare sichtbar sind, behält ihr Abschnitt den Anker `#comments`. Die Dateien unter `.local/evidence/public-detail-redesign-*` dokumentieren Chromium und die PHP-Testmatrix.

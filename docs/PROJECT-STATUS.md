@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- The ACP uses a single responsive task sidebar with active branches and keyboard focus transfer. `0315c49` · Chromium `.local/evidence/acp-backend-reference-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/acp-final-*.txt`
+
 - The 4images 1.11 archive and Git tag have been reconciled. The pristine ZIP remains the baseline and matches the recorded SHA-256. See [baseline details](UPSTREAM-BASELINE.md) and [the verified feature inventory](INVENTORY.md).
 - Dedicated development stack with PHP, a local-only web port and project-scoped MariaDB 10.11.19. Docker's default address pool was exhausted. Compose uses a checked, explicit subnet instead. The DB has no host-published port. The active application is at [4cms localhost](http://4cms.localhost:8411/).
 - The [local package rehearsal](DISTRIBUTION.md) builds a checksum inventory and an independently tested ZIP from a pinned commit. Rights review of the public distribution remains open. The public gallery template `default_960px` offers quick search and a permission-aware category tree in its header. The demo shows nested albums with minimalist visuals.
@@ -32,7 +34,7 @@
 - The image editor now uses a responsive form with verified metadata, media replacement and category moves under the shared lock.
 - The shared Tabler frame now has expandable navigation, a queue-first dashboard and an explicit System, Light and Dark switch.
 
-- Revisions `58b0467`, `2f570f5` and `1f294d9` reorganize gallery discovery and group ACP actions in one task bar. Local browser evidence is in `.local/evidence/home-discovery-*` and `.local/evidence/acp-structure-*`. The shared HTTP test passed on PHP 8.4.28, 8.5.13 and 8.6.0. Individual workflows and gallery detail pages still need a coordinated design pass.
+- Revisions `58b0467`, `2f570f5` and `1f294d9` reorganize gallery discovery and group ACP actions in the former task bar, superseded by the sidebar in `0315c49`. Local browser evidence is in `.local/evidence/home-discovery-*` and `.local/evidence/acp-structure-*`. The shared HTTP test passed on PHP 8.4.28, 8.5.13 and 8.6.0. Individual workflows and gallery detail pages still need a coordinated design pass.
 - Revision `d7cf43b` verifies file activation and paired restoration on a disposable installed 4images 1.11 fixture using PHP 8.4.28, 8.5.13 and 8.6.0. See `.local/evidence/restructured-gallery-acp-final-php*.txt`.
 
 - Category revision `a3b29a4` adds a compact row-action tree and filters editor position choices by parent when JavaScript is available. See `.local/evidence/category-workspace-http-php*.txt`, `.local/evidence/category-workspace-browser.txt` and `.local/evidence/acp-category-workspace-*.png`.

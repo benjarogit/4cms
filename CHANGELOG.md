@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### One task sidebar for administration
+
+2026-12-03 · `0315c49`
+
+- The desktop ACP keeps one scrollable sidebar beside the workspace. Direct links expand the relevant group. Library separates category and image tools. This replaces the horizontal flyout and keeps settings links in the same navigation.
+- Below 980 CSS pixels the menu folds into the page. Escape returns focus to its trigger. The trigger stays available during a resize until focus reaches the desktop navigation. Native disclosures keep links usable without JavaScript.
+- Chromium covered widths from 320 to 1440 pixels, both sides of the breakpoint, keyboard use, light and dark appearances and a direct link with scripting disabled. HTTP fixtures passed separately on PHP 8.4.28, 8.5.13 and 8.6.0.
+- Apply the shell, CSS and script together and refresh cached assets. Routes and stored data are unchanged. Other browsers and assistive technology still need release checks.
+
 ### Image viewer on public detail pages
 
 2026-12-03 · `73dd803`

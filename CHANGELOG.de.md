@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eine gemeinsame Seitenleiste für die Verwaltung
+
+2026-12-03 · `0315c49`
+
+- Im Desktop-ACP bleibt eine scrollbare Seitenleiste neben der Arbeitsfläche sichtbar. Direktlinks öffnen die passende Gruppe. Die Bibliothek trennt Kategorie- und Bildwerkzeuge. Die horizontale Ausklappnavigation entfällt. Auch die Einstellungen sind über dieselbe Leiste erreichbar.
+- Unter 980 CSS-Pixeln lässt sich das Menü im Seiteninhalt aufklappen. Escape bringt den Fokus zum Menüschalter zurück. Beim Vergrößern bleibt der Schalter erreichbar, bis der Fokus in die Desktop-Navigation gewechselt ist. Die Gruppen funktionieren auch ohne JavaScript.
+- Chromium prüfte Breiten von 320 bis 1440 Pixeln, beide Seiten des Layoutwechsels, Tastaturbedienung, helle und dunkle Darstellung sowie einen Direktlink ohne JavaScript. Die HTTP-Tests bestanden einzeln unter PHP 8.4.28, 8.5.13 und 8.6.0.
+- Rahmen, CSS und Skript gemeinsam aktualisieren und zwischengespeicherte Dateien erneuern. URLs und gespeicherte Daten bleiben erhalten. Weitere Browser und assistive Technik sind vor der Veröffentlichung noch zu prüfen.
+
 ### Bildbetrachter auf öffentlichen Detailseiten
 
 2026-12-03 · `73dd803`
