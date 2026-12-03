@@ -15,7 +15,7 @@ function removeStagingDirectory(string $path): void
     rmdir($path);
 }
 
-function prepare(string $archivePath, bool $verifyOnly): void
+function readVerifiedArchive(string $archivePath): string
 {
     $baseline = json_decode(file_get_contents(__DIR__ . '/baseline.json'), true, flags: JSON_THROW_ON_ERROR);
     if (!is_file($archivePath) || !is_readable($archivePath)) {
@@ -27,6 +27,74 @@ function prepare(string $archivePath, bool $verifyOnly): void
         || hash('sha256', $archive) !== $baseline['archiveSha256']) {
         throw new RuntimeException('The ZIP does not match the supported 4images 1.11 archive.');
     }
+    return $archive;
+}
+
+function validateArchiveEntries(ZipArchive $zip): void
+{
+    $files = 0;
+    $bytes = 0;
+    $seen = [];
+    for ($index = 0; $index < $zip->numFiles; $index++) {
+        $entry = $zip->statIndex($index);
+        if ($entry === false || !str_starts_with($entry['name'], '4images/')
+            || preg_match('~[[:cntrl:]\\\\:]~', $entry['name'])) {
+            throw new RuntimeException('Unexpected path in the verified ZIP.');
+        }
+        $directory = str_ends_with($entry['name'], '/');
+        $path = $directory ? substr($entry['name'], 0, -1) : $entry['name'];
+        if (isset($seen[$path]) || array_intersect(['', '.', '..'], explode('/', $path)) !== []) {
+            throw new RuntimeException('Ambiguous path in the verified ZIP.');
+        }
+        $seen[$path] = true;
+        if (!$zip->getExternalAttributesIndex($index, $system, $attributes)
+            || ($system === ZipArchive::OPSYS_UNIX
+                && (($attributes >> 16) & 0170000) !== ($directory ? 0040000 : 0100000))) {
+            throw new RuntimeException('Unsupported entry type in the verified ZIP.');
+        }
+        if (!$directory) {
+            $files++;
+            $bytes += $entry['size'];
+        }
+    }
+
+    $baseline = json_decode(file_get_contents(__DIR__ . '/baseline.json'), true, flags: JSON_THROW_ON_ERROR);
+    if ($files !== $baseline['fileCount'] || $bytes !== $baseline['extractedBytes']) {
+        throw new RuntimeException('Unexpected contents in the verified ZIP.');
+    }
+}
+
+function extractVerifiedArchive(string $archive, string $stage): void
+{
+    if (!class_exists(ZipArchive::class)) {
+        throw new RuntimeException('Enable the PHP zip extension for staging.');
+    }
+
+    // Extract the exact bytes verified by readVerifiedArchive, never a reopened user path.
+    $snapshot = $stage . '/original.zip';
+    if (file_put_contents($snapshot, $archive) !== strlen($archive)) {
+        throw new RuntimeException('Could not stage the verified ZIP.');
+    }
+    $zip = new ZipArchive();
+    if ($zip->open($snapshot, ZipArchive::CHECKCONS | ZipArchive::RDONLY) !== true) {
+        throw new RuntimeException('Could not open the staged ZIP.');
+    }
+    try {
+        validateArchiveEntries($zip);
+        if (!$zip->extractTo($stage)) {
+            throw new RuntimeException('Could not extract the staged ZIP.');
+        }
+    } finally {
+        $zip->close();
+    }
+    if (!unlink($snapshot)) {
+        throw new RuntimeException('Could not remove the archive snapshot.');
+    }
+}
+
+function prepare(string $archivePath, bool $verifyOnly): void
+{
+    $archive = readVerifiedArchive($archivePath);
     if ($verifyOnly) {
         fwrite(STDOUT, "Verified 4images 1.11 ZIP.\n");
         return;
@@ -60,22 +128,7 @@ function prepare(string $archivePath, bool $verifyOnly): void
             throw new RuntimeException('Could not create the staging directory.');
         }
         try {
-            // Extract the exact bytes verified above. The original path is never reopened.
-            $snapshot = $stage . '/original.zip';
-            if (file_put_contents($snapshot, $archive) !== strlen($archive)) {
-                throw new RuntimeException('Could not stage the verified ZIP.');
-            }
-            $zip = new ZipArchive();
-            if ($zip->open($snapshot, ZipArchive::CHECKCONS | ZipArchive::RDONLY) !== true) {
-                throw new RuntimeException('Could not open the staged ZIP.');
-            }
-            try {
-                if (!$zip->extractTo($stage)) {
-                    throw new RuntimeException('Could not extract the staged ZIP.');
-                }
-            } finally {
-                $zip->close();
-            }
+            extractVerifiedArchive($archive, $stage);
 
             $env = $local . '/compose.env';
             if (is_link($env) || (file_exists($env) && !is_file($env))) {
@@ -116,6 +169,9 @@ function prepare(string $archivePath, bool $verifyOnly): void
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
+}
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
+    return;
 }
 
 if ($argc < 2 || $argc > 3 || ($argc === 3 && $argv[2] !== '--verify')) {

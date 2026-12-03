@@ -154,6 +154,9 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
+    return;
+}
 if ($argc !== 1 && ($argc !== 2 || $argv[1] !== '--apply')) {
     fwrite(STDERR, "Usage: php dev/patch.php [--apply]\n");
     exit(2);

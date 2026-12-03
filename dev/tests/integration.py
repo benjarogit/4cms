@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -31,7 +32,7 @@ def run(scripts, name, *args, status=0):
 def check(archive, workspace):
     scripts = workspace / "dev"
     scripts.mkdir()
-    for entry in ("prepare.php", "patch.php", "baseline.json"):
+    for entry in ("prepare.php", "patch.php", "integrate.php", "baseline.json"):
         shutil.copyfile(DEV / entry, scripts / entry)
     shutil.copytree(DEV / "patches", scripts / "patches")
 
@@ -40,6 +41,12 @@ def check(archive, workspace):
     changed = bytearray(archive.read_bytes())
     changed[8] ^= 1
     invalid.write_bytes(changed)
+    assert "does not match" in run(scripts, "integrate.php", invalid, "--apply", "invalid", status=1)
+    assert not local.exists()
+    assert "Usage:" in run(scripts, "integrate.php", archive, "--apply", "../outside", status=2)
+    plan = json.loads(run(scripts, "integrate.php", archive, "--plan"))
+    assert plan["original"]["sha256"] == digest(archive.read_bytes())
+    assert not local.exists()
     assert "readable" in run(scripts, "prepare.php", workspace / "missing.zip", status=1)
     assert "does not match" in run(scripts, "prepare.php", invalid, status=1)
     assert "Verified" in run(scripts, "prepare.php", archive, "--verify")
@@ -62,6 +69,58 @@ def check(archive, workspace):
     assert "already exists" in run(scripts, "prepare.php", archive, status=1)
 
     manifests = [json.loads(path.read_text()) for path in sorted((DEV / "patches").glob("*.json"))]
+    original_env = env.read_bytes()
+    assert set(plan["patches"]) == {spec["path"] for spec in manifests}
+    for spec in manifests:
+        assert plan["tree"][spec["path"]] == spec["after"] == plan["patches"][spec["path"]]["sha256"]
+
+    def integrate():
+        return run(scripts, "integrate.php", archive, "--apply", "clean-example")
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: integrate(), range(2)))
+    assert sum(line.startswith("Integrated 4images and 4cms:") for line in results) == 1
+    assert sum(line.startswith("Verified existing integration:") for line in results) == 1
+
+    integrations = local / "integrations"
+    integrated = integrations / "clean-example"
+    assert set(path.name for path in integrations.iterdir()) == {"clean-example"}
+    assert set(path.name for path in integrated.iterdir()) == {"site", "integration.json"}
+    assert json.loads((integrated / "integration.json").read_text()) == plan
+    assert env.read_bytes() == original_env
+    assert {str(path.relative_to(site)): digest(path.read_bytes())
+            for path in site.rglob("*") if path.is_file()} == expected
+    assert all(plan["tree"][str(path.relative_to(integrated / "site"))]
+               == (digest(path.read_bytes()) if path.is_file() else None)
+               for path in (integrated / "site").rglob("*"))
+    assert not (integrated / "site/config.php").exists()
+    assert not (integrated / "site/integration.json").exists()
+    assert "Verified existing integration" in run(scripts, "integrate.php", archive, "--verify", "clean-example")
+    (integrated / "site/install.php").write_bytes(b"local edit")
+    assert "files were preserved" in run(scripts, "integrate.php", archive, "--verify", "clean-example", status=1)
+    assert "files were preserved" in run(scripts, "integrate.php", archive, "--apply", "clean-example", status=1)
+    assert (integrated / "site/install.php").read_bytes() == b"local edit"
+
+    empty = integrations / "empty-target"
+    empty.mkdir()
+    linked = integrations / "link-target"
+    linked.symlink_to(workspace / "nonexistent-integration")
+    assert "preserved" in run(scripts, "integrate.php", archive, "--apply", empty.name, status=1)
+    assert "not a regular directory" in run(scripts, "integrate.php", archive, "--apply", linked.name, status=1)
+    assert list(empty.iterdir()) == [] and linked.is_symlink()
+    assert not list(integrations.glob(".fourcms-integrate-*"))
+
+    asset = next(spec["source"] for spec in manifests if "source" in spec)
+    asset_path = scripts / "patches" / asset
+    contents = asset_path.read_bytes()
+    asset_path.write_bytes(contents + b"\n")
+    try:
+        assert "failed its integrity check" in run(scripts, "integrate.php", archive, "--apply", "broken-input", status=1)
+        assert not (integrations / "broken-input").exists()
+        assert not list(integrations.glob(".fourcms-integrate-*"))
+    finally:
+        asset_path.write_bytes(contents)
+
     def read_target(name):
         target = site / name
         return target.read_bytes() if target.exists() else None
@@ -133,4 +192,4 @@ if __name__ == "__main__":
         raise SystemExit("Usage: python3 dev/tests/integration.py ORIGINAL.zip")
     with tempfile.TemporaryDirectory(prefix="fourcms-integration-") as directory:
         check(Path(sys.argv[1]).resolve(strict=True), Path(directory))
-    print("Archive, staging, conflict, dry-run, patch and retry checks passed.")
+    print("Archive, integration, staging, conflict, dry-run, patch and retry checks passed.")

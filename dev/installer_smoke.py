@@ -45,12 +45,11 @@ def wait_for(check, description):
 def stage(workspace, archive):
     dev = workspace / "dev"
     dev.mkdir()
-    for name in ("prepare.php", "patch.php", "baseline.json"):
+    for name in ("prepare.php", "patch.php", "integrate.php", "baseline.json"):
         shutil.copyfile(ROOT / "dev" / name, dev / name)
     shutil.copytree(ROOT / "dev/patches", dev / "patches")
-    execute(["php", str(dev / "prepare.php"), str(archive)])
-    execute(["php", str(dev / "patch.php"), "--apply"])
-    return workspace / ".local/site"
+    execute(["php", str(dev / "integrate.php"), str(archive), "--apply", "http-fixture"])
+    return workspace / ".local/integrations/http-fixture/site"
 
 
 def check_public_search(request, query):
