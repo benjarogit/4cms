@@ -1,0 +1,86 @@
+"""Verify a local rehearsal ZIP and integrate it independently with the original archive."""
+
+import argparse
+import io
+import json
+import subprocess
+import sys
+import tarfile
+import tempfile
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import package as pack
+
+
+def integrate(site, original, *arguments):
+    return subprocess.check_output(
+        ["php", str(site / "dev/integrate.php"), str(original), *arguments], cwd=site,
+    )
+
+
+def run(original, revision):
+    files, manifest = pack.package_files(revision)
+    digest = manifest["suite_commit"]
+    first = pack.zip_bytes(files, manifest)
+    second_files, second_manifest = pack.package_files(digest)
+    assert first == pack.zip_bytes(second_files, second_manifest)
+
+    with tempfile.TemporaryDirectory(prefix="fourcms-distribution-") as directory:
+        path = Path(directory)
+        candidate = path / "rehearsal.zip"
+        candidate.write_bytes(first)
+        pack.verify_package(candidate, first)
+        try:
+            pack.publish_package(candidate, b"unexpected conflicting build")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("A conflicting package was accepted.")
+        assert candidate.read_bytes() == first
+
+        recovered = path / "from-package"
+        with zipfile.ZipFile(candidate) as archive:
+            names = archive.namelist()
+            assert names == sorted(set(files) | {pack.MANIFEST})
+            received = json.loads(archive.read(pack.MANIFEST))
+            assert received == manifest and received["publication"] == "pending-rights-review"
+            for name in received["files"]:
+                entry = archive.getinfo(name)
+                content = archive.read(entry)
+                row = received["files"][name]
+                assert entry.date_time == pack.FIXED_TIME and entry.compress_type == zipfile.ZIP_STORED
+                assert len(content) == row["bytes"] and pack.sha256(content) == row["sha256"]
+                assert row["rights"] == "pending-review"
+            archive.extractall(recovered)
+
+        reference = path / "from-commit"
+        reference.mkdir()
+        tracked = pack.git("archive", "--format=tar", digest, "--",
+                           "dev/prepare.php", "dev/patch.php", "dev/integrate.php", "dev/baseline.json", "dev/patches")
+        with tarfile.open(fileobj=io.BytesIO(tracked), mode="r:") as archive:
+            archive.extractall(reference, filter="data")
+
+        plan = integrate(reference, original, "--plan")
+        assert integrate(recovered, original, "--plan") == plan
+        assert not (recovered / ".local").exists()
+        assert integrate(recovered, original, "--apply", "standalone").startswith(b"Integrated 4images and 4cms:")
+        assert integrate(recovered, original, "--verify", "standalone").startswith(b"Verified existing integration:")
+        output = recovered / ".local/integrations/standalone"
+        assert (output / "integration.json").read_bytes() == plan
+        assert not (output / "site/config.php").exists()
+        for source in sorted((output / "site").glob("fourcms-setup*.php")):
+            subprocess.run(["php", "-l", str(source)], check=True, capture_output=True)
+    print(f"Verified {len(files)} payload files, byte-identical ZIPs and standalone integration from {digest}.")
+    print(f"Rehearsal ZIP SHA-256 {pack.sha256(first)}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=lambda path: Path(path).resolve(strict=True))
+    parser.add_argument("--revision", default="HEAD")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("run without optimization so regression assertions remain enabled")
+    run(args.archive, args.revision)
