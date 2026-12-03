@@ -4,6 +4,8 @@
 
 Use PHP 8.4 or newer with the zip extension and the [verified 4images 1.11 archive](UPSTREAM-BASELINE.md). The command prepares a fresh file tree for the [browser setup](INSTALLATION.md). It requires temporary space for the extracted archive and the patch plan. It makes no database connection and leaves the running development gallery and its media alone.
 
+The original ZIP is the input, without a prior installation step. Integration extracts it into one private staging tree, replaces or adds files at their intended paths and publishes that same tree as the single gallery. The archive and the 4cms package stay outside the web root.
+
 ```sh
 php dev/integrate.php /path/to/4images1.11.zip --plan
 php dev/integrate.php /path/to/4images1.11.zip --apply example-run1
@@ -17,6 +19,10 @@ php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 Names have 1–63 characters and use lower-case ASCII letters, digits, underscores and hyphens, beginning with a letter or digit. Both `.local` and `.local/integrations` require owner-only access. A handled failure removes the current staging directory. A process killed during staging can leave a hidden `.fourcms-integrate-*` directory. Determine whether the owning process has exited before removing its staging files.
 
 For a new installation, provide only the `site` directory to the web server in an isolated target environment, for example through a dedicated bind mount. Keep the private parent directories and the integration record outside the web root. A PHP worker running under a separate account needs access through the target environment. Then follow the installation guide. The command covers a fresh file integration from the original archive. Modernizing a running gallery, migrating an existing database, upgrading a configured instance and packaging a distribution have separate requirements.
+
+## Development utilities for existing galleries
+
+The following tools belong to local development and recovery experiments. The supported installation uses the original 4images 1.11 ZIP and the fresh setup above.
 
 ## File preflight for an existing gallery
 

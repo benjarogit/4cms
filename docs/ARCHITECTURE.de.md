@@ -42,9 +42,11 @@ Die [AnkerGames-Startseite](https://ankergames.net/) dient als Referenz für die
 
 ## Priorisierte Umsetzung
 
+Der unterstützte Ausgangspunkt ist das separat bezogene, geprüfte 4images-1.11-Archiv. 4cms integriert die Modifikation, bevor der Browserassistent die frische Galerie einrichtet. Ältere Archive und die automatische Übernahme individuell modifizierter Installationen liegen außerhalb dieses Umfangs. Die bisherigen Versuche zu Migration und Dateiwiederherstellung bleiben für die Entwicklung im Checkout.
+
 1. **Baseline und Isolation.** Upstream-ZIP reproduzieren, Dateibestand pflegen, PHP-Diagnosen erfassen und tatsächliche Ergebnisse dokumentieren. Referenzinstallation von Suite-Quellen trennen.
 2. **Kern und Integration.** Prüffähiges Patch-Verfahren für Bootstrap, Diagnosen, Medien, Datenbank und Anmeldung ausbauen. Regressionstests, Konflikterkennung, sichere Wiederherstellung und unabhängige Reviews ergänzen. Originalverhalten vor Änderungen mit synthetischen Daten erfassen.
-3. **Einrichtung und Migration.** Sicheren Installationsablauf und geprüfte Sicherungen umsetzen. Zuerst Neuinstallation, anschließend kontrollierte Modernisierungen und Aktualisierungen mit wiederherstellbaren Migrationsschritten nachweisen.
+3. **Neuinstallation.** Den vollständigen Ablauf vom unterstützten Originalarchiv über die Integration und die Browser-Einrichtung bis zum ersten Aufruf von Galerie und ACP prüfen.
 4. **Administration.** Frames durch ein gemeinsames Tabler-Layout ersetzen. Aktionen übernehmen und für jede Seite Berechtigungen, Barrierefreiheit, responsive Darstellung und echte Daten prüfen.
 5. **Galerie.** Bestehende Galerie-, Such-, Konto- und Interaktionspfade mit Flowbite, Tastaturbedienung, Hell-/Dunkelmodus und lokalen Medienassets umsetzen. Verhalten auf Mobilgeräten und Desktop, Barrierefreiheit und Leistung messen.
 6. **Release-Kandidat.** Vollständige Support-Matrix unter PHP 8.4, 8.5 und 8.6 testen. Chromium, Firefox und WebKit, soweit verfügbar, mit den vorgesehenen Viewportbreiten prüfen. Funktionen, Integrationen, Updates und Wiederherstellung, Abhängigkeiten, WCAG 2.2 AA und klassisches Hosting abdecken. Ein rechtlich geprüftes separates Paket reproduzierbar bauen und mit einer sauberen Eingabe testen. Neue fachliche Erweiterungen beginnen nach gesonderter Beauftragung.

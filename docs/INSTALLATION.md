@@ -2,7 +2,7 @@
 
 [Deutsch](INSTALLATION.de.md)
 
-Use the browser installer after [integrating the verified 4images 1.11 archive](INTEGRATION.md). The browser route configures a fresh gallery. The roadmap tracks installation over an existing gallery, updates, and repair. Keep any existing configuration, database and media backed up before working on an existing gallery.
+4cms requires the separately obtained, unmodified 4images 1.11 ZIP. The integration step extracts the original and applies the suite. Run the browser installer on that integrated site to create a fresh gallery with an unused database prefix. Existing installations and customised catalogues are outside the supported installation path. [Integration guide](INTEGRATION.md) · [Archive provenance](UPSTREAM-BASELINE.md)
 
 ## Prepare the host
 

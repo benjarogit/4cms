@@ -2,7 +2,7 @@
 
 [Deutsch](DISTRIBUTION.de.md)
 
-The local rehearsal ZIP is built from a single Git commit. It contains the suite files needed for a fresh integration, setup documentation, built assets, notices and Migration 001. The recipient supplies the verified 4images archive separately. The rehearsal is for internal integration testing, with publication rights still under review. [Integration guide](INTEGRATION.md) · [Component rights](THIRD-PARTY-LICENSES.md)
+The local rehearsal ZIP is built from a single Git commit. It contains the suite files needed for a fresh integration, setup documentation, built assets and notices. The recipient supplies the verified original 4images 1.11 ZIP separately. This package supports a fresh gallery. The rehearsal is for internal integration testing, with publication rights still under review. [Integration guide](INTEGRATION.md) · [Component rights](THIRD-PARTY-LICENSES.md)
 
 ## Build and verify
 

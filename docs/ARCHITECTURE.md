@@ -42,9 +42,11 @@ Use the [AnkerGames start page](https://ankergames.net/) as a reference for the 
 
 ## Prioritized delivery
 
+The supported starting point is the separately obtained, verified 4images 1.11 archive. The suite integrates it before browser setup creates a fresh gallery. Older archives and automatic migration of customised installations are outside this support scope. Prior migration and file-recovery experiments remain in the checkout for development.
+
 1. **Baseline and isolation.** Reproduce the upstream ZIP, maintain the file inventory, run PHP diagnostics and record actual results. Keep the reference installation separated from suite source.
 2. **Core and integration.** Expand the verified patch model across bootstrap, diagnostics, media, database and authentication. Add per-operation regressions, conflict detection, safe recovery and independent review. Capture original behavior on synthetic data before revising it.
-3. **Setup and migration.** Implement the secure setup lifecycle and verified backups. Prove a fresh install and then controlled upgrades with recoverable migration steps.
+3. **Fresh setup.** Verify the complete path from the supported archive through integration, browser setup, and the first gallery and administrator requests.
 4. **Administration.** Replace frames with a shared Tabler shell. Port actions and check authorization, accessibility, responsive behavior and real data for every screen.
 5. **Gallery.** Port existing gallery, discovery, account and interaction paths to Flowbite with keyboard navigation, light/dark mode and local media assets. Measure mobile/desktop behavior, accessibility and performance.
 6. **Release candidate.** Test the full support matrix on PHP 8.4, 8.5 and 8.6. Test Chromium, Firefox and WebKit across the specified viewport widths where available. Cover full functionality, integrations, update/recovery, dependencies, WCAG 2.2 AA and classic hosting. Rebuild and test a rights-reviewed standalone package using a clean input. Future functional extensions begin after separate commissioning.

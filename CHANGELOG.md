@@ -8,6 +8,13 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Fresh 4cms setup from the original 4images 1.11 ZIP
+
+2026-12-03 · `5a8a75b`
+
+- Narrowed the supported installation path to a fresh gallery created from the separately supplied, verified 4images 1.11 archive. The integration extracts the archive into one private staging tree and publishes that tree for browser setup. Migration 001 has been removed from the rehearsal package and kept in the source checkout as local development work. [Installation guide](docs/INSTALLATION.md)
+- Enlarged the home page's featured image, kept the complete image visible, and removed the outer panel around the introduction. The featured picture now has more room beside the gallery title on desktop and fits the available width on mobile. Chromium verified width, image and theme behaviour from 320 to 1440 px.
+
 ### Managed-file activation and rollback for an existing gallery
 
 2026-12-03 · `694d453`

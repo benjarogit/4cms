@@ -8,6 +8,13 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Frische 4cms-Galerie aus der Original-ZIP von 4images 1.11
+
+2026-12-03 · `5a8a75b`
+
+- Der unterstützte Installationsweg führt jetzt über eine frische Galerie aus der separat bezogenen, geprüften ZIP von 4images 1.11. Die Integration entpackt das Archiv in einen privaten Dateibaum und stellt diesen für die Browser-Einrichtung bereit. Migration 001 entfällt im Paketprobelauf und bleibt als lokaler Entwicklungsstand im Checkout. [Installationsanleitung](docs/INSTALLATION.de.md)
+- Das hervorgehobene Bild auf der Startseite erhält mehr Platz, bleibt vollständig sichtbar und braucht keinen zusätzlichen Außenrahmen um den Einleitungsbereich. Auf Desktop steht das Bild neben dem Galerietitel. Auf schmalen Bildschirmen passt es sich der verfügbaren Breite an. Chromium prüfte Bilddarstellung, Breite und den automatisch gewählten Hell- und Dunkelmodus von 320 bis 1440 px.
+
 ### Verwaltete Dateien einer bestehenden Galerie aktivieren oder zurückrollen
 
 2026-12-03 · `694d453`

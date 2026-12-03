@@ -4,6 +4,8 @@
 
 Verwende PHP ab 8.4 mit der ZIP-Erweiterung und das [geprüfte 4images-1.11-Archiv](UPSTREAM-BASELINE.de.md). Der Befehl erzeugt einen frischen Dateibaum für die [Browser-Einrichtung](INSTALLATION.de.md). Er braucht temporären Platz für Archivinhalt und Patchplan. Dabei verbindet er sich mit keiner Datenbank. Die laufende Entwicklungsgalerie und ihre Medien bleiben erhalten.
 
+Die Original-ZIP ist der Ausgangspunkt der Einrichtung. Die Integration entpackt sie in ein privates Verzeichnis, ersetzt oder ergänzt Dateien an den vorgesehenen Pfaden und stellt denselben Dateibaum als einzige Galerie bereit. Das Archiv und das 4cms-Paket bleiben außerhalb des Webroots.
+
 ```sh
 php dev/integrate.php /path/to/4images1.11.zip --plan
 php dev/integrate.php /path/to/4images1.11.zip --apply example-run1
@@ -17,6 +19,10 @@ php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 Namen haben 1–63 Zeichen. Sie verwenden kleingeschriebene ASCII-Buchstaben, Ziffern, Unterstriche und Bindestriche und beginnen mit einem Buchstaben oder einer Ziffer. Für `.local` und `.local/integrations` benötigt ausschließlich der Eigentümer Zugriff. Nach einem behandelten Fehler räumt der Befehl das aktuelle Vorbereitungsverzeichnis auf. Ein hart beendeter Prozess kann ein verstecktes Verzeichnis mit dem Namensmuster `.fourcms-integrate-*` hinterlassen. Prüfe vor dem Entfernen, ob der zugehörige Prozess beendet wurde.
 
 Stelle für eine Neuinstallation nur `site` in einer isolierten Zielumgebung für den Webserver bereit, etwa über einen eigenen Bind-Mount. Die privaten Elternverzeichnisse und das Integrationsprotokoll bleiben außerhalb des Webroots. Ein PHP-Prozess mit separatem Konto benötigt Zugriff über die Zielumgebung. Folge danach der Installationsanleitung. Der Befehl deckt die frische Dateiintegration aus dem Originalarchiv ab. Für die Modernisierung einer laufenden Galerie, die Migration einer vorhandenen Datenbank, die Aktualisierung einer eingerichteten Instanz und die Paketierung gelten eigene Anforderungen.
+
+## Entwicklungswerkzeuge für bestehende Galerien
+
+Die folgenden Werkzeuge gehören zu lokalen Entwicklungs- und Wiederherstellungsversuchen. Der unterstützte Installationsweg verwendet die Original-ZIP von 4images 1.11 und die oben beschriebene Neuinstallation.
 
 ## Dateiprüfung für eine bestehende Galerie
 
