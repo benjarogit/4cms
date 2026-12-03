@@ -1,0 +1,18 @@
+{
+  "path": "index.php",
+  "after": "d04b1d1f28e0cff75191fc5c47937948ddbf5b001bc0aa7cc056a0acab44f2c2",
+  "inputs": {
+    "2951048f32312499e1d965a576495d7c269875362c2a9519f47eb8c5691863f6": [
+      {
+        "offset": 5133,
+        "length": 18,
+        "text": "if ($config['template_dir'] === 'default_960px') {\n  $new_images = '';\n  if (!$num_rows) {\n    $new_images = '<p class=\"fourcms-gallery-empty\">' . $lang['no_new_images'] . '</p>';\n  } else {\n    $new_images = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n    while ($image_row = $site_db->fetch_array($result)) {\n      show_image($image_row);\n      $new_images .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    $new_images .= '</ul>';\n  }\n} elseif (!$num_rows)  {"
+      },
+      {
+        "offset": 4871,
+        "length": 116,
+        "text": "WHERE i.image_active = 1 AND c.cat_id = i.cat_id AND i.cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\")\"\n        . ($config['template_dir'] === 'default_960px' ? \" AND i.cat_id NOT IN (\" . get_auth_cat_sql('auth_viewimage', 'NOTIN') . \")\" : \"\") . \""
+      }
+    ]
+  }
+}

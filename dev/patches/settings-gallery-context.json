@@ -1,12 +1,84 @@
 {
   "path": "includes/page_header.php",
-  "after": "8b2f3d0ce4abc80b27b523816b64e4876a05e9236f8625edde8b7083495705ca",
+  "after": "3d3f953f2cee8194e2fc4d23ea2cce4d730b3f721145d0258dd0b4df683d758d",
   "inputs": {
+    "8b2f3d0ce4abc80b27b523816b64e4876a05e9236f8625edde8b7083495705ca": [
+      {
+        "offset": 11079,
+        "length": 61,
+        "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);"
+      },
+      {
+        "offset": 9889,
+        "length": 21,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
+      },
+      {
+        "offset": 8998,
+        "length": 21,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
+      },
+      {
+        "offset": 7762,
+        "length": 27,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n  require ROOT_PATH . 'includes/fourcms-gallery-context.php';\n}\n\n// Replace Globals in $lang"
+      },
+      {
+        "offset": 3049,
+        "length": 47,
+        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }"
+      },
+      {
+        "offset": 2266,
+        "length": 47,
+        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {"
+      },
+      {
+        "offset": 2030,
+        "length": 18,
+        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n$total_images = 0;"
+      }
+    ],
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
+      {
+        "offset": 10712,
+        "length": 61,
+        "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);"
+      },
+      {
+        "offset": 9522,
+        "length": 21,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
+      },
+      {
+        "offset": 8631,
+        "length": 21,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
+      },
+      {
+        "offset": 7395,
+        "length": 27,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n  require ROOT_PATH . 'includes/fourcms-gallery-context.php';\n}\n\n// Replace Globals in $lang"
+      },
       {
         "offset": 4556,
         "length": 38,
         "text": "  \"site_name\" => strtr(\n    htmlspecialchars($config['site_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n    [\"\\\\\" => '&#92;', \"\\u{2028}\" => '&#8232;', \"\\u{2029}\" => '&#8233;']\n  ),\n  \"site_name_script\" => json_encode(\n    html_entity_decode($config['site_name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),\n    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE\n  ),"
+      },
+      {
+        "offset": 3049,
+        "length": 47,
+        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }"
+      },
+      {
+        "offset": 2266,
+        "length": 47,
+        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {"
+      },
+      {
+        "offset": 2030,
+        "length": 18,
+        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n$total_images = 0;"
       }
     ]
   }

@@ -51,6 +51,73 @@ def stage(workspace, archive):
     return workspace / ".local/site"
 
 
+def check_public_gallery(request, query, site, cache_enabled):
+    status, empty, _ = request("/", jar="/tmp/modern-gallery.cookies")
+    theme = re.search(r'<select[^>]*data-gallery-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
+    require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', empty)
+            and theme and re.findall(r'<option value="([^"]+)"', theme[1]) == ["system", "light", "dark"]
+            and 'fourcms-gallery.css' in empty and 'fourcms-tabler.min.css' not in empty
+            and 'href="http://www.4homepages.de"' in empty and 'Powered by <b>4images</b>' in empty,
+            "The gallery frame did not use local scoped assets, preserve credit or render the three preferences.")
+    require("No categories found." in empty and 'class="fourcms-gallery-grid"' not in empty
+            and 'name="search_keywords"' in empty and 'search_new_images=1' in empty,
+            "The empty start page lost its search, category or latest-image navigation.")
+    style_status, style, _ = request("/templates/default_960px/fourcms-gallery.css")
+    require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
+            "The compiled local Flowbite and Tailwind stylesheet did not load.")
+
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewimage) VALUES "
+          "(1811,'Coastal studies','Fixture collection',0),(1812,'Restricted studies','',9);")
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+          "image_media_file,image_thumb_file,image_date) VALUES "
+          "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',1700000020);")
+    status, restricted, _ = request("/", jar="/tmp/modern-gallery.cookies")
+    require(status == 200 and "Restricted studies" in restricted and "Restricted fixture image" not in restricted
+            and 'id="fourcms-gallery-random"' not in restricted,
+            "The gallery exposed a restricted image when it was the only random candidate.")
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+          "image_media_file,image_thumb_file,image_date) VALUES "
+          "(1811,1811,'Harbour & light','Synthetic gallery fixture','',1,'harbour.png','harbour.png',1700000010);")
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==")
+    for base in ("media", "thumbnails"):
+        path = site / "data" / base / "1811"
+        path.mkdir()
+        (path / "harbour.png").write_bytes(png)
+    status, home, _ = request("/", jar="/tmp/modern-gallery.cookies")
+    require(status == 200 and 'class="fourcms-gallery-category-grid"' in home
+            and 'class="fourcms-gallery-grid"' in home and "Coastal studies" in home
+            and "Harbour &amp; light" in home and "Restricted fixture image" not in home
+            and 'id="fourcms-gallery-random"' in home
+            and "thumbnails/1811/harbour.png" in home and "details.php?image_id=1811" in home,
+            "Home grids lost visible images or exposed a view-restricted image.")
+    for path in ("/categories.php?cat_id=1811", "/details.php?image_id=1811", "/search.php", "/top.php"):
+        status, page, _ = request(path, jar="/tmp/modern-gallery.cookies")
+        require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', page) and 'id="copyright"' in page,
+                f"The shared gallery frame did not render on {path}.")
+    if cache_enabled:
+        query("UPDATE fixture_categories SET auth_viewcat=9, auth_viewimage=9 WHERE cat_id=1811;")
+        status, revoked, _ = request("/", jar="/tmp/modern-gallery.cookies")
+        require(status == 200 and "Coastal studies" not in revoked and "Harbour &amp; light" not in revoked,
+                "The gallery displayed stale categories or media after permissions changed with caching enabled.")
+        query("UPDATE fixture_categories SET auth_viewcat=0, auth_viewimage=0 WHERE cat_id=1811;")
+    status, spanish, _ = request("/?l=spanish", jar="/tmp/modern-gallery-language.cookies")
+    require(status == 200 and '<html lang="es"' in spanish
+            and re.search(r'class="fourcms-gallery-brand [^"]*" href="[^"]*index\.php\?[^"]*l=spanish', spanish),
+            "The gallery did not expose or preserve the selected language on its home link.")
+    query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
+    status, alternate, _ = request("/", jar="/tmp/gallery-alternate-theme.cookies")
+    require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,
+            "The alternate installed template did not keep its own assets.")
+    query("UPDATE fixture_settings SET setting_value='default_960px' WHERE setting_name='template_dir';"
+          " DELETE FROM fixture_images WHERE image_id IN (1811,1812);"
+          " DELETE FROM fixture_categories WHERE cat_id IN (1811,1812);")
+    for base in ("media", "thumbnails"):
+        path = site / "data" / base / "1811"
+        (path / "harbour.png").unlink()
+        path.rmdir()
+    print("Public gallery: local assets, three modes, empty and populated grids, permissions, shared routes and alternate theme passed.")
+
+
 def check_dashboard(request, query, site):
     status, empty, _ = request("/admin/home.php")
     require(status == 200 and empty.count("No entries found.") == 5,
@@ -1181,6 +1248,16 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if read_only:
+            config_contents = config_path.read_text(encoding="utf-8")
+            require(config_contents.endswith("?>"), "Fixture config did not end with a PHP closing tag.")
+            config_path.write_text(config_contents[:-2] + "$cache_enable = 1;\n?>", encoding="utf-8")
+            try:
+                check_public_gallery(request, query, site, cache_enabled=True)
+            finally:
+                config_path.write_text(config_contents, encoding="utf-8")
+        else:
+            check_public_gallery(request, query, site, cache_enabled=False)
         check_dashboard(request, query, site)
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)

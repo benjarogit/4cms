@@ -29,7 +29,7 @@ function planLocalPatches(string $site): array
             if ($contents === false || hash('sha256', $contents) !== $manifest['after']) {
                 throw new RuntimeException('Local asset failed its integrity check: ' . $relative);
             }
-            if (!file_exists($target)) {
+            if (!file_exists($target) && !isset($manifest['replaceInputs'])) {
                 $changes[$target] = ['contents' => $contents, 'create' => true];
                 continue;
             }
@@ -45,6 +45,11 @@ function planLocalPatches(string $site): array
         $digest = hash('sha256', $original);
         if ($digest === $manifest['after']) {
             $changes[$target] = null;
+            continue;
+        }
+        // A complete, checksummed asset can replace an explicitly known pre-image.
+        if (isset($manifest['source']) && in_array($digest, $manifest['replaceInputs'] ?? [], true)) {
+            $changes[$target] = ['contents' => $contents, 'create' => false];
             continue;
         }
         $edits = $manifest['inputs'][$digest] ?? null;

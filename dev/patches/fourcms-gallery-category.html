@@ -1,0 +1,9 @@
+<article class="fourcms-gallery-category">
+  <div class="fourcms-gallery-category-heading flex flex-wrap items-baseline gap-2">
+    <h3><a href="{cat_url}">{cat_name}</a></h3>
+    <span class="fourcms-gallery-category-count">({num_images})</span>
+    {if cat_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif cat_is_new}
+  </div>
+  {if cat_description}<div class="fourcms-gallery-category-description">{cat_description}</div>{endif cat_description}
+  {if sub_cats}<div class="fourcms-gallery-category-sub">{sub_cats}</div>{endif sub_cats}
+</article>

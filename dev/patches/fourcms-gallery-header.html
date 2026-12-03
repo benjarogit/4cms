@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="{fourcms_gallery_language}" dir="{direction}">
+<head>
+  <meta charset="{charset}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{prepend_head_title}{site_name}</title>
+  <meta name="description" content="{detail_meta_description}{site_name}">
+  <meta name="keywords" content="{detail_meta_keywords}">
+  <meta name="robots" content="index,follow">
+  <meta name="revisit-after" content="10 days">
+  <meta http-equiv="imagetoolbar" content="no">
+  <script src="{template_url}/fourcms-gallery.js"></script>
+  <link rel="stylesheet" href="{template_url}/style.css">
+  <link rel="stylesheet" href="{template_url}/fourcms-gallery.css">
+  <link rel="shortcut icon" href="{home_url}favicon.ico">
+  {if has_rss}<link rel="alternate" type="application/rss+xml" title="{rss_title}" href="{rss_url}">{endif has_rss}
+  <script>
+    var captcha_reload_count = 0;
+    var captcha_image_url = "{url_captcha_image}";
+
+    function new_captcha_image() {
+      var image = document.getElementById("captcha_image");
+      var input = document.getElementById("captcha_input");
+      if (!image || !input) return;
+      var separator = captcha_image_url.indexOf("?") === -1 ? "?" : "&";
+      image.src = captcha_image_url + separator + "c=" + captcha_reload_count++;
+      input.value = "";
+      input.focus();
+    }
+
+    function opendetailwindow() {
+      window.open("", "detailwindow", "toolbar=no,scrollbars=yes,resizable=no,width=680,height=480");
+    }
+
+    document.oncontextmenu = function () {
+      alert("© Copyright by " + {site_name_script});
+      return false;
+    };
+  </script>
+</head>
+<body class="fourcms-gallery min-h-screen">
+  <a class="fourcms-gallery-skip" href="#fourcms-gallery-content">{fourcms_gallery_skip}</a>
+  <header class="fourcms-gallery-header">
+    <div class="fourcms-gallery-frame fourcms-gallery-masthead">
+      <a class="fourcms-gallery-brand inline-flex items-center gap-3" href="{url_home}">
+        <svg class="fourcms-gallery-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <path d="M7 14V8h7m8 0h7v6m0 8v6h-7m-8 0H7v-6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="m11 24 6-7 4 4 3-3 3 6H11z" fill="currentColor"/>
+          <circle cx="23" cy="14" r="2" fill="currentColor"/>
+        </svg>
+        <span>4images</span>
+      </a>
+      <details class="fourcms-gallery-nav" open>
+        <summary>{fourcms_gallery_menu}</summary>
+        <nav class="fourcms-gallery-nav-links flex flex-wrap items-center" aria-label="{fourcms_gallery_menu}">
+          <a href="{url_new_images}">{lang_new_images}</a>
+          <a href="{url_top_images}">{lang_top_images}</a>
+          <a href="{url_search}">{lang_search}</a>
+        </nav>
+      </details>
+      <label class="fourcms-gallery-theme" data-gallery-theme-control hidden>
+        <span>{fourcms_gallery_appearance}</span>
+        <select data-gallery-theme>
+          <option value="system">{fourcms_gallery_system}</option>
+          <option value="light">{fourcms_gallery_light}</option>
+          <option value="dark">{fourcms_gallery_dark}</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="fourcms-gallery-main fourcms-gallery-frame" id="fourcms-gallery-content" tabindex="-1">

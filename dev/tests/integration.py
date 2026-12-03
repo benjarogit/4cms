@@ -89,6 +89,14 @@ def check(archive, workspace):
         assert new_file.read_text() == "custom file"
         new_file.unlink()
 
+    replacements = [spec["path"] for spec in manifests if "replaceInputs" in spec]
+    if replacements:
+        target = site / replacements[0]
+        target.unlink()
+        assert "Missing or non-regular local patch target" in run(scripts, "patch.php", "--apply", status=1)
+        assert not target.exists()
+        target.write_bytes(sources[replacements[0]])
+
     assert run(scripts, "patch.php", "--apply").count("Applied patch") == len(manifests)
     assert all(digest((site / spec["path"]).read_bytes()) == spec["after"] for spec in manifests)
     assert run(scripts, "patch.php", "--apply").count("Already patched") == len(manifests)

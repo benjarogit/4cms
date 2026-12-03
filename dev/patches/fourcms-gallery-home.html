@@ -1,0 +1,60 @@
+{header}
+<div class="fourcms-gallery-home">
+  <div class="fourcms-gallery-home-intro">
+    <div class="min-w-0">
+      <div class="fourcms-gallery-trail">{clickstream}</div>
+      <h1>{site_name}</h1>
+      <div class="fourcms-gallery-stats">{lang_site_stats}</div>
+    </div>
+    <form method="post" action="{url_search}" class="fourcms-gallery-search">
+      <label for="fourcms-gallery-search">{lang_search}</label>
+      <div class="fourcms-gallery-search-fields flex min-w-0 items-center gap-2">
+        <input id="fourcms-gallery-search" type="search" name="search_keywords">
+        <button type="submit" name="submit" value="{lang_search}">{lang_search}</button>
+      </div>
+      <a href="{url_search}">{lang_advanced_search}</a>
+    </form>
+  </div>
+
+  {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
+
+  <div class="fourcms-gallery-home-layout">
+    <div class="fourcms-gallery-home-content min-w-0">
+      <section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-latest">
+        <div class="fourcms-gallery-section-heading flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="fourcms-gallery-latest">{lang_new_images}</h2>
+          <a href="{url_top_images}">{lang_top_images}</a>
+        </div>
+        {new_images}
+      </section>
+
+      {if categories}
+      <section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-categories">
+        <h2 id="fourcms-gallery-categories">{lang_categories}</h2>
+        {categories}
+      </section>
+      {endif categories}
+
+      <div class="fourcms-gallery-browse-tools flex flex-wrap items-center">
+        {category_dropdown_form}
+        {setperpage_dropdown_form}
+      </div>
+    </div>
+
+    <aside class="fourcms-gallery-home-aside min-w-0">
+      {if random_image}
+      <section class="fourcms-gallery-random" aria-labelledby="fourcms-gallery-random">
+        <h2 id="fourcms-gallery-random">{lang_random_image}</h2>
+        <div class="fourcms-gallery-random-content">{random_image}</div>
+      </section>
+      {endif random_image}
+
+      <section class="fourcms-gallery-account" aria-labelledby="fourcms-gallery-account">
+        <h2 id="fourcms-gallery-account">{lang_registered_user}</h2>
+        {user_box}
+      </section>
+      {whos_online}
+    </aside>
+  </div>
+</div>
+{footer}
