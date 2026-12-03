@@ -72,15 +72,13 @@
 
     {if allow_comments}
     <section class="fourcms-detail-comments" id="comments" aria-labelledby="fourcms-detail-comments">
-      <h2 id="fourcms-detail-comments">{lang_comments}</h2>
-      <table class="fourcms-detail-comment-table" aria-labelledby="fourcms-detail-comments">
-        <colgroup><col class="fourcms-detail-comment-author"><col></colgroup>
-        <thead>
-          <tr><th scope="col">{lang_author}</th><th scope="col">{lang_comment}</th></tr>
-        </thead>
-        <tbody>{comments}</tbody>
-      </table>
-      {if comment_form}<div class="fourcms-detail-comment-form">{comment_form}</div>{endif comment_form}
+      <div class="fourcms-discussion-heading">
+        <h2 id="fourcms-detail-comments">{fourcms_discussion_label} <span>{fourcms_comment_count}</span></h2>
+        {if fourcms_jump_to_form}<a href="#fourcms-write-comment">{lang_post_comment}</a>{endif fourcms_jump_to_form}
+      </div>
+      {if fourcms_has_comments}{comments}{endif fourcms_has_comments}
+      {ifnot fourcms_has_comments}<p class="fourcms-discussion-empty">{fourcms_no_comments}</p>{endifnot fourcms_has_comments}
+      {if comment_form}<div class="fourcms-detail-comment-form" id="fourcms-write-comment" tabindex="-1">{comment_form}</div>{endif comment_form}
     </section>
     {endif allow_comments}
   </div>

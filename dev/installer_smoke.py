@@ -1140,7 +1140,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     status, detail, _ = request(detail_route, jar=jar)
     require(status == 200 and '<article class="fourcms-gallery-detail">' in detail
             and '<h1>Harbour &amp; light</h1>' in detail and "media/1811/harbour.png" in detail
-            and "Synthetic gallery fixture" in detail and "Harbour notes" in detail and 'name="comment1811"' in detail
+            and "Synthetic gallery fixture" in detail and "Harbour notes" in detail and 'id="comment1811"' in detail
             and "Tidal flats" in detail and 'href="./download.php?image_id=1811' in detail
             and 'href="./download.php?action=zip&amp;image_id=1811' in detail
             and 'href="./postcards.php?image_id=1811' in detail and 'Add to lightbox' not in detail,
@@ -1161,6 +1161,51 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(status == 200 and "Add to lightbox" in owner_detail and 'name="action" value="addtolightbox"' in owner_detail
             and 'class="fourcms-detail-admin"' in owner_detail,
             "The authenticated detail page lost Lightbox or moderation links.")
+
+    def discussion(page):
+        match = re.search(r'<section class="fourcms-detail-comments"[^>]*>.*?</section>', page, re.DOTALL)
+        return match[0] if match else ""
+
+    guest = discussion(detail)
+    require('href="#comment1811"' in guest and '<time datetime="' in guest and 'Gallery guest' in guest
+            and 'href="#fourcms-write-comment">Post comment</a>' in guest and 'id="fourcms-write-comment"' in guest
+            and 'editcomment' not in guest and 'fourcms-comment-ip' not in guest
+            and 'fourcms-comment-author' not in guest and '{fourcms_' not in guest,
+            "The guest discussion lost navigation or displayed privileged controls.")
+    require('editcomment' in discussion(owner_detail) and 'removecomment' in discussion(owner_detail),
+            "The administrator lost comment moderation links.")
+    homepage = query("SELECT HEX(user_homepage) FROM fixture_users WHERE user_id=1;")
+    try:
+        query("UPDATE fixture_images SET image_allow_comments=1 WHERE image_id=1813;"
+              "UPDATE fixture_categories SET auth_postcomment=9 WHERE cat_id=1811;"
+              "UPDATE fixture_users SET user_showemail=0,user_homepage='https://example.invalid/gallery' WHERE user_id=1;"
+              "INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
+              "VALUES (1814,1811,1,'Member','Earlier note','Member body',1700000020);")
+        empty = discussion(request("/details.php?image_id=1813", jar=jar)[1])
+        require('fourcms-discussion-empty' in empty and '<span>0</span>' in empty and '<table' not in empty
+                and '<article' not in empty and 'fourcms-write-comment' not in empty,
+                "The empty discussion exposed redundant headings or a disabled form.")
+        mixed = discussion(request(detail_route, jar=jar)[1])
+        member, separator, visitor = mixed.partition('id="comment1811"')
+        require(separator and '<span>2</span>' in member and 'fourcms-comment-author' in member
+                and 'action=showprofile' in member and 'action=mailform' not in member
+                and 'href="https://example.invalid/gallery"' in member and 'example.invalid/gallery' not in visitor
+                and 'action=showprofile' not in visitor and 'fourcms-write-comment' not in mixed,
+                "The discussion mixed member and guest controls, count or posting permissions.")
+        query("UPDATE fixture_users SET user_showemail=1 WHERE user_id=1;")
+        mixed = discussion(request(detail_route, jar=jar)[1])
+        require('action=mailform' in mixed and 'action=mailform' not in mixed.split('id="comment1811"')[1],
+                "The member contact action was missing or carried over to a guest.")
+        query("UPDATE fixture_categories SET auth_readcomment=9 WHERE cat_id=1811;")
+        status, restricted = request(detail_route, jar=jar)[:2]
+        require(status == 200 and '<h1>Harbour &amp; light</h1>' in restricted and not discussion(restricted)
+                and 'Harbour notes' not in restricted, "Restricted discussion or missing image page.")
+    finally:
+        query("DELETE FROM fixture_comments WHERE comment_id=1814;"
+              "UPDATE fixture_images SET image_allow_comments=0 WHERE image_id=1813;"
+              "UPDATE fixture_categories SET auth_postcomment=0,auth_readcomment=0 WHERE cat_id=1811;"
+              f"UPDATE fixture_users SET user_showemail={int(original_email_visibility)},user_homepage=UNHEX('{homepage}') WHERE user_id=1;")
+
     for locale, language, title in (("deutsch", "de", "Bilddetails"), ("spanish", "es", "Detalles de la imagen")):
         status, localized, _ = request(detail_route + "&l=" + locale, jar=jar)
         require(status == 200 and f'<html lang="{language}"' in localized and f'>{title}</h2>' in localized,

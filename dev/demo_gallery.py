@@ -1,5 +1,6 @@
 """Add the bundled sample catalogue to the dedicated local 4cms development gallery."""
 
+import argparse
 import fcntl
 import hashlib
 import http.cookiejar
@@ -102,6 +103,51 @@ def register_category(client, category, images):
                 f"The ACP did not register the demo image: {filename}")
 
 
+def demo_discussion_sql(category):
+    # Seed only an untouched demo discussion. Never attribute sample posts to a real account.
+    samples = [
+        ("Mira (Demo)", "Wie gewebt", "Die dunklen Streifen wirken wie Fäden, die abwechselnd über und unter dem Orange liegen."),
+        ("Jonas (Demo)", "Ein anderes Bild im Kleinformat",
+         "In der Vorschau sehe ich zuerst ein Schachbrett. Erst in der großen Ansicht fällt mir auf, "
+         "wie sich die Farben an den Kreuzungen verändern.\n\nBesonders gut gefällt mir der schmale helle Rand."),
+    ]
+    rows = " UNION ALL ".join(
+        f"SELECT {sql_text(name)} AS author, {sql_text(title)} AS subject, {sql_text(body)} AS body, {index} AS position"
+        for index, (name, title, body) in enumerate(samples)
+    )
+    # Keep the MyISAM counter in sync under the same lock. A retry can finish the
+    # counter update after an interruption only when both exact samples are present.
+    return f"""
+        LOCK TABLES 4images_images WRITE, 4images_comments WRITE, 4images_categories READ;
+        SELECT MIN(image_id), COUNT(*), MIN(image_comments) INTO @image, @matches, @counter
+          FROM 4images_images JOIN 4images_categories USING (cat_id)
+          WHERE DATABASE()='fourcms' AND cat_id={int(category)} AND cat_name='Form und Farbe'
+            AND cat_description LIKE CONCAT({sql_text(MARKER)}, '%')
+            AND image_media_file='weave.jpg' AND image_active=1 AND image_allow_comments=1;
+        SELECT COUNT(*) INTO @existing FROM 4images_comments WHERE image_id=@image;
+        INSERT INTO 4images_comments (image_id,user_id,user_name,comment_headline,comment_text,comment_date)
+          SELECT @image,-1,author,subject,body,UNIX_TIMESTAMP()-60+position*60 FROM ({rows}) samples
+          WHERE @matches=1 AND @existing=0 AND @counter=0;
+        SELECT COUNT(*), COUNT(DISTINCT samples.position) INTO @total, @ours
+          FROM 4images_comments LEFT JOIN ({rows}) samples
+            ON user_id=-1 AND BINARY user_name=BINARY author AND BINARY comment_headline=BINARY subject
+              AND BINARY comment_text=BINARY body
+          WHERE image_id=@image;
+        UPDATE 4images_images SET image_comments=@total WHERE image_id=@image AND @matches=1
+          AND @counter=0 AND @total=2 AND @ours=2;
+        SELECT IF(@matches=1 AND @total=2 AND @ours=2 AND image_comments=2,image_id,0)
+          FROM 4images_images WHERE image_id=@image;
+        UNLOCK TABLES;
+    """
+
+
+def add_demo_discussion(category):
+    result = query(demo_discussion_sql(category))
+    require(result.isdecimal() and int(result) > 0,
+            "Demo discussion unavailable or already customized. Check the image, comments and counter.")
+    print(f"Demo discussion: /details.php?image_id={result}#comments")
+
+
 def demo_files(categories):
     checksums = json.loads((DEMO / "checksums.json").read_text())
     files = {}
@@ -157,6 +203,9 @@ def verify_local_stack():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--discussion", action="store_true", help="Add two guest posts to the empty weave.jpg discussion.")
+    args = parser.parse_args()
     categories = demo_categories()
     files = demo_files(categories)
     predecessor = json.loads((DEMO / "predecessor-checksums.json").read_text())
@@ -189,6 +238,8 @@ def main():
             stage_media(category, files, item["images"], predecessor)
             register_category(client, category, item["images"])
             print(f"{category}\t{item['name']}\t{len(item['images'])}")
+        if args.discussion:
+            add_demo_discussion(ids["Form und Farbe"])
 
 
 if __name__ == "__main__":

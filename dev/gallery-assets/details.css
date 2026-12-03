@@ -239,7 +239,7 @@
     overflow-wrap: anywhere;
 }
 
-.fourcms-gallery-detail :is(.fourcms-detail-fact-wide, .fourcms-detail-comment-table) img {
+.fourcms-gallery-detail :is(.fourcms-detail-fact-wide, .fourcms-comment) img {
     max-width: 100%;
     height: auto;
 }
@@ -275,17 +275,12 @@
     border-block-start: 1px solid var(--gallery-rule);
 }
 
-.fourcms-gallery-detail :is(.fourcms-detail-metadata > table, .fourcms-detail-comment-table) {
+.fourcms-gallery-detail .fourcms-detail-metadata > table {
     width: 100%;
     table-layout: fixed;
     border-collapse: collapse;
 }
 
-.fourcms-detail-comment-author {
-    width: 28%;
-}
-
-.fourcms-detail-comment-table :is(th, td),
 .fourcms-detail-metadata > table > tbody > tr > td {
     padding: .375rem .625rem;
     text-align: start;
@@ -294,34 +289,117 @@
     white-space: normal;
 }
 
-.fourcms-detail-comment-table thead {
-    background: var(--gallery-mat);
-    color: var(--gallery-ink);
+.fourcms-discussion-heading,
+.fourcms-comment-byline,
+.fourcms-comment-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem 1rem;
 }
 
-.fourcms-detail-comment-table th {
+.fourcms-discussion-heading,
+.fourcms-comment-byline {
+    justify-content: space-between;
+}
+
+.fourcms-discussion-heading h2 {
+    margin: 0;
+}
+
+.fourcms-discussion-heading h2 span {
+    display: inline-block;
+    padding: .125rem .5rem;
+    vertical-align: middle;
+    border-radius: 1rem;
+    background: var(--gallery-mat);
+    color: var(--gallery-ink);
     font-size: .875rem;
+    letter-spacing: normal;
+}
+
+.fourcms-detail-comments .fourcms-discussion-empty {
+    margin: 1rem 0;
+    color: var(--gallery-muted);
+}
+
+.fourcms-comment,
+#fourcms-write-comment {
+    scroll-margin-block-start: 6rem;
+}
+
+.fourcms-comment {
+    margin-block-start: .875rem;
+    padding: 1rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .625rem;
+    background: var(--gallery-surface);
+    overflow-wrap: anywhere;
+}
+
+.fourcms-comment:target {
+    border-color: var(--gallery-focus);
+    box-shadow: inset .2rem 0 var(--gallery-focus);
+}
+
+.fourcms-comment h3 {
+    margin: .5rem 0 .375rem;
+    font-size: 1.125rem;
+    line-height: 1.35;
+}
+
+.fourcms-comment-byline,
+.fourcms-comment .fourcms-comment-ip {
+    color: var(--gallery-muted);
+    font-size: .875rem;
+}
+
+.fourcms-comment-author summary,
+.fourcms-comment-guest strong {
+    color: var(--gallery-ink);
     font-weight: 650;
 }
 
-.fourcms-detail-comment-table > tbody > tr > td {
-    width: auto;
+.fourcms-comment-author summary {
+    cursor: pointer;
 }
 
-.fourcms-detail-comment-table table {
-    width: 100%;
-    table-layout: fixed;
+.fourcms-comment-date,
+.fourcms-comment-links a,
+.fourcms-discussion-heading a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
 }
 
-.fourcms-detail-comment-table table td {
-    padding: 0;
+.fourcms-comment-author summary {
+    display: list-item;
+    line-height: 2.25rem;
 }
 
-.fourcms-detail-comment-table hr {
-    margin-block: .375rem;
-    border: 0;
-    border-block-start: 1px solid var(--gallery-rule);
-    background: transparent;
+.fourcms-comment-bio br + br {
+    display: none;
+}
+
+.fourcms-comment-links {
+    margin-block-start: .5rem;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.fourcms-comment-body {
+    max-width: 72ch;
+    overflow-x: auto;
+}
+
+.fourcms-comment-body pre {
+    white-space: pre-wrap;
+}
+
+.fourcms-comment-body blockquote {
+    margin-inline: 0;
+    padding-inline-start: 1rem;
+    border-inline-start: .2rem solid var(--gallery-rule);
 }
 
 .fourcms-gallery-detail :is(input[type="text"], input[type="password"], textarea, select) {
@@ -373,12 +451,7 @@
         flex-basis: 100%;
         margin-inline-start: 0;
     }
-
-    .fourcms-detail-comment-author {
-        width: 34%;
-    }
-
-    .fourcms-detail-comment-table :is(th, td) {
-        padding-inline: .375rem;
+    .fourcms-comment {
+        padding: .75rem;
     }
 }

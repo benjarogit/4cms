@@ -1,12 +1,22 @@
 {
   "path": "details.php",
-  "after": "08566a2fe24ada3e309cbd574c8957de6e442f7767e8b3e4541545783966f2f7",
+  "after": "5e9f9f470251c0989a0b6702664ee7f56f8e1e1248f9a442b941ada5f26384e4",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
         "offset": 27293,
         "length": 78,
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
+      },
+      {
+        "offset": 23520,
+        "length": 0,
+        "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
+      },
+      {
+        "offset": 23087,
+        "length": 0,
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
       },
       {
         "offset": 13622,
@@ -111,6 +121,16 @@
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
+        "offset": 23643,
+        "length": 0,
+        "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
+      },
+      {
+        "offset": 23210,
+        "length": 0,
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+      },
+      {
         "offset": 13474,
         "length": 476,
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
@@ -208,6 +228,16 @@
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
+        "offset": 24233,
+        "length": 0,
+        "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
+      },
+      {
+        "offset": 23800,
+        "length": 0,
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+      },
+      {
         "offset": 14064,
         "length": 476,
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
@@ -275,6 +305,16 @@
     ],
     "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2": [
       {
+        "offset": 24958,
+        "length": 0,
+        "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
+      },
+      {
+        "offset": 24525,
+        "length": 0,
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+      },
+      {
         "offset": 14789,
         "length": 476,
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
@@ -292,6 +332,16 @@
     ],
     "a24171d300dce73d3c61a55a1ae47e391ddbb975e7445f1256dac92e0b4a60b9": [
       {
+        "offset": 25163,
+        "length": 0,
+        "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
+      },
+      {
+        "offset": 24730,
+        "length": 0,
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+      },
+      {
         "offset": 14994,
         "length": 476,
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
@@ -304,9 +354,31 @@
     ],
     "ef94d7fd2e9aa63ed9b381094eabc0a48f37366c5e3f9e1ebdb20ba525e6b29e": [
       {
+        "offset": 26019,
+        "length": 0,
+        "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
+      },
+      {
+        "offset": 25586,
+        "length": 0,
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+      },
+      {
         "offset": 11897,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      }
+    ],
+    "08566a2fe24ada3e309cbd574c8957de6e442f7767e8b3e4541545783966f2f7": [
+      {
+        "offset": 26261,
+        "length": 0,
+        "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
+      },
+      {
+        "offset": 25828,
+        "length": 0,
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
       }
     ]
   }

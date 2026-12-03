@@ -18,6 +18,15 @@ Führe `python3 -B dev/demo_gallery.py` im Repository-Stamm mit der dedizierten 
 - **Architektur → Bögen und Treppen** kombiniert ein Bild im Hauptalbum mit einem gefüllten Unteralbum. **Stadt und Wege → Fernwege → Passstraßen** zeigt drei Ebenen. Das benachbarte Album **Touren in Vorbereitung** ist leer. Gäste dürfen **Interne Auswahl** nicht sehen.
 - Mit Chromium und gefüllter lokaler Demo vergleicht `node dev/tests/gallery-navigation.mjs` Dateinamen und Titel auf beiden Seiten bei drei Bildschirmbreiten. Der Test erwartet die voreingestellte Seitenlänge und die mitgelieferten Albuminhalte.
 
+## Sample discussion / Beispieldiskussion
+
+Run `python3 -B dev/demo_gallery.py --discussion` to add two clearly labeled guest posts to the empty discussion on “Gewebe aus Licht und Schatten” in “Form und Farbe”. This also runs the normal demo import. Repeating the command recognizes the two unchanged posts. If someone edits them or adds replies, the optional step stops and preserves the discussion. Omit the flag for future catalogue imports. Other images remain available to test empty discussions.
+
+Mit `python3 -B dev/demo_gallery.py --discussion` ergänzt der reguläre Demoimport zwei gekennzeichnete Gastbeiträge in der leeren Diskussion zu „Gewebe aus Licht und Schatten“ im Album „Form und Farbe“. Ein erneuter Lauf erkennt das unveränderte Beispielpaar. Bei bearbeiteten Beiträgen oder zusätzlichen Antworten stoppt der optionale Schritt und erhält die Diskussion. Für spätere Katalogimporte den Schalter weglassen. Andere Motive bleiben zum Prüfen leerer Diskussionen verfügbar.
+
+- `node dev/tests/gallery-navigation.mjs --discussion` checks the sample posts, direct links and long text in Chromium. / Prüft Beispielbeiträge, Direktlinks und lange Texte in Chromium.
+- `python3 -B dev/tests/demo_discussion.py` checks repeat imports, counter recovery and preservation of edits in temporary tables. / Prüft Wiederholungen, Zählerkorrektur und den Erhalt eigener Änderungen in temporären Tabellen.
+
 ## Artwork / Bildquellen
 
 The six earlier illustrations retain their dimensions and bytes. The 14 additional designs have editable SVG sources in `artwork/`. Only JPEG files enter the gallery. From the repository root, `bash dev/demo-gallery/verify-artwork.sh` renders both sizes in memory and checks byte equality. The reference tools are librsvg 2.63.4 and ImageMagick 7.1.2-36. Other encoder versions may produce different bytes. The loader checks all 40 JPEG files against `checksums.json` without requiring graphics tools.

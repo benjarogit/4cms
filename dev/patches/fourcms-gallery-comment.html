@@ -1,0 +1,22 @@
+<article class="fourcms-comment" id="comment{comment_id}" aria-labelledby="fourcms-subject-{comment_id}">
+  <div class="fourcms-comment-byline">
+    {if fourcms_author_profile}
+    <details class="fourcms-comment-author">
+      <summary>{comment_user_name}</summary>
+      <div class="fourcms-comment-bio">{comment_user_status_img} {comment_user_info}</div>
+      <div class="fourcms-comment-links">
+        <a href="{fourcms_author_profile}">{fourcms_profile_label}</a>
+        {if comment_user_mailform_link}<a href="{comment_user_mailform_link}">{fourcms_mail_label}</a>{endif comment_user_mailform_link}
+        {if fourcms_author_homepage}<a href="{fourcms_author_homepage}" rel="ugc noreferrer">{fourcms_homepage_label}</a>{endif fourcms_author_homepage}
+        {comment_user_icq_button}
+      </div>
+    </details>
+    {endif fourcms_author_profile}
+    {ifnot fourcms_author_profile}<span class="fourcms-comment-guest"><strong>{comment_user_name}</strong> · {comment_user_info}</span>{endifnot fourcms_author_profile}
+    <a class="fourcms-comment-date" href="#comment{comment_id}"><time datetime="{fourcms_comment_time}">{comment_date}</time></a>
+  </div>
+  <h3 id="fourcms-subject-{comment_id}">{comment_headline}</h3>
+  <div class="fourcms-comment-body">{comment_text}</div>
+  {if comment_user_ip}<p class="fourcms-comment-ip">IP {comment_user_ip}</p>{endif comment_user_ip}
+  {if admin_links}<div class="fourcms-comment-links">{admin_links}</div>{endif admin_links}
+</article>

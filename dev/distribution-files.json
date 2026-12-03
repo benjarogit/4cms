@@ -131,6 +131,8 @@
     "dev/patches/fourcms-gallery-category-jump.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-category.html": "suite-component",
     "dev/patches/fourcms-gallery-category.html.json": "patch-manifest",
+    "dev/patches/fourcms-gallery-comment.html": "suite-component",
+    "dev/patches/fourcms-gallery-comment.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-comment-form.html": "suite-component",
     "dev/patches/fourcms-gallery-comment-form.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-context.php": "suite-component",

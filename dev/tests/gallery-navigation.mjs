@@ -122,6 +122,7 @@ try {
     const expected = catalogue.find(item => item.name === "Form und Farbe").images;
     const cards = ".fourcms-category-images .fourcms-gallery-image-frame";
     const images = "Array.from(document.querySelectorAll('" + cards + " img'))";
+    let discussionUrl;
     for (const width of [320, 768, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
         await page("Page.navigate", { url: album });
@@ -131,6 +132,10 @@ try {
         await expect("getComputedStyle(document.querySelector('.fourcms-category-images .fourcms-gallery-grid')).gridTemplateColumns.split(' ').length >= 2");
         const entries = images + ".map(img => [new URL(img.src).pathname.split('/').pop(), img.alt])";
         const firstPage = await evaluate(entries);
+        if (process.argv.includes("--discussion")) {
+            discussionUrl = await evaluate(images + ".find(img => img.src.endsWith('/weave.jpg'))?.closest('a').href");
+            assert.ok(discussionUrl, "Expected weave.jpg on the first demo album page.");
+        }
         await evaluate("document.querySelector('.fourcms-category-pagination [rel=next]').click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '2'");
         await expect(images + ".length === 1 && " + images + "[0].naturalWidth > 0");
@@ -164,6 +169,26 @@ try {
         await evaluate(nav + ".querySelector('[rel=prev]').click()");
         await expect("document.querySelector('h1')?.textContent === " + JSON.stringify(title));
         console.log("Adjacent previews and return navigation passed at", width);
+    }
+    if (discussionUrl) {
+        await page("Page.navigate", { url: discussionUrl });
+        const posts = "Array.from(document.querySelectorAll('#comments .fourcms-comment'))";
+        await expect(posts + ".length === 2");
+        await expect("document.querySelector('#fourcms-detail-comments span').textContent === '2'");
+        await expect(posts + ".every(p => p.querySelector('time[datetime]') && p.querySelector('.fourcms-comment-date').hash === '#' + p.id)");
+        await evaluate(posts + "[1].querySelector('.fourcms-comment-date').click()");
+        await expect("document.querySelector(':target') === " + posts + "[1]");
+        for (const width of [320, 390, 768, 1440]) {
+            await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
+            await page("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: width < 500 ? "light" : "dark" }] });
+            await evaluate("document.querySelector('#comments').scrollIntoView()");
+            await expect("document.documentElement.scrollWidth <= innerWidth");
+            // Stress unbroken guest names, subjects and text without changing stored comments.
+            await evaluate("for (const e of document.querySelectorAll('.fourcms-comment-guest strong, .fourcms-comment h3, .fourcms-comment-body')) e.append('x'.repeat(200))");
+            await expect(posts + ".every(p => p.scrollWidth <= p.clientWidth && p.querySelector('.fourcms-comment-body').scrollWidth <= p.querySelector('.fourcms-comment-body').clientWidth)");
+            await evaluate("for (const e of document.querySelectorAll('.fourcms-comment-guest strong, .fourcms-comment h3, .fourcms-comment-body')) e.lastChild.remove()");
+            console.log("Discussion layout and long text passed at", width);
+        }
     }
 } finally {
     browser.kill();

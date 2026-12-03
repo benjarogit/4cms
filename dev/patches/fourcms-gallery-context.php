@@ -11,6 +11,9 @@ $site_template->register_vars([
     // The template engine keeps conditional content for unregistered variables.
     // show_error_page supplies the localized title only when rendering an error.
     'lang_error' => '',
+    'fourcms_profile_label' => $lang['profile'],
+    'fourcms_mail_label' => rtrim($lang['email'], ': '),
+    'fourcms_homepage_label' => rtrim($lang['homepage'], ': '),
     'fourcms_gallery_home_label' => fourcmsLightboxLabels($config['language_dir'])[1],
     'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
     'fourcms_gallery_login_destination' => htmlspecialchars(
@@ -236,4 +239,17 @@ function fourcmsGalleryCovers(array $roots, array $children): array
         $pending = array_filter($pending, static fn(int $owner): bool => !isset($covers[$owner]));
     }
     return $covers;
+}
+
+function fourcmsGalleryDiscussion(int $count, bool $canPost): array
+{
+    global $lang;
+
+    return [
+        'fourcms_discussion_label' => rtrim($lang['comments'], ': '),
+        'fourcms_comment_count' => (string)$count,
+        'fourcms_has_comments' => $count > 0,
+        'fourcms_no_comments' => $lang['no_comments'],
+        'fourcms_jump_to_form' => $count > 0 && $canPost,
+    ];
 }
