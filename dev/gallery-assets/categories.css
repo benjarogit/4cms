@@ -181,7 +181,7 @@
     border-block-start: 1px solid var(--gallery-rule);
 }
 
-.fourcms-gallery .fourcms-gallery-category:has(.fourcms-category-cover) {
+.fourcms-gallery .fourcms-gallery-category {
     display: flow-root;
     height: 100%;
 }

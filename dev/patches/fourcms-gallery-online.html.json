@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/whos_online.html",
+  "after": "591d4eefb4b6ce2a812f35a02846d7cdcfbe9fe7b698c4bf40e79e83e903e9f9",
+  "source": "fourcms-gallery-online.html",
+  "replaceInputs": [
+    "7811a847f9d61cd2d1c454db9e4c51ea4198022c53c0005540c7435ea57e9212"
+  ]
+}

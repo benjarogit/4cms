@@ -917,7 +917,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'name="search_keywords"' in empty and 'search_new_images=1' in empty,
             "The empty start page lost its search, category or latest-image navigation.")
     header = re.search(r'<header class="fourcms-gallery-header">.*?</header>', empty, re.DOTALL)
-    require(header and 'class="fourcms-gallery-header-search"' in header[0]
+    require(header and 'class="fourcms-nav-login"' in header[0] and 'class="fourcms-nav-register"' in header[0]
+            and 'class="fourcms-gallery-header-search"' in header[0]
             and 'name="search_keywords"' in header[0] and 'Advanced search' in header[0]
             and empty.count('id="fourcms-gallery-search"') == 1
             and 'class="fourcms-gallery-search"' not in empty[header.end():],

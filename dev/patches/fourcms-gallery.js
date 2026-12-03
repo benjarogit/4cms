@@ -137,8 +137,16 @@
 
         const menu = document.querySelector(".fourcms-gallery-nav");
         if (menu) {
-            const mobile = window.matchMedia("(max-width: 860px)");
-            const adapt = () => { menu.open = !mobile.matches; };
+            const mobile = window.matchMedia("(width < 960px)");
+            const toggle = menu.querySelector("summary");
+            const adapt = () => {
+                const focused = document.activeElement;
+                if (mobile.matches && menu.contains(focused)) toggle.focus();
+                menu.open = !mobile.matches;
+                if (!mobile.matches && focused === toggle) {
+                    menu.querySelector("nav summary, nav a")?.focus();
+                }
+            };
             mobile.addEventListener("change", adapt);
             adapt();
         }

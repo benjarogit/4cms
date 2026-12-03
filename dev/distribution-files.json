@@ -171,6 +171,8 @@
     "dev/patches/fourcms-gallery-own-delete.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-page-size.html": "suite-component",
     "dev/patches/fourcms-gallery-page-size.html.json": "patch-manifest",
+    "dev/patches/fourcms-gallery-online.html": "suite-component",
+    "dev/patches/fourcms-gallery-online.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-postcard-card.html": "suite-component",
     "dev/patches/fourcms-gallery-postcard-card.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-postcard-compose.html": "suite-component",

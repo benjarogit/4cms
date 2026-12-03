@@ -64,7 +64,12 @@
           <a href="{url_top_images}">{lang_top_images}</a>
           {if user_loggedin}<a href="{url_lightbox}">{fourcms_gallery_lightbox_label}</a>{endif user_loggedin}
           {if user_loggedin}<a href="{url_control_panel}">{lang_control_panel}</a>{endif user_loggedin}
-          {if user_loggedout}<a href="{url_login}">{lang_login}</a>{endif user_loggedout}
+          {if user_loggedout}
+          <div class="fourcms-nav-account">
+            <a class="fourcms-nav-login" href="{url_login}">{lang_login}</a>
+            <a class="fourcms-nav-register" href="{url_register}">{lang_register}</a>
+          </div>
+          {endif user_loggedout}
         </nav>
       </details>
       <div class="fourcms-gallery-header-tools">
