@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Benutzerübersicht im ACP
+
+2026-12-03 · `a4d1f56`
+
+- Die vorhandene Benutzerverwaltung öffnet eine Tabler-Übersicht, die sofort Konten anzeigt. Die Suche filtert nach Name, E-Mail und Rolle. Im aufklappbaren Bereich lassen sich Registrierung und letzte Aktivität eingrenzen, die Sortierung ändern und 1 bis 100 Konten pro Seite anzeigen. Bei gleichen Sortierwerten entscheidet die Konto-ID. Profil, Kontobearbeitung, Berechtigungen, Gruppenzuordnung sowie Einzel- und Sammelbestätigung zum Löschen bleiben erreichbar. Für externe Benutzerintegrationen gelten die vorhandenen Regeln für Profilverweise und Bearbeitung.
+- Die Suche sendet Filterwerte per CSRF-geschütztem POST. Seitennavigation und Rücksprung verwenden für gefilterte Ergebnisse eine zufällige Suchkennung. Eine Sitzung speichert bis zu acht Suchen für höchstens 30 Minuten. Bei einer abgelaufenen oder unbekannten Kennung bittet die Übersicht um eine neue Suche. Die Startposition aus bisherigen Such-POSTs wird auf die entsprechende Ergebnisseite umgerechnet.
+- Die vorhandene Löschbestätigung bleibt im Einsatz. Die Übergabe prüft Format und Wertebereich der Konto-IDs und entfernt doppelte IDs. Die abschließende Anfrage verlangt POST, CSRF und ausdrücklich `0` oder `1` für Bilder und Kommentare. Die Formulare zum Anlegen und Bearbeiten von Konten, die Gruppenverwaltung und das Löschen von Konten und zugehörigen Daten verwenden weiterhin die klassischen Wege.
+- Gezielte HTTP-Tests unter PHP 8.4.28, 8.5.13 und 8.6.0 prüften Anmeldung, Suche nach wörtlichen Zeichenfolgen, Datumsgrenzen, stabile Seitennavigation, Suchkennungen in URLs, die Meldung bei einer unbekannten Suchkennung, die Bestätigung und die Ablehnung ungültiger Schreibanfragen. Der Installer-Regressionstest bestand unter PHP 8.5.13 mit beschreibbarer Testinstanz. Chromium prüfte gerendertes HTML, Tastaturauswahl und System, Hell und Dunkel bei 320, 390 und 1440 px. Die Kontoprüfungen decken die Übergabe und Validierung ab. Sie führen keine Kontolöschung aus.
+
 ### Automatische Größenänderung im ACP
 
 2026-12-03 · `1b529e2`

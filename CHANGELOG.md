@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### User directory in the ACP
+
+2026-12-03 · `a4d1f56`
+
+- The existing user management route opens a Tabler directory with accounts immediately visible. Search by name, email and role. Expand the date and sorting controls to filter registration and last activity, choose the order and set the page size from 1 to 100. Ordering uses the account ID to break ties. Profile, account edit, permissions, group assignment and individual and bulk deletion confirmation remain available. External account integrations retain their existing restrictions on profile links and editing.
+- Search sends filter values by CSRF-protected POST. Page links and the return route for filtered results carry an opaque search reference. A session remembers up to eight searches for up to 30 minutes. An expired or unavailable search asks the administrator to start again. Legacy search POSTs map their page-start values to the corresponding results page.
+- The existing deletion confirmation remains in use. The handoff checks account ID format and range and removes duplicates. The final request requires POST, CSRF and explicit `0` or `1` choices about images and comments. The account creation and edit forms, group management, and deletion of accounts and associated data still use classic paths.
+- Focused HTTP fixtures on PHP 8.4.28, 8.5.13 and 8.6.0 verified authentication, literal search, date bounds, stable paging, opaque URLs, feedback for an unknown search reference, confirmation and rejection of invalid write requests. The installer regression suite completed on PHP 8.5.13 with a writable fixture. Chromium checked rendered directory markup, keyboard selection and System, Light and Dark at 320, 390 and 1440 px. The account fixtures verify the handoff and request guards without executing account deletion.
+
 ### Automatic image resizing in the ACP
 
 2026-12-03 · `1b529e2`
