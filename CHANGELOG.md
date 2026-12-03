@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find ACP categories and create children directly in the tree
+
+- Search the loaded category tree locally by name or exact hash-prefixed ID. “Passstrassen” finds “Passstraßen” and “bogen” finds “Bögen”. Only a hash followed entirely by digits denotes an ID. Names such as “#Sommer” remain searchable.
+- Matches are highlighted with their ancestor paths visible. The count excludes context-only ancestors. Escape in the input or the clear button restores previously expanded branches. Entries outside the regular hierarchy are searchable too. Without JavaScript the full tree and existing expand and collapse links remain available.
+- Filtering hides reorder and delete controls because siblings or affected descendants may be absent from the visible results. Clearing restores the actions. Server permissions and confirmations are unchanged.
+- The folder-plus link opens the child form directly with its parent selected and the existing initial permission defaults. Rows show IDs and the configured audience when category visibility is restricted. The label describes the category setting, not an individual access decision. On narrow screens both actions sit beside the name and the open action menu spans the row.
+- The update replaces recognised view, stylesheet and script versions without schema changes. The first fresh installation rehearsal caught a missing script creation rule. The corrected package installs it when absent. Rechecking the three files after upgrading from `3b43708` found no pending changes.
+
+The isolated `python3 -B dev/tests/category_filter.py` test covers orphan entries, branch restoration and the return of actions. Chromium exercised the local demo at 320, 390, 768 and 1440 pixels, mobile search controls in three languages and script-free operation. The 4images 1.11 packaging rehearsal produced byte-identical archives.
+
+`5515afd` · `.local/evidence/acp-tree-*` · PHP 8.4.28 `http84.txt` · PHP 8.5.13 `http85-run2.txt` · PHP 8.6.0 `http86.txt` · Chromium `browser.txt`, `filter.txt`, `fixture.txt` · `upgrade.txt`, `distribution.txt`
+
 ### Larger demonstration gallery and compact album grids
 
 - The local demo grows from six to 20 original geometric illustrations. The 14 additions include editable SVG sources and JPEG pairs for full views and previews. Square and panoramic images join portrait and landscape formats. The six earlier designs remain byte-identical.

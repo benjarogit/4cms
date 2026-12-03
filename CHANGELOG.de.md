@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorien im ACP finden und Unterkategorien direkt anlegen
+
+- Die Suche filtert den geladenen Kategoriebaum im Browser nach Namen oder exakter ID mit Raute. „Passstrassen“ findet „Passstraßen“, „bogen“ findet „Bögen“. Nur eine Raute mit anschließenden Ziffern steht für eine ID. Namen wie „#Sommer“ bleiben suchbar.
+- Treffer werden hervorgehoben und mit ihren übergeordneten Kategorien angezeigt. Die Trefferzahl zählt nur passende Einträge. Escape im Suchfeld oder die Löschtaste der Suche stellt die zuvor geöffneten Zweige wieder her. Auch Einträge außerhalb der regulären Hierarchie sind durchsuchbar. Ohne JavaScript bleibt der vollständige Baum mit den bisherigen Auf- und Zuklapplinks bedienbar.
+- Während der Suche blendet die Oberfläche Sortieren und Löschen aus, weil Geschwister oder betroffene Unterkategorien fehlen können. Nach dem Leeren sind die Aktionen wieder sichtbar. Die serverseitigen Rechte und Bestätigungen bleiben unverändert.
+- Das Ordnersymbol mit Plus öffnet direkt das Formular für eine Unterkategorie mit vorausgewähltem Elternknoten und dessen bisherigen Startwerten. Jede Zeile zeigt die ID. Bei eingeschränkter Kategoriesichtbarkeit steht die konfigurierte Zielgruppe dabei. Diese Angabe beschreibt die Kategorieeinstellung, keine individuelle Rechteprüfung. Auf schmalen Geräten stehen beide Aktionen neben dem Namen und das geöffnete Aktionsmenü nutzt die Zeilenbreite.
+- Das Update ersetzt bekannte Stände der Ansicht, des Stylesheets und des Skripts ohne Schemaänderung. Die erste Neuinstallationsprobe erkannte eine fehlende Anlegeregel für das Skript. Das korrigierte Paket legt es bei Bedarf an. Ein erneuter Abgleich nach der Aktualisierung von `3b43708` ergab für alle drei Dateien keine ausstehenden Änderungen.
+
+Der isolierte Test `python3 -B dev/tests/category_filter.py` prüft unter anderem verwaiste Einträge, die Wiederherstellung des Baums und die Rückkehr der Aktionen. Chromium prüfte die lokale Demo bei 320, 390, 768 und 1440 Pixeln, die mobile Suchsteuerung in drei Sprachen sowie die Bedienung ohne JavaScript. Die Paketprobe mit 4images 1.11 lieferte bytegleiche Archive.
+
+`5515afd` · `.local/evidence/acp-tree-*` · PHP 8.4.28 `http84.txt` · PHP 8.5.13 `http85-run2.txt` · PHP 8.6.0 `http86.txt` · Chromium `browser.txt`, `filter.txt`, `fixture.txt` · `upgrade.txt`, `distribution.txt`
+
 ### Größere Galeriedemo und kompaktere Albumansicht
 
 - Die lokale Demo wächst von sechs auf 20 eigene geometrische Illustrationen. Die 14 zusätzlichen Motive liegen als bearbeitbare SVG-Quellen und als JPEG-Paare für Originalansicht und Vorschau vor. Quadrate und Panoramen ergänzen Hoch- und Querformate. Die bisherigen sechs Motive bleiben bytegleich.

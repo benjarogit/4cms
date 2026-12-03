@@ -4,6 +4,10 @@
 
 Continue reviewing gallery views and investigate carrying appearance preferences into standalone pages without scripts. Browser integration of the original archive and distribution rights review remain open.
 
+Find ACP categories and create children directly in the tree · `5515afd` · `.local/evidence/acp-tree-*` · PHP 8.4.28 `http84.txt` · PHP 8.5.13 `http85-run2.txt` · PHP 8.6.0 `http86.txt` · Chromium `browser.txt`, `filter.txt`, `fixture.txt` · `upgrade.txt`, `distribution.txt`
+
+The isolated `python3 -B dev/tests/category_filter.py` test covers orphan entries, branch restoration and the return of actions. Chromium exercised the local demo at 320, 390, 768 and 1440 pixels, mobile search controls in three languages and script-free operation. The 4images 1.11 packaging rehearsal produced byte-identical archives.
+
 Larger demonstration gallery and compact album grids · `f32269f` · `.local/evidence/demo-expand-*` · Chromium `navigation.txt`, `size.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `http{84,85,86}.txt` · `distribution.txt`
 
 Chromium compared filenames and titles across both album pages against the catalogue at 320, 768 and 1440 pixels. Switching between 3, 12 and 9 images per page worked at four widths. All 40 JPEG checksums matched. Rendering the SVG sources reproduced the 28 new JPEGs byte for byte. The original archive rehearsal produced two identical ZIP files.

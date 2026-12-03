@@ -4,6 +4,10 @@
 
 Prüfe die weiteren Galerieansichten und eine skriptfreie Übernahme der Darstellungswahl auf den Sonderseiten. Die Einbindung des Originalarchivs im Browser und die Prüfung der Vertriebsrechte stehen noch aus.
 
+Kategorien im ACP finden und Unterkategorien direkt anlegen · `5515afd` · `.local/evidence/acp-tree-*` · PHP 8.4.28 `http84.txt` · PHP 8.5.13 `http85-run2.txt` · PHP 8.6.0 `http86.txt` · Chromium `browser.txt`, `filter.txt`, `fixture.txt` · `upgrade.txt`, `distribution.txt`
+
+Der isolierte Test `python3 -B dev/tests/category_filter.py` prüft unter anderem verwaiste Einträge, die Wiederherstellung des Baums und die Rückkehr der Aktionen. Chromium prüfte die lokale Demo bei 320, 390, 768 und 1440 Pixeln, die mobile Suchsteuerung in drei Sprachen sowie die Bedienung ohne JavaScript. Die Paketprobe mit 4images 1.11 lieferte bytegleiche Archive.
+
 Größere Galeriedemo und kompaktere Albumansicht · `f32269f` · `.local/evidence/demo-expand-*` · Chromium `navigation.txt`, `size.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `http{84,85,86}.txt` · `distribution.txt`
 
 Chromium verglich Dateinamen und Titel auf beiden Albumseiten bei 320, 768 und 1440 Pixeln mit dem Katalog. Der Wechsel zwischen 3, 12 und 9 Bildern pro Seite funktionierte bei vier Breiten. Alle 40 JPEG-Prüfsummen stimmten. Die 28 neuen JPEGs ließen sich aus den SVG-Quellen bytegleich erzeugen. Die Paketprobe mit dem Originalarchiv ergab zwei identische ZIP-Dateien.
