@@ -43,7 +43,19 @@ function boot(localStorage, sessionStorage) {
     const appearance = events({ value: "system", closest: () => wrapper });
     const media = events({ matches: false });
     const viewport = events({ matches: false });
-    const sidebar = { open: true };
+    const toggle = { focus() { document.activeElement = toggle; } };
+    const active = {
+        focus() { document.activeElement = active; },
+        getClientRects: () => sidebar.open ? [{}] : [],
+    };
+    const sidebar = events({
+        open: true,
+        contains: element => element === toggle || element === active,
+        querySelector: rule => ({
+            ".fourcms-acp-menu": toggle,
+            ".fourcms-acp-link[aria-current]": active,
+        })[rule] ?? null,
+    });
     const window = events({
         localStorage,
         sessionStorage,
@@ -64,6 +76,9 @@ function boot(localStorage, sessionStorage) {
         media,
         viewport,
         sidebar,
+        toggle,
+        active,
+        document,
         window,
         select(value) {
             appearance.value = value;
@@ -88,9 +103,22 @@ assert.equal(first.root.bsTheme, "dark");
 shared.setItem(key, "dark");
 first.window.emit("storage", { key });
 assert.equal(first.root.fourcmsTheme, "dark");
+first.active.focus();
 first.viewport.matches = true;
 first.viewport.emit("change");
 assert.equal(first.sidebar.open, false);
+assert.equal(first.document.activeElement, first.toggle);
+first.sidebar.open = true;
+first.active.focus();
+let prevented = false;
+first.sidebar.emit("keydown", { key: "Escape", preventDefault() { prevented = true; } });
+assert.ok(prevented);
+assert.equal(first.sidebar.open, false);
+assert.equal(first.document.activeElement, first.toggle);
+first.viewport.matches = false;
+first.viewport.emit("change");
+assert.equal(first.sidebar.open, true);
+assert.equal(first.document.activeElement, first.active);
 
 const previous = storage({ [key]: "dark" });
 const migrated = storage();
