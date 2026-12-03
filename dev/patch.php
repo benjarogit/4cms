@@ -158,7 +158,7 @@ function patchLocalBaseline(bool $apply): void
     }
 }
 
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' && !defined('FOURCMS_BROWSER_INTEGRATION')) {
     http_response_code(404);
     exit;
 }

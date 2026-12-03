@@ -23,6 +23,7 @@ ROLES = {
     "suite-component", "third-party-bundle-or-notice",
 }
 PATCH_ROOT = "dev/patches/"
+BROWSER_FILES = {"dev/browser/index.php", "dev/browser-view.php"}
 REQUIRED = {
     "dev/baseline.json", "dev/integrate.php", "dev/patch.php", "dev/prepare.php",
     "dev/patches/fourcms-gallery-LICENSE.txt", "dev/patches/fourcms-tabler-LICENSE.txt",
@@ -64,7 +65,7 @@ def json_bytes(value):
 def allowed_path(path):
     if re.fullmatch(r"(?:README|CHANGELOG|docs/[A-Z][A-Z-]*)(?:\.de)?\.md", path):
         return True
-    if path in REQUIRED:
+    if path in REQUIRED or path in BROWSER_FILES:
         return True
     return re.fullmatch(r"dev/patches/[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:json|php|js|css|html|txt)", path) is not None
 
@@ -152,6 +153,8 @@ def package_files(ref):
         if item:
             details, name = item.split(b"\t", 1)
             tree[os.fsdecode(name)] = details.decode("ascii").split()
+    if BROWSER_FILES.intersection(tree) and not BROWSER_FILES <= roles.keys():
+        raise ValueError("The browser integration files must be packaged together.")
     ids = {}
     for name in sorted(roles):
         mode, kind, oid = tree.get(name, ("", "", ""))

@@ -801,7 +801,10 @@ function processUpdateRecovery(
     }
 }
 
-function integrate(string $archivePath, string $mode, ?string $name, ?string $sitePath): bool
+final class IntegrationSourceFailure extends RuntimeException {}
+final class IntegrationTargetExists extends RuntimeException {}
+
+function integrate(string $archivePath, string $mode, ?string $name, ?string $sitePath, bool $newOnly = false): bool
 {
     if (!class_exists(ZipArchive::class)) {
         throw new RuntimeException('Enable the PHP zip extension for staging.');
@@ -809,7 +812,11 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
     $github = $archivePath === '--from-github';
     $baseline = json_decode(file_get_contents(__DIR__ . '/baseline.json'), true, flags: JSON_THROW_ON_ERROR);
     $githubCommit = $github ? $baseline['gitCommit'] : null;
-    $archive = $github ? downloadPinnedGithubArchive($githubCommit) : readVerifiedArchive($archivePath);
+    try {
+        $archive = $github ? downloadPinnedGithubArchive($githubCommit) : readVerifiedArchive($archivePath);
+    } catch (RuntimeException $error) {
+        throw new IntegrationSourceFailure($error->getMessage(), 0, $error);
+    }
     $existing = $sitePath === null ? null : existingSitePath($sitePath);
     $target = $stage = $lock = null;
     try {
@@ -823,6 +830,10 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
                 throw new RuntimeException('Could not lock the integration directory.');
             }
             $target = $root . '/' . $name;
+            clearstatcache(true, $target);
+            if ($newOnly && (file_exists($target) || is_link($target))) {
+                throw new IntegrationTargetExists('The integration destination already exists.');
+            }
             if ($create) {
                 $parent = $root;
             }
@@ -902,13 +913,15 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
             throw new RuntimeException('Could not complete the staged integration.');
         }
         verifyIntegratedTarget($stage, $receipt, $expected);
-        // All CLI writers hold the same lock in this private, owner-managed parent.
+        // All integration writers hold the same lock in this private, owner-managed parent.
         clearstatcache(true, $target);
         if (file_exists($target) || is_link($target) || !rename($stage, $target)) {
             throw new RuntimeException('Could not publish the integration at the requested destination.');
         }
         $stage = null;
-        fwrite(STDOUT, "Integrated 4images and 4cms: $target/site\n");
+        if (!$newOnly) {
+            fwrite(STDOUT, "Integrated 4images and 4cms: $target/site\n");
+        }
         return true;
     } finally {
         if ($stage !== null) {
@@ -918,6 +931,10 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
             fclose($lock);
         }
     }
+}
+
+if (defined('FOURCMS_BROWSER_INTEGRATION')) {
+    return;
 }
 
 $mode = $argv[2] ?? '';

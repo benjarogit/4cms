@@ -252,7 +252,7 @@ function prepare(string $archivePath, bool $verifyOnly): void
     fwrite(STDOUT, "Prepared the local 4images baseline and Compose credentials.\n");
 }
 
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' && !defined('FOURCMS_BROWSER_INTEGRATION')) {
     http_response_code(404);
     exit;
 }

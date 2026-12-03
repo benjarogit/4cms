@@ -4,6 +4,8 @@
     "CHANGELOG.de.md": "documentation",
     "CHANGELOG.md": "documentation",
     "dev/baseline.json": "integration",
+    "dev/browser-view.php": "integration",
+    "dev/browser/index.php": "integration",
     "dev/integrate.php": "integration",
     "dev/patch.php": "integration",
     "dev/patches/acp-dashboard.json": "patch-manifest",
