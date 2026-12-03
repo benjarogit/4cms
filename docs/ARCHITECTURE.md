@@ -10,12 +10,12 @@ Keep the application, suite version, component manifest and schema version indep
 
 ## Patch and installer lifecycle
 
-- Recognize an exact release ZIP or verify managed files in a supported existing tree. Compare hashes against known source and target states. Treat configuration, user media, cache and original/custom templates according to explicit preservation rules. Stop before changing unknown managed files.
+- Recognize the exact 4images 1.11 release ZIP and compare known source and target hashes before publishing the fresh integration. Existing-site file tooling is a local development experiment.
 - Keep dry runs read-only and report each affected file, required migration and risk. Stage file changes before activation. Bind a confirmed plan to the checked input and hold an installation lock across execution and validation. A same-version repeat can succeed only when the expected state is already verified.
 - Keep the installer access token and run state outside the public web root, use short-lived sessions and CSRF validation, and redact secrets from status and logs. Apply steps sequentially and persist verifiable checkpoints. Validate system, archive, database, config and permissions before first mutation. Require authorization for an existing installation. Fetch remote packages only if a future authenticated update channel provides signature and compatibility verification.
 - Securely extract valid archives with path confinement, file type and size budgets. The local baseline's first stage accepts one exact audited ZIP. Support for other archive layouts requires new validators and tests.
 - Finalize a version only after file and schema verification. Prevent concurrent changes and maintain a backed-up recovery journal outside the web root. An interrupted filesystem update and an interrupted database migration require separate recovery decisions.
-- Provide the requested setup sequence in the web wizard with a mode-specific form for fresh install, modernization, update or recovery. Report actual progress, keep entered secrets server-side, validate the result and deactivate the web entry point when complete.
+- Provide the fresh-install sequence in the web wizard. Report actual progress, keep entered secrets server-side, validate the result and deactivate the web entry point when complete.
 
 ## Data and application security
 
@@ -28,7 +28,7 @@ Use [OWASP ASVS](https://owasp.org/projects/asvs/) as the verification baseline.
 
 ## Distribution and dependencies
 
-Create an explicit package inclusion list of approved suite components, built assets, integration and migration instructions, manifest, third-party notices and digests. Build it from a clean suite checkout. Independently inspect and test the resulting archive against separately supplied 4images. Publish only after rights review and owner approval.
+Create an explicit package inclusion list of approved suite components, built assets, integration and fresh setup instructions, manifest, third-party notices and digests. Build it from a clean suite checkout. Independently inspect and test the resulting archive against separately supplied 4images. Publish only after rights review and owner approval.
 
 Maintain an inventory of approved assets and licenses at the pinned-version level. Review original-code transformations individually, including patch context and templates. Keep the ZIP, integrated tree, bundled original fonts, credentials, test data and build-only dependencies out of the release. Package rights and GitHub history are separate concerns. The existing public fork retains original history. Maintaining a local suite branch keeps development possible while rights and the public repository structure are resolved. An approved history-independent publication destination or permission for the existing fork requires an owner decision.
 
@@ -42,13 +42,13 @@ Use the [AnkerGames start page](https://ankergames.net/) as a reference for the 
 
 ## Prioritized delivery
 
-The supported starting point is the separately obtained, verified 4images 1.11 archive. The suite integrates it before browser setup creates a fresh gallery. Older archives and automatic migration of customised installations are outside this support scope. Prior migration and file-recovery experiments remain in the checkout for development.
+The supported starting point is the separately obtained, verified 4images 1.11 archive. The suite integrates it before browser setup creates a fresh gallery. Older archives and existing installations, including customised galleries, are outside this support scope. Prior migration and file-recovery experiments remain in the checkout for development.
 
 1. **Baseline and isolation.** Reproduce the upstream ZIP, maintain the file inventory, run PHP diagnostics and record actual results. Keep the reference installation separated from suite source.
 2. **Core and integration.** Expand the verified patch model across bootstrap, diagnostics, media, database and authentication. Add per-operation regressions, conflict detection, safe recovery and independent review. Capture original behavior on synthetic data before revising it.
 3. **Fresh setup.** Verify the complete path from the supported archive through integration, browser setup, and the first gallery and administrator requests.
 4. **Administration.** Replace frames with a shared Tabler shell. Port actions and check authorization, accessibility, responsive behavior and real data for every screen.
 5. **Gallery.** Port existing gallery, discovery, account and interaction paths to Flowbite with keyboard navigation, light/dark mode and local media assets. Measure mobile/desktop behavior, accessibility and performance.
-6. **Release candidate.** Test the full support matrix on PHP 8.4, 8.5 and 8.6. Test Chromium, Firefox and WebKit across the specified viewport widths where available. Cover full functionality, integrations, update/recovery, dependencies, WCAG 2.2 AA and classic hosting. Rebuild and test a rights-reviewed standalone package using a clean input. Future functional extensions begin after separate commissioning.
+6. **Release candidate.** Test the full support matrix on PHP 8.4, 8.5 and 8.6. Test Chromium, Firefox and WebKit across the specified viewport widths where available. Cover full functionality, fresh setup from the verified archive, dependencies, WCAG 2.2 AA and classic hosting. Rebuild and test a rights-reviewed standalone package using a clean input. Future functional extensions begin after separate commissioning.
 
 [PHP supported versions](https://www.php.net/supported-versions.php) · [8.4 migration](https://www.php.net/manual/en/migration84.php) · [8.5 migration](https://www.php.net/manual/en/migration85.php) · [8.6 migration](https://www.php.net/manual/en/migration86.php)

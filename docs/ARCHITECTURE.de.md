@@ -10,12 +10,12 @@ Originalversion, Suite-Version, Komponentenmanifest und Schemaversion bleiben un
 
 ## Lebenszyklus von Patch und Installer
 
-- Erkenne eine exakte Release-ZIP oder prüfe verwaltete Dateien einer unterstützten Installation. Vergleiche Prüfsummen mit bekannten Quell- und Zielzuständen. Behandle Konfiguration, Benutzermedien, Cache und Original- oder angepasste Templates nach expliziten Erhaltungsregeln. Brich vor Änderungen an unbekannten verwalteten Dateien ab.
+- Erkenne die exakte Release-ZIP von 4images 1.11 und vergleiche bekannte Quell- und Zielprüfsummen vor dem Bereitstellen der frischen Integration. Dateiwerkzeuge für bestehende Installationen sind lokale Entwicklungsversuche.
 - Halte Dry Runs schreibgeschützt und zeige betroffene Dateien, Migrationen und Risiken. Bereite Dateiänderungen vor der Aktivierung vor. Binde den bestätigten Plan an die geprüfte Eingabe und halte während Ausführung und Validierung eine Installationssperre. Eine Wiederholung für dieselbe Version darf erst nach Prüfung des erwarteten Zustands Erfolg melden.
 - Halte Installationsschlüssel und Ausführungszustand außerhalb des Webroots, nutze kurzlebige Sitzungen und CSRF-Prüfungen und lasse Geheimnisse aus Statusmeldungen und Logs. Führe Schritte nacheinander aus und speichere prüfbare Zwischenstände. Prüfe System, Archiv, Datenbank, Konfiguration und Rechte vor der ersten Änderung. Verlange die Freigabe für bestehende Installationen. Beziehe Remote-Pakete erst über einen späteren authentifizierten Update-Kanal mit Signatur- und Kompatibilitätsprüfung.
 - Entpacke geeignete Archive mit Pfadbegrenzung sowie Prüfungen auf Dateitypen und Größenlimits. Der erste lokale Schritt akzeptiert eine exakt geprüfte ZIP. Zusätzliche Archivstrukturen brauchen eigene Prüflogik und Tests.
 - Schließe eine Version erst nach Datei- und Schemaprüfung ab. Verhindere gleichzeitige Änderungen und halte ein gesichertes Wiederherstellungsprotokoll außerhalb des Webroots. Ein unterbrochenes Dateiupdate und eine unterbrochene Datenbankmigration erfordern getrennte Wiederherstellungsentscheidungen.
-- Bilde die beauftragte Einrichtungsabfolge im Webassistenten mit eigenen Eingaben für Neuinstallation, Modernisierung, Aktualisierung und Reparatur ab. Zeige den tatsächlichen Fortschritt, halte eingegebene Zugangsdaten serverseitig, prüfe das Ergebnis und deaktiviere den Webzugang zum Assistenten nach Abschluss.
+- Bilde die Neuinstallation im Webassistenten ab. Zeige den tatsächlichen Fortschritt, halte eingegebene Zugangsdaten serverseitig, prüfe das Ergebnis und deaktiviere den Webzugang zum Assistenten nach Abschluss.
 
 ## Daten und Anwendungssicherheit
 
@@ -28,7 +28,7 @@ Nutze [OWASP ASVS](https://owasp.org/projects/asvs/) als Prüfgrundlage. Priorit
 
 ## Distribution und Abhängigkeiten
 
-Erstelle eine Dateifreigabeliste für zulässige Suite-Komponenten, fertige Assets, Integrations- und Migrationsanweisungen, Manifest, Drittanbieterhinweise und Prüfsummen. Baue das Paket aus einem sauberen Suite-Checkout. Prüfe und teste das Archiv unabhängig gegen separat bereitgestelltes 4images. Veröffentlichung setzt die Rechteprüfung und Freigabe des Eigentümers voraus.
+Erstelle eine Dateifreigabeliste für zulässige Suite-Komponenten, fertige Assets, Hilfen für Integration und Neuinstallation, Manifest, Drittanbieterhinweise und Prüfsummen. Baue das Paket aus einem sauberen Suite-Checkout. Prüfe und teste das Archiv unabhängig gegen separat bereitgestelltes 4images. Veröffentlichung setzt die Rechteprüfung und Freigabe des Eigentümers voraus.
 
 Pflege eine Übersicht zugelassener Assets und ihrer Lizenzen für die jeweils festgelegte Version. Prüfe Transformationen von Originalcode einzeln, einschließlich Patch-Kontext und Templates. ZIP, integrierter Arbeitsbestand, Originalschriftarten, Zugangsdaten, Testdaten und reine Entwicklungsabhängigkeiten bleiben außerhalb des Release-Pakets. Paketlizenz und GitHub-Historie sind getrennte Fragen. Der vorhandene öffentliche Fork enthält Originalhistorie. Der lokale Suite-Branch ermöglicht Entwicklung während der Klärung von Rechten und öffentlicher Repository-Struktur. Ein von der Historie unabhängiges Veröffentlichungsziel oder die Genehmigung für den bestehenden Fork erfordert die Entscheidung des Eigentümers.
 
@@ -42,13 +42,13 @@ Die [AnkerGames-Startseite](https://ankergames.net/) dient als Referenz für die
 
 ## Priorisierte Umsetzung
 
-Der unterstützte Ausgangspunkt ist das separat bezogene, geprüfte 4images-1.11-Archiv. 4cms integriert die Modifikation, bevor der Browserassistent die frische Galerie einrichtet. Ältere Archive und die automatische Übernahme individuell modifizierter Installationen liegen außerhalb dieses Umfangs. Die bisherigen Versuche zu Migration und Dateiwiederherstellung bleiben für die Entwicklung im Checkout.
+Der unterstützte Ausgangspunkt ist das separat bezogene, geprüfte 4images-1.11-Archiv. 4cms integriert die Modifikation, bevor der Browserassistent die frische Galerie einrichtet. Ältere Archive und bestehende Installationen einschließlich individuell modifizierter Galerien liegen außerhalb dieses Umfangs. Die bisherigen Versuche zu Migration und Dateiwiederherstellung bleiben für die Entwicklung im Checkout.
 
 1. **Baseline und Isolation.** Upstream-ZIP reproduzieren, Dateibestand pflegen, PHP-Diagnosen erfassen und tatsächliche Ergebnisse dokumentieren. Referenzinstallation von Suite-Quellen trennen.
 2. **Kern und Integration.** Prüffähiges Patch-Verfahren für Bootstrap, Diagnosen, Medien, Datenbank und Anmeldung ausbauen. Regressionstests, Konflikterkennung, sichere Wiederherstellung und unabhängige Reviews ergänzen. Originalverhalten vor Änderungen mit synthetischen Daten erfassen.
 3. **Neuinstallation.** Den vollständigen Ablauf vom unterstützten Originalarchiv über die Integration und die Browser-Einrichtung bis zum ersten Aufruf von Galerie und ACP prüfen.
 4. **Administration.** Frames durch ein gemeinsames Tabler-Layout ersetzen. Aktionen übernehmen und für jede Seite Berechtigungen, Barrierefreiheit, responsive Darstellung und echte Daten prüfen.
 5. **Galerie.** Bestehende Galerie-, Such-, Konto- und Interaktionspfade mit Flowbite, Tastaturbedienung, Hell-/Dunkelmodus und lokalen Medienassets umsetzen. Verhalten auf Mobilgeräten und Desktop, Barrierefreiheit und Leistung messen.
-6. **Release-Kandidat.** Vollständige Support-Matrix unter PHP 8.4, 8.5 und 8.6 testen. Chromium, Firefox und WebKit, soweit verfügbar, mit den vorgesehenen Viewportbreiten prüfen. Funktionen, Integrationen, Updates und Wiederherstellung, Abhängigkeiten, WCAG 2.2 AA und klassisches Hosting abdecken. Ein rechtlich geprüftes separates Paket reproduzierbar bauen und mit einer sauberen Eingabe testen. Neue fachliche Erweiterungen beginnen nach gesonderter Beauftragung.
+6. **Release-Kandidat.** Vollständige Support-Matrix unter PHP 8.4, 8.5 und 8.6 testen. Chromium, Firefox und WebKit, soweit verfügbar, mit den vorgesehenen Viewportbreiten prüfen. Funktionen, Neuinstallation aus dem geprüften Archiv, Abhängigkeiten, WCAG 2.2 AA und klassisches Hosting abdecken. Ein rechtlich geprüftes separates Paket reproduzierbar bauen und mit einer sauberen Eingabe testen. Neue fachliche Erweiterungen beginnen nach gesonderter Beauftragung.
 
 [Unterstützte PHP-Versionen](https://www.php.net/supported-versions.php) · [Migration 8.4](https://www.php.net/manual/en/migration84.php) · [Migration 8.5](https://www.php.net/manual/en/migration85.php) · [Migration 8.6](https://www.php.net/manual/en/migration86.php)
