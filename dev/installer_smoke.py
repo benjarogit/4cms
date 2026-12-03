@@ -52,6 +52,109 @@ def stage(workspace, archive):
     return workspace / ".local/site"
 
 
+def check_public_search(request, query):
+    jar = "/tmp/public-gallery-search.cookies"
+    original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")
+    query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='image_cells';"
+          " INSERT INTO fixture_wordlist (word_id, word_text) VALUES (1811,'coastalquery'),(1813,'shorequery');"
+          " INSERT INTO fixture_wordmatch (image_id,word_id,name_match,keys_match) VALUES"
+          " (1811,1811,1,0),(1812,1811,1,0),(1813,1811,0,1),(1811,1813,1,0);")
+    try:
+        route = "/search.php?l=spanish"
+        status, form, _ = request(route, jar=jar)
+        search_form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', form, re.DOTALL)
+        require(status == 200 and search_form
+                and all(f'name="{field}"' in search_form[0] for field in
+                        ("search_keywords", "search_user", "search_new_images", "search_terms", "cat_id", "search_fields"))
+                and 'for="fourcms-search-keywords"' in search_form[0]
+                and 'name="show_result" value="1"' in search_form[0],
+                "The gallery search form did not preserve its existing controls and labels.")
+        token = FormValue("__csrf", search_form[0]).value
+        require(token, "The gallery search form did not have a CSRF token.")
+
+        status, results, _ = request(route, {
+            "search_keywords": "coastalquery", "search_terms": "any", "search_fields": "all",
+            "show_result": "1", "__csrf": token,
+        }, jar=jar)
+        require(status == 200 and "<h1>Resultados de búsqueda</h1>" in results
+                and 'class="fourcms-gallery-grid"' in results and "Harbour &amp; light" in results
+                and "Tidal flats" in results and "Restricted fixture image" not in results
+                and 'search.php?edit_search=1&amp;l=spanish' in results,
+                "Keyword results did not preserve the visible catalogue, permissions or edit link.")
+        sizes = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', results, re.DOTALL)
+        size_token = FormValue("__csrf", sizes[0]).value if sizes else None
+        require(size_token, "The search page-size form did not have a CSRF token.")
+        status, first, _ = request(route, {
+            "setperpage": "1", "show_result": "1", "__csrf": size_token,
+        }, jar=jar)
+        require(status == 200 and 'aria-current="page">1' in first and 'amp;l=spanish&amp;page=2" rel="next"' in first,
+                "Search pagination did not preserve the session criteria or language.")
+        status, second, _ = request(route + "&show_result=1&page=2", jar=jar)
+        tiles = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>(.*?)</ul>', second, re.DOTALL)
+        require(status == 200 and 'aria-current="page">2' in second and tiles
+                and "Tidal flats" in tiles[1] and "Harbour" not in tiles[1],
+                "The second search page did not return the correct result.")
+        status, image, _ = request("/details.php?image_id=1813&mode=search&l=spanish", jar=jar)
+        require(status == 200 and 'class="fourcms-detail-previous"' in image and "Harbour &amp; light" in image
+                and "Restricted fixture image" not in image and "search.php?show_result=1&amp;page=2" in image,
+                "Image-detail navigation did not follow the authorized search results.")
+        rejected_status, _, _ = request(route, {
+            "search_keywords": "shouldnotpersist", "show_result": "1", "__csrf": "invalid",
+        }, jar=jar)
+        require(rejected_status < 500, "The search did not handle a rejected POST.")
+
+        status, edited, _ = request(route + "&edit_search=1", jar=jar)
+        require(status == 200 and 'value="coastalquery"' in edited and '<option value="all" selected>' in edited
+                and "shouldnotpersist" not in edited,
+                "Editing the search did not restore the accepted inputs after a rejected POST.")
+        _, combined, _ = request(route, {
+            "search_keywords": "coastalquery", "search_user": "fixtureadmin", "cat_id": "1811",
+            "show_result": "1", "__csrf": token,
+        }, jar=jar)
+        require('class="fourcms-gallery-grid"' in combined and 'class="fourcms-search-pagination"' not in combined,
+                "A combined category, keyword and user search did not narrow the result set.")
+        status, resized, _ = request(route, {
+            "setperpage": "1", "cat_id": "1811", "show_result": "1", "__csrf": size_token,
+        }, jar=jar)
+        require(status == 200 and 'class="fourcms-gallery-grid"' in resized
+                and 'class="fourcms-search-pagination"' not in resized,
+                "Changing the page size discarded the keyword or user filter.")
+        for filters in (
+            {"search_keywords": "coastalquery", "search_user": "unknownfixtureuser"},
+            {"search_keywords": "unknownfixtureword", "search_user": "fixtureadmin"},
+            {"search_keywords": "coastalquery", "cat_id": "1815"},
+            {"search_keywords": ""},
+        ):
+            status, empty, _ = request(route, filters | {"show_result": "1", "__csrf": token}, jar=jar)
+            require(status == 200 and "Su búsqueda no ha devuelto ningún resultado." in empty
+                    and 'class="fourcms-gallery-grid"' not in empty,
+                    f"A search without matching results dropped a filter or reused stale results. {filters}")
+        status, scoped, _ = request(route, {
+            "search_keywords": "coastalquery shorequery", "search_terms": "all", "search_fields": "image_name",
+            "cat_id": "1811", "show_result": "1", "__csrf": token,
+        }, jar=jar)
+        require(status == 200 and 'class="fourcms-gallery-grid"' in scoped and "Harbour &amp; light" in scoped
+                and 'class="fourcms-search-pagination"' not in scoped,
+                "Search field and AND filters did not narrow the result set.")
+        _, edited, _ = request(route + "&edit_search=1", jar=jar)
+        require('name="search_terms" value="all" checked' in edited
+                and '<option value="image_name" selected>' in edited and 'value="1811" selected=' in edited,
+                "Editing the query lost its term, field, or category selection.")
+        status, category, _ = request(route, {"cat_id": "1811", "search_keywords": "", "show_result": "1", "__csrf": token},
+                                      jar=jar)
+        require(status == 200 and 'class="fourcms-gallery-grid"' in category and "Harbour &amp; light" in category,
+                "The gallery category-only search did not return image results.")
+        query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1811;")
+        status, revoked, _ = request(route + "&show_result=1", jar=jar)
+        require(status == 200 and 'class="fourcms-gallery-grid"' not in revoked,
+                "Saved search results continued to include images after image visibility was revoked.")
+        query("UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1811;")
+    finally:
+        query("DELETE FROM fixture_wordmatch WHERE word_id IN (1811,1813);"
+              " DELETE FROM fixture_wordlist WHERE word_id IN (1811,1813);"
+              f" UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
+
+
 def check_public_gallery(request, query, site, cache_enabled):
     status, empty, _ = request("/", jar="/tmp/modern-gallery.cookies")
     theme = re.search(r'<select[^>]*data-gallery-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
@@ -252,6 +355,7 @@ def check_public_gallery(request, query, site, cache_enabled):
     require(status == 200 and '<html lang="es"' in spanish
             and re.search(r'class="fourcms-gallery-brand [^"]*" href="[^"]*index\.php\?[^"]*l=spanish', spanish),
             "The gallery did not expose or preserve the selected language on its home link.")
+    check_public_search(request, query)
     query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
     status, alternate, _ = request("/", jar="/tmp/gallery-alternate-theme.cookies")
     require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,
@@ -264,7 +368,7 @@ def check_public_gallery(request, query, site, cache_enabled):
         path = site / "data" / base / "1811"
         (path / "harbour.png").unlink()
         path.rmdir()
-    print("Public gallery: themes, category grids, pagination, RSS, image details, vote and comment permissions passed.")
+    print("Public gallery: themes, categories, pagination, RSS, search, details, votes and comment permissions passed.")
 
 
 def check_dashboard(request, query, site):

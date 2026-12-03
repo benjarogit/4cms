@@ -1,0 +1,143 @@
+{
+  "path": "search.php",
+  "after": "952ba14a702e625a6d84f9e949bee7183ffa746dc17e2cf86eb1ae946c1a99c5",
+  "inputs": {
+    "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
+      {
+        "offset": 12916,
+        "length": 0,
+        "text": "if ($fourcms_search) {\n  [$results_label, $edit_label, $pages_label] = fourcmsPublicSearchLabels($config['language_dir']);\n  $site_template->register_vars([\n    'fourcms_gallery_search_results' => $results_label,\n    'fourcms_gallery_search_filter' => $edit_label,\n    'fourcms_gallery_search_pages' => $pages_label,\n    'fourcms_gallery_search_has_results' => $show_result == 1,\n    'fourcms_gallery_search_form_url' => $num_rows_all ? $site_sess->url(ROOT_PATH . 'search.php?edit_search=1') : '',\n    'prepend_head_title' => format_text($lang['search'], 2) . ' - ',\n  ]);\n}\n"
+      },
+      {
+        "offset": 12164,
+        "length": 0,
+        "text": "  if ($fourcms_search) {\n    $site_template->register_vars(fourcmsPublicSearchForm($form_values, $search_match_fields));\n  }\n"
+      },
+      {
+        "offset": 10848,
+        "length": 79,
+        "text": ""
+      },
+      {
+        "offset": 10236,
+        "length": 608,
+        "text": "    $thumbnails .= \"</table>\\n\";\n    $content = $thumbnails;\n    unset($thumbnails);\n"
+      },
+      {
+        "offset": 9995,
+        "length": 235,
+        "text": "    $count = 0;\n    $bgcounter = 0;\n    while ($image_row = $site_db->fetch_array($result)) {\n      if ($count == 0) {\n        $row_bg_number = ($bgcounter++ % 2 == 0) ? 1 : 2;\n        $thumbnails .= \"<tr class=\\\"imagerow\".$row_bg_number.\"\\\">\\n\";\n      }\n      $thumbnails .= \"<td width=\\\"\".$imgtable_width.\"\\\" valign=\\\"top\\\">\\n\";\n      show_image($image_row, \"search\");\n      $thumbnails .= $site_template->parse_template(\"thumbnail_bit\");\n      $thumbnails .= \"\\n</td>\\n\";\n      $count++;\n      if ($count == $config['image_cells']) {\n        $thumbnails .= \"</tr>\\n\";\n        $count = 0;\n      }\n    } // end while\n    if ($count > 0)  {\n      $leftover = ($config['image_cells'] - $count);\n      if ($leftover >= 1) {\n        for ($i = 0; $i < $leftover; $i++) {\n          $thumbnails .= \"<td width=\\\"\".$imgtable_width.\"\\\">\\n&nbsp;\\n</td>\\n\";\n        }\n        $thumbnails .= \"</tr>\\n\";\n      }\n"
+      },
+      {
+        "offset": 9799,
+        "length": 195,
+        "text": "  if ($fourcms_search) {\n    $content = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n    while ($image_row = $site_db->fetch_array($result)) {\n      show_image($image_row, 'search');\n      $content .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    $content .= '</ul>';\n  } else {\n    $thumbnails = \"<table width=\\\"\".$config['image_table_width'].\"\\\" border=\\\"0\\\" cellpadding=\\\"\".$config['image_table_cellpadding'].\"\\\" cellspacing=\\\"\".$config['image_table_cellspacing'].\"\\\">\\n\";\n"
+      },
+      {
+        "offset": 8622,
+        "length": 178,
+        "text": "  if (!$fourcms_search) {\n    $imgtable_width = ceil((intval($config['image_table_width'])) / $config['image_cells']);\n    if ((substr($config['image_table_width'], -1)) == \"%\") {\n      $imgtable_width .= \"%\";\n    }\n"
+      },
+      {
+        "offset": 8520,
+        "length": 95,
+        "text": "    \"paging\" => $fourcms_search ? $getpaging->get_gallery_paging($gallery_page_labels) : $getpaging->get_paging(),\n    \"paging_stats\" => $fourcms_search\n      ? $getpaging->get_gallery_paging_summary($gallery_page_labels['summary'])\n      : $getpaging->get_paging_stats()\n"
+      },
+      {
+        "offset": 8481,
+        "length": 0,
+        "text": "  $gallery_page_labels = $fourcms_search ? fourcmsGalleryCategoryLabels($config['language_dir']) : [];\n  if ($fourcms_search) {\n    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n  }\n"
+      },
+      {
+        "offset": 7907,
+        "length": 138,
+        "text": "  $msg = $fourcms_search\n    ? str_replace($site_template->start . 'search_keywords' . $site_template->end,\n                  htmlspecialchars($form_values['keywords'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n                  $lang['search_no_results'])\n    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+      },
+      {
+        "offset": 7338,
+        "length": 234,
+        "text": "    else {\n      $cat_id_sql = get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\");\n      $cat_id_sql = $cat_id_sql !== 0 ? \"AND i.cat_id NOT IN (\".$cat_id_sql.\")\" : \"\";\n    }\n"
+      },
+      {
+        "offset": 7332,
+        "length": 0,
+        "text": "      $cat_id_sql = $cat_id_sql !== 0 ? \"AND i.cat_id IN ($cat_id_sql)\" : \"\";\n"
+      },
+      {
+        "offset": 6755,
+        "length": 547,
+        "text": "    if (!empty($search_id['search_cat']) && $search_id['search_cat'] != 0) {\n      $cat_id_sql = 0;\n      if (check_permission(\"auth_viewcat\", $search_id['search_cat'])) {\n        $sub_cat_ids = get_subcat_ids($search_id['search_cat'], $search_id['search_cat'], $cat_parent_cache);\n        $cat_id_sql .= \", \".$search_id['search_cat'];\n        if (!empty($sub_cat_ids[$search_id['search_cat']])) {\n          foreach ($sub_cat_ids[$search_id['search_cat']] as $val) {\n            if (check_permission(\"auth_viewcat\", $val)) {\n              $cat_id_sql .= \", \".$val;\n            }\n"
+      },
+      {
+        "offset": 6536,
+        "length": 218,
+        "text": "    if (!empty($search_id['search_new_images']) && $search_id['search_new_images'] == 1) {\n      $new_cutoff = time() - 60 * 60 * 24 * $config['new_cutoff'];\n      $sql_where_query .= \"AND i.image_date >= $new_cutoff \";\n    }\n"
+      },
+      {
+        "offset": 6417,
+        "length": 118,
+        "text": "    if (!empty($search_id['user_ids'])) {\n      $sql_where_query .= \"AND i.user_id IN (\".$search_id['user_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 6295,
+        "length": 121,
+        "text": "    if (!empty($search_id['image_ids'])) {\n      $sql_where_query .= \"AND i.image_id IN (\".$search_id['image_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 6269,
+        "length": 25,
+        "text": "  if ($fourcms_search) {\n    $sql_where_query = fourcmsPublicSearchFilter((array)$search_id, 'i.') ?? '';\n    $cat_id_sql = '';\n  } else {\n    $sql_where_query = \"\";\n"
+      },
+      {
+        "offset": 6038,
+        "length": 226,
+        "text": "  if (empty($search_id) && !$fourcms_new_search) {\n    $payload = $session_info['search_id'] ?? $site_sess->get_session_var('search_id');\n    $search_id = $payload ? unserialize($payload, ['allowed_classes' => false]) : [];\n"
+      },
+      {
+        "offset": 5994,
+        "length": 0,
+        "text": "if ($fourcms_new_search) {\n  $site_sess->set_session_var('search_id', serialize($search_id));\n  $site_sess->set_session_var('fourcms_search_form', json_encode($form_values, JSON_INVALID_UTF8_SUBSTITUTE));\n  $site_sess->set_session_var('fourcms_search_page', 1);\n}\n\n"
+      },
+      {
+        "offset": 5850,
+        "length": 26,
+        "text": "if (!$fourcms_search && !empty($search_id)) {\n"
+      },
+      {
+        "offset": 5765,
+        "length": 40,
+        "text": "if ($search_cat && $apply_search_filters) {\n"
+      },
+      {
+        "offset": 5676,
+        "length": 47,
+        "text": "if ($search_new_images && $apply_search_filters) {\n"
+      },
+      {
+        "offset": 3060,
+        "length": 51,
+        "text": "if ($search_keywords != \"\" && $apply_search_filters) {\n"
+      },
+      {
+        "offset": 2487,
+        "length": 47,
+        "text": "if ($search_user != \"\" && $apply_search_filters) {\n"
+      },
+      {
+        "offset": 2486,
+        "length": 0,
+        "text": "$apply_search_filters = $show_result == 1 && (!$fourcms_search || $fourcms_new_search);\n"
+      },
+      {
+        "offset": 2463,
+        "length": 0,
+        "text": "$fourcms_new_search = $fourcms_search && $show_result == 1 && !isset($HTTP_POST_VARS['setperpage'])\n  && (array_intersect(['search_keywords', 'search_user', 'search_terms', 'search_fields', 'search_new_images', 'cat_id'],\n                      array_keys($HTTP_POST_VARS + $HTTP_GET_VARS)) !== []);\nif ($fourcms_search) {\n  $form_values = [\n    'keywords' => stripslashes($org_search_keywords),\n    'user' => stripslashes($org_search_user),\n    'category' => (int)$search_cat,\n    'new' => (bool)$search_new_images,\n    'all' => (bool)$search_terms,\n    'fields' => isset($search_match_fields[$search_fields]) ? $search_fields : 'all',\n  ];\n  if (!$fourcms_new_search && ($show_result == 1 || isset($HTTP_GET_VARS['edit_search']))) {\n    $saved_form = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n    if (is_array($saved_form)) {\n      $form_values = $saved_form + $form_values;\n    }\n  }\n}\n"
+      },
+      {
+        "offset": 1801,
+        "length": 0,
+        "text": "$fourcms_search = $config['template_dir'] === 'default_960px';\nif ($fourcms_search) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n}\n"
+      }
+    ]
+  }
+}

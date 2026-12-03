@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/search_form.html",
+  "after": "74954464cd387fa2c31a0537677556d4713ebac7e2868c33e1a23c97b5abb99b",
+  "source": "fourcms-gallery-search-form.html",
+  "replaceInputs": [
+    "5c55f16a43adbe7fe291ff4891b58e98c0231cc6e5638a5a0a937521ce1bb091"
+  ]
+}

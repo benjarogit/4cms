@@ -1,0 +1,48 @@
+<form class="fourcms-search-form" method="post" action="{url_search}">
+  <input type="hidden" name="show_result" value="1">
+
+  <div class="fourcms-search-fields">
+    <div class="fourcms-search-field">
+      <label for="fourcms-search-keywords">{fourcms_gallery_search_keyword_label}</label>
+      <input id="fourcms-search-keywords" type="search" name="search_keywords" value="{search_keywords}"
+        aria-describedby="fourcms-search-keywords-hint">
+      <p class="fourcms-search-hint" id="fourcms-search-keywords-hint">{fourcms_gallery_search_keyword_hint}</p>
+    </div>
+
+    <div class="fourcms-search-field">
+      <label for="fourcms-search-user">{fourcms_gallery_search_user_label}</label>
+      <input id="fourcms-search-user" type="search" name="search_user" value="{search_user}"
+        aria-describedby="fourcms-search-user-hint">
+      <p class="fourcms-search-hint" id="fourcms-search-user-hint">{fourcms_gallery_search_user_hint}</p>
+    </div>
+
+    <label class="fourcms-search-field">
+      <span>{lang_category}</span>
+      {category_dropdown}
+    </label>
+
+    <div class="fourcms-search-field">
+      <label for="fourcms-search-scope">{lang_search_fields}</label>
+      <select id="fourcms-search-scope" name="search_fields">
+        {fourcms_gallery_search_field_options}
+      </select>
+    </div>
+
+    <fieldset class="fourcms-search-terms fourcms-search-field">
+      <legend>{lang_search_terms}</legend>
+      <div class="fourcms-search-choices flex flex-wrap">
+        <label><input type="radio" name="search_terms" value="any"{ifnot fourcms_gallery_search_match_all} checked{endifnot fourcms_gallery_search_match_all}> <span>{lang_or}</span></label>
+        <label><input type="radio" name="search_terms" value="all"{if fourcms_gallery_search_match_all} checked{endif fourcms_gallery_search_match_all}> <span>{lang_and}</span></label>
+      </div>
+    </fieldset>
+
+    <label class="fourcms-search-new">
+      <input type="checkbox" name="search_new_images" value="1"{if fourcms_gallery_search_new_only} checked{endif fourcms_gallery_search_new_only}>
+      <span>{lang_new_images_only}</span>
+    </label>
+  </div>
+
+  <div class="fourcms-search-actions">
+    <button type="submit">{lang_search}</button>
+  </div>
+</form>

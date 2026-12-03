@@ -1,8 +1,13 @@
 {
   "path": "details.php",
-  "after": "ca234cbef96bdf7d482c8947b639dc14d16c5387ab4334a872ca85b946009d4e",
+  "after": "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
+      {
+        "offset": 27293,
+        "length": 78,
+        "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
+      },
       {
         "offset": 13622,
         "length": 539,
@@ -29,6 +34,56 @@
         "text": "  if ($fourcms_detail && (!check_permission('auth_viewcat', $row['cat_id']) || !check_permission('auth_viewimage', $row['cat_id']))) {\n    continue;\n  }\n"
       },
       {
+        "offset": 6475,
+        "length": 367,
+        "text": "    if (!empty($sql_where_query)) {\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1\n              $sql_where_query\n              $cat_id_sql\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n"
+      },
+      {
+        "offset": 6240,
+        "length": 234,
+        "text": "    else {\n      $cat_id_sql = get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\");\n      $cat_id_sql = $cat_id_sql !== 0 ? \"AND cat_id NOT IN (\".$cat_id_sql.\")\" : \"\";\n    }\n"
+      },
+      {
+        "offset": 6234,
+        "length": 0,
+        "text": "      $cat_id_sql = $cat_id_sql !== 0 ? \"AND cat_id IN ($cat_id_sql)\" : \"\";\n"
+      },
+      {
+        "offset": 5657,
+        "length": 547,
+        "text": "    if (!empty($search_id['search_cat']) && $search_id['search_cat'] != 0) {\n      $cat_id_sql = 0;\n      if (check_permission(\"auth_viewcat\", $search_id['search_cat'])) {\n        $sub_cat_ids = get_subcat_ids($search_id['search_cat'], $search_id['search_cat'], $cat_parent_cache);\n        $cat_id_sql .= \", \".$search_id['search_cat'];\n        if (!empty($sub_cat_ids[$search_id['search_cat']])) {\n          foreach ($sub_cat_ids[$search_id['search_cat']] as $val) {\n            if (check_permission(\"auth_viewcat\", $val)) {\n              $cat_id_sql .= \", \".$val;\n            }\n"
+      },
+      {
+        "offset": 5440,
+        "length": 216,
+        "text": "    if (!empty($search_id['search_new_images']) && $search_id['search_new_images'] == 1) {\n      $new_cutoff = time() - 60 * 60 * 24 * $config['new_cutoff'];\n      $sql_where_query .= \"AND image_date >= $new_cutoff \";\n    }\n"
+      },
+      {
+        "offset": 5323,
+        "length": 116,
+        "text": "    if (!empty($search_id['user_ids'])) {\n      $sql_where_query .= \"AND user_id IN (\".$search_id['user_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 5203,
+        "length": 119,
+        "text": "    if (!empty($search_id['image_ids'])) {\n      $sql_where_query .= \"AND image_id IN (\".$search_id['image_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 5177,
+        "length": 25,
+        "text": "    $sql_where_query = \"\";\n"
+      },
+      {
+        "offset": 5070,
+        "length": 106,
+        "text": "    if (!empty($session_info['search_id'])) {\n      $search_id = unserialize($session_info['search_id']);\n    }\n"
+      },
+      {
+        "offset": 4911,
+        "length": 158,
+        "text": "  if ($fourcms_detail) {\n    require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n    $payload = $site_sess->get_session_var('search_id');\n    if ($payload) {\n      $criteria = unserialize($payload, ['allowed_classes' => false]);\n      $filter = fourcmsPublicSearchFilter((array)$criteria) ?? 'AND 1 = 0';\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 $filter\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n  } else {\n    if (!isset($session_info['searchid']) || empty($session_info['searchid'])) {\n      $session_info['search_id'] = $site_sess->get_session_var(\"search_id\");\n    }\n"
+      },
+      {
         "offset": 3603,
         "length": 0,
         "text": "if ($fourcms_detail) {\n  $site_template->register_vars(['exif_info' => '', 'iptc_info' => '']);\n}\n"
@@ -40,6 +95,11 @@
       }
     ],
     "9f4cbb43deaaf6eaac90b7663a5727a2f38d4d39b2045ef6c097083f8cc53551": [
+      {
+        "offset": 27416,
+        "length": 78,
+        "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
+      },
       {
         "offset": 11388,
         "length": 109,
@@ -61,6 +121,56 @@
         "text": "  if ($fourcms_detail && (!check_permission('auth_viewcat', $row['cat_id']) || !check_permission('auth_viewimage', $row['cat_id']))) {\n    continue;\n  }\n"
       },
       {
+        "offset": 6475,
+        "length": 367,
+        "text": "    if (!empty($sql_where_query)) {\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1\n              $sql_where_query\n              $cat_id_sql\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n"
+      },
+      {
+        "offset": 6240,
+        "length": 234,
+        "text": "    else {\n      $cat_id_sql = get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\");\n      $cat_id_sql = $cat_id_sql !== 0 ? \"AND cat_id NOT IN (\".$cat_id_sql.\")\" : \"\";\n    }\n"
+      },
+      {
+        "offset": 6234,
+        "length": 0,
+        "text": "      $cat_id_sql = $cat_id_sql !== 0 ? \"AND cat_id IN ($cat_id_sql)\" : \"\";\n"
+      },
+      {
+        "offset": 5657,
+        "length": 547,
+        "text": "    if (!empty($search_id['search_cat']) && $search_id['search_cat'] != 0) {\n      $cat_id_sql = 0;\n      if (check_permission(\"auth_viewcat\", $search_id['search_cat'])) {\n        $sub_cat_ids = get_subcat_ids($search_id['search_cat'], $search_id['search_cat'], $cat_parent_cache);\n        $cat_id_sql .= \", \".$search_id['search_cat'];\n        if (!empty($sub_cat_ids[$search_id['search_cat']])) {\n          foreach ($sub_cat_ids[$search_id['search_cat']] as $val) {\n            if (check_permission(\"auth_viewcat\", $val)) {\n              $cat_id_sql .= \", \".$val;\n            }\n"
+      },
+      {
+        "offset": 5440,
+        "length": 216,
+        "text": "    if (!empty($search_id['search_new_images']) && $search_id['search_new_images'] == 1) {\n      $new_cutoff = time() - 60 * 60 * 24 * $config['new_cutoff'];\n      $sql_where_query .= \"AND image_date >= $new_cutoff \";\n    }\n"
+      },
+      {
+        "offset": 5323,
+        "length": 116,
+        "text": "    if (!empty($search_id['user_ids'])) {\n      $sql_where_query .= \"AND user_id IN (\".$search_id['user_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 5203,
+        "length": 119,
+        "text": "    if (!empty($search_id['image_ids'])) {\n      $sql_where_query .= \"AND image_id IN (\".$search_id['image_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 5177,
+        "length": 25,
+        "text": "    $sql_where_query = \"\";\n"
+      },
+      {
+        "offset": 5070,
+        "length": 106,
+        "text": "    if (!empty($session_info['search_id'])) {\n      $search_id = unserialize($session_info['search_id']);\n    }\n"
+      },
+      {
+        "offset": 4911,
+        "length": 158,
+        "text": "  if ($fourcms_detail) {\n    require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n    $payload = $site_sess->get_session_var('search_id');\n    if ($payload) {\n      $criteria = unserialize($payload, ['allowed_classes' => false]);\n      $filter = fourcmsPublicSearchFilter((array)$criteria) ?? 'AND 1 = 0';\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 $filter\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n  } else {\n    if (!isset($session_info['searchid']) || empty($session_info['searchid'])) {\n      $session_info['search_id'] = $site_sess->get_session_var(\"search_id\");\n    }\n"
+      },
+      {
         "offset": 3603,
         "length": 0,
         "text": "if ($fourcms_detail) {\n  $site_template->register_vars(['exif_info' => '', 'iptc_info' => '']);\n}\n"
@@ -69,6 +179,63 @@
         "offset": 3168,
         "length": 70,
         "text": "$fourcms_detail = $config['template_dir'] === 'default_960px';\n$site_template->register_vars(\"random_cat_image\", $fourcms_detail ? ($random_cat_image ?? '') : $random_cat_image);\n"
+      }
+    ],
+    "ca234cbef96bdf7d482c8947b639dc14d16c5387ab4334a872ca85b946009d4e": [
+      {
+        "offset": 28006,
+        "length": 78,
+        "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
+      },
+      {
+        "offset": 6682,
+        "length": 367,
+        "text": "    if (!empty($sql_where_query)) {\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1\n              $sql_where_query\n              $cat_id_sql\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n"
+      },
+      {
+        "offset": 6447,
+        "length": 234,
+        "text": "    else {\n      $cat_id_sql = get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\");\n      $cat_id_sql = $cat_id_sql !== 0 ? \"AND cat_id NOT IN (\".$cat_id_sql.\")\" : \"\";\n    }\n"
+      },
+      {
+        "offset": 6441,
+        "length": 0,
+        "text": "      $cat_id_sql = $cat_id_sql !== 0 ? \"AND cat_id IN ($cat_id_sql)\" : \"\";\n"
+      },
+      {
+        "offset": 5864,
+        "length": 547,
+        "text": "    if (!empty($search_id['search_cat']) && $search_id['search_cat'] != 0) {\n      $cat_id_sql = 0;\n      if (check_permission(\"auth_viewcat\", $search_id['search_cat'])) {\n        $sub_cat_ids = get_subcat_ids($search_id['search_cat'], $search_id['search_cat'], $cat_parent_cache);\n        $cat_id_sql .= \", \".$search_id['search_cat'];\n        if (!empty($sub_cat_ids[$search_id['search_cat']])) {\n          foreach ($sub_cat_ids[$search_id['search_cat']] as $val) {\n            if (check_permission(\"auth_viewcat\", $val)) {\n              $cat_id_sql .= \", \".$val;\n            }\n"
+      },
+      {
+        "offset": 5647,
+        "length": 216,
+        "text": "    if (!empty($search_id['search_new_images']) && $search_id['search_new_images'] == 1) {\n      $new_cutoff = time() - 60 * 60 * 24 * $config['new_cutoff'];\n      $sql_where_query .= \"AND image_date >= $new_cutoff \";\n    }\n"
+      },
+      {
+        "offset": 5530,
+        "length": 116,
+        "text": "    if (!empty($search_id['user_ids'])) {\n      $sql_where_query .= \"AND user_id IN (\".$search_id['user_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 5410,
+        "length": 119,
+        "text": "    if (!empty($search_id['image_ids'])) {\n      $sql_where_query .= \"AND image_id IN (\".$search_id['image_ids'].\") \";\n    }\n"
+      },
+      {
+        "offset": 5384,
+        "length": 25,
+        "text": "    $sql_where_query = \"\";\n"
+      },
+      {
+        "offset": 5277,
+        "length": 106,
+        "text": "    if (!empty($session_info['search_id'])) {\n      $search_id = unserialize($session_info['search_id']);\n    }\n"
+      },
+      {
+        "offset": 5118,
+        "length": 158,
+        "text": "  if ($fourcms_detail) {\n    require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n    $payload = $site_sess->get_session_var('search_id');\n    if ($payload) {\n      $criteria = unserialize($payload, ['allowed_classes' => false]);\n      $filter = fourcmsPublicSearchFilter((array)$criteria) ?? 'AND 1 = 0';\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 $filter\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n  } else {\n    if (!isset($session_info['searchid']) || empty($session_info['searchid'])) {\n      $session_info['search_id'] = $site_sess->get_session_var(\"search_id\");\n    }\n"
       }
     ]
   }
