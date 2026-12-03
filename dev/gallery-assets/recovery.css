@@ -1,32 +1,66 @@
+/* These documents render outside the gallery shell. Recovery deliberately
+   disallows scripts, so the system preference must work with CSS alone. */
 .fourcms-recovery {
-    --recovery-canvas: light-dark(#f6f5f0, #19211e);
-    --recovery-ink: light-dark(#25302c, #eeefe9);
-    --recovery-surface: light-dark(#fcfbf7, #232d29);
-    --recovery-rule: light-dark(#cdd1c7, #44554b);
-    --recovery-action: light-dark(#24594e, #b6ddc9);
-    --recovery-action-ink: light-dark(#f8faf6, #1d3128);
+    --gallery-paper: #eef2f6;
+    --gallery-surface: #fbfcfe;
+    --gallery-rule: #c6d2de;
+    --gallery-input-rule: #718497;
+    --gallery-ink: #172a3d;
+    --gallery-link: #234f76;
+    --gallery-action: #254a6a;
+    --gallery-action-hover: #193a57;
+    --gallery-action-ink: #f6f9fc;
+    --gallery-focus: #1d5e91;
     margin: 0;
-    background: var(--recovery-canvas);
-    color: var(--recovery-ink);
-    color-scheme: light dark;
+    background: var(--gallery-paper);
+    color: var(--gallery-ink);
+    color-scheme: light;
     font: 1rem/1.55 system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    .fourcms-recovery {
+        --gallery-paper: #101a26;
+        --gallery-surface: #182737;
+        --gallery-rule: #3b5064;
+        --gallery-input-rule: #8099b1;
+        --gallery-ink: #e9f0f7;
+        --gallery-link: #afcfee;
+        --gallery-action: #ffd478;
+        --gallery-action-hover: #ffe1a1;
+        --gallery-action-ink: #152b3e;
+        --gallery-focus: #ffd478;
+        color-scheme: dark;
+    }
 }
 
 .fourcms-recovery-main {
     box-sizing: border-box;
     width: min(100% - 2rem, 34rem);
-    margin: clamp(2rem, 9vh, 6rem) auto;
+    margin: clamp(1rem, 9vh, 6rem) auto;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--gallery-rule);
+    border-block-start: .25rem solid var(--gallery-action);
+    border-radius: .75rem;
+    background: var(--gallery-surface);
+    overflow-wrap: anywhere;
 }
 
 .fourcms-recovery-main h1 {
-    margin: 0 0 1.5rem;
-    font: 500 clamp(2rem, 5vw, 3rem)/1.1 Georgia, Cambria, serif;
+    margin: 0;
+    font: 750 clamp(1.5rem, 5vw, 2rem)/1.2 system-ui, sans-serif;
     letter-spacing: -.025em;
+}
+
+.fourcms-recovery-main > :last-child {
+    margin-bottom: 0;
 }
 
 .fourcms-recovery-main form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    margin-block: 1.5rem;
 }
 
 .fourcms-recovery-main form p {
@@ -41,28 +75,35 @@
 
 .fourcms-recovery-main :is(input, button) {
     box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     min-height: 2.75rem;
     padding: .5rem .75rem;
-    border: 1px solid var(--recovery-rule);
-    border-radius: .25rem;
-    background: var(--recovery-surface);
-    color: var(--recovery-ink);
+    border: 1px solid var(--gallery-input-rule);
+    border-radius: .375rem;
+    background: var(--gallery-paper);
+    color: var(--gallery-ink);
     font: inherit;
 }
 
 .fourcms-recovery-main button {
-    background: var(--recovery-action);
-    color: var(--recovery-action-ink);
+    border-color: transparent;
+    background: var(--gallery-action);
+    color: var(--gallery-action-ink);
     font-weight: 700;
     cursor: pointer;
 }
 
+.fourcms-recovery-main button:hover {
+    background: var(--gallery-action-hover);
+}
+
 .fourcms-recovery-main a {
-    color: var(--recovery-action);
+    color: var(--gallery-link);
     text-underline-offset: .2em;
 }
 
 .fourcms-recovery-main :is(a, button, input):focus-visible {
-    outline: 2px solid var(--recovery-action);
+    outline: 2px solid var(--gallery-focus);
     outline-offset: 3px;
 }
