@@ -61,6 +61,10 @@
     gap: .25rem;
 }
 
+.fourcms-acp-tools .btn {
+    --tblr-btn-color: var(--tblr-body-color);
+}
+
 .fourcms-acp-tools form {
     margin: 0;
 }

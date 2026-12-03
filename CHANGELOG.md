@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Shared Tabler administration layout
+
+2026-12-03 · `f4d8e70` · `dbd8f26`
+
+- Replaced the administration frameset with direct page navigation. The shared layout provides an overview link, grouped navigation, breadcrumbs and a page heading. It retains the existing permission checks and the configured user integration's restrictions. The plugin menu lists local PHP files with ASCII letters, digits, underscores or hyphens in their names. Symbolic links are excluded.
+- Introduced a Tabler login card and an administration layout with a collapsible menu on narrow screens, a keyboard skip link, visible focus, and light and dark themes. The theme follows the browser preference and stores a manual choice within the current tab. The shared labels support English, German and Spanish.
+- Successful sign-in redirects to the overview or a recognized administration page. Supported legacy links and direct entries preserve their page action and numeric record ID through sign-in, including a failed password attempt. Invalid destinations open the overview. Detail pages keep the appropriate section highlighted. The settings form returns to its own page after saving, shows the success message once and uses the selected language across the navigation. The shared header submits sign-out via POST.
+- Removed the legacy external HTTP version-check script. The administration footer displays the installed 4images version.
+- Added local Tabler 1.7.5 CSS, its license notices and suite-owned CSS and JavaScript. The browser loads these files from the same site. No npm installation is required on the web server. The patch tool validates the new files against SHA-256 and preserves conflicting files in the local installation. See [asset provenance and licenses](docs/THIRD-PARTY-LICENSES.md).
+- Disposable HTTP tests covered setup, sign-in, user navigation, legacy deep links, English and German settings saves and credential recovery on PHP 8.4.28, 8.5.13 and 8.6.0. The read-only setup passed on PHP 8.5.13. Chromium checks exercised sign-in and sign-out, keyboard focus, active navigation, the mobile menu and theme persistence. At 390 px the overview and settings fit within the page width. Wide legacy tables can scroll inside the content area. A Chromium screenshot measured 12.0:1 text contrast for the three dark header controls at rest.
+- This is the first administration UI change. Individual forms and tables still need responsive redesign and functional verification. The standalone PHP information and progress endpoints still need dedicated review.
+
 ### Confirmed account recovery and password-free registration mail
 
 2026-12-03 · `343e7b7`

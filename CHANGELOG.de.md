@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Gemeinsames Tabler-Layout für die Verwaltung
+
+2026-12-03 · `f4d8e70` · `dbd8f26`
+
+- Das Frameset der Verwaltung wurde durch direkte Seitennavigation ersetzt. Das gemeinsame Layout bietet einen Link zur Übersicht, gruppierte Navigation, einen Navigationspfad und eine Seitenüberschrift. Die vorhandenen Berechtigungsprüfungen und die Einschränkungen bei eingebundener Benutzerverwaltung gelten weiterhin. Das Plugin-Menü zeigt lokale PHP-Dateien mit ASCII-Buchstaben, Ziffern, Unterstrichen oder Bindestrichen im Namen. Symbolische Links werden ausgelassen.
+- Die Anmeldung verwendet eine Tabler-Karte. Das Verwaltungslayout bietet auf schmalen Bildschirmen ein aufklappbares Menü sowie einen Sprunglink, sichtbaren Tastaturfokus und ein helles und dunkles Design. Die Darstellung folgt der Browsereinstellung. Eine manuelle Auswahl gilt für den aktuellen Tab. Gemeinsame Beschriftungen sind auf Deutsch, Englisch und Spanisch verfügbar.
+- Nach erfolgreicher Anmeldung öffnet sich die Übersicht oder eine bekannte Verwaltungsseite. Unterstützte alte und direkte Links behalten die Seitenaktion und numerische Datensatz-ID über die Anmeldung hinweg, auch nach einem fehlgeschlagenen Passwortversuch. Ungültige Ziele führen zur Übersicht. Detailseiten markieren den passenden Bereich im Menü. Nach dem Speichern öffnet sich die Einstellungsseite erneut, zeigt die Bestätigung einmalig und übernimmt die gewählte Sprache auch für die Navigation. Die Abmeldung in der Kopfzeile wird per POST ausgelöst.
+- Das externe HTTP-Skript zur Versionsprüfung wurde entfernt. Die Fußzeile der Verwaltung zeigt die installierte 4images-Version.
+- Tabler 1.7.5 ist mit lokalem CSS und den Lizenzhinweisen hinterlegt. Eigenes CSS und JavaScript ergänzen das Layout. Der Browser lädt diese Dateien von der eigenen Website. Auf dem Webserver ist keine npm-Installation nötig. Das Patch-Werkzeug prüft die neuen Dateien per SHA-256 und lässt abweichende Dateien der lokalen Installation unangetastet. Siehe [Herkunft und Lizenzen](docs/THIRD-PARTY-LICENSES.de.md).
+- Isolierte HTTP-Tests prüften Einrichtung, Anmeldung, Benutzernavigation, alte Direktlinks, das Speichern der englischen und deutschen Spracheinstellung und die Kontowiederherstellung unter PHP 8.4.28, 8.5.13 und 8.6.0. Die Einrichtung mit schreibgeschütztem Webverzeichnis bestand unter PHP 8.5.13. In Chromium wurden An- und Abmeldung, Tastaturfokus, aktive Navigation, das mobile Menü und der Erhalt der Designauswahl geprüft. Bei 390 px passten Übersicht und Einstellungen in die Seitenbreite. Breite alte Tabellen sind innerhalb des Inhaltsbereichs scrollbar. Die drei Bedienelemente in der dunklen Kopfzeile erreichten im Chromium-Screenshot im Ruhezustand 12,0:1 Textkontrast.
+- Dies ist der erste Umbau der Verwaltungsoberfläche. Einzelne Formulare und Tabellen brauchen noch eine responsive Überarbeitung und Funktionsprüfung. Die eigenständigen Seiten für PHP-Information und Fortschritt stehen noch zur Prüfung aus.
+
 ### Bestätigte Kontowiederherstellung und Registrierungsmails ohne Passwort
 
 2026-12-03 · `343e7b7`

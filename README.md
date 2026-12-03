@@ -18,6 +18,8 @@ docker compose up --build --wait
 
 Open [the local baseline](http://4cms.localhost:8411/) at port 8411. Compose uses a private MariaDB with its own volume and a server default of `utf8mb3` and keeps the original files in a read-only web mount. The installer uses database host `database`, database and user `fourcms`, and the generated local application password in `.local/compose.env`. The container cache is writable and temporary. Uploads and template editing are pending. The original installer can offer a configuration download because the web mount is read-only. Treat any downloaded configuration as a secret. The status document records which application flows have been verified.
 
+The [local administration](http://4cms.localhost:8411/admin/index.php) uses direct page navigation and a locally served Tabler stylesheet. Its menu collapses on narrow screens. The theme follows the browser preference until you choose a light or dark appearance for the current tab.
+
 `docker compose down` stops the 4cms services and retains the project data volume. A normal restart reuses the same generated credentials. Inspect application diagnostics with `docker compose logs web`.
 
 On an empty 4cms database, run `python3 dev/baseline_smoke.py` with Python 3 to drive the original setup with synthetic credentials and check ACP login. The private file `.local/baseline-admin.txt` then holds the local administrator credentials. The check stops on a populated schema or existing configuration. The development stack uses a verified dedicated subnet, `10.253.113.0/28` by default. On another host with an overlap, set `FOURCMS_SUBNET` for Compose.
