@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Korrektur der Darstellungswahl in der Verwaltung
+
+- Die Verwaltung verwirft eine überholte Darstellungswahl aus älteren Tabs. Wird die aktuelle Browsereinstellung gelöscht, gilt beim Neuladen wieder System. Ein Regressionstest prüft diesen Ablauf.
+
 ### Öffentliche Galerie und Startseite
 
 2026-12-03 · `2c97b03`

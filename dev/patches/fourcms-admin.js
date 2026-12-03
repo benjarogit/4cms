@@ -62,6 +62,13 @@
         preferred = previous;
     } else {
         preferred = readPreference() ?? preferred;
+        if (previous !== null) {
+            try {
+                sessionStorage.removeItem(storageKey);
+            } catch {
+                // The current preference can still be applied with storage read-only.
+            }
+        }
     }
     applyTheme();
     systemTheme.addEventListener("change", applyTheme);

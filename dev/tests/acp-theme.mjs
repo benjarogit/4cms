@@ -98,6 +98,12 @@ assert.equal(boot(migrated, previous).root.bsTheme, "dark");
 assert.equal(migrated.getItem(key), "dark");
 assert.equal(previous.getItem(key), null);
 
+const superseded = storage({ [key]: "dark" });
+const current = storage({ [key]: "light" });
+assert.equal(boot(current, superseded).root.fourcmsTheme, "light");
+current.removeItem(key);
+assert.equal(boot(current, superseded).root.fourcmsTheme, "system");
+
 const stale = storage({ [key]: "light" }, true);
 const tab = storage();
 boot(stale, tab).select("dark");

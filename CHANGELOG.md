@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Administration appearance fix
+
+- The administration discards a superseded appearance choice from older tabs. Clearing the current browser preference now restores System instead of bringing back the old choice. The regression test covers the reload after clearing.
+
 ### Public gallery frame and home page
 
 2026-12-03 · `2c97b03`
