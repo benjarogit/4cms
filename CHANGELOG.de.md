@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Galerie und Startseite
+
+2026-12-03 · `2c97b03`
+
+- Die Galerie im Template `default_960px` hat einen responsiven Rahmen mit Flowbite Community und Tailwind, Navigation, Suchlink und gemeinsamer Fußzeile. Die Startseite zeigt Kategorien und Bilder in flexiblen Kartenrastern mit Hinweisen für leere Bestände. Sie enthält ein Suchformular und den Kontobereich. Bestandszahlen, neue Bilder und Zufallsbilder, Online-Aktivität, RSS, der Copyright-Hinweis und der Verwaltungslink bleiben erreichbar. Andere installierte Themes verwenden weiterhin ihre eigenen Vorlagen und Assets.
+- Die Galerie bietet System, Hell und Dunkel unabhängig von der Verwaltung an. System folgt Änderungen der Geräteeinstellung. Ausdrückliche Einstellungen bleiben bei verfügbarem Browserspeicher erhalten. Chromium prüfte Moduswechsel, Menübedienung per Tastatur, Sprunglink, Suchformular und den Rahmen der Ranglisten bei 1440, 390 und 320 px.
+- Die Startseite prüft Kategorie- und Bildberechtigungen für aktive neue Bilder und Zufallsbilder. Das Template liest Kategorierechte und Auswahlfelder aktuell ein und umgeht die bisherigen Seitencaches für Startseite, Kategorien und Ranglisten. Dadurch greift ein Rechtewechsel auch bei eingeschaltetem Dateicache. Der Logo-Link behält die gewählte Sprache und unterstützt Sitzungen über die URL.
+- Flowbite Community 4.0.2 und Tailwind CSS 4.1.12 sind fest versioniert. Die Galerie verwendet lokal kompilierte Styles, native Bedienelemente und ein kleines lokales Skript. Für die Auslieferung der statischen Dateien braucht das Hosting weder Node.js noch npm. Bilddetails, Suchergebnisse und Kontoseiten verwenden den gemeinsamen Rahmen mit ihren bisherigen Seitenvorlagen.
+- Der Patch-Installer kann eine vollständig neu geschriebene Vorlage einsetzen, wenn die Prüfsumme der vorhandenen Datei einem bekannten Ausgangsstand entspricht. Abweichende oder fehlende Vorlagen führen zu einem Konflikt.
+- Die HTTP-Tests bestanden in schreibgeschützten Installationen mit PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüfen leere und befüllte Bestände, Zufallsbilder, den Rechteentzug bei aktivem Dateicache und den spanischen Logo-Link.
+
 ### Gemeinsame Navigation, Übersicht und Darstellung der Verwaltung
 
 2026-12-03 · `670dc8d`
@@ -16,7 +27,7 @@ Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein ö
 - In der Übersicht steht die Warteschlange für Uploads mit ihrer Aktion neben der Zusammenfassung von Bestand und Speicherplatz. Ein Hinweis zeigt, ob die Warteschlange leer ist. Die Online-Aktivität bleibt ohne externe Benutzerintegration verfügbar. Alle fünf Ranglisten stehen weiterhin in einem eigenen Abschnitt. Die Zahlen verwenden die bestehenden Daten und Abfragen.
 - Die Kopfzeile der Verwaltung bietet die ausdrückliche Auswahl System, Hell und Dunkel auf Deutsch, Englisch und Spanisch. System folgt Änderungen der Betriebssystem-Einstellung. Hell und Dunkel bleiben fest ausgewählt, bis der Modus gewechselt wird. Bei verfügbarem lokalem Browserspeicher gilt die Auswahl tabübergreifend. Schlägt das Schreiben fehl, speichert der aktuelle Tab die Auswahl nach Möglichkeit im Sitzungsspeicher. Sind beide Speicher nicht verfügbar, gilt die Auswahl für die aktuelle Seite. Die alte Tab-Einstellung wird übernommen, sofern keine gültige gemeinsame Wahl und kein Tab-Rückfallwert vorliegen. Das Skript läuft vor den Tabler-Stylesheets. Die Modusauswahl ist mit JavaScript bedienbar.
 - Die isolierten HTTP-Tests bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0 sowie im schreibgeschützten Aufbau unter PHP 8.5.13. Sie prüfen die drei ausgegebenen Optionen, die frühe Skripteinbindung, Standardnavigation und leere sowie befüllte Übersichten. Chromium prüfte Moduswechsel, gemeinsame Einstellungen, Navigation, Tastaturfokus und Abmeldung auf Desktop und Mobilgeräten bis 320 px. Vier Text-Kontraststichproben erreichten mindestens 7,73:1 im hellen und 8,11:1 im dunklen Modus. Der separate Node-Test prüft alte Einstellungen, fehlenden Speicherzugriff und die Wiederherstellung beim pageshow-Ereignis.
-- Die Flowbite-Galerie braucht noch ihre eigene Auswahl und ihr responsives Design. Die übrigen Verwaltungsabläufe und die vollständige Barrierefreiheitsprüfung stehen ebenfalls noch aus.
+- Zu diesem Zeitpunkt stand die Überarbeitung der Galerie noch aus. Die übrigen Verwaltungsabläufe und die vollständige Barrierefreiheitsprüfung stehen ebenfalls noch aus.
 
 ### Bilder in der Verwaltung bearbeiten
 

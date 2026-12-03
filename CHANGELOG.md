@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public gallery frame and home page
+
+2026-12-03 · `2c97b03`
+
+- The `default_960px` gallery has a responsive Flowbite Community and Tailwind frame with navigation, a search link and a shared footer. Its home page presents category and image cards, flexible grids, explicit empty states, a search form and account entry points. It retains the catalogue totals, latest and random images, online activity, RSS, copyright and administration link. The other installed themes keep their own templates and assets.
+- The gallery offers System, Light and Dark independently of the administration. System updates when the device preference changes. Explicit choices persist in browser storage when available. Chromium checked theme selection, the keyboard menu, the skip link, search submission and the rankings frame at 1440, 390 and 320 px.
+- The home page checks category and image visibility before returning active new and random images. This template reads category permissions and dropdowns live and bypasses the legacy caches for the home, category and top pages so an access change takes effect even when disk caching is enabled. The site logo keeps the selected language and supports URL-based sessions.
+- Flowbite Community 4.0.2 and Tailwind CSS 4.1.12 are pinned. The package uses local compiled styles and native controls with a small local script. Hosting uses these static files without Node.js or npm at runtime. The image details, search results and account pages use the common frame with their existing page templates.
+- The patch installer can replace a complete template when its existing digest matches a known baseline. Customized or missing templates cause a conflict.
+- Read-only HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They verify empty and populated catalogues, random images, access revocation with disk caching enabled, and the Spanish home link.
+
 ### Shared administration navigation, dashboard and appearance
 
 2026-12-03 · `670dc8d`
@@ -16,7 +27,7 @@ The current development baseline and test results are recorded below. A public p
 - The dashboard puts the upload review queue and its action first beside the catalogue and storage overview. A message shows whether the queue is empty. Online activity remains available without external user integration, and all five rankings remain in their own section. The numbers and relationships use the existing data and queries.
 - The administration header provides explicit System, Light and Dark options in English, German and Spanish. System follows changes in the operating-system preference. Light and Dark stay fixed until changed. The choice persists across tabs when local storage is available. If writing fails, the current tab stores it in session storage when possible. With both stores unavailable, the selection applies to the current page. The old tab setting is carried forward when neither a valid shared choice nor a tab fallback exists. The script runs before the Tabler stylesheets, and the control becomes available with JavaScript.
 - Isolated HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0 and in the read-only PHP 8.5.13 setup. They verify the three rendered options, early script inclusion, standard navigation and empty and populated dashboard data. Chromium exercised theme changes, cross-context preferences, navigation, keyboard focus and sign-out at desktop and mobile widths, including 320 px. Four text contrast samples measured at least 7.73:1 in light mode and 8.11:1 in dark mode. The separate Node test checks prior preferences, unavailable storage and pageshow restoration.
-- The Flowbite gallery still needs its own appearance control and responsive design. The remaining legacy administration workflows and the full accessibility review also remain open.
+- At that point, the gallery redesign was still pending. The remaining legacy administration workflows and the full accessibility review also remain open.
 
 ### Editing images in the administration
 
