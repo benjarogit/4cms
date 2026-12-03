@@ -61,3 +61,15 @@ Use the same source and name as the staged update. Both commands recheck the pre
 The checkpoint is saved alongside the staging result in `.local/updates/modernization-run1.checkpoint`. The `originals` directory contains the pre-update bytes for replacements. The receipt binds the checkpoint to the staged receipt by SHA-256 and records the original mode, numeric owner and group for each replaced file. It records an absent starting file for an intended addition. If the checkpoint already exists, a repeated command verifies it. A changed input, payload, checkpoint or recorded source-file metadata prevents reuse and leaves the existing checkpoint in place. Publication requires a local filesystem that supports synchronizing files and directories. The command synchronizes the files and directory entries before reporting successful creation.
 
 This checkpoint covers only the managed files in the staged update. Keep it private with the staging result. Retain the separate database and media recovery pair, configuration and deployment backups. Checkpoint verification uses the pre-update state. Automated activation and recovery after an interrupted deployment still need a separate workflow.
+
+## Inspect an interrupted file update
+
+```sh
+php dev/integrate.php /path/to/4images1.11.zip --inspect-recovery /path/to/gallery modernization-run1
+```
+
+Use the original source directory, the same archive and suite file tree, and the staging name with its paired checkpoint. Keep the installation stable throughout the inspection. The command checks the two receipts and the hashes of the staged and backed-up files. If the reconstructed pre-update state matches the recorded snapshot, it also verifies the completeness of the file plan.
+
+The JSON report lists the state of each planned file. `before` means the checked starting version is present or an intended addition is still absent. `after` means the file matches the staged version and, for replacements, the recorded mode, owner and group. `unexpected` includes unknown bytes or a missing or unsafe path. `metadata-conflict` identifies a replacement whose bytes match but whose mode, owner or group differs from the checkpoint. `otherInspectedFilesMatch` compares the remaining inspected file state and the configuration file's presence and type with the pre-update report.
+
+A mix of `before` and `after` is a recognized interrupted state. Unexpected states, metadata conflicts or differences elsewhere in the checked scope produce a JSON conflict report and exit status 1. An invalid or incomplete artifact pair produces an error before a report is issued. This is a read-only diagnosis. It neither activates an update nor restores files. The reported exclusions still apply to the database, media, untracked paths and configuration contents.

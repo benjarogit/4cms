@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Lesende Diagnose unterbrochener Dateiupdates
+
+2026-12-03 · `87ff604`
+
+- `--inspect-recovery` prüft ein vorhandenes Staging-Paket mit seiner Dateisicherung. Der Befehl überprüft die Quellidentität, das Originalarchiv, den aktuellen Suite-Dateibaum, beide Protokolle und die vorbereiteten und gesicherten Bytes. Er rekonstruiert den geprüften Dateistand vor dem Update. Stimmt dieser mit dem gespeicherten Stand überein, prüft er die Vollständigkeit des Änderungsplans. [Integrationsanleitung](docs/INTEGRATION.de.md#ein-unterbrochenes-dateiupdate-prüfen)
+- Der JSON-Bericht unterscheidet den Ausgangszustand, den Zielzustand, unerwartete Zustände und Metadatenkonflikte bei ersetzten Dateien. Er weist auch auf Abweichungen im übrigen geprüften Dateistand hin. Installation und Updatepakete bleiben erhalten. Konfigurationsinhalte, Datenbank, Medien und zusätzliche Pfade liegen außerhalb der Prüfung.
+- Die Regressionstests unter PHP 8.4.28, 8.5.13 und 8.6.0 deckten den Ausgangsstand sowie teilweise und vollständig kopierte Pakete ab. Sie deckten ferner die bytegenaue Wiederherstellungsprobe, unbekannte Dateiinhalte, einen geänderten Dateimodus, Änderungen außerhalb des Pakets, ein verschobenes Quellverzeichnis, beschädigte Sicherungsdateien, doppelte JSON-Schlüssel und eine beidseitig ausgelassene Änderung ab. Die Prüfung des Paketpaars für die aktive Demo ergab null Dateiänderungen. Automatisierte Aktivierung und Wiederherstellung bleiben offen.
+
 ### Sicherung verwalteter Dateien vor der Aktualisierung einer bestehenden Galerie
 
 2026-12-03 · `b15f4a5`

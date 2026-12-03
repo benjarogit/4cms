@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Read-only diagnosis of interrupted file updates
+
+2026-12-03 · `87ff604`
+
+- Added `--inspect-recovery` for an existing staging result and its file checkpoint. It verifies the source identity, original archive, current suite file tree, both receipts and all staged and backed-up bytes. It reconstructs the inspected pre-update file state and checks the complete planned change set when that state matches the saved snapshot. [Integration guide](docs/INTEGRATION.md#inspect-an-interrupted-file-update)
+- The JSON report distinguishes files that match the original or staged bytes, unexpected states and metadata conflicts on replacements. It also flags drift in the remaining inspected file state. The command leaves the inspected site and update artifacts untouched. Configuration contents, database, media and untracked paths remain outside the inspection.
+- Regression tests on PHP 8.4.28, 8.5.13 and 8.6.0 covered original, partially copied and fully copied states, exact recovery in the disposable fixture, unknown file bytes, changed mode, unrelated file drift, a moved source, corrupted backup bytes, duplicate JSON keys and a change omitted from both receipts. The active demo's artifact pair verified with zero changes. Automated activation and recovery remain open.
+
 ### Backup of managed files before an existing-gallery update
 
 2026-12-03 · `b15f4a5`
