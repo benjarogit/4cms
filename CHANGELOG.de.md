@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kompaktes Galeriemenü und neue Fußzeile
+
+- Unter 960 Pixeln stehen Menü, Suche und Darstellung mit aktiviertem JavaScript in einer Zeile. Auf sehr schmalen Geräten bleibt das Galeriesymbol mit zugänglichem Namen sichtbar. Das aufklappbare Menü enthält die Albumhierarchie und die bisherigen Kontolinks. Es hat eine gemeinsame Scrollfläche für tiefe Unterkategorien. Ohne JavaScript bleibt die Navigation direkt im Seitenfluss bedienbar.
+- Escape schließt zuerst die geöffnete Kategorieübersicht und anschließend das Hauptmenü. Der Fokus kehrt zur jeweiligen Taste zurück. Ein Klick oder Fokuswechsel außerhalb schließt das mobile Menü. Bei einem Wechsel zwischen schmaler und breiter Ansicht bleibt die Tastaturbedienung erhalten.
+- Ab sieben sichtbaren Hauptkategorien nutzt das Desktopmenü zwei Spalten. Kleinere Galerien behalten eine kompakte Liste. Bestehende Zugriffsfilter und die Markierung des aktuellen Albums bleiben erhalten.
+- Am Seitenende führen Links zur Galerie, zu neuen Bildern, zur Rangliste und zur erweiterten Suche. „Nach oben“ setzt den Fokus auf den Galerielink im Kopf. RSS und Administration bleiben abhängig von der bisherigen Verfügbarkeit sichtbar. Neben dem unveränderten Originalhinweis steht 4cms ausdrücklich als inoffizielle Community-Erweiterung.
+- Die Kategorieauswahl und die Anzahl der Bilder pro Seite haben eigene Aktionsnamen in Deutsch, Englisch und Spanisch. Das Update ersetzt bekannte Vorlagen, Sprachtexte und lokale CSS- und JavaScript-Dateien. Es ändert weder Datenbankschema noch Berechtigungen.
+
+Mit laufender lokaler Demo prüft `node dev/tests/gallery-navigation.mjs` in Chromium fünf Breiten, den Wechsel bei 960 Pixeln, die Spaltengrenze und die Fokusrückgabe. Ergänzende Browserläufe prüften verschachtelte und leere Alben, die Suche, die Bedienung ohne JavaScript sowie die Fußzeile auf acht Seiten in drei Sprachen. Die Paketprobe mit dem Originalarchiv ergab bytegleiche ZIP-Dateien. Die Kennzeichnung ersetzt keine Prüfung der Vertriebsrechte.
+
+`57a918b` · Chromium `.local/evidence/nav2-{regression,browser,search,footer}.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/nav3-http{84,85,86}.txt` · `.local/evidence/nav3-distribution.txt`
+
 ### Direkte Bildauswahl und eigenständige Galeriehinweise
 
 - Auf der Startseite lässt sich jedes der bis zu sechs Vorschaubilder direkt auswählen. Die Punkte tragen Bildtitel und Position als zugänglichen Namen. Eine längliche Markierung und `aria-current` kennzeichnen die Auswahl. Die Pfeile und die Ansage des Bildwechsels bleiben erhalten. Ohne JavaScript bleibt das erste Bild verlinkt.

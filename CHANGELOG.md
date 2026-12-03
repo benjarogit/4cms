@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Compact gallery navigation and a new footer
+
+- Below 960 pixels, the menu, search and appearance controls share one row when JavaScript is enabled. On very narrow screens the gallery mark retains its accessible name. The expandable menu keeps the album hierarchy and existing account links in one scroll area. Without scripting the navigation stays usable in the document flow.
+- Escape closes the category panel first and the mobile menu next, returning focus to the respective trigger. Clicking or focusing outside dismisses the mobile menu. Keyboard focus follows the switch between narrow and wide layouts.
+- Desktop menus use two columns from seven visible top-level categories onward. Smaller galleries keep a compact list. Existing permission filtering and current-album markers are preserved.
+- Footer links lead to the gallery, recent images, rankings and advanced search. Back to top focuses the gallery link in the header. RSS and administration retain their existing visibility rules. A separate credit identifies 4cms as an unofficial community extension alongside the unchanged original notice.
+- Category selection and page size now have distinct action labels in English, German and Spanish. The update replaces recognised templates, language strings and local CSS and JavaScript assets. Database schema and permissions are unchanged.
+
+With the local demo running, `node dev/tests/gallery-navigation.mjs` checks five Chromium widths, the 960-pixel transition, column threshold and focus return. Additional browser runs covered nested and empty albums, search, script-free navigation and the footer across eight pages in three languages. The original archive rehearsal produced byte-identical ZIPs. Distribution rights still require review.
+
+`57a918b` · Chromium `.local/evidence/nav2-{regression,browser,search,footer}.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/nav3-http{84,85,86}.txt` · `.local/evidence/nav3-distribution.txt`
+
 ### Direct highlight selection and standalone gallery notices
 
 - Visitors can select any of up to six homepage previews directly. Each marker has an accessible name containing its position and image title. An elongated marker and `aria-current` identify the selection. Arrows and live announcements remain available. The first image stays linked without JavaScript.

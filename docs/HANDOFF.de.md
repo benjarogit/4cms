@@ -4,6 +4,10 @@
 
 Prüfe die weiteren Galerieansichten und eine skriptfreie Übernahme der Darstellungswahl auf den Sonderseiten. Die Einbindung des Originalarchivs im Browser und die Prüfung der Vertriebsrechte stehen noch aus.
 
+Kompaktes Galeriemenü und neue Fußzeile · `57a918b` · Chromium `.local/evidence/nav2-{regression,browser,search,footer}.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/nav3-http{84,85,86}.txt` · `.local/evidence/nav3-distribution.txt`
+
+Mit laufender lokaler Demo prüft `node dev/tests/gallery-navigation.mjs` in Chromium fünf Breiten, den Wechsel bei 960 Pixeln, die Spaltengrenze und die Fokusrückgabe. Ergänzende Browserläufe prüften verschachtelte und leere Alben, die Suche, die Bedienung ohne JavaScript sowie die Fußzeile auf acht Seiten in drei Sprachen. Die Paketprobe mit dem Originalarchiv ergab bytegleiche ZIP-Dateien. Die Kennzeichnung ersetzt keine Prüfung der Vertriebsrechte.
+
 Direkte Bildauswahl und eigenständige Galeriehinweise · `9d709c0` / `c3df7ae` · Chromium `.local/evidence/standalone-browser.txt`, `.local/evidence/picker-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/standalone-http*.txt` · `.local/evidence/picker-distribution.txt`
 
 Gemeinsame Fehleransicht und Leuchtkasten mit voller Inhaltsbreite · `e365571` · Chromium `.local/evidence/error-browser.txt`, `.local/evidence/error-lightbox-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/error-http-run2-*.txt` · ZIP `.local/evidence/error-distribution.txt`
