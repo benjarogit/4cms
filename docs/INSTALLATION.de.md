@@ -2,7 +2,7 @@
 
 [English](INSTALLATION.md)
 
-Führe zuerst die [Integration aus dem geprüften 4images-1.11-Archiv](INTEGRATION.de.md) durch. Die [README](../README.de.md#lokale-baseline) beschreibt außerdem den bestehenden lokalen Compose-Ablauf. Der Browserassistent richtet danach eine frische Galerie ein. Modernisierung einer vorhandenen Galerie, Aktualisierung und Reparatur stehen auf dem Projektfahrplan. Sichere bei Arbeiten an einer bestehenden Galerie die Konfiguration, Datenbank und Medien.
+Führe zuerst die [Integration aus dem geprüften 4images-1.11-Archiv](INTEGRATION.de.md) durch. Der Browserassistent richtet danach eine frische Galerie ein. Modernisierung einer vorhandenen Galerie, Aktualisierung und Reparatur stehen auf dem Projektfahrplan. Sichere bei Arbeiten an einer bestehenden Galerie die Konfiguration, Datenbank und Medien.
 
 ## Hosting vorbereiten
 
@@ -20,7 +20,7 @@ Führe zuerst die [Integration aus dem geprüften 4images-1.11-Archiv](INTEGRATI
 
 Nach einem Schreibfehler können einzelne Tabellen zurückbleiben. Halte die Galerie inaktiv. Untersuche die vom Assistenten genannte Phase, die betroffene Datenbank und mögliche temporäre Dateien im privaten Verzeichnis auf dem Server. Verwende nach der Diagnose bei Bedarf eine neue dedizierte Datenbank. Halte den Zugriff beschränkt, wenn der Download einer geprüften Konfiguration unterbrochen wurde. Die Bestätigung gilt einmalig. Ein belegtes Präfix sperrt einen zweiten Einrichtungsversuch.
 
-## Lokal testen
+## Aus dem Quell-Checkout testen
 
 Die lokale Compose-Galerie liegt auf einem schreibgeschützten Mount. Anfragen an ihren veröffentlichten HTTP-Port erreichen PHP über die Docker-Bridge. Die HTTP-Ausnahme für Loopback gilt nur für Anfragen innerhalb des Webcontainers. Für die Einrichtung im Browser öffne `install.php` per HTTPS in einer Hosting-Umgebung, die die oben genannten Voraussetzungen erfüllt.
 

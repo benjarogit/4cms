@@ -2,7 +2,7 @@
 
 [Deutsch](INSTALLATION.de.md)
 
-Use the browser installer after [integrating the verified 4images 1.11 archive](INTEGRATION.md). The [README](../README.md#local-baseline) also describes the original local Compose workflow. The browser route configures a fresh gallery. The roadmap tracks installation over an existing gallery, updates, and repair. Keep any existing configuration, database and media backed up before working on an existing gallery.
+Use the browser installer after [integrating the verified 4images 1.11 archive](INTEGRATION.md). The browser route configures a fresh gallery. The roadmap tracks installation over an existing gallery, updates, and repair. Keep any existing configuration, database and media backed up before working on an existing gallery.
 
 ## Prepare the host
 
@@ -20,7 +20,7 @@ Use the browser installer after [integrating the verified 4images 1.11 archive](
 
 A partial schema can remain after a write error. Keep it inactive. Identify the failed phase shown by the installer and inspect the failed database and any private staging files from the server. Use a new dedicated database after diagnosis if you need to repeat setup. Keep access restricted if a verified configuration download was interrupted. The install confirmation is single use and an occupied prefix blocks a second setup.
 
-## Test locally
+## Test from the source checkout
 
 The local Compose gallery uses a read-only mount. Requests to its published HTTP port reach PHP from the Docker bridge. The setup exception for loopback HTTP applies only to requests made inside the web container. For interactive setup, open `install.php` over HTTPS in a prepared hosting environment using the requirements above.
 

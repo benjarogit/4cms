@@ -42,12 +42,17 @@ def wait_for(check, description):
     raise RuntimeError(f"Fixture did not become ready: {description}")
 
 
-def stage(workspace, archive):
+def stage(workspace, archive, package_bytes=None):
     dev = workspace / "dev"
-    dev.mkdir()
-    for name in ("prepare.php", "patch.php", "integrate.php", "baseline.json"):
-        shutil.copyfile(ROOT / "dev" / name, dev / name)
-    shutil.copytree(ROOT / "dev/patches", dev / "patches")
+    if package_bytes is None:
+        dev.mkdir()
+        for name in ("prepare.php", "patch.php", "integrate.php", "baseline.json"):
+            shutil.copyfile(ROOT / "dev" / name, dev / name)
+        shutil.copytree(ROOT / "dev/patches", dev / "patches")
+    else:
+        # A supplied ZIP has already been compared byte-for-byte to the pinned build.
+        with zipfile.ZipFile(BytesIO(package_bytes)) as candidate:
+            candidate.extractall(workspace)
     execute(["php", str(dev / "integrate.php"), str(archive), "--apply", "http-fixture"])
     return workspace / ".local/integrations/http-fixture/site"
 
@@ -838,6 +843,12 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'class="fourcms-gallery-spotlight"' not in empty
             and 'name="search_keywords"' in empty and 'search_new_images=1' in empty,
             "The empty start page lost its search, category or latest-image navigation.")
+    header = re.search(r'<header class="fourcms-gallery-header">.*?</header>', empty, re.DOTALL)
+    require(header and 'class="fourcms-gallery-header-search"' in header[0]
+            and 'name="search_keywords"' in header[0] and 'Advanced search' in header[0]
+            and empty.count('id="fourcms-gallery-search"') == 1
+            and 'class="fourcms-gallery-search"' not in empty[header.end():],
+            "The public quick search was missing from the header or duplicated in the page body.")
     style_status, style, _ = request("/templates/default_960px/fourcms-gallery.css")
     require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
             "The compiled local Flowbite and Tailwind stylesheet did not load.")
@@ -3222,7 +3233,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
           f'DELETE FROM fixture_users WHERE user_id={user_other};')
 
 
-def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
+def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -3231,7 +3242,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
 
     with ExitStack() as stack:
         workspace = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="fourcms-installer-")))
-        staged_site = stage(workspace, archive)
+        staged_site = stage(workspace, archive, package_bytes)
         hosting = workspace / 'hosting'
         hosting.mkdir()
         site = hosting / 'html'
@@ -3818,5 +3829,20 @@ if __name__ == "__main__":
     parser.add_argument("--read-only", action="store_true")
     parser.add_argument("--recovery", action="store_true")
     parser.add_argument("--legacy-settings", action="store_true")
+    parser.add_argument("--package", type=Path, help="exercise a verified local distribution rehearsal ZIP")
+    parser.add_argument("--package-revision", help="source revision for the supplied ZIP (default: HEAD)")
     args = parser.parse_args()
-    run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings)
+    if args.package_revision and args.package is None:
+        parser.error("--package-revision requires --package")
+    package_bytes = None
+    if args.package is not None:
+        import package as pack
+
+        try:
+            files, manifest = pack.package_files(args.package_revision or "HEAD")
+            package_bytes = pack.zip_bytes(files, manifest)
+            pack.verify_package(args.package, package_bytes)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            parser.error(str(error))
+        print(f"Using verified rehearsal ZIP for {manifest['suite_commit']}.")
+    run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes)

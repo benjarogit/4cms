@@ -9,6 +9,7 @@ import tarfile
 import tempfile
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import package as pack
@@ -26,9 +27,36 @@ def run(original, revision):
     first = pack.zip_bytes(files, manifest)
     second_files, second_manifest = pack.package_files(digest)
     assert first == pack.zip_bytes(second_files, second_manifest)
+    if "docs/PACKAGE.md" in files:
+        assert pack.PACKAGE_DOCS <= files.keys()
+        assert not {"README.md", "README.de.md"} & files.keys()
+        # A local link must resolve either to a payload file or to a documented checkout-only target.
+        files_with_bad_link = {"docs/PACKAGE.md": b"[Missing](NOT-PACKAGED.md)\n"}
+        try:
+            pack.check_documentation(files_with_bad_link, files_with_bad_link)
+        except ValueError as error:
+            assert "docs/PACKAGE.md -> NOT-PACKAGED.md" in str(error)
+        else:
+            raise AssertionError("A missing package documentation target was accepted.")
+    selected_manifest = next(name for name in files if name.startswith(pack.PATCH_ROOT) and name.endswith(".json"))
+    incomplete = {name: data for name, data in files.items() if name != selected_manifest}
+    try:
+        pack.check_patches(incomplete, files)
+    except ValueError as error:
+        assert "omits patch manifests" in str(error)
+    else:
+        raise AssertionError("The package closed successfully with an omitted patch manifest.")
 
     with tempfile.TemporaryDirectory(prefix="fourcms-distribution-") as directory:
         path = Path(directory)
+        foreign = path / "foreign"
+        pack.git("init", "--quiet", str(foreign))
+        foreign_git = foreign / ".git"
+        with patch.dict("os.environ", {"GIT_DIR": str(foreign_git), "GIT_WORK_TREE": str(foreign),
+                                      "GIT_OBJECT_DIRECTORY": str(foreign_git / "objects")}):
+            foreign_files, foreign_manifest = pack.package_files(revision)
+        assert pack.zip_bytes(foreign_files, foreign_manifest) == first
+
         candidate = path / "rehearsal.zip"
         candidate.write_bytes(first)
         pack.verify_package(candidate, first)

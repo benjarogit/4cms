@@ -5,11 +5,13 @@ import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,11 +29,23 @@ REQUIRED = {
     "dev/patches/fourcms-gallery-LICENSE.txt", "dev/patches/fourcms-tabler-LICENSE.txt",
     "docs/INSTALLATION.md", "docs/INSTALLATION.de.md", "docs/INTEGRATION.md", "docs/INTEGRATION.de.md",
 }
+PACKAGE_DOCS = {"docs/PACKAGE.md", "docs/PACKAGE.de.md", "CHANGELOG.md", "CHANGELOG.de.md"}
+PROJECT_LINKS = {
+    "CHANGELOG.md": {
+        "README.md", "docs/ARCHITECTURE.md", "docs/PROJECT-STATUS.md", "dev/demo-gallery/README.md",
+    },
+    "CHANGELOG.de.md": {
+        "README.de.md", "docs/ARCHITECTURE.de.md", "docs/PROJECT-STATUS.de.md", "dev/demo-gallery/README.md",
+    },
+}
 
 
 def git(*arguments, data=None):
+    # A caller such as a Git hook can supply the context of a different repository.
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env["GIT_CEILING_DIRECTORIES"] = str(ROOT.parent)
     process = subprocess.run(
-        ["git", "--no-replace-objects", *arguments], cwd=ROOT, input=data, capture_output=True,
+        ["git", "--no-replace-objects", *arguments], cwd=ROOT, env=env, input=data, capture_output=True,
     )
     if process.returncode:
         raise ValueError(f"Git operation failed: {arguments[0]}")
@@ -47,7 +61,7 @@ def json_bytes(value):
 
 
 def allowed_path(path):
-    if re.fullmatch(r"(?:README|docs/[A-Z][A-Z-]*)(?:\.de)?\.md", path):
+    if re.fullmatch(r"(?:README|CHANGELOG|docs/[A-Z][A-Z-]*)(?:\.de)?\.md", path):
         return True
     if path in REQUIRED:
         return True
@@ -99,11 +113,32 @@ def check_patches(files, tree):
         raise ValueError("Patch files do not match the manifest dependency closure.")
 
 
+def check_documentation(files, tree):
+    for name in sorted(files):
+        if not name.endswith(".md"):
+            continue
+        for target in re.findall(r"\]\(([^\s)]+)\)", files[name].decode("utf-8")):
+            url = urlsplit(target)
+            if url.scheme or url.netloc or not url.path:
+                continue
+            path = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path)))
+            if path not in files and not (path in PROJECT_LINKS.get(name, ()) and path in tree):
+                raise ValueError(f"Documentation link outside the local package: {name} -> {target}")
+
+
 def package_files(ref):
+    top_level = Path(os.fsdecode(git("rev-parse", "--show-toplevel").removesuffix(b"\n"))).resolve()
+    if top_level != ROOT:
+        raise ValueError("The source Git worktree does not match the suite directory.")
     revision = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode("ascii").strip()
     policy = json.loads(git("show", revision + ":" + ALLOWLIST))
     roles = policy["files"]
-    if policy["format"] != 1 or not REQUIRED <= roles.keys():
+    policy_format = policy["format"]
+    if policy_format not in {1, 2} or not REQUIRED <= roles.keys():
+        raise ValueError("The package file policy is incomplete or unsupported.")
+    if policy_format == 2 and (
+        not PACKAGE_DOCS <= roles.keys() or {"README.md", "README.de.md"} & roles.keys()
+    ):
         raise ValueError("The package file policy is incomplete or unsupported.")
     for name, role in roles.items():
         if not allowed_path(name) or role not in ROLES:
@@ -125,6 +160,8 @@ def package_files(ref):
     blobs = read_blobs(dict.fromkeys(ids.values()))
     files = {name: blobs[oid] for name, oid in ids.items()}
     check_patches(files, tree)
+    if policy_format == 2:
+        check_documentation(files, tree)
     baseline = json.loads(files["dev/baseline.json"])
     manifest = {
         "format": 1,
