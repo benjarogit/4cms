@@ -2,7 +2,9 @@
 
 import argparse
 import fcntl
+import re
 import hashlib
+import json
 import os
 from contextlib import ExitStack
 from pathlib import Path
@@ -11,7 +13,7 @@ import shutil
 import subprocess
 import tempfile
 import time
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from baseline_smoke import FormValue, ROOT, require
 
@@ -45,7 +47,7 @@ def stage(workspace, archive):
     return workspace / ".local/site"
 
 
-def run_fixture(archive, php_image, read_only):
+def run_fixture(archive, php_image, read_only, recovery):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -82,9 +84,39 @@ def run_fixture(archive, php_image, read_only):
         mount = f"type=bind,source={site},target=/var/www/html"
         if read_only:
             mount += ",readonly"
+        extra = []
+        if recovery:
+            settings = workspace / "recovery.php"
+            recovery_key = secrets.token_hex(32)
+            settings.write_text(
+                "<?php\n"
+                "define('FOURCMS_RECOVERY_URL', 'https://4cms.localhost:8411');\n"
+                f"define('FOURCMS_RECOVERY_KEY', '{recovery_key}');\n"
+                "define('FOURCMS_RECOVERY_STATE', '/run/fourcms-recovery');\n"
+            )
+            settings.chmod(0o644)
+            mailer = workspace / "mail.sh"
+            mailer.write_text(
+                "#!/bin/sh\n"
+                "set -eu\n"
+                "file=$(mktemp /run/fourcms-recovery/mail-XXXXXXXX)\n"
+                "cat > \"$file\"\n"
+            )
+            override = workspace / "recovery.ini"
+            override.write_text(
+                'auto_prepend_file = "/tmp/fourcms-recovery-settings.php"\n'
+                'sendmail_path = "/bin/sh /tmp/fourcms-recovery-mail.sh"\n'
+            )
+            extra = ["--tmpfs", "/run/fourcms-recovery:uid=33,gid=33,mode=0700"]
+            for source, target in (
+                (settings, "/tmp/fourcms-recovery-settings.php"),
+                (mailer, "/tmp/fourcms-recovery-mail.sh"),
+                (override, "/usr/local/etc/php/conf.d/zz-fourcms-recovery.ini"),
+            ):
+                extra.extend(["--mount", f"type=bind,source={source},target={target},readonly"])
         web = container(
             stack, "--network", f"container:{database}", "--tmpfs", "/var/www/html/cache:mode=1777",
-            "--mount", mount, php_image,
+            "--mount", mount, *extra, php_image,
         )
 
         def request(route, form=None, jar="/tmp/setup-test.cookies"):
@@ -223,6 +255,93 @@ def run_fixture(archive, php_image, read_only):
                 and acp_login(changed_password, "/tmp/profile-new.cookies"),
                 "Profile password change did not replace the authenticator.")
 
+        if recovery:
+            def mails():
+                return execute(["docker", "exec", web, "find", "/run/fourcms-recovery",
+                                "-maxdepth", "1", "-name", "mail-*"]).splitlines()
+
+            jar = "/tmp/recovery-test.cookies"
+            route = "/member.php"
+            status, body, _ = request(route + "?action=lostpassword", jar=jar)
+            csrf = FormValue("__csrf", body).value
+            require(status == 200 and csrf, "Recovery request form was missing.")
+            form = {"action": "sendpassword", "user_email": "fixture@example.invalid"}
+            require(request(route, form, jar=jar)[0] == 403 and not mails(), "A request without CSRF sent mail.")
+            form["__csrf"] = csrf
+            status, body, cache = request(route, form | {"user_email": "other@example.invalid"}, jar=jar)
+            generic = "If the address belongs to an active account, you will receive a link."
+            require(status == 200 and generic in body and cache == "no-store" and not mails(),
+                    "Unknown address did not get the generic response.")
+            query("INSERT INTO fixture_users (user_id, user_name, user_email, user_level) "
+                  "VALUES (99, 'Ambiguous fixture', 'fixture@example.invalid', 2);")
+            require(request(route, form, jar=jar)[0] == 200 and not mails() and query(password_query) == changed,
+                    "An ambiguous mailbox was accepted for recovery.")
+            query("UPDATE fixture_users SET user_email = 'distinct@example.invalid' WHERE user_id = 99;")
+            form["user_email"] = "FIXTURE@example.invalid"
+            status, body, cache = request(route, form, jar=jar)
+            require(status == 200 and generic in body and cache == "no-store" and len(mails()) == 1
+                    and query(password_query) == changed, "Request did not preserve the current password.")
+            message = execute(["docker", "exec", web, "cat", mails()[0]])
+            link = re.search(r"https://4cms[.]localhost:8411/member[.]php[?]action=passwordreset&token=\S+", message)
+            require(link and "To: fixture@example.invalid" in message and changed_password not in message,
+                    "Mail did not contain the configured link and stored recipient.")
+            require(request(route, form, jar=jar)[0] == 200 and len(mails()) == 1,
+                    "The account cooldown did not suppress a repeat mail.")
+
+            target = urlsplit(link.group())
+            recovery_route = target.path + "?" + target.query
+            query("UPDATE fixture_users SET user_email = 'updated@example.invalid' WHERE user_id = 1;")
+            changed_mail = request(recovery_route, jar=jar)
+            require(FormValue("token", changed_mail[1]).value is None and query(password_query) == changed,
+                    "The link stayed valid while the stored mailbox differed.")
+            query("UPDATE fixture_users SET user_email = 'fixture@example.invalid' WHERE user_id = 1;")
+            status, body, cache = request(recovery_route, jar=jar)
+            token = FormValue("token", body).value
+            recovery_csrf = FormValue("recovery_csrf", body).value
+            require(status == 200 and cache == "no-store" and token and recovery_csrf
+                    and query(password_query) == changed, "Opening the link changed the current password.")
+            expired = execute(
+                ["docker", "exec", "-i", web, "php", "-r",
+                 """
+                 [$key, $hash] = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+                 $payload = "1." . (time() - 1) . "." . str_repeat("a", 32);
+                 echo $payload . "." . hash_hmac("sha256",
+                     serialize(["4cms-password-recovery-v1", $payload, "fixture@example.invalid", $hash]),
+                     hex2bin($key));
+                 """],
+                json.dumps([recovery_key, changed]),
+            )
+            stale = request(route + "?action=passwordreset&token=" + expired, jar=jar)
+            require(stale[0] == 200 and FormValue("token", stale[1]).value is None
+                    and query(password_query) == changed, "An authentic expired token reached confirmation.")
+            for language in ("deutsch", "english", "spanish"):
+                for template in (site / "lang" / language / "email").glob("register_activation*.html"):
+                    require(b"{user_password}" not in template.read_bytes(), "A registration mail still includes a password.")
+            new_password = changed_password + "-mit-link"
+            confirmation = {
+                "action": "passwordreset", "token": token,
+                "user_password": new_password, "user_password2": new_password,
+            }
+            require(request(route, confirmation, jar=jar)[0] == 403 and query(password_query) == changed,
+                    "A confirmation without session CSRF changed the password.")
+            confirmation["recovery_csrf"] = recovery_csrf
+            require(request(route, confirmation, jar="/tmp/recovery-other-session.cookies")[0] == 403
+                    and query(password_query) == changed, "A second session accepted the first session's CSRF token.")
+            status, body, _ = request(route, confirmation, jar=jar)
+            recovered = query(password_query)
+            require(status == 200 and "Your password has been changed" in body
+                    and recovered.startswith("$argon2id$") and recovered != changed and len(mails()) == 2,
+                    "Confirmed recovery did not set and notify the new password.")
+            status, previous_session, _ = request("/admin/index.php", jar="/tmp/profile-new.cookies")
+            require(status == 200 and "<frameset" not in previous_session.lower(),
+                    "The old authenticated PHP session survived password recovery.")
+            require(request(route, confirmation, jar=jar)[0] == 200 and query(password_query) == recovered,
+                    "A used link changed the authenticator.")
+            require(not acp_login(changed_password, "/tmp/recovery-old.cookies")
+                    and acp_login(new_password, "/tmp/recovery-new.cookies"),
+                    "Recovery did not replace the authentication credential.")
+            print("Recovery request, confirmation, cooldown, notification and session invalidation passed.")
+
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
         diagnostics = ("PHP Fatal error", "PHP Warning", "PHP Notice", "PHP Deprecated")
@@ -238,5 +357,6 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=lambda path: Path(path).resolve(strict=True))
     parser.add_argument("--php-image", default="fourcms-dev-web:latest")
     parser.add_argument("--read-only", action="store_true")
+    parser.add_argument("--recovery", action="store_true")
     args = parser.parse_args()
-    run_fixture(args.archive, args.php_image, args.read_only)
+    run_fixture(args.archive, args.php_image, args.read_only, args.recovery)
