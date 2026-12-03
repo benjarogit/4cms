@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public gallery search
+
+2026-12-03 · `847b298`
+
+- The `default_960px` search uses labeled native controls for keywords, username, category, matching terms, search fields and new images. Results use the responsive gallery grid and labeled pagination with the current page marked. Editing a search restores the accepted filters. The image breadcrumb links to the results page last stored in the same session while the image belongs to the current search.
+- Filters combine as required constraints. A keyword or username with zero matches produces zero results, including when another filter matches. The category selector can start a search on its own. Search counts, tiles and adjacent-image navigation use active images and check category and image visibility against the current permissions.
+- Changing page size keeps the current query. For a POST request, the server updates the session criteria after the CSRF check succeeds. The existing per-session result context remains the basis for pagination and opening images from search.
+- Read-only HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked field and combined filters, empty results, visibility revocation, page-size changes, rejected POST state and detail breadcrumb navigation. Chromium checked native form data, keyboard pagination and restored edit fields in Dark mode at widths down to 320 px.
+
 ### Public category pages and pagination
 
 2026-12-03 · `f63f43f`

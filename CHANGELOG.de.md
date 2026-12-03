@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Galeriesuche
+
+2026-12-03 · `847b298`
+
+- Die Suche in `default_960px` verwendet beschriftete native Felder für Stichwort, Benutzername, Kategorie, Verknüpfung, Suchfelder und neue Bilder. Treffer nutzen das responsive Galerieraster und eine beschriftete Seitennavigation mit markierter aktueller Seite. „Suche bearbeiten“ lädt die zuletzt angenommenen Filter. Gehört das Bild zur aktuellen Suche, führt der Navigationspfad zur zuletzt in der Sitzung gespeicherten Ergebnisseite.
+- Die Suche verknüpft gesetzte Filter als zwingende Bedingungen. Ein Stichwort oder Benutzername ohne Treffer ergibt auch dann null Ergebnisse, wenn ein anderer Filter passt. Eine Kategorie kann auch allein als Suchfilter dienen. Trefferzahl, Bildkarten und die Navigation zwischen Bildern berücksichtigen aktive Bilder und die aktuell gültigen Kategorie- und Bildrechte.
+- Eine Änderung der Seitengröße erhält die aktuelle Suche. Bei POST aktualisiert der Server den Suchstand der Sitzung nach erfolgreicher CSRF-Prüfung. Seitennavigation und Aufruf von Bildern aus der Suche verwenden weiterhin den Suchstand der Sitzung.
+- HTTP-Testinstallationen im schreibgeschützten Betrieb bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüften einzelne und kombinierte Filter, leere Trefferlisten, Rechteentzug, Seitengrößenwechsel, den Suchstand nach abgewiesenem POST und den Rücksprung aus der Bilddetailseite. Chromium prüfte native Formularwerte, Seitennavigation per Tastatur und wiederhergestellte Eingaben im Dunkelmodus bis 320 px.
+
 ### Öffentliche Kategorieseiten und Seitennavigation
 
 2026-12-03 · `f63f43f`
