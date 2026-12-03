@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bildzentrierte Galerie und wiederverwendbare Beispieldaten
+
+2026-12-03 · `46471ab` · Demokatalog `fafe996`
+
+- Die öffentliche Startseite in `default_960px` beginnt mit einem Bild aus der vorhandenen Zufallsauswahl mit Rechteprüfung. Suche, neue Bilder und Kategorien folgen in Leserichtung. Kontofunktionen und Online-Aktivität bleiben unter den Galerieinhalten erreichbar. Der Einstieg zeigt vorhandene Vorschaubilder im Quer- und Hochformat ohne Beschnitt. Ist kein sichtbares Bild vorhanden, entfällt der Medieneinstieg.
+- Die Galerie verwendet kühle Blauflächen mit bernsteinfarbenen Akzenten. Das Raster für neue Bilder nutzt die verfügbare Breite. Suche und Darstellungswahl haben kontrastreichere Eingaberänder. Die Galerie verwendet weiterhin ihre eigene Auswahl System, Hell und Dunkel und den lokalen Flowbite-Build. AnkerGames diente als Referenz für den Seitenaufbau. Die visuelle Richtung orientiert sich an CrozzTube.
+- Der [Demokatalog für die Entwicklung](dev/demo-gallery/README.md) enthält vier eigenständig generierte JPEG-Bilder, passende Vorschauen und vier Kategorien, davon eine ohne Bilder. Das lokale Skript prüft Datei-Prüfsummen und den Compose-Mount, nutzt beim Anlegen der Kategorien die bestehende Datenbanksperre und registriert Bilder über den separat gesperrten ACP-Import. Ein zweiter Lauf verwendete die vier vorhandenen Bilder ohne Duplikate oder überschriebene Dateien. Die Beispiele benötigen eine eigene Prüfung für eine mögliche Veröffentlichung.
+- HTTP-Prüfungen unter PHP 8.4.28, 8.5.13 und 8.6.0 deckten die leere Startseite, die Rechtefilterung, den befüllten Medieneinstieg und die Anordnung der neuen Bilder vor den Kontofunktionen ab. Chromium prüfte befüllte Medien, das leere Album, Tastaturbedienung, Suche und Darstellungsmodi zwischen 320 und 1920 px. Der Suchfeldrand erreicht zur Feldfläche 3,75:1 in Hell und 3,64:1 in Dunkel.
+
 ### Eine ACP-Navigation und mehr Platz für Einstellungen
 
 2026-12-03 · `c473ae7`

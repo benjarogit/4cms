@@ -38,6 +38,8 @@ Erhalte den vollständigen Funktionsumfang und die vorhandenen Daten. Modernisie
 
 Das CrozzTube-Design des Eigentümers dient als visuelle Referenz für Farben, Typografie und Abstände. Übertrage diese Gestaltungsprinzipien eigenständig auf eine Galerie mit Schwerpunkt auf Medien und eine Verwaltung für häufige Bearbeitungs- und Prüfaufgaben. WoltLab dient ergänzend als Referenz für den Aufbau der Verwaltungsabläufe. Prüfe bei jedem zur Übernahme vorgesehenen Asset seine eigene Lizenz und die Freigabe für das Release-Paket.
 
+Die [AnkerGames-Startseite](https://ankergames.net/) dient als Referenz für die Inhaltsreihenfolge im öffentlichen Frontend. Bei 4cms folgt auf ein sichtbares Galeriebild der Einstieg in die Suche, das Bildraster und die Kategorien. Die visuelle Sprache für Galerie und Verwaltung orientiert sich weiterhin an CrozzTube.
+
 ## Priorisierte Umsetzung
 
 1. **Baseline und Isolation.** Upstream-ZIP reproduzieren, Dateibestand pflegen, PHP-Diagnosen erfassen und tatsächliche Ergebnisse dokumentieren. Referenzinstallation von Suite-Quellen trennen.

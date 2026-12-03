@@ -24,6 +24,8 @@ The [local administration](http://4cms.localhost:8411/admin/index.php) uses dire
 
 For a forensic check of the untouched upstream archive, use `python3 dev/baseline_smoke.py` before applying any patches, with a separate empty test database. Its private credentials file is `.local/baseline-admin.txt`. The development stack uses a dedicated network (`10.253.113.0/28` by default). Override an overlapping subnet with `FOURCMS_SUBNET`.
 
+Use the [local demonstration catalogue](dev/demo-gallery/README.md) to populate the development gallery with sample categories and images.
+
 ## Development checks
 
 ```sh

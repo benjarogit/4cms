@@ -2,6 +2,8 @@
 
 [Deutsch](HANDOFF.de.md)
 
+The local gallery now contains four synthetic demo images across four categories, including an empty category. The [demo loader](../dev/demo-gallery/README.md) can repeat the import safely. Use isolated smoke tests for empty sites, permission changes and negative cases.
+
 Start from the local `suite` branch in the 4images workspace. Read [project rules](../AGENTS.md), [baseline provenance](UPSTREAM-BASELINE.md), [feature inventory](INVENTORY.md), [architecture](ARCHITECTURE.md) and [status](PROJECT-STATUS.md). The origin and upstream remotes already exist with disabled push URLs.
 
 Run `php dev/patch.php` to check the known file states and `docker compose ps` to check the local runtime. The generated tree and test data are under the ignored `.local/` and the Compose database volume. Keep the synthetic DB when running ordinary code checks. For a fresh install test use an independently prepared, empty 4cms fixture. Do not reuse the original installer on an existing schema or another project. The upstream ZIP is the source of the original file versions, and `dev/baseline.json` pins its digest. `.local/evidence/` holds local test records and browser captures.

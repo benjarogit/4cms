@@ -2,6 +2,8 @@
 
 [English](HANDOFF.md)
 
+Die lokale Galerie enthält jetzt vier synthetische Demobilder in vier Kategorien, darunter eine leere Kategorie. Der [Demoimport](../dev/demo-gallery/README.md) lässt sich wiederholen. Nutze die isolierten HTTP-Tests für leere Galerien, Rechteänderungen und Fehlerfälle.
+
 Arbeite im lokalen Branch `suite` im 4images-Arbeitsverzeichnis. Lies [Projektregeln](../AGENTS.de.md), [Herkunft der Baseline](UPSTREAM-BASELINE.de.md), [Funktionsmatrix](INVENTORY.de.md), [Architektur](ARCHITECTURE.de.md) und [Status](PROJECT-STATUS.de.md). Die Remotes origin und upstream sind mit deaktivierten Push-URLs eingetragen.
 
 `php dev/patch.php` prüft die bekannten Dateizustände. `docker compose ps` prüft die lokale Laufzeit. Der generierte Arbeitsbestand und die Testdaten liegen im ignorierten Verzeichnis `.local/` und im Compose-Datenbankvolume. Erhalte die synthetische Datenbank bei normalen Codeprüfungen. Verwende für einen Neuinstallationstest eigens vorbereitete, leere 4cms-Testdaten. Der Originalinstaller darf kein bestehendes Schema und kein anderes Projekt verwenden. Die Upstream-ZIP enthält die Originalversionen der Dateien. `dev/baseline.json` hält ihre Prüfsumme fest. `.local/evidence/` enthält lokale Prüfnachweise und Browseraufnahmen.

@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Gallery spotlight and reusable demo catalogue
+
+2026-12-03 · `46471ab` · Demo catalogue `fafe996`
+
+- The public home page in `default_960px` starts with a spotlight drawn from the existing permission-filtered random image selection. Searching, new images and categories follow in reading order. Account controls and online activity remain accessible below the gallery content. The spotlight shows existing thumbnails without cropping portrait or landscape images and is omitted when no eligible image exists.
+- The gallery uses cool blue surfaces and amber accents. The new image grid uses the available width, and search and appearance controls have stronger input borders. The gallery retains its separate System, Light and Dark settings and its local Flowbite build. AnkerGames informed the page structure and CrozzTube informs the visual direction.
+- The [development sample catalogue](dev/demo-gallery/README.md) includes four original generated JPEGs, their matching thumbnails and four categories, one of which is empty. The local loader verifies asset checksums and the Compose mount, takes the existing database category lock while creating categories, and registers the images through the separately locked ACP importer. A second run reused the four existing images without duplicates or file overwrites. The development sample requires separate release review.
+- HTTP checks under PHP 8.4.28, 8.5.13 and 8.6.0 verified the empty home page, hide/show permissions, the populated spotlight, and the placement of new images before account controls. Chromium exercised populated media, the empty album, keyboard navigation, search and appearance modes at widths from 320 to 1920 px. The search-field border measures 3.75:1 in Light and 3.64:1 in Dark against its field surface.
+
 ### Unified ACP navigation and settings layout
 
 2026-12-03 · `c473ae7`

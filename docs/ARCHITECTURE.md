@@ -38,6 +38,8 @@ Preserve the complete feature set and existing data. Modernize information archi
 
 Use the owner’s CrozzTube design as a visual reference for color, typography and spacing. Adapt those choices independently to a media-first public gallery and to an administration area for frequent editing and review. Use WoltLab as an additional reference for the organization of administration workflows. Evaluate any asset proposed for reuse against the distribution file list and its own licence.
 
+Use the [AnkerGames start page](https://ankergames.net/) as a reference for the public home page’s content order. 4cms leads with a visible gallery image, then discovery, the image grid and categories. CrozzTube remains the reference for the visual language across the public gallery and administration.
+
 ## Prioritized delivery
 
 1. **Baseline and isolation.** Reproduce the upstream ZIP, maintain the file inventory, run PHP diagnostics and record actual results. Keep the reference installation separated from suite source.

@@ -24,6 +24,8 @@ Die [lokale Verwaltung](http://4cms.localhost:8411/admin/index.php) verwendet di
 
 Für eine Prüfung des unveränderten Originals steht `python3 dev/baseline_smoke.py` vor dem Patchen mit einer separaten leeren Testdatenbank zur Verfügung. Die privaten Zugangsdaten stehen danach in `.local/baseline-admin.txt`. Der Entwicklungsstack verwendet ein separates Netz mit dem Standard `10.253.113.0/28`. Ein überlappendes Netz lässt sich mit `FOURCMS_SUBNET` ändern.
 
+Der [lokale Demokatalog](dev/demo-gallery/README.md) füllt die Entwicklungsgalerie mit Beispielkategorien und Bildern.
+
 ## Entwicklungsprüfungen
 
 ```sh
