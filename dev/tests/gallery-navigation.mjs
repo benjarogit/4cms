@@ -1,0 +1,119 @@
+// Run with Node on the local, populated demo. Chromium uses a disposable guest profile.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+
+const profile = await mkdtemp(join(tmpdir(), "fourcms-navigation-"));
+const browser = spawn("chromium", [
+    "--headless", "--disable-background-networking", "--remote-debugging-pipe",
+    "--user-data-dir=" + profile, "about:blank",
+], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+const closed = once(browser, "close");
+const pending = new Map();
+let sequence = 0;
+let buffer = "";
+browser.stdio[4].setEncoding("utf8").on("data", chunk => {
+    const messages = (buffer + chunk).split("\0");
+    buffer = messages.pop();
+    for (const message of messages) {
+        const reply = JSON.parse(message);
+        pending.get(reply.id)?.(reply);
+    }
+});
+
+function send(method, params = {}, sessionId) {
+    return new Promise((resolve, reject) => {
+        const id = ++sequence;
+        const timer = setTimeout(() => reject(new Error("Chromium timed out on " + method)), 10000);
+        pending.set(id, reply => {
+            clearTimeout(timer);
+            pending.delete(id);
+            if (reply.error) reject(new Error(reply.error.message));
+            else resolve(reply.result);
+        });
+        browser.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + "\0");
+    });
+}
+
+try {
+    const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+    const page = (method, params) => send(method, params, sessionId);
+    async function evaluate(expression) {
+        const reply = await page("Runtime.evaluate", { expression, returnByValue: true });
+        if (reply.exceptionDetails) throw new Error(reply.exceptionDetails.exception?.description);
+        return reply.result.value;
+    }
+    async function expect(expression) {
+        for (let attempt = 0; attempt < 60; attempt++) {
+            if (await evaluate(expression)) return;
+            await wait(50);
+        }
+        assert.fail(expression);
+    }
+    async function escape() {
+        for (const type of ["keyDown", "keyUp"]) {
+            await page("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+        }
+    }
+    await page("Page.navigate", { url: "http://4cms.localhost:8411/?l=deutsch" });
+    await expect("document.querySelector('.fourcms-gallery-nav[data-enhanced]')");
+    await evaluate(`
+        const menu = document.querySelector('.fourcms-gallery-nav');
+        const toggle = menu.querySelector('summary');
+        const albums = menu.querySelector('.fourcms-gallery-category-nav');
+        const category = albums.querySelector('summary');
+        const search = document.querySelector('.fourcms-gallery-header-search summary');
+        const links = menu.querySelector('nav');
+        const tree = albums.querySelector('ul');
+        const originalRows = [...tree.children];
+        const bounds = node => node.getBoundingClientRect();
+    `);
+    await expect("document.querySelector('form[name=jumpbox] button')?.textContent === 'Öffnen'");
+    await expect("document.querySelector('form[name=perpagebox] button')?.textContent === 'Übernehmen'");
+    for (const width of [320, 390, 959, 960, 1440]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 600, deviceScaleFactor: 1, mobile: false });
+        await expect("menu.open === (innerWidth >= 960)");
+        if (width < 960) {
+            await expect("Math.abs(bounds(toggle).top - bounds(search).top) < 2");
+            await evaluate("toggle.click(); category.focus(); category.click()");
+            await expect("albums.open && bounds(links).bottom <= innerHeight");
+            await escape();
+            await expect("menu.open && !albums.open && document.activeElement === category");
+            await escape();
+            await expect("!menu.open && document.activeElement === toggle");
+            await evaluate("toggle.click(); search.focus()");
+            await expect("!menu.open");
+            await evaluate("toggle.click(); document.querySelector('main').click()");
+            await expect("!menu.open");
+        } else {
+            await evaluate("category.click()");
+            await expect("albums.open");
+            // Exercise both sides of the threshold without changing the demo database.
+            await evaluate("tree.replaceChildren(...Array.from({length: 6}, () => document.createElement('li')))");
+            await expect("getComputedStyle(tree).gridTemplateColumns === 'none'");
+            await evaluate("tree.append(document.createElement('li'))");
+            await expect("getComputedStyle(tree).gridTemplateColumns.split(' ').length === 2");
+            await expect("bounds(tree).left >= 0 && bounds(tree).right <= innerWidth");
+            await evaluate("tree.replaceChildren(...originalRows); category.click()");
+        }
+        await expect("document.documentElement.scrollWidth <= innerWidth");
+        await evaluate("document.querySelector('.fourcms-footer-top').click()");
+        await expect("document.activeElement.id === 'fourcms-gallery-start'");
+        console.log("Navigation passed at", width);
+    }
+    await evaluate("category.focus()");
+    await page("Emulation.setDeviceMetricsOverride", { width: 959, height: 600, deviceScaleFactor: 1, mobile: false });
+    await expect("!menu.open && document.activeElement === toggle");
+    await page("Emulation.setDeviceMetricsOverride", { width: 960, height: 600, deviceScaleFactor: 1, mobile: false });
+    await expect("menu.open && document.activeElement === category");
+    console.log("Focus preserved across the mobile breakpoint");
+} finally {
+    browser.kill();
+    await closed;
+    await rm(profile, { recursive: true, force: true });
+}

@@ -1025,6 +1025,11 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         status, page, _ = request(path, jar="/tmp/modern-gallery.cookies")
         require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', page) and 'id="copyright"' in page,
                 f"The shared gallery frame did not render on {path}.")
+        footer = page.partition('<footer class="fourcms-gallery-footer">')[2]
+        require(page.count('id="fourcms-gallery-start"') == 1 and 'href="#fourcms-gallery-start"' in footer
+                and 'Unofficial community extension for 4images' in footer and 'id="copyright"' in footer
+                and all(target in footer for target in ('index.php', 'search_new_images=1', 'top.php', 'Advanced search')),
+                f"The gallery footer lost navigation or attribution on {path}.")
     category_route = "/categories.php?cat_id=1811"
     category_jar = "/tmp/gallery-pagination.cookies"
     status, category, _ = request(category_route, jar=category_jar)

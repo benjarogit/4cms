@@ -164,6 +164,19 @@
                     menu.querySelector("nav summary, nav a")?.focus();
                 }
             };
+            menu.dataset.enhanced = "";
+            menu.addEventListener("keydown", event => {
+                if (mobile.matches && menu.open && event.key === "Escape" && !event.defaultPrevented) {
+                    event.preventDefault();
+                    menu.open = false;
+                    toggle.focus();
+                }
+            });
+            const dismissMenu = event => {
+                if (mobile.matches && menu.open && !menu.contains(event.target)) menu.open = false;
+            };
+            document.addEventListener("click", dismissMenu);
+            document.addEventListener("focusin", dismissMenu);
             mobile.addEventListener("change", adapt);
             adapt();
         }

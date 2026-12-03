@@ -31,6 +31,30 @@ $site_template->register_vars(array_combine([
 ], $galleryLabels));
 unset($galleryLabels);
 
+$site_template->register_vars(match ($config['language_dir'] ?? '') {
+    'deutsch' => [
+        'fourcms_gallery_footer_label' => 'Galerie im Überblick',
+        'fourcms_gallery_back_top' => 'Nach oben',
+        'fourcms_gallery_community_credit' => 'Inoffizielle Community-Erweiterung für 4images',
+        'fourcms_gallery_open_category' => 'Öffnen',
+        'fourcms_gallery_apply_size' => 'Übernehmen',
+    ],
+    'spanish' => [
+        'fourcms_gallery_footer_label' => 'Explorar la galería',
+        'fourcms_gallery_back_top' => 'Volver arriba',
+        'fourcms_gallery_community_credit' => 'Extensión no oficial de la comunidad para 4images',
+        'fourcms_gallery_open_category' => 'Abrir',
+        'fourcms_gallery_apply_size' => 'Aplicar',
+    ],
+    default => [
+        'fourcms_gallery_footer_label' => 'Browse the gallery',
+        'fourcms_gallery_back_top' => 'Back to top',
+        'fourcms_gallery_community_credit' => 'Unofficial community extension for 4images',
+        'fourcms_gallery_open_category' => 'Open',
+        'fourcms_gallery_apply_size' => 'Apply',
+    ],
+});
+
 function fourcmsGalleryCategoryNavigation(array $categories, array $children, int $current, callable $categoryUrl, string $openLabel): string
 {
     $currentTrail = [];

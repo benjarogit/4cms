@@ -1,11 +1,21 @@
   </main>
   <footer class="fourcms-gallery-footer">
     <div class="fourcms-gallery-frame fourcms-gallery-footer-content">
-      <div class="fourcms-gallery-footer-links flex flex-wrap items-center gap-3">
-        {if has_rss}<a href="{rss_url}" title="{rss_title}" rel="alternate" type="application/rss+xml">RSS</a>{endif has_rss}
-        {cp_link}
+      <div class="fourcms-footer-row">
+        <nav class="fourcms-gallery-footer-links" aria-label="{fourcms_gallery_footer_label}">
+          <a href="{url_home}">{fourcms_gallery_home_label}</a>
+          <a href="{url_new_images}">{lang_new_images}</a>
+          <a href="{url_top_images}">{lang_top_images}</a>
+          <a href="{url_search}">{lang_advanced_search}</a>
+          {if has_rss}<a href="{rss_url}" title="{rss_title}" rel="alternate" type="application/rss+xml">RSS</a>{endif has_rss}
+          {cp_link}
+        </nav>
+        <a class="fourcms-footer-top" href="#fourcms-gallery-start">{fourcms_gallery_back_top} <span aria-hidden="true">↑</span></a>
       </div>
-      {copyright}
+      <div class="fourcms-footer-row fourcms-footer-credits">
+        {copyright}
+        <p><strong>4cms</strong> · {fourcms_gallery_community_credit}</p>
+      </div>
     </div>
   </footer>
 </body>
