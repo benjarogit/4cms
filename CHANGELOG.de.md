@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Verschachtelte Kategorienavigation in der Galeriekopfzeile
+
+2026-12-03 · `3bdd3bb`
+
+- Die gemeinsame Galeriekopfzeile in `default_960px` bietet ein aufklappbares Kategorien-Menü. Ein geöffneter Zweig zeigt einen Link zu seinem eigenen Album sowie dessen sichtbare Unteralben. Öffnet man das Menü auf einer Albumseite, sind die übergeordneten Alben aufgeklappt und das aktuelle Album markiert. Links behalten Sprache und Sitzungskontext.
+- Der Baum nutzt die bestehende Reihenfolge und die Kategorierechte ohne zusätzliche Datenbankabfrage. Er zeigt Zweige mit sichtbaren Vorfahren. Beim direkten Aufruf einer Kategorie gelten weiterhin die bestehenden Zugriffsregeln. Gibt es keine sichtbaren Kategorien, entfällt das Kategorien-Menü.
+- Mit JavaScript schließen sich Suche und Kategorien beim Öffnen gegenseitig. Ein Klick oder Fokuswechsel nach außen schließt den geöffneten Bereich. Escape schließt ihn und setzt den Fokus auf den Auslöser zurück. Auf schmalen Bildschirmen klappt der Baum innerhalb der Navigation aus. Links und Untermenüs funktionieren auch ohne JavaScript.
+- Isolierte HTTP-Prüfungen unter PHP 8.4.28, 8.5.13 und 8.6.0 bestätigten Hierarchie, geerbte Sichtbarkeit, Admin-Zugriff, Sprache und aktive Kategorie. Chromium prüfte Tastaturbedienung bei 320, 390, 749, 861 und 1440 px, das Zusammenspiel mit der Schnellsuche, ein leeres Unteralbum und die Navigation ohne JavaScript.
+
 ### Kopfzeilensuche und verschachtelte Demoalben
 
 2026-12-03 · `c380314` · Frische Integration `6317111` · Demokatalog `04b40bc`

@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Nested category navigation in the gallery header
+
+2026-12-03 · `3bdd3bb`
+
+- Added a category disclosure to the shared gallery header in `default_960px`. Album branches open on demand and show a link to the album represented by the branch, along with its visible children. When the menu opens on a category page, the current album is marked and its ancestors are expanded. Links retain the active language and session context.
+- The tree uses the existing category order and category permissions, with no additional database query. It shows branches whose ancestors are visible. A direct category URL continues to use the existing access rules. The header omits the disclosure when there are no visible categories.
+- With JavaScript, opening search closes categories and vice versa. A click or focus change outside closes either panel. Escape closes the active panel and returns focus to its trigger. On narrow screens the category tree expands within the navigation. The links and nested disclosures remain usable without JavaScript.
+- Isolated HTTP runs on PHP 8.4.28, 8.5.13 and 8.6.0 verified nesting, inherited visibility, administrator access, language and current category. Chromium verified keyboard paths at 320, 390, 749, 861 and 1440 px, interaction with quick search, an empty nested album, and navigating with JavaScript disabled.
+
 ### Gallery header search and nested demo catalogue
 
 2026-12-03 · `c380314` · Fresh integration `6317111` · Demo catalogue `04b40bc`
