@@ -1,5 +1,9 @@
 {
   "path": "includes/fourcms-category-upload-guard.php",
-  "after": "139a717bf5535583b89772ff65d6c58ecb690008c65d2c0d22a05bfc76879bd1",
-  "source": "fourcms-category-upload-guard.php"
+  "after": "837b14c6f44df2c9936899cd528c97597942086b0fad2ce27323bc69643343fa",
+  "source": "fourcms-category-upload-guard.php",
+  "replaceInputs": [
+    "139a717bf5535583b89772ff65d6c58ecb690008c65d2c0d22a05bfc76879bd1"
+  ],
+  "createIfMissing": true
 }

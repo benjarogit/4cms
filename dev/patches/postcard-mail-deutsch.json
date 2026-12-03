@@ -1,0 +1,13 @@
+{
+  "path": "lang/deutsch/email/postcard_message.html",
+  "after": "436b5e04ad1e35fe839837fad4f415793666e6de4155819c741cd55c7fbd5e47",
+  "inputs": {
+    "05de99c7522f7f7a30e59f18076494c8be83139f798caa4fd8715f52842dba7d": [
+      {
+        "offset": 154,
+        "length": 89,
+        "text": "Ihre Postkarte wurde am {postcard_send_date} versendet und kann 10 Tage lang angesehen werden.\n"
+      }
+    ]
+  }
+}

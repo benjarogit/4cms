@@ -1,0 +1,175 @@
+<?php
+
+if (!defined('ROOT_PATH') || !isset($fourcmsPostcardInput)) {
+    http_response_code(404);
+    exit;
+}
+
+require_once ROOT_PATH . 'includes/fourcms-gallery-postcards.php';
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+header('X-Robots-Tag: noindex, nofollow');
+
+$cardId = $HTTP_GET_VARS[URL_POSTCARD_ID] ?? '';
+$cardId = is_string($cardId) ? $cardId : '';
+if ($action === '') {
+    $action = $cardId !== '' ? 'showcard' : 'createcard';
+}
+if ($action === 'sendcard' && ($fourcmsPostcardInput['modifycard'] ?? '') === '1') {
+    $action = 'modifycard';
+}
+if (in_array($action, ['previewcard', 'sendcard', 'modifycard'], true) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    exit;
+}
+
+$labels = fourcmsPostcardLabels();
+$main_template = 'fourcms_account';
+include ROOT_PATH . 'includes/page_header.php';
+$site_template->register_vars([
+    'fourcms_gallery_account_title' => $action === 'showcard' ? $labels['received'] : $lang['send_postcard'],
+    'clickstream' => '<a href="' . fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'index.php', '&')) . '">'
+        . fourcmsPostcardEscape($lang['home']) . '</a>',
+    'lang_back' => $labels['back'],
+    'postcard_sender_notice' => $labels['sender_notice'],
+]);
+foreach (['sender', 'recipient', 'name', 'email', 'headline', 'message', 'bg_color', 'border_color', 'font_color',
+    'font_face', 'preview_postcard', 'captcha', 'edit_postcard', 'send_postcard'] as $label) {
+    $site_template->register_vars('lang_' . $label, $lang[$label]);
+}
+
+$db = $site_db->connection;
+$content = $msg = '';
+if ($action === 'showcard') {
+    $row = null;
+    if (preg_match('/\A[a-f0-9]{32}\z/i', $cardId)) {
+        $table = POSTCARDS_TABLE;
+        $images = IMAGES_TABLE;
+        $result = $db->execute_query("SELECT i.image_id,i.cat_id,i.image_name,i.image_media_file,i.image_thumb_file,
+                p.postcard_sender_name AS sender_name,p.postcard_recipient_name AS recipient_name,
+                p.postcard_headline AS headline,p.postcard_message AS message,p.postcard_bg_color AS bg_color,
+                p.postcard_border_color AS border_color,p.postcard_font_color AS font_color,p.postcard_font_face AS font_face
+            FROM $table p JOIN $images i ON i.image_id=p.image_id
+            WHERE p.postcard_id=? AND p.postcard_date>=? AND i.image_active=1",
+            [$cardId, time() - POSTCARD_EXPIRY * 86400]);
+        $row = $result instanceof mysqli_result ? $result->fetch_assoc() : null;
+    }
+    if ($row && fourcmsPostcardCanView($row, false)) {
+        $back = fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$row['image_id'], '&'));
+        $site_template->register_vars([
+            'postcard_image' => fourcmsPostcardImageMarkup($row),
+            'postcard_image_name' => '<a href="' . $back . '">' . fourcmsPostcardEscape($row['image_name']) . '</a>',
+        ]);
+        $content = fourcmsPostcardCard($row);
+    } else {
+        http_response_code(404);
+        $msg = $labels['unavailable'];
+    }
+} elseif ($action === 'receipt') {
+    $receipt = $_SESSION['fourcms_postcard_receipt'] ?? null;
+    unset($_SESSION['fourcms_postcard_receipt']);
+    if (!is_int($receipt)) {
+        redirect('index.php');
+    }
+    $msg = fourcmsPostcardEscape($lang['send_postcard_success']) . '<br><a href="'
+        . fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $receipt, '&')) . '">'
+        . fourcmsPostcardEscape($labels['back']) . '</a>';
+} elseif (in_array($action, ['createcard', 'previewcard', 'sendcard', 'modifycard'], true)) {
+    $imageId = (int)$image_id;
+    $result = $db->execute_query('SELECT image_id,cat_id,image_name,image_media_file,image_thumb_file FROM '
+        . IMAGES_TABLE . ' WHERE image_id=? AND image_active=1', [$imageId]);
+    $image = $result instanceof mysqli_result ? $result->fetch_assoc() : null;
+    if (!$image || !fourcmsPostcardCanView($image, true)) {
+        http_response_code(404);
+        $msg = $labels['unavailable'];
+    } else {
+        $postcardRoute = ROOT_PATH . 'postcards.php?' . URL_IMAGE_ID . '=' . $imageId;
+        $back = fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId, '&'));
+        $site_template->register_vars([
+            'image_id' => $imageId,
+            'postcard_image' => fourcmsPostcardImageMarkup($image),
+            'postcard_image_name' => '<a href="' . $back . '">' . fourcmsPostcardEscape($image['image_name']) . '</a>',
+            'postcard_action_url' => fourcmsPostcardEscape($site_sess->url($postcardRoute, '&')),
+            'postcard_back_url' => $back,
+        ]);
+        $values = fourcmsPostcardDefaults();
+        $draftNonce = '';
+        $offerForm = true;
+        if ($action === 'previewcard') {
+            [$values, $errors] = fourcmsPostcardValidate($fourcmsPostcardInput);
+            if ($errors) {
+                http_response_code(422);
+                $msg = implode('<br>', array_map('fourcmsPostcardEscape', $errors));
+            } else {
+                $draftNonce = bin2hex(random_bytes(16));
+                $drafts = array_slice($_SESSION['fourcms_postcard_drafts'] ?? [], -4, null, true);
+                $drafts[$draftNonce] = ['image' => $imageId, 'expires' => time() + 1800,
+                    'values' => $values, 'card' => bin2hex(random_bytes(16))];
+                $_SESSION['fourcms_postcard_drafts'] = $drafts;
+            }
+        } elseif ($action === 'sendcard' || $action === 'modifycard') {
+            $nonce = $fourcmsPostcardInput['postcard_draft'] ?? '';
+            $draft = is_string($nonce) && preg_match('/\A[a-f0-9]{32}\z/', $nonce)
+                ? ($_SESSION['fourcms_postcard_drafts'][$nonce] ?? null) : null;
+            if (!$draft || $draft['expires'] < time() || $draft['image'] !== $imageId) {
+                http_response_code(409);
+                $msg = $labels['draft_expired'];
+            } else {
+                $values = $draft['values'];
+                if ($action === 'modifycard') {
+                    unset($_SESSION['fourcms_postcard_drafts'][$nonce]);
+                } else {
+                    $draftNonce = $nonce;
+                    $captcha = $fourcmsPostcardInput['captcha'] ?? '';
+                    if ($captcha_enable_postcards && (!is_string($captcha) || !captcha_validate(trim($captcha)))) {
+                        http_response_code(422);
+                        $msg = $lang['captcha_required'];
+                    } elseif (($date = fourcmsPostcardStore($draft, $image)) === null) {
+                        http_response_code(409);
+                        $msg = $lang['general_error'];
+                    } elseif ($date === false) {
+                        http_response_code(404);
+                        unset($_SESSION['fourcms_postcard_drafts'][$nonce]);
+                        $draftNonce = '';
+                        $offerForm = false;
+                        $msg = $labels['unavailable'];
+                    } elseif (!fourcmsPostcardMail($draft, $date)) {
+                        http_response_code(502);
+                        $msg = $labels['mail_failed'];
+                    } else {
+                        unset($_SESSION['fourcms_postcard_drafts'][$nonce]);
+                        $_SESSION['fourcms_postcard_receipt'] = $imageId;
+                        http_response_code(303);
+                        redirect('postcards.php?action=receipt');
+                    }
+                }
+            }
+        }
+
+        if ($draftNonce !== '') {
+            $site_template->register_vars([
+                'postcard_card' => fourcmsPostcardCard($values),
+                'postcard_draft' => $draftNonce,
+                'captcha_postcards' => (bool)$captcha_enable_postcards,
+            ]);
+            $content = $site_template->parse_template('fourcms_postcard_preview');
+        } elseif ($offerForm) {
+            $site_template->register_vars(array_map('fourcmsPostcardEscape', $values));
+            $options = '';
+            foreach (fourcmsPostcardFonts() as $key => [$name]) {
+                $options .= '<option value="' . fourcmsPostcardEscape($key) . '"'
+                    . ($values['font_face'] === $key ? ' selected' : '') . '>' . fourcmsPostcardEscape($name) . '</option>';
+            }
+            $site_template->register_vars('postcard_font_options', $options);
+            $content = $site_template->parse_template('fourcms_postcard_compose');
+        }
+    }
+} else {
+    http_response_code(404);
+    $msg = $labels['unavailable'];
+}
+
+$site_template->register_vars(['msg' => $msg, 'content' => $content]);
+$site_template->print_template($site_template->parse_template($main_template));
+include ROOT_PATH . 'includes/page_footer.php';

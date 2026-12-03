@@ -1,0 +1,13 @@
+{
+  "path": "lang/english/email/postcard_message.html",
+  "after": "8489b41a18752e3e87e8e10e0733502b5eddbcecc3ea4f6cc6ef086d8f21d467",
+  "inputs": {
+    "ae7fca5c7bb170aa48e6b94c030be13993d2a2e8bfcb694cdd4164f968df8244": [
+      {
+        "offset": 132,
+        "length": 97,
+        "text": "Your eCard has been sent on {postcard_send_date} and is available to view for 10 days.\n"
+      }
+    ]
+  }
+}

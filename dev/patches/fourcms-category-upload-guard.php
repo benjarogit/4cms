@@ -37,64 +37,85 @@ function fourcmsUploadCategoryAllowed(int $permission, string $field, array $gro
     return false;
 }
 
+function fourcmsCategoryWriteLock(): ?string
+{
+    global $site_db, $db_name;
+    $name = hash('sha256', $db_name . ':4cms-review:' . IMAGES_TEMP_TABLE);
+    try {
+        $result = $site_db->connection->execute_query('SELECT GET_LOCK(?, 2)', [$name]);
+        return $result !== false && (int) $result->fetch_row()[0] === 1 ? $name : null;
+    } catch (mysqli_sql_exception) {
+        return null;
+    }
+}
+
+function fourcmsCategoryCurrentPermissions(int $id, array $fields): ?array
+{
+    global $site_db, $user_info;
+    $supported = ['auth_viewcat', 'auth_upload', 'auth_directupload', 'auth_viewimage', 'auth_sendpostcard'];
+    $fields = array_values(array_intersect($supported, ['auth_viewcat', ...$fields]));
+    $columns = implode(', ', $fields);
+    $db = $site_db->connection;
+    $view = AUTH_ALL;
+    $permissions = [];
+    $seen = [];
+    for ($next = $id; $next !== 0;) {
+        if (isset($seen[$next])) {
+            return null;
+        }
+        $seen[$next] = true;
+        $result = $db->execute_query('SELECT cat_parent_id, ' . $columns . ' FROM '
+            . CATEGORIES_TABLE . ' WHERE cat_id = ?', [$next]);
+        if ($result === false || !($row = $result->fetch_assoc())) {
+            return null;
+        }
+        $view = max($view, (int) $row['auth_viewcat']);
+        if ($next === $id) {
+            $permissions = array_map('intval', array_intersect_key($row, array_flip($fields)));
+        }
+        $next = (int) $row['cat_parent_id'];
+    }
+    if (!$permissions) {
+        return null;
+    }
+    $permissions['auth_viewcat'] = $view;
+
+    $groups = [];
+    if (in_array(AUTH_ACL, $permissions, true) && $user_info['user_level'] != ADMIN) {
+        $time = time();
+        $result = $db->execute_query('SELECT a.' . implode(', a.', $fields) . ' FROM '
+            . GROUP_ACCESS_TABLE . ' a JOIN ' . GROUP_MATCH_TABLE . ' m ON a.group_id = m.group_id'
+            . ' WHERE a.cat_id = ? AND m.user_id = ? AND m.groupmatch_startdate <= ?'
+            . ' AND (m.groupmatch_enddate = 0 OR m.groupmatch_enddate > ?)',
+            [$id, (int) $user_info['user_id'], $time, $time]);
+        if ($result === false) {
+            return null;
+        }
+        $groups = $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    $allowed = [];
+    foreach ($permissions as $field => $permission) {
+        $allowed[$field] = fourcmsUploadCategoryAllowed($permission, $field, $groups);
+    }
+    return $allowed;
+}
+
 function fourcmsUploadCategoryAcquire(int $id): ?array
 {
-    global $site_db, $db_name, $user_info;
-    $name = hash('sha256', $db_name . ':4cms-review:' . IMAGES_TEMP_TABLE);
-    $db = $site_db->connection;
-    $acquired = $authorized = false;
+    if ($id <= 0 || ($lock = fourcmsCategoryWriteLock()) === null) {
+        return null;
+    }
+    $authorized = false;
     try {
-        $lock = $db->execute_query('SELECT GET_LOCK(?, 2)', [$name]);
-        $acquired = $lock !== false && (int) $lock->fetch_row()[0] === 1;
-        if (!$acquired || $id <= 0) {
-            return null;
-        }
-        // The request may have loaded its category and ACL cache before the lock was available.
-        $view = AUTH_ALL;
-        $upload = $direct = null;
-        $seen = [];
-        for ($next = $id; $next !== 0;) {
-            if (isset($seen[$next])) {
-                return null;
-            }
-            $seen[$next] = true;
-            $result = $db->execute_query('SELECT cat_parent_id, auth_viewcat, auth_upload, auth_directupload FROM '
-                . CATEGORIES_TABLE . ' WHERE cat_id = ?', [$next]);
-            if ($result === false || !($row = $result->fetch_assoc())) {
-                return null;
-            }
-            $view = max($view, (int) $row['auth_viewcat']);
-            if ($next === $id) {
-                $upload = (int) $row['auth_upload'];
-                $direct = (int) $row['auth_directupload'];
-            }
-            $next = (int) $row['cat_parent_id'];
-        }
-
-        $groups = [];
-        if (in_array(AUTH_ACL, [$view, $upload, $direct], true) && $user_info['user_level'] != ADMIN) {
-            $time = time();
-            $result = $db->execute_query('SELECT a.auth_viewcat, a.auth_upload, a.auth_directupload FROM '
-                . GROUP_ACCESS_TABLE . ' a JOIN ' . GROUP_MATCH_TABLE . ' m ON a.group_id = m.group_id'
-                . ' WHERE a.cat_id = ? AND m.user_id = ? AND m.groupmatch_startdate <= ?'
-                . ' AND (m.groupmatch_enddate = 0 OR m.groupmatch_enddate > ?)',
-                [$id, (int) $user_info['user_id'], $time, $time]);
-            if ($result === false) {
-                return null;
-            }
-            $groups = $result->fetch_all(MYSQLI_ASSOC);
-        }
-        if (!fourcmsUploadCategoryAllowed($view, 'auth_viewcat', $groups)
-            || !fourcmsUploadCategoryAllowed($upload, 'auth_upload', $groups)) {
-            return null;
-        }
-        $authorized = true;
-        return [$name, fourcmsUploadCategoryAllowed($direct, 'auth_directupload', $groups)];
+        $allowed = fourcmsCategoryCurrentPermissions($id, ['auth_upload', 'auth_directupload']);
+        $authorized = $allowed !== null && $allowed['auth_viewcat'] && $allowed['auth_upload'];
+        return $authorized ? [$lock, $allowed['auth_directupload']] : null;
     } catch (mysqli_sql_exception) {
         return null;
     } finally {
-        if ($acquired && !$authorized) {
-            fourcmsUploadCategoryRelease($name);
+        if (!$authorized) {
+            fourcmsUploadCategoryRelease($lock);
         }
     }
 }

@@ -445,6 +445,187 @@ def check_public_upload(request, query, site, password, read_only):
                     shutil.rmtree(path)
 
 
+def check_smtp_acceptance(web):
+    execute(["docker", "exec", "-d", web, "php", "-r", """
+        $server = stream_socket_server('tcp://127.0.0.1:25');
+        if (!$server) exit(1);
+        touch('/tmp/fourcms-smtp-fixture-ready');
+        $client = stream_socket_accept($server, 8);
+        if (!$client) exit(1);
+        stream_set_timeout($client, 8);
+        fwrite($client, "220 fixture\r\n");
+        while (($line = fgets($client)) !== false) {
+            if (rtrim($line) === 'DATA') {
+                fwrite($client, "354 send content\r\n");
+                while (($message = fgets($client)) !== false) {
+                    if (rtrim($message) === '.') {
+                        fwrite($client, "250 accepted\r\n");
+                        fclose($client);
+                        exit;
+                    }
+                }
+                exit(1);
+            }
+            fwrite($client, "250 ok\r\n");
+        }
+        """])
+    wait_for(lambda: subprocess.run(
+        ["docker", "exec", web, "test", "-f", "/tmp/fourcms-smtp-fixture-ready"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+    ).returncode == 0, "isolated SMTP fixture")
+    accepted = execute(["docker", "exec", "-u", "www-data", web, "php", "-r", """
+        define('ROOT_PATH', '/var/www/html/');
+        $config = ['site_email' => 'site@example.invalid', 'use_smtp' => 1, 'smtp_host' => '127.0.0.1'];
+        $lang = ['charset' => 'UTF-8'];
+        require ROOT_PATH . 'includes/email.php';
+        require ROOT_PATH . 'includes/fourcms-gallery-mail.php';
+        $mail = new Email();
+        $mail->set_from($config['site_email']);
+        $mail->set_to('recipient@example.invalid');
+        $mail->set_subject('SMTP acceptance fixture');
+        $mail->set_simple_body('Synthetic message');
+        echo fourcmsGallerySendMail($mail, 'fixture') ? 'accepted' : 'failed';
+        """])
+    require(accepted == "accepted", "A missing SMTP QUIT reply invalidated an accepted message.")
+
+
+def check_public_postcard(request, query, web, site):
+    jar = "/tmp/public-gallery-postcard.cookies"
+    viewer = "/tmp/public-gallery-postcard-viewer.cookies"
+    route = "/postcards.php?image_id=1838"
+    thumbnail = site / "data/thumbnails/1838"
+    thumbnail.mkdir()
+    (thumbnail / "postcard.png").write_bytes(base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg=="
+    ))
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_sendpostcard) "
+          "VALUES (1838,'Card collection','',0,0,0); INSERT INTO fixture_images "
+          "(image_id,cat_id,user_id,image_name,image_description,image_keywords,image_thumb_file,image_active) "
+          "VALUES (1838,1838,1,'Card image','','','postcard.png',1);")
+    mail_root = "/run/fourcms-recovery"
+
+    def find_mail():
+        return execute(["docker", "exec", web, "find", mail_root, "-maxdepth", "1", "-name", "mail-*"]).splitlines()
+
+    before_mail = set(find_mail())
+    try:
+        status, compose, cache = request(route, jar=jar)
+        csrf = FormValue("__csrf", compose).value
+        require(status == 200 and csrf and cache == "no-store" and 'class="fourcms-account-form fourcms-postcard-compose"' in compose
+                and 'src="./data/thumbnails/1838/postcard.png"' in compose,
+                "The E-Card compose form did not open.")
+        require(request(route + "&action=sendcard", jar=jar)[0] == 405, "The E-Card sender accepted GET.")
+        fields = {"action": "previewcard", "image_id": "1838", "bg_color": "#ffffff", "border_color": "#24594e",
+                  "font_color": "#202020", "font_face": "verdana", "sender_name": "Bëa $1 \\ Nord",
+                  "sender_email": "sender@example.invalid", "recipient_name": "Anne",
+                  "recipient_email": "postcard-review@example.invalid", "headline": "Grüße aus der Galerie",
+                  "message": "A literal <em>word</em>, [b]text[/b] and {header}.\nA path \\ \"north\".", "__csrf": csrf}
+        require(request(route, fields | {"recipient_email": "wrong"}, jar=jar)[0] == 422,
+                "The E-Card preview accepted a malformed address.")
+        require(request(route, fields | {"font_color": "#ffffff"}, jar=jar)[0] == 422,
+                "The E-Card preview accepted an unreadable colour combination.")
+        status, preview, _ = request(route, fields, jar=jar)
+        draft = FormValue("postcard_draft", preview).value
+        token = FormValue("__csrf", preview).value
+        require(status == 200 and draft and token and '<em>word</em>' not in preview and '&lt;em&gt;word&lt;/em&gt;' in preview
+                and "&#123;header&#125;" in preview
+                and 'postcard-review@example.invalid' not in preview and "Grüße aus der Galerie" in preview,
+                "The preview lost the draft or showed markup or addresses.")
+        send = {"action": "sendcard", "image_id": "1838", "postcard_draft": draft, "__csrf": token}
+        require(request(route, {key: value for key, value in send.items() if key != "__csrf"}, jar=jar)[0] == 403,
+                "The E-Card sender accepted missing CSRF.")
+        status, edited, _ = request(route, send | {"modifycard": "1"}, jar=jar)
+        require(status == 200 and fields["recipient_email"] in edited and fields["sender_name"] in edited,
+                "Editing the E-Card preview lost its literal sender values.")
+        require(request(route, send, jar=jar)[0] == 409, "The edit left its previous draft usable for sending.")
+        status, preview, _ = request(route, fields, jar=jar)
+        send["postcard_draft"] = FormValue("postcard_draft", preview).value
+        send["__csrf"] = FormValue("__csrf", preview).value
+        require(status == 200 and send["postcard_draft"], "The edited card could not be previewed again.")
+        require(request(route, send, jar=jar)[0] == 422
+                and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id=1838;") == "0",
+                "The E-Card sender accepted missing CAPTCHA.")
+        require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The E-Card CAPTCHA image failed.")
+        send["captcha"] = "bbbbbb"
+        template = site / "lang/english/email/postcard_message.html"
+        hidden_template = template.with_suffix(".missing-fixture")
+        template.rename(hidden_template)
+        try:
+            status, failed, _ = request(route, send, jar=jar)
+            initial = query("SELECT postcard_id FROM fixture_postcards WHERE image_id=1838;")
+            require(status == 502 and "Mail delivery could not be confirmed" in failed
+                    and FormValue("postcard_draft", failed).value == send["postcard_draft"] and len(initial) == 32,
+                    "A missing E-Card mail template did not keep a retryable draft.")
+        finally:
+            hidden_template.rename(template)
+        require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The retry CAPTCHA could not be loaded.")
+        marker = mail_root + "/fail-mail"
+        execute(["docker", "exec", web, "touch", marker])
+        try:
+            status, failed, _ = request(route, send, jar=jar)
+            require(status == 502 and "Mail delivery could not be confirmed" in failed
+                    and FormValue("postcard_draft", failed).value == send["postcard_draft"]
+                    and query("SELECT postcard_id FROM fixture_postcards WHERE image_id=1838;") == initial
+                    and set(find_mail()) == before_mail,
+                    "The E-Card reported success after failed mail or lost its saved draft.")
+        finally:
+            execute(["docker", "exec", web, "rm", "-f", marker])
+        require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The retry CAPTCHA could not be loaded.")
+        status, _, location = request(route, send, jar=jar, header="location")
+        require(status == 303 and "action=receipt" in location
+                and query("SELECT postcard_id FROM fixture_postcards WHERE image_id=1838;") == initial,
+                "A successful retry did not reuse the original E-Card.")
+        received = set(find_mail()) - before_mail
+        require(len(received) == 1, "The retry did not hand off one E-Card email.")
+        delivered = received.pop()
+        message = execute(["docker", "exec", web, "cat", delivered])
+        require("To: postcard-review@example.invalid" in message and "Reply-To: sender@example.invalid" in message
+                and "postcards.php?postcard_id=" + initial in message and "sessionid=" not in message
+                and fields["sender_name"] in message and "A literal" not in message,
+                "The E-Card email did not contain the intended link and reply address.")
+        require(request(route, send, jar=jar)[0] == 409, "The E-Card draft could be sent twice.")
+        require(set(find_mail()) == before_mail | {delivered}, "Replaying an E-Card draft sent another email.")
+        execute(["docker", "exec", web, "rm", "-f", delivered])
+        target = urlsplit(location)
+        require("Your eCard has been sent" in request(target.path + "?" + target.query, jar=jar)[1],
+                "The E-Card receipt did not confirm delivery.")
+        card_route = "/postcards.php?postcard_id=" + initial
+        status, card, referrer = request(card_route, jar=viewer, header="referrer-policy")
+        require(status == 200 and referrer == "no-referrer" and "Card image" in card
+                and "A literal &lt;em&gt;word&lt;/em&gt;" in card and "&#123;header&#125;" in card
+                and "postcard-review@example.invalid" not in card
+                and "sender@example.invalid" not in card, "The public E-Card did not protect its private fields.")
+        query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1838;")
+        status, blocked, _ = request(card_route, jar=viewer)
+        require(status == 404 and "Card image" not in blocked and "Grüße aus der Galerie" not in blocked,
+                "An E-Card token bypassed revoked image visibility.")
+        query("UPDATE fixture_categories SET auth_viewimage=0,auth_sendpostcard=9 WHERE cat_id=1838;")
+        require(request(route, jar=viewer)[0] == 404 and request(card_route, jar=viewer)[0] == 200,
+                "The E-Card route did not distinguish sending from reading.")
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=1838;")
+        require(request(card_route, jar=viewer)[0] == 404, "An inactive image stayed available through its E-Card.")
+        query("UPDATE fixture_images SET image_active=1 WHERE image_id=1838;"
+              " UPDATE fixture_postcards SET postcard_date=1 WHERE image_id=1838;")
+        require(request(card_route, jar=viewer)[0] == 404
+                and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id=1838;") == "1",
+                "An expired E-Card was readable or the read mutated storage.")
+        legacy_id = "0123456789abcdef0123456789abcdef"
+        query("UPDATE fixture_images SET image_thumb_file='https://fixture.invalid/postcard.png' WHERE image_id=1838;")
+        query("INSERT INTO fixture_postcards "
+              "(postcard_id,image_id,postcard_date,postcard_bg_color,postcard_font_color,postcard_font_face,postcard_message) "
+              f"VALUES ('{legacy_id}',1838,UNIX_TIMESTAMP(),'ffffff','202020','arial','Stored legacy card');")
+        status, legacy, _ = request("/postcards.php?postcard_id=" + legacy_id, jar=viewer)
+        require(status == 200 and "Stored legacy card" in legacy and "--postcard-background:#ffffff" in legacy
+                and "https://fixture.invalid/postcard.png" not in legacy and "details.php?image_id=1838" in legacy,
+                "The E-Card view did not recognize a previously stored card.")
+        check_smtp_acceptance(web)
+    finally:
+        query("DELETE FROM fixture_postcards WHERE image_id=1838;"
+              " DELETE FROM fixture_images WHERE image_id=1838; DELETE FROM fixture_categories WHERE cat_id=1838;")
+        shutil.rmtree(thumbnail)
+    print("Public E-Card compose, edit, CAPTCHA, mail retry, access and expiry passed.")
+
+
 def check_public_lightbox(request, query, password):
     jar = "/tmp/public-gallery-lightbox.cookies"
     query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
@@ -1445,12 +1626,16 @@ def check_categories(request, query, site, web, database, read_only):
     require(request("/details.php?image_id=801", comment)[0] == 302 and
             query("SELECT comment_text FROM fixture_comments WHERE image_id=801;") == "Category fixture comment",
             "The gallery comment form did not write against an existing image.")
-    postcard = {"action": "sendcard", "image_id": "801", "bg_color": "ffffff", "border_color": "000000",
+    postcard = {"action": "previewcard", "image_id": "801", "bg_color": "ffffff", "border_color": "000000",
                 "font_color": "000000", "font_face": "sans-serif", "sender_name": "Fixture sender",
                 "sender_email": "sender@example.invalid", "recipient_name": "Fixture recipient",
                 "recipient_email": "postcard@example.invalid", "headline": "Fixture card", "message": "Category fixture card",
                 "__csrf": gallery_token}
-    require(request("/postcards.php?image_id=801", postcard)[0] == 200 and
+    status, preview, _ = request("/postcards.php?image_id=801", postcard)
+    draft = FormValue("postcard_draft", preview).value
+    require(status == 200 and draft, "The category fixture E-Card did not preview.")
+    send_card = {"action": "sendcard", "image_id": "801", "postcard_draft": draft, "__csrf": FormValue("__csrf", preview).value}
+    require(request("/postcards.php?image_id=801", send_card)[0] == 303 and
             query("SELECT postcard_message FROM fixture_postcards WHERE image_id=801;") == "Category fixture card",
             "The gallery postcard form did not write against an existing image.")
     captured = execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
@@ -1884,6 +2069,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                 config_path.write_text(config_contents, encoding="utf-8")
         else:
             check_public_gallery(request, query, site, cache_enabled=False, admin_password=admin_password)
+        if read_only and recovery:
+            check_public_postcard(request, query, web, site)
         check_dashboard(request, query, site)
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)

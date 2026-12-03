@@ -1,12 +1,39 @@
 {
   "path": "postcards.php",
-  "after": "697f21e5c7f4552f9144d788985e31a6060323fd4d65e370ace01ffb6b5de491",
+  "after": "d780658ece078384a9b1f91f6f3ef477314c4f17419ee406a0a68f34d600051b",
   "inputs": {
     "2a8906b0429d69635bd98f44470a862bd55872b838bf35ea51d3e14c46763a65": [
       {
+        "offset": 5312,
+        "length": 19,
+        "text": "    if ($result && $site_db->affected_rows() === 1) {\n"
+      },
+      {
         "offset": 5042,
-        "length": 288,
-        "text": "            SELECT '$postcard_id', image_id, $current_time, '$bg_color', '$border_color', '$font_color', '$font_face', '$sender_name', '$sender_email', '$recipient_name', '$recipient_email', '$headline', '$message'\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_id = $image_id\";\n    $result = $site_db->query($sql);\n\n    if ($result && $site_db->affected_rows() === 1) {"
+        "length": 232,
+        "text": "            SELECT '$postcard_id', image_id, $current_time, '$bg_color', '$border_color', '$font_color', '$font_face', '$sender_name', '$sender_email', '$recipient_name', '$recipient_email', '$headline', '$message'\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_id = $image_id\";\n"
+      },
+      {
+        "offset": 1725,
+        "length": 0,
+        "text": "\nif ($config['template_dir'] === 'default_960px') {\n  require ROOT_PATH . 'includes/fourcms-gallery-postcard-route.php';\n}\n"
+      },
+      {
+        "offset": 1615,
+        "length": 0,
+        "text": "// Keep the native text before the legacy bootstrap transforms the request.\n$fourcmsPostcardInput = $_POST;\n"
+      }
+    ],
+    "697f21e5c7f4552f9144d788985e31a6060323fd4d65e370ace01ffb6b5de491": [
+      {
+        "offset": 1725,
+        "length": 0,
+        "text": "\nif ($config['template_dir'] === 'default_960px') {\n  require ROOT_PATH . 'includes/fourcms-gallery-postcard-route.php';\n}\n"
+      },
+      {
+        "offset": 1615,
+        "length": 0,
+        "text": "// Keep the native text before the legacy bootstrap transforms the request.\n$fourcmsPostcardInput = $_POST;\n"
       }
     ]
   }

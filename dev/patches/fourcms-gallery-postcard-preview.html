@@ -1,0 +1,25 @@
+<div class="fourcms-postcard-preview">
+  {postcard_card}
+  <form class="fourcms-account-form" method="post" action="{postcard_action_url}">
+    <input type="hidden" name="action" value="sendcard">
+    <input type="hidden" name="postcard_draft" value="{postcard_draft}">
+    {if captcha_postcards}
+    <div class="fourcms-account-captcha">
+      <div class="fourcms-account-captcha-image flex flex-wrap items-center">
+        <img id="captcha_image" src="{url_captcha_image}" alt="{lang_captcha}">
+        <button class="fourcms-account-button" type="button" data-gallery-captcha-refresh hidden>{fourcms_gallery_detail_refresh}</button>
+      </div>
+      <label class="fourcms-account-field" for="captcha_input">
+        <span>{lang_captcha}</span>
+        <input id="captcha_input" type="text" name="captcha" aria-describedby="fourcms-postcard-captcha-help"
+          autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <p class="fourcms-account-help" id="fourcms-postcard-captcha-help">{fourcms_gallery_detail_captcha_help}</p>
+    </div>
+    {endif captcha_postcards}
+    <div class="fourcms-account-actions fourcms-postcard-actions">
+      <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_send_postcard}</button>
+      <button class="fourcms-account-button" type="submit" name="modifycard" value="1" formnovalidate>{lang_edit_postcard}</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,13 @@
+{
+  "path": "includes/email.php",
+  "after": "80c6cd6f84f0f921b91b5e8b77b7b965587cf299d864fcb22451419d75985390",
+  "inputs": {
+    "ea71c81103531c10b01fab2d1b1976aac67df3c7628ad2f9b8b29e9774b6953f": [
+      {
+        "offset": 11374,
+        "length": 211,
+        "text": "    // After DATA acceptance, closing the session does not determine delivery.\n    @fputs($fp, \"QUIT\".$this->crlf);\n"
+      }
+    ]
+  }
+}

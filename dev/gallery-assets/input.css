@@ -10,6 +10,7 @@
 @import "./account.css";
 @import "./profile.css";
 @import "./upload.css";
+@import "./postcard.css";
 @import "./recovery.css";
 @plugin "flowbite/plugin";
 @source "../patches/fourcms-gallery-header.html";
@@ -32,4 +33,7 @@
 @source "../patches/fourcms-gallery-member-mailform.html";
 @source "../patches/fourcms-gallery-member-uploadform.html";
 @source "../patches/fourcms-gallery-upload-receipt.html";
+@source "../patches/fourcms-gallery-postcard-compose.html";
+@source "../patches/fourcms-gallery-postcard-preview.html";
+@source "../patches/fourcms-gallery-postcard-card.html";
 @custom-variant dark (&:where(.dark, .dark *));

@@ -504,7 +504,7 @@ function fourcmsGalleryUploadNotify(int $category, string $title, string $media)
 {
     global $config, $lang, $cat_cache, $script_url;
     require_once ROOT_PATH . 'includes/email.php';
-    require_once ROOT_PATH . 'includes/fourcms-gallery-profile.php';
+    require_once ROOT_PATH . 'includes/fourcms-gallery-mail.php';
     $mail = new Email();
     $mail->set_to($config['site_email']);
     $mail->set_subject($lang['new_upload_emailsubject']);
@@ -515,5 +515,5 @@ function fourcmsGalleryUploadNotify(int $category, string $title, string $media)
     ]);
     $mail->set_body('upload_notify', $config['language_dir_default']);
     $mail->set_bcc(explode(',', str_replace(' ', '', $config['upload_emails'])));
-    fourcmsProfileSendMail($mail);
+    fourcmsGallerySendMail($mail, 'upload');
 }

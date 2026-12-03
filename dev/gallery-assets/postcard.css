@@ -1,0 +1,183 @@
+.fourcms-gallery .fourcms-postcard-compose,
+.fourcms-postcard-preview {
+    display: grid;
+    gap: 1.125rem;
+    min-width: 0;
+}
+
+.fourcms-postcard-compose-image,
+.fourcms-postcard-media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .375rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.fourcms-postcard-compose-image > div,
+.fourcms-postcard-media > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-width: 0;
+    min-height: 7rem;
+}
+
+.fourcms-postcard-compose-image > div {
+    border: 1px solid var(--gallery-rule);
+    border-radius: .25rem;
+    background: var(--gallery-mat);
+    padding: .5rem;
+}
+
+.fourcms-postcard-compose-image img,
+.fourcms-postcard-media img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(58vh, 26rem);
+    border: 0;
+    object-fit: contain;
+}
+
+.fourcms-postcard-compose-image img {
+    max-height: min(42vh, 18rem);
+}
+
+.fourcms-postcard-compose-image figcaption,
+.fourcms-postcard-media figcaption {
+    min-width: 0;
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-postcard-compose-image figcaption {
+    color: var(--gallery-muted);
+}
+
+.fourcms-postcard-addresses,
+.fourcms-postcard-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: .875rem 1rem;
+    min-width: 0;
+}
+
+.fourcms-postcard-address {
+    display: grid;
+    align-content: start;
+    gap: .625rem;
+    min-width: 0;
+    margin: 0;
+    padding: .625rem 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--gallery-rule);
+}
+
+.fourcms-postcard-address legend {
+    padding-inline: 0 .5rem;
+    font-weight: 680;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-postcard-palette {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    padding-block-start: .875rem;
+    border-block-start: 1px solid var(--gallery-rule);
+}
+
+.fourcms-postcard-palette input[type="color"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: .1875rem .25rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+    cursor: pointer;
+}
+
+.fourcms-postcard-palette input[type="color"]:hover {
+    border-color: var(--gallery-action);
+}
+
+.fourcms-gallery .fourcms-postcard-actions .fourcms-account-button:hover {
+    color: var(--gallery-link);
+}
+
+.fourcms-gallery .fourcms-postcard-actions .fourcms-account-primary:hover {
+    color: var(--gallery-action-ink);
+}
+
+.fourcms-postcard-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(.875rem, 3vw, 1.5rem);
+    min-width: 0;
+    align-items: start;
+    padding: clamp(.875rem, 3vw, 1.5rem);
+    border: .1875rem solid var(--postcard-border, var(--gallery-rule));
+    border-radius: .25rem;
+    background: var(--postcard-background, var(--gallery-surface));
+    color: var(--postcard-ink, var(--gallery-ink));
+    font-family: var(--postcard-font, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+}
+
+.fourcms-postcard-card:not(:has(.fourcms-postcard-media img)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.fourcms-postcard-card .fourcms-postcard-media a {
+    color: inherit;
+}
+
+.fourcms-postcard-text {
+    display: grid;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.fourcms-postcard-text h2 {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.75vw, 2rem);
+    font-weight: 700;
+    line-height: 1.23;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-postcard-message {
+    overflow-wrap: anywhere;
+}
+
+.fourcms-postcard-people {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .625rem .875rem;
+    min-width: 0;
+    margin: 0;
+    padding-block-start: .625rem;
+    border-block-start: 1px solid currentColor;
+}
+
+.fourcms-postcard-people > div {
+    min-width: 0;
+}
+
+.fourcms-postcard-people dt {
+    font-size: .8125rem;
+    font-weight: 650;
+}
+
+.fourcms-postcard-people dd {
+    margin: .125rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+    .fourcms-postcard-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

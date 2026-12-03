@@ -1,0 +1,14 @@
+<article class="fourcms-postcard-card" aria-labelledby="fourcms-postcard-headline" style="{postcard_style}">
+  <figure class="fourcms-postcard-media">
+    {if postcard_image}<div>{postcard_image}</div>{endif postcard_image}
+    <figcaption>{postcard_image_name}</figcaption>
+  </figure>
+  <div class="fourcms-postcard-text">
+    <h2 id="fourcms-postcard-headline">{headline}</h2>
+    <div class="fourcms-postcard-message">{message}</div>
+    <dl class="fourcms-postcard-people">
+      <div><dt>{lang_sender}</dt><dd>{sender_name}</dd></div>
+      <div><dt>{lang_recipient}</dt><dd>{recipient_name}</dd></div>
+    </dl>
+  </div>
+</article>

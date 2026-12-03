@@ -1,0 +1,72 @@
+<form class="fourcms-account-form fourcms-postcard-compose" method="post" action="{postcard_action_url}">
+  <input type="hidden" name="action" value="previewcard">
+  <input type="hidden" name="image_id" value="{image_id}">
+  <input type="hidden" name="back_url" value="{postcard_back_url}">
+
+  <figure class="fourcms-postcard-compose-image">
+    {if postcard_image}<div>{postcard_image}</div>{endif postcard_image}
+    <figcaption>{postcard_image_name}</figcaption>
+  </figure>
+
+  <div class="fourcms-postcard-addresses">
+    <fieldset class="fourcms-postcard-address">
+      <legend>{lang_sender}</legend>
+      <label class="fourcms-account-field">
+        <span>{lang_name}</span>
+        <input type="text" name="sender_name" value="{sender_name}" autocomplete="section-postcard-sender name" maxlength="255" required>
+      </label>
+      <label class="fourcms-account-field">
+        <span>{lang_email}</span>
+        <input type="email" name="sender_email" value="{sender_email}" autocomplete="section-postcard-sender email" maxlength="255" spellcheck="false"
+          {if postcard_sender_notice}aria-describedby="fourcms-postcard-sender-notice"{endif postcard_sender_notice} required>
+      </label>
+      {if postcard_sender_notice}
+      <p class="fourcms-account-help" id="fourcms-postcard-sender-notice">{postcard_sender_notice}</p>
+      {endif postcard_sender_notice}
+    </fieldset>
+    <fieldset class="fourcms-postcard-address">
+      <legend>{lang_recipient}</legend>
+      <label class="fourcms-account-field">
+        <span>{lang_name}</span>
+        <input type="text" name="recipient_name" value="{recipient_name}" autocomplete="section-postcard-recipient name" maxlength="255" required>
+      </label>
+      <label class="fourcms-account-field">
+        <span>{lang_email}</span>
+        <input type="email" name="recipient_email" value="{recipient_email}" autocomplete="section-postcard-recipient email" maxlength="255" spellcheck="false" required>
+      </label>
+    </fieldset>
+  </div>
+
+  <label class="fourcms-account-field">
+    <span>{lang_headline}</span>
+    <input type="text" name="headline" value="{headline}" maxlength="255" required>
+  </label>
+  <label class="fourcms-account-field">
+    <span>{lang_message}</span>
+    <textarea name="message" rows="6" required>{message}</textarea>
+  </label>
+
+  <div class="fourcms-postcard-palette">
+    <label class="fourcms-account-field">
+      <span>{lang_bg_color}</span>
+      <input type="color" name="bg_color" value="{bg_color}">
+    </label>
+    <label class="fourcms-account-field">
+      <span>{lang_border_color}</span>
+      <input type="color" name="border_color" value="{border_color}">
+    </label>
+    <label class="fourcms-account-field">
+      <span>{lang_font_color}</span>
+      <input type="color" name="font_color" value="{font_color}">
+    </label>
+    <label class="fourcms-account-field">
+      <span>{lang_font_face}</span>
+      <select name="font_face">{postcard_font_options}</select>
+    </label>
+  </div>
+
+  <div class="fourcms-account-actions fourcms-postcard-actions">
+    <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_preview_postcard}</button>
+    {if postcard_back_url}<a class="fourcms-account-button" href="{postcard_back_url}">{lang_back}</a>{endif postcard_back_url}
+  </div>
+</form>

@@ -89,7 +89,7 @@ def check(archive, workspace):
         assert new_file.read_text() == "custom file"
         new_file.unlink()
 
-    replacements = [spec["path"] for spec in manifests if "replaceInputs" in spec]
+    replacements = [spec["path"] for spec in manifests if "replaceInputs" in spec and not spec.get("createIfMissing")]
     if replacements:
         target = site / replacements[0]
         target.unlink()
@@ -100,6 +100,16 @@ def check(archive, workspace):
     assert run(scripts, "patch.php", "--apply").count("Applied patch") == len(manifests)
     assert all(digest((site / spec["path"]).read_bytes()) == spec["after"] for spec in manifests)
     assert run(scripts, "patch.php", "--apply").count("Already patched") == len(manifests)
+
+    optional_replacement = next((spec for spec in manifests if spec.get("createIfMissing")), None)
+    if optional_replacement:
+        target = site / optional_replacement["path"]
+        target.write_bytes(b"custom file")
+        assert "Unexpected local patch input" in run(scripts, "patch.php", "--apply", status=1)
+        assert target.read_bytes() == b"custom file"
+        target.unlink()
+        assert run(scripts, "patch.php", "--apply").count("Applied patch") == 1
+        assert digest(target.read_bytes()) == optional_replacement["after"]
 
     first = manifests[0]["path"]
     if sources[first] is None:

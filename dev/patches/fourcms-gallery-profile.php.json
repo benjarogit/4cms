@@ -1,5 +1,9 @@
 {
   "path": "includes/fourcms-gallery-profile.php",
-  "after": "2d09e37213acfabf0631bf868ff65d0a0d47a37fda845d31ffba9d1140512b94",
-  "source": "fourcms-gallery-profile.php"
+  "after": "98361ac081e3a623b55b6c91c66454beecf9c33197f424a5d42c9bd91e7c5d34",
+  "source": "fourcms-gallery-profile.php",
+  "replaceInputs": [
+    "2d09e37213acfabf0631bf868ff65d0a0d47a37fda845d31ffba9d1140512b94"
+  ],
+  "createIfMissing": true
 }

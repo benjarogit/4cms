@@ -99,22 +99,6 @@ function fourcmsProfileMessageHeadersValid(string $address, string $sender, stri
 
 function fourcmsProfileSendMail(Email $mail): bool
 {
-    $mail->no_error = 1;
-    set_error_handler(static function (int $severity, string $message): bool {
-        if (!str_starts_with($message, 'mail(): ')) {
-            return false;
-        }
-        throw new RuntimeException('The local mail transport rejected the message.');
-    }, E_WARNING);
-    try {
-        if ($mail->send_email()) {
-            return true;
-        }
-    } catch (Throwable) {
-        // Report transport errors without logging the message or address.
-    } finally {
-        restore_error_handler();
-    }
-    error_log('4cms profile mail delivery failed.');
-    return false;
+    require_once ROOT_PATH . 'includes/fourcms-gallery-mail.php';
+    return fourcmsGallerySendMail($mail, 'profile');
 }

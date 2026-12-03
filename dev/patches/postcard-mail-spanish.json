@@ -1,0 +1,13 @@
+{
+  "path": "lang/spanish/email/postcard_message.html",
+  "after": "1271d0c5f4071fd409227cdb3866d11125b17d959b914216b313f4a436c1a545",
+  "inputs": {
+    "25045702e4608af3d6d62e371b841c44cc0f2b7c9014a89e48dfa51d50b3b72f": [
+      {
+        "offset": 158,
+        "length": 111,
+        "text": "Tu postal ha sido enviada el {postcard_send_date} y estará disponible durante 10 días.\n"
+      }
+    ]
+  }
+}
