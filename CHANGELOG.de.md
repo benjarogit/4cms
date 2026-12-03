@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Veröffentlichte Bilder im ACP löschen
+
+2026-12-03 · `5571977`
+
+- Die Tabler-Bestätigung funktioniert für ein Bild oder bis zu 100 ausgewählte Suchtreffer. Sie zeigt Bild, Kategorie, Anzahl der Kommentare und E-Cards sowie ein verfügbares lokales Vorschaubild. Der Administrator wählt, ob die zugeordneten lokalen Bilder und Vorschaubilder entfernt oder alle Dateien behalten werden. Abbrechen und Rückmeldung verlinken zur gespeicherten Suche oder zur Standardliste, falls keine Suche gespeichert war.
+- Die Löschung verwendet eine Administratorsitzung, POST, CSRF und eine Einmalbestätigung für die genauen IDs und den erfassten Stand der gewählten Bilder. Sie prüft auch Kommentare, E-Cards und die Identität lokaler Dateien. Bei einer Änderung dieses Stands ist eine erneute Bestätigung erforderlich. Normale Aufrufe und Bewertungen lassen die Bestätigung gültig.
+- ACP und Galerie verwenden dieselbe geprüfte Löschung von Bildern, Kommentaren, E-Cards, Suchzuordnungen und Suchbegriffen ohne weitere Zuordnung. Der Vorgang berechnet die Kommentarzähler der Autoren neu, sofern diese konfiguriert sind. Scheitert die Datenbanklöschung unter der gemeinsamen Kategorie- und den Tabellensperren, versucht der Schreibweg, die bisherigen Zeilen und Zähler vor der Dateibereinigung wiederherzustellen.
+- Nach bestätigter Datenbanklöschung entfernt das ACP die Bild-IDs aus betroffenen Lightbox-Listen und prüft das Ergebnis. Wenn sich die Bereinigung nicht vollständig bestätigen lässt, erscheint eine Warnung. Die öffentliche Lightbox in `default_960px` prüft Existenz, Aktivität und zuvor autorisierte Kategorie im selben SQL-Update der Liste. Damit kann eine laufende Speicheranfrage die ID nach einer parallelen Löschung nicht erneut eintragen.
+- Geeignete lokale Dateien werden nach bestätigter Datenbanklöschung entfernt, sofern ihre Identität noch übereinstimmt. Gemeinsam mit anderen veröffentlichten oder ausstehenden Bildern verwendete und nicht prüfbare Dateien bleiben erhalten. Die einmalige ACP-Rückmeldung unterscheidet unvollständige Datei- oder Lightbox-Bereinigung von einem abgeschlossenen Vorgang.
+- HTTP-Tests prüften Auswahl, POST und CSRF, veraltete Bestätigungen nach Änderungen von Inhalten oder Dateien, eine abgelehnte Löschung von Abhängigkeiten und die Wiederherstellung unter MyISAM. PHP 8.4.28 und 8.6.0 verwendeten schreibgeschützte Verzeichnisse. PHP 8.5.13 verwendete beschreibbare Medien. Sie prüften Suche, Zähler, mehrfache alte Lightbox-Zeilen, Schutz gemeinsam verwendeter Dateien, die Option zum Behalten und die Bereinigungswarnung im schreibgeschützten Betrieb. Chromium prüfte gerenderte Seiten und Tastaturauswahl bei 320, 390 und 1440 px in Hell und Dunkel.
+
 ### Bilder direkt im ACP anlegen
 
 2026-12-03 · `0354ae0`

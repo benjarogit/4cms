@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Published image deletion in the ACP
+
+2026-12-03 · `5571977`
+
+- The Tabler confirmation works for one image or up to 100 selected search results. It shows the image, category, comment and eCard counts and an available local thumbnail. The administrator chooses whether to remove eligible local image and thumbnail files or keep all files. The cancel link and receipt return to the saved search or to the default image list if no search was saved.
+- Deletion uses an administrator session, POST, CSRF and a one-time confirmation bound to the exact IDs and recorded versions of the selected images. It also checks comments, eCards and local file identities. A change to this state requires a fresh confirmation. Routine view and rating updates leave the confirmation valid.
+- The ACP and gallery reuse the verified removal of image records, comments, eCards, search matches and unused search terms. The operation recalculates author comment counters where configured. Under the shared category and database locks, a failed database removal attempts to restore the prior rows and counters before any file cleanup.
+- After confirming database deletion, the ACP removes the IDs from affected Lightbox lists and verifies the result. If it cannot confirm complete Lightbox cleanup, it reports a warning. The public Lightbox add action in `default_960px` checks existence, activity and the previously authorized category in the same SQL update that writes the list, so an add after a concurrent deletion cannot reinsert the deleted ID.
+- Eligible local files are removed only after database removal is confirmed and the stored identity still matches. Files shared by other published or pending images and files that cannot be verified are preserved. The ACP displays a one-time outcome and distinguishes incomplete file or Lightbox cleanup from a completed removal.
+- Disposable HTTP fixtures exercised selection, POST and CSRF guards, stale confirmations after content and file changes, a rejected dependency deletion and MyISAM recovery. PHP 8.4.28 and 8.6.0 used read-only mounts. PHP 8.5.13 used writable media. They verified search, counters, duplicate legacy Lightbox rows, shared-file protection, keeping files and a cleanup warning on a read-only mount. Chromium checked rendered pages and keyboard selection at 320, 390 and 1440 px in Light and Dark.
+
 ### Direct image creation in the ACP
 
 2026-12-03 · `0354ae0`
