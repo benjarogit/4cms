@@ -314,6 +314,137 @@ def check_public_profile(request, query, password, mail_count, reject_mail):
     print("Public profile, private fields, protected contact, failed mail and email reactivation passed.")
 
 
+def check_public_upload(request, query, site, password, read_only):
+    jar = "/tmp/public-gallery-upload.cookies"
+    route = "/member.php"
+    form_route = route + "?action=uploadform"
+    send_route = route + "?action=uploadimage"
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 1839,'uploadfixture','upload@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;")
+    media_root = site / "data/media/1834"
+    thumb_root = site / "data/thumbnails/1834"
+    pending = site / "data/tmp_media/upload-original.png"
+    original = site / "data/media/upload-fixture.png"
+    invalid = site / "data/media/upload-invalid.bin"
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
+
+    def submit_upload(form, uploads=None):
+        status, body, location = request(send_route, form, jar=jar, uploads=uploads, header="location")
+        message = re.search(r'<div class="fourcms-gallery-message" role="status">(.*?)</div>', body, re.DOTALL)
+        detail = re.sub(r"<[^>]*>", " ", message[1]).strip() if message else ""
+        require(status == 303 and "action=uploadreceipt" in location,
+                f"The upload for {form['image_name']} did not redirect to its receipt (HTTP {status}). {detail}")
+        receipt = urlsplit(location)
+        receipt_route = receipt.path + "?" + receipt.query
+        status, body, _ = request(receipt_route, jar=jar)
+        require(request(receipt_route, jar=jar)[0] == 302, "Refreshing the receipt did not return to the upload form.")
+        return status, body
+
+    try:
+        status, login, _ = request("/login.php", jar=jar)
+        require(status == 200 and FormValue("__csrf", login).value, "The upload account did not receive a login form.")
+        status, _, _ = request("/login.php", {
+            "user_name": "uploadfixture", "user_password": password, "__csrf": FormValue("__csrf", login).value,
+        }, jar=jar)
+        require(status == 302, "The upload fixture account could not sign in.")
+        query("INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_upload,auth_directupload) "
+              "VALUES (1831,0,'View only','',0,0,9,9),(1832,1831,'Review uploads','',0,0,2,9),"
+              "(1833,0,'Hidden upload target','',9,0,2,9),(1834,0,'Direct uploads','',0,0,2,2);")
+        status, page, cache = request(form_route, jar=jar)
+        csrf = FormValue("__csrf", page).value
+        selector = re.search(r'<select id="fourcms-upload-category"[^>]*>.*?</select>', page, re.DOTALL)
+        require(status == 200 and csrf and cache == "no-store" and selector
+                and 'value="1832"' in selector[0] and 'value="1834"' in selector[0]
+                and 'value="1831"' not in selector[0] and 'value="1833"' not in selector[0]
+                and 'enctype="multipart/form-data"' in page and 'name="remote_thumb_file"' in page,
+                "The upload form did not restrict its picker to authorized destinations.")
+        status, hidden, _ = request(form_route + "&cat_id=1833", jar=jar)
+        require(status == 403 and "Hidden upload target" not in hidden, "A hidden upload destination was disclosed.")
+        status, fixed, _ = request(form_route + "&cat_id=1832", jar=jar)
+        require(status == 200 and FormValue("cat_id", fixed).value == "1832", "The category's upload link lost its destination.")
+        require(request(send_route, jar=jar)[0] == 405, "The upload writer accepted a GET request.")
+        fields = {"action": "uploadimage", "cat_id": "1832", "fourcms_upload_change_category": "1",
+                  "image_name": "Fixture queued image", "image_description": "Fixture text & detail",
+                  "image_keywords": "light, blue", "remote_media_file": "https://fixture.invalid/queued.png", "remote_thumb_file": ""}
+        require(request(send_route, fields, jar=jar)[0] == 403, "The upload writer accepted a missing CSRF token.")
+        fields["__csrf"] = csrf
+        status, draft, _ = request(send_route, fields | {"remote_media_file": "https://fixture.invalid/not-an-image.zzz"}, jar=jar)
+        require(status == 200 and "Check the media or thumbnail address" in draft and "Fixture text &amp; detail" in draft
+                and 'value="1832" selected' in draft, "A rejected upload lost its text and category.")
+        if 'id="captcha_input"' in page:
+            require(read_only and request("/captcha.php", jar=jar, binary=True)[0] == 200,
+                    "The upload CAPTCHA was unavailable in the deterministic fixture.")
+            fields["captcha"] = "bbbbbb"
+        status, queued = submit_upload(fields)
+        require(status == 200 and "Submitted for review" in queued and "View image" not in queued
+                and "https://fixture.invalid/queued.png" not in queued
+                and query("SELECT image_media_file FROM fixture_images_temp WHERE cat_id=1832;") == fields["remote_media_file"],
+                "The moderated upload did not produce the private queue receipt.")
+        if read_only:
+            return
+
+        media_root.mkdir(mode=0o777)
+        media_root.chmod(0o777)
+        thumb_root.mkdir(mode=0o777)
+        thumb_root.chmod(0o777)
+        stage = media_root / ".fourcms-category-upload-fixture"
+        stage.mkdir()
+        (stage / "preview.png").write_bytes(png)
+        require(request("/data/media/1834/.fourcms-category-upload-fixture/preview.png")[0] == 403,
+                "Apache exposed a direct-upload staging directory.")
+        shutil.rmtree(stage)
+        original.write_bytes(png)
+        invalid.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg=="))
+        pending.write_bytes(b"existing queued media")
+        media_upload = {"media_file": "/var/www/html/data/media/upload-fixture.png;filename=upload-original.png;type=image/png"}
+        invalid_thumb = {"thumb_file": "/var/www/html/data/media/upload-invalid.bin;filename=broken.png;type=image/png"}
+        direct = fields | {"cat_id": "1834", "image_name": "Fixture direct image", "remote_media_file": "",
+                           "image_description": "Literal <em>caption</em> and [b]words[/b]"}
+        status, rejected, _ = request(send_route, direct, jar=jar, uploads=media_upload | invalid_thumb)
+        require(status == 200 and "Choose local files again" in rejected
+                and pending.read_bytes() == b"existing queued media" and not list(media_root.iterdir()),
+                "An invalid thumbnail did not preserve the unrelated queued file or remove the direct file.")
+        query("CREATE TRIGGER reject_public_upload BEFORE INSERT ON fixture_images FOR EACH ROW "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'fixture';")
+        try:
+            status, failed, _ = request(send_route, direct, jar=jar, uploads=media_upload)
+            require(status == 200 and 'name="image_name" value="Fixture direct image"' in failed
+                    and not list(media_root.iterdir()) and not list(thumb_root.iterdir()),
+                    "An INSERT rejection left files behind or lost the upload draft.")
+        finally:
+            query("DROP TRIGGER reject_public_upload;")
+        existing = media_root / "upload-original.png"
+        existing.write_bytes(b"existing published media")
+        old_upload_mode = query("SELECT setting_value FROM fixture_settings WHERE setting_name='upload_mode';")
+        query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='upload_mode';")
+        try:
+            status, published = submit_upload(direct, media_upload)
+        finally:
+            query(f"UPDATE fixture_settings SET setting_value='{int(old_upload_mode)}' WHERE setting_name='upload_mode';")
+        stored = query("SELECT image_id,image_media_file,image_thumb_file FROM fixture_images WHERE cat_id=1834;")
+        require(status == 200 and "Image published" in published and stored and existing.read_bytes() == b"existing published media",
+                "The direct upload did not publish or overwrote an unrelated file.")
+        image_id, filename, thumbnail = stored.split("\t")
+        require(f"details.php?image_id={image_id}" in published and (media_root / filename).read_bytes() == png
+                and thumbnail and (thumb_root / thumbnail).is_file()
+                and query(f"SELECT COUNT(*) FROM fixture_wordmatch WHERE image_id={int(image_id)};") != "0",
+                "The published upload did not retain the stored media, thumbnail and index.")
+        status, detail, _ = request("/details.php?image_id=" + image_id, jar=jar)
+        require(status == 200 and "Literal &lt;em&gt;caption&lt;/em&gt;" in detail and "&#91;b&#93;words" in detail,
+                "The uploaded description was interpreted as markup.")
+        print("Public local upload preserved colliding media, compensated errors and published indexed media.")
+    finally:
+        query("DELETE w FROM fixture_wordmatch w JOIN fixture_images i USING (image_id) WHERE i.cat_id=1834;"
+              " DELETE FROM fixture_images WHERE cat_id=1834; DELETE FROM fixture_images_temp WHERE cat_id=1832;"
+              " DELETE FROM fixture_categories WHERE cat_id BETWEEN 1831 AND 1834; DELETE FROM fixture_users WHERE user_id=1839;")
+        if not read_only:
+            for path in (pending, original, invalid):
+                path.unlink(missing_ok=True)
+            for path in (media_root, thumb_root):
+                if path.exists():
+                    shutil.rmtree(path)
+
+
 def check_public_lightbox(request, query, password):
     jar = "/tmp/public-gallery-lightbox.cookies"
     query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
@@ -1756,6 +1887,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         check_dashboard(request, query, site)
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)
+        if not read_only or recovery:
+            check_public_upload(request, query, site, admin_password, read_only)
+            print("Public upload permissions, retained fields, verification and moderation receipt passed.")
         check_comments(request, query)
         check_published_images(request, query, site)
         check_published_image_edit(request, query, site, web, read_only)

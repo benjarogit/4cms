@@ -1,0 +1,113 @@
+{if fourcms_gallery_upload_has_categories}
+<form class="fourcms-account-form fourcms-gallery-upload" method="post" action="{fourcms_gallery_upload_action}" enctype="multipart/form-data">
+  <input type="hidden" name="action" value="uploadimage">
+  {if fourcms_gallery_upload_fixed_category}
+  <input type="hidden" name="cat_id" value="{cat_id}">
+  <dl class="fourcms-upload-category">
+    <div><dt>{lang_category}</dt><dd>{cat_name}</dd></div>
+  </dl>
+  {endif fourcms_gallery_upload_fixed_category}
+  {ifnot fourcms_gallery_upload_fixed_category}
+  <input type="hidden" name="fourcms_upload_change_category" value="1">
+  <div class="fourcms-account-field fourcms-upload-category-field">
+    <label for="fourcms-upload-category">{lang_category}</label>
+    {fourcms_gallery_upload_category_select}
+  </div>
+  {endifnot fourcms_gallery_upload_fixed_category}
+
+  {if fourcms_gallery_upload_retry_files}
+  <p class="fourcms-account-help">{fourcms_gallery_upload_retry_files}</p>
+  {endif fourcms_gallery_upload_retry_files}
+
+  <fieldset class="fourcms-upload-group">
+    <legend>{lang_media_file}</legend>
+    {if fourcms_gallery_upload_source_help}
+    <p class="fourcms-account-help" id="fourcms-upload-source-help">{fourcms_gallery_upload_source_help}</p>
+    {endif fourcms_gallery_upload_source_help}
+    <dl class="fourcms-upload-limits" id="fourcms-upload-media-limits">
+      {if allowed_media_types}<div><dt>{lang_allowed_file_types}</dt><dd>{allowed_media_types}</dd></div>{endif allowed_media_types}
+      {if max_media_filsize}<div><dt>{lang_max_filesize}</dt><dd>{max_media_filsize}</dd></div>{endif max_media_filsize}
+      {if max_media_imagewidth}<div><dt>{lang_max_imagewidth}</dt><dd>{max_media_imagewidth}</dd></div>{endif max_media_imagewidth}
+      {if max_media_imageheight}<div><dt>{lang_max_imageheight}</dt><dd>{max_media_imageheight}</dd></div>{endif max_media_imageheight}
+    </dl>
+    <div class="fourcms-upload-fields">
+      <label class="fourcms-account-field">
+        <span>{fourcms_gallery_upload_file_label}</span>
+        <input type="file" name="media_file" aria-describedby="fourcms-upload-media-limits{if fourcms_gallery_upload_source_help} fourcms-upload-source-help{endif fourcms_gallery_upload_source_help}">
+      </label>
+      <label class="fourcms-account-field">
+        <span>{fourcms_gallery_upload_url_label}</span>
+        <input type="text" name="remote_media_file" value="{remote_media_file}" inputmode="url" autocomplete="off" spellcheck="false"
+          aria-describedby="fourcms-upload-media-limits{if fourcms_gallery_upload_source_help} fourcms-upload-source-help{endif fourcms_gallery_upload_source_help}">
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="fourcms-upload-group">
+    <legend>{lang_thumb_file}{if fourcms_gallery_upload_optional} <span>({fourcms_gallery_upload_optional})</span>{endif fourcms_gallery_upload_optional}</legend>
+    <dl class="fourcms-upload-limits" id="fourcms-upload-thumb-limits">
+      {if allowed_thumb_types}<div><dt>{lang_allowed_file_types}</dt><dd>{allowed_thumb_types}</dd></div>{endif allowed_thumb_types}
+      {if max_thumb_filsize}<div><dt>{lang_max_filesize}</dt><dd>{max_thumb_filsize}</dd></div>{endif max_thumb_filsize}
+      {if max_thumb_imagewidth}<div><dt>{lang_max_imagewidth}</dt><dd>{max_thumb_imagewidth}</dd></div>{endif max_thumb_imagewidth}
+      {if max_thumb_imageheight}<div><dt>{lang_max_imageheight}</dt><dd>{max_thumb_imageheight}</dd></div>{endif max_thumb_imageheight}
+    </dl>
+    <div class="fourcms-upload-fields">
+      <label class="fourcms-account-field">
+        <span>{fourcms_gallery_upload_file_label}</span>
+        <input type="file" name="thumb_file" aria-describedby="fourcms-upload-thumb-limits">
+      </label>
+      <label class="fourcms-account-field">
+        <span>{fourcms_gallery_upload_url_label}</span>
+        <input type="text" name="remote_thumb_file" value="{remote_thumb_file}" inputmode="url" autocomplete="off" spellcheck="false"
+          aria-describedby="fourcms-upload-thumb-limits">
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="fourcms-upload-metadata">
+    {if fourcms_gallery_upload_metadata_label}<h2>{fourcms_gallery_upload_metadata_label}</h2>{endif fourcms_gallery_upload_metadata_label}
+    <label class="fourcms-account-field">
+      <span>{lang_image_name}</span>
+      <input type="text" name="image_name" value="{image_name}" maxlength="255" required>
+    </label>
+    <label class="fourcms-account-field">
+      <span>{lang_description}</span>
+      <textarea name="image_description" rows="5">{image_description}</textarea>
+    </label>
+    <label class="fourcms-account-field" for="fourcms-upload-keywords">
+      <span>{if fourcms_gallery_upload_keywords_label}{fourcms_gallery_upload_keywords_label}{endif fourcms_gallery_upload_keywords_label}{ifnot fourcms_gallery_upload_keywords_label}{lang_keywords}{endifnot fourcms_gallery_upload_keywords_label}</span>
+      <textarea id="fourcms-upload-keywords" name="image_keywords" rows="3"{if fourcms_gallery_upload_keywords_hint} aria-describedby="fourcms-upload-keywords-help"{endif fourcms_gallery_upload_keywords_hint}>{image_keywords}</textarea>
+    </label>
+    {if fourcms_gallery_upload_keywords_hint}
+    <p class="fourcms-account-help" id="fourcms-upload-keywords-help">{fourcms_gallery_upload_keywords_hint}</p>
+    {endif fourcms_gallery_upload_keywords_hint}
+
+    {if fourcms_gallery_upload_extra_fields}
+    <div class="fourcms-account-extra">{fourcms_gallery_upload_extra_fields}</div>
+    {endif fourcms_gallery_upload_extra_fields}
+  </div>
+
+  {if captcha_upload}
+  <div class="fourcms-account-captcha">
+    <div class="fourcms-account-captcha-image flex flex-wrap items-center">
+      <img id="captcha_image" src="{url_captcha_image}" alt="{lang_captcha}">
+      <button class="fourcms-account-button" type="button" data-gallery-captcha-refresh hidden>{fourcms_gallery_detail_refresh}</button>
+    </div>
+    <label class="fourcms-account-field" for="captcha_input">
+      <span>{lang_captcha}</span>
+      <input id="captcha_input" type="text" name="captcha" aria-describedby="fourcms-upload-captcha-help"
+        autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <p class="fourcms-account-help" id="fourcms-upload-captcha-help">{fourcms_gallery_detail_captcha_help}</p>
+  </div>
+  {endif captcha_upload}
+
+  <div class="fourcms-account-actions flex flex-wrap">
+    <button class="fourcms-account-button fourcms-account-primary" type="submit" name="uploadbutton" value="{lang_submit}">{lang_submit}</button>
+    <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+  </div>
+</form>
+{endif fourcms_gallery_upload_has_categories}
+{ifnot fourcms_gallery_upload_has_categories}
+<p class="fourcms-gallery-message">{fourcms_gallery_upload_no_categories}</p>
+{endifnot fourcms_gallery_upload_has_categories}
