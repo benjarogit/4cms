@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Account forms in the ACP
+
+2026-12-03 · `13f65ff`
+
+- The existing add and edit routes now use Tabler. Create one to ten accounts per batch. Profile and privacy controls and editable dates have dedicated expandable sections. Configured text, textarea and radio fields backed by existing account columns remain available. Field feedback preserves submitted values except passwords. A blank edit password keeps the existing Argon2id or legacy hash.
+- Writes require an authenticated administrator, POST and CSRF. Edits compare a session-specific revision with current account data. Date entry uses the PHP display timezone and retains untouched timestamps, including last activity recorded during editing. New ambiguous or nonexistent local times are rejected. The last administrator remains protected from demotion. External account integrations retain responsibility for their own accounts.
+- The writer checks submitted names and addresses for duplicates using the account collation before creating the batch. New or renamed account names fit the 100-character personal-group field. An account creation verifies the user, personal group and membership under table locks. A failed row is compensated where possible and the result reports the number of confirmed creations. A rename keeps the existing personal group ID, membership and permissions if the group can be identified unambiguously, including groups carrying a historical account name. Renames with ambiguous personal groups report a conflict.
+- Activating a pending account rotates the former activation key. A pending email address change also rotates that key. The existing administrator activation link still opens the form. In administrator activation mode, the selected notification is sent to the stored address after verifying activation of a pending account. A mail transport failure is reported separately.
+- Focused HTTP fixtures on PHP 8.4.28, 8.5.13 and 8.6.0 verified batch validation, password creation and changes, stale edits, date handling, group membership and permissions, activation mail and transport failure, and compensation for rejected writes. PHP 8.5.13 repeated the flow with the fixture user table converted to MyISAM. A separate PHP 8.5.13 fixture verified creation and editing of two configured additional fields. Chromium checked rendered add and edit forms at 320, 390 and 1440 px in System, Light and Dark. Writes require `LOCK TABLES`. An abrupt interruption can require reconciliation of account, group and membership rows. The concurrent classic public registration path and the entire classic account deletion flow remain outside this verification.
+
 ### User directory in the ACP
 
 2026-12-03 · `a4d1f56`
