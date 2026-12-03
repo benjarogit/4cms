@@ -1020,6 +1020,17 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'href="./download.php?action=zip&amp;image_id=1811' in detail
             and 'href="./postcards.php?image_id=1811' in detail and 'Add to lightbox' not in detail,
             "The public image detail lost content, adjacent navigation, comments or authorized media actions.")
+    detail_body = detail.split('<article class="fourcms-gallery-detail">', 1)[1]
+    account_panel = re.search(r'<details class="fourcms-gallery-account-disclosure">.*?</details>', detail_body, re.DOTALL)
+    adjacent = re.search(r'<nav class="fourcms-detail-adjacent"[^>]*>.*?</nav>', detail_body, re.DOTALL)
+    require(detail_body.index('class="fourcms-detail-viewer"') < detail_body.index('class="fourcms-detail-media"')
+            < detail_body.index('class="fourcms-detail-actions"') < detail_body.index('class="fourcms-detail-adjacent"')
+            < detail_body.index('class="fourcms-detail-layout"') < detail_body.index('id="comments"')
+            < detail_body.index('class="fourcms-detail-tools"')
+            and adjacent and re.search(r'href="[^"]*details\.php\?image_id=1813[^"]*" rel="(?:prev|next)"', adjacent[0])
+            and detail.count('name="search_keywords"') == 1 and 'name="search_keywords"' not in detail_body
+            and account_panel and 'name="user_name"' in account_panel[0] and 'name="user_password"' in account_panel[0],
+            "The image detail lost viewer order, shared search or account access.")
     status, owner_detail, _ = request(detail_route)
     require(status == 200 and "Add to lightbox" in owner_detail and 'name="action" value="addtolightbox"' in owner_detail
             and 'class="fourcms-detail-admin"' in owner_detail,

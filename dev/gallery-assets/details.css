@@ -1,6 +1,6 @@
 .fourcms-gallery-detail {
     display: grid;
-    gap: clamp(.875rem, 2vw, 1.5rem);
+    gap: clamp(1.25rem, 2.8vw, 2rem);
     min-width: 0;
 }
 
@@ -21,9 +21,18 @@
 .fourcms-detail-title h1 {
     margin: 0;
     color: var(--gallery-ink);
-    font: 500 clamp(2rem, 4vw, 3.5rem)/1.08 Georgia, Cambria, serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 720;
+    line-height: 1.08;
     letter-spacing: -.035em;
     overflow-wrap: anywhere;
+}
+
+.fourcms-detail-viewer {
+    min-width: 0;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .75rem;
+    background: var(--gallery-surface);
 }
 
 .fourcms-detail-media {
@@ -31,11 +40,14 @@
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
     min-width: 0;
-    min-height: clamp(12rem, 44vh, 29rem);
+    min-height: clamp(12rem, 46svh, 30rem);
     padding: clamp(.75rem, 2.5vw, 1.5rem);
-    border: 1px solid var(--gallery-rule);
-    border-radius: .25rem;
+    border-radius: .75rem .75rem 0 0;
     background: var(--gallery-mat);
+}
+
+.fourcms-detail-media:only-child {
+    border-radius: inherit;
 }
 
 .fourcms-detail-media > br {
@@ -45,7 +57,7 @@
 .fourcms-detail-media :is(img, video) {
     display: block;
     max-width: 100%;
-    max-height: min(72vh, 52rem);
+    max-height: min(64svh, 52rem);
     width: auto;
     height: auto;
     border: 0;
@@ -62,6 +74,8 @@
     align-items: center;
     gap: .5rem;
     min-width: 0;
+    padding: .75rem clamp(.75rem, 2vw, 1rem);
+    border-block-start: 1px solid var(--gallery-rule);
 }
 
 .fourcms-gallery-detail .fourcms-detail-actions a {
@@ -97,8 +111,8 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .75rem;
-    padding-block: .625rem;
-    border-block: 1px solid var(--gallery-rule);
+    padding: .375rem clamp(.5rem, 2vw, .875rem);
+    border-block-start: 1px solid var(--gallery-rule);
 }
 
 .fourcms-gallery-detail .fourcms-detail-adjacent a {
@@ -127,6 +141,7 @@
 
 .fourcms-detail-adjacent strong {
     font: 650 1rem/1.35 system-ui, sans-serif;
+    overflow-wrap: anywhere;
 }
 
 .fourcms-detail-next {
@@ -136,22 +151,27 @@
 
 .fourcms-detail-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
     align-items: start;
-    gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem);
 }
 
-.fourcms-detail-content,
-.fourcms-detail-sidebar {
-    display: grid;
-    gap: 1.5rem;
+.fourcms-detail-layout > section {
     min-width: 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--gallery-rule);
 }
 
-.fourcms-detail-content h2 {
-    margin: 0 0 .75rem;
+.fourcms-detail-layout > .fourcms-detail-information:only-child {
+    max-width: 62rem;
+}
+
+.fourcms-detail-layout h2 {
+    margin: 0 0 .875rem;
     color: var(--gallery-ink);
-    font: 500 clamp(1.375rem, 2vw, 1.875rem)/1.2 Georgia, Cambria, serif;
+    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+    font-weight: 720;
+    line-height: 1.25;
     letter-spacing: -.025em;
 }
 
@@ -208,25 +228,15 @@
     background: var(--gallery-mat);
 }
 
-.fourcms-detail-sidebar > *,
 .fourcms-detail-rating,
 .fourcms-detail-comment-form {
     min-width: 0;
     padding-block-start: .75rem;
 }
 
-.fourcms-detail-sidebar > * {
+.fourcms-detail-tools {
+    padding-block-start: .75rem;
     border-block-start: 1px solid var(--gallery-rule);
-}
-
-.fourcms-detail-sidebar h2 {
-    margin: 0 0 .5rem;
-    font-size: 1rem;
-    font-weight: 680;
-}
-
-.fourcms-detail-sidebar :is(form, table, img) {
-    max-width: 100%;
 }
 
 .fourcms-gallery-detail :is(.fourcms-detail-metadata > table, .fourcms-detail-comment-table) {
@@ -312,13 +322,9 @@
     cursor: default;
 }
 
-@media (max-width: 880px) {
-    .fourcms-detail-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .fourcms-detail-sidebar {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+@media (min-width: 58rem) {
+    .fourcms-detail-layout:has(.fourcms-detail-comments) {
+        grid-template-columns: minmax(17rem, 2fr) minmax(0, 3fr);
     }
 }
 

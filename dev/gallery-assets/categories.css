@@ -171,27 +171,6 @@
     font-weight: 700;
 }
 
-.fourcms-category-spotlight {
-    max-width: 52rem;
-}
-
-.fourcms-category-spotlight .fourcms-gallery-spotlight-caption {
-    padding: clamp(1rem, 2.75vw, 2rem);
-}
-
-.fourcms-category-spotlight .fourcms-gallery-spotlight-caption h3 {
-    font-size: clamp(1.25rem, 2.3vw, 1.875rem);
-}
-
-.fourcms-category-spotlight .fourcms-gallery-spotlight-media img:not([src*="/icons/"]) {
-    height: clamp(9rem, 21vw, 15rem);
-}
-
-.fourcms-category-spotlight :is(.fourcms-gallery-random-content, .fourcms-gallery-random-content > a) > img {
-    max-width: 100%;
-    height: auto;
-}
-
 .fourcms-category-tools {
     display: flex;
     flex-wrap: wrap;
@@ -200,28 +179,4 @@
     min-width: 0;
     padding-block-start: 1.25rem;
     border-block-start: 1px solid var(--gallery-rule);
-}
-
-.fourcms-category-account {
-    width: min(100%, 25rem);
-    min-width: 0;
-}
-
-.fourcms-category-account > summary {
-    width: fit-content;
-    min-height: 2.75rem;
-    padding-block: .625rem;
-    color: var(--gallery-link);
-    font-weight: 650;
-    cursor: pointer;
-}
-
-.fourcms-category-account > summary:hover {
-    color: var(--gallery-ink);
-    text-decoration: underline;
-}
-
-.fourcms-category-account > summary:focus-visible {
-    outline: 2px solid var(--gallery-link);
-    outline-offset: 3px;
 }

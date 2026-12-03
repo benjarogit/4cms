@@ -40,6 +40,30 @@
     gap: .75rem;
 }
 
+:is(.fourcms-category-account, .fourcms-gallery-account-disclosure) {
+    width: min(100%, 25rem);
+    min-width: 0;
+}
+
+:is(.fourcms-category-account, .fourcms-gallery-account-disclosure) > summary {
+    width: fit-content;
+    min-height: 2.75rem;
+    padding-block: .625rem;
+    color: var(--gallery-link);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+:is(.fourcms-category-account, .fourcms-gallery-account-disclosure) > summary:hover {
+    color: var(--gallery-ink);
+    text-decoration: underline;
+}
+
+:is(.fourcms-category-account, .fourcms-gallery-account-disclosure) > summary:focus-visible {
+    outline: 2px solid var(--gallery-link);
+    outline-offset: 3px;
+}
+
 .fourcms-account-field {
     display: grid;
     gap: .375rem;

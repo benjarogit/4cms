@@ -843,6 +843,27 @@ html.dark .fourcms-gallery {
     font-size: .875rem;
 }
 
+:is(.fourcms-category-spotlight, .fourcms-gallery-related-preview) {
+    max-width: 52rem;
+}
+
+:is(.fourcms-category-spotlight, .fourcms-gallery-related-preview) .fourcms-gallery-spotlight-caption {
+    padding: clamp(1rem, 2.75vw, 2rem);
+}
+
+:is(.fourcms-category-spotlight, .fourcms-gallery-related-preview) .fourcms-gallery-spotlight-caption h3 {
+    font-size: clamp(1.25rem, 2.3vw, 1.875rem);
+}
+
+:is(.fourcms-category-spotlight, .fourcms-gallery-related-preview) .fourcms-gallery-spotlight-media img:not([src*="/icons/"]) {
+    height: clamp(9rem, 21vw, 15rem);
+}
+
+:is(.fourcms-category-spotlight, .fourcms-gallery-related-preview) :is(.fourcms-gallery-random-content, .fourcms-gallery-random-content > a) > img {
+    max-width: 100%;
+    height: auto;
+}
+
 .fourcms-gallery-home .fourcms-gallery-empty {
     margin: .875rem 0 0;
     padding: 1rem;
