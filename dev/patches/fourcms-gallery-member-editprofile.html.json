@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/member_editprofile.html",
+  "after": "91ed480ac1bfbfb11b028fc760aec3e29dcdc898a7a9a6f47167cc093b157964",
+  "source": "fourcms-gallery-member-editprofile.html",
+  "replaceInputs": [
+    "6c86a51d9b62f137c2ad063c4591005974927ac836fdb16896040f19bcbb081f"
+  ]
+}

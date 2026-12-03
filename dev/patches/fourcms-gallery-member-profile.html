@@ -1,0 +1,22 @@
+<article class="fourcms-public-profile" aria-labelledby="fourcms-public-profile-name">
+  <h2 id="fourcms-public-profile-name">{user_name}</h2>
+  <div class="fourcms-account-actions fourcms-profile-actions flex flex-wrap">
+    <a class="fourcms-account-button fourcms-account-primary" href="{url_show_user_images}">{lang_show_user_images}</a>
+    {if fourcms_gallery_profile_contact_url}
+    <a class="fourcms-account-button" href="{fourcms_gallery_profile_contact_url}">{fourcms_gallery_profile_contact_label}</a>
+    {endif fourcms_gallery_profile_contact_url}
+    {if fourcms_gallery_profile_website}
+    <a class="fourcms-account-button" href="{fourcms_gallery_profile_website}" target="_blank" rel="noopener noreferrer">{lang_homepage}</a>
+    {endif fourcms_gallery_profile_website}
+  </div>
+
+  <dl class="fourcms-profile-data">
+    {if user_join_date}<div><dt>{lang_join_date}</dt><dd>{user_join_date}</dd></div>{endif user_join_date}
+    {if user_last_action}<div><dt>{lang_last_action}</dt><dd>{user_last_action}</dd></div>{endif user_last_action}
+    <div><dt>{lang_comments}</dt><dd>{user_comments}</dd></div>
+    {if fourcms_gallery_profile_email}
+    <div><dt>{lang_email}</dt><dd>{fourcms_gallery_profile_email}</dd></div>
+    {endif fourcms_gallery_profile_email}
+    {if user_icq}<div><dt>{lang_icq}</dt><dd>{user_icq}</dd></div>{endif user_icq}
+  </dl>
+</article>

@@ -1,0 +1,96 @@
+.fourcms-profile-settings,
+.fourcms-public-profile {
+    display: grid;
+    gap: 1.125rem;
+    min-width: 0;
+}
+
+.fourcms-profile-settings .fourcms-profile-form + .fourcms-profile-form {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--gallery-rule);
+}
+
+.fourcms-gallery :is(.fourcms-profile-form, .fourcms-public-profile, .fourcms-profile-mailform) h2 {
+    margin: 0;
+    color: var(--gallery-ink);
+    font: 500 clamp(1.375rem, 3vw, 1.75rem)/1.2 Georgia, Cambria, serif;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-profile-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .75rem 1rem;
+    min-width: 0;
+}
+
+.fourcms-profile-preferences {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .875rem 1rem;
+    min-width: 0;
+    padding-block: .75rem;
+    border-block: 1px solid var(--gallery-rule);
+}
+
+.fourcms-profile-optional,
+.fourcms-profile-choice-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.fourcms-profile-optional legend,
+.fourcms-profile-choice-group legend {
+    width: 100%;
+    padding: 0;
+    font-size: .9375rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-profile-optional legend {
+    margin-block-end: .375rem;
+}
+
+.fourcms-profile-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem .75rem;
+    margin-block-start: .25rem;
+}
+
+.fourcms-profile-choices .fourcms-account-choice {
+    align-items: center;
+    min-height: 2rem;
+    color: var(--gallery-ink);
+}
+
+.fourcms-gallery .fourcms-profile-actions .fourcms-account-primary:hover {
+    color: var(--gallery-action-ink);
+}
+
+.fourcms-profile-data {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: .75rem 1rem;
+    margin: 0;
+}
+
+.fourcms-profile-data > div {
+    min-width: 0;
+    padding-block-start: .5rem;
+    border-block-start: 1px solid var(--gallery-rule);
+}
+
+.fourcms-profile-data dt {
+    color: var(--gallery-muted);
+    font-size: .8125rem;
+    font-weight: 650;
+}
+
+.fourcms-profile-data dd {
+    margin: .125rem 0 0;
+    overflow-wrap: anywhere;
+}

@@ -29,7 +29,7 @@ function planLocalPatches(string $site): array
             if ($contents === false || hash('sha256', $contents) !== $manifest['after']) {
                 throw new RuntimeException('Local asset failed its integrity check: ' . $relative);
             }
-            if (!file_exists($target) && !isset($manifest['replaceInputs'])) {
+            if (!file_exists($target) && (!isset($manifest['replaceInputs']) || ($manifest['createIfMissing'] ?? false) === true)) {
                 $changes[$target] = ['contents' => $contents, 'create' => true];
                 continue;
             }

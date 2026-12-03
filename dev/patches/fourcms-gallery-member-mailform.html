@@ -1,0 +1,23 @@
+<form class="fourcms-account-form fourcms-profile-mailform" method="post" action="{url_member}" aria-labelledby="fourcms-profile-message">
+  <input type="hidden" name="action" value="emailuser">
+  <input type="hidden" name="user_id" value="{user_id}">
+  <h2 id="fourcms-profile-message">{lang_send_email_to} {user_name}</h2>
+  {if fourcms_gallery_profile_reply_notice}
+  <p class="fourcms-account-help">{fourcms_gallery_profile_reply_notice}</p>
+  {endif fourcms_gallery_profile_reply_notice}
+  <label class="fourcms-account-field">
+    <span>{lang_subject}</span>
+    <input type="text" name="subject" value="{subject}" required>
+  </label>
+  <label class="fourcms-account-field">
+    <span>{lang_message}</span>
+    <textarea name="message" rows="8" required>{message}</textarea>
+  </label>
+  <div class="fourcms-account-actions fourcms-profile-actions">
+    <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_submit}</button>
+    <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+    {if fourcms_gallery_profile_back_url}
+    <a class="fourcms-account-button" href="{fourcms_gallery_profile_back_url}">{fourcms_gallery_profile_back_label}</a>
+    {endif fourcms_gallery_profile_back_url}
+  </div>
+</form>

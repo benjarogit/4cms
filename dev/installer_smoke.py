@@ -203,6 +203,117 @@ def check_public_account(request, password):
             "A registration error did not retain the non-password form values.")
 
 
+def check_public_profile(request, query, password, mail_count, reject_mail):
+    profile_id = query("SELECT user_id FROM fixture_users WHERE user_name='New gallery fixture';")
+    jar = "/tmp/public-gallery-profile.cookies"
+    guest = "/tmp/public-gallery-profile-guest.cookies"
+    member = "/member.php"
+    profile = member + "?action=showprofile&user_id=" + profile_id
+    edit = member + "?action=editprofile"
+    contact = member + "?action=mailform&user_id=1"
+    status, login, _ = request("/login.php", jar=jar)
+    require(status == 200 and FormValue("__csrf", login).value, "The profile fixture could not open sign-in.")
+    status, _, _ = request("/login.php", {
+        "user_name": "New gallery fixture", "user_password": password, "__csrf": FormValue("__csrf", login).value,
+    }, jar=jar)
+    require(status == 302, "The profile fixture account could not sign in.")
+    status, settings, cache = request(edit, jar=jar)
+    csrf = FormValue("__csrf", settings).value
+    require(status == 200 and csrf and cache == "no-store" and 'class="fourcms-profile-settings"' in settings
+            and 'name="current_user_password"' in settings and 'autocomplete="new-password"' in settings
+            and 'value="new-gallery@example.invalid"' in settings, "The two profile forms did not render.")
+    require(request(member + "?action=updateprofile", jar=jar)[0] == 405,
+            "The profile writer did not reject GET.")
+    fields = {
+        "action": "updateprofile", "user_email": "new-gallery@example.invalid",
+        "user_email2": "new-gallery@example.invalid", "user_showemail": "0", "user_allowemails": "1",
+        "user_invisible": "1", "user_homepage": "https://example.invalid/gallery?q=blue&size=large", "user_icq": "123456",
+    }
+    require(request(member, fields, jar=jar)[0] == 403, "The profile writer did not reject missing CSRF.")
+    fields["__csrf"] = csrf
+    status, draft, _ = request(member, fields | {"user_email2": "different@example.invalid"}, jar=jar)
+    require(status == 200 and "The email addresses you entered do not correspond!" in draft
+            and "different@example.invalid" in draft, "A rejected profile change lost the draft.")
+    status, saved, _ = request(member, fields, jar=jar)
+    require(status == 200 and "Your profile has been updated!" in saved, "A valid profile change did not save.")
+    require("Your profile has been updated!" in request(member, fields, jar=jar)[1],
+            "An unchanged profile submission did not succeed.")
+    query("DELIMITER //\n"
+          "CREATE TRIGGER reject_profile_write BEFORE UPDATE ON fixture_users FOR EACH ROW BEGIN\n"
+          "IF NEW.user_icq = '777777' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'fixture'; END IF;\n"
+          "END//\nDELIMITER ;")
+    try:
+        status, rejected, _ = request(member, fields | {"user_icq": "777777"}, jar=jar)
+        require(status == 200 and 'value="777777"' in rejected and "Your profile has been updated!" not in rejected
+                and query(f"SELECT user_icq FROM fixture_users WHERE user_id={profile_id};") == "123456",
+                "A database failure reported success or lost the profile draft.")
+    finally:
+        query("DROP TRIGGER reject_profile_write;")
+    status, public, _ = request(profile, jar=guest)
+    require(status == 200 and 'class="fourcms-public-profile"' in public and "New gallery fixture" in public
+            and "search_user=New%20gallery%20fixture" in public and "example.invalid/gallery?q=blue&amp;size=large" in public
+            and "123456" in public and "status.icq.com" not in public and "Last Activity:" not in public
+            and "new-gallery@example.invalid" not in public and "new-gallery [@]" not in public,
+            "The public profile did not follow its published fields and visibility.")
+    require("Last Activity:" in request(profile, jar=jar)[1], "The owner could not see their own last activity.")
+
+    before_mail = mail_count()
+    query("UPDATE fixture_users SET user_showemail=1 WHERE user_id=1;")
+    status, contact_form, _ = request(contact, jar=jar)
+    require(status == 200 and 'name="subject"' in contact_form and "recipient can see your email" in contact_form,
+            "The permitted contact form did not open.")
+    message = {"action": "emailuser", "user_id": "1", "subject": "Gallery fixture message",
+               "message": "A message from the temporary gallery.", "__csrf": FormValue("__csrf", contact_form).value}
+    require('name="subject"' not in request(contact, jar=guest)[1], "A guest received a contact form.")
+    query("UPDATE fixture_users SET user_showemail=0 WHERE user_id=1;")
+    require("The email has been sent" not in request(member, message, jar=jar)[1] and mail_count() == before_mail,
+            "A hidden recipient received mail.")
+    query("UPDATE fixture_users SET user_showemail=1 WHERE user_id=1;")
+    reject_mail(True)
+    try:
+        status, rejected, _ = request(member, message, jar=jar)
+        require(status == 200 and "The email has been sent" not in rejected
+                and "Gallery fixture message" in rejected and mail_count() == before_mail,
+                "A failed contact attempt did not retain the draft.")
+        address_change = fields | {"user_email": "profile-change@example.invalid", "user_email2": "profile-change@example.invalid"}
+        status, rejected, _ = request(member, address_change, jar=jar)
+        require(status == 200 and "profile-change@example.invalid" in rejected
+                and query(f"SELECT user_level,user_email FROM fixture_users WHERE user_id={profile_id};")
+                == "2\tnew-gallery@example.invalid", "A failed activation mail changed the account.")
+    finally:
+        reject_mail(False)
+    original_site_email = query("SELECT setting_value FROM fixture_settings WHERE setting_name='site_email';")
+    require(original_site_email == "fixture@example.invalid", "Unexpected test activation recipient.")
+    query("UPDATE fixture_settings SET setting_value=CASE setting_name WHEN 'account_activation' THEN '2' ELSE '' END "
+          "WHERE setting_name IN ('account_activation','site_email');")
+    try:
+        status, rejected, _ = request(member, address_change, jar=jar)
+        require(status == 200 and "Your profile has been updated!" not in rejected and mail_count() == before_mail
+                and query(f"SELECT user_level,user_email FROM fixture_users WHERE user_id={profile_id};")
+                == "2\tnew-gallery@example.invalid", "A missing administrator recipient bypassed approval.")
+    finally:
+        query("UPDATE fixture_settings SET setting_value=CASE setting_name "
+              "WHEN 'account_activation' THEN '1' ELSE 'fixture@example.invalid' END "
+              "WHERE setting_name IN ('account_activation','site_email');")
+    status, sent, _ = request(member, message, jar=jar)
+    require(status == 200 and "The email has been sent" in sent and mail_count() == before_mail + 1,
+            "A permitted contact message was not delivered to the fixture.")
+    status, _, location = request(member, address_change, jar=jar, header="location")
+    require(status == 302 and "action=profileupdated" in location and mail_count() == before_mail + 2,
+            "Changing the email did not require a new activation.")
+    level, address, key = query(f"SELECT user_level,user_email,user_activationkey FROM fixture_users WHERE user_id={profile_id};").split("\t")
+    require(level == "1" and address == "profile-change@example.invalid" and key,
+            "The new address and pending state were not saved together.")
+    return_route = urlsplit(location)
+    status, notice, _ = request(return_route.path + "?" + return_route.query, jar=jar)
+    require(status == 200 and "please reactivate your account" in notice and 'name="user_email2"' not in notice,
+            "The post-logout activation response did not explain the change safely.")
+    status, _, _ = request("/register.php?" + urlencode({"action": "activate", "activationkey": key}), jar=guest)
+    require(status == 200 and query(f"SELECT user_level FROM fixture_users WHERE user_id={profile_id};") == "2",
+            "The account could not be reactivated after changing email.")
+    print("Public profile, private fields, protected contact, failed mail and email reactivation passed.")
+
+
 def check_public_lightbox(request, query, password):
     jar = "/tmp/public-gallery-lightbox.cookies"
     query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
@@ -1495,6 +1606,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             mailer.write_text(
                 "#!/bin/sh\n"
                 "set -eu\n"
+                "test ! -e /run/fourcms-recovery/fail-mail\n"
                 "file=$(mktemp /run/fourcms-recovery/mail-XXXXXXXX)\n"
                 "cat > \"$file\"\n"
             )
@@ -1892,6 +2004,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                     require(status == 200 and query("SELECT user_level FROM fixture_users "
                                                    "WHERE user_name='New gallery fixture';") == "2",
                             "The registration activation link did not activate the account.")
+                    def reject_profile_mail(reject):
+                        command = ["touch"] if reject else ["rm", "-f"]
+                        execute(["docker", "exec", web, *command, "/run/fourcms-recovery/fail-mail"])
+
+                    check_public_profile(request, query, account_password, lambda: len(mails()), reject_profile_mail)
                 finally:
                     query("DELETE FROM fixture_users WHERE user_name='New gallery fixture';")
                 print("Public registration and email activation passed in the isolated mail fixture.")

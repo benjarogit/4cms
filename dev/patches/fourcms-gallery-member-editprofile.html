@@ -1,0 +1,89 @@
+<div class="fourcms-profile-settings">
+  {if lang_edit_profile_msg}
+  <div class="fourcms-account-help">{lang_edit_profile_msg}</div>
+  {endif lang_edit_profile_msg}
+
+  <form class="fourcms-account-form fourcms-profile-form" method="post" action="{url_member}" aria-labelledby="fourcms-profile-settings">
+    <input type="hidden" name="action" value="updateprofile">
+    <h2 id="fourcms-profile-settings">{lang_profile_of} {user_name}</h2>
+    <div class="fourcms-profile-fields">
+      <label class="fourcms-account-field">
+        <span>{lang_email}</span>
+        <input type="email" name="user_email" value="{user_email}" autocomplete="email" spellcheck="false" required>
+      </label>
+      <label class="fourcms-account-field">
+        <span>{lang_email_confirm}</span>
+        <input type="email" name="user_email2" value="{user_email2}" autocomplete="email" spellcheck="false" required>
+      </label>
+    </div>
+
+    <div class="fourcms-profile-preferences">
+      <fieldset class="fourcms-profile-choice-group">
+        <legend>{lang_show_email}</legend>
+        <div class="fourcms-profile-choices">
+          <label class="fourcms-account-choice"><input type="radio" name="user_showemail" value="1" {user_showemail_yes}> <span>{lang_yes}</span></label>
+          <label class="fourcms-account-choice"><input type="radio" name="user_showemail" value="0" {user_showemail_no}> <span>{lang_no}</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="fourcms-profile-choice-group">
+        <legend>{lang_allow_emails}</legend>
+        <div class="fourcms-profile-choices">
+          <label class="fourcms-account-choice"><input type="radio" name="user_allowemails" value="1" {user_allowemails_yes}> <span>{lang_yes}</span></label>
+          <label class="fourcms-account-choice"><input type="radio" name="user_allowemails" value="0" {user_allowemails_no}> <span>{lang_no}</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="fourcms-profile-choice-group">
+        <legend>{lang_invisible}</legend>
+        <div class="fourcms-profile-choices">
+          <label class="fourcms-account-choice"><input type="radio" name="user_invisible" value="1" {user_invisible_yes}> <span>{lang_yes}</span></label>
+          <label class="fourcms-account-choice"><input type="radio" name="user_invisible" value="0" {user_invisible_no}> <span>{lang_no}</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <fieldset class="fourcms-profile-optional">
+      <legend>{lang_optional_infos}</legend>
+      <div class="fourcms-profile-fields">
+        <label class="fourcms-account-field">
+          <span>{lang_homepage}</span>
+          <input type="text" name="user_homepage" value="{user_homepage}" autocomplete="url" inputmode="url" spellcheck="false">
+        </label>
+        <label class="fourcms-account-field">
+          <span>{lang_icq}</span>
+          <input type="text" name="user_icq" value="{user_icq}" inputmode="numeric" spellcheck="false">
+        </label>
+      </div>
+    </fieldset>
+
+    {if fourcms_gallery_profile_extra_fields}
+    <div class="fourcms-account-extra">{fourcms_gallery_profile_extra_fields}</div>
+    {endif fourcms_gallery_profile_extra_fields}
+    <div class="fourcms-account-actions">
+      <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_save}</button>
+      <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+    </div>
+  </form>
+
+  <form class="fourcms-account-form fourcms-profile-form" method="post" action="{url_member}" aria-labelledby="fourcms-profile-password">
+    <input type="hidden" name="action" value="updatepassword">
+    <h2 id="fourcms-profile-password">{lang_change_password}</h2>
+    <label class="fourcms-account-field">
+      <span>{lang_old_password}</span>
+      <input type="password" name="current_user_password" autocomplete="current-password" required>
+    </label>
+    <div class="fourcms-profile-fields">
+      <label class="fourcms-account-field">
+        <span>{lang_new_password}</span>
+        <input type="password" name="user_password" autocomplete="new-password" required>
+      </label>
+      <label class="fourcms-account-field">
+        <span>{lang_new_password_confirm}</span>
+        <input type="password" name="user_password2" autocomplete="new-password" required>
+      </label>
+    </div>
+    <div class="fourcms-account-actions">
+      <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_change_password}</button>
+      <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+    </div>
+  </form>
+</div>

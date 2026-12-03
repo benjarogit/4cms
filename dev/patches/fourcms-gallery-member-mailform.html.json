@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/member_mailform.html",
+  "after": "092a4d522ae6f76f618140daca283d364cb9c1d3bd630e7cc7a320b8d14d951a",
+  "source": "fourcms-gallery-member-mailform.html",
+  "replaceInputs": [
+    "87b674cf6adf63838d7e0e8893cbba6fe993728ff651d421634638da9720e8cf"
+  ]
+}
