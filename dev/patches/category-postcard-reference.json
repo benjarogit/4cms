@@ -1,0 +1,13 @@
+{
+  "path": "postcards.php",
+  "after": "697f21e5c7f4552f9144d788985e31a6060323fd4d65e370ace01ffb6b5de491",
+  "inputs": {
+    "2a8906b0429d69635bd98f44470a862bd55872b838bf35ea51d3e14c46763a65": [
+      {
+        "offset": 5042,
+        "length": 288,
+        "text": "            SELECT '$postcard_id', image_id, $current_time, '$bg_color', '$border_color', '$font_color', '$font_face', '$sender_name', '$sender_email', '$recipient_name', '$recipient_email', '$headline', '$message'\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_id = $image_id\";\n    $result = $site_db->query($sql);\n\n    if ($result && $site_db->affected_rows() === 1) {"
+      }
+    ]
+  }
+}

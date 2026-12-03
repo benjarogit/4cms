@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import secrets
 import shutil
@@ -287,6 +288,253 @@ def check_image_review(request, query, site, read_only):
     print("ACP image review passed filters, guarded decisions, approval/rejection, retries, collision handling and SQL failure cases.")
 
 
+def check_categories(request, query, site, web, database, read_only):
+    route = "/admin/categories.php"
+    status, page, _ = request(route)
+    require(status == 200 and '<div class="fourcms-categories">' in page and "Fixture &amp; albums" in page,
+            "The category list did not show the existing fixture.")
+    status, guest, _ = request(route, jar="/tmp/categories-guest.cookies")
+    require(status == 200 and 'name="loginusername"' in guest and '<div class="fourcms-categories">' not in guest,
+            "The category list was exposed before administrator sign-in.")
+
+    def post(action, fields, form=route, expected=302):
+        state = request(form)[1]
+        token = FormValue("__csrf", state).value
+        require(token, f"Missing CSRF input for {action}.")
+        status, body, location = request(route + "?action=" + action, fields | {"__csrf": token}, header="location")
+        require(status == expected, f"Category action {action} returned HTTP {status}, expected {expected}.")
+        if expected == 302:
+            require(location == "http://4cms.localhost:8411" + route + "?action=modifycats",
+                    f"Category action {action} did not return to the overview.")
+        return body
+
+    default_permissions = dict(zip(
+        ("auth_viewcat", "auth_viewimage", "auth_download", "auth_upload", "auth_directupload",
+         "auth_vote", "auth_sendpostcard", "auth_readcomment", "auth_postcomment"),
+        ("0", "0", "2", "2", "9", "0", "0", "0", "2"), strict=True,
+    ))
+    fields = default_permissions | {"cat_name": "Category alpha", "cat_description": "", "cat_parent_id": "0", "cat_position": "first"}
+    add = route + "?action=addcat"
+    require(request(route + "?action=ordercat&move=up&cat_id=9")[0] == 405
+            and request(route + "?action=deletecat&cat_id=9")[0] == 405
+            and request(route + "?action=savecat", fields)[0] == 403,
+            "A category mutation accepted GET or a missing CSRF token.")
+
+    if read_only:
+        post("savecat", fields, add, 409)
+        require(query("SELECT COUNT(*) FROM fixture_categories WHERE cat_name='Category alpha';") == "0",
+                "A failed media-directory creation left a category row.")
+        print("Read-only category creation retained the previous catalogue.")
+        return
+
+    for base in ("media", "thumbnails"):
+        (site / "data" / base).chmod(0o777)
+        stage = f"/data/{base}/.fourcms-category-1-fixture"
+        execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+                 'mkdir "$1"; printf %s private > "$1/fixture.png"',
+                 "category-fixture", "/var/www/html" + stage])
+        require(request(stage + "/fixture.png")[0] == 403, "Apache exposed a category staging directory.")
+        execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+                 'rm "$1/fixture.png"; rmdir "$1"', "category-fixture", "/var/www/html" + stage])
+
+    # These requests verify persistence and use only synthetic, isolated addresses.
+    execute(["docker", "exec", "-u", "www-data", web, "php", "-r",
+             '$p="/var/www/html/config.php"; $s=file_get_contents($p); '
+             '$tag=str_ends_with(rtrim($s),"?>") ? "<?php " : ""; '
+             'file_put_contents($p, "\n".$tag.'
+             "'$captcha_enable_upload = $captcha_enable_comments = $captcha_enable_postcards = 0;'"
+             '."\n",FILE_APPEND);'])
+    title = "Benny's \"albums\" \\ Nord"
+    post("savecat", fields | {"cat_name": title, "auth_viewcat": "3",
+                              "cat_description": '<p class="fixture">Grüße <strong>Nord</strong></p>'}, add)
+    alpha = int(query("SELECT cat_id FROM fixture_categories WHERE HEX(cat_name)='" + title.encode().hex().upper() + "';"))
+    require((site / "data/media" / str(alpha)).is_dir() and (site / "data/thumbnails" / str(alpha)).is_dir(),
+            "Category creation did not provision both media directories.")
+    status, gallery, _ = request(f"/categories.php?cat_id={alpha}")
+    head = re.search(r"<title>(.*?)</title>", gallery)
+    require(status == 200 and head and html.unescape(head[1]).startswith(title + " - "),
+            "The public category title did not preserve the saved spelling.")
+    require(query(f"SELECT HEX(cat_description) FROM fixture_categories WHERE cat_id={alpha};")
+            == "<p>Grüße <strong>Nord</strong></p>".encode().hex().upper(),
+            "The category did not retain the supported description formatting and filter its attributes.")
+
+    post("savecat", fields | {"cat_name": "Category beta", "cat_position": "last"}, add)
+    beta = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Category beta';"))
+    child_form = add + f"&cat_parent_id={alpha}"
+    status, inherited, _ = request(child_form)
+    require(status == 200 and re.search(r'name="auth_viewcat">\s*.*?<option value="3"\s+selected', inherited, re.DOTALL),
+            "The subcategory form did not inherit the parent's visibility setting.")
+    post("savecat", fields | {"cat_name": "Category child", "cat_parent_id": str(alpha), "auth_viewcat": "3"}, child_form)
+    child = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Category child';"))
+    require(query(f"SELECT cat_parent_id,auth_viewcat FROM fixture_categories WHERE cat_id={child};") == f"{alpha}\t3",
+            "The child category lost its parent or visibility setting.")
+    status, folded, _ = request(route + "?action=modifycats&closeall=1")
+    require(status == 200 and re.search(r'<details class="fourcms-category-branch"\s*>', folded)
+            and "Category child" in folded, "Collapse all broke the category tree.")
+
+    def ordered():
+        return query("SELECT cat_id FROM fixture_categories WHERE cat_parent_id=0 ORDER BY cat_order,cat_name,cat_id;")
+
+    before = ordered().splitlines()
+    require(before[0] == str(alpha) and before[-1] == str(beta), "Explicit first and last positions were not honored.")
+    post("ordercat", {"cat_id": str(alpha), "move": "up"})
+    require(ordered().splitlines() == before, "Moving the first sibling up changed the order.")
+    post("ordercat", {"cat_id": str(beta), "move": "up"})
+    require(ordered().splitlines() == before[:-2] + [before[-1], before[-2]], "A move did not swap neighboring siblings.")
+
+    query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (9,{child},1);")
+    post("updatecat", fields | {"cat_id": str(alpha), "cat_name": title, "cat_parent_id": str(child), "cat_hits": "0"},
+         route + f"?action=editcat&cat_id={alpha}", 422)
+    require(query(f"SELECT cat_parent_id FROM fixture_categories WHERE cat_id={alpha};") == "0",
+            "The category write introduced a parent cycle.")
+    post("updatecat", fields | {"cat_id": str(child), "cat_name": "Category child", "cat_parent_id": str(beta),
+                                "cat_hits": "12", "cat_position": "keep", "auth_viewcat": "3"},
+         route + f"?action=editcat&cat_id={child}")
+    require(query(f"SELECT cat_parent_id,cat_hits,auth_viewcat FROM fixture_categories WHERE cat_id={child};")
+            == f"{beta}\t12\t3" and query(f"SELECT COUNT(*) FROM fixture_groupaccess WHERE cat_id={child};") == "1",
+            "Moving a category lost its metadata or group assignment.")
+
+    query(f"INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_active,image_allow_comments) "
+          f"VALUES (801,{child},'Category fixture','','','held.png',1,1);"
+          f" INSERT INTO fixture_images_temp (image_id,cat_id,image_name,image_description,image_keywords) "
+          f"VALUES (802,{child},'Pending category fixture','','');"
+          " INSERT INTO fixture_wordlist (word_id,word_text) VALUES (900,'categoryfixture');"
+          " INSERT INTO fixture_wordmatch (image_id,word_id,name_match) VALUES (801,900,1);")
+    media = site / "data/media" / str(child)
+    execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+             'printf %s retained > "$1/held.png"; ln -s ../index.html "$1/outside-link"',
+             "category-fixture", f"/var/www/html/data/media/{child}"])
+
+    confirm = route + f"?action=removecat&cat_id={beta}"
+    pending_page = request(confirm)[1]
+    revision = FormValue("category_revision", pending_page).value
+    require(revision and re.search(r'<button[^>]*type="submit"[^>]*disabled', pending_page),
+            "The delete confirmation remained enabled with pending uploads.")
+    post("deletecat", {"cat_id": str(beta), "category_revision": revision}, confirm, 409)
+    query("DELETE FROM fixture_images_temp WHERE image_id=802;")
+    unknown = request(confirm)[1]
+    require("unregistered files" in unknown and re.search(r'<button[^>]*type="submit"[^>]*disabled', unknown),
+            "The category deletion remained enabled with an unregistered symlink.")
+    post("deletecat", {"cat_id": str(beta), "category_revision": FormValue("category_revision", unknown).value}, confirm, 409)
+    require((media / "outside-link").is_symlink() and (site / "data/media/index.html").is_file(),
+            "A rejected operation modified unregistered media.")
+    execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec", 'unlink "$1/outside-link"',
+             "category-fixture", f"/var/www/html/data/media/{child}"])
+    stale = FormValue("category_revision", request(confirm)[1]).value
+    execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec", 'printf %s changed > "$1/held.png"',
+             "category-fixture", f"/var/www/html/data/media/{child}"])
+    post("deletecat", {"cat_id": str(beta), "category_revision": stale}, confirm, 409)
+    require((media / "held.png").read_text() == "changed", "Deletion did not protect a media file changed after confirmation.")
+    execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec", 'printf %s retained > "$1/held.png"',
+             "category-fixture", f"/var/www/html/data/media/{child}"])
+    stale = FormValue("category_revision", request(confirm)[1]).value
+    gallery_token = FormValue("__csrf", request("/details.php?image_id=801")[1]).value
+    require(gallery_token, "The gallery did not expose a comment form token.")
+    comment = {"action": "postcomment", "id": "801", "image_id": "801", "user_name": "fixtureadmin",
+               "comment_headline": "Before deletion", "comment_text": "Category fixture comment", "__csrf": gallery_token}
+    require(request("/details.php?image_id=801", comment)[0] == 302 and
+            query("SELECT comment_text FROM fixture_comments WHERE image_id=801;") == "Category fixture comment",
+            "The gallery comment form did not write against an existing image.")
+    postcard = {"action": "sendcard", "image_id": "801", "bg_color": "ffffff", "border_color": "000000",
+                "font_color": "000000", "font_face": "sans-serif", "sender_name": "Fixture sender",
+                "sender_email": "sender@example.invalid", "recipient_name": "Fixture recipient",
+                "recipient_email": "postcard@example.invalid", "headline": "Fixture card", "message": "Category fixture card",
+                "__csrf": gallery_token}
+    require(request("/postcards.php?image_id=801", postcard)[0] == 200 and
+            query("SELECT postcard_message FROM fixture_postcards WHERE image_id=801;") == "Category fixture card",
+            "The gallery postcard form did not write against an existing image.")
+    execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+             'for message in /run/fourcms-recovery/mail-*; do '
+             'if [ -f "$message" ] && grep -q "^To: postcard@example[.]invalid" "$message"; then rm "$message"; fi; done'])
+    post("deletecat", {"cat_id": str(beta), "category_revision": stale}, confirm, 409)
+    require((media / "held.png").is_file(), "A stale removal deleted a media file.")
+
+    revision = FormValue("category_revision", request(confirm)[1]).value
+    query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (9,{child},1);"
+          "\nDELIMITER //\n"
+          "CREATE TRIGGER category_acl_fixture BEFORE DELETE ON fixture_groupaccess FOR EACH ROW BEGIN\n"
+          "  SET @fixture_acl_deleted = COALESCE(@fixture_acl_deleted, 0) + 1;\n"
+          "  IF @fixture_acl_deleted = 2 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='duplicate ACL fixture'; END IF;\n"
+          "END//\nDELIMITER ;")
+    revision = FormValue("category_revision", request(confirm)[1]).value
+    post("deletecat", {"cat_id": str(beta), "category_revision": revision}, confirm, 500)
+    query("DROP TRIGGER category_acl_fixture;")
+    require(query(f"SELECT COUNT(*) FROM fixture_groupaccess WHERE cat_id={child};") == "2"
+            and (media / "held.png").is_file(), "Partial MyISAM deletion lost an identical ACL row or its media.")
+
+    revision = FormValue("category_revision", request(confirm)[1]).value
+    query("CREATE TRIGGER category_fixture BEFORE DELETE ON fixture_categories FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='category fixture';")
+    post("deletecat", {"cat_id": str(beta), "category_revision": revision}, confirm, 500)
+    query("DROP TRIGGER category_fixture;")
+    require((media / "held.png").read_text() == "retained" and
+            query("SELECT COUNT(*) FROM fixture_images WHERE image_id=801;") == "1"
+            and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=801;") == "1"
+            and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id=801;") == "1"
+            and query("SELECT COUNT(*) FROM fixture_wordmatch WHERE image_id=801;") == "1"
+            and query(f"SELECT COUNT(*) FROM fixture_groupaccess WHERE cat_id={child};") == "2",
+            "A failed category removal did not restore its records and media.")
+
+    revision = FormValue("category_revision", request(confirm)[1]).value
+    post("deletecat", {"cat_id": str(beta), "category_revision": revision}, confirm)
+    require(not media.exists() and (site / "data/media/index.html").is_file()
+            and query(f"SELECT COUNT(*) FROM fixture_categories WHERE cat_id IN ({beta},{child});") == "0"
+            and query("SELECT COUNT(*) FROM fixture_images WHERE image_id=801;") == "0"
+            and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=801;") == "0"
+            and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id=801;") == "0"
+            and query("SELECT COUNT(*) FROM fixture_wordmatch WHERE image_id=801;") == "0"
+            and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_id=900;") == "0",
+            "Confirmed removal did not clean associated rows and media or touched files outside the subtree.")
+    request("/details.php?image_id=801", comment)
+    request("/postcards.php?image_id=801", postcard)
+    require(query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=801;") == "0"
+            and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id=801;") == "0",
+            "The gallery recreated an association for a removed image.")
+    print("ACP categories: hierarchy, permissions, literal names, sorting, guarded deletion and MyISAM compensation passed.")
+
+    # Avoid a remote request to make a thumbnail for the synthetic upload.
+    old_thumb = query("SELECT setting_value FROM fixture_settings WHERE setting_name='auto_thumbnail';")
+    query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='auto_thumbnail';")
+    upload_form = f"/member.php?action=uploadform&cat_id={alpha}"
+    status, page, _ = request(upload_form)
+    upload_token = FormValue("__csrf", page).value
+    require(status == 200 and upload_token, "The category-race fixture did not expose its upload form.")
+    upload = {
+        "action": "uploadimage", "__csrf": upload_token, "cat_id": str(alpha), "image_name": "Upload during category removal",
+        "remote_media_file": "https://fixture.invalid/photo.png", "remote_thumb_file": "",
+        "image_description": "", "image_keywords": "",
+    }
+    key = hashlib.sha256(b"fresh_setup:4cms-review:fixture_images_temp").hexdigest()
+    with subprocess.Popen(["docker", "exec", "-i", database, "sh", "-ec",
+                           'exec mariadb --unbuffered --skip-column-names -u "$MARIADB_USER" '
+                           '--password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"'],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as locker:
+        locker.stdin.write(f"SELECT GET_LOCK('{key}', 0);\n")
+        locker.stdin.flush()
+        require(locker.stdout.readline().strip() == "1", "The category-race fixture could not hold its lock.")
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            waiting = pool.submit(request, "/member.php", upload)
+            try:
+                # The uploader has processed the old category and must now wait on the writer's lock.
+                for _ in range(20):
+                    if query("SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE STATE='User lock';") == "1":
+                        break
+                    time.sleep(0.06)
+                else:
+                    require(False, "The public upload did not wait for the shared category lock.")
+                locker.stdin.write(f"DELETE FROM fixture_categories WHERE cat_id={alpha}; SELECT RELEASE_LOCK('{key}');\n")
+                locker.stdin.flush()
+                require(locker.stdout.readline().strip() == "1", "The category-race fixture did not release its lock.")
+            finally:
+                locker.stdin.close()
+            status, _, _ = waiting.result()
+    require(status in (200, 403) and query(f"SELECT COUNT(*) FROM fixture_images WHERE cat_id={alpha};") == "0"
+            and query(f"SELECT COUNT(*) FROM fixture_images_temp WHERE cat_id={alpha};") == "0",
+            "The public upload wrote a reference to a category removed while it waited.")
+    query(f"UPDATE fixture_settings SET setting_value='{old_thumb}' WHERE setting_name='auto_thumbnail';")
+    print("Public upload waited for the category lock and rejected the removed destination.")
+
+
 def check_admin_settings(request, query, archive, site, legacy_settings):
     route = "/admin/settings.php?action=modifysettings"
     if legacy_settings:
@@ -496,8 +744,13 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                 extra.extend(["--mount", f"type=bind,source={source},target={target},readonly"])
         web = container(
             stack, "--network", f"container:{database}", "--tmpfs", "/var/www/html/cache:mode=1777",
-            "--mount", mount, *extra, php_image,
+            "--mount", mount, "--mount",
+            f"type=bind,source={Path(__file__).with_name('apache.conf').resolve()},"
+            "target=/etc/apache2/conf-enabled/fourcms-dev.conf,readonly",
+            *extra, php_image,
         )
+        if not read_only:
+            stack.callback(execute, ["docker", "exec", web, "chown", "-hR", f"{os.getuid()}:{os.getgid()}", "/var/www/html/data"])
 
         def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
@@ -601,6 +854,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_dashboard(request, query, site)
         check_image_review(request, query, site, read_only)
+        check_categories(request, query, site, web, database, read_only)
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")

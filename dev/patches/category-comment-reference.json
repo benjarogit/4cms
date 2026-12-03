@@ -1,0 +1,18 @@
+{
+  "path": "details.php",
+  "after": "9f4cbb43deaaf6eaac90b7663a5727a2f38d4d39b2045ef6c097083f8cc53551",
+  "inputs": {
+    "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
+      {
+        "offset": 13622,
+        "length": 538,
+        "text": "              SELECT image_id, \".$user_info['user_id'].\", '$user_name', '$comment_headline', '$comment_text', '\".$session_info['session_ip'].\"', \".time().\"\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_id = $id AND image_allow_comments = 1\";\n      if ($site_db->query($sql) && $site_db->affected_rows() === 1) {\n        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\"));\n      }\n      $msg = $lang['comments_deactivated'];"
+      },
+      {
+        "offset": 11394,
+        "length": 99,
+        "text": "!$row || $row['image_allow_comments'] == 0 || !check_permission(\"auth_postcomment\", $row['cat_id'])"
+      }
+    ]
+  }
+}

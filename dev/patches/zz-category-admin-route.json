@@ -1,0 +1,13 @@
+{
+  "path": "admin/categories.php",
+  "after": "7b775ee7db466feefd2d45683706aa4aba4b5fdf6b55d40aff87c293a05594e6",
+  "inputs": {
+    "444e82d97c7918b1de02bbe93422dc77a1fbb74a0dbf1f40555eb7029983f989": [
+      {
+        "offset": 1578,
+        "length": 29825,
+        "text": "// Preserve submitted text before the legacy bootstrap adds SQL escapes.\n$fourcmsCategoryPost = $_POST;\nrequire('admin_global.php');\nrequire_once ROOT_PATH . 'admin/fourcms-admin-categories.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-category-delete.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-categories-view.php';\nfourcmsCategoryDispatch($action, $fourcmsCategoryPost);\n"
+      }
+    ]
+  }
+}
