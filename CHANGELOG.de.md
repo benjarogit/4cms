@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bildbetrachter auf öffentlichen Detailseiten
+
+2026-12-03 · `73dd803`
+
+- Die Detailseite in `default_960px` bündelt Bild, berechtigte Aktionen und Links zu den Nachbarbildern in einem Betrachter. Auf breiten Bildschirmen stehen Bildinformationen und der Kommentarbereich nebeneinander, sofern Kommentare angezeigt werden. Auf schmalen Bildschirmen stehen sie in Lesereihenfolge untereinander.
+- Die Suche läuft über die gemeinsame Galeriekopfzeile. Ein verfügbares Zufallsbild und der aufklappbare Kontobereich folgen nach Bildinformationen und Kommentaren. Die Lightbox-Sammlung, Downloads, Postkarten, Bewertungen, Moderation und Kommentarfunktion verwenden weiterhin ihre bisherigen Routen und Zugriffsbedingungen.
+- Chromium prüfte unbeschnittene Querformate bei fünf Breiten von 320 bis 1440 px, Hochformate bei 320 und 1440 px, Systemdarstellung in Hell und Dunkel, die Tastaturnavigation zu einem Nachbarbild und den Tastaturzugang zu Suche und Konto. Die HTTP-Tests deckten Detailseiten, Rechte, Sichtbarkeit berechtigter Medienaktionen, Bewertungen und Kommentarprüfung unter PHP 8.4.28, 8.5.13 und 8.6.0 ab.
+
 ### Öffentliche Kategorieseiten mit Unteralben vor dem Bildraster
 
 2026-12-03 · `c69a7ff`

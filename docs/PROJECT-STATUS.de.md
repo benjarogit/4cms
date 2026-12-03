@@ -39,6 +39,8 @@
 
 - Die Revision `c69a7ff` stellt auf öffentlichen Kategorieseiten in `default_960px` die Unteralben voran und nutzt die Galeriebreite für das Bildraster. Die Nachweise stehen in `.local/evidence/public-category-redesign-*`.
 
+- Die öffentliche Bilddetailseite in `default_960px` bündelt Medien und zugehörige Aktionen mit Revision `73dd803`. Browser- und HTTP-Nachweise stehen in `.local/evidence/public-detail-redesign-*`.
+
 ## Nachweise und Grenzen
 
 - Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.

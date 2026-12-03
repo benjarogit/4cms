@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Image viewer on public detail pages
+
+2026-12-03 · `73dd803`
+
+- The `default_960px` detail page places the image, authorized actions and links to previous and next images when available in one viewer. On wide screens, image information and the comment section, when visible, sit side by side. Narrow screens stack them in reading order.
+- Search uses the shared gallery header. The optional random image and expandable account panel follow the image information and comments. The saved Lightbox collection, downloads, postcards, ratings, moderation and comment submission retain their existing routes and access conditions.
+- Chromium checked landscape layouts at five widths from 320 to 1440 px, uncropped portrait images at 320 and 1440 px, System light and dark, keyboard navigation to an adjacent image and keyboard access to search and the account panel. HTTP fixtures exercised details, permission checks, availability of permitted media actions, voting and comment validation on PHP 8.4.28, 8.5.13 and 8.6.0.
+
 ### Album-first public category pages
 
 2026-12-03 · `c69a7ff`

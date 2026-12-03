@@ -2,7 +2,9 @@
 
 [Deutsch](HANDOFF.de.md)
 
-Continue the WoltLab-inspired grouping through high-use ACP workflows after category management. Apply the CrozzTube visual direction to the shared surfaces and continue the AnkerGames-inspired content hierarchy from the redesigned category pages into the image detail pages. The local demo includes revisions `58b0467`, `2f570f5` and `1f294d9`. Browser evidence is in `.local/evidence/home-discovery-*` and `.local/evidence/acp-structure-*`. HTTP evidence for PHP 8.4.28, 8.5.13 and 8.6.0 is in `.local/evidence/restructured-gallery-acp-final-php*.txt`.
+Continue the WoltLab-inspired grouping through high-use ACP workflows after category management. Apply the CrozzTube visual direction to the shared surfaces and continue the gallery design through search results and other public discovery routes. The local demo includes revisions `58b0467`, `2f570f5` and `1f294d9`. Browser evidence is in `.local/evidence/home-discovery-*` and `.local/evidence/acp-structure-*`. HTTP evidence for PHP 8.4.28, 8.5.13 and 8.6.0 is in `.local/evidence/restructured-gallery-acp-final-php*.txt`.
+
+The public image detail viewer in `default_960px` uses revision `73dd803`. Keep the media, action routes and neighbor navigation together. When comments are visible, their section retains the `#comments` anchor. The `.local/evidence/public-detail-redesign-*` files record Chromium and the PHP matrix.
 
 The public category layout in `default_960px` uses revision `c69a7ff`. Keep the page-size form above the image grid when images are listed. Category jumping and account access go below the content. The shared header handles search. The `.local/evidence/public-category-redesign-*` files record Chromium and the PHP matrix.
 

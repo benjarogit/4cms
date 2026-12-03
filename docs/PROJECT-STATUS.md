@@ -39,6 +39,8 @@
 
 - Public category revision `c69a7ff` for `default_960px` prioritizes subalbums and uses the gallery width for the image grid. Evidence is in `.local/evidence/public-category-redesign-*`.
 
+- The public detail layout in `default_960px` groups media and its actions in revision `73dd803`. Browser and HTTP evidence is in `.local/evidence/public-detail-redesign-*`.
+
 ## Evidence and limits
 
 - Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The complete accessibility and legacy-workflow matrix is open.
