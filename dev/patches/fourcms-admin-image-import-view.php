@@ -1,0 +1,219 @@
+<?php
+
+if (!defined('IN_CP')) {
+    http_response_code(404);
+    exit;
+}
+
+function fourcmsImageImportViewCopy(): array
+{
+    global $config;
+    return match ($config['language_dir'] ?? '') {
+        'deutsch' => [
+            'scan' => 'Kategoriendateien prüfen',
+            'intro' => 'Prüfe lokale Kategoriendateien und registriere die ausgewählten Bilder in der Galerie. Die Originaldateien bleiben an ihrem Speicherort.',
+            'all' => 'Alle vorhandenen Kategorieordner',
+            'subcategories' => 'Unterkategorien einbeziehen',
+            'preview' => 'Geprüfte Dateien',
+            'empty' => 'In den ausgewählten Ordnern wurden keine Dateien gefunden.',
+            'select' => 'Für den Import auswählen',
+            'instructions' => 'Wähle die Dateien aus, die du registrieren möchtest. Bei Bedarf kannst du ihre Bildtitel ändern.',
+            'register' => 'Ausgewählte Bilder registrieren',
+            'results' => 'Importergebnisse',
+            'classic' => 'Klassische Importwerkzeuge öffnen',
+            'classic_help' => 'Größenänderungen, IPTC-Import und weitere Bildbearbeitungen sind in der klassischen Ansicht verfügbar.',
+            'ready' => 'Importierbar',
+            'registered' => 'Bereits registriert',
+            'unsupported' => 'Nicht unterstützt',
+            'unreadable' => 'Nicht lesbar',
+        ],
+        'spanish' => [
+            'scan' => 'Revisar archivos de categorías',
+            'intro' => 'Revisa los archivos locales de las categorías y registra las imágenes seleccionadas en la galería. Los archivos originales permanecen en su ubicación.',
+            'all' => 'Todas las carpetas de categorías existentes',
+            'subcategories' => 'Incluir subcategorías',
+            'preview' => 'Archivos revisados',
+            'empty' => 'No se encontraron archivos en las carpetas seleccionadas.',
+            'select' => 'Seleccionar para importar',
+            'instructions' => 'Selecciona los archivos que quieras registrar. Puedes cambiar sus títulos si lo necesitas.',
+            'register' => 'Registrar las imágenes seleccionadas',
+            'results' => 'Resultados de la importación',
+            'classic' => 'Abrir herramientas de importación clásicas',
+            'classic_help' => 'En la vista clásica puedes cambiar el tamaño de las imágenes, importar metadatos IPTC y aplicar otras transformaciones.',
+            'ready' => 'Se puede importar',
+            'registered' => 'Ya registrado',
+            'unsupported' => 'No compatible',
+            'unreadable' => 'No se puede leer',
+        ],
+        default => [
+            'scan' => 'Check category files',
+            'intro' => 'Check local category files and register the selected images in the gallery. The original files stay in place.',
+            'all' => 'All existing category directories',
+            'subcategories' => 'Include subcategories',
+            'preview' => 'Checked files',
+            'empty' => 'No files were found in the selected directories.',
+            'select' => 'Select for import',
+            'instructions' => 'Select the files to register. You can change their image titles before submitting.',
+            'register' => 'Register selected images',
+            'results' => 'Import results',
+            'classic' => 'Open classic import tools',
+            'classic_help' => 'The classic view supports resizing, IPTC import and other image transformations.',
+            'ready' => 'Ready to import',
+            'registered' => 'Already registered',
+            'unsupported' => 'Unsupported',
+            'unreadable' => 'Unreadable',
+        ],
+    };
+}
+
+function fourcmsImageImportRender(
+    array $categories,
+    int $category,
+    array $rows = [],
+    ?string $ticket = null,
+    array $results = [],
+    ?string $notice = null,
+    bool $isError = false,
+    bool $subcats = false,
+): never {
+    global $lang, $site_sess, $l;
+    $escape = 'fourcmsAdminEscape';
+    $copy = fourcmsImageImportViewCopy();
+    $counts = array_count_values(array_column($rows, 'state'));
+    $canRegister = $ticket !== null && ($counts['ready'] ?? 0) > 0;
+    $statuses = [
+        'ready' => 'bg-green-lt',
+        'registered' => 'bg-secondary-lt',
+        'unsupported' => 'bg-secondary-lt',
+        'unreadable' => 'bg-warning-lt',
+    ];
+    show_admin_header('');
+    ?>
+    <div class="d-grid gap-3">
+        <form class="card" method="get" action="<?= fourcmsImagesHref('checkimages.php') ?>" aria-labelledby="image-import-scan">
+            <input type="hidden" name="action" value="checkimages">
+            <?php if ($site_sess->mode === 'get'): ?>
+                <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
+            <?php endif; ?>
+            <?php if (is_string($l) && $l !== ''): ?>
+                <input type="hidden" name="l" value="<?= $escape($l) ?>">
+            <?php endif; ?>
+            <div class="card-header">
+                <h2 class="card-title" id="image-import-scan"><?= $escape($copy['scan']) ?></h2>
+            </div>
+            <div class="card-body d-grid gap-3">
+                <p class="mb-0"><?= $escape($copy['intro']) ?></p>
+                <div class="row g-3">
+                    <div class="col-md-8 col-lg-6">
+                        <label class="form-label" for="image-import-category"><?= $escape($lang['field_category']) ?></label>
+                        <select class="form-select" id="image-import-category" name="cat_id">
+                            <?php foreach ([0 => $copy['all']] + $categories as $id => $label): ?>
+                                <option value="<?= (int) $id ?>"<?= (int) $id === $category ? ' selected' : '' ?>><?= $escape($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="image-import-subcategories" name="subcats" value="1"<?= $subcats ? ' checked' : '' ?>>
+                    <label class="form-check-label" for="image-import-subcategories"><?= $escape($copy['subcategories']) ?></label>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-primary" type="submit"><?= $escape($copy['scan']) ?></button>
+            </div>
+        </form>
+
+        <?php if ($notice !== null && $notice !== ''): ?>
+            <p class="alert <?= $isError ? 'alert-danger' : 'alert-info' ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>"><?= $escape($notice) ?></p>
+        <?php endif; ?>
+
+        <?php if ($results !== []): ?>
+            <section class="card" aria-labelledby="image-import-results">
+                <div class="card-header">
+                    <h2 class="card-title" id="image-import-results"><?= $escape($copy['results']) ?></h2>
+                </div>
+                <ul class="list-group list-group-flush" role="list">
+                    <?php foreach ($results as $result): ?>
+                        <li class="list-group-item d-flex gap-2 flex-wrap align-items-center">
+                            <strong class="text-break"><?= $escape($result['name']) ?></strong>
+                            <span class="text-break"><?= $escape($result['message']) ?></span>
+                            <?php if ($result['id'] !== null): ?>
+                                <a class="btn btn-sm ms-lg-auto" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . (int) $result['id']) ?>"
+                                    aria-label="<?= $escape($lang['edit'] . ' · ' . $result['name']) ?>"><?= $escape($lang['edit']) ?></a>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
+
+        <?php if ($rows !== [] || $ticket !== null): ?>
+            <section class="card" aria-labelledby="image-import-preview">
+                <div class="card-header">
+                    <h2 class="card-title" id="image-import-preview"><?= $escape($copy['preview']) ?></h2>
+                </div>
+                <?php if ($rows === []): ?>
+                    <p class="card-body mb-0"><?= $escape($copy['empty']) ?></p>
+                <?php else: ?>
+                    <div class="card-body d-grid gap-2">
+                        <dl class="d-flex flex-wrap gap-3 mb-0">
+                            <?php foreach (array_keys($statuses) as $state): ?>
+                                <div><dt><?= $escape($copy[$state]) ?></dt><dd class="mb-0"><?= $counts[$state] ?? 0 ?></dd></div>
+                            <?php endforeach; ?>
+                        </dl>
+                        <?php if ($canRegister): ?><p class="mb-0" id="image-import-instructions"><?= $escape($copy['instructions']) ?></p><?php endif; ?>
+                    </div>
+                    <?php if ($canRegister): ?>
+                        <form method="post" action="<?= fourcmsImagesHref('checkimages.php?action=importfiles') ?>" aria-labelledby="image-import-preview" aria-describedby="image-import-instructions">
+                            <?php fourcmsImagesToken(); ?>
+                            <input type="hidden" name="import_ticket" value="<?= $escape($ticket) ?>">
+                    <?php endif; ?>
+                    <ul class="list-group list-group-flush" role="list">
+                        <?php foreach ($rows as $index => $row): ?>
+                            <?php
+                            $id = (int) $index;
+                            $state = $row['state'];
+                            $categoryId = (int) $row['cat_id'];
+                            $filename = $row['name'];
+                            $categoryLabel = $categories[$categoryId] ?? 'ID ' . $categoryId;
+                            ?>
+                            <li class="list-group-item d-grid gap-2">
+                                <div class="d-flex align-items-start flex-wrap gap-2">
+                                    <h3 class="h4 mb-0 text-break" id="image-import-name-<?= $id ?>"><?= $escape($filename) ?></h3>
+                                    <span class="badge <?= $statuses[$state] ?>"><?= $escape($copy[$state]) ?></span>
+                                </div>
+                                <p class="text-secondary mb-0 text-break"><?= $escape($categoryLabel) ?></p>
+                                <?php if ($canRegister && $state === 'ready'): ?>
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input" type="checkbox" name="selected[]" value="<?= $id ?>"
+                                            id="image-import-select-<?= $id ?>" aria-labelledby="image-import-label-<?= $id ?> image-import-name-<?= $id ?>">
+                                        <label class="form-check-label" id="image-import-label-<?= $id ?>" for="image-import-select-<?= $id ?>"><?= $escape($copy['select']) ?></label>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="image-import-title-<?= $id ?>" id="image-import-title-label-<?= $id ?>"><?= $escape($lang['field_image_name']) ?></label>
+                                        <input class="form-control" type="text" name="title[<?= $id ?>]" id="image-import-title-<?= $id ?>"
+                                            value="<?= $escape($row['title']) ?>" maxlength="255" aria-labelledby="image-import-title-label-<?= $id ?> image-import-name-<?= $id ?>">
+                                    </div>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <?php if ($canRegister): ?>
+                            <div class="card-footer">
+                                <button class="btn btn-primary" type="submit"><?= $escape($copy['register']) ?></button>
+                            </div>
+                        </form>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
+
+        <p class="mb-0">
+            <a href="<?= fourcmsImagesHref('checkimages.php?classic=1') ?>"><?= $escape($copy['classic']) ?></a>
+            <span class="d-block text-secondary"><?= $escape($copy['classic_help']) ?></span>
+        </p>
+    </div>
+    <?php
+    show_admin_footer();
+    exit;
+}

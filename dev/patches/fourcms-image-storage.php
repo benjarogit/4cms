@@ -66,28 +66,35 @@ function fourcmsImageEditReferencedPath(string $relative, string $name): bool
         $conditions = $parameters = [];
         foreach ($columns as $column) {
             $path = "SUBSTRING_INDEX(SUBSTRING_INDEX($column, '?', 1), '#', 1)";
-            $conditions[] = "RIGHT($path, CHAR_LENGTH(?)) = ? OR (LOCATE('/', $path) > 0 AND LOCATE('%', $path) > 0)";
+            $conditions[] = "RIGHT($path, CHAR_LENGTH(?)) = ? OR (LOCATE('/', $path) > 0 AND LOCATE('%', $path) > 0)"
+                . " OR (LOCATE('/', $column) > 0 AND LOCATE('&', $column) > 0)";
             array_push($parameters, '/' . $name, '/' . $name);
         }
         $candidates = fourcmsContentQuery('SELECT ' . implode(',', $columns) . ' FROM ' . $table . ' WHERE '
             . implode(' OR ', $conditions), $parameters);
         while ($row = $candidates->fetch_assoc()) {
             foreach ($row as $value) {
-                $path = parse_url($value, PHP_URL_PATH);
-                if (!is_string($path) || !str_contains($path, '/')) {
+                if (!is_string($value) || $value === '') {
                     continue;
                 }
-                $segments = [];
-                foreach (explode('/', rawurldecode($path)) as $segment) {
-                    if ($segment === '..') {
-                        array_pop($segments);
-                    } elseif ($segment !== '' && $segment !== '.') {
-                        $segments[] = $segment;
+                // Legacy records may contain links encoded for HTML attributes.
+                foreach (array_unique([$value, html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8')]) as $reference) {
+                    $path = parse_url($reference, PHP_URL_PATH);
+                    if (!is_string($path) || !str_contains($path, '/')) {
+                        continue;
                     }
-                }
-                // The application may be installed under a URL prefix, so compare the managed path suffix.
-                if (str_ends_with('/' . implode('/', $segments), $relative)) {
-                    return true;
+                    $segments = [];
+                    foreach (explode('/', rawurldecode($path)) as $segment) {
+                        if ($segment === '..') {
+                            array_pop($segments);
+                        } elseif ($segment !== '' && $segment !== '.') {
+                            $segments[] = $segment;
+                        }
+                    }
+                    // Installed URL prefixes can vary, so compare the managed path suffix.
+                    if (str_ends_with('/' . implode('/', $segments), $relative)) {
+                        return true;
+                    }
                 }
             }
         }

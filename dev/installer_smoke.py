@@ -1644,6 +1644,126 @@ def check_published_image_delete(request, query, site, read_only):
         thumbs.rmdir()
 
 
+def check_published_image_import(request, query, site):
+    route = "/admin/checkimages.php"
+    scan = route + "?action=checkimages&cat_id=1871&subcats=1"
+    save = route + "?action=importfiles"
+    parent = site / "data/media/1871"
+    child = site / "data/media/1872"
+    thumbnails = site / "data/thumbnails/1871"
+    for path in (parent, child, thumbnails):
+        path.mkdir()
+    original = parent / "parent-ready.png"
+    other = child / "child-ready.png"
+    matching = thumbnails / "parent-ready.png"
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
+    linked = parent / "shared alias.png"
+    for path in (other, matching, linked, parent / "registered.png"):
+        path.write_bytes(png)
+    original.write_bytes(png + b"first")
+    (parent / "invalid.png").write_bytes(b"not an image")
+    (parent / "alias.png").symlink_to(original.name)
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_parent_id,cat_description) "
+          "VALUES (1871,'Import parent',0,''),(1872,'Import child',1871,'');"
+          "INSERT INTO fixture_images (cat_id,image_name,image_description,image_keywords,image_media_file,image_download_url) "
+          "VALUES (1871,'Existing import fixture','','','registered.png','data/media/1871/shared&#32;alias.png');")
+
+    def index(body, name):
+        match = re.search(r'name="title\[(\d+)\]"[^>]*\svalue="' + re.escape(name) + '"', body)
+        require(match is not None, f"The preview did not offer the expected file {name}.")
+        return match[1]
+
+    def form(body, titles):
+        data = {field: FormValue(field, body).value for field in ("__csrf", "import_ticket")}
+        indices = {index(body, name): title for name, title in titles.items()}
+        return data | {"selected[]": list(indices)} | {f"title[{key}]": value for key, value in indices.items()}
+
+    def receipt(data):
+        status, _, location = request(save, data, header="location")
+        require(status == 303, f"The import returned HTTP {status} instead of its receipt.")
+        target = urlsplit(urljoin(save, location))
+        require(target.path == route and "import_receipt=" in target.query, "Import receipt redirected outside the ACP.")
+        destination = target.path + "?" + target.query
+        status, body, _ = request(destination)
+        require(status == 200 and request(destination)[0] == 409, "An import receipt could be reused.")
+        return body
+
+    try:
+        require(request(save)[0] == 405 and request(route + "?action=savenewimages")[0] == 405,
+                "An import writer accepted GET.")
+        require(request(route + "?showthumb=alias.png&cat_id=1871")[0] == 404,
+                "The classic preview followed a symbolic link.")
+        status, initial, _ = request(route)
+        require(status == 200 and "classic=1" in initial and 'name="cat_id"' in initial,
+                "The Add images menu did not open the modern import scan.")
+        status, classic, _ = request(route + "?classic=1")
+        require(status == 200 and 'name="num_newimages"' in classic and 'name="iptc_name"' in classic,
+                "The advanced import controls became unavailable.")
+        token = FormValue("__csrf", classic).value
+        status, classic_scan, _ = request(route, {"action": "checkimages", "__csrf": token,
+                                                  "cat_id_p": "1871", "num_newimages": "30",
+                                                  "detailed": "0", "subcats": "0"})
+        require(status == 200 and "parent-ready.png" in classic_scan,
+                "The advanced mode did not scan a category using its existing form.")
+        require(request(route + "?action=savenewimages", {"__csrf": token, "num_newimages": "1",
+                                                         "addimage_1": "0.0"})[0] == 400,
+                "The advanced importer accepted a noncanonical selection value.")
+        require(request(route + "?action=savenewimages", {"__csrf": token, "num_newimages": "1", "addimage_1": "1",
+                                                         "old_cat_id_1": "1871", "cat_id_1": "1871",
+                                                         "image_media_file_1": " parent-ready.png"})[0] == 400,
+                "The advanced importer accepted a source name with leading whitespace.")
+        status, parent_scan, _ = request(route + "?action=checkimages&cat_id=1871")
+        require(status == 200 and "parent-ready.png" in parent_scan and "child-ready.png" not in parent_scan,
+                "A single-category scan included child files.")
+        status, preview, _ = request(scan)
+        require(status == 200 and all(name in preview for name in ("registered.png", "invalid.png", "alias.png", "shared alias.png"))
+                and preview.count('name="selected[]"') == 2
+                and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
+                "The scan did not distinguish existing, invalid and linked files from its ready set.")
+        stale = form(preview, {"parent-ready": "importfixtureunique"})
+        require(request(save, {key: value for key, value in stale.items() if key != "__csrf"})[0] == 403,
+                "The media import accepted a POST without CSRF.")
+        original.write_bytes(png + b"other")
+        require("The file or category changed" in receipt(stale)
+                and query("SELECT COUNT(*) FROM fixture_images WHERE image_name='importfixtureunique';") == "0",
+                "The importer registered a file that changed after preview.")
+        _, first, _ = request(scan)
+        _, duplicate, _ = request(scan)
+        selected = form(first, {"parent-ready": "importfixtureunique", "child-ready": "Reject import fixture"})
+        query("DELIMITER //\nCREATE TRIGGER reject_image_import AFTER INSERT ON fixture_images FOR EACH ROW "
+              "BEGIN IF NEW.image_name = 'Reject import fixture' THEN "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'import fixture'; END IF; END//\nDELIMITER ;\n")
+        try:
+            body = receipt(selected)
+        finally:
+            query("DROP TRIGGER reject_image_import;")
+        require("Image added" in body and "The image was not created" in body
+                and query("SELECT CONCAT(image_media_file, '|', image_thumb_file) FROM fixture_images "
+                          "WHERE image_name='importfixtureunique';") == "parent-ready.png|parent-ready.png"
+                and query("SELECT COUNT(*) FROM fixture_images WHERE image_name='Reject import fixture';") == "0",
+                "The import did not distinguish a verified record from a compensated failure.")
+        require(query("SELECT COUNT(*) FROM fixture_images i JOIN fixture_wordmatch m USING (image_id) "
+                      "JOIN fixture_wordlist w USING (word_id) "
+                      "WHERE i.cat_id=1871 AND w.word_text='importfixtureunique';") == "1"
+                and original.read_bytes() == png + b"other" and other.read_bytes() == png
+                and matching.read_bytes() == png,
+                "The import altered source bytes or failed to build the verified search index.")
+        data = form(duplicate, {"parent-ready": "Another import fixture"})
+        require("The image is already registered" in receipt(data)
+                and request(save, selected)[0] == 409
+                and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "2",
+                "A second preview or retry produced a duplicate record.")
+    finally:
+        query("DELETE m FROM fixture_wordmatch m JOIN fixture_images i USING (image_id) WHERE i.cat_id IN (1871,1872);"
+              "DELETE FROM fixture_wordlist WHERE word_text='importfixtureunique';"
+              "DELETE FROM fixture_images WHERE cat_id IN (1871,1872);"
+              "DELETE FROM fixture_categories WHERE cat_id IN (1871,1872);")
+        for path in (original, other, matching, linked, parent / "registered.png", parent / "invalid.png", parent / "alias.png"):
+            path.unlink()
+        for path in (parent, child, thumbnails):
+            path.rmdir()
+
+
 def check_published_image_edit(request, query, site, web, read_only):
     route = "/admin/images.php"
     edit = route + "?action=editimage&image_id=1911"
@@ -2487,6 +2607,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         print("ACP direct image creation: batch validation, duplicate prevention, confirmed inserts, indexing and partial recovery passed.")
         check_published_image_delete(request, query, site, read_only)
         print("ACP image deletion: exact confirmation, batch rollback, counters, Lightboxes and shared-media protection passed.")
+        check_published_image_import(request, query, site)
+        print("ACP server media import: scan classification, exact identity, duplicate prevention, rollback and indexing passed.")
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")
