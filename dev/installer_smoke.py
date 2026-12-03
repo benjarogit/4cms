@@ -87,8 +87,13 @@ def check_public_search(request, query):
         require(status == 200 and "<h1>Resultados de búsqueda</h1>" in results
                 and 'class="fourcms-gallery-grid"' in results and "Harbour &amp; light" in results
                 and "Tidal flats" in results and "Restricted fixture image" not in results
-                and 'search.php?edit_search=1&amp;l=spanish' in results,
-                "Keyword results did not preserve the visible catalogue, permissions or edit link.")
+                and '<details class="fourcms-search-refine">' in results
+                and '<span class="fourcms-search-criteria">“coastalquery”</span>' in results
+                and 'name="search_keywords" value="coastalquery"' in results,
+                "Keyword results did not preserve the visible catalogue, permissions or inline filters.")
+        require(results.index('name="perpagebox"') < results.index('class="fourcms-gallery-grid"')
+                < results.index('class="fourcms-gallery-account-disclosure"'),
+                "Search controls must precede the grid and secondary account tools must follow it.")
         sizes = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', results, re.DOTALL)
         size_token = FormValue("__csrf", sizes[0]).value if sizes else None
         require(size_token, "The search page-size form did not have a CSRF token.")
@@ -157,6 +162,9 @@ def check_public_search(request, query):
         require(status == 200 and 'class="fourcms-gallery-grid"' not in revoked,
                 "Saved search results continued to include images after image visibility was revoked.")
         query("UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1811;")
+        status, recent, _ = request(route + "&search_new_images=1", jar=jar)
+        require(status == 200 and "<h1>Nuevas imágenes</h1>" in recent,
+                "The new-images destination lost its localized catalogue heading.")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE word_id IN (1811,1813);"
               " DELETE FROM fixture_wordlist WHERE word_id IN (1811,1813);"
@@ -896,6 +904,10 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'class="fourcms-gallery-grid"' in home and "Coastal studies" in home
             and "Harbour &amp; light" in home and "Restricted fixture image" not in home
             and spotlight and 'class="fourcms-gallery-spotlight-media"' in spotlight[0]
+            and '<template id="fourcms-feature-options">' in spotlight[0]
+            and 'class="fourcms-feature-controls" hidden' in spotlight[0]
+            and 'data-step="-1"' in spotlight[0] and 'data-step="1"' in spotlight[0]
+            and 'image_id=1812' not in spotlight[0]
             and re.search(r'href="[^"]*details\.php\?image_id=181[13]', spotlight[0])
             and discovery and 'href="#fourcms-gallery-categories"' in discovery[0]
             and popular and "Tidal flats" in popular[0] and "Harbour &amp; light" not in popular[0]

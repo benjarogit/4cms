@@ -2,49 +2,45 @@
 <div class="fourcms-gallery-search-page">
   <header class="fourcms-search-intro">
     <div class="fourcms-gallery-trail">{clickstream}</div>
-    <div class="fourcms-search-title flex flex-wrap items-baseline">
-      {if fourcms_gallery_search_has_results}
-      <h1>{fourcms_gallery_search_results}</h1>
-      {if fourcms_gallery_search_form_url}
-      <a class="fourcms-search-refine" href="{fourcms_gallery_search_form_url}">{fourcms_gallery_search_filter}</a>
-      {endif fourcms_gallery_search_form_url}
-      {endif fourcms_gallery_search_has_results}
-      {ifnot fourcms_gallery_search_has_results}<h1>{lang_search}</h1>{endifnot fourcms_gallery_search_has_results}
+    <div class="fourcms-search-title">
+      <div>
+        {if fourcms_gallery_search_has_results}<h1>{fourcms_gallery_search_results}</h1>{endif fourcms_gallery_search_has_results}
+        {ifnot fourcms_gallery_search_has_results}<h1>{lang_search}</h1>{endifnot fourcms_gallery_search_has_results}
+        {if paging_stats}<div class="fourcms-search-paging-stats">{paging_stats}</div>{endif paging_stats}
+      </div>
+      {if fourcms_gallery_search_filters}{setperpage_dropdown_form}{endif fourcms_gallery_search_filters}
     </div>
   </header>
 
-  <div class="fourcms-search-layout">
-    <div class="fourcms-search-content min-w-0">
-      {if fourcms_gallery_search_has_results}
-      {if paging_stats}<div class="fourcms-search-paging-stats">{paging_stats}</div>{endif paging_stats}
-      {endif fourcms_gallery_search_has_results}
-      {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
-      {if content}<div class="fourcms-search-matches">{content}</div>{endif content}
-      {if fourcms_gallery_search_has_results}
-      {if paging}
-      <nav class="fourcms-search-pagination" aria-label="{fourcms_gallery_search_pages}">{paging}</nav>
-      {endif paging}
-      {endif fourcms_gallery_search_has_results}
+  {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
+  {if fourcms_gallery_search_filters}
+  <details class="fourcms-search-refine">
+    <summary>
+      <span>{fourcms_gallery_search_filter}</span>
+      <span class="fourcms-search-criteria">{fourcms_gallery_search_criteria}</span>
+    </summary>
+    {fourcms_gallery_search_filters}
+  </details>
+  {endif fourcms_gallery_search_filters}
 
-      <div class="fourcms-gallery-browse-tools fourcms-search-browse flex flex-wrap items-center">
-        {category_dropdown_form}
-        {setperpage_dropdown_form}
-      </div>
-    </div>
+  {if content}<div class="fourcms-search-matches">{content}</div>{endif content}
+  {if paging}
+  <nav class="fourcms-search-pagination" aria-label="{fourcms_gallery_search_pages}">{paging}</nav>
+  {endif paging}
 
-    <aside class="fourcms-search-sidebar min-w-0">
-      <section class="fourcms-gallery-account" aria-labelledby="fourcms-search-account">
-        <h2 id="fourcms-search-account">{lang_registered_user}</h2>
-        {user_box}
-      </section>
+  {if random_image}
+  <section class="fourcms-gallery-random fourcms-gallery-related-preview" aria-labelledby="fourcms-search-random">
+    <h2 id="fourcms-search-random">{lang_random_image}</h2>
+    <div class="fourcms-gallery-random-content">{random_image}</div>
+  </section>
+  {endif random_image}
 
-      {if random_image}
-      <section class="fourcms-gallery-random" aria-labelledby="fourcms-search-random">
-        <h2 id="fourcms-search-random">{lang_random_image}</h2>
-        <div class="fourcms-gallery-random-content">{random_image}</div>
-      </section>
-      {endif random_image}
-    </aside>
+  <div class="fourcms-gallery-browse-tools fourcms-search-browse">
+    {category_dropdown_form}
+    <details class="fourcms-gallery-account-disclosure">
+      <summary>{lang_registered_user}</summary>
+      {user_box}
+    </details>
   </div>
 </div>
 {footer}

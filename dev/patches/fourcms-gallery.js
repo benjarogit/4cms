@@ -70,6 +70,56 @@
         }
     });
 
+    function enablePreview() {
+        const stage = document.querySelector(".fourcms-feature-stage");
+        const options = document.querySelector("#fourcms-feature-options");
+        const controls = document.querySelector(".fourcms-feature-controls");
+        const heading = document.getElementById("fourcms-gallery-random");
+        const label = document.querySelector(".fourcms-gallery-discovery")?.getAttribute("aria-label");
+        const status = controls?.querySelector('[role="status"]');
+        if (!stage || !options?.content || !status || !heading || !label) return;
+
+        const slides = new Map();
+        for (const item of [stage.firstElementChild, ...options.content.children]) {
+            const title = item?.querySelector("h3 a");
+            const caption = title?.closest(".fourcms-gallery-spotlight-caption");
+            if (!caption) continue;
+            // Links in an inert template have no page base URL until inserted.
+            const url = new URL(title.getAttribute("href"), document.baseURI);
+            const id = url.searchParams.get("image_id") || url.href;
+            if (slides.has(id)) continue;
+            const action = document.createElement("a");
+            action.className = "fourcms-feature-view";
+            action.href = url.href;
+            action.textContent = stage.dataset.viewLabel;
+            caption.append(action);
+            slides.set(id, item);
+            if (slides.size === 6) break;
+        }
+        if (slides.size < 2) return;
+
+        const items = [...slides.values()];
+        heading.textContent = label;
+        // Reserve space for the longest caption so the controls stay under the pointer.
+        stage.replaceChildren(...items);
+        let current = 0;
+        function show(index) {
+            current = (index + items.length) % items.length;
+            const item = items[current];
+            for (const slide of items) slide.inert = slide !== item;
+            status.textContent = (current + 1) + " / " + items.length;
+            const name = document.createElement("span");
+            name.className = "sr-only";
+            name.textContent = " · " + item.querySelector("h3").textContent;
+            status.append(name);
+        }
+        for (const button of controls.querySelectorAll("button[data-step]")) {
+            button.addEventListener("click", () => show(current + Number(button.dataset.step)));
+        }
+        show(0);
+        controls.hidden = false;
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         selector = document.querySelector("select[data-gallery-theme]");
         const control = selector?.closest("[data-gallery-theme-control]");
@@ -123,5 +173,6 @@
             refresh.hidden = false;
             refresh.addEventListener("click", () => window.new_captcha_image());
         }
+        enablePreview();
     });
 })();

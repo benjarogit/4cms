@@ -93,3 +93,24 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
     }
     return $form;
 }
+
+function fourcmsPublicSearchCriteria(array $values): string
+{
+    global $cat_cache, $lang;
+
+    $items = [];
+    if ($values['keywords'] !== '') {
+        $items[] = '“' . $values['keywords'] . '”';
+    }
+    if ($values['user'] !== '') {
+        $items[] = '@' . $values['user'];
+    }
+    $category = $values['category'];
+    if (isset($cat_cache[$category]) && check_permission('auth_viewcat', $category)) {
+        $items[] = $cat_cache[$category]['cat_name'];
+    }
+    if ($values['new']) {
+        $items[] = $lang['new_images_only'];
+    }
+    return htmlspecialchars(implode(' · ', $items), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}

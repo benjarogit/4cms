@@ -11,13 +11,21 @@
     {if random_image}
     <section class="fourcms-gallery-random" aria-labelledby="fourcms-gallery-random">
       <h2 id="fourcms-gallery-random">{lang_random_image}</h2>
-      {random_image}
+      <div class="fourcms-feature-stage" data-view-label="{fourcms_gallery_view_image}">{random_image}</div>
+      <template id="fourcms-feature-options">{fourcms_gallery_previews}</template>
+      <div class="fourcms-feature-controls" hidden>
+        <button type="button" aria-label="{fourcms_gallery_previous}" data-step="-1">←</button>
+        <span role="status" aria-atomic="true"></span>
+        <button type="button" aria-label="{fourcms_gallery_next}" data-step="1">→</button>
+      </div>
     </section>
     {endif random_image}
   </div>
 
   <nav class="fourcms-gallery-discovery" aria-label="{fourcms_gallery_discovery_label}">
-    <a href="#fourcms-gallery-categories">{lang_categories}</a>
+    {if fourcms_gallery_popular_images}<a href="#fourcms-gallery-popular">{lang_top_images}</a>{endif fourcms_gallery_popular_images}
+    <a href="#fourcms-gallery-latest">{lang_new_images}</a>
+    {if categories}<a href="#fourcms-gallery-categories">{lang_categories}</a>{endif categories}
     <a href="{url_search}">{lang_advanced_search}</a>
   </nav>
 

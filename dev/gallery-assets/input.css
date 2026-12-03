@@ -14,6 +14,7 @@
 @import "./contributor.css";
 @import "./recovery.css";
 @plugin "flowbite/plugin";
+@source inline("sr-only");
 @source "../patches/fourcms-gallery-header.html";
 @source "../patches/fourcms-gallery-footer.html";
 @source "../patches/fourcms-gallery-home.html";
