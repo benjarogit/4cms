@@ -1,0 +1,13 @@
+{
+  "path": "includes/functions.php",
+  "after": "f7b506232be2e13b8976f4694253c455337a8f95e0b015515dc74ab7acafe6cb",
+  "inputs": {
+    "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
+      {
+        "offset": 27703,
+        "length": 968,
+        "text": "function update_comment_count($image_id = 0, $user_id = 0) {\n  global $site_db, $user_table_fields;\n  $image_id = (int) $image_id;\n  $user_id = (int) $user_id;\n  if ($image_id) {\n    $site_db->query(\"UPDATE \".IMAGES_TABLE.\"\n                     SET image_comments = (SELECT COUNT(*) FROM \".COMMENTS_TABLE.\" WHERE image_id = $image_id)\n                     WHERE image_id = $image_id\");\n  }\n  if ($user_id != GUEST && $user_id && !empty($user_table_fields['user_comments'])) {\n    $site_db->query(\"UPDATE \".USERS_TABLE.\"\n                     SET \".get_user_table_field(\"\", \"user_comments\").\" =\n                         (SELECT COUNT(*) FROM \".COMMENTS_TABLE.\" WHERE user_id = $user_id)\n                     WHERE \".get_user_table_field(\"\", \"user_id\").\" = $user_id\");\n  }\n}\n\n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "path": "admin/comments.php",
+  "after": "3abec136ac950b6e8a1c2f8c386a1ba5baa0dcc9cc760f27dded1b17136369c1",
+  "inputs": {
+    "2bbcb55bf463942e9f5f7aada8ffc5a2b492fc78cf8bd1a1124bc24b56f4c6f7": [
+      {
+        "offset": 1580,
+        "length": 14554,
+        "text": "// Preserve submitted text before the legacy bootstrap adds SQL escapes.\n$fourcmsCommentInput = $_POST;\n$fourcmsCommentQuery = $_GET;\nrequire('admin_global.php');\nrequire_once ROOT_PATH . 'admin/fourcms-admin-comments.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-comments-view.php';\nfourcmsCommentsDispatch($action, $fourcmsCommentInput, $fourcmsCommentQuery);\n"
+      }
+    ]
+  }
+}

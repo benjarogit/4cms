@@ -288,6 +288,109 @@ def check_image_review(request, query, site, read_only):
     print("ACP image review passed filters, guarded decisions, approval/rejection, retries, collision handling and SQL failure cases.")
 
 
+def check_comments(request, query):
+    route = "/admin/comments.php"
+    rows = "FROM fixture_comments WHERE comment_id IN (901,902,903)"
+    query("INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
+          "VALUES (901,1901,1,'fixtureadmin','Moderation alpha','Comment body one',1700000000),"
+          "(902,1901,1,'fixtureadmin','Moderation beta','Comment body two',1700000001),"
+          "(903,998,1,'fixtureadmin','Moderation orphan','Comment body three',1700000002);")
+    category = int(query("SELECT MIN(cat_id) FROM fixture_categories;"))
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_comments) "
+          f"VALUES (1901,{category},'Moderation photo','','',2);")
+    status, guest, _ = request(route, jar="/tmp/comments-guest.cookies")
+    require(status == 200 and 'name="loginusername"' in guest, "Guest reached ACP comment management.")
+    require(request("/admin/fourcms-admin-comments.php")[0] == 404
+            and request("/admin/fourcms-admin-comments-view.php")[0] == 404,
+            "A comment module was directly accessible.")
+
+    search = route + "?" + urlencode({"action": "findcomments", "image_name": "Moderation", "limitnumber": 1})
+    status, latest, _ = request(search)
+    require(status == 200 and "Moderation beta" in latest and "Moderation alpha" not in latest,
+            "Comment search did not sort and limit the matching images.")
+    status, older, _ = request(search + "&page=2")
+    require(status == 200 and "Moderation alpha" in older and "Moderation beta" not in older,
+            "Comment pagination did not preserve the image filter.")
+    require("Moderation orphan" in request(route)[1], "An orphaned comment could not be moderated.")
+    require(request(route + "?action=findcomments&dateafter=2024-02-31")[0] == 422,
+            "An impossible date was accepted by comment search.")
+
+    edit = route + "?action=editcomment&comment_id=901"
+    status, form, _ = request(edit)
+    revision = FormValue("revision", form).value
+    token = FormValue("__csrf", form).value
+    require(status == 200 and revision and token, "The comment edit form lacks its confirmation inputs.")
+    update = route + "?action=updatecomment"
+    headline = "Nord's \"Licht\" \\ Äpfel"
+    values = {"comment_id": "901", "revision": revision, "user_name": "fixtureadmin", "comment_headline": headline,
+              "comment_text": '<strong>Sample</strong> & text', "comment_ip": "127.0.0.1", "comment_date": "2025-02-21 09:30:01"}
+    require(request(update + "&comment_id=901")[0] == 405 and request(update, values)[0] == 403,
+            "Comment editing accepted a GET request or a POST without a valid form token.")
+    delete = route + "?action=deletecomment"
+    require(request(delete, {"deletecomments[]": "901", "revision": revision, "__csrf": token})[0] == 409,
+            "An edit revision also authorized comment deletion.")
+    status, _, _ = request(update, values | {"__csrf": token, "comment_date": "2025-02-30"})
+    require(status == 422, f"Comment edit with impossible date returned HTTP {status}, expected 422.")
+    query("CREATE TRIGGER alter_comment_edit BEFORE UPDATE ON fixture_comments FOR EACH ROW "
+          "SET NEW.comment_text = IF(NEW.comment_text='Requested edit', 'Adjusted by fixture', NEW.comment_text);")
+    status, rejected, _ = request(update, values | {"__csrf": token, "comment_text": "Requested edit"})
+    query("DROP TRIGGER alter_comment_edit;")
+    require(status == 500 and "previous comment was restored" in rejected
+            and query("SELECT comment_headline,comment_text,comment_date FROM fixture_comments WHERE comment_id=901;")
+            == "Moderation alpha\tComment body one\t1700000000",
+            "An unexpected database rewrite was not reversed.")
+    status, _, location = request(update, values | {"__csrf": token}, header="location")
+    require(status == 302 and location.endswith("comments.php?action=modifycomments")
+            and query("SELECT HEX(comment_headline),HEX(comment_text),FROM_UNIXTIME(comment_date) "
+                      "FROM fixture_comments WHERE comment_id=901;")
+            == headline.encode().hex().upper() + "\t" + values["comment_text"].encode().hex().upper() + "\t2025-02-21 09:30:01",
+            "The comment edit did not preserve literal text and the database date.")
+    require(request(update, values | {"__csrf": token, "comment_headline": "Stale edit"})[0] == 409,
+            "An old edit form could overwrite a changed comment.")
+    updated = request(edit)[1]
+    require("&lt;strong&gt;Sample&lt;/strong&gt;" in updated and '<strong>Sample</strong>' not in updated,
+            "The edit form did not present comment text safely.")
+    query("UPDATE fixture_comments SET comment_headline=CONCAT('Second ', UNHEX('" + headline.encode().hex()
+          + "')) WHERE comment_id=902;")
+    literal = route + "?" + urlencode({"action": "findcomments", "comment_headline": headline, "limitnumber": 1})
+    require(f"<h3>{headline}</h3>" in html.unescape(request(literal)[1])
+            and f"<h3>Second {headline}</h3>" in html.unescape(request(literal + "&page=2")[1]),
+            "Literal GET filters failed on the first or following page.")
+
+    remove = route + "?action=removecomment"
+    form = {"deletecomments[]": ["901", "902"], "__csrf": token}
+    status, confirm, _ = request(remove, form)
+    revision = FormValue("revision", confirm).value
+    require(status == 200 and revision and "Second Nord" in confirm, "Bulk removal did not preview its selection.")
+    query("UPDATE fixture_comments SET comment_headline='Changed after preview' WHERE comment_id=902;")
+    require(request(delete, form | {"revision": revision})[0] == 409
+            and query("SELECT COUNT(*) " + rows) == "3", "A stale selection removed comments.")
+
+    original_user_count = query("SELECT user_comments FROM fixture_users WHERE user_id=1;")
+    for event, table, selector in (("DELETE", "comments", "OLD.comment_id=902"),
+                                   ("UPDATE", "images", "OLD.image_id=1901"),
+                                   ("UPDATE", "users", "OLD.user_id=1")):
+        revision = FormValue("revision", request(remove, form)[1]).value
+        query("DELIMITER //\n"
+              f"CREATE TRIGGER reject_comment_delete BEFORE {event} ON fixture_{table} FOR EACH ROW "
+              f"BEGIN IF {selector} THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture'; END IF; END//\n"
+              "DELIMITER ;")
+        status, response, _ = request(delete, form | {"revision": revision})
+        query("DROP TRIGGER reject_comment_delete;")
+        require(status == 500 and "were restored" in response and query("SELECT COUNT(*) " + rows) == "3"
+                and query("SELECT image_comments FROM fixture_images WHERE image_id=1901;") == "2"
+                and query("SELECT user_comments FROM fixture_users WHERE user_id=1;") == original_user_count,
+                f"Comment removal did not restore its rows and counters after a failed {event} on {table}.")
+    revision = FormValue("revision", request(remove, form)[1]).value
+    require(request(delete, form | {"revision": revision})[0] == 302
+            and query("SELECT COUNT(*) " + rows) == "1"
+            and query("SELECT image_comments FROM fixture_images WHERE image_id=1901;") == "0"
+            and query("SELECT user_comments FROM fixture_users WHERE user_id=1;")
+            == query("SELECT COUNT(*) FROM fixture_comments WHERE user_id=1;"),
+            "Confirmed deletion did not refresh the image and account counters.")
+    print("ACP comments: protected search, literal filters, pagination, verified edits, stale confirmations and compensated deletes passed.")
+
+
 def check_categories(request, query, site, web, database, read_only):
     route = "/admin/categories.php"
     status, page, _ = request(route)
@@ -765,7 +868,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                     args.extend(["--form", f"{field}=@{source}"])
             elif form is not None:
                 args.extend(["--data", "@-"])
-                data = urlencode(form)
+                data = urlencode(form, doseq=True)
             body, metadata = execute(args, data).rsplit("\n", 1)
             status, value = metadata.split("\t", 1)
             return int(status), body, value
@@ -855,6 +958,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         check_dashboard(request, query, site)
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)
+        check_comments(request, query)
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")
