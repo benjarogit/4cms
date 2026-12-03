@@ -36,6 +36,8 @@ Tabler und Tabler Icons, Flowbite Community, Bootstrap und Tailwind sind für di
 
 Erhalte den vollständigen Funktionsumfang und die vorhandenen Daten. Modernisiere Informationsarchitektur, Navigation, Seitenaufbau und Bedienabläufe passend zur Bildsammlung und ihrer Verwaltung. Die Verwaltung mit Tabler und die Galerie mit Flowbite erhalten jeweils die explizite Auswahl System, Hell und Dunkel. System folgt der Einstellung des Betriebssystems.
 
+Das CrozzTube-Design des Eigentümers dient als visuelle Referenz für Farben, Typografie und Abstände. Übertrage diese Gestaltungsprinzipien eigenständig auf eine Galerie mit Schwerpunkt auf Medien und eine Verwaltung für häufige Bearbeitungs- und Prüfaufgaben. WoltLab dient ergänzend als Referenz für den Aufbau der Verwaltungsabläufe. Prüfe bei jedem zur Übernahme vorgesehenen Asset seine eigene Lizenz und die Freigabe für das Release-Paket.
+
 ## Priorisierte Umsetzung
 
 1. **Baseline und Isolation.** Upstream-ZIP reproduzieren, Dateibestand pflegen, PHP-Diagnosen erfassen und tatsächliche Ergebnisse dokumentieren. Referenzinstallation von Suite-Quellen trennen.

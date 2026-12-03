@@ -36,6 +36,8 @@ Tabler and Tabler Icons, Flowbite Community, Bootstrap and Tailwind are designat
 
 Preserve the complete feature set and existing data. Modernize information architecture, navigation, page layout and workflows around the needs of image collections and administration. Give the Tabler administration and the Flowbite gallery each an explicit System, Light and Dark choice. System follows the operating-system preference.
 
+Use the owner’s CrozzTube design as a visual reference for color, typography and spacing. Adapt those choices independently to a media-first public gallery and to an administration area for frequent editing and review. Use WoltLab as an additional reference for the organization of administration workflows. Evaluate any asset proposed for reuse against the distribution file list and its own licence.
+
 ## Prioritized delivery
 
 1. **Baseline and isolation.** Reproduce the upstream ZIP, maintain the file inventory, run PHP diagnostics and record actual results. Keep the reference installation separated from suite source.
