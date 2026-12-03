@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Responsive administration dashboard
+
+2026-12-03 · `7b8b928`
+
+- Replaced the dashboard's layout tables and spacer-image bars with Tabler cards, labeled activity rows and ordered rankings. The layout fits narrow screens, including 320 px. Number cards show categories, active images and user accounts. A separate count links to the existing upload validation workflow.
+- Retained media, thumbnail and database storage figures. Directory scans skip symbolic links and distinguish an empty directory from a directory whose size is unavailable. The database display uses the actual byte count when only a total is available.
+- Kept the five existing rankings for category hits, image hits, image rating, votes and downloads. Ranks use the five highest values, with ID order for ties. The image rankings count inactive images, including in the displayed totals for hits, votes and downloads. Bars scale against each list's best value, including fractional ratings. Empty rankings have an explicit message.
+- The online panel keeps the five-minute activity view and identifies administrators and invisible users. Multiple sessions collapse to the most recent row for each registered account or guest IP. The panel remains hidden with external user integration.
+- Activity links use known gallery routes and numeric IDs. Download activity opens the corresponding image detail, and known profile links explicitly open the profile. Registered IP lookups use the RIPE web interface over HTTPS. Unrecognized or missing locations display an unavailable state. [RIPE web query form](https://docs.db.ripe.net/How-to-Query-the-RIPE-Database/Web-Query-Form)
+- Isolated HTTP fixtures covered empty and populated data, ranking limits and totals, unsafe or duplicate session data, media symlink handling, sign-in protection, direct module access and the pending-upload label in English, German and Spanish on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium checked light and dark presentation, 1440, 390 and 320 px layouts, wrapping of a synthetic long account name and the validation link. Its button text measured 7.22:1 contrast in light and dark screenshots. Existing prepared installations pick up the dashboard through the local patch command. The gallery and remaining administration workflows still require their own migration and verification.
+
 ### Shared Tabler administration layout
 
 2026-12-03 · `f4d8e70` · `dbd8f26`

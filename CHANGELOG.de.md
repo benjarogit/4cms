@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Responsives Dashboard für die Verwaltung
+
+2026-12-03 · `7b8b928`
+
+- Die alten Layouttabellen und Balken aus Abstandsgrafiken wurden durch Tabler-Karten, beschriftete Aktivitätszeilen und geordnete Ranglisten ersetzt. Das Layout passt auch auf 320 px breite Bildschirme. Die Übersicht zeigt Kategorien, aktive Bilder und Benutzerkonten. Ein eigener Zähler verlinkt auf die vorhandene Freischaltung von Uploads.
+- Die Größenangaben für Medien, Vorschaubilder und Datenbank bleiben erhalten. Die Verzeichnisberechnung überspringt symbolische Links und unterscheidet leere Verzeichnisse von Verzeichnissen, deren Größe nicht verfügbar ist. Wenn für die Datenbank nur die Gesamtgröße vorliegt, verwendet die Anzeige die tatsächliche Bytezahl.
+- Die fünf vorhandenen Ranglisten für Kategorieaufrufe, Bildaufrufe, Bildbewertung, Stimmen und Downloads bleiben erhalten. Die Listen zeigen die fünf höchsten Werte, bei Gleichstand nach ID. Die Bildranglisten zählen weiter inaktive Bilder mit, auch in den angezeigten Summen für Aufrufe, Stimmen und Downloads. Balken richten sich nach dem besten Wert der Liste, auch bei Bewertungen unter eins. Leere Listen haben eine eigene Meldung.
+- Die Online-Übersicht zeigt weiterhin die Aktivität der letzten fünf Minuten und kennzeichnet Administratoren und unsichtbare Nutzer. Pro registriertem Konto oder Gast-IP erscheint nur die jüngste Sitzung. Bei externer Benutzerintegration bleibt die Übersicht ausgeblendet.
+- Aktivitätslinks verwenden bekannte Galerieseiten und numerische IDs. Eine Download-Aktivität führt zum zugehörigen Bilddetail, ein erkanntes Profilziel direkt zum Profil. IP-Abfragen für registrierte Nutzer führen per HTTPS zur RIPE-Weboberfläche. Unbekannte oder fehlende Seitenziele erhalten einen Hinweis. [RIPE-Webabfrage](https://docs.db.ripe.net/How-to-Query-the-RIPE-Database/Web-Query-Form)
+- Isolierte HTTP-Tests prüften leere und befüllte Datenbestände, Ranglistenlängen und Summen, ungültige und doppelte Sitzungsdaten, symbolische Links im Medienordner, den Zugriffsschutz und die Beschriftung der ausstehenden Uploads auf Englisch, Deutsch und Spanisch unter PHP 8.4.28, 8.5.13 und 8.6.0. Chromium prüfte helles und dunkles Design, 1440, 390 und 320 px, den Umbruch eines synthetischen langen Kontonamens und den Freischaltungslink. Der Text der Schaltfläche erreichte in beiden Darstellungen einen Kontrast von 7,22:1. Vorhandene vorbereitete Installationen erhalten das Dashboard über den lokalen Patch-Befehl. Die Galerie und die übrigen Verwaltungsabläufe müssen noch eigens migriert und geprüft werden.
+
 ### Gemeinsames Tabler-Layout für die Verwaltung
 
 2026-12-03 · `f4d8e70` · `dbd8f26`
