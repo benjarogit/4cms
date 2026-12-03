@@ -1,0 +1,178 @@
+.fourcms-dashboard {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 82rem;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-dashboard h2 {
+    margin: 0 0 .75rem;
+    font-size: 1.25rem;
+}
+
+.fourcms-dashboard h3 {
+    margin-bottom: .5rem;
+    font-size: 1rem;
+}
+
+.fourcms-dashboard dd,
+.fourcms-dashboard dl,
+.fourcms-dashboard-review p {
+    margin: 0;
+}
+
+.fourcms-dashboard .card {
+    min-width: 0;
+    box-shadow: none;
+}
+
+.fourcms-dashboard .card-body {
+    padding: 1rem;
+}
+
+.fourcms-dashboard-muted,
+.fourcms-dashboard :is(dt, small) {
+    color: var(--tblr-secondary-color);
+}
+
+.fourcms-dashboard dt {
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.fourcms-dashboard small {
+    display: block;
+}
+
+.fourcms-dashboard-counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.fourcms-dashboard-counts dd {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.fourcms-dashboard-review {
+    margin-block: .75rem;
+    border-inline-start: .25rem solid var(--tblr-primary);
+}
+
+.fourcms-dashboard-review .card-body {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+}
+
+.fourcms-dashboard-review p {
+    font-weight: 600;
+}
+
+.fourcms-dashboard-review .badge {
+    margin-inline-start: .25rem;
+    color: var(--tblr-body-color);
+    background: var(--tblr-bg-surface-secondary);
+    border: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-dashboard-review .btn {
+    --tblr-btn-color: var(--fourcms-paper);
+    --tblr-btn-bg: #164775;
+    --tblr-btn-border-color: var(--tblr-btn-bg);
+    --tblr-btn-hover-color: var(--fourcms-paper);
+    --tblr-btn-hover-bg: #10385d;
+    --tblr-btn-hover-border-color: var(--tblr-btn-hover-bg);
+    --tblr-btn-active-color: var(--fourcms-paper);
+    --tblr-btn-active-bg: var(--fourcms-night);
+    --tblr-btn-active-border-color: var(--tblr-btn-active-bg);
+    --tblr-btn-box-shadow: none;
+}
+
+.fourcms-dashboard :is(.fourcms-dashboard-storage, .fourcms-dashboard-sessions dl) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .5rem 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.fourcms-dashboard-sessions {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.fourcms-dashboard-sessions li {
+    padding-block: .75rem;
+    border-block-start: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-dashboard-sessions li:last-child {
+    padding-block-end: 0;
+}
+
+.fourcms-dashboard-rankings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: .75rem;
+}
+
+.fourcms-dashboard-ranked {
+    padding-inline-start: 1.5rem;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.fourcms-dashboard-ranked li + li {
+    margin-top: .5rem;
+}
+
+.fourcms-dashboard-ranked li::marker {
+    color: var(--tblr-secondary-color);
+}
+
+.fourcms-dashboard-ranked li > div {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.fourcms-dashboard-ranked data {
+    font-weight: 650;
+}
+
+.fourcms-dashboard-ranked meter {
+    display: block;
+    width: 100%;
+    height: .5rem;
+    accent-color: var(--tblr-primary);
+}
+
+@media (max-width: 480px) {
+    .fourcms-dashboard-counts {
+        gap: .375rem;
+    }
+
+    .fourcms-dashboard-counts .card-body {
+        padding: .5rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .fourcms-dashboard-counts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fourcms-dashboard-counts .card-body {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .75rem;
+        padding-inline: .75rem;
+    }
+}

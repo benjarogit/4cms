@@ -47,6 +47,78 @@ def stage(workspace, archive):
     return workspace / ".local/site"
 
 
+def check_dashboard(request, query, site):
+    status, empty, _ = request("/admin/home.php")
+    require(status == 200 and empty.count("No entries found.") == 5,
+            "The empty ACP dashboard did not render all ranking states.")
+    require(request("/admin/fourcms-admin-dashboard.php")[0] == 404,
+            "The dashboard module was served outside the shared administration entry.")
+    status, signin, _ = request("/admin/home.php", jar="/tmp/dashboard-guest.cookies")
+    require(status == 200 and 'name="loginusername"' in signin and 'id="dashboard-stats"' not in signin,
+            "The dashboard exposed statistics before sign-in.")
+
+    media = site / "data/media"
+    (media / "dashboard-fixture.bin").write_bytes(b"x" * 2048)
+    expected_size = sum(entry.stat().st_size for entry in media.rglob("*") if entry.is_file()) / 1024
+    (media / "dashboard-cycle").symlink_to(".", target_is_directory=True)
+    query("""
+        SET NAMES utf8mb4;
+        INSERT INTO fixture_categories (cat_id, cat_name, cat_description, cat_hits) VALUES (9, 'Fixture & albums', '', 24);
+        INSERT INTO fixture_images (image_id, cat_id, image_name, image_description, image_keywords,
+            image_active, image_hits, image_votes, image_rating, image_downloads) VALUES
+            (901, 9, 'Motiv-1 <B> & Grüße', '', '', 1, 60, 6, 0.90, 16),
+            (902, 9, 'Motiv-2', '', '', 0, 50, 5, 0.75, 15),
+            (903, 9, 'Motiv-3', '', '', 1, 40, 4, 0.60, 14),
+            (904, 9, 'Motiv-4', '', '', 1, 30, 3, 0.40, 13),
+            (905, 9, 'Motiv-5', '', '', 1, 20, 2, 0.25, 12),
+            (906, 9, 'Motiv-6', '', '', 1, 10, 1, 0.10, 11);
+        INSERT INTO fixture_images_temp (cat_id, image_name, image_description, image_keywords)
+            VALUES (9, 'Pending fixture', '', '');
+        INSERT INTO fixture_users (user_id, user_name, user_email, user_invisible, user_lastaction, user_location)
+            VALUES (98, 'Hidden fixture', 'hidden@example.invalid', 1, UNIX_TIMESTAMP()-10,
+                    'details.php?image_id=901&extra=hidden-value');
+        INSERT INTO fixture_sessions (session_id, session_user_id, session_lastaction, session_location, session_ip) VALUES
+            ('dashboard-hidden-current', 98, UNIX_TIMESTAMP()-10, 'details.php', '192.0.2.14'),
+            ('dashboard-hidden-old', 98, UNIX_TIMESTAMP()-20, 'index.php', '192.0.2.13'),
+            ('dashboard-guest-current', -1, UNIX_TIMESTAMP()-10, 'top.php', '192.0.2.10'),
+            ('dashboard-guest-old', -1, UNIX_TIMESTAMP()-20, 'index.php', '192.0.2.10'),
+            ('dashboard-guest-other', -1, UNIX_TIMESTAMP()-10, 'https://fixture.invalid/untrusted', '192.0.2.11'),
+            ('dashboard-guest-expired', -1, UNIX_TIMESTAMP()-301, 'rss.php', '192.0.2.12'),
+            ('dashboard-guest-download', -1, UNIX_TIMESTAMP()-10, 'download.php?image_id=902', '192.0.2.15'),
+            ('dashboard-guest-profile', -1, UNIX_TIMESTAMP()-10, 'member.php?user_id=98', '192.0.2.16');
+    """)
+    status, dashboard, _ = request("/admin/home.php")
+    require(status == 200 and 'fourcms-admin-dashboard.css' in dashboard, "The dashboard view did not load.")
+    counts = re.search(r'<dl class="fourcms-dashboard-counts">(.*?)</dl>', dashboard, re.DOTALL)
+    require(counts and re.findall(r"<dd>(\d+)</dd>", counts[1]) == ["1", "5", "2"],
+            "The dashboard counted categories, active images or users incorrectly.")
+    require('Pending image uploads <span class="badge">1</span>' in dashboard
+            and 'href="validateimages.php?action=validateimages"' in dashboard,
+            "The dashboard did not count pending uploads separately or provide the review link.")
+    require(f"{expected_size:.1f}\u00a0KB" in dashboard, "The media size followed the directory symlink.")
+    rankings = re.findall(r'<ol class="fourcms-dashboard-ranked">(.*?)</ol>', dashboard, re.DOTALL)
+    require(len(rankings) == 5 and all(len(re.findall(r"<li>", ranking)) == 5 for ranking in rankings[1:]),
+            "The dashboard did not show all ranked metrics with five entries each.")
+    require(re.findall(r'<data value="(\d+)">', rankings[1]) == ["60", "50", "40", "30", "20"]
+            and all(f"Total: {total}<" in dashboard for total in (24, 210, 21, 81)),
+            "The rankings lost their order or an inactive or lower-ranked image was excluded from the totals.")
+    require("Motiv-1 &lt;B&gt; &amp; Grüße" in rankings[1] and "details.php?image_id=901" in rankings[1],
+            "Ranked names were not escaped or lost their gallery links.")
+    require('max="0.9" value="0.9"' in rankings[2], "The rating bars were not scaled to the best rating.")
+    online = dashboard.split('id="dashboard-online"', 1)[1].split("</section>", 1)[0]
+    require(online.count("Hidden fixture") == 1 and "Invisible" in online and "Administrator" in online,
+            "Online activity lost user roles or showed a duplicate registered session.")
+    require("searchtext=192.0.2.14" in online and "192.0.2.13" not in online and online.count("192.0.2.10") == 1
+            and "192.0.2.12" not in online and "top.php" in online,
+            "Online activity did not use the most recent session or filter expired visitors.")
+    require("details.php?image_id=901" in online and "hidden-value" not in online and "fixture.invalid" not in online
+            and "Unavailable" in online, "Online links did not confine navigation to known gallery routes.")
+    require('details.php?image_id=902">download.php?image_id=902</a>' in online
+            and 'member.php?action=showprofile&amp;user_id=98">member.php?user_id=98</a>' in online,
+            "The activity links did not open the corresponding read-only views.")
+    print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
+
+
 def run_fixture(archive, php_image, read_only, recovery):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
@@ -212,6 +284,7 @@ def run_fixture(archive, php_image, read_only, recovery):
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        check_dashboard(request, query, site)
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")
@@ -252,7 +325,11 @@ def run_fixture(archive, php_image, read_only, recovery):
                     "Malformed ACP destination interfered with sign-in.")
 
         settings_route = "/admin/settings.php?action=modifysettings"
-        for language, locale in (("deutsch", "de"), ("english", "en")):
+        for language, locale, pending_label in (
+            ("deutsch", "de", "Bilder zur Freischaltung"),
+            ("spanish", "es", "Imágenes pendientes"),
+            ("english", "en", "Pending image uploads"),
+        ):
             status, settings_page, _ = request(settings_route)
             token = FormValue("__csrf", settings_page).value
             require(status == 200 and token, "The settings form did not expose a CSRF token.")
@@ -266,6 +343,9 @@ def run_fixture(archive, php_image, read_only, recovery):
                     "The language or save notice did not appear after the redirect.")
             require('class="alert alert-success"' not in request(settings_route)[1],
                     "The settings save notice remained after being read.")
+            status, translated_dashboard, _ = request("/admin/home.php")
+            require(status == 200 and pending_label in translated_dashboard,
+                    "The dashboard did not follow the saved ACP language.")
         print("Frame-free ACP, local Tabler CSS, deep link and settings language changes passed.")
 
         legacy_password = "Frühling" + chr(39) + chr(92) + chr(34) + "2026"

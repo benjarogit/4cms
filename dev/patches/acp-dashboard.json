@@ -1,0 +1,18 @@
+{
+  "path": "admin/home.php",
+  "after": "0c76daac3d8a3b4c7e48f7a5483667f8778596d61ef76023726dd647ccfc6199",
+  "inputs": {
+    "683d45826ea37f2144b7078e8a22cb892ffe7a3b945b1f1d2d3009342a139751": [
+      {
+        "offset": 1629,
+        "length": 15269,
+        "text": "if ($action === '' || $action === 'home') {\n    require_once ROOT_PATH . 'admin/fourcms-admin-dashboard.php';\n    show_admin_header('<link rel=\"stylesheet\" href=\"' . ROOT_PATH . 'admin/fourcms-admin-dashboard.css\">');\n    fourcmsDashboardRender();\n} else {\n    show_admin_header();\n}\nshow_admin_footer();\n"
+      },
+      {
+        "offset": 1530,
+        "length": 19,
+        "text": ""
+      }
+    ]
+  }
+}
