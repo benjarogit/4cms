@@ -2,6 +2,8 @@ name: fourcms-dev
 
 services:
   web:
+    environment:
+      FOURCMS_SETUP_ALLOW_HTTP: "1"
     build:
       context: dev
       args:

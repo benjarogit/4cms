@@ -1191,7 +1191,7 @@ def check_image_review(request, query, site, read_only):
         }
         status, _, location = request(queue, data, header="location")
         require(status == 302 and location.startswith("http://4cms.localhost:8411" + queue + "?"),
-                "The review operation did not return to its queue.")
+                f"The review operation did not return to its queue (HTTP {status}, location {location!r}).")
         return request(location.removeprefix("http://4cms.localhost:8411"))[1]
 
     require("No decisions applied." in apply({713: "2"}), "Keeping an image pending changed its review state.")
@@ -3210,14 +3210,21 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
-    admin_password = secrets.token_hex(24)
+    admin_password = secrets.token_hex(24) + " \\ ü'"
+    setup_key = secrets.token_hex(32)
 
     with ExitStack() as stack:
         workspace = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="fourcms-installer-")))
-        site = stage(workspace, archive)
-        if not read_only:
-            # Apache can create the config in this disposable directory only.
-            site.chmod(0o733)
+        staged_site = stage(workspace, archive)
+        hosting = workspace / 'hosting'
+        hosting.mkdir()
+        site = hosting / 'html'
+        staged_site.rename(site)
+        private_config = hosting / 'setup-private'
+        private_config.mkdir(mode=0o700)
+        (hosting / 'fourcms-resize-backups').mkdir()
+        # Apache can create the config when this disposable directory is mounted writable.
+        site.chmod(0o733)
         database = container(
             stack, "--network", "none", "--tmpfs", "/var/lib/mysql",
             "--env", "MARIADB_ROOT_PASSWORD", "--env", "MARIADB_PASSWORD", "--env", "MARIADB_USER=fourcms",
@@ -3240,10 +3247,10 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                 sql,
             ).strip()
 
-        mount = f"type=bind,source={site},target=/var/www/html"
-        if read_only:
-            mount += ",readonly"
         extra = ["--tmpfs", "/run/fourcms-recovery:uid=33,gid=33,mode=0700",
+                 "--tmpfs", "/run/fourcms-setup:uid=33,gid=33,mode=0700",
+                 "--env", "FOURCMS_SETUP_KEY_FILE=/run/fourcms-setup/key", "--env", "FOURCMS_SETUP_ALLOW_HTTP=1",
+                 "--env", "FOURCMS_SETUP_CONFIG_STAGE=/var/www/setup-private",
                  "--tmpfs", "/var/www/fourcms-resize-backups:uid=33,gid=33,mode=0700"]
         mailer = workspace / "mail.sh"
         mailer.write_text(
@@ -3273,15 +3280,26 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             (override, "/usr/local/etc/php/conf.d/zz-fourcms-fixture.ini"),
         ):
             extra.extend(["--mount", f"type=bind,source={source},target={target},readonly"])
-        web = container(
-            stack, "--network", f"container:{database}", "--tmpfs", "/var/www/html/cache:mode=1777",
-            "--mount", mount, "--mount",
-            f"type=bind,source={Path(__file__).with_name('apache.conf').resolve()},"
-            "target=/etc/apache2/conf-enabled/fourcms-dev.conf,readonly",
-            *extra, php_image,
-        )
-        if not read_only:
-            stack.callback(execute, ["docker", "exec", web, "chown", "-hR", f"{os.getuid()}:{os.getgid()}", "/var/www/html/data"])
+        web_stack = stack.enter_context(ExitStack())
+
+        def start_web(mount_read_only):
+            mount = f"type=bind,source={hosting},target=/var/www"
+            if mount_read_only:
+                mount += ",readonly"
+            server = container(
+                web_stack, "--network", f"container:{database}", "--tmpfs", "/var/www/html/cache:mode=1777",
+                "--mount", mount, "--mount",
+                f"type=bind,source={Path(__file__).with_name('apache.conf').resolve()},"
+                "target=/etc/apache2/conf-enabled/fourcms-dev.conf,readonly",
+                *extra, php_image,
+            )
+            if not mount_read_only:
+                execute(['docker', 'exec', server, 'chown', '33:33', '/var/www/setup-private'])
+                web_stack.callback(execute, ["docker", "exec", server, "chown", "-hR", f"{os.getuid()}:{os.getgid()}", "/var/www/html/data"])
+                web_stack.callback(execute, ['docker', 'exec', server, 'chown', f'{os.getuid()}:{os.getgid()}', '/var/www/setup-private'])
+            return server
+
+        web = start_web(read_only)
 
         def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None, binary=False):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
@@ -3307,69 +3325,150 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             status, value = metadata.split("\t", 1)
             return int(status), body, value
 
-        def web_ready():
+        def web_ready(statuses=(200,)):
             try:
-                return request("/install.php")[0] == 200
+                return request('/install.php')[0] in statuses
             except subprocess.CalledProcessError:
                 return False
 
-        wait_for(web_ready, "Apache")
-        require(request("/")[0] == 302, "Fresh gallery did not redirect to setup.")
+        def provision_key(value):
+            execute(['docker', 'exec', '-i', web, 'sh', '-ec',
+                     'umask 077; cat > /run/fourcms-setup/key; chown 33:33 /run/fourcms-setup/key'], value + '\n')
+
+        def unlock(expect=200):
+            status, body, cache = request('/install.php?install_lang=english')
+            token = FormValue('csrf', body).value
+            require(status == 200 and token and cache == 'no-store', 'Fresh setup did not show a protected access form.')
+            status, body, _ = request('/install.php', {'action': 'unlock', 'install_lang': 'english', 'csrf': token, 'setup_key': setup_key})
+            require(status == expect and setup_key not in body, 'Setup did not handle authorization and host readiness as expected.')
+            return FormValue('csrf', body).value
+
+        wait_for(lambda: web_ready((503,)), 'Apache with unprovisioned setup')
+        require(request('/')[0] == 302, 'Fresh gallery did not redirect to setup.')
         query("CREATE TABLE Locked_settings (content VARCHAR(40)); INSERT INTO Locked_settings VALUES ('retained');")
-        form = {
-            "action": "startinstall", "install_lang": "english", "db_servertype": "mysqli",
-            "db_host": "127.0.0.1", "db_name": "fresh_setup", "db_user": "fourcms",
-            "db_password": db_password, "table_prefix": "locked_", "timezone_select": "1",
-            "admin_email": "fixture@example.invalid", "admin_user": "fixtureadmin",
-            "admin_password": admin_password, "admin_password2": admin_password,
-        }
-        status, body, _ = request("/install.php", form)
-        require(status == 409 and "table prefix is already in use" in body, "Setup accepted an occupied prefix.")
-        require(query("SHOW TABLES") == "Locked_settings" and query("SELECT content FROM Locked_settings") == "retained",
-                "Rejected installation changed the fixture.")
-        require(request("/install.php", form | {"table_prefix": "invalid-prefix"})[0] == 400,
-                "Setup did not stop on an invalid prefix.")
+        provision_key(setup_key)
+        status, body, _ = request('/install.php?install_lang=english')
+        initial = FormValue('csrf', body).value
+        require(status == 200 and initial and request('/install.php', {'action': 'preview', 'csrf': initial})[0] == 403
+                and request('/install.php', {'action': 'unlock', 'setup_key': setup_key})[0] == 403,
+                'Setup allowed a request without authorization or without CSRF protection.')
+        rejected, rejected_body, _ = request('/install.php', {'action': 'unlock', 'install_lang': 'english', 'csrf': initial, 'setup_key': '0' * 64})
+        require(rejected == 403 and '0' * 64 not in rejected_body, 'Setup accepted or reflected an incorrect setup key.')
+        token = unlock()
+        require(token and token != initial, 'Setup did not rotate the form token on authorization.')
 
-        form["table_prefix"] = "fixture_"
-        with (site / "install.php").open("rb") as lock:
+        values = {'action': 'preview', 'install_lang': 'english', 'csrf': token, 'license': '1',
+                  'db_host': '127.0.0.1', 'db_port': '3306', 'db_name': 'fresh_setup', 'db_user': 'fourcms',
+                  'db_password': db_password, 'table_prefix': 'fixture_', 'timezone': 'Europe/Berlin',
+                  'site_name': "Fixture gallery & 'look'", 'site_url': 'http://4cms.localhost:8411',
+                  'admin_email': 'fixture@example.invalid', 'admin_user': 'fixtureadmin'}
+
+        def preview(**changes):
+            return request('/install.php', values | changes)
+
+        def confirmation(**changes):
+            status, review, cache = preview(**changes)
+            nonce = FormValue('setup_review', review).value
+            require(status == 200 and nonce and cache == 'no-store' and db_password not in review and admin_password not in review
+                    and FormValue('db_password', review).value is None and FormValue('admin_password', review).value is None,
+                    'The installer review was unavailable or exposed a password.')
+            return {'action': 'install', 'install_lang': 'english', 'csrf': values['csrf'], 'setup_review': nonce,
+                    'db_password': changes.get('db_password', db_password),
+                    'admin_password': admin_password, 'admin_password2': admin_password}
+
+        require(preview(table_prefix='locked_')[0] == 409 and query('SHOW TABLES') == 'Locked_settings'
+                and query('SELECT content FROM Locked_settings') == 'retained', 'Setup accepted an occupied prefix.')
+        require(preview(table_prefix='invalid-prefix')[0] == 422 and preview(license='0')[0] == 422
+                and preview(db_password='invalid fixture password')[0] == 422,
+                'Setup accepted an invalid prefix, unacknowledged licence or invalid database login.')
+
+        # Force the second CREATE to fail after the first has succeeded. No
+        # stock administrator or active configuration may exist at that point.
+        def root_query(statement):
+            return execute(['docker', 'exec', '-i', database, 'sh', '-ec',
+                            'exec mariadb --skip-column-names -uroot --password="$MARIADB_ROOT_PASSWORD"'], statement)
+
+        partial_password = secrets.token_hex(24)
+        root_query(f"CREATE USER 'fourcms_partial'@'%' IDENTIFIED BY '{partial_password}';"
+                   "GRANT SELECT ON fresh_setup.* TO 'fourcms_partial'@'%';"
+                   "GRANT CREATE ON fresh_setup.partial_categories TO 'fourcms_partial'@'%';")
+        try:
+            partial = confirmation(table_prefix='partial_', db_user='fourcms_partial', db_password=partial_password)
+            status, failure, _ = request('/install.php', partial)
+            require(status == 500 and query("SHOW TABLES LIKE 'partial\\_%'") == 'partial_categories'
+                    and not (site / 'config.php').exists() and partial_password not in failure and admin_password not in failure
+                    and preview(table_prefix='partial_')[0] == 409,
+                    'A partially initialized prefix was reported as active, overwritten or left with credentials in HTML.')
+        finally:
+            root_query("DROP USER 'fourcms_partial'@'%';"
+                       "DROP TABLE IF EXISTS fresh_setup.partial_categories;")
+
+        form = confirmation()
+        require(query('SHOW TABLES') == 'Locked_settings', 'Installer preflight wrote schema before confirmation.')
+        require(request('/install.php', form | {'admin_password2': 'invalid fixture confirmation'})[0] == 422,
+                'Setup accepted different administrator passwords.')
+        with (site / 'install.php').open('rb') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            require(request("/install.php", form)[0] == 503, "Setup ignored an active site lock.")
-        require(query("SHOW TABLES") == "Locked_settings", "The locked installation changed the fixture.")
-
-        config_path = site / "config.php"
-        with config_path.open("x", encoding="utf-8") as file:
-            file.write("<?php\n")
-        require(request("/install.php", form)[0] == 409, "Setup accepted an existing inactive configuration.")
-        require(config_path.read_text() == "<?php\n" and query("SHOW TABLES") == "Locked_settings",
-                "Rejected installation changed the existing configuration or database.")
+            require(request('/install.php', form)[0] == 503, 'Setup ignored an active site lock.')
+        require(request('/install.php', form)[0] == 409 and query('SHOW TABLES') == 'Locked_settings',
+                'Setup accepted a consumed confirmation or changed a locked target.')
+        form = confirmation()
+        lock_name = "SHA2(CONCAT('4cms:setup:', LOWER(DATABASE())), 256)"
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            held = pool.submit(query, f'SELECT GET_LOCK({lock_name}, 0); DO SLEEP(5);')
+            wait_for(lambda: query(f'SELECT IS_USED_LOCK({lock_name}) IS NOT NULL;') == '1', 'database setup lock')
+            require(request('/install.php', form)[0] == 503 and query('SHOW TABLES') == 'Locked_settings',
+                    'Setup ignored an active database lock.')
+            held.result()
+        form = confirmation()
+        config_path = site / 'config.php'
+        config_path.symlink_to(site / 'nonexistent-fixture-config')
+        try:
+            require(request('/install.php', form)[0] == 409 and config_path.is_symlink() and query('SHOW TABLES') == 'Locked_settings',
+                    'Setup accepted or changed a dangling configuration symlink.')
+        finally:
+            config_path.unlink()
+        with config_path.open('x', encoding='utf-8') as file:
+            file.write('<?php\n')
+        require(request('/install.php', form)[0] == 409 and config_path.read_text() == '<?php\n',
+                'Setup accepted or rewrote an existing inactive configuration.')
         config_path.unlink()
 
-        status, body, cache_control = request("/install.php", form)
-        require(status == 200 and "Install success!" in body, "Fresh HTTP installation failed.")
-        require(cache_control == "no-store", "Setup responses must not be cached.")
-        config = FormValue("config_file", body).value
+        provision_key('f' * 64)
+        require(request('/install.php', form)[0] == 403 and query('SHOW TABLES') == 'Locked_settings',
+                'A rotated setup key did not revoke the previous review.')
+        provision_key(setup_key)
+        values['csrf'] = unlock()
+        form = confirmation()
         if read_only:
-            require(config and 'define("4IMAGES_ACTIVE", 1);' in config, "Missing activation configuration.")
-            exported_password = db_password.replace("'", "\\'")
-            require(f"$db_password = '{exported_password}';" in config, "Unexpected activation configuration.")
-            require(request("/install.php", form)[0] == 409, "Setup accepted the installed prefix before activation.")
-            download_status, downloaded, download_cache = request("/install.php", {
-                "action": "downloadconfig", "config_file": config,
-            })
-            require(download_status == 200 and downloaded == config and download_cache == "no-store",
-                    "The configuration download changed or exposed the caching policy.")
-            if recovery:
-                # Exercise the real CAPTCHA request and validation with a known answer in this disposable site.
-                require(downloaded.endswith("?>"), "Fixture config did not end with a PHP closing tag.")
-                downloaded = downloaded[:-2] + "$captcha_chars = 'b';\n?>"
-            with config_path.open("x", encoding="utf-8") as file:
-                file.write(downloaded)
-            config_path.chmod(0o644)
+            status, body, disposition = request('/install.php', form, header='content-disposition')
+            require(status == 200 and disposition == 'attachment; filename="config.php"'
+                    and body.startswith('<?php\n') and body.endswith('?>') and admin_password not in body
+                    and not config_path.exists() and request('/install.php', form)[0] == 403,
+                    'The read-only installer did not return a one-time private configuration download.')
+            with os.fdopen(os.open(config_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8') as file:
+                file.write(body)
         else:
-            require(config is None and db_password not in body, "Writable setup returned its configuration in the response.")
-            require(config_path.is_file() and config_path.stat().st_mode & 0o777 == 0o600,
-                    "Setup did not publish the private configuration.")
-            require(not list(site.glob(".fourcms-config-*")), "Setup left staged configuration files.")
+            status, body, cache_control = request('/install.php', form)
+            require(status == 200 and 'Your gallery is ready' in body and cache_control == 'no-store'
+                    and FormValue('config_file', body).value is None and db_password not in body and admin_password not in body,
+                    'The fresh installer did not complete securely.')
+            require(config_path.is_file() and config_path.stat().st_mode & 0o777 == 0o600
+                    and not list(site.glob('.fourcms-config-*')), 'The installer did not publish a private configuration cleanly.')
+        require(query("SELECT setting_value FROM fixture_settings WHERE setting_name='site_name'") == values['site_name'],
+                'The installer did not store the submitted gallery name.')
+        if read_only:
+            # Switch the already verified fixture to a read-only application mount.
+            execute(['docker', 'run', '--pull=never', '--rm', '--network', 'none',
+                     '--mount', f'type=bind,source={site},target=/fixture', php_image,
+                     'chown', f'{os.getuid()}:33', '/fixture/config.php'])
+            config_path.chmod(0o640)
+            if recovery:
+                # Test-only fixed CAPTCHA alphabet for the existing integration scenario.
+                configured = config_path.read_text(encoding='utf-8')
+                require(configured.endswith('?>'), 'Fixture config did not end with a PHP closing tag.')
+                config_path.write_text(configured[:-2] + "$captcha_chars = 'b';\n?>", encoding='utf-8')
+            wait_for(lambda: web_ready((302,)), 'Apache with read-only application')
 
         count = query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() "
                       "AND LEFT(TABLE_NAME, 8) = 'fixture_' AND TABLE_COLLATION = 'utf8mb4_unicode_520_ci';")
