@@ -1560,6 +1560,28 @@ def check_published_images(request, query, site):
     require('data-fourcms-select-all' in listing and 'fourcms-admin-comments.js' in listing,
             "Image bulk selection did not load the shared controls.")
 
+    require('name="images_layout" value="grid"' in listing and 'data-fourcms-selected="Selected"' in listing
+            and '<details class="fourcms-images-files">' in listing and 'No preview' in listing,
+            "Image layout, selection feedback or file disclosure missing.")
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1990,'Region','');"
+          "UPDATE fixture_categories SET cat_parent_id=1990 WHERE cat_id=1991;")
+    try:
+        branch = route + "?action=findimages&cat_id=1990"
+        require('image_id=1911' not in request(branch)[1], "Exact category search included descendants.")
+        status, nested, _ = request(branch + "&include_children=1&limitnumber=1")
+        require(status == 200 and 'action=editimage&amp;image_id=1911' in nested
+                and 'Region / North &amp; coast / Albums</a>' in nested
+                and 'name="include_children" value="1" checked' in nested
+                and re.search(r'rel="next" href="[^"]*include_children=1[^"]*page=2', nested),
+                "The category branch search lost the grandchild, path or page scope.")
+        require('action=editimage&amp;image_id=1912' in request(branch + "&include_children=1&limitnumber=1&page=2")[1],
+                "The second branch page lost the expected image.")
+        require('image_id=1911' not in request(branch + "&include_children=1&image_name=Broken")[1],
+                "Branch search ignored its other filters.")
+    finally:
+        query("UPDATE fixture_categories SET cat_parent_id=0 WHERE cat_id=1991;"
+              "DELETE FROM fixture_categories WHERE cat_id=1990;")
+
     query_values = {"action": "findimages", "cat_id": "001992", "image_name": title, "image_description": "Water & sky",
                     "image_keywords": "range", "dateafter": "2023-11-13", "datebefore": "2023-11-15",
                     "downloadsupper": "20", "downloadslower": "23", "ratingupper": "3.4", "ratinglower": "4.3",

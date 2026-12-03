@@ -101,14 +101,49 @@
 
 .fourcms-images .fourcms-images-result {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto 7rem minmax(0, 1fr) auto;
     align-items: start;
     gap: .75rem 1rem;
     padding: 1rem;
 }
 
-.fourcms-images .fourcms-images-result-with-preview {
-    grid-template-columns: auto 7rem minmax(0, 1fr) auto;
+.fourcms-images .fourcms-images-search-heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.fourcms-images .fourcms-images-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    width: fit-content;
+    min-width: 0;
+    margin: 0;
+    padding: .25rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface);
+}
+
+.fourcms-images-layout label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.5rem;
+    padding-inline: .875rem;
+    border-radius: var(--tblr-border-radius);
+    cursor: pointer;
+}
+
+.fourcms-images-layout label:has(:checked) {
+    background: var(--tblr-bg-surface-secondary);
+    font-weight: 650;
+}
+
+.fourcms-images .fourcms-images-result:has([data-fourcms-select-row]:checked) {
+    border-color: var(--tblr-primary);
+    box-shadow: inset .1875rem 0 var(--tblr-primary);
 }
 
 .fourcms-images :is(.fourcms-images-result, .fourcms-images-select-all) > .form-check-input {
@@ -126,7 +161,7 @@
     margin-inline-end: .5rem;
 }
 
-.fourcms-images .fourcms-images-preview {
+.fourcms-images :is(.fourcms-images-preview, .fourcms-images-no-preview) {
     display: block;
     width: 100%;
     max-width: 7rem;
@@ -134,6 +169,14 @@
     object-fit: contain;
     border-radius: var(--tblr-border-radius);
     background: var(--tblr-bg-surface-secondary);
+}
+
+.fourcms-images .fourcms-images-no-preview {
+    display: grid;
+    place-items: center;
+    padding: .5rem;
+    text-align: center;
+    color: var(--tblr-secondary-color);
 }
 
 .fourcms-images .fourcms-images-result-content {
@@ -158,6 +201,28 @@
 .fourcms-images .fourcms-images-status .badge {
     max-width: 100%;
     white-space: normal;
+    background: var(--tblr-bg-surface-secondary);
+    color: var(--tblr-body-color);
+}
+
+.fourcms-images .fourcms-images-status .fourcms-images-visible {
+    background: #e0f3e9;
+    color: #185439;
+}
+
+.fourcms-images .fourcms-images-status .fourcms-images-missing {
+    background: #fff0cb;
+    color: #694000;
+}
+
+[data-bs-theme="dark"] .fourcms-images .fourcms-images-status .fourcms-images-visible {
+    background: #193c35;
+    color: #abebca;
+}
+
+[data-bs-theme="dark"] .fourcms-images .fourcms-images-status .fourcms-images-missing {
+    background: #483815;
+    color: #ffda83;
 }
 
 .fourcms-images .fourcms-images-meta {
@@ -178,8 +243,19 @@
 }
 
 .fourcms-images .fourcms-images-files {
-    flex-basis: 100%;
     min-width: 0;
+    margin-block-start: .375rem;
+}
+
+.fourcms-images .fourcms-images-files summary {
+    width: fit-content;
+    padding-block: .375rem;
+    color: var(--tblr-link-color);
+    cursor: pointer;
+}
+
+.fourcms-images .fourcms-images-files .fourcms-images-meta {
+    margin-block-start: .25rem;
 }
 
 .fourcms-images .btn {
@@ -201,10 +277,6 @@
 
 @media (max-width: 760px) {
     .fourcms-images .fourcms-images-result {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .fourcms-images .fourcms-images-result-with-preview {
         grid-template-columns: auto 6rem minmax(0, 1fr);
     }
 
@@ -213,17 +285,80 @@
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
     .fourcms-images .fourcms-images-result {
         grid-template-columns: auto minmax(0, 1fr);
         padding: .75rem;
     }
 
-    .fourcms-images .fourcms-images-result-with-preview .fourcms-images-result-content {
-        grid-column: 2;
+    .fourcms-images :is(.fourcms-images-result-content, .fourcms-images-row-actions) {
+        grid-column: 1 / -1;
     }
 
     .fourcms-images .fourcms-images-pagination {
         justify-content: flex-start;
     }
+
+    .fourcms-images:has([name="images_layout"][value="list"]:checked) .fourcms-images-result {
+        grid-template-columns: auto 4rem minmax(0, 1fr);
+        gap: .625rem;
+    }
+
+    .fourcms-images:has([name="images_layout"][value="list"]:checked) .fourcms-images-result-content {
+        display: contents;
+    }
+
+    .fourcms-images:has([name="images_layout"][value="list"]:checked) .fourcms-images-result-content h3 {
+        align-self: center;
+    }
+
+    .fourcms-images:has([name="images_layout"][value="list"]:checked) :is(.fourcms-images-status, .fourcms-images-result-content > dl, .fourcms-images-files) {
+        grid-column: 1 / -1;
+        margin-block-start: 0;
+    }
+
+    .fourcms-images .fourcms-images-row-actions .btn {
+        flex: 1;
+        min-height: 2.75rem;
+    }
+}
+
+.fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-result {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    padding: .875rem;
+}
+
+.fourcms-images:has([name="images_layout"][value="grid"]:checked) :is(.fourcms-images-preview, .fourcms-images-no-preview) {
+    max-width: none;
+}
+
+.fourcms-images:has([name="images_layout"][value="grid"]:checked) :is(.fourcms-images-result-content, .fourcms-images-row-actions) {
+    grid-column: 1 / -1;
+}
+
+@supports not selector(:has(*)) {
+    .fourcms-images .fourcms-images-layout {
+        display: none;
+    }
+}
+
+.fourcms-images .btn-outline-danger {
+    color: #ae2534;
+    border-color: currentColor;
+}
+
+[data-bs-theme="dark"] .fourcms-images .btn-outline-danger {
+    color: #ff999f;
+}
+
+.fourcms-images .btn-outline-danger:is(:hover, :focus-visible, :active):enabled,
+.fourcms-images a.btn-outline-danger:is(:hover, :focus-visible, :active) {
+    background: #ae2534;
+    color: white;
+    border-color: #ae2534;
 }

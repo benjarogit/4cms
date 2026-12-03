@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-images-view.php",
-  "after": "bbd83fcd0384309ad0b047610bd651153edb397286bd9e59ad3bbf96d043b4b9",
-  "source": "fourcms-admin-images-view.php"
+  "after": "01644738de528feaeb137d444e33a68346456147e833e71582cb59f8866e1504",
+  "source": "fourcms-admin-images-view.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "bbd83fcd0384309ad0b047610bd651153edb397286bd9e59ad3bbf96d043b4b9"
+  ]
 }

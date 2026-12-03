@@ -77,7 +77,7 @@ function fourcmsImagesPreview(int $category, string $name): ?string
         ? ROOT_PATH . rtrim(THUMB_DIR, '/') . '/' . $category . '/' . rawurlencode($name) : null;
 }
 
-function fourcmsImagesCategories(): array
+function fourcmsImagesCategories(?int $branchRoot = null): array
 {
     $nodes = $names = [];
     $result = fourcmsImagesQuery('SELECT cat_id,cat_name,cat_parent_id FROM ' . CATEGORIES_TABLE);
@@ -86,7 +86,7 @@ function fourcmsImagesCategories(): array
         $nodes[$id] = (int) $row['cat_parent_id'];
         $names[$id] = $row['cat_name'];
     }
-    $paths = [];
+    $paths = $branch = [];
     foreach ($names as $id => $name) {
         $parts = [$name];
         $seen = [$id => true];
@@ -94,10 +94,14 @@ function fourcmsImagesCategories(): array
             $parts[] = $names[$parent];
             $seen[$parent] = true;
         }
+        // The cycle-safe path already contains every ancestor, including the row itself.
+        if ($branchRoot !== null && isset($seen[$branchRoot])) {
+            $branch[] = $id;
+        }
         $paths[$id] = implode(' / ', array_reverse($parts));
     }
     natcasesort($paths);
-    return [$paths, $names];
+    return [$paths, $names, $branch];
 }
 
 function fourcmsImagesList(array $input): never
@@ -140,15 +144,18 @@ function fourcmsImagesList(array $input): never
     $filters['direction'] = $filters['direction'] === 'ASC' ? 'ASC' : 'DESC';
     $limit = preg_match('/\A[1-9][0-9]{0,8}\z/', $filters['limitnumber']) ? min((int) $filters['limitnumber'], 100) : 50;
     $filters['limitnumber'] = (string) $limit;
+    $filters['include_children'] = ($input['include_children'] ?? '') === '1' ? '1' : '';
     $categories = [0 => $lang['all_categories']];
     try {
-        [$paths, $names] = fourcmsImagesCategories();
+        $root = $filters['include_children'] === '1' && $filters['cat_id'] !== '0' ? (int) $filters['cat_id'] : null;
+        [$paths, , $branch] = fourcmsImagesCategories($root);
         $categories += $paths;
         if (!isset($categories[$filters['cat_id']])) {
             $errors['cat_id'] = $lang['lostfield_error'];
         } elseif ($filters['cat_id'] !== '0') {
-            $where[] = 'i.cat_id = ?';
-            $parameters[] = (int) $filters['cat_id'];
+            $ids = $root === null ? [(int) $filters['cat_id']] : $branch;
+            $where[] = 'i.cat_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            array_push($parameters, ...$ids);
         }
         foreach (['image_id', 'image_name', 'image_description', 'image_keywords', 'image_media_file', 'image_thumb_file'] as $key) {
             $value = $filters[$key];
@@ -221,7 +228,7 @@ function fourcmsImagesList(array $input): never
     foreach ($rows as &$row) {
         $category = (int) $row['cat_id'];
         $file = $row['image_media_file'];
-        $row['category_name'] = $names[$category] ?? null;
+        $row['category_name'] = $paths[$category] ?? null;
         $row['media_state'] = match (true) {
             is_remote($file) || is_local_file($file) => 'reference',
             fourcmsImagesStoredFile(MEDIA_PATH, $category, $file) !== null => 'available',

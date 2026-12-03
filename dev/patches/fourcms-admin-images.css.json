@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-images.css",
-  "after": "f3051aaadced4dc1e4598a482003f571472d0010ff2439e1fd3921f26fb87add",
-  "source": "fourcms-admin-images.css"
+  "after": "51928e218c2383bc52154c4c5fb9183850e40802febdeac9d9278f200d01012d",
+  "source": "fourcms-admin-images.css",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "f3051aaadced4dc1e4598a482003f571472d0010ff2439e1fd3921f26fb87add"
+  ]
 }

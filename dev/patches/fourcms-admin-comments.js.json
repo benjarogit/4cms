@@ -1,14 +1,10 @@
 {
   "path": "admin/fourcms-admin-comments.js",
-  "after": "2794d1048f02ef79fc33b1a4607a143c332cd1c573176339d4d23b143b59fde8",
+  "after": "04c20821734b9c75967fd70dcbd466e536862a3e9380b231260f76fa3c683e95",
   "source": "fourcms-admin-comments.js",
-  "inputs": {
-    "df112bbbbc8129df14107584a6a76f5c1e6b2b76e844b1f709199997fb6c3faa": [
-      {
-        "offset": 0,
-        "length": 969,
-        "text": "(() => {\n    for (const form of document.querySelectorAll(\"[data-fourcms-bulk], [data-comments-bulk]\")) {\n        const selectAll = form.querySelector(\"[data-fourcms-select-all], [data-comments-select-all]\");\n        const rows = [...form.querySelectorAll('[data-fourcms-select-row], input[name=\"deletecomments[]\"]')];\n        const label = selectAll?.closest(\"label\");\n        if (!selectAll || !label || rows.length === 0) {\n            continue;\n        }\n\n        const updateSelection = () => {\n            const selected = rows.filter((checkbox) => checkbox.checked).length;\n            selectAll.checked = selected === rows.length;\n            selectAll.indeterminate = selected > 0 && selected < rows.length;\n        };\n        selectAll.addEventListener(\"change\", () => {\n            for (const checkbox of rows) {\n                checkbox.checked = selectAll.checked;\n            }\n            updateSelection();\n        });\n        for (const checkbox of rows) {\n            checkbox.addEventListener(\"change\", updateSelection);\n        }\n        window.addEventListener(\"pageshow\", updateSelection);\n        updateSelection();\n        label.hidden = false;\n    }\n})();\n"
-      }
-    ]
-  }
+  "replaceInputs": [
+    "df112bbbbc8129df14107584a6a76f5c1e6b2b76e844b1f709199997fb6c3faa",
+    "2794d1048f02ef79fc33b1a4607a143c332cd1c573176339d4d23b143b59fde8"
+  ],
+  "createIfMissing": true
 }
