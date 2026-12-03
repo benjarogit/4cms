@@ -14,9 +14,9 @@ function fourcmsAdminLabels(): array
 {
     global $config;
     return match ($config['language_dir'] ?? '') {
-        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Dunkles Design', 'Plugins', 'Zum Inhalt', 'Galerie'],
-        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Modo oscuro', 'Complementos', 'Ir al contenido', 'Galería'],
-        default => ['en', 'Administration', 'Overview', 'Menu', 'Dark mode', 'Plugins', 'Skip to content', 'Gallery'],
+        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel'],
+        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro'],
+        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark'],
     };
 }
 
@@ -42,7 +42,7 @@ function fourcmsAdminGroups(): array
         [$lang['nav_categories_main'], [
             [$lang['nav_categories_edit'], 'categories.php?action=modifycats'],
             [$lang['nav_categories_add'], 'categories.php?action=addcat'],
-        ]],
+        ], 'categories'],
         [$lang['nav_images_main'], [
             [$lang['nav_images_edit'], 'images.php?action=modifyimages'],
             [$lang['nav_images_add'], 'images.php?action=addimages'],
@@ -50,21 +50,21 @@ function fourcmsAdminGroups(): array
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],
-        ]],
+        ], 'images'],
         [$lang['nav_comments_main'], [
             [$lang['nav_comments_edit'], 'comments.php?action=modifycomments'],
-        ]],
+        ], 'comments'],
         [$lang['nav_users_main'], [
             [$lang['nav_users_edit'], 'users.php?action=modifyusers'],
             [$lang['nav_usergroups'], 'usergroups.php?action=modifygroups'],
-        ]],
+        ], 'users'],
         [$lang['nav_general_main'], [
             [$lang['nav_general_settings'], 'settings.php?action=modifysettings'],
             [$lang['nav_general_templates'], 'templates.php?action=modifytemplates'],
             [$lang['nav_general_backup'], 'backup.php?action=modifybackups'],
             [$lang['nav_general_stats'], 'stats.php?action=resetstats'],
             ['PHP', 'phpinfo.php'],
-        ]],
+        ], 'settings'],
     ];
 
     if (!defined('USER_INTEGRATION')) {
@@ -73,7 +73,7 @@ function fourcmsAdminGroups(): array
     }
     $plugins = fourcmsAdminPlugins();
     if ($plugins !== []) {
-        $groups[] = [fourcmsAdminLabels()[5], $plugins];
+        $groups[] = [fourcmsAdminLabels()[5], $plugins, 'plugins'];
     }
     return $groups;
 }
@@ -129,20 +129,36 @@ function fourcmsAdminScript(): string
     return basename(dirname($script)) === 'plugins' ? 'plugins/' . $file : $file;
 }
 
+function fourcmsAdminIcon(string $name): void
+{
+    $paths = match ($name) {
+        'overview' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M11 9v11"/>',
+        'categories' => '<path d="M3 8V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M4 10h16l-2 9H3z"/>',
+        'images' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.25"/><path d="m4 17 5-4 3 2 4-5 5 5"/>',
+        'comments' => '<path d="M21 5v11H10l-5 4v-4H3V5zM7 9h10M7 12h7"/>',
+        'users' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>',
+        'settings' => '<path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h3m4 0h9M10 4v4m4 2v4m-7 2v4"/>',
+        'plugins' => '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/><path d="M17 4v6m-3-3h6"/>',
+        'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    };
+    echo '<svg class="fourcms-acp-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">', $paths, '</svg>';
+}
+
 function fourcmsAdminOpen(): void
 {
     global $action, $lang, $site_sess, $user_info;
 
-    [, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel] = fourcmsAdminLabels();
+    [, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel, $system, $light, $dark] = fourcmsAdminLabels();
     $escape = 'fourcmsAdminEscape';
     $signedIn = ($user_info['user_level'] ?? null) == ADMIN && !defined('FOURCMS_ACP_SIGNIN');
     $current = fourcmsAdminScript();
     $groups = $signedIn ? fourcmsAdminGroups() : [];
     $currentGroup = '';
+    $currentSection = '';
     $currentLabel = $overview;
     $currentRoute = '';
     $exactRoute = false;
-    foreach ($groups as [$group, $links]) {
+    foreach ($groups as [$group, $links, $section]) {
         foreach ($links as [$label, $url]) {
             if (parse_url($url, PHP_URL_PATH) === $current) {
                 parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $parameters);
@@ -151,6 +167,7 @@ function fourcmsAdminOpen(): void
                     continue;
                 }
                 $currentGroup = $group;
+                $currentSection = $section;
                 $currentLabel = $label;
                 $currentRoute = $url;
                 if ($exactRoute) {
@@ -174,7 +191,14 @@ function fourcmsAdminOpen(): void
         </a>
         <div class="fourcms-acp-tools">
             <a class="btn btn-ghost-secondary" href="<?= $gallery ?>"><?= $escape($galleryLabel) ?></a>
-            <button type="button" class="btn btn-ghost-secondary" data-acp-theme aria-pressed="false" hidden><?= $escape($appearance) ?></button>
+            <label class="fourcms-acp-theme" data-acp-theme-control hidden>
+                <span class="fourcms-acp-theme-label"><?= $escape($appearance) ?></span>
+                <select class="form-select" data-acp-theme>
+                    <option value="system"><?= $escape($system) ?></option>
+                    <option value="light"><?= $escape($light) ?></option>
+                    <option value="dark"><?= $escape($dark) ?></option>
+                </select>
+            </label>
             <?php if ($signedIn): ?>
                 <form method="post" action="<?= $escape($site_sess->url(ROOT_PATH . 'admin/index.php', '&')) ?>">
                     <button class="btn btn-ghost-secondary" type="submit" name="logout" value="1"><?= $escape($lang['logout'] ?? 'Sign out') ?></button>
@@ -184,26 +208,43 @@ function fourcmsAdminOpen(): void
     </header>
     <?php if ($signedIn): ?>
         <details class="fourcms-acp-sidebar" open>
-            <summary><?= $escape($menu) ?></summary>
+            <summary class="fourcms-acp-menu">
+                <?php fourcmsAdminIcon('menu'); ?>
+                <span><?= $escape($menu) ?></span>
+            </summary>
             <nav aria-label="<?= $escape($admin) ?>">
-                <a class="fourcms-acp-link" href="<?= $home ?>"<?= $current === 'home.php' ? ' aria-current="page"' : '' ?>><?= $escape($overview) ?></a>
-                <?php foreach ($groups as [$group, $links]): ?>
-                    <div class="fourcms-acp-group">
-                        <p><?= $escape($group) ?></p>
-                        <?php foreach ($links as [$label, $path]): ?>
-                            <a class="fourcms-acp-link" href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $path, '&')) ?>"<?= $path === $currentRoute ? ($exactRoute ? ' aria-current="page"' : ' aria-current="location"') : '' ?>><?= $escape($label) ?></a>
-                        <?php endforeach; ?>
-                    </div>
+                <a class="fourcms-acp-link fourcms-acp-overview" href="<?= $home ?>"<?= $current === 'home.php' ? ' aria-current="page"' : '' ?>>
+                    <?php fourcmsAdminIcon('overview'); ?>
+                    <span><?= $escape($overview) ?></span>
+                </a>
+                <?php foreach ($groups as [$group, $links, $section]): ?>
+                    <?php $activeSection = $section === $currentSection; ?>
+                    <details class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>"<?= $activeSection ? ' open' : '' ?>>
+                        <summary>
+                            <?php fourcmsAdminIcon($section); ?>
+                            <span><?= $escape($group) ?></span>
+                        </summary>
+                        <div class="fourcms-acp-group-links">
+                            <?php foreach ($links as [$label, $path]): ?>
+                                <a class="fourcms-acp-link" href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $path, '&')) ?>"<?= $path === $currentRoute ? ($exactRoute ? ' aria-current="page"' : ' aria-current="location"') : '' ?>><?= $escape($label) ?></a>
+                            <?php endforeach; ?>
+                        </div>
+                    </details>
                 <?php endforeach; ?>
             </nav>
         </details>
     <?php endif; ?>
     <main id="acp-content" class="fourcms-acp-main" tabindex="-1">
         <?php if ($signedIn): ?>
-            <?php if ($currentGroup !== ''): ?>
-                <ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= $home ?>"><?= $escape($overview) ?></a></li><li class="breadcrumb-item active" aria-current="page"><?= $escape($currentGroup) ?></li></ol>
-            <?php endif; ?>
-            <h1 class="fourcms-acp-title"><?= $escape($currentLabel) ?></h1>
+            <header class="fourcms-acp-pagehead">
+                <?php if ($currentGroup !== ''): ?>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="<?= $home ?>"><?= $escape($overview) ?></a></li>
+                        <li class="breadcrumb-item active"><?= $escape($currentGroup) ?></li>
+                    </ol>
+                <?php endif; ?>
+                <h1 class="fourcms-acp-title"><?= $escape($currentLabel) ?></h1>
+            </header>
         <?php endif; ?>
 <?php
 }

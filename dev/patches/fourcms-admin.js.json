@@ -1,5 +1,39 @@
 {
   "path": "admin/fourcms-admin.js",
-  "after": "9fef1c166ca92ffe2422464321daac17d2d4e8bc5f0f2ad108c044a1f3828d00",
-  "source": "fourcms-admin.js"
+  "after": "a981d31d20b71b8faeebec3849da87de9a24db15f217f34f172889bc30e09b22",
+  "source": "fourcms-admin.js",
+  "inputs": {
+    "9fef1c166ca92ffe2422464321daac17d2d4e8bc5f0f2ad108c044a1f3828d00": [
+      {
+        "offset": 1159,
+        "length": 143,
+        "text": "    document.addEventListener(\"DOMContentLoaded\", () => {\n        appearance = document.querySelector(\"select[data-acp-theme]\");\n        if (appearance) {\n            const control = appearance.closest(\"[data-acp-theme-control]\");\n            applyTheme();\n            if (control) {\n                control.hidden = false;\n            }\n            appearance.addEventListener(\"change\", () => {\n                if (preferences.has(appearance.value)) {\n                    preferred = appearance.value;\n                    savePreference(preferred);\n                }\n                applyTheme();\n            });\n        }\n\n        const sidebar = document.querySelector(\".fourcms-acp-sidebar\");\n        if (sidebar) {\n            const compact = window.matchMedia(\"(max-width: 760px)\");\n            const adapt = () => { sidebar.open = !compact.matches; };\n            compact.addEventListener(\"change\", adapt);\n            adapt();\n        }\n    });\n"
+      },
+      {
+        "offset": 1154,
+        "length": 4,
+        "text": "    window.addEventListener(\"pageshow\", () => {\n        if (!volatileOverride) {\n            preferred = readPreference() ?? preferred;\n        }\n        applyTheme();\n    });\n"
+      },
+      {
+        "offset": 705,
+        "length": 441,
+        "text": "    function applyTheme() {\n        const resolved = preferred === \"system\" ? (systemTheme.matches ? \"dark\" : \"light\") : preferred;\n        root.dataset.fourcmsTheme = preferred;\n        root.dataset.bsTheme = resolved;\n        if (appearance) {\n            appearance.value = preferred;\n        }\n    }\n\n    function savePreference(value) {\n        let persisted = false;\n        volatileOverride = false;\n        try {\n            localStorage.setItem(storageKey, value);\n            persisted = true;\n        } catch {\n            // Fall back to the current tab if this origin cannot store a preference.\n        }\n        try {\n            if (persisted) {\n                sessionStorage.removeItem(fallbackKey);\n            } else {\n                sessionStorage.setItem(fallbackKey, value);\n            }\n            sessionStorage.removeItem(storageKey);\n        } catch {\n            // The selected mode remains active for the current page.\n            volatileOverride = !persisted;\n        }\n    }\n\n    const previous = readStorage(\"sessionStorage\", storageKey).value;\n    const shared = readStorage(\"localStorage\", storageKey).value;\n    const fallback = readStorage(\"sessionStorage\", fallbackKey).value;\n    if (previous !== null && shared === null && fallback === null) {\n        savePreference(previous);\n        preferred = previous;\n    } else {\n        preferred = readPreference() ?? preferred;\n    }\n    applyTheme();\n    systemTheme.addEventListener(\"change\", applyTheme);\n    window.addEventListener(\"storage\", event => {\n        if (event.key === storageKey || event.key === null) {\n            volatileOverride = false;\n            preferred = readPreference() ?? preferred;\n            applyTheme();\n        }\n"
+      },
+      {
+        "offset": 449,
+        "length": 255,
+        "text": "    function readPreference() {\n        const fallback = readStorage(\"sessionStorage\", fallbackKey);\n        const shared = readStorage(\"localStorage\", storageKey);\n        return fallback.value ?? shared.value ?? (fallback.available || shared.available ? \"system\" : null);\n    }\n"
+      },
+      {
+        "offset": 290,
+        "length": 158,
+        "text": "    function readStorage(storage, key) {\n        try {\n            const value = window[storage].getItem(key);\n            return { available: true, value: preferences.has(value) ? value : null };\n        } catch {\n            return { available: false, value: null };\n        }\n    }\n"
+      },
+      {
+        "offset": 9,
+        "length": 280,
+        "text": "    const storageKey = \"fourcms.acp.theme\";\n    const fallbackKey = \"fourcms.acp.theme.fallback\";\n    const preferences = new Set([\"system\", \"light\", \"dark\"]);\n    const systemTheme = window.matchMedia(\"(prefers-color-scheme: dark)\");\n    const root = document.documentElement;\n    let preferred = \"system\";\n    let volatileOverride = false;\n    let appearance;\n"
+      }
+    ]
+  }
 }

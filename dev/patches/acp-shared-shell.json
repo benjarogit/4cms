@@ -1,6 +1,6 @@
 {
   "path": "admin/admin_functions.php",
-  "after": "d86440500f94ae053bdb2c24bfe443086d834cb64d9dc9dd465b22523e33376c",
+  "after": "afbe3627b6735dbfff02eaee882fc48f81f687adfeb72a0040cf1473b6af6725",
   "inputs": {
     "0f00d64932795a50a81e093caf393e21ba34550261c326f81fea75b9304f5048": [
       {
@@ -21,7 +21,7 @@
       {
         "offset": 8529,
         "length": 76,
-        "text": "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <link rel=\"stylesheet\" href=\"<?= ROOT_PATH ?>admin/fourcms-tabler.min.css\">\n    <link rel=\"stylesheet\" href=\"<?= ROOT_PATH ?>admin/fourcms-admin.css\">\n    <script defer src=\"<?= ROOT_PATH ?>admin/fourcms-admin.js\"></script>"
+        "text": "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <script src=\"<?= ROOT_PATH ?>admin/fourcms-admin.js\"></script>\n    <link rel=\"stylesheet\" href=\"<?= ROOT_PATH ?>admin/fourcms-tabler.min.css\">\n    <link rel=\"stylesheet\" href=\"<?= ROOT_PATH ?>admin/fourcms-admin.css\">"
       },
       {
         "offset": 8268,
@@ -32,6 +32,18 @@
         "offset": 6526,
         "length": 46,
         "text": "require_once ROOT_PATH . 'admin/fourcms-admin-shell.php';\n\nfunction show_admin_header($headinsert = \"\") {"
+      }
+    ],
+    "d86440500f94ae053bdb2c24bfe443086d834cb64d9dc9dd465b22523e33376c": [
+      {
+        "offset": 8826,
+        "length": 73,
+        "text": ""
+      },
+      {
+        "offset": 8672,
+        "length": 0,
+        "text": "    <script src=\"<?= ROOT_PATH ?>admin/fourcms-admin.js\"></script>\n"
       }
     ]
   }

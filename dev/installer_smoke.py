@@ -55,6 +55,26 @@ def check_dashboard(request, query, site):
     status, empty, _ = request("/admin/home.php")
     require(status == 200 and empty.count("No entries found.") == 5,
             "The empty ACP dashboard did not render all ranking states.")
+    require("The review queue is empty." in empty and 'id="dashboard-review"' in empty,
+            "The empty dashboard did not explain its review state.")
+    theme = re.search(r'<select[^>]*data-acp-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
+    initializer = re.search(r'<script src="[^"]*admin/fourcms-admin\.js"></script>', empty)
+    stylesheet = re.search(r'<link rel="stylesheet" href="[^"]*admin/fourcms-tabler\.min\.css">', empty)
+    require(theme and re.findall(r'<option value="([^"]+)"', theme[1]) == ["system", "light", "dark"]
+            and initializer and stylesheet and initializer.start() < stylesheet.start(),
+            "The ACP did not provide three theme choices with an early theme initializer.")
+    navigation = re.search(r'<nav aria-label="Administration">(.*?)</nav>', empty, re.DOTALL)
+    targets = {
+        "home.php", "categories.php?action=modifycats", "categories.php?action=addcat", "images.php?action=modifyimages",
+        "images.php?action=addimages", "validateimages.php?action=validateimages", "checkimages.php?action=checkimages",
+        "thumbnailer.php?action=checkthumbnails", "resizer.php?action=selectoptions", "comments.php?action=modifycomments",
+        "users.php?action=modifyusers", "users.php?action=addusers", "usergroups.php?action=modifygroups",
+        "email.php?action=emailusers", "settings.php?action=modifysettings", "templates.php?action=modifytemplates",
+        "backup.php?action=modifybackups", "stats.php?action=resetstats", "phpinfo.php",
+    }
+    require(navigation and all(f'../admin/{target}"' in navigation[1] for target in targets)
+            and len(re.findall(r'<details class="fourcms-acp-group', navigation[1])) >= 5,
+            "Grouped navigation lost a standard administration action.")
     require(request("/admin/fourcms-admin-dashboard.php")[0] == 404,
             "The dashboard module was served outside the shared administration entry.")
     status, signin, _ = request("/admin/home.php", jar="/tmp/dashboard-guest.cookies")
@@ -97,7 +117,8 @@ def check_dashboard(request, query, site):
     require(counts and re.findall(r"<dd>(\d+)</dd>", counts[1]) == ["1", "5", "2"],
             "The dashboard counted categories, active images or users incorrectly.")
     require('Pending image uploads <span class="badge">1</span>' in dashboard
-            and 'href="validateimages.php?action=validateimages"' in dashboard,
+            and 'href="validateimages.php?action=validateimages"' in dashboard
+            and "Review pending uploads before they appear in the gallery." in dashboard,
             "The dashboard did not count pending uploads separately or provide the review link.")
     require(f"{expected_size:.1f}\u00a0KB" in dashboard, "The media size followed the directory symlink.")
     rankings = re.findall(r'<ol class="fourcms-dashboard-ranked">(.*?)</ol>', dashboard, re.DOTALL)

@@ -1,5 +1,64 @@
 {
   "path": "admin/fourcms-admin-dashboard.php",
-  "after": "b2b62e7e1cec98d97ff8d38208a62f765465da69ffd45aece56859f07b6fc359",
-  "source": "fourcms-admin-dashboard.php"
+  "after": "dd9879cf706f89101dcedb94b03eda741f2a916d9a37c67f807cba6bcc4e1a20",
+  "source": "fourcms-admin-dashboard.php",
+  "inputs": {
+    "b2b62e7e1cec98d97ff8d38208a62f765465da69ffd45aece56859f07b6fc359": [
+      {
+        "offset": 14078,
+        "length": 1490,
+        "text": "                <div class=\"fourcms-dashboard-ranking\">\n                    <h3><?= $escape($title) ?></h3>\n                    <?php if ($total !== null): ?><p class=\"fourcms-dashboard-muted\"><?= $escape($lang['homestats_total'] . ' ' . $total) ?></p><?php endif; ?>\n                    <?php if ($rows === []): ?>\n                        <p class=\"fourcms-dashboard-muted mb-0\"><?= $escape($lang['no_search_results']) ?></p>\n                    <?php else: ?>\n                        <?php $best = (float) $rows[0]['score']; ?>\n                        <ol class=\"fourcms-dashboard-ranked\">\n                            <?php foreach ($rows as $row): ?>\n                                <li>\n                                    <div>\n                                        <a href=\"<?= fourcmsDashboardHref($row['route'], true) ?>\"><?= format_text($row['name'], 2) ?></a>\n                                        <data value=\"<?= $escape((string) $row['score']) ?>\"><?= $escape((string) $row['score']) ?></data>\n                                    </div>\n                                    <meter aria-hidden=\"true\" min=\"0\" max=\"<?= $best > 0 ? $best : 1 ?>\" value=\"<?= max(0.0, (float) $row['score']) ?>\"></meter>\n                                </li>\n                            <?php endforeach; ?>\n                        </ol>\n                    <?php endif; ?>\n"
+      },
+      {
+        "offset": 13837,
+        "length": 51,
+        "text": "    <section class=\"card fourcms-dashboard-reports\" aria-labelledby=\"dashboard-rankings\">\n"
+      },
+      {
+        "offset": 9532,
+        "length": 66,
+        "text": "        <section class=\"card fourcms-dashboard-activity\" aria-labelledby=\"dashboard-online\">\n"
+      },
+      {
+        "offset": 9260,
+        "length": 30,
+        "text": "        </section>\n    </div>\n"
+      },
+      {
+        "offset": 8483,
+        "length": 103,
+        "text": "        </section>\n        <section class=\"card fourcms-dashboard-inventory\" aria-labelledby=\"dashboard-stats\">\n            <h2 id=\"dashboard-stats\"><?= $escape($lang['headline_stats']) ?></h2>\n            <dl class=\"fourcms-dashboard-counts\">\n                <?php foreach ([[$lang['categories'], count($cat_cache)], [$lang['images'], $images], [$lang['users'], $users]] as [$label, $count]): ?>\n                    <div><dt><?= $escape($label) ?></dt><dd><?= $count ?></dd></div>\n                <?php endforeach; ?>\n            </dl>\n            <h3><?= $escape($storageLabel) ?></h3>\n            <dl class=\"fourcms-dashboard-storage\">\n"
+      },
+      {
+        "offset": 8197,
+        "length": 267,
+        "text": "                <h2 id=\"dashboard-review\"><?= $escape($pendingLabel) ?> <span class=\"badge\"><?= $pending ?></span></h2>\n                <p><?= $escape($pending === 0 ? $emptyQueue : $reviewQueue) ?></p>\n                <a class=\"btn\" href=\"<?= fourcmsDashboardHref('validateimages.php?action=validateimages') ?>\"><?= $escape($lang['nav_images_validate']) ?> <span aria-hidden=\"true\">&rarr;</span></a>\n"
+      },
+      {
+        "offset": 7578,
+        "length": 583,
+        "text": "    <div class=\"fourcms-dashboard-start\">\n        <section class=\"card fourcms-dashboard-review\" aria-labelledby=\"dashboard-review\">\n"
+      },
+      {
+        "offset": 6420,
+        "length": 154,
+        "text": "    [$rankingsLabel, $pageLabel, $unavailable, $administrator, $invisible, $noSessions, $pendingLabel, $onlineFormat,\n        $emptyQueue, $reviewQueue, $storageLabel] = fourcmsDashboardLabels();\n"
+      },
+      {
+        "offset": 826,
+        "length": 0,
+        "text": "            'The review queue is empty.', 'Review pending uploads before they appear in the gallery.', 'Storage',\n"
+      },
+      {
+        "offset": 614,
+        "length": 0,
+        "text": "            'La cola está vacía.', 'Revisa las subidas pendientes antes de que aparezcan en la galería.', 'Almacenamiento',\n"
+      },
+      {
+        "offset": 380,
+        "length": 0,
+        "text": "            'Die Warteschlange ist leer.', 'Prüfe die ausstehenden Uploads, bevor sie in der Galerie erscheinen.', 'Speicher',\n"
+      }
+    ]
+  }
 }

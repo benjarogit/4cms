@@ -1,40 +1,107 @@
 (() => {
-  const appearance = document.querySelector("[data-acp-theme]");
-  const sidebar = document.querySelector(".fourcms-acp-sidebar");
-  const compact = window.matchMedia("(max-width: 760px)");
-  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-  let preferred;
+    const storageKey = "fourcms.acp.theme";
+    const fallbackKey = "fourcms.acp.theme.fallback";
+    const preferences = new Set(["system", "light", "dark"]);
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const root = document.documentElement;
+    let preferred = "system";
+    let volatileOverride = false;
+    let appearance;
 
-  try {
-    preferred = sessionStorage.getItem("fourcms.acp.theme");
-  } catch {
-    // The system preference remains usable when storage is unavailable.
-  }
+    function readStorage(storage, key) {
+        try {
+            const value = window[storage].getItem(key);
+            return { available: true, value: preferences.has(value) ? value : null };
+        } catch {
+            return { available: false, value: null };
+        }
+    }
 
-  const applyTheme = () => {
-    const dark = preferred === "dark" || (preferred !== "light" && systemTheme.matches);
-    document.documentElement.dataset.bsTheme = dark ? "dark" : "light";
-    appearance?.setAttribute("aria-pressed", String(dark));
-  };
+    function readPreference() {
+        const fallback = readStorage("sessionStorage", fallbackKey);
+        const shared = readStorage("localStorage", storageKey);
+        return fallback.value ?? shared.value ?? (fallback.available || shared.available ? "system" : null);
+    }
 
-  applyTheme();
-  systemTheme.addEventListener("change", applyTheme);
-  if (appearance) {
-    appearance.hidden = false;
-    appearance.addEventListener("click", () => {
-      preferred = document.documentElement.dataset.bsTheme === "dark" ? "light" : "dark";
-      applyTheme();
-      try {
-        sessionStorage.setItem("fourcms.acp.theme", preferred);
-      } catch {
-        // The current page still reflects the chosen theme.
-      }
+    function applyTheme() {
+        const resolved = preferred === "system" ? (systemTheme.matches ? "dark" : "light") : preferred;
+        root.dataset.fourcmsTheme = preferred;
+        root.dataset.bsTheme = resolved;
+        if (appearance) {
+            appearance.value = preferred;
+        }
+    }
+
+    function savePreference(value) {
+        let persisted = false;
+        volatileOverride = false;
+        try {
+            localStorage.setItem(storageKey, value);
+            persisted = true;
+        } catch {
+            // Fall back to the current tab if this origin cannot store a preference.
+        }
+        try {
+            if (persisted) {
+                sessionStorage.removeItem(fallbackKey);
+            } else {
+                sessionStorage.setItem(fallbackKey, value);
+            }
+            sessionStorage.removeItem(storageKey);
+        } catch {
+            // The selected mode remains active for the current page.
+            volatileOverride = !persisted;
+        }
+    }
+
+    const previous = readStorage("sessionStorage", storageKey).value;
+    const shared = readStorage("localStorage", storageKey).value;
+    const fallback = readStorage("sessionStorage", fallbackKey).value;
+    if (previous !== null && shared === null && fallback === null) {
+        savePreference(previous);
+        preferred = previous;
+    } else {
+        preferred = readPreference() ?? preferred;
+    }
+    applyTheme();
+    systemTheme.addEventListener("change", applyTheme);
+    window.addEventListener("storage", event => {
+        if (event.key === storageKey || event.key === null) {
+            volatileOverride = false;
+            preferred = readPreference() ?? preferred;
+            applyTheme();
+        }
     });
-  }
+    window.addEventListener("pageshow", () => {
+        if (!volatileOverride) {
+            preferred = readPreference() ?? preferred;
+        }
+        applyTheme();
+    });
 
-  if (sidebar) {
-    const adapt = () => { sidebar.open = !compact.matches; };
-    compact.addEventListener("change", adapt);
-    adapt();
-  }
+    document.addEventListener("DOMContentLoaded", () => {
+        appearance = document.querySelector("select[data-acp-theme]");
+        if (appearance) {
+            const control = appearance.closest("[data-acp-theme-control]");
+            applyTheme();
+            if (control) {
+                control.hidden = false;
+            }
+            appearance.addEventListener("change", () => {
+                if (preferences.has(appearance.value)) {
+                    preferred = appearance.value;
+                    savePreference(preferred);
+                }
+                applyTheme();
+            });
+        }
+
+        const sidebar = document.querySelector(".fourcms-acp-sidebar");
+        if (sidebar) {
+            const compact = window.matchMedia("(max-width: 760px)");
+            const adapt = () => { sidebar.open = !compact.matches; };
+            compact.addEventListener("change", adapt);
+            adapt();
+        }
+    });
 })();

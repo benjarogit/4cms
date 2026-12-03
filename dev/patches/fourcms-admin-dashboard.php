@@ -11,14 +11,17 @@ function fourcmsDashboardLabels(): array
         'de' => [
             'Ranglisten', 'Seite', 'Nicht verfügbar', 'Administrator', 'Unsichtbar',
             'Keine aktuellen Sitzungen.', 'Bilder zur Freischaltung', 'Online %d · Registriert %d · Gäste %d',
+            'Die Warteschlange ist leer.', 'Prüfe die ausstehenden Uploads, bevor sie in der Galerie erscheinen.', 'Speicher',
         ],
         'es' => [
             'Clasificaciones', 'Página', 'No disponible', 'Administrador', 'Invisible',
             'No hay sesiones recientes.', 'Imágenes pendientes', 'En línea %d · Registrados %d · Invitados %d',
+            'La cola está vacía.', 'Revisa las subidas pendientes antes de que aparezcan en la galería.', 'Almacenamiento',
         ],
         default => [
             'Rankings', 'Page', 'Unavailable', 'Administrator', 'Invisible',
             'No recent sessions.', 'Pending image uploads', 'Online %d · Registered %d · Guests %d',
+            'The review queue is empty.', 'Review pending uploads before they appear in the gallery.', 'Storage',
         ],
     };
 }
@@ -153,8 +156,8 @@ function fourcmsDashboardRender(): void
 {
     global $site_db, $cat_cache, $lang, $config, $user_profile_link;
 
-    [$rankingsLabel, $pageLabel, $unavailable, $administrator, $invisible, $noSessions, $pendingLabel, $onlineFormat]
-        = fourcmsDashboardLabels();
+    [$rankingsLabel, $pageLabel, $unavailable, $administrator, $invisible, $noSessions, $pendingLabel, $onlineFormat,
+        $emptyQueue, $reviewQueue, $storageLabel] = fourcmsDashboardLabels();
     $escape = 'fourcmsAdminEscape';
     $images = array_sum(array_column($cat_cache, 'num_images'));
     $pending = (int) $site_db->query_firstrow('SELECT COUNT(*) AS quantity FROM ' . IMAGES_TEMP_TABLE)['quantity'];
@@ -173,24 +176,23 @@ function fourcmsDashboardRender(): void
     $rankings = fourcmsDashboardRankings();
     ?>
 <div class="fourcms-dashboard">
-    <section aria-labelledby="dashboard-stats">
-        <h2 id="dashboard-stats"><?= $escape($lang['headline_stats']) ?></h2>
-        <dl class="fourcms-dashboard-counts">
-            <?php foreach ([[$lang['categories'], count($cat_cache)], [$lang['images'], $images], [$lang['users'], $users]] as [$label, $count]): ?>
-                <div class="card card-body">
-                    <dt><?= $escape($label) ?></dt>
-                    <dd><?= $count ?></dd>
-                </div>
-            <?php endforeach; ?>
-        </dl>
-        <div class="card fourcms-dashboard-review">
+    <div class="fourcms-dashboard-start">
+        <section class="card fourcms-dashboard-review" aria-labelledby="dashboard-review">
             <div class="card-body">
-                <p><?= $escape($pendingLabel) ?> <span class="badge"><?= $pending ?></span></p>
-                <a class="btn btn-primary" href="<?= fourcmsDashboardHref('validateimages.php?action=validateimages') ?>"><?= $escape($lang['nav_images_validate']) ?></a>
+                <h2 id="dashboard-review"><?= $escape($pendingLabel) ?> <span class="badge"><?= $pending ?></span></h2>
+                <p><?= $escape($pending === 0 ? $emptyQueue : $reviewQueue) ?></p>
+                <a class="btn" href="<?= fourcmsDashboardHref('validateimages.php?action=validateimages') ?>"><?= $escape($lang['nav_images_validate']) ?> <span aria-hidden="true">&rarr;</span></a>
             </div>
-        </div>
-        <div class="card">
-            <dl class="card-body fourcms-dashboard-storage">
+        </section>
+        <section class="card fourcms-dashboard-inventory" aria-labelledby="dashboard-stats">
+            <h2 id="dashboard-stats"><?= $escape($lang['headline_stats']) ?></h2>
+            <dl class="fourcms-dashboard-counts">
+                <?php foreach ([[$lang['categories'], count($cat_cache)], [$lang['images'], $images], [$lang['users'], $users]] as [$label, $count]): ?>
+                    <div><dt><?= $escape($label) ?></dt><dd><?= $count ?></dd></div>
+                <?php endforeach; ?>
+            </dl>
+            <h3><?= $escape($storageLabel) ?></h3>
+            <dl class="fourcms-dashboard-storage">
                 <div><dt><?= $escape($lang['media_directory']) ?></dt><dd><?= $escape($mediaSize) ?></dd></div>
                 <div><dt><?= $escape($lang['thumb_directory']) ?></dt><dd><?= $escape($thumbnailSize) ?></dd></div>
                 <div>
@@ -203,14 +205,14 @@ function fourcmsDashboardRender(): void
                     </dd>
                 </div>
             </dl>
-        </div>
-    </section>
+        </section>
+    </div>
     <?php if (!defined('USER_INTEGRATION')): ?>
         <?php
         [$members, $guests] = fourcmsDashboardOnlineRows();
         $online = sprintf($onlineFormat, count($members) + count($guests), count($members), count($guests));
         ?>
-        <section class="card" aria-labelledby="dashboard-online">
+        <section class="card fourcms-dashboard-activity" aria-labelledby="dashboard-online">
             <div class="card-body">
                 <h2 id="dashboard-online"><?= $escape($lang['headline_whosonline']) ?></h2>
                 <p class="fourcms-dashboard-muted"><?= $escape($online) ?></p>
@@ -270,31 +272,29 @@ function fourcmsDashboardRender(): void
             </div>
         </section>
     <?php endif; ?>
-    <section aria-labelledby="dashboard-rankings">
+    <section class="card fourcms-dashboard-reports" aria-labelledby="dashboard-rankings">
         <h2 id="dashboard-rankings"><?= $escape($rankingsLabel) ?></h2>
         <div class="fourcms-dashboard-rankings">
             <?php foreach ($rankings as [$title, $total, $rows]): ?>
-                <div class="card">
-                    <div class="card-body">
-                        <h3><?= $escape($title) ?></h3>
-                        <?php if ($total !== null): ?><p class="fourcms-dashboard-muted"><?= $escape($lang['homestats_total'] . ' ' . $total) ?></p><?php endif; ?>
-                        <?php if ($rows === []): ?>
-                            <p class="fourcms-dashboard-muted mb-0"><?= $escape($lang['no_search_results']) ?></p>
-                        <?php else: ?>
-                            <?php $best = (float) $rows[0]['score']; ?>
-                            <ol class="fourcms-dashboard-ranked">
-                                <?php foreach ($rows as $row): ?>
-                                    <li>
-                                        <div>
-                                            <a href="<?= fourcmsDashboardHref($row['route'], true) ?>"><?= format_text($row['name'], 2) ?></a>
-                                            <data value="<?= $escape((string) $row['score']) ?>"><?= $escape((string) $row['score']) ?></data>
-                                        </div>
-                                        <meter aria-hidden="true" min="0" max="<?= $best > 0 ? $best : 1 ?>" value="<?= max(0.0, (float) $row['score']) ?>"></meter>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ol>
-                        <?php endif; ?>
-                    </div>
+                <div class="fourcms-dashboard-ranking">
+                    <h3><?= $escape($title) ?></h3>
+                    <?php if ($total !== null): ?><p class="fourcms-dashboard-muted"><?= $escape($lang['homestats_total'] . ' ' . $total) ?></p><?php endif; ?>
+                    <?php if ($rows === []): ?>
+                        <p class="fourcms-dashboard-muted mb-0"><?= $escape($lang['no_search_results']) ?></p>
+                    <?php else: ?>
+                        <?php $best = (float) $rows[0]['score']; ?>
+                        <ol class="fourcms-dashboard-ranked">
+                            <?php foreach ($rows as $row): ?>
+                                <li>
+                                    <div>
+                                        <a href="<?= fourcmsDashboardHref($row['route'], true) ?>"><?= format_text($row['name'], 2) ?></a>
+                                        <data value="<?= $escape((string) $row['score']) ?>"><?= $escape((string) $row['score']) ?></data>
+                                    </div>
+                                    <meter aria-hidden="true" min="0" max="<?= $best > 0 ? $best : 1 ?>" value="<?= max(0.0, (float) $row['score']) ?>"></meter>
+                                </li>
+                            <?php endforeach; ?>
+                        </ol>
+                    <?php endif; ?>
                 </div>
             <?php endforeach; ?>
         </div>
