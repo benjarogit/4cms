@@ -2,16 +2,24 @@
 
 declare(strict_types=1);
 
-function planLocalPatches(string $site): array
+function localPatchManifests(): array
 {
-    $changes = [];
     $manifests = glob(__DIR__ . '/patches/*.json');
     if (!$manifests) {
         throw new RuntimeException('No local patch manifests were found.');
     }
 
+    $files = [];
     foreach ($manifests as $path) {
-        $manifest = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $files[$path] = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+    }
+    return $files;
+}
+
+function planLocalPatches(string $site, ?array $manifests = null): array
+{
+    $changes = [];
+    foreach ($manifests ?? localPatchManifests() as $path => $manifest) {
         $relative = $manifest['path'];
         $target = $site . '/' . $relative;
         if (array_key_exists($target, $changes)) {

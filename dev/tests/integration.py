@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -18,15 +19,111 @@ def digest(contents):
     return hashlib.sha256(contents).hexdigest()
 
 
-def run(scripts, name, *args, status=0):
+def run(scripts, name, *args, status=0, env=None):
     result = subprocess.run(
         ["php", str(scripts / name), *map(str, args)],
         capture_output=True,
         text=True,
+        env=env,
     )
     if result.returncode != status:
         raise RuntimeError(f"{name} exited with {result.returncode}: {result.stderr}{result.stdout}")
     return result.stdout + result.stderr
+
+
+def check_existing_sites(scripts, archive, stock, integrated, manifests):
+    def inspect(site, status=0):
+        return json.loads(run(scripts, "integrate.php", archive, "--inspect-existing", site, status=status))
+
+    original = inspect(stock)
+    assert original["config"] == "absent" and not original["conflicts"]
+    assert original["files"]["install.php"] == "original"
+    assert original["files"]["includes/fourcms-gallery-context.php"] == "suite-file-absent"
+    assert set(original["counts"]) == {"original", "suite-file-absent"}
+
+    site = integrated / "site"
+    result = run(scripts, "integrate.php", archive, "--inspect-existing", site, status=1,
+                 env={**os.environ, "TMPDIR": str(site)})
+    assert "temporary directory outside the inspected site" in result
+    config = site / "config.php"
+    config.write_text("<?php throw new RuntimeException('DO NOT LOAD CONFIG');")
+    media = site / "data/media/local-user-file"
+    media.write_text("PRIVATE DEMO CONTENT")
+    retired = [site / "install.php", *site.glob("update_*_to_*.php")]
+    optional = [site / "docs/Installation.english.txt", site / "data/database/default/mysqli_default.sql"]
+    removed = {path: path.read_bytes() for path in retired + optional}
+    for path in removed:
+        path.unlink()
+    try:
+        configured = inspect(site)
+        assert configured["config"] == "file" and not configured["conflicts"]
+        assert all(configured["files"][str(path.relative_to(site))] == "installer-removed"
+                   for path in retired)
+        assert all(configured["files"][str(path.relative_to(site))] == "optional-file-absent"
+                   for path in optional)
+        assert configured["counts"]["current"] == len(manifests) - 2
+        assert configured["expectedTreeSha256"] == original["expectedTreeSha256"]
+        assert "data/media" in configured["notInspected"]
+        assert not any(name.startswith("data/media/") for name in configured["files"])
+        assert "PRIVATE DEMO CONTENT" not in json.dumps(configured)
+        assert config.read_text().endswith("DO NOT LOAD CONFIG');")
+        assert media.read_text() == "PRIVATE DEMO CONTENT"
+        assert not any(path.exists() for path in removed)
+    finally:
+        for path, contents in removed.items():
+            path.write_bytes(contents)
+        config.unlink()
+        media.unlink()
+
+    manifest_path = scripts / "patches/fourcms-gallery-header.html.json"
+    manifest_contents = manifest_path.read_bytes()
+    manifest = json.loads(manifest_contents)
+    target = site / manifest["path"]
+    current = target.read_bytes()
+    previous = b"recognized previous suite component"
+    manifest.setdefault("replaceInputs", []).append(digest(previous))
+    manifest_path.write_text(json.dumps(manifest))
+    context = site / "includes/fourcms-gallery-context.php"
+    context_contents = context.read_bytes()
+    readme = site / "README.md"
+    readme_contents = readme.read_bytes()
+    includes = site / "includes"
+    moved = site / "includes-saved"
+    try:
+        target.write_bytes(previous)
+        assert inspect(site)["files"][manifest["path"]] == "recognized-preimage"
+        target.write_bytes(b"locally modified managed file")
+        readme.unlink()
+        context.unlink()
+        config.symlink_to(readme)
+        unknown = inspect(site, status=1)
+        assert unknown["conflicts"] and unknown["config"] == "unsafe"
+        assert unknown["files"][manifest["path"]] == "modified"
+        assert unknown["files"]["README.md"] == "missing"
+        assert unknown["files"]["includes/fourcms-gallery-context.php"] == "suite-file-absent"
+        assert target.read_bytes() == b"locally modified managed file"
+        includes.rename(moved)
+        try:
+            includes.symlink_to(moved, target_is_directory=True)
+            assert inspect(site, status=1)["files"]["includes/fourcms-gallery-context.php"] == "unsafe"
+        finally:
+            includes.unlink()
+            moved.rename(includes)
+    finally:
+        manifest_path.write_bytes(manifest_contents)
+        target.write_bytes(current)
+        context.write_bytes(context_contents)
+        readme.write_bytes(readme_contents)
+        if config.is_symlink():
+            config.unlink()
+
+    alias = integrated / "site-alias"
+    alias.symlink_to(site, target_is_directory=True)
+    try:
+        result = run(scripts, "integrate.php", archive, "--inspect-existing", str(alias) + "/.", status=1)
+        assert "without symbolic links" in result
+    finally:
+        alias.unlink()
 
 
 def check(archive, workspace):
@@ -95,6 +192,7 @@ def check(archive, workspace):
                for path in (integrated / "site").rglob("*"))
     assert not (integrated / "site/config.php").exists()
     assert not (integrated / "site/integration.json").exists()
+    check_existing_sites(scripts, archive, site, integrated, manifests)
     assert "Verified existing integration" in run(scripts, "integrate.php", archive, "--verify", "clean-example")
     (integrated / "site/install.php").write_bytes(b"local edit")
     assert "files were preserved" in run(scripts, "integrate.php", archive, "--verify", "clean-example", status=1)
@@ -192,4 +290,4 @@ if __name__ == "__main__":
         raise SystemExit("Usage: python3 dev/tests/integration.py ORIGINAL.zip")
     with tempfile.TemporaryDirectory(prefix="fourcms-integration-") as directory:
         check(Path(sys.argv[1]).resolve(strict=True), Path(directory))
-    print("Archive, integration, staging, conflict, dry-run, patch and retry checks passed.")
+    print("Archive, integration, staging, existing-site preflight, conflict, dry-run, patch and retry checks passed.")
