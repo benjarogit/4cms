@@ -4,7 +4,7 @@
 
 Verwende PHP ab 8.4 mit der ZIP-Erweiterung und das [geprüfte 4images-1.11-Archiv](UPSTREAM-BASELINE.de.md). Der Befehl erzeugt einen frischen Dateibaum für die [Browser-Einrichtung](INSTALLATION.de.md). Er braucht temporären Platz für Archivinhalt und Patchplan. Dabei verbindet er sich mit keiner Datenbank. Die laufende Entwicklungsgalerie und ihre Medien bleiben erhalten.
 
-Die Original-ZIP ist der Ausgangspunkt der Einrichtung. Die Integration entpackt sie in ein privates Verzeichnis, ersetzt oder ergänzt Dateien an den vorgesehenen Pfaden und stellt denselben Dateibaum als einzige Galerie bereit. Das Archiv und das 4cms-Paket bleiben außerhalb des Webroots.
+Die Einrichtung beginnt mit dem geprüften Archiv. Die Integration entpackt sie in ein privates Verzeichnis, ersetzt oder ergänzt Dateien an den vorgesehenen Pfaden und stellt denselben Dateibaum als einzige Galerie bereit. Das Archiv und das 4cms-Paket bleiben außerhalb des Webroots.
 
 ```sh
 php dev/integrate.php /path/to/4images1.11.zip --plan
@@ -15,11 +15,11 @@ php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 Die CLI kann den separat bezogenen, fest vorgegebenen GitHub-Stand von 4images 1.11 auch selbst abrufen. Dafür braucht PHP zusätzlich zur ZIP-Erweiterung cURL.
 
 ```sh
-php dev/integrate.php --from-github --apply example-run1
-php dev/integrate.php --from-github --verify example-run1
+php dev/integrate.php --from-github --apply github-run1
+php dev/integrate.php --from-github --verify github-run1
 ```
 
-Der Abruf verwendet das offizielle Repository mit einem festgelegten Commit. 4cms prüft den vollständigen Datei- und Verzeichnisbestand vor dem Entpacken gegen die verifizierte Anbieter-ZIP. Die lokale ZIP bleibt der Weg ohne Internetzugriff. Verwende zum Prüfen oder Wiederholen eines benannten Laufs dieselbe Bezugsart, damit die aufgezeichnete Herkunft übereinstimmt. Lege lokale Archive außerhalb des öffentlichen Webroots ab. [Festgelegtes 4images-Release](https://github.com/4images/4images/releases/tag/v1.11.0)
+Der Abruf verwendet das offizielle Repository mit einem festgelegten Commit. 4cms prüft den vollständigen Datei- und Verzeichnisbestand vor dem Entpacken gegen die verifizierte Anbieter-ZIP. Die lokale ZIP bleibt der Weg ohne Internetzugriff. Verwende zum Prüfen oder Wiederholen eines benannten Laufs dieselbe Bezugsart, damit die aufgezeichnete Herkunft übereinstimmt. Lege lokale Archive außerhalb des öffentlichen Webroots ab. Die GitHub-Option gilt für `--plan`, `--apply` und `--verify` der Neuinstallation. Befehle für bestehende Galerien verwenden die lokale Original-ZIP. [4images-Release v1.11.0](https://github.com/4images/4images/releases/tag/v1.11.0)
 
 - **Planen.** Der Befehl prüft die Original-ZIP und die Ausgangsdateien aller Patches, berechnet Dateiprüfsummen und gibt das erwartete Ergebnis als JSON aus. Er verwendet ein privates temporäres Verzeichnis und räumt es am Ende des Laufs auf. Der Planungsmodus legt keine Projektdateien an.
 - **Integrieren.** Der Befehl wendet den Plan in einem privaten Vorbereitungsverzeichnis auf demselben Dateisystem wie die Ausgabe an und prüft das Ergebnis. Nach erfolgreicher Prüfung stellt er `.local/integrations/example-run1` bereit. Der ausführbare Dateibaum liegt im Unterverzeichnis `site`. Daneben dokumentiert `integration.json` den SHA-256-Wert des Archivs, die geplanten Änderungen und den resultierenden Dateibestand. Halte das übergeordnete Verzeichnis unter Kontrolle des Eigentümers und ändere es während eines Laufs ausschließlich über die Integrationsbefehle. Die Aufrufe verwenden eine gemeinsame Sperre für Vorbereitung und Bereitstellung.

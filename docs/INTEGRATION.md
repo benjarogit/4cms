@@ -4,7 +4,7 @@
 
 Use PHP 8.4 or newer with the zip extension and the [verified 4images 1.11 archive](UPSTREAM-BASELINE.md). The command prepares a fresh file tree for the [browser setup](INSTALLATION.md). It requires temporary space for the extracted archive and the patch plan. It makes no database connection and leaves the running development gallery and its media alone.
 
-The original ZIP is the input, without a prior installation step. Integration extracts it into one private staging tree, replaces or adds files at their intended paths and publishes that same tree as the single gallery. The archive and the 4cms package stay outside the web root.
+The verified archive is the input, without a prior installation step. Integration extracts it into one private staging tree, replaces or adds files at their intended paths and publishes that same tree as the single gallery. The archive and the 4cms package stay outside the web root.
 
 ```sh
 php dev/integrate.php /path/to/4images1.11.zip --plan
@@ -15,11 +15,11 @@ php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 The CLI can also fetch the separately hosted, pinned 4images 1.11 GitHub snapshot. This option needs PHP cURL as well as ZIP.
 
 ```sh
-php dev/integrate.php --from-github --apply example-run1
-php dev/integrate.php --from-github --verify example-run1
+php dev/integrate.php --from-github --apply github-run1
+php dev/integrate.php --from-github --verify github-run1
 ```
 
-The download uses the official repository at a fixed commit. 4cms checks the complete file and directory inventory against the verified vendor ZIP before extraction. Using the local ZIP remains the offline option. For a named integration, use the same source option when verifying or repeating it so the recorded provenance matches. Keep any local archive outside the public web root. [Pinned 4images release](https://github.com/4images/4images/releases/tag/v1.11.0)
+The download uses the official repository at a fixed commit. 4cms checks the complete file and directory inventory against the verified vendor ZIP before extraction. Using the local ZIP remains the offline option. For a named integration, use the same source option when verifying or repeating it so the recorded provenance matches. Keep any local archive outside the public web root. The GitHub option is for fresh `--plan`, `--apply` and `--verify` only. Existing-site commands use the original local ZIP. [4images release v1.11.0](https://github.com/4images/4images/releases/tag/v1.11.0)
 
 - **Plan.** The command checks the original ZIP and all patch inputs, computes file hashes and prints the expected result as JSON. It uses a temporary private directory and removes it when the run finishes. Plan mode creates no project files.
 - **Integrate.** The command applies and verifies the plan in a private staging directory on the same filesystem as the output. It publishes `.local/integrations/example-run1` after verification. The runnable file tree is the `site` subdirectory. Its sibling `integration.json` records the archive SHA-256, planned changes and resulting file inventory. Keep the parent owner-managed and reserve changes to it for integration commands while a run is active. Integration requests share a lock across the preparation and publication of their directories.
