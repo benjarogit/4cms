@@ -97,6 +97,7 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
         'images.php' => ['editimage', 'removeimage'],
         'comments.php' => ['editcomment', 'removecomment'],
         'users.php' => ['edituser'],
+        'usergroups.php' => ['editgroup', 'removegroup', 'edituser', 'editpermissions'],
     ];
     foreach (fourcmsAdminGroups() as [, $links]) {
         foreach ($links as [, $url]) {
@@ -114,7 +115,7 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
     }
 
     $safe = ['action' => $action];
-    foreach (['cat_id', 'image_id', 'comment_id', 'user_id', 'activation'] as $name) {
+    foreach (['cat_id', 'image_id', 'comment_id', 'user_id', 'activation', 'group_id'] as $name) {
         if (is_string($query[$name] ?? null) && preg_match('/\A[0-9]{1,10}\z/', $query[$name])) {
             $safe[$name] = $query[$name];
         }

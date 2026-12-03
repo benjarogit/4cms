@@ -1,89 +1,10 @@
 {
   "path": "admin/fourcms-admin-shell.php",
-  "after": "0899c4f08a03dc6a14dcc530d13a75bcb381bee9c2dcf79ce9a587505469b64b",
+  "after": "ec78afd72200d05a39b163f284492e9ba31eb8f3fcf72fe66d6713bc8023e3c7",
   "source": "fourcms-admin-shell.php",
-  "inputs": {
-    "5a9fc3ab1165fafd5e95b6e8c25a2e395ab4d6d35dd676882c3579b88fe97dbd": [
-      {
-        "offset": 8660,
-        "length": 372,
-        "text": "            <header class=\"fourcms-acp-pagehead\">\n                <?php if ($currentGroup !== ''): ?>\n                    <ol class=\"breadcrumb\">\n                        <li class=\"breadcrumb-item\"><a href=\"<?= $home ?>\"><?= $escape($overview) ?></a></li>\n                        <li class=\"breadcrumb-item active\"><?= $escape($currentGroup) ?></li>\n                    </ol>\n                <?php endif; ?>\n                <h1 class=\"fourcms-acp-title\"><?= $escape($currentLabel) ?></h1>\n            </header>\n"
-      },
-      {
-        "offset": 7737,
-        "length": 728,
-        "text": "                <a class=\"fourcms-acp-link fourcms-acp-overview\" href=\"<?= $home ?>\"<?= $current === 'home.php' ? ' aria-current=\"page\"' : '' ?>>\n                    <?php fourcmsAdminIcon('overview'); ?>\n                    <span><?= $escape($overview) ?></span>\n                </a>\n                <?php foreach ($groups as [$group, $links, $section]): ?>\n                    <?php $activeSection = $section === $currentSection; ?>\n                    <details class=\"fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>\"<?= $activeSection ? ' open' : '' ?>>\n                        <summary>\n                            <?php fourcmsAdminIcon($section); ?>\n                            <span><?= $escape($group) ?></span>\n                        </summary>\n                        <div class=\"fourcms-acp-group-links\">\n                            <?php foreach ($links as [$label, $path]): ?>\n                                <a class=\"fourcms-acp-link\" href=\"<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $path, '&')) ?>\"<?= $path === $currentRoute ? ($exactRoute ? ' aria-current=\"page\"' : ' aria-current=\"location\"') : '' ?>><?= $escape($label) ?></a>\n                            <?php endforeach; ?>\n                        </div>\n                    </details>\n"
-      },
-      {
-        "offset": 7630,
-        "length": 53,
-        "text": "            <summary class=\"fourcms-acp-menu\">\n                <?php fourcmsAdminIcon('menu'); ?>\n                <span><?= $escape($menu) ?></span>\n            </summary>\n"
-      },
-      {
-        "offset": 7019,
-        "length": 146,
-        "text": "            <label class=\"fourcms-acp-theme\" data-acp-theme-control hidden>\n                <span class=\"fourcms-acp-theme-label\"><?= $escape($appearance) ?></span>\n                <select class=\"form-select\" data-acp-theme>\n                    <option value=\"system\"><?= $escape($system) ?></option>\n                    <option value=\"light\"><?= $escape($light) ?></option>\n                    <option value=\"dark\"><?= $escape($dark) ?></option>\n                </select>\n            </label>\n"
-      },
-      {
-        "offset": 6036,
-        "length": 0,
-        "text": "                $currentSection = $section;\n"
-      },
-      {
-        "offset": 5578,
-        "length": 44,
-        "text": "    foreach ($groups as [$group, $links, $section]) {\n"
-      },
-      {
-        "offset": 5498,
-        "length": 0,
-        "text": "    $currentSection = '';\n"
-      },
-      {
-        "offset": 5159,
-        "length": 94,
-        "text": "    [, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel, $system, $light, $dark] = fourcmsAdminLabels();\n"
-      },
-      {
-        "offset": 5071,
-        "length": 0,
-        "text": "function fourcmsAdminIcon(string $name): void\n{\n    $paths = match ($name) {\n        'overview' => '<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M11 9v11\"/>',\n        'categories' => '<path d=\"M3 8V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M4 10h16l-2 9H3z\"/>',\n        'images' => '<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"8\" cy=\"9\" r=\"1.25\"/><path d=\"m4 17 5-4 3 2 4-5 5 5\"/>',\n        'comments' => '<path d=\"M21 5v11H10l-5 4v-4H3V5zM7 9h10M7 12h7\"/>',\n        'users' => '<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1\"/>',\n        'settings' => '<path d=\"M4 6h6m4 0h6M4 12h10m4 0h2M4 18h3m4 0h9M10 4v4m4 2v4m-7 2v4\"/>',\n        'plugins' => '<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><path d=\"M17 4v6m-3-3h6\"/>',\n        'menu' => '<path d=\"M4 6h16M4 12h16M4 18h16\"/>',\n    };\n    echo '<svg class=\"fourcms-acp-icon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">', $paths, '</svg>';\n}\n\n"
-      },
-      {
-        "offset": 3022,
-        "length": 57,
-        "text": "        $groups[] = [fourcmsAdminLabels()[5], $plugins, 'plugins'];\n"
-      },
-      {
-        "offset": 2725,
-        "length": 12,
-        "text": "        ], 'settings'],\n"
-      },
-      {
-        "offset": 2319,
-        "length": 12,
-        "text": "        ], 'users'],\n"
-      },
-      {
-        "offset": 2123,
-        "length": 12,
-        "text": "        ], 'comments'],\n"
-      },
-      {
-        "offset": 1992,
-        "length": 12,
-        "text": "        ], 'images'],\n"
-      },
-      {
-        "offset": 1464,
-        "length": 12,
-        "text": "        ], 'categories'],\n"
-      },
-      {
-        "offset": 313,
-        "length": 369,
-        "text": "        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel'],\n        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro'],\n        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark'],\n"
-      }
-    ]
-  }
+  "replaceInputs": [
+    "5a9fc3ab1165fafd5e95b6e8c25a2e395ab4d6d35dd676882c3579b88fe97dbd",
+    "0899c4f08a03dc6a14dcc530d13a75bcb381bee9c2dcf79ce9a587505469b64b"
+  ],
+  "createIfMissing": true
 }

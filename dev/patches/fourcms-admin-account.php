@@ -264,11 +264,15 @@ function fourcmsAccountCreate(array $columns, array $values): string
     $lookup = 'SELECT ' . $columns['user_id'] . ' FROM ' . USERS_TABLE . ' WHERE ' . $columns['user_activationkey'] . ' = ?';
     $userId = $groupId = 0;
     $groupAttempted = false;
+    $membershipAttempted = false;
     try {
         fourcmsAccountWrite($columns, $values);
         $userId = (int) $site_db->connection->insert_id;
         if ($userId < 1 || !fourcmsAccountFieldsMatch(fourcmsAccountRecord($columns, $userId) ?? [], $values)) {
             throw new RuntimeException('Account creation could not be verified.');
+        }
+        if (fourcmsAccountSql('SELECT 1 FROM ' . GROUP_MATCH_TABLE . ' WHERE user_id = ? LIMIT 1', [$userId])->fetch_row() !== null) {
+            throw new RuntimeException('The new account ID already has group memberships.');
         }
         $groupAttempted = true;
         fourcmsAccountSql('INSERT INTO ' . GROUPS_TABLE . ' (group_name, group_type) VALUES (?, ?)', [$name, GROUPTYPE_SINGLE]);
@@ -276,6 +280,12 @@ function fourcmsAccountCreate(array $columns, array $values): string
         if ($groupId < 1 || (int) fourcmsAccountSql($groupQuery, [GROUPTYPE_SINGLE, $name])->fetch_column() !== $groupId) {
             throw new RuntimeException('Personal group creation could not be verified.');
         }
+        foreach ([GROUP_MATCH_TABLE, GROUP_ACCESS_TABLE] as $table) {
+            if (fourcmsAccountSql("SELECT 1 FROM $table WHERE group_id = ? LIMIT 1", [$groupId])->fetch_row() !== null) {
+                throw new RuntimeException('The new personal group ID already has dependent rows.');
+            }
+        }
+        $membershipAttempted = true;
         fourcmsAccountSql('INSERT INTO ' . GROUP_MATCH_TABLE . ' (group_id, user_id, groupmatch_startdate, groupmatch_enddate) VALUES (?, ?, 0, 0)',
             [$groupId, $userId]);
         if ((int) fourcmsAccountSql('SELECT COUNT(*) FROM ' . GROUP_MATCH_TABLE
@@ -291,7 +301,9 @@ function fourcmsAccountCreate(array $columns, array $values): string
                 $groupId = (int) fourcmsAccountSql($groupQuery, [GROUPTYPE_SINGLE, $name])->fetch_column();
             }
             if ($groupId > 0) {
-                fourcmsAccountSql('DELETE FROM ' . GROUP_MATCH_TABLE . ' WHERE group_id = ? AND user_id = ?', [$groupId, $userId]);
+                if ($membershipAttempted) {
+                    fourcmsAccountSql('DELETE FROM ' . GROUP_MATCH_TABLE . ' WHERE group_id = ? AND user_id = ?', [$groupId, $userId]);
+                }
                 fourcmsAccountSql('DELETE FROM ' . GROUPS_TABLE . ' WHERE group_id = ?', [$groupId]);
             }
             if ($userId > 0) {
@@ -299,7 +311,8 @@ function fourcmsAccountCreate(array $columns, array $values): string
             }
             return (($userId > 0 && fourcmsAccountRecord($columns, $userId) !== null)
                 || ($groupId > 0 && (fourcmsAccountSql('SELECT 1 FROM ' . GROUPS_TABLE . ' WHERE group_id = ?', [$groupId])->fetch_row() !== null
-                    || fourcmsAccountSql('SELECT 1 FROM ' . GROUP_MATCH_TABLE . ' WHERE group_id = ? LIMIT 1', [$groupId])->fetch_row() !== null)))
+                    || ($membershipAttempted && fourcmsAccountSql('SELECT 1 FROM ' . GROUP_MATCH_TABLE
+                        . ' WHERE group_id = ? AND user_id = ? LIMIT 1', [$groupId, $userId])->fetch_row() !== null))))
                 ? 'partial' : 'failed';
         } catch (RuntimeException) {
             return 'partial';
@@ -484,7 +497,8 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
         $result = 'saved';
         $created = 0;
         $mailed = false;
-        fourcmsAccountSql('LOCK TABLES ' . USERS_TABLE . ' WRITE, ' . GROUPS_TABLE . ' WRITE, ' . GROUP_MATCH_TABLE . ' WRITE');
+        fourcmsAccountSql('LOCK TABLES ' . USERS_TABLE . ' WRITE, ' . GROUPS_TABLE . ' WRITE, ' . GROUP_MATCH_TABLE . ' WRITE, '
+            . GROUP_ACCESS_TABLE . ' READ');
         try {
             if (!$create) {
                 $current = fourcmsAccountRecord($columns, $id);

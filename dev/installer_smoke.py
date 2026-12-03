@@ -2700,6 +2700,21 @@ def check_admin_account_forms(request, query, web):
     require(request(route + '?action=saveusers', header='allow')[::2] == (405, 'POST')
             and request(route, {key: value for key, value in create.items() if key != '__csrf'})[0] == 403,
             'Account creation did not enforce POST and CSRF.')
+    query("ALTER TABLE fixture_groups AUTO_INCREMENT=53001;"
+          "INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (53001,12180,1);")
+    require(request(route, create | {'num_newusers': '1'})[0] == 409
+            and query('SELECT COUNT(*) FROM fixture_groups WHERE group_id=53001') == '0'
+            and query('SELECT auth_viewcat FROM fixture_groupaccess WHERE group_id=53001') == '1'
+            and query("SELECT COUNT(*) FROM fixture_users WHERE user_email='acp-forms-first@example.invalid'") == '0',
+            'Account creation reused an orphaned personal group ID or changed prior permissions.')
+    query('DELETE FROM fixture_groupaccess WHERE group_id=53001;')
+    query('ALTER TABLE fixture_users AUTO_INCREMENT=53002;'
+          'INSERT INTO fixture_groupmatch (group_id,user_id,groupmatch_startdate,groupmatch_enddate) VALUES (53003,53002,0,0);')
+    require(request(route, create | {'num_newusers': '1'})[0] == 409
+            and query('SELECT COUNT(*) FROM fixture_users WHERE user_id=53002') == '0'
+            and query('SELECT group_id FROM fixture_groupmatch WHERE user_id=53002') == '53003',
+            'Account creation reused or deleted existing group memberships for a prior user ID.')
+    query('DELETE FROM fixture_groupmatch WHERE user_id=53002;')
     status, invalid, _ = request(route, create | {'user_name_2': 'ACCOUNT FORM FIRST'})
     require(status == 422 and 'Username already exists!' in invalid and password not in invalid
             and query("SELECT COUNT(*) FROM fixture_users WHERE user_email LIKE 'acp-forms-%'") == '0',
@@ -2830,6 +2845,190 @@ def check_admin_account_forms(request, query, web):
           f'DELETE FROM fixture_groupmatch WHERE user_id IN ({first_id},{pending_id});'
           f'DELETE FROM fixture_groups WHERE group_id IN ({group_id},{pending_group});'
           f'DELETE FROM fixture_users WHERE user_id IN ({first_id},{pending_id});')
+
+
+def check_admin_groups(request, query, admin_password, site, web):
+    route = '/admin/usergroups.php'
+    user_id = '15721'
+    personal_user = '15722'
+    parent_id = '15721'
+    child_id = '15722'
+    middle_id = '15723'
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 15721,'ACL member','acl-member@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 15722,'ACL personal','acl-personal@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_categories (cat_id,cat_name,cat_description,cat_parent_id,auth_viewcat,auth_download,auth_readcomment) VALUES "
+          "(15721,'Scoped ACL parent','',0,3,3,0),(15723,'Scoped ACL middle','',15721,0,3,0),"
+          "(15722,'Scoped ACL child','',15723,0,3,0);")
+
+    def form(action, params=None):
+        path = route + '?' + urlencode({'action': action} | (params or {}))
+        status, body, _ = request(path)
+        require(status == 200 and 'id="acp-content"' in body, f'The group form {action} returned HTTP {status}.')
+        fields = {name: FormValue(name, body).value for name in ('__csrf', 'revision')}
+        return body, {name: value for name, value in fields.items() if value is not None} | (params or {})
+
+    _, initial = form('modifygroups')
+    def save(action, data):
+        return request(route + '?action=' + action, data)[:2]
+
+    status, _, _ = request(route + '?action=addgroup', header='allow')
+    require(status == 405 and save('addgroup', {'group_name': 'Unauthorized fixture'})[0] == 403,
+            'Group creation did not enforce POST and CSRF.')
+    query("ALTER TABLE fixture_groups AUTO_INCREMENT=54001;"
+          "INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (54001,15721,1);")
+    status, orphaned = save('addgroup', initial | {'group_name': 'Unsafe inherited group'})
+    require(status == 409 and 'orphaned memberships or permissions' in orphaned
+            and query('SELECT COUNT(*) FROM fixture_groups WHERE group_id=54001') == '0'
+            and query('SELECT auth_viewcat FROM fixture_groupaccess WHERE group_id=54001') == '1',
+            'Group creation claimed or removed a prior orphaned grant.')
+    query('DELETE FROM fixture_groupaccess WHERE group_id=54001;')
+    status, listed = save('addgroup', initial | {'group_name': "ACL Team O'Hara <Test>"})
+    require(status == 200 and 'ACL Team O&#039;Hara &lt;Test&gt;' in listed,
+            'Group creation did not store literal names or escape the list output.')
+    group_id = query("SELECT group_id FROM fixture_groups WHERE group_name='ACL Team O''Hara <Test>' AND group_type=1")
+    require(group_id.isdigit(), 'The named group was not stored.')
+    require(save('addgroup', initial | {'group_name': "acl team o'hara <test>"})[0] == 409,
+            'An existing collation-equivalent group name was accepted.')
+    group = {'group_id': group_id}
+    _, rename = form('editgroup', group)
+    require(save('updategroup', rename | {'group_name': 'Scoped ACL team'})[0] == 200
+            and query(f'SELECT group_name FROM fixture_groups WHERE group_id={group_id}') == 'Scoped ACL team',
+            'Renaming did not preserve the group ID.')
+    require(save('updategroup', rename | {'group_name': 'Stale group name'})[0] == 409,
+            'A stale group rename was accepted.')
+    deeplink = route + '?' + urlencode({'action': 'editpermissions', 'cat_id': child_id, 'group_id': group_id})
+    guest = '/tmp/acp-group-deeplink.cookies'
+    status, signin, _ = request(deeplink, jar=guest)
+    require(status == 200 and FormValue('redirect', signin).value == deeplink.removeprefix('/admin/'),
+            'Signing in to a group permissions deep link lost its category or group ID.')
+
+    target = group | {'user_id': user_id}
+    query(f"INSERT INTO fixture_groups (group_name,group_type) VALUES ('Other group fixture',1);"
+          f"INSERT INTO fixture_groupmatch (group_id,user_id,groupmatch_startdate,groupmatch_enddate) VALUES "
+          f"(LAST_INSERT_ID(),{user_id},0,0),({group_id},{user_id},1706745600,1706832000),({group_id},{user_id},1706918400,1707004800);")
+    schedule, membership = form('edituser', target)
+    require('name="replace_schedule"' in schedule and membership.get('revision'),
+            'Several existing intervals were not surfaced for explicit confirmation.')
+    count_memberships = f'SELECT COUNT(*) FROM fixture_groupmatch WHERE user_id={user_id}'
+    require(save('updateuser', membership | {'member': '0'})[0] == 422 and query(count_memberships) == '3',
+            'An implicit schedule replacement altered the existing intervals.')
+    require(save('updateuser', membership | {'member': '1', 'replace_schedule': '1',
+            'start': '2024-02-02 04:00:00', 'end': '2024-02-01 04:00:00'})[0] == 422,
+            'An invalid membership interval was saved.')
+    require(save('updateuser', membership | {'member': '1', 'replace_schedule': '1', 'start': '', 'end': ''})[0] == 200
+            and query(count_memberships + ' AND groupmatch_startdate=0 AND groupmatch_enddate=0') == '3',
+            'Replacing intervals changed an unrelated membership or lost the selected group.')
+    require(save('updateuser', membership | {'member': '0', 'replace_schedule': '1'})[0] == 409,
+            'A stale membership revision remained valid.')
+
+    acl = group | {'cat_id': child_id}
+    query(f'INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat,auth_download,auth_readcomment) VALUES '
+          f'({group_id},{parent_id},1,1,1),({group_id},{child_id},1,0,1),({group_id},{child_id},0,1,0);')
+    acl_form, permission = form('editpermissions', acl)
+    require('name="grants[auth_viewcat]"' in acl_form and 'name="grants[auth_download]"' in acl_form
+            and 'name="grants[auth_readcomment]"' not in acl_form,
+            'The ACL editor lost inherited category visibility or exposed an inactive setting.')
+    require(save('updatepermissions', permission | {'grants[auth_readcomment]': '1'})[0] == 422,
+            'An inactive ACL field was accepted from the request.')
+    jar = '/tmp/acp-groups-public.cookies'
+    _, login, _ = request('/login.php', jar=jar)
+    require(request('/login.php', {'user_name': 'ACL member', 'user_password': admin_password,
+                                   '__csrf': FormValue('__csrf', login).value}, jar=jar)[0] in (302, 303),
+            'The public ACL test member could not sign in.')
+    gallery = '/categories.php?cat_id=' + child_id
+    _, allowed, _ = request(gallery, jar=jar)
+    require('Scoped ACL child' in allowed and 'You do not have permission' not in allowed,
+            'The public gallery did not honor the existing inherited category grant.')
+    require(save('updatepermissions', permission | {'grants[auth_download]': '1'})[0] == 200,
+            'The selected category grant was not updated.')
+    stored = f'SELECT auth_viewcat,auth_download,auth_readcomment FROM fixture_groupaccess WHERE group_id={group_id}'
+    require(query(stored + f' AND cat_id={child_id} ORDER BY auth_readcomment') == '0\t1\t0\n0\t0\t1'
+            and query(stored + f' AND cat_id={parent_id}') == '1\t1\t1',
+            'The grant update changed duplicate OR values, dormant rights or another category.')
+    _, denied, _ = request(gallery, jar=jar)
+    require('You do not have permission' in denied or 'Scoped ACL child' not in denied,
+            'The public gallery still gave the member access after the view grant was revoked.')
+    config = site / 'config.php'
+    fixture_path = '/var/www/html/config.php'
+    backup_path = '/tmp/fourcms-group-fixture-config.php'
+    original_config = config.read_bytes() if config.stat().st_uid == os.getuid() else None
+    if original_config is None:
+        execute(['docker', 'exec', web, 'cp', '-p', fixture_path, backup_path])
+    else:
+        require(original_config.endswith(b'?>'), 'The fixture config has no closing tag.')
+    try:
+        if original_config is None:
+            execute(['docker', 'exec', web, 'sed', '-i', r'$i $cache_enable = 1;', fixture_path])
+        else:
+            config.write_bytes(original_config[:-2] + b"\n$cache_enable = 1;\n?>")
+        query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
+        marker = 'Stale group category list fixture'
+        for key in (f'data.dropdown_form.policy2.{user_id}.default.english', 'data.dropdown_form.-1.default.english'):
+            execute(['docker', 'exec', '-i', web, 'sh', '-ec', 'cat > "$1"', 'fixture',
+                     '/var/www/html/cache/' + key], marker)
+        enabled, home, _ = request('/', jar=jar)
+        guest_status, guest_home, _ = request('/', jar='/tmp/group-acl-guest-cache.cookies')
+        _, legacy_denied, _ = request(gallery, jar=jar)
+        require(enabled == 200 and guest_status == 200 and 'id="copyright"' in home and 'id="copyright"' in guest_home
+                and marker not in home and marker not in guest_home and 'Scoped ACL child' not in legacy_denied,
+                'The legacy gallery used a cached category dropdown or an old view grant.')
+    finally:
+        if original_config is None:
+            execute(['docker', 'exec', web, 'cp', '-p', backup_path, fixture_path])
+            execute(['docker', 'exec', web, 'rm', '-f', backup_path])
+        else:
+            config.write_bytes(original_config)
+        query("UPDATE fixture_settings SET setting_value='default_960px' WHERE setting_name='template_dir';")
+    _, acl_refresh = form('editpermissions', acl)
+    query(f'UPDATE fixture_categories SET auth_viewcat=9 WHERE cat_id={parent_id};')
+    require(save('updatepermissions', acl_refresh | {'grants[auth_viewcat]': '1'})[0] == 409,
+            'A former ACL form still applied after the category policy changed.')
+    query(f'UPDATE fixture_categories SET auth_viewcat=3 WHERE cat_id={parent_id};')
+
+    person = {'cat_id': child_id, 'user_id': personal_user}
+    _, personal = form('editpermissions', person)
+    name_count = "SELECT COUNT(*) FROM fixture_groups WHERE group_name='ACL personal' AND group_type=2"
+    require(query(name_count) == '0' and save('updatepermissions', personal)[0] == 200 and query(name_count) == '0',
+            'Viewing or saving an empty personal ACL created a group.')
+    query("CREATE TRIGGER acp_group_first_grant_failure BEFORE INSERT ON fixture_groupaccess FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture';")
+    try:
+        require(save('updatepermissions', personal | {'grants[auth_viewcat]': '1'})[0] == 409
+                and query(name_count) == '0' and query(count_memberships.replace(user_id, personal_user)) == '0',
+                'Failed creation of the first grant left a personal group or membership.')
+    finally:
+        query('DROP TRIGGER acp_group_first_grant_failure;')
+    require(save('updatepermissions', personal | {'grants[auth_viewcat]': '1'})[0] == 200 and query(name_count) == '1',
+            'The first personal grant did not create its exclusive group and membership.')
+    personal_group = query("SELECT group_id FROM fixture_groups WHERE group_name='ACL personal' AND group_type=2")
+    require(request(route + '?action=removegroup&group_id=' + personal_group)[0] == 404
+            and request(route + '?action=editpermissions&cat_id=' + child_id + '&group_id=' + personal_group)[0] == 404,
+            'The ordinary group routes accepted a personal group.')
+
+    _, removal = form('removegroup', group)
+    query(f'INSERT INTO fixture_groupmatch VALUES ({group_id},{user_id},0,0);')
+    require(save('deletegroup', removal)[0] == 409, 'A stale group removal changed membership or grants.')
+    _, removal = form('removegroup', group)
+    query("CREATE TRIGGER acp_group_delete_failure BEFORE DELETE ON fixture_groups FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture';")
+    try:
+        require(save('deletegroup', removal)[0] == 409
+                and query(count_memberships + f' AND group_id={group_id}') == '3'
+                and query(stored + f' AND cat_id={child_id} ORDER BY auth_readcomment') == '0\t1\t0\n0\t0\t1',
+                'The failed group deletion did not restore duplicate memberships and category grants exactly.')
+    finally:
+        query('DROP TRIGGER acp_group_delete_failure;')
+    require(save('deletegroup', removal)[0] == 200
+            and query(f'SELECT COUNT(*) FROM fixture_groups WHERE group_id={group_id}') == '0'
+            and query(stored) == '' and query(count_memberships) == '1' and query(name_count) == '1',
+            'Confirmed group deletion left scoped rows or affected another group.')
+    query(f'DELETE FROM fixture_groupaccess WHERE cat_id IN ({parent_id},{middle_id},{child_id});'
+          f'DELETE FROM fixture_groupmatch WHERE user_id IN ({user_id},{personal_user});'
+          "DELETE FROM fixture_groups WHERE group_name IN ('ACL personal','Other group fixture');"
+          f'DELETE FROM fixture_categories WHERE cat_id IN ({parent_id},{middle_id},{child_id});'
+          f'DELETE FROM fixture_users WHERE user_id IN ({user_id},{personal_user});')
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
@@ -3057,6 +3256,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         print("ACP user directory: filters, stable pagination, authentication, and account action handoffs passed.")
         check_admin_account_forms(request, query, web)
         print("ACP account forms: validated batch, password parity, concurrent edit protection, personal groups, activation and compensation passed.")
+        check_admin_groups(request, query, admin_password, site, web)
+        print("ACP groups: scoped memberships and grants, personal group creation, revocation and recoverable group deletion passed.")
         status, css, _ = request("/admin/fourcms-tabler.min.css")
         require(status == 200 and "Tabler v1.7.5" in css, "The local Tabler stylesheet was unavailable.")
         status, _, location = request(

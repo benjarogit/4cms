@@ -1,0 +1,13 @@
+{
+  "path": "admin/usergroups.php",
+  "after": "3f39c0e702b4ebe2eb2de138da6629318631f479b3470127d6546ad340a5c64e",
+  "inputs": {
+    "209edb826fe6850a131d1e466eecfd90bea84ca24c74480740a2e117882219c6": [
+      {
+        "offset": 1530,
+        "length": 19791,
+        "text": "define('IN_CP', 1);\ndefine('ROOT_PATH', './../');\n$fourcmsGroupsPost = $_POST;\n$fourcmsGroupsQuery = $_GET;\nrequire('admin_global.php');\nrequire_once ROOT_PATH . 'admin/fourcms-admin-users.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-groups.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-groups-view.php';\nfourcmsGroupsDispatch($action, $fourcmsGroupsPost, $fourcmsGroupsQuery);\n"
+      }
+    ]
+  }
+}
