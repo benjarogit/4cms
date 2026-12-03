@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "5290c6f3757574dccc913ec9560b077307b6e3431802a4f558f1ec690a96a42b",
+  "after": "ff11d16b887570757ffec0059b787b65b543db95c72887055833eb7a4919d2ff",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -71,12 +71,12 @@
       {
         "offset": 9522,
         "length": 22,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
+        "text": "if (!$cache_enable || $fourcmsAclLiveLists) {\n"
       },
       {
         "offset": 8631,
         "length": 91,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
+        "text": "if (!$cache_enable || $fourcmsAclLiveLists) {\n    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
       },
       {
         "offset": 7395,
@@ -91,17 +91,17 @@
       {
         "offset": 3049,
         "length": 48,
-        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
+        "text": "  if (!$fourcmsAclLiveLists) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
       },
       {
         "offset": 2266,
         "length": 48,
-        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {\n"
+        "text": "if ($fourcmsAclLiveLists || !($data = get_cache_file($cache_id, null))) {\n"
       },
       {
         "offset": 2030,
         "length": 0,
-        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n"
+        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\n$fourcmsAclLiveLists = $fourcmsGalleryLivePermissions\n    || !in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true);\nif ($fourcmsAclLiveLists) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n"
       }
     ],
     "8b2f3d0ce4abc80b27b523816b64e4876a05e9236f8625edde8b7083495705ca": [
@@ -173,12 +173,12 @@
       {
         "offset": 9889,
         "length": 22,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
+        "text": "if (!$cache_enable || $fourcmsAclLiveLists) {\n"
       },
       {
         "offset": 8998,
         "length": 91,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
+        "text": "if (!$cache_enable || $fourcmsAclLiveLists) {\n    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
       },
       {
         "offset": 7762,
@@ -188,17 +188,17 @@
       {
         "offset": 3049,
         "length": 48,
-        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
+        "text": "  if (!$fourcmsAclLiveLists) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
       },
       {
         "offset": 2266,
         "length": 48,
-        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {\n"
+        "text": "if ($fourcmsAclLiveLists || !($data = get_cache_file($cache_id, null))) {\n"
       },
       {
         "offset": 2030,
         "length": 0,
-        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n"
+        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\n$fourcmsAclLiveLists = $fourcmsGalleryLivePermissions\n    || !in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true);\nif ($fourcmsAclLiveLists) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n"
       }
     ],
     "3d3f953f2cee8194e2fc4d23ea2cce4d730b3f721145d0258dd0b4df683d758d": [
@@ -263,9 +263,39 @@
         "text": "$default_page_size = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']));\n$maximum_page_size = max($default_page_size, $config['image_cells'] * $config['custom_row_steps']);\n"
       },
       {
+        "offset": 10322,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
         "offset": 9431,
         "length": 69,
         "text": "    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
+      },
+      {
+        "offset": 9397,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 3283,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2461,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2112,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2108,
+        "length": 0,
+        "text": "$fourcmsAclLiveLists = $fourcmsGalleryLivePermissions\n    || !in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true);\n"
       }
     ],
     "232700345feef74ad8c7a840e391a0dc23d86c238855b5823947cf6555eef9eb": [
@@ -315,9 +345,39 @@
         "text": "$default_page_size = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']));\n$maximum_page_size = max($default_page_size, $config['image_cells'] * $config['custom_row_steps']);\n"
       },
       {
+        "offset": 10322,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
         "offset": 9431,
         "length": 69,
         "text": "    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
+      },
+      {
+        "offset": 9397,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 3283,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2461,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2112,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2108,
+        "length": 0,
+        "text": "$fourcmsAclLiveLists = $fourcmsGalleryLivePermissions\n    || !in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true);\n"
       }
     ],
     "8d3576ed3d8ef1f8f8e997fab3faf3e19d163e6f1959e1249461fd104401a188": [
@@ -345,6 +405,68 @@
         "offset": 14369,
         "length": 180,
         "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 10359,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 9397,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 3283,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2461,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2112,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2108,
+        "length": 0,
+        "text": "$fourcmsAclLiveLists = $fourcmsGalleryLivePermissions\n    || !in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true);\n"
+      }
+    ],
+    "5290c6f3757574dccc913ec9560b077307b6e3431802a4f558f1ec690a96a42b": [
+      {
+        "offset": 10359,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 9397,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 3283,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2461,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2112,
+        "length": 30,
+        "text": "$fourcmsAclLiveLists"
+      },
+      {
+        "offset": 2108,
+        "length": 0,
+        "text": "$fourcmsAclLiveLists = $fourcmsGalleryLivePermissions\n    || !in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true);\n"
       }
     ]
   }

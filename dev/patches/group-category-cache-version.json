@@ -1,0 +1,13 @@
+{
+  "path": "includes/cache_utils.php",
+  "after": "5331981676b8f52d615ab4230b74baabb1887454c7c7f0249c66a7d53702dcaa",
+  "inputs": {
+    "5c674cd684bea71ee247f08b5287915632a0d7c3af4c51486830865fd5816567": [
+      {
+        "offset": 1641,
+        "length": 0,
+        "text": "    if (in_array($group, ['data.auth_and_info', 'data.dropdown_selfjump', 'data.dropdown_form',\n        'page.index', 'page.categories', 'page.top', 'page.rss'], true)) {\n        $group .= '.policy2';\n    }\n"
+      }
+    ]
+  }
+}

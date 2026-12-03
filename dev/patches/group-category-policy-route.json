@@ -1,0 +1,13 @@
+{
+  "path": "includes/auth.php",
+  "after": "472fa0fd061c0d10d9e6d06d455b090a94367ff521c2ae84d42268b52497c43b",
+  "inputs": {
+    "78e4998380cda3ee1154910fc828c13f661da6dd11534537f2cfbf3ac91af382": [
+      {
+        "offset": 2974,
+        "length": 472,
+        "text": "  require_once ROOT_PATH . 'includes/fourcms-category-policy.php';\n  if (!in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true)) {\n    $GLOBALS['cache_page_rss'] = false;\n  }\n  foreach (fourcmsCategoryViewLevels($cat_cache) as $id => $level) {\n    $cat_cache[$id]['auth_viewcat'] = $level;\n  }\n\n"
+      }
+    ]
+  }
+}
