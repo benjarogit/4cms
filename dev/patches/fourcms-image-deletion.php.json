@@ -1,5 +1,9 @@
 {
   "path": "includes/fourcms-image-deletion.php",
-  "after": "61dbcdb32f6d0c4c8d2aa2e94bb677625b8fae682ceaffd0b72e0cee9330b466",
-  "source": "fourcms-image-deletion.php"
+  "after": "a5e9ad83ce338a6af419e639537ac6a1e85a2f59580603e4aaf2d6d9a0ec7387",
+  "source": "fourcms-image-deletion.php",
+  "replaceInputs": [
+    "61dbcdb32f6d0c4c8d2aa2e94bb677625b8fae682ceaffd0b72e0cee9330b466"
+  ],
+  "createIfMissing": true
 }

@@ -35,7 +35,7 @@ function fourcmsImageDeletionFiles(array $image): array
     return $files;
 }
 
-function fourcmsImageDeletionPlan(array $images): array
+function fourcmsImageDeletionPlan(array $images, bool $includeMedia = true): array
 {
     $ids = array_column($images, 'image_id');
     $comments = fourcmsCategoryRowsFor(COMMENTS_TABLE, 'image_id', $ids);
@@ -57,8 +57,10 @@ function fourcmsImageDeletionPlan(array $images): array
         [WORDLIST_TABLE, 'word_id', $unused, fourcmsCategoryRowsFor(WORDLIST_TABLE, 'word_id', $unused)],
     ];
     $media = [];
-    foreach ($images as $image) {
-        $media[$image['image_id']] = fourcmsImageDeletionFiles($image);
+    if ($includeMedia) {
+        foreach ($images as $image) {
+            $media[$image['image_id']] = fourcmsImageDeletionFiles($image);
+        }
     }
     return ['operations' => $operations, 'media' => $media, 'images' => $images, 'comments' => $comments, 'cards' => $cards];
 }

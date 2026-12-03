@@ -3031,6 +3031,181 @@ def check_admin_groups(request, query, admin_password, site, web):
           f'DELETE FROM fixture_users WHERE user_id IN ({user_id},{personal_user});')
 
 
+def check_admin_user_deletion(request, query, site, admin_password, read_only):
+    route = '/admin/users.php'
+    user_keep, user_drop, user_other = 17281, 17282, 17283
+    category = 17281
+    kept, removed, survivor = 17281, 17282, 17283
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_comments) "
+          "SELECT 17281,'Deletion keep <test>','delete-keep@example.invalid',user_password,2,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_comments) "
+          "SELECT 17282,'Deletion drop','delete-drop@example.invalid',user_password,2,1 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_comments) "
+          "SELECT 17283,'Deletion witness','delete-other@example.invalid',user_password,2,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_comments) "
+          "SELECT 17284,'Deletion keep second','delete-second@example.invalid',user_password,2,0 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (17281,'Account removal fixture','');"
+          "INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file,image_comments) VALUES "
+          "(17281,17281,17281,'Account image keep','','','keep.png','',1),"
+          "(17282,17281,17282,'Account image remove','','','remove.png','shared.png',2),"
+          "(17283,17281,17283,'Account image witness','','','witness.png','shared.png',2);"
+          "INSERT INTO fixture_images_temp (image_id,cat_id,user_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) VALUES "
+          "(17283,17281,17282,'Account pending remove','','','account-pending.png',''),"
+          "(17284,17281,17281,'Account pending keep','','','account-pending-keep.png','');"
+          "INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text) VALUES "
+          "(17281,17281,17281,'Historical name','Kept note',''),"
+          "(17282,17282,17281,'Historical name','Cross-account note',''),"
+          "(17283,17282,17283,'Witness','Another user on removed image',''),"
+          "(17284,17283,17282,'Deletion drop','Deleted author on survivor',''),"
+          "(17285,17283,17283,'Witness','Surviving note','');"
+          "INSERT INTO fixture_postcards (postcard_id,image_id,postcard_message) VALUES ('account-delete-card',17282,'Test card');"
+          "INSERT INTO fixture_wordlist (word_id,word_text) VALUES (17282,'accountdeletionword'),(17283,'accountsharedword');"
+          "INSERT INTO fixture_wordmatch (image_id,word_id,name_match,keys_match) VALUES (17282,17282,1,0),(17282,17283,1,0),(17283,17283,1,0);"
+          "INSERT INTO fixture_lightboxes (lightbox_id,user_id,lightbox_lastaction,lightbox_image_ids) VALUES "
+          "('account-delete-list',17281,0,'17281'),('account-delete-list',17283,0,'00017282 17283'),"
+          "('account-delete-owned',17282,0,'17281 17283');"
+          "INSERT INTO fixture_groups (group_name,group_type) VALUES ('Account shared personal group',2);"
+          "SET @shared_group=LAST_INSERT_ID();"
+          "INSERT INTO fixture_groupmatch VALUES (@shared_group,17281,0,0),(@shared_group,17283,0,0);"
+          "INSERT INTO fixture_groups (group_name,group_type) VALUES ('Historical exclusive group name',2);"
+          "SET @exclusive_group=LAST_INSERT_ID();"
+          "INSERT INTO fixture_groupmatch VALUES (@exclusive_group,17282,0,0);"
+          "INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (@shared_group,17281,1),(@exclusive_group,17281,1);"
+          "INSERT INTO fixture_sessions VALUES ('account-deletion-session-keep',17281,UNIX_TIMESTAMP(),'fixture','127.0.0.1');"
+          "INSERT INTO fixture_sessionvars VALUES ('account-deletion-session-keep','fixture-session-state','retained-until-delete');")
+    media = site / f'data/media/{category}'
+    thumbs = site / f'data/thumbnails/{category}'
+    pending = site / 'data/tmp_media'
+    for directory in (media, thumbs):
+        directory.mkdir(mode=0o777)
+        directory.chmod(0o777)
+    pending.chmod(0o777)
+    files = [media / 'keep.png', media / 'remove.png', media / 'witness.png', thumbs / 'shared.png',
+             pending / 'account-pending.png', pending / 'account-pending-keep.png']
+    for path in files:
+        path.write_bytes(b'Account removal fixture ' + path.name.encode())
+    original_files = {path: hashlib.sha256(path.read_bytes()).digest() for path in files}
+    shared = query("SELECT group_id FROM fixture_groups WHERE group_name='Account shared personal group'")
+    exclusive = query("SELECT group_id FROM fixture_groups WHERE group_name='Historical exclusive group name'")
+    require(request(route + '?action=removeuser&user_id=1')[0] == 403,
+            'The deletion preview accepted the current administrator.')
+
+    def preview(user_id):
+        status, body, _ = request(route + '?action=removeuser&user_id=' + str(user_id))
+        form = {key: FormValue(key, body).value for key in ('__csrf', 'revision')}
+        require(status == 200 and all(form.values()) and FormValue('deleteusers[]', body).value == str(user_id)
+                and 'acp-user-delete-keep-images' in body and 'acp-user-delete-keep-comments' in body,
+                'Account removal did not display an exact, protected confirmation.')
+        return body, form | {'deleteusers[]': str(user_id), 'delimages': '0', 'delcomments': '0'}
+
+    def drop(form):
+        return request(route + '?action=deleteuser', form, header='location')
+
+    def receipt(location):
+        target = urlsplit(urljoin(route, location))
+        require(target.path == route and 'delete_receipt=' in target.query, 'Removal receipt did not stay inside the ACP.')
+        destination = target.path + '?' + target.query
+        status, body, _ = request(destination)
+        require(status == 200 and 'selected accounts were deleted' in body and request(destination)[0] == 409,
+                'The account delete result was unavailable or could be reused.')
+        return body
+
+    body, one = preview(user_keep)
+    require('Deletion keep &lt;test&gt;' in body, 'Account confirmation did not escape the stored name.')
+    batch = [str(user_keep), '17284']
+    status, review, _ = request(route + '?action=removeuser', {'deleteusers[]': batch, '__csrf': one['__csrf']})
+    keep = {key: FormValue(key, review).value for key in ('__csrf', 'revision')} | {
+        'deleteusers[]': batch, 'delimages': '0', 'delcomments': '0',
+    }
+    require(status == 200 and keep['revision'] and all(f'name="deleteusers[]" value="{id}"' in review for id in batch),
+            'The bulk confirmation did not bind every selected account.')
+    require(drop(keep | {'deleteusers[]': str(user_drop)})[0] == 409 and drop({'deleteusers[]': str(user_keep)})[0] == 403,
+            'An account selection could be swapped or submitted without CSRF.')
+    status, _, location = drop(keep)
+    require(status == 303, 'Keeping content failed to delete the selected local account.')
+    receipt(location)
+    require(query(f'SELECT COUNT(*) FROM fixture_users WHERE user_id IN ({user_keep},17284)') == '0'
+            and query(f'SELECT user_id FROM fixture_images WHERE image_id={kept}') == '-1'
+            and query('SELECT user_id FROM fixture_images_temp WHERE image_id=17284') == '-1'
+            and query('SELECT user_id,user_name FROM fixture_comments WHERE comment_id=17281') == '-1\tHistorical name'
+            and query(f'SELECT COUNT(*) FROM fixture_groupmatch WHERE user_id={user_keep}') == '0'
+            and query(f'SELECT COUNT(*) FROM fixture_groupmatch WHERE group_id={shared} AND user_id={user_other}') == '1'
+            and query(f'SELECT auth_viewcat FROM fixture_groupaccess WHERE group_id={shared}') == '1'
+            and query("SELECT user_id FROM fixture_lightboxes WHERE lightbox_id='account-delete-list'") == str(user_other)
+            and query("SELECT COUNT(*) FROM fixture_sessionvars WHERE session_id='account-deletion-session-keep'") == '0'
+            and query(f'SELECT COUNT(*) FROM fixture_sessions WHERE session_user_id={user_keep}') == '0',
+            'Keeping the gallery contents did not preserve attribution, shared groups or other users’ Lightbox lists.')
+    require(all(path.is_file() for path in files), 'Keeping gallery contents removed a referenced file.')
+
+    user_jar = '/tmp/deletion-fixture-user.cookies'
+    _, signin, _ = request('/login.php', jar=user_jar)
+    require(request('/login.php', {'user_name': 'Deletion drop', 'user_password': admin_password,
+                                   '__csrf': FormValue('__csrf', signin).value}, jar=user_jar)[0] in (302, 303),
+            'The account scheduled for deletion could not sign in for the test.')
+    _, remove = preview(user_drop)
+    remove |= {'delimages': '1', 'delcomments': '1'}
+    query("INSERT INTO fixture_sessions VALUES ('account-deletion-session-new',17282,UNIX_TIMESTAMP(),'fixture','127.0.0.1');")
+    require(drop(remove)[0] == 409 and query("SELECT COUNT(*) FROM fixture_sessions WHERE session_id='account-deletion-session-new'") == '1',
+            'A confirmation still applied after the selected account acquired another session.')
+    _, remove = preview(user_drop)
+    remove |= {'delimages': '1', 'delcomments': '1'}
+    query(f"UPDATE fixture_images SET image_name='Revised removal image' WHERE image_id={removed};")
+    require(drop(remove)[0] == 409 and files[1].is_file(), 'A stale deletion confirmation touched the updated image.')
+    _, remove = preview(user_drop)
+    remove |= {'delimages': '1', 'delcomments': '1'}
+    query("CREATE TRIGGER reject_account_removal BEFORE DELETE ON fixture_users FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='account fixture';")
+    try:
+        status, failure, _ = drop(remove)
+        require(status == 500 and 'records were restored and verified' in failure and all(path.is_file() for path in files)
+                and query(f'SELECT user_id,image_comments FROM fixture_images WHERE image_id={removed}') == f'{user_drop}\t2'
+                and query(f'SELECT image_comments FROM fixture_images WHERE image_id={survivor}') == '2'
+                and query(f'SELECT user_comments FROM fixture_users WHERE user_id={user_other}') == '2'
+                and query(f'SELECT COUNT(*) FROM fixture_groupmatch WHERE group_id={exclusive}') == '1'
+                and query('SELECT COUNT(*) FROM fixture_comments WHERE comment_id BETWEEN 17282 AND 17285') == '4'
+                and query("SELECT lightbox_image_ids FROM fixture_lightboxes WHERE lightbox_id='account-delete-list'") == '00017282 17283'
+                and query('SELECT COUNT(*) FROM fixture_wordmatch WHERE image_id=17282') == '2'
+                and all(hashlib.sha256(path.read_bytes()).digest() == original_files[path] for path in files),
+                'Failed account deletion did not restore database dependencies, counters and untouched files.')
+    finally:
+        query('DROP TRIGGER reject_account_removal;')
+    _, remove = preview(user_drop)
+    remove |= {'delimages': '1', 'delcomments': '1'}
+    status, _, location = drop(remove)
+    require(status == 303 and drop(remove)[0] == 409,
+            'Account deletion did not complete or reused its one-time confirmation.')
+    result = receipt(location)
+    require(('Some files require manual review.' in result) == read_only,
+            'Account removal did not report the expected storage outcome.')
+    require(query(f'SELECT COUNT(*) FROM fixture_users WHERE user_id={user_drop}') == '0'
+            and query(f'SELECT COUNT(*) FROM fixture_images WHERE image_id={removed}') == '0'
+            and query(f'SELECT user_id,image_comments FROM fixture_images WHERE image_id={survivor}') == f'{user_other}\t1'
+            and query(f'SELECT user_comments FROM fixture_users WHERE user_id={user_other}') == '1'
+            and query('SELECT COUNT(*) FROM fixture_images_temp WHERE image_id=17283') == '0'
+            and query('SELECT COUNT(*) FROM fixture_comments WHERE comment_id BETWEEN 17282 AND 17284') == '0'
+            and query("SELECT COUNT(*) FROM fixture_postcards WHERE postcard_id='account-delete-card'") == '0'
+            and query('SELECT COUNT(*) FROM fixture_wordlist WHERE word_id=17282') == '0'
+            and query('SELECT word_id FROM fixture_wordmatch WHERE image_id=17283') == '17283'
+            and query(f'SELECT COUNT(*) FROM fixture_groupaccess WHERE group_id={exclusive}') == '0'
+            and query(f'SELECT COUNT(*) FROM fixture_groups WHERE group_id={exclusive}') == '0'
+            and query("SELECT lightbox_image_ids FROM fixture_lightboxes WHERE lightbox_id='account-delete-list'") == '17283'
+            and query(f'SELECT COUNT(*) FROM fixture_sessions WHERE session_user_id={user_drop}') == '0'
+            and files[1].is_file() == read_only and files[4].is_file() == read_only
+            and all(path.is_file() and hashlib.sha256(path.read_bytes()).digest() == original_files[path]
+                    for path in (files[0], files[2], files[3], files[5])),
+            'Account deletion left dependent records, changed unrelated/shared data or did not match the storage mode.')
+    _, current, _ = request('/login.php', jar=user_jar)
+    require('name="user_password"' in current and request('/login.php', {
+                'user_name': 'Deletion drop', 'user_password': admin_password, '__csrf': FormValue('__csrf', current).value,
+            }, jar=user_jar)[0] == 200, 'The removed account could still sign in.')
+    query(f'DELETE FROM fixture_comments WHERE comment_id IN (17281,17285);DELETE FROM fixture_wordmatch WHERE image_id={survivor};'
+          'DELETE FROM fixture_wordlist WHERE word_id=17283;DELETE FROM fixture_images_temp WHERE image_id=17284;'
+          f'DELETE FROM fixture_images WHERE image_id IN ({kept},{survivor});DELETE FROM fixture_categories WHERE cat_id={category};'
+          f'DELETE FROM fixture_groupmatch WHERE group_id={shared};DELETE FROM fixture_groupaccess WHERE group_id={shared};'
+          f'DELETE FROM fixture_groups WHERE group_id={shared};DELETE FROM fixture_lightboxes WHERE user_id={user_other};'
+          f'DELETE FROM fixture_users WHERE user_id={user_other};')
+
+
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
@@ -3258,6 +3433,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         print("ACP account forms: validated batch, password parity, concurrent edit protection, personal groups, activation and compensation passed.")
         check_admin_groups(request, query, admin_password, site, web)
         print("ACP groups: scoped memberships and grants, personal group creation, revocation and recoverable group deletion passed.")
+        check_admin_user_deletion(request, query, site, admin_password, read_only)
+        print("ACP account deletion: exact confirmation, ownership transfer, dependency rollback, counters and protected media cleanup passed.")
         status, css, _ = request("/admin/fourcms-tabler.min.css")
         require(status == 200 and "Tabler v1.7.5" in css, "The local Tabler stylesheet was unavailable.")
         status, _, location = request(
