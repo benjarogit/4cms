@@ -2594,6 +2594,94 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
           "secrets, stale forms, contextual output and database failure handling passed.")
 
 
+def check_admin_users(request, query):
+    route = '/admin/users.php'
+    search = route + '?action=findusers'
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_level,user_joindate,user_lastaction) VALUES "
+          "(12181,'Directory O''Hara <Team>','directory-001@example.invalid',2,1706745600,1706832000),"
+          "(12182,'Directory Two','directory-002@example.invalid',1,1706832000,1706918400),"
+          "(12183,'Directory Za','directory-003@example.invalid',2,1706918400,1707004800),"
+          "(12184,'Directory Zb','directory-004@example.invalid',2,1706918400,1707004800);")
+
+    def routes_in(body, user_id):
+        return all(f'{path}&amp;user_id={user_id}' in body for path in (
+            'users.php?action=edituser', 'users.php?action=removeuser',
+            'usergroups.php?action=editpermissions', 'usergroups.php?action=edituser'))
+
+    status, directory, cache = request(route + '?action=modifyusers')
+    require(status == 200 and 'no-store' in cache and 'id="acp-content"' in directory
+            and 'Directory O&#039;Hara &lt;Team&gt;' in directory and routes_in(directory, 12181)
+            and 'member.php?action=showprofile&amp;user_id=12181' in directory,
+            'The ACP directory lost initial results, protected output or account actions.')
+    token = FormValue('__csrf', directory).value
+    require(token, 'The directory search form did not have CSRF protection.')
+
+    def list_users(filters, submit_route=search):
+        status, body, location = request(submit_route, filters | {'__csrf': token}, header='location')
+        if status != 303:
+            return status, body, None
+        target = urlsplit(urljoin(route, location))
+        require(target.path == route and re.fullmatch(r'action=findusers&page=\d+&user_search=[0-9a-f]{32}', target.query),
+                'The search redirect did not use only an opaque, local search reference.')
+        destination = target.path + '?' + target.query
+        status, body, _ = request(destination)
+        return status, body, destination
+
+    status, signed_out, _ = request(route + '?action=modifyusers', jar='/tmp/user-directory-guest.cookies')
+    require(status == 200 and 'name="loginusername"' in signed_out and 'directory-001@example.invalid' not in signed_out,
+            'An unauthenticated ACP request showed user data.')
+    status, disabled, _ = request('/admin/fourcms-admin-users.php')
+    require(status == 404, 'The directory module was accessible directly.')
+
+    status, literal, _ = list_users({'user_name': "o'HARA <team>", 'user_email': 'DIRECTORY-001', 'user_level': '2'})
+    require(status == 200 and routes_in(literal, 12181) and not routes_in(literal, 12182),
+            'Literal Unicode-safe account filters did not match the stored account.')
+    status, dates, _ = list_users({'user_email': 'directory-', 'dateafter': '2024-02-01', 'datebefore': '2024-02-03',
+                               'lastactionafter': '2024-02-02 00:00', 'lastactionbefore': '2024-02-04 00:00:00'})
+    require(status == 200 and routes_in(dates, 12182)
+            and not any(routes_in(dates, user_id) for user_id in (12181, 12183, 12184)),
+            'Directory date filters did not apply strict after/before search bounds.')
+    stable = {'user_name': 'Directory Z', 'orderby': 'user_joindate', 'direction': 'DESC', 'limitnumber': '1'}
+    status, first, destination = list_users(stable)
+    require(status == 200 and routes_in(first, 12183) and not routes_in(first, 12184),
+            'Directory ordering did not break ties with the account ID.')
+    require(destination is not None, 'The initial search did not return a pagination reference.')
+    next_page = destination.replace('&page=1&', '&page=2&')
+    status, second, _ = request(next_page)
+    require(html.escape(next_page.removeprefix('/admin/')) in first, 'The visible next-page link lost its search reference.')
+    status_expired, expired, _ = request(next_page.replace(next_page[-32:], '0' * 32))
+    require(status_expired == 410 and 'This search has expired' in expired, 'An unknown search reference did not give a recovery notice.')
+    require(status == 200 and routes_in(second, 12184) and not routes_in(second, 12183),
+            'Directory pagination did not preserve the active filters.')
+    token = FormValue('__csrf', first).value
+    require(token, 'The selection form did not have CSRF protection.')
+    status, legacy, _ = list_users(stable | {'action': 'findusers', 'limitstart': '2'}, submit_route=route)
+    require(status == 200 and routes_in(legacy, 12184) and not routes_in(legacy, 12183),
+            'Legacy CSRF-protected POST pagination no longer reached the requested page.')
+    status, none, _ = list_users({'user_name': 'Missing directory fixture'})
+    require(status == 200 and not routes_in(none, 12181), 'An empty directory search returned another account.')
+    for invalid in ({'dateafter': '2024-02-30'}, {'user_level': '99'}, {'limitnumber': '101'}, {'user_name[]': 'Directory'}):
+        status, _, _ = list_users(invalid)
+        require(status == 422, 'Invalid directory filters were silently accepted.')
+
+    status, confirm, _ = request(route, {'action': 'removeuser', 'deleteusers[]': ['12183', '12184'], '__csrf': token})
+    require(status == 200 and 'name="deleteusers[]" value="12183"' in confirm
+            and 'name="deleteusers[]" value="12184"' in confirm
+            and FormValue('__csrf', confirm).value, 'Bulk selection did not reach the existing confirmation form.')
+    status, single, _ = request(route + '?action=removeuser&user_id=12181')
+    require(status == 200 and 'name="deleteusers[]" value="12181"' in single,
+            'The per-account confirmation link did not preserve the account ID.')
+    require(request(route + '?action=deleteuser', header='allow')[::2] == (405, 'POST'),
+            'The account delete endpoint did not restrict writing to POST.')
+    tested_token = FormValue('__csrf', confirm).value
+    require(request(route, {'action': 'deleteuser', 'deleteusers[]': '0', 'delimages': '0', 'delcomments': '0', '__csrf': tested_token})[0] == 422
+            and request(route, {'action': 'deleteuser', 'deleteusers[]': '12181', 'delimages[]': '1', 'delcomments': '0', '__csrf': tested_token})[0] == 422
+            and request(route, {'action': 'deleteuser', 'deleteusers[]': '12181'})[0] == 403
+            and query('SELECT COUNT(*) FROM fixture_users WHERE user_id BETWEEN 12181 AND 12184') == '4',
+            'The original account delete handler received an invalid or unauthorized selection.')
+    query('DELETE FROM fixture_users WHERE user_id BETWEEN 12181 AND 12184')
+
+
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
@@ -2815,9 +2903,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         print("ACP thumbnails: eligibility, stale source, verified save, cleanup and original preservation passed.")
         check_resizer(request, query, site, web, read_only)
         print("ACP resizer: exact target, stale confirmation, shared-file protection, atomic replacement and protected recovery passed.")
-        status, users, _ = request("/admin/users.php?action=modifyusers")
-        require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
-                "The user route did not use the administration shell.")
+        check_admin_users(request, query)
+        print("ACP user directory: filters, stable pagination, authentication, and account action handoffs passed.")
         status, css, _ = request("/admin/fourcms-tabler.min.css")
         require(status == 200 and "Tabler v1.7.5" in css, "The local Tabler stylesheet was unavailable.")
         status, _, location = request(
