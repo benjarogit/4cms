@@ -1,0 +1,248 @@
+<?php
+
+if (!defined('IN_CP')) {
+    http_response_code(404);
+    exit;
+}
+
+function fourcmsQueueRoute(array $filters): string
+{
+    return 'validateimages.php?' . http_build_query(['action' => 'validateimages'] + $filters);
+}
+
+function fourcmsQueueHref(string $route): string
+{
+    global $site_sess;
+    return fourcmsAdminEscape($site_sess->url($route, '&'));
+}
+
+function fourcmsQueueCategoryOptions(int $selected): string
+{
+    global $drop_down_cat_cache, $cat_parent_cache;
+    $drop_down_cat_cache = $cat_parent_cache;
+    return get_category_dropdown_bits($selected);
+}
+
+function fourcmsQueuePreview(string $name, bool $thumbnail = false): ?string
+{
+    $root = $thumbnail ? THUMB_TEMP_PATH : MEDIA_TEMP_PATH;
+    if (!check_thumb_type($name) || fourcmsReviewStat($root, $name) === null) {
+        return null;
+    }
+    $info = @getimagesize($root . '/' . $name);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF], true)) {
+        return null;
+    }
+    return $root . '/' . rawurlencode($name);
+}
+
+function fourcmsQueueFilters(array $order): array
+{
+    $input = $_GET + $_POST;
+    $integer = static function (string $key, int $default) use ($input): int {
+        $value = $input[$key] ?? null;
+        return is_string($value) && preg_match('/\A[0-9]{1,10}\z/', $value) ? (int) $value : $default;
+    };
+    $category = min(4294967295, $integer('cat_id', 0));
+    $sort = $input['orderby'] ?? '';
+    $sort = is_string($sort) && isset($order[$sort]) ? $sort : 'i.image_date';
+    $direction = ($input['direction'] ?? '') === 'DESC' ? 'DESC' : 'ASC';
+    $limit = max(1, min(100, $integer('limitnumber', 10)));
+    $page = max(1, $integer('page', intdiv(max(0, $integer('limitstart', 1) - 1), $limit) + 1));
+    return ['cat_id' => $category, 'orderby' => $sort, 'direction' => $direction, 'limitnumber' => $limit, 'page' => $page];
+}
+
+function fourcmsQueueRender(string $action): never
+{
+    global $config, $lang, $cat_cache, $site_sess, $url_show_profile;
+    $label = fourcmsReviewLabels();
+    $escape = 'fourcmsAdminEscape';
+    $userId = get_user_table_field('u.', 'user_id');
+    $userName = get_user_table_field('u.', 'user_name');
+    $order = [
+        'i.image_date' => $lang['field_date'], 'i.image_name' => $lang['field_image_name'],
+        'i.cat_id' => $lang['field_category'], $userName => $lang['field_username'],
+    ];
+    $filters = fourcmsQueueFilters($order);
+    if ($action === 'saveimages') {
+        fourcmsReviewRequirePost();
+        $site_sess->set_session_var('fourcms_image_review_results', fourcmsReviewApply());
+        redirect(fourcmsQueueRoute($filters));
+    }
+
+    $messages = $site_sess->get_session_var('fourcms_image_review_results');
+    if (is_array($messages)) {
+        $site_sess->drop_session_var('fourcms_image_review_results');
+    }
+
+    $conditions = $filters['cat_id'] === 0 ? '' : ' WHERE i.cat_id = ?';
+    $parameters = $conditions === '' ? [] : [$filters['cat_id']];
+    $total = (int) fourcmsReviewQuery(
+        'SELECT COUNT(*) FROM ' . IMAGES_TEMP_TABLE . ' i' . $conditions, $parameters,
+    )->fetch_row()[0];
+    $limit = $filters['limitnumber'];
+    $pages = max(1, (int) ceil($total / $limit));
+    $filters['page'] = $page = min($filters['page'], $pages);
+    $offset = ($page - 1) * $limit;
+    $sort = $filters['orderby'];
+    $direction = $filters['direction'];
+    $result = fourcmsReviewQuery(
+        "SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_date, i.image_media_file,
+            i.image_thumb_file, $userName AS reviewer_display_name
+         FROM " . IMAGES_TEMP_TABLE . ' i LEFT JOIN ' . USERS_TABLE . " u ON $userId = i.user_id"
+         . $conditions . " ORDER BY $sort $direction, i.image_id ASC LIMIT ? OFFSET ?", [...$parameters, $limit, $offset],
+    );
+    $rows = $result->fetch_all(MYSQLI_ASSOC);
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css">');
+    ?>
+<div class="fourcms-image-queue">
+    <?php if (is_array($messages)): ?>
+        <ul class="fourcms-queue-results" role="status">
+            <?php foreach ($messages as [$result, $name]): ?>
+                <?php $style = match ($result) {
+                    'approved', 'rejected', 'updated' => 'success',
+                    'attention', 'failed' => 'danger',
+                    'cleanup' => 'warning',
+                    default => 'info',
+                }; ?>
+                <li class="alert alert-<?= $style ?>">
+                    <?php if ($name !== ''): ?><strong><?= $escape($name) ?></strong><?php endif; ?>
+                    <?= $escape($label[$result]) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <form class="card" method="get" action="<?= fourcmsQueueHref('validateimages.php') ?>">
+        <div class="card-body fourcms-queue-filters">
+            <input type="hidden" name="action" value="validateimages">
+            <?php if ($site_sess->mode === 'get'): ?>
+                <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
+            <?php endif; ?>
+            <?php if (!empty($GLOBALS['l'])): ?>
+                <input type="hidden" name="l" value="<?= $escape($GLOBALS['l']) ?>">
+            <?php endif; ?>
+            <label>
+                <span class="form-label"><?= $escape($lang['field_category']) ?></span>
+                <select class="form-select" name="cat_id">
+                    <option value="0"><?= $escape($lang['all_categories']) ?></option>
+                    <?= fourcmsQueueCategoryOptions($filters['cat_id']) ?>
+                </select>
+            </label>
+            <label>
+                <span class="form-label"><?= $escape($lang['order_by']) ?></span>
+                <select class="form-select" name="orderby">
+                    <?php foreach ($order as $field => $description): ?>
+                        <option value="<?= $escape($field) ?>" <?= $field === $sort ? 'selected' : '' ?>><?= $escape($description) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>
+                <span class="form-label"><?= $escape($lang['asc'] . ' / ' . $lang['desc']) ?></span>
+                <select class="form-select" name="direction">
+                    <option value="ASC" <?= $direction === 'ASC' ? 'selected' : '' ?>><?= $escape($lang['asc']) ?></option>
+                    <option value="DESC" <?= $direction === 'DESC' ? 'selected' : '' ?>><?= $escape($lang['desc']) ?></option>
+                </select>
+            </label>
+            <label>
+                <span class="form-label"><?= $escape($lang['results_per_page']) ?></span>
+                <input class="form-control" type="number" name="limitnumber" min="1" max="100" value="<?= $limit ?>">
+            </label>
+            <button type="submit" class="btn btn-outline-primary"><?= $escape($lang['search']) ?></button>
+        </div>
+    </form>
+    <?php if ($rows === []): ?>
+        <p class="card card-body mb-0"><?= $escape($label['empty']) ?></p>
+    <?php else: ?>
+        <p class="fourcms-queue-count mb-0"><?= $escape($lang['showing']) ?> <?= $offset + 1 ?>–<?= $offset + count($rows) ?> · <?= $escape($lang['found']) ?> <?= $total ?></p>
+        <form method="post" action="<?= fourcmsQueueHref('validateimages.php?action=saveimages') ?>">
+            <?php fourcmsReviewToken(); ?>
+            <input type="hidden" name="action" value="saveimages">
+            <?php foreach ($filters as $key => $value): ?>
+                <input type="hidden" name="<?= $escape($key) ?>" value="<?= $escape((string) $value) ?>">
+            <?php endforeach; ?>
+            <ul class="fourcms-queue-list">
+                <?php foreach ($rows as $row): ?>
+                    <?php
+                    $id = (int) $row['image_id'];
+                    $categoryId = (int) $row['cat_id'];
+                    $memberId = (int) $row['user_id'];
+                    $name = $row['image_media_file'];
+                    $local = fourcmsReviewStat(MEDIA_TEMP_PATH, $name);
+                    $remote = fourcmsReviewRemote($name, false);
+                    $media = $local !== null && check_media_type($name) ? MEDIA_TEMP_PATH . '/' . rawurlencode($name) : ($remote ? $name : null);
+                    $preview = fourcmsQueuePreview($row['image_thumb_file'], true) ?? fourcmsQueuePreview($name);
+                    $caption = 'queue-image-' . $id;
+                    ?>
+                    <li class="card">
+                        <div class="card-body fourcms-queue-row">
+                            <?php if ($preview !== null): ?>
+                                <img class="fourcms-queue-preview" src="<?= $escape($preview) ?>" alt="" width="128" height="96" loading="lazy">
+                            <?php else: ?>
+                                <span class="fourcms-queue-preview fourcms-queue-preview-empty" aria-hidden="true"></span>
+                            <?php endif; ?>
+                            <div class="fourcms-queue-meta">
+                                <h2 id="<?= $caption ?>"><?= format_text($row['image_name'], 2) ?></h2>
+                                <?php if ($media !== null): ?>
+                                    <a class="fourcms-queue-filename" href="<?= $escape($media) ?>" rel="noopener noreferrer" target="_blank"><?= $escape($name) ?></a>
+                                <?php else: ?>
+                                    <?php if ($name !== ''): ?><p class="fourcms-queue-filename"><?= $escape($name) ?></p><?php endif; ?>
+                                    <p class="text-danger"><?= $escape($label['no_file']) ?></p>
+                                <?php endif; ?>
+                                <dl>
+                                    <div>
+                                        <dt><?= $escape($lang['field_category']) ?></dt>
+                                        <dd>
+                                            <?php if (isset($cat_cache[$categoryId]['cat_name'])): ?>
+                                                <a href="<?= fourcmsQueueHref(ROOT_PATH . 'categories.php?' . http_build_query([URL_CAT_ID => $categoryId])) ?>"><?= format_text($cat_cache[$categoryId]['cat_name'], 2) ?></a>
+                                            <?php else: ?>—<?php endif; ?>
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt><?= $escape($lang['field_username']) ?></dt>
+                                        <dd>
+                                            <?php $member = $row['reviewer_display_name'] ?? ($memberId === GUEST ? $lang['userlevel_guest'] : '—'); ?>
+                                            <?php if ($memberId > 0 && $row['reviewer_display_name'] !== null && empty($url_show_profile)): ?>
+                                                <a href="<?= fourcmsQueueHref(ROOT_PATH . 'member.php?' . http_build_query(['action' => 'showprofile', URL_USER_ID => $memberId])) ?>"><?= format_text($member, 2) ?></a>
+                                            <?php else: ?>
+                                                <?= format_text($member, 2) ?>
+                                            <?php endif; ?>
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt><?= $escape($lang['field_date']) ?></dt>
+                                        <dd><time datetime="<?= gmdate('c', (int) $row['image_date']) ?>"><?= $escape(format_date($config['date_format'] . ' ' . $config['time_format'], $row['image_date'])) ?></time></dd>
+                                    </div>
+                                </dl>
+                            </div>
+                            <div class="fourcms-queue-decision">
+                                <label>
+                                    <span id="<?= $caption ?>-decision" class="form-label"><?= $escape($label['decision']) ?></span>
+                                    <select class="form-select" name="image_list[<?= $id ?>]" aria-labelledby="<?= $caption ?>-decision <?= $caption ?>">
+                                        <option value="2"><?= $escape($label['keep']) ?></option>
+                                        <option value="1"><?= $escape($label['approve']) ?></option>
+                                        <option value="0"><?= $escape($label['reject']) ?></option>
+                                    </select>
+                                </label>
+                                <a class="btn btn-outline-secondary" aria-describedby="<?= $caption ?>" href="<?= fourcmsQueueHref('validateimages.php?action=editimage&image_id=' . $id) ?>"><?= $escape($lang['edit']) ?></a>
+                            </div>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <div class="fourcms-queue-apply">
+                <button class="btn btn-primary" type="submit"><?= $escape($label['apply']) ?></button>
+            </div>
+        </form>
+        <?php if ($pages > 1): ?>
+            <nav class="fourcms-queue-pages" aria-label="<?= $escape($lang['nav_images_validate']) ?>">
+                <?php if ($page > 1): ?><a rel="prev" class="btn btn-outline-secondary" href="<?= fourcmsQueueHref(fourcmsQueueRoute(array_replace($filters, ['page' => $page - 1]))) ?>"><?= $escape($label['previous']) ?></a><?php endif; ?>
+                <span><?= $page ?> / <?= $pages ?></span>
+                <?php if ($page < $pages): ?><a rel="next" class="btn btn-outline-secondary" href="<?= fourcmsQueueHref(fourcmsQueueRoute(array_replace($filters, ['page' => $page + 1]))) ?>"><?= $escape($label['next']) ?></a><?php endif; ?>
+            </nav>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>
+<?php
+    show_admin_footer();
+    exit;
+}

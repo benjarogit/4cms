@@ -1,0 +1,18 @@
+{
+  "path": "admin/validateimages.php",
+  "after": "bcf2e05a1ba8e9eda672d63a29c2a653e341beda17a92138baabcea989a541f2",
+  "inputs": {
+    "59ea4823b93994366941d216e50ac276c42100107a71365f3b8db37e9f176b2a": [
+      {
+        "offset": 1622,
+        "length": 20239,
+        "text": "require_once ROOT_PATH . 'includes/search_utils.php';\nrequire_once ROOT_PATH . 'admin/fourcms-image-review.php';\nrequire_once ROOT_PATH . 'admin/fourcms-image-queue.php';\nrequire_once ROOT_PATH . 'admin/fourcms-image-editor.php';\n\nif (!$site_db->connection instanceof mysqli) {\n    fourcmsReviewFail('busy', 503);\n}\nmatch ($action) {\n    '', 'validateimages', 'saveimages' => fourcmsQueueRender($action),\n    'editimage', 'updateimage' => fourcmsReviewEditForm($action),\n    default => fourcmsReviewFail('missing', 404),\n};\n"
+      },
+      {
+        "offset": 1592,
+        "length": 0,
+        "text": "// Capture actual form values before the legacy bootstrap adds SQL escapes.\n$fourcmsReviewPost = $_POST;\n"
+      }
+    ]
+  }
+}

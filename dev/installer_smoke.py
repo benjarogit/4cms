@@ -1,6 +1,7 @@
 """Exercise the legacy installer over HTTP in private, disposable containers."""
 
 import argparse
+import base64
 import fcntl
 import re
 import hashlib
@@ -119,6 +120,171 @@ def check_dashboard(request, query, site):
     print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
 
 
+def check_image_review(request, query, site, read_only):
+    queue = "/admin/validateimages.php"
+    pending_media = site / "data/tmp_media"
+    pending_thumbs = site / "data/tmp_thumbnails"
+    gallery = site / "data/media/9"
+    thumbnails = site / "data/thumbnails/9"
+    for path in (pending_media, pending_thumbs, gallery, thumbnails):
+        path.mkdir(exist_ok=True)
+        path.chmod(0o777)
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==")
+    for name in ("approve.png", "reject.png", "shared.png", "collision.png", "compensate.png"):
+        (pending_media / name).write_bytes(png)
+    (pending_thumbs / "approve_thumb.png").write_bytes(png)
+    (gallery / "collision.png").write_bytes(b"existing file")
+
+    query("""
+        INSERT INTO fixture_images_temp (image_id, cat_id, image_name, image_description, image_keywords,
+            user_id, image_date, image_media_file, image_thumb_file) VALUES
+            (711, 9, 'Queue alpha', 'Description', 'reviewfixture', 1, 1000000000, 'approve.png', 'approve_thumb.png'),
+            (712, 9, 'Queue beta', '', '', 1, 1000000001, 'reject.png', ''),
+            (713, 9, 'Queue gamma', '', '', 1, 1000000002, 'shared.png', ''),
+            (714, 9, 'Queue missing', '', '', 1, 1000000003, 'missing.png', ''),
+            (715, 9, 'Queue remote', '', '', 1, 1000000004, 'https://fixture.invalid/photo.png', ''),
+            (716, 9, 'Queue shared', '', '', 1, 1000000005, 'shared.png', ''),
+            (717, 9, 'Queue collision', '', '', 1, 1000000006, 'collision.png', ''),
+            (718, 9, 'Queue compensate', '', '', 1, 1000000007, 'compensate.png', '');
+    """)
+
+    status, page, _ = request(queue + "?cat_id=9&orderby=i.image_name&direction=DESC&limitnumber=2")
+    require(status == 200 and 'class="fourcms-image-queue"' in page and 'rel="next"' in page
+            and "Queue shared" in page and "Queue remote" in page and "Queue alpha" not in page,
+            "The review queue ignored its category, sort or page size.")
+    require('name="image_list[715]"' in page and 'href="https://fixture.invalid/photo.png"' in page
+            and 'src="https://fixture.invalid/photo.png"' not in page,
+            "The review queue did not require a separate action to open a remote image.")
+    status, page, _ = request(queue + "?cat_id=9&orderby=i.image_name&direction=DESC&limitnumber=2&page=2")
+    require(status == 200 and 'rel="prev"' in page and "Queue missing" in page and "Queue shared" not in page,
+            "The review queue did not advance to the next page.")
+    status, empty, _ = request(queue + "?cat_id=1234")
+    require(status == 200 and empty.count("No pending images match this selection.") == 1,
+            "The review queue did not show a filtered empty state.")
+    require(request(queue + "?action=saveimages")[0] == 405 and request(queue, {"action": "saveimages"})[0] == 403,
+            "The review queue accepted a write without POST and a CSRF token.")
+
+    def apply(decisions):
+        csrf = FormValue("__csrf", request(queue)[1]).value
+        require(csrf, "The review form did not contain a session token.")
+        data = {"action": "saveimages", "__csrf": csrf} | {
+            f"image_list[{image}]": decision for image, decision in decisions.items()
+        }
+        status, _, location = request(queue, data, header="location")
+        require(status == 302 and location.startswith("http://4cms.localhost:8411" + queue + "?"),
+                "The review operation did not return to its queue.")
+        return request(location.removeprefix("http://4cms.localhost:8411"))[1]
+
+    require("No decisions applied." in apply({713: "2"}), "Keeping an image pending changed its review state.")
+    require("is no longer available" in apply({999: "1"}), "The queue did not handle a stale selection.")
+    require("image remains pending" in apply({714: "1"}), "A missing original was not reported.")
+    require("Image approved." in apply({715: "1"}) and
+            query("SELECT image_media_file FROM fixture_images WHERE image_name = 'Queue remote';")
+            == "https://fixture.invalid/photo.png", "A remote reference was not preserved.")
+
+    editor = queue + "?action=editimage&image_id=711"
+    status, image_form, _ = request(editor)
+    require(status == 200 and 'class="fourcms-queue-edit-form"' in image_form
+            and "approve_thumb.png" in image_form and 'name="old_file_name"' not in image_form,
+            "The image editor did not display the pending file without client-owned path fields.")
+    require(request(queue + "?action=editimage&image_id=999")[0] == 404, "The editor did not handle a stale ID.")
+    require(request(queue + "?action=updateimage&image_id=711")[0] == 405, "The editor accepted a write over GET.")
+    edit = {
+        "action": "updateimage", "image_id": "711", "image_name": "Queue alpha", "image_description": "Edited description",
+        "image_keywords": "reviewfixture", "cat_id": "9", "user_id": "1", "image_date": "2001-09-09 01:46:40",
+        "remote_file": "", "remote_thumb_file": "", "image_download_url": "https://fixture.invalid/download",
+    }
+
+    def submit_edit(extra=None, uploads=None):
+        csrf = FormValue("__csrf", request(editor)[1]).value
+        require(csrf, "The editing form did not contain a session token.")
+        return request(queue, edit | {"__csrf": csrf} | (extra or {}), uploads=uploads)
+
+    edited_name = "Queue alpha 'one' \"two\" \\three"
+    edited_description = "Description 'four' \"five\" \\six"
+    expected_hex = "\t".join(value.encode().hex().upper() for value in (edited_name, edited_description))
+    for _ in range(2):
+        status, _, _ = submit_edit({"image_name": edited_name, "image_description": edited_description})
+        require(status == 302, f"The pending editor rejected supported punctuation with HTTP {status}.")
+        require(query("SELECT HEX(image_name), HEX(image_description) FROM fixture_images_temp WHERE image_id=711;")
+                == expected_hex,
+                "The pending editor corrupted quotes or backslashes on save or retry.")
+    require(submit_edit({"old_file_name": "reject.png"})[0] == 302
+            and query("SELECT image_description, image_media_file, image_thumb_file FROM fixture_images_temp "
+                      "WHERE image_id=711;") == "Edited description\tapprove.png\tapprove_thumb.png"
+            and (pending_media / "reject.png").is_file(), "An edit changed a client-supplied path or lost its fields.")
+    status, _, _ = submit_edit(uploads={"thumb_file": "/var/www/html/data/media/dashboard-fixture.bin;filename=invalid.png"})
+    require(status == 422 and (pending_media / "approve.png").is_file() and (pending_thumbs / "approve_thumb.png").is_file(),
+            "A rejected replacement thumbnail changed the original or thumbnail.")
+
+    if read_only:
+        require("image remains pending" in apply({711: "1"}) and (pending_media / "approve.png").is_file()
+                and query("SELECT COUNT(*) FROM fixture_images_temp WHERE image_id = 711;") == "1",
+                "Read-only publication did not preserve its pending row and source file.")
+        print("Read-only ACP publication failure retained the pending image and original.")
+        return
+
+    query("CREATE TRIGGER review_editor_fixture BEFORE UPDATE ON fixture_images_temp FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='review fixture';")
+    replacement = {"thumb_file": "/var/www/html/data/tmp_media/approve.png;filename=replacement.png"}
+    require(submit_edit(uploads=replacement)[0] == 422 and not (pending_thumbs / "replacement.png").exists()
+            and (pending_thumbs / "approve_thumb.png").is_file() and (pending_media / "approve.png").is_file(),
+            "A failed edit did not discard its isolated new file or retain its sources.")
+    query("DROP TRIGGER review_editor_fixture;")
+    require(submit_edit(uploads=replacement)[0] == 302 and (pending_thumbs / "replacement.png").read_bytes() == png
+            and not (pending_thumbs / "approve_thumb.png").exists() and (pending_media / "approve.png").is_file(),
+            "Replacing a thumbnail changed the original or kept an obsolete thumbnail.")
+    print("ACP pending-image editor passed protected metadata changes, rejected thumbnails and compensated upload failure.")
+
+    response = apply({711: "1", 712: "0", 716: "0"})
+    require("Image approved." in response and response.count("Image rejected.") == 2,
+            "Mixed review decisions did not report their separate outcomes.")
+    require((gallery / "approve.png").read_bytes() == png and (thumbnails / "approve.png").read_bytes() == png
+            and not (pending_media / "approve.png").exists() and not (pending_thumbs / "replacement.png").exists()
+            and not (pending_media / "reject.png").exists() and (pending_media / "shared.png").is_file(),
+            "The review changed the wrong source or destination files.")
+    require(query("SELECT image_active, user_id, cat_id, image_date > 1000000000 FROM fixture_images "
+                  "WHERE image_name = 'Queue alpha';") == "1\t1\t9\t1"
+            and query("SELECT COUNT(*) FROM fixture_images_temp WHERE image_id IN (711, 712, 716);") == "0",
+            "An approval lost its metadata or a decided row remained pending.")
+    require(query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "
+                  "JOIN fixture_images i USING(image_id) WHERE w.word_text='reviewfixture' AND i.image_name='Queue alpha';") == "1",
+            "The approved image did not enter the search index.")
+    require("is no longer available" in apply({711: "1"}) and
+            query("SELECT COUNT(*) FROM fixture_images WHERE image_name = 'Queue alpha';") == "1",
+            "Retrying an approval published a second copy.")
+
+    for mode in ("1", "3"):
+        query(f"UPDATE fixture_settings SET setting_value={mode} WHERE setting_name='upload_mode';")
+        require("image remains pending" in apply({717: "1"})
+                and (gallery / "collision.png").read_bytes() == b"existing file",
+                "A colliding published file was overwritten.")
+    query("UPDATE fixture_settings SET setting_value=2 WHERE setting_name='upload_mode';")
+    require("Image approved." in apply({717: "1"}) and (gallery / "collision_2.png").read_bytes() == png
+            and (gallery / "collision.png").read_bytes() == b"existing file", "Suffix mode lost an existing file.")
+
+    query("CREATE TRIGGER review_fixture BEFORE INSERT ON fixture_images FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='review fixture';")
+    require("image remains pending" in apply({718: "1"}) and (pending_media / "compensate.png").is_file()
+            and not (gallery / "compensate.png").exists(), "A failed insert lost its source or left its staged copy.")
+    query("DROP TRIGGER review_fixture; CREATE TRIGGER review_fixture BEFORE DELETE ON fixture_images_temp "
+          "FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='review fixture';")
+    require("image remains pending" in apply({718: "1"}) and (pending_media / "compensate.png").is_file()
+            and not (gallery / "compensate.png").exists()
+            and query("SELECT COUNT(*) FROM fixture_images WHERE image_name = 'Queue compensate';") == "0",
+            "A failed queue deletion did not compensate a confirmed publication.")
+    require("could not be fully confirmed" in apply({718: "0"}) and (pending_media / "compensate.png").is_file(),
+            "A failed rejection deleted its source.")
+    query("DROP TRIGGER review_fixture;")
+    query("CREATE TRIGGER review_index_fixture BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='review fixture';")
+    require("search index needs checking" in apply({718: "1"}) and (gallery / "compensate.png").is_file()
+            and query("SELECT COUNT(*) FROM fixture_images WHERE image_name='Queue compensate';") == "1",
+            "An index failure was hidden or rolled back a confirmed publication.")
+    query("DROP TRIGGER review_index_fixture;")
+    print("ACP image review passed filters, guarded decisions, approval/rejection, retries, collision handling and SQL failure cases.")
+
+
 def run_fixture(archive, php_image, read_only, recovery):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
@@ -191,14 +357,21 @@ def run_fixture(archive, php_image, read_only, recovery):
             "--mount", mount, *extra, php_image,
         )
 
-        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control"):
+        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
                     "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80",
                     "--cookie", jar, "--cookie-jar", jar,
                     "--write-out", "\n%{http_code}\t%header{" + header + "}", "http://4cms.localhost:8411" + route]
-            if form is not None:
+            data = None
+            if uploads:
+                for field, value in (form or {}).items():
+                    args.extend(["--form-string", f"{field}={value}"])
+                for field, source in uploads.items():
+                    args.extend(["--form", f"{field}=@{source}"])
+            elif form is not None:
                 args.extend(["--data", "@-"])
-            body, metadata = execute(args, None if form is None else urlencode(form)).rsplit("\n", 1)
+                data = urlencode(form)
+            body, metadata = execute(args, data).rsplit("\n", 1)
             status, value = metadata.split("\t", 1)
             return int(status), body, value
 
@@ -285,6 +458,7 @@ def run_fixture(archive, php_image, read_only, recovery):
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_dashboard(request, query, site)
+        check_image_review(request, query, site, read_only)
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")
