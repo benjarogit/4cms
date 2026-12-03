@@ -2,6 +2,7 @@
   "path": "templates/default_960px/fourcms-gallery.js",
   "after": "e6d3a5ec4e8f79bd0a9a6bf4a964323d68cff8e0b9b386eba15f853818b9e3b2",
   "source": "fourcms-gallery.js",
+  "createIfMissing": true,
   "inputs": {
     "36f7c7be7dde588538caac667f9d28ade5ae8b141bac729523ad48b573389727": [
       {
