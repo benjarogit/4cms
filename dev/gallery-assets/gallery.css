@@ -84,6 +84,93 @@ html.dark .fourcms-gallery {
     translate: 0 0;
 }
 
+.fourcms-gallery :is(.fourcms-gallery-vote, .fourcms-gallery-comment-form) {
+    display: grid;
+    justify-items: start;
+    gap: .75rem;
+}
+
+.fourcms-gallery :is(.fourcms-gallery-vote, .fourcms-gallery-comment-form) label {
+    font-weight: 650;
+}
+
+.fourcms-gallery-comment-form > :is(label, div),
+.fourcms-gallery-comment-fields > label {
+    width: 100%;
+    min-width: 0;
+}
+
+.fourcms-gallery-comment-form h3,
+.fourcms-gallery-comment-captcha p {
+    margin: 0;
+}
+
+.fourcms-gallery-comment-fields,
+.fourcms-gallery-comment-captcha,
+.fourcms-gallery-vote-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+}
+
+.fourcms-gallery-comment-fields > label {
+    flex: 1 1 13rem;
+}
+
+.fourcms-gallery-comment-form :is(input[type="text"], textarea),
+.fourcms-gallery-vote select {
+    min-height: 2.75rem;
+    padding: .5rem .625rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+    color: var(--gallery-ink);
+    font: inherit;
+}
+
+.fourcms-gallery-comment-form :is(input[type="text"], textarea) {
+    display: block;
+    width: 100%;
+    margin-block-start: .25rem;
+    font-weight: 400;
+}
+
+.fourcms-gallery-comment-form textarea {
+    resize: vertical;
+}
+
+.fourcms-gallery-comment-captcha > label,
+.fourcms-gallery-comment-captcha > p {
+    flex: 1 0 100%;
+}
+
+.fourcms-gallery-comment-captcha > img {
+    max-width: 100%;
+    height: auto;
+}
+
+.fourcms-gallery-comment-captcha > p {
+    color: var(--gallery-muted);
+    font-size: .875rem;
+}
+
+.fourcms-gallery button.fourcms-gallery-detail-action:not([hidden]) {
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    border: 1px solid var(--gallery-action);
+    border-radius: .25rem;
+    background: var(--gallery-action);
+    color: var(--gallery-action-ink);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.fourcms-gallery button.fourcms-gallery-detail-action:hover {
+    background: var(--gallery-action-hover);
+}
+
 .fourcms-gallery-header {
     background: var(--gallery-surface);
     border-bottom: 1px solid var(--gallery-rule);

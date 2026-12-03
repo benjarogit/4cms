@@ -1,17 +1,74 @@
 {
   "path": "details.php",
-  "after": "9f4cbb43deaaf6eaac90b7663a5727a2f38d4d39b2045ef6c097083f8cc53551",
+  "after": "ca234cbef96bdf7d482c8947b639dc14d16c5387ab4334a872ca85b946009d4e",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
         "offset": 13622,
-        "length": 538,
-        "text": "              SELECT image_id, \".$user_info['user_id'].\", '$user_name', '$comment_headline', '$comment_text', '\".$session_info['session_ip'].\"', \".time().\"\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_id = $id AND image_allow_comments = 1\";\n      if ($site_db->query($sql) && $site_db->affected_rows() === 1) {\n        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\"));\n      }\n      $msg = $lang['comments_deactivated'];"
+        "length": 539,
+        "text": "              SELECT image_id, \".$user_info['user_id'].\", '$user_name', '$comment_headline', '$comment_text', '\".$session_info['session_ip'].\"', \".time().\"\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_id = $id AND image_allow_comments = 1\";\n      if ($site_db->query($sql) && $site_db->affected_rows() === 1) {\n        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
       },
       {
-        "offset": 11394,
-        "length": 99,
-        "text": "!$row || $row['image_allow_comments'] == 0 || !check_permission(\"auth_postcomment\", $row['cat_id'])"
+        "offset": 11388,
+        "length": 109,
+        "text": "  if (($fourcms_detail && (int)$id !== (int)$image_id)\n      || !$row || $row['image_allow_comments'] == 0 || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
+      },
+      {
+        "offset": 10521,
+        "length": 0,
+        "text": "  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+      },
+      {
+        "offset": 8028,
+        "length": 0,
+        "text": "if ($fourcms_detail && $act_key === false) {\n  $next_image_id = $prev_image_id = 0;\n}\n"
+      },
+      {
+        "offset": 7319,
+        "length": 0,
+        "text": "  if ($fourcms_detail && (!check_permission('auth_viewcat', $row['cat_id']) || !check_permission('auth_viewimage', $row['cat_id']))) {\n    continue;\n  }\n"
+      },
+      {
+        "offset": 3603,
+        "length": 0,
+        "text": "if ($fourcms_detail) {\n  $site_template->register_vars(['exif_info' => '', 'iptc_info' => '']);\n}\n"
+      },
+      {
+        "offset": 3168,
+        "length": 70,
+        "text": "$fourcms_detail = $config['template_dir'] === 'default_960px';\n$site_template->register_vars(\"random_cat_image\", $fourcms_detail ? ($random_cat_image ?? '') : $random_cat_image);\n"
+      }
+    ],
+    "9f4cbb43deaaf6eaac90b7663a5727a2f38d4d39b2045ef6c097083f8cc53551": [
+      {
+        "offset": 11388,
+        "length": 109,
+        "text": "  if (($fourcms_detail && (int)$id !== (int)$image_id)\n      || !$row || $row['image_allow_comments'] == 0 || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
+      },
+      {
+        "offset": 10521,
+        "length": 0,
+        "text": "  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+      },
+      {
+        "offset": 8028,
+        "length": 0,
+        "text": "if ($fourcms_detail && $act_key === false) {\n  $next_image_id = $prev_image_id = 0;\n}\n"
+      },
+      {
+        "offset": 7319,
+        "length": 0,
+        "text": "  if ($fourcms_detail && (!check_permission('auth_viewcat', $row['cat_id']) || !check_permission('auth_viewimage', $row['cat_id']))) {\n    continue;\n  }\n"
+      },
+      {
+        "offset": 3603,
+        "length": 0,
+        "text": "if ($fourcms_detail) {\n  $site_template->register_vars(['exif_info' => '', 'iptc_info' => '']);\n}\n"
+      },
+      {
+        "offset": 3168,
+        "length": 70,
+        "text": "$fourcms_detail = $config['template_dir'] === 'default_960px';\n$site_template->register_vars(\"random_cat_image\", $fourcms_detail ? ($random_cat_image ?? '') : $random_cat_image);\n"
       }
     ]
   }

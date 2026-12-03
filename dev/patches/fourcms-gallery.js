@@ -92,5 +92,10 @@
             mobile.addEventListener("change", adapt);
             adapt();
         }
+        const refresh = document.querySelector("[data-gallery-captcha-refresh]");
+        if (refresh) {
+            refresh.hidden = false;
+            refresh.addEventListener("click", () => window.new_captcha_image());
+        }
     });
 })();

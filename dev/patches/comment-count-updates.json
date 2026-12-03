@@ -1,94 +1,27 @@
 {
   "path": "includes/functions.php",
-  "after": "51843a36c93ccab38c13d3eb764dfe5c7e14ca41db58e3da3f21af4d8496eb8d",
+  "after": "ff76aa681f6ed0b79d148cddfbe75fb9d554957dd926532ab25f3f672be66435",
   "inputs": {
-    "f7b506232be2e13b8976f4694253c455337a8f95e0b015515dc74ab7acafe6cb": [
-      {
-        "offset": 46250,
-        "length": 54,
-        "text": "  $categories .= $fourcmsFlowbiteCategories ? '</ul>' : \"</table>\\n</td>\\n</tr>\\n</table>\\n\";"
-      },
-      {
-        "offset": 45355,
-        "length": 66,
-        "text": "    $categories .= $site_template->parse_template(\"category_bit\");\n    if ($fourcmsFlowbiteCategories) {\n      $categories .= '</li>';\n      continue;\n    }"
-      },
-      {
-        "offset": 44474,
-        "length": 131,
-        "text": "    if ($fourcmsFlowbiteCategories || (defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0)\n        || (defined('SHOW_RANDOM_CAT_IMAGE') && SHOW_RANDOM_CAT_IMAGE == 0)) {"
-      },
-      {
-        "offset": 43775,
-        "length": 49,
-        "text": "    $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";"
-      },
-      {
-        "offset": 43341,
-        "length": 348,
-        "text": "  if ($fourcmsFlowbiteCategories) {\n    $categories = '<ul class=\"fourcms-gallery-category-grid\" role=\"list\">';\n  } else {\n    $categories = \"\\n<table width=\\\"\".$config['cat_table_width'].\"\\\" border=\\\"0\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\">\\n<tr>\\n<td valign=\\\"top\\\" width=\\\"\".$cattable_width.\"\\\" class=\\\"catbgcolor\\\">\\n\";\n    $categories .= \"<table border=\\\"0\\\" cellpadding=\\\"\".$config['cat_table_cellpadding'].\"\\\" cellspacing=\\\"\".$config['cat_table_cellspacing'].\"\\\">\\n\";\n  }\n"
-      },
-      {
-        "offset": 42985,
-        "length": 38,
-        "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n  $total = sizeof($visible_cat_cache);"
-      },
-      {
-        "offset": 26465,
-        "length": 53,
-        "text": "      if (!$random_image_cache) {\n        return;\n      }\n      $category_id = array_rand($random_image_cache);"
-      },
-      {
-        "offset": 25810,
-        "length": 82,
-        "text": "WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id"
-      },
-      {
-        "offset": 25209,
-        "length": 66,
-        "text": "$number = ($random_total > 1) ? mt_rand(0, $random_total - 1) : 0;"
-      },
-      {
-        "offset": 24802,
-        "length": 352,
-        "text": "    $random_total = $restrict_image_view ? 0 : $total_images;\n    if (empty($random_total)) {\n      $sql = \"SELECT COUNT(*) as total_images\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 AND cat_id NOT IN ($cat_id_sql) AND cat_id NOT IN ($view_image_sql)\";\n      $row = $site_db->query_firstrow($sql);\n      $random_total = $row['total_images'];\n      if (!$restrict_image_view) {\n        $total_images = $random_total;\n      }\n    }\n    if (empty($random_total)) {\n      return $random_image_cache;\n    }\n"
-      },
-      {
-        "offset": 24531,
-        "length": 82,
-        "text": "WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id"
-      },
-      {
-        "offset": 23898,
-        "length": 58,
-        "text": "  $cat_id_sql = get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\");\n  $restrict_image_view = $config['template_dir'] === 'default_960px';\n  $view_image_sql = $restrict_image_view ? get_auth_cat_sql('auth_viewimage', 'NOTIN') : '0';"
-      },
-      {
-        "offset": 23818,
-        "length": 45,
-        "text": "  global $site_db, $config, $total_images;"
-      }
-    ],
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
         "offset": 46445,
-        "length": 54,
-        "text": "  $categories .= $fourcmsFlowbiteCategories ? '</ul>' : \"</table>\\n</td>\\n</tr>\\n</table>\\n\";"
+        "length": 55,
+        "text": "  $categories .= $fourcmsFlowbiteCategories ? '</ul>' : \"</table>\\n</td>\\n</tr>\\n</table>\\n\";\n"
       },
       {
-        "offset": 45550,
-        "length": 66,
-        "text": "    $categories .= $site_template->parse_template(\"category_bit\");\n    if ($fourcmsFlowbiteCategories) {\n      $categories .= '</li>';\n      continue;\n    }"
+        "offset": 45617,
+        "length": 0,
+        "text": "    if ($fourcmsFlowbiteCategories) {\n      $categories .= '</li>';\n      continue;\n    }\n"
       },
       {
         "offset": 44669,
-        "length": 131,
-        "text": "    if ($fourcmsFlowbiteCategories || (defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0)\n        || (defined('SHOW_RANDOM_CAT_IMAGE') && SHOW_RANDOM_CAT_IMAGE == 0)) {"
+        "length": 132,
+        "text": "    if ($fourcmsFlowbiteCategories || (defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0)\n        || (defined('SHOW_RANDOM_CAT_IMAGE') && SHOW_RANDOM_CAT_IMAGE == 0)) {\n"
       },
       {
         "offset": 43970,
-        "length": 49,
-        "text": "    $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";"
+        "length": 50,
+        "text": "    $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n"
       },
       {
         "offset": 43536,
@@ -97,48 +30,247 @@
       },
       {
         "offset": 43180,
-        "length": 38,
-        "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n  $total = sizeof($visible_cat_cache);"
+        "length": 0,
+        "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n"
       },
       {
-        "offset": 27703,
-        "length": 968,
-        "text": "function update_comment_count($image_id = 0, $user_id = 0) {\n  global $site_db, $user_table_fields;\n  $image_id = (int) $image_id;\n  $user_id = (int) $user_id;\n  if ($image_id) {\n    $site_db->query(\"UPDATE \".IMAGES_TABLE.\"\n                     SET image_comments = (SELECT COUNT(*) FROM \".COMMENTS_TABLE.\" WHERE image_id = $image_id)\n                     WHERE image_id = $image_id\");\n  }\n  if ($user_id != GUEST && $user_id && !empty($user_table_fields['user_comments'])) {\n    $site_db->query(\"UPDATE \".USERS_TABLE.\"\n                     SET \".get_user_table_field(\"\", \"user_comments\").\" =\n                         (SELECT COUNT(*) FROM \".COMMENTS_TABLE.\" WHERE user_id = $user_id)\n                     WHERE \".get_user_table_field(\"\", \"user_id\").\" = $user_id\");\n  }\n}\n\n"
+        "offset": 29371,
+        "length": 0,
+        "text": "\n  $image = $site_db->query_firstrow(\"SELECT cat_id FROM \".IMAGES_TABLE.\" WHERE image_id = $image_id AND image_active = 1\");\n  if (!$image || !check_permission('auth_viewcat', $image['cat_id'])\n      || !check_permission('auth_viewimage', $image['cat_id']) || !check_permission('auth_vote', $image['cat_id'])) {\n    return false;\n  }\n\n  $category = (int)$image['cat_id'];\n  // Read the current vote count in the same statement so parallel updates are not lost.\n  $sql = \"UPDATE \".IMAGES_TABLE.\"\n          SET image_rating = ROUND(((image_rating * image_votes) + $rating) / (image_votes + 1), 2),\n              image_votes = image_votes + 1\n          WHERE image_id = $image_id AND cat_id = $category AND image_active = 1\";\n  return $site_db->query($sql) && $site_db->affected_rows() === 1;\n"
+      },
+      {
+        "offset": 28741,
+        "length": 626,
+        "text": "  $image_id = (int)$image_id;\n  $rating = (int)$rating;\n  if ($rating < 1 || $rating > MAX_RATING) {\n    return false;\n"
+      },
+      {
+        "offset": 28259,
+        "length": 405,
+        "text": "    $site_db->query(\"UPDATE \".USERS_TABLE.\"\n                     SET \".get_user_table_field(\"\", \"user_comments\").\" =\n                         (SELECT COUNT(*) FROM \".COMMENTS_TABLE.\" WHERE user_id = $user_id)\n                     WHERE \".get_user_table_field(\"\", \"user_id\").\" = $user_id\");\n"
+      },
+      {
+        "offset": 27822,
+        "length": 347,
+        "text": "    $site_db->query(\"UPDATE \".IMAGES_TABLE.\"\n                     SET image_comments = (SELECT COUNT(*) FROM \".COMMENTS_TABLE.\" WHERE image_id = $image_id)\n                     WHERE image_id = $image_id\");\n"
+      },
+      {
+        "offset": 27803,
+        "length": 0,
+        "text": "  $image_id = (int) $image_id;\n  $user_id = (int) $user_id;\n"
       },
       {
         "offset": 26465,
-        "length": 53,
-        "text": "      if (!$random_image_cache) {\n        return;\n      }\n      $category_id = array_rand($random_image_cache);"
+        "length": 0,
+        "text": "      if (!$random_image_cache) {\n        return;\n      }\n"
       },
       {
-        "offset": 25810,
-        "length": 82,
-        "text": "WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id"
+        "offset": 25798,
+        "length": 95,
+        "text": "            WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id\n"
       },
       {
-        "offset": 25209,
-        "length": 66,
-        "text": "$number = ($random_total > 1) ? mt_rand(0, $random_total - 1) : 0;"
+        "offset": 25205,
+        "length": 71,
+        "text": "    $number = ($random_total > 1) ? mt_rand(0, $random_total - 1) : 0;\n"
+      },
+      {
+        "offset": 25082,
+        "length": 32,
+        "text": "    if (empty($random_total)) {\n"
+      },
+      {
+        "offset": 25032,
+        "length": 44,
+        "text": "      $random_total = $row['total_images'];\n      if (!$restrict_image_view) {\n        $total_images = $random_total;\n      }\n"
+      },
+      {
+        "offset": 24916,
+        "length": 71,
+        "text": "              WHERE image_active = 1 AND cat_id NOT IN ($cat_id_sql) AND cat_id NOT IN ($view_image_sql)\";\n"
       },
       {
         "offset": 24802,
-        "length": 352,
-        "text": "    $random_total = $restrict_image_view ? 0 : $total_images;\n    if (empty($random_total)) {\n      $sql = \"SELECT COUNT(*) as total_images\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 AND cat_id NOT IN ($cat_id_sql) AND cat_id NOT IN ($view_image_sql)\";\n      $row = $site_db->query_firstrow($sql);\n      $random_total = $row['total_images'];\n      if (!$restrict_image_view) {\n        $total_images = $random_total;\n      }\n    }\n    if (empty($random_total)) {\n      return $random_image_cache;\n    }\n"
+        "length": 32,
+        "text": "    $random_total = $restrict_image_view ? 0 : $total_images;\n    if (empty($random_total)) {\n"
       },
       {
-        "offset": 24531,
-        "length": 82,
-        "text": "WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id"
+        "offset": 24519,
+        "length": 95,
+        "text": "            WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id\n"
       },
       {
-        "offset": 23898,
-        "length": 58,
-        "text": "  $cat_id_sql = get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\");\n  $restrict_image_view = $config['template_dir'] === 'default_960px';\n  $view_image_sql = $restrict_image_view ? get_auth_cat_sql('auth_viewimage', 'NOTIN') : '0';"
+        "offset": 23957,
+        "length": 0,
+        "text": "  $restrict_image_view = $config['template_dir'] === 'default_960px';\n  $view_image_sql = $restrict_image_view ? get_auth_cat_sql('auth_viewimage', 'NOTIN') : '0';\n"
       },
       {
         "offset": 23818,
-        "length": 45,
-        "text": "  global $site_db, $config, $total_images;"
+        "length": 46,
+        "text": "  global $site_db, $config, $total_images;\n"
+      },
+      {
+        "offset": 14581,
+        "length": 250,
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $lightbox_button = isset($lightbox_url) && $user_info['user_level'] >= USER\n      ? fourcmsGalleryDetailAction($site_sess->url($lightbox_url), $labels[$saved_to_lightbox ? 'remove' : 'save'])\n      : '';\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+      },
+      {
+        "offset": 14392,
+        "length": 70,
+        "text": "  $allow_postcard = check_permission(\"auth_sendpostcard\", $image_row['cat_id']);\n  if (!$allow_postcard) {\n"
+      },
+      {
+        "offset": 13991,
+        "length": 323,
+        "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+      },
+      {
+        "offset": 12469,
+        "length": 50,
+        "text": "    $saved_to_lightbox = check_lightbox($image_row['image_id']);\n    if ($saved_to_lightbox) {\n"
+      }
+    ],
+    "f7b506232be2e13b8976f4694253c455337a8f95e0b015515dc74ab7acafe6cb": [
+      {
+        "offset": 46250,
+        "length": 55,
+        "text": "  $categories .= $fourcmsFlowbiteCategories ? '</ul>' : \"</table>\\n</td>\\n</tr>\\n</table>\\n\";\n"
+      },
+      {
+        "offset": 45422,
+        "length": 0,
+        "text": "    if ($fourcmsFlowbiteCategories) {\n      $categories .= '</li>';\n      continue;\n    }\n"
+      },
+      {
+        "offset": 44474,
+        "length": 132,
+        "text": "    if ($fourcmsFlowbiteCategories || (defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0)\n        || (defined('SHOW_RANDOM_CAT_IMAGE') && SHOW_RANDOM_CAT_IMAGE == 0)) {\n"
+      },
+      {
+        "offset": 43775,
+        "length": 50,
+        "text": "    $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n"
+      },
+      {
+        "offset": 43341,
+        "length": 348,
+        "text": "  if ($fourcmsFlowbiteCategories) {\n    $categories = '<ul class=\"fourcms-gallery-category-grid\" role=\"list\">';\n  } else {\n    $categories = \"\\n<table width=\\\"\".$config['cat_table_width'].\"\\\" border=\\\"0\\\" cellpadding=\\\"0\\\" cellspacing=\\\"0\\\">\\n<tr>\\n<td valign=\\\"top\\\" width=\\\"\".$cattable_width.\"\\\" class=\\\"catbgcolor\\\">\\n\";\n    $categories .= \"<table border=\\\"0\\\" cellpadding=\\\"\".$config['cat_table_cellpadding'].\"\\\" cellspacing=\\\"\".$config['cat_table_cellspacing'].\"\\\">\\n\";\n  }\n"
+      },
+      {
+        "offset": 42985,
+        "length": 0,
+        "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n"
+      },
+      {
+        "offset": 29176,
+        "length": 0,
+        "text": "\n  $image = $site_db->query_firstrow(\"SELECT cat_id FROM \".IMAGES_TABLE.\" WHERE image_id = $image_id AND image_active = 1\");\n  if (!$image || !check_permission('auth_viewcat', $image['cat_id'])\n      || !check_permission('auth_viewimage', $image['cat_id']) || !check_permission('auth_vote', $image['cat_id'])) {\n    return false;\n  }\n\n  $category = (int)$image['cat_id'];\n  // Read the current vote count in the same statement so parallel updates are not lost.\n  $sql = \"UPDATE \".IMAGES_TABLE.\"\n          SET image_rating = ROUND(((image_rating * image_votes) + $rating) / (image_votes + 1), 2),\n              image_votes = image_votes + 1\n          WHERE image_id = $image_id AND cat_id = $category AND image_active = 1\";\n  return $site_db->query($sql) && $site_db->affected_rows() === 1;\n"
+      },
+      {
+        "offset": 28546,
+        "length": 626,
+        "text": "  $image_id = (int)$image_id;\n  $rating = (int)$rating;\n  if ($rating < 1 || $rating > MAX_RATING) {\n    return false;\n"
+      },
+      {
+        "offset": 26465,
+        "length": 0,
+        "text": "      if (!$random_image_cache) {\n        return;\n      }\n"
+      },
+      {
+        "offset": 25798,
+        "length": 95,
+        "text": "            WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id\n"
+      },
+      {
+        "offset": 25205,
+        "length": 71,
+        "text": "    $number = ($random_total > 1) ? mt_rand(0, $random_total - 1) : 0;\n"
+      },
+      {
+        "offset": 25082,
+        "length": 32,
+        "text": "    if (empty($random_total)) {\n"
+      },
+      {
+        "offset": 25032,
+        "length": 44,
+        "text": "      $random_total = $row['total_images'];\n      if (!$restrict_image_view) {\n        $total_images = $random_total;\n      }\n"
+      },
+      {
+        "offset": 24916,
+        "length": 71,
+        "text": "              WHERE image_active = 1 AND cat_id NOT IN ($cat_id_sql) AND cat_id NOT IN ($view_image_sql)\";\n"
+      },
+      {
+        "offset": 24802,
+        "length": 32,
+        "text": "    $random_total = $restrict_image_view ? 0 : $total_images;\n    if (empty($random_total)) {\n"
+      },
+      {
+        "offset": 24519,
+        "length": 95,
+        "text": "            WHERE i.image_active = 1 AND i.cat_id NOT IN ($cat_id_sql) AND i.cat_id NOT IN ($view_image_sql) AND c.cat_id = i.cat_id\n"
+      },
+      {
+        "offset": 23957,
+        "length": 0,
+        "text": "  $restrict_image_view = $config['template_dir'] === 'default_960px';\n  $view_image_sql = $restrict_image_view ? get_auth_cat_sql('auth_viewimage', 'NOTIN') : '0';\n"
+      },
+      {
+        "offset": 23818,
+        "length": 46,
+        "text": "  global $site_db, $config, $total_images;\n"
+      },
+      {
+        "offset": 14581,
+        "length": 250,
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $lightbox_button = isset($lightbox_url) && $user_info['user_level'] >= USER\n      ? fourcmsGalleryDetailAction($site_sess->url($lightbox_url), $labels[$saved_to_lightbox ? 'remove' : 'save'])\n      : '';\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+      },
+      {
+        "offset": 14392,
+        "length": 70,
+        "text": "  $allow_postcard = check_permission(\"auth_sendpostcard\", $image_row['cat_id']);\n  if (!$allow_postcard) {\n"
+      },
+      {
+        "offset": 13991,
+        "length": 323,
+        "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+      },
+      {
+        "offset": 12469,
+        "length": 50,
+        "text": "    $saved_to_lightbox = check_lightbox($image_row['image_id']);\n    if ($saved_to_lightbox) {\n"
+      }
+    ],
+    "51843a36c93ccab38c13d3eb764dfe5c7e14ca41db58e3da3f21af4d8496eb8d": [
+      {
+        "offset": 29651,
+        "length": 0,
+        "text": "\n  $image = $site_db->query_firstrow(\"SELECT cat_id FROM \".IMAGES_TABLE.\" WHERE image_id = $image_id AND image_active = 1\");\n  if (!$image || !check_permission('auth_viewcat', $image['cat_id'])\n      || !check_permission('auth_viewimage', $image['cat_id']) || !check_permission('auth_vote', $image['cat_id'])) {\n    return false;\n  }\n\n  $category = (int)$image['cat_id'];\n  // Read the current vote count in the same statement so parallel updates are not lost.\n  $sql = \"UPDATE \".IMAGES_TABLE.\"\n          SET image_rating = ROUND(((image_rating * image_votes) + $rating) / (image_votes + 1), 2),\n              image_votes = image_votes + 1\n          WHERE image_id = $image_id AND cat_id = $category AND image_active = 1\";\n  return $site_db->query($sql) && $site_db->affected_rows() === 1;\n"
+      },
+      {
+        "offset": 29021,
+        "length": 626,
+        "text": "  $image_id = (int)$image_id;\n  $rating = (int)$rating;\n  if ($rating < 1 || $rating > MAX_RATING) {\n    return false;\n"
+      },
+      {
+        "offset": 14581,
+        "length": 250,
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $lightbox_button = isset($lightbox_url) && $user_info['user_level'] >= USER\n      ? fourcmsGalleryDetailAction($site_sess->url($lightbox_url), $labels[$saved_to_lightbox ? 'remove' : 'save'])\n      : '';\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+      },
+      {
+        "offset": 14392,
+        "length": 70,
+        "text": "  $allow_postcard = check_permission(\"auth_sendpostcard\", $image_row['cat_id']);\n  if (!$allow_postcard) {\n"
+      },
+      {
+        "offset": 13991,
+        "length": 323,
+        "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+      },
+      {
+        "offset": 12469,
+        "length": 50,
+        "text": "    $saved_to_lightbox = check_lightbox($image_row['image_id']);\n    if ($saved_to_lightbox) {\n"
       }
     ]
   }

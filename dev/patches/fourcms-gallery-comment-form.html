@@ -1,0 +1,32 @@
+<form class="fourcms-gallery-comment-form" name="commentform" action="{self}" method="post">
+  <h3>{lang_post_comment}</h3>
+  <div class="fourcms-gallery-comment-fields">
+    <label for="fourcms-gallery-comment-name">
+      {lang_name}
+      <input id="fourcms-gallery-comment-name" type="text" name="user_name" value="{user_name}" required>
+    </label>
+    <label for="fourcms-gallery-comment-headline">
+      {lang_headline}
+      <input id="fourcms-gallery-comment-headline" type="text" name="comment_headline" value="{comment_headline}" required>
+    </label>
+  </div>
+  <label for="fourcms-gallery-comment-text">
+    {lang_comment}
+    <textarea id="fourcms-gallery-comment-text" name="comment_text" rows="5" required>{comment_text}</textarea>
+  </label>
+  {bbcode}
+  {if captcha_comments}
+  <div class="fourcms-gallery-comment-captcha">
+    <img id="captcha_image" src="{url_captcha_image}" alt="{lang_captcha}">
+    <button class="fourcms-gallery-detail-action" type="button" data-gallery-captcha-refresh hidden>{fourcms_gallery_detail_refresh}</button>
+    <label for="captcha_input">
+      {lang_captcha}
+      <input id="captcha_input" type="text" name="captcha" aria-describedby="fourcms-gallery-captcha-help" required>
+    </label>
+    <p id="fourcms-gallery-captcha-help">{fourcms_gallery_detail_captcha_help}</p>
+  </div>
+  {endif captcha_comments}
+  <input type="hidden" name="action" value="postcomment">
+  <input type="hidden" name="id" value="{image_id}">
+  <button class="fourcms-gallery-detail-action" type="submit" name="postbutton" value="{lang_post_comment}">{lang_post_comment}</button>
+</form>

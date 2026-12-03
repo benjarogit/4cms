@@ -1,84 +1,131 @@
 {
   "path": "includes/page_header.php",
-  "after": "3d3f953f2cee8194e2fc4d23ea2cce4d730b3f721145d0258dd0b4df683d758d",
+  "after": "232700345feef74ad8c7a840e391a0dc23d86c238855b5823947cf6555eef9eb",
   "inputs": {
-    "8b2f3d0ce4abc80b27b523816b64e4876a05e9236f8625edde8b7083495705ca": [
-      {
-        "offset": 11079,
-        "length": 61,
-        "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);"
-      },
-      {
-        "offset": 9889,
-        "length": 21,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
-      },
-      {
-        "offset": 8998,
-        "length": 21,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
-      },
-      {
-        "offset": 7762,
-        "length": 27,
-        "text": "if ($fourcmsGalleryLivePermissions) {\n  require ROOT_PATH . 'includes/fourcms-gallery-context.php';\n}\n\n// Replace Globals in $lang"
-      },
-      {
-        "offset": 3049,
-        "length": 47,
-        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }"
-      },
-      {
-        "offset": 2266,
-        "length": 47,
-        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {"
-      },
-      {
-        "offset": 2030,
-        "length": 18,
-        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n$total_images = 0;"
-      }
-    ],
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
+        "offset": 14546,
+        "length": 480,
+        "text": "      if (!update_image_rating($id, $rating)) {\n        $msg = $lang['voting_error'];\n      } else {\n        $session_info['rated_imgs'] .= \" \".$id;\n        $session_info['rated_imgs'] = trim($session_info['rated_imgs']);\n        $site_sess->set_session_var(\"rated_imgs\", $session_info['rated_imgs']);\n        $cookie_rated[] = $id;\n        $cookie_expire = time() + 60 * 60 * 24 * 4;\n        setcookie($cookie_name.'rated', implode(\" \", $cookie_rated), $cookie_expire, COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE);\n        $msg = $lang['voting_success'];\n      }\n"
+      },
+      {
+        "offset": 14150,
+        "length": 49,
+        "text": "  if ($rating > 0 && $rating <= MAX_RATING && $id) {\n"
+      },
+      {
+        "offset": 13879,
+        "length": 47,
+        "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+      },
+      {
         "offset": 10712,
-        "length": 61,
-        "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);"
+        "length": 62,
+        "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);\n"
       },
       {
         "offset": 9522,
-        "length": 21,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
+        "length": 22,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
       },
       {
         "offset": 8631,
-        "length": 21,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {"
+        "length": 22,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
       },
       {
         "offset": 7395,
-        "length": 27,
-        "text": "if ($fourcmsGalleryLivePermissions) {\n  require ROOT_PATH . 'includes/fourcms-gallery-context.php';\n}\n\n// Replace Globals in $lang"
+        "length": 0,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n  require ROOT_PATH . 'includes/fourcms-gallery-context.php';\n}\n\n"
       },
       {
         "offset": 4556,
-        "length": 38,
-        "text": "  \"site_name\" => strtr(\n    htmlspecialchars($config['site_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n    [\"\\\\\" => '&#92;', \"\\u{2028}\" => '&#8232;', \"\\u{2029}\" => '&#8233;']\n  ),\n  \"site_name_script\" => json_encode(\n    html_entity_decode($config['site_name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),\n    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE\n  ),"
+        "length": 39,
+        "text": "  \"site_name\" => strtr(\n    htmlspecialchars($config['site_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n    [\"\\\\\" => '&#92;', \"\\u{2028}\" => '&#8232;', \"\\u{2029}\" => '&#8233;']\n  ),\n  \"site_name_script\" => json_encode(\n    html_entity_decode($config['site_name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),\n    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE\n  ),\n"
       },
       {
         "offset": 3049,
-        "length": 47,
-        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }"
+        "length": 48,
+        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
       },
       {
         "offset": 2266,
-        "length": 47,
-        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {"
+        "length": 48,
+        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {\n"
       },
       {
         "offset": 2030,
-        "length": 18,
-        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n$total_images = 0;"
+        "length": 0,
+        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n"
+      }
+    ],
+    "8b2f3d0ce4abc80b27b523816b64e4876a05e9236f8625edde8b7083495705ca": [
+      {
+        "offset": 14913,
+        "length": 480,
+        "text": "      if (!update_image_rating($id, $rating)) {\n        $msg = $lang['voting_error'];\n      } else {\n        $session_info['rated_imgs'] .= \" \".$id;\n        $session_info['rated_imgs'] = trim($session_info['rated_imgs']);\n        $site_sess->set_session_var(\"rated_imgs\", $session_info['rated_imgs']);\n        $cookie_rated[] = $id;\n        $cookie_expire = time() + 60 * 60 * 24 * 4;\n        setcookie($cookie_name.'rated', implode(\" \", $cookie_rated), $cookie_expire, COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE);\n        $msg = $lang['voting_success'];\n      }\n"
+      },
+      {
+        "offset": 14517,
+        "length": 49,
+        "text": "  if ($rating > 0 && $rating <= MAX_RATING && $id) {\n"
+      },
+      {
+        "offset": 14246,
+        "length": 47,
+        "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+      },
+      {
+        "offset": 11079,
+        "length": 62,
+        "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);\n"
+      },
+      {
+        "offset": 9889,
+        "length": 22,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
+      },
+      {
+        "offset": 8998,
+        "length": 22,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
+      },
+      {
+        "offset": 7762,
+        "length": 0,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n  require ROOT_PATH . 'includes/fourcms-gallery-context.php';\n}\n\n"
+      },
+      {
+        "offset": 3049,
+        "length": 48,
+        "text": "  if (!$fourcmsGalleryLivePermissions) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
+      },
+      {
+        "offset": 2266,
+        "length": 48,
+        "text": "if ($fourcmsGalleryLivePermissions || !($data = get_cache_file($cache_id, null))) {\n"
+      },
+      {
+        "offset": 2030,
+        "length": 0,
+        "text": "$fourcmsGalleryLivePermissions = $config['template_dir'] === 'default_960px';\nif ($fourcmsGalleryLivePermissions) {\n  $cache_page_index = $cache_page_categories = $cache_page_top = false;\n}\n\n"
+      }
+    ],
+    "3d3f953f2cee8194e2fc4d23ea2cce4d730b3f721145d0258dd0b4df683d758d": [
+      {
+        "offset": 15415,
+        "length": 480,
+        "text": "      if (!update_image_rating($id, $rating)) {\n        $msg = $lang['voting_error'];\n      } else {\n        $session_info['rated_imgs'] .= \" \".$id;\n        $session_info['rated_imgs'] = trim($session_info['rated_imgs']);\n        $site_sess->set_session_var(\"rated_imgs\", $session_info['rated_imgs']);\n        $cookie_rated[] = $id;\n        $cookie_expire = time() + 60 * 60 * 24 * 4;\n        setcookie($cookie_name.'rated', implode(\" \", $cookie_rated), $cookie_expire, COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE);\n        $msg = $lang['voting_success'];\n      }\n"
+      },
+      {
+        "offset": 15019,
+        "length": 49,
+        "text": "  if ($rating > 0 && $rating <= MAX_RATING && $id) {\n"
+      },
+      {
+        "offset": 14748,
+        "length": 47,
+        "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
       }
     ]
   }

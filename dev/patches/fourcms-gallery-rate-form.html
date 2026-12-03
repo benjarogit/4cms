@@ -1,0 +1,16 @@
+<form class="fourcms-gallery-vote" method="post" action="{self}">
+  <label for="fourcms-gallery-rating">{fourcms_gallery_detail_score}</label>
+  <div class="fourcms-gallery-vote-fields">
+    <select id="fourcms-gallery-rating" name="rating" required>
+      <option value="">–</option>
+      <option value="5">5</option>
+      <option value="4">4</option>
+      <option value="3">3</option>
+      <option value="2">2</option>
+      <option value="1">1</option>
+    </select>
+    <input type="hidden" name="action" value="rateimage">
+    <input type="hidden" name="id" value="{image_id}">
+    <button class="fourcms-gallery-detail-action" type="submit" name="submit" value="{rate}">{rate}</button>
+  </div>
+</form>

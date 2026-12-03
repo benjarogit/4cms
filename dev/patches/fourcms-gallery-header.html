@@ -16,14 +16,13 @@
   {if has_rss}<link rel="alternate" type="application/rss+xml" title="{rss_title}" href="{rss_url}">{endif has_rss}
   <script>
     var captcha_reload_count = 0;
-    var captcha_image_url = "{url_captcha_image}";
-
     function new_captcha_image() {
       var image = document.getElementById("captcha_image");
       var input = document.getElementById("captcha_input");
       if (!image || !input) return;
-      var separator = captcha_image_url.indexOf("?") === -1 ? "?" : "&";
-      image.src = captcha_image_url + separator + "c=" + captcha_reload_count++;
+      var url = new URL(image.src);
+      url.searchParams.set("c", captcha_reload_count++);
+      image.src = url.href;
       input.value = "";
       input.focus();
     }

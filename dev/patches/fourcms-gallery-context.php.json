@@ -1,5 +1,14 @@
 {
   "path": "includes/fourcms-gallery-context.php",
-  "after": "02f6bee030cb250a4582e21b1d57602ee1e1b416fede337cfd0441297d20a75f",
-  "source": "fourcms-gallery-context.php"
+  "after": "c73e044f853bcfe7b18020ff9332566dd1d0a35801825f146a1e8382176c19f9",
+  "source": "fourcms-gallery-context.php",
+  "inputs": {
+    "02f6bee030cb250a4582e21b1d57602ee1e1b416fede337cfd0441297d20a75f": [
+      {
+        "offset": 726,
+        "length": 0,
+        "text": "\nfunction fourcmsGalleryDetailLabels(string $language): array\n{\n    $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download', 'zip'];\n    $labels = match ($language) {\n        'deutsch' => ['Bilddetails', 'Bildnavigation', 'Punkte', 'Neues Prüfzeichen', 'Gib die Zeichen aus dem Bild ein.', 'Zur Lightbox hinzufügen', 'Aus der Lightbox entfernen', 'E-Card senden', 'Herunterladen', 'ZIP herunterladen'],\n        'spanish' => ['Detalles de la imagen', 'Navegación de imágenes', 'Puntuación', 'Renovar la imagen de verificación', 'Escribe los caracteres de la imagen.', 'Añadir a la caja de luz', 'Quitar de la caja de luz', 'Enviar una postal', 'Descargar', 'Descargar ZIP'],\n        default => ['Image details', 'Image navigation', 'Score', 'Refresh verification image', 'Enter the characters shown in the image.', 'Add to lightbox', 'Remove from lightbox', 'Send an eCard', 'Download', 'Download ZIP'],\n    };\n    return array_combine($keys, $labels);\n}\n\nfunction fourcmsGalleryDetailAction(string $url, string $label, bool $newWindow = false): string\n{\n    $href = htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);\n    $text = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n    $target = $newWindow ? ' target=\"_blank\" rel=\"noopener\"' : '';\n    return '<a class=\"fourcms-gallery-detail-action\" href=\"' . $href . '\"' . $target . '>' . $text . '</a>';\n}\n\nforeach (fourcmsGalleryDetailLabels($config['language_dir'] ?? '') as $galleryKey => $galleryLabel) {\n    $site_template->register_vars('fourcms_gallery_detail_' . $galleryKey, $galleryLabel);\n}\nunset($galleryKey, $galleryLabel);\n"
+      }
+    ]
+  }
 }

@@ -3,10 +3,12 @@
 @import "flowbite/src/themes/default";
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "./gallery.css";
+@import "./details.css";
 @plugin "flowbite/plugin";
 @source "../patches/fourcms-gallery-header.html";
 @source "../patches/fourcms-gallery-footer.html";
 @source "../patches/fourcms-gallery-home.html";
 @source "../patches/fourcms-gallery-thumbnail.html";
 @source "../patches/fourcms-gallery-category.html";
+@source "../patches/fourcms-gallery-details.html";
 @custom-variant dark (&:where(.dark, .dark *));

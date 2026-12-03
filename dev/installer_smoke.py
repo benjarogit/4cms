@@ -66,8 +66,10 @@ def check_public_gallery(request, query, site, cache_enabled):
     require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
             "The compiled local Flowbite and Tailwind stylesheet did not load.")
 
-    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewimage) VALUES "
-          "(1811,'Coastal studies','Fixture collection',0),(1812,'Restricted studies','',9);")
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewimage,"
+          "auth_download,auth_vote,auth_sendpostcard,auth_readcomment,auth_postcomment) VALUES "
+          "(1811,'Coastal studies','Fixture collection',0,0,0,0,0,0),"
+          "(1812,'Restricted studies','',9,9,9,9,9,9);")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date) VALUES "
           "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',1700000020);")
@@ -76,8 +78,11 @@ def check_public_gallery(request, query, site, cache_enabled):
             and 'id="fourcms-gallery-random"' not in restricted,
             "The gallery exposed a restricted image when it was the only random candidate.")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
-          "image_media_file,image_thumb_file,image_date) VALUES "
-          "(1811,1811,'Harbour & light','Synthetic gallery fixture','',1,'harbour.png','harbour.png',1700000010);")
+          "image_media_file,image_thumb_file,image_date,image_allow_comments,image_comments) VALUES "
+          "(1811,1811,'Harbour & light','Synthetic gallery fixture','coastal',1,'harbour.png','harbour.png',1700000010,1,1),"
+          "(1813,1811,'Tidal flats','Adjacent image','',1,'harbour.png','harbour.png',1700000005,0,0);"
+          "INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
+          "VALUES (1811,1811,-1,'Gallery guest','Harbour notes','Synthetic comment',1700000030);")
     png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==")
     for base in ("media", "thumbnails"):
         path = site / "data" / base / "1811"
@@ -94,6 +99,68 @@ def check_public_gallery(request, query, site, cache_enabled):
         status, page, _ = request(path, jar="/tmp/modern-gallery.cookies")
         require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', page) and 'id="copyright"' in page,
                 f"The shared gallery frame did not render on {path}.")
+    detail_route = "/details.php?image_id=1811"
+    jar = "/tmp/modern-gallery.cookies"
+    status, detail, _ = request(detail_route, jar=jar)
+    require(status == 200 and '<article class="fourcms-gallery-detail">' in detail
+            and '<h1>Harbour &amp; light</h1>' in detail and "media/1811/harbour.png" in detail
+            and "Synthetic gallery fixture" in detail and "Harbour notes" in detail and 'name="comment1811"' in detail
+            and "Tidal flats" in detail and 'href="./download.php?image_id=1811' in detail
+            and 'href="./download.php?action=zip&amp;image_id=1811' in detail
+            and 'href="./postcards.php?image_id=1811' in detail and 'Add to lightbox' not in detail,
+            "The public image detail lost content, adjacent navigation, comments or authorized media actions.")
+    status, owner_detail, _ = request(detail_route)
+    require(status == 200 and "Add to lightbox" in owner_detail and "action=addtolightbox" in owner_detail
+            and 'class="fourcms-detail-admin"' in owner_detail,
+            "The authenticated detail page lost Lightbox or moderation links.")
+    for locale, language, title in (("deutsch", "de", "Bilddetails"), ("spanish", "es", "Detalles de la imagen")):
+        status, localized, _ = request(detail_route + "&l=" + locale, jar=jar)
+        require(status == 200 and f'<html lang="{language}"' in localized and f'>{title}</h2>' in localized,
+                f"The detail interface did not render in {locale}.")
+    voting = re.search(r'<form class="fourcms-gallery-vote"[^>]*>.*?</form>', detail, re.DOTALL)
+    comment = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', detail, re.DOTALL)
+    require(voting and comment and 'for="fourcms-gallery-rating"' in voting[0]
+            and 'for="fourcms-gallery-comment-text"' in comment[0] and 'data-gallery-captcha-refresh' in comment[0],
+            "The detail page did not render its labeled vote and CAPTCHA-enabled comment forms.")
+    token = FormValue("__csrf", voting[0]).value
+    require(token, "The detail rating form did not have a CSRF token.")
+    vote_status, _, _ = request(detail_route, {"action": "rateimage", "id": "1811", "rating": "5", "__csrf": token}, jar=jar)
+    require(vote_status in (200, 302) and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "1",
+            "The detail page rating form did not submit to the existing action.")
+    token = FormValue("__csrf", comment[0]).value
+    require(token, "The detail comment form did not have a CSRF token.")
+    comment_status, rejected, _ = request(detail_route, {
+        "action": "postcomment", "id": "1811", "user_name": "Guest check",
+        "comment_headline": "Draft detail comment", "comment_text": "The filter should retain this draft.",
+        "captcha": "", "__csrf": token,
+    }, jar=jar)
+    require(comment_status == 200 and "Please enter the verification code." in rejected
+            and 'value="Draft detail comment"' in rejected
+            and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=1811;") == "1",
+            "The detail comment form did not retain the draft after failed CAPTCHA validation.")
+    restricted_status, _, _ = request("/details.php?image_id=1812", jar=jar)
+    require(restricted_status == 302, "The detail page allowed access to a restricted image.")
+    query("UPDATE fixture_categories SET auth_vote=9 WHERE cat_id=1811;")
+    _, unvotable, _ = request("/details.php?image_id=1813", jar=jar)
+    token = FormValue("__csrf", unvotable).value
+    require(token and 'class="fourcms-gallery-vote"' not in unvotable,
+            "The gallery showed a rating form without vote permission.")
+    denied_status, denied, _ = request("/details.php?image_id=1813", {
+        "action": "rateimage", "id": "1813", "rating": "5", "__csrf": token,
+    }, jar=jar)
+    require(denied_status == 200 and "Thank you for rating this image" not in denied
+            and query("SELECT image_votes FROM fixture_images WHERE image_id=1813;") == "0",
+            "The public rating action modified an image without vote permission.")
+    query("UPDATE fixture_categories SET auth_vote=0 WHERE cat_id=1811;")
+    _, allowed_again, _ = request("/details.php?image_id=1813", jar=jar)
+    token = FormValue("__csrf", allowed_again).value
+    require(token and 'class="fourcms-gallery-vote"' in allowed_again, "The restored vote permission did not reach the UI.")
+    _, accepted, _ = request("/details.php?image_id=1813", {
+        "action": "rateimage", "id": "1813", "rating": "3", "__csrf": token,
+    }, jar=jar)
+    require("Thank you for rating this image" in accepted
+            and query("SELECT image_votes = 1 AND image_rating = 3 FROM fixture_images WHERE image_id=1813;") == "1",
+            "The rejected vote was remembered or the restored vote did not persist.")
     if cache_enabled:
         query("UPDATE fixture_categories SET auth_viewcat=9, auth_viewimage=9 WHERE cat_id=1811;")
         status, revoked, _ = request("/", jar="/tmp/modern-gallery.cookies")
@@ -109,13 +176,14 @@ def check_public_gallery(request, query, site, cache_enabled):
     require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,
             "The alternate installed template did not keep its own assets.")
     query("UPDATE fixture_settings SET setting_value='default_960px' WHERE setting_name='template_dir';"
-          " DELETE FROM fixture_images WHERE image_id IN (1811,1812);"
+          " DELETE FROM fixture_comments WHERE comment_id=1811;"
+          " DELETE FROM fixture_images WHERE image_id IN (1811,1812,1813);"
           " DELETE FROM fixture_categories WHERE cat_id IN (1811,1812);")
     for base in ("media", "thumbnails"):
         path = site / "data" / base / "1811"
         (path / "harbour.png").unlink()
         path.rmdir()
-    print("Public gallery: local assets, three modes, empty and populated grids, permissions, shared routes and alternate theme passed.")
+    print("Public gallery: themes, grids, image details, media actions, vote, comment validation and permissions passed.")
 
 
 def check_dashboard(request, query, site):
