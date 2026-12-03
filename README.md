@@ -2,7 +2,7 @@
 
 4cms is an unofficial modernization suite for the separately acquired 4images 1.11 gallery. This repository is in development. It contains the suite's local baseline tools and project documentation.
 
-[Deutsch](README.de.md) · [Inventory](docs/INVENTORY.md) · [Architecture and roadmap](docs/ARCHITECTURE.md) · [Status](docs/PROJECT-STATUS.md)
+[Deutsch](README.de.md) · [Inventory](docs/INVENTORY.md) · [Architecture and roadmap](docs/ARCHITECTURE.md) · [Status](docs/PROJECT-STATUS.md) · [Changelog](CHANGELOG.md)
 
 ## Local baseline
 
@@ -51,3 +51,11 @@ python3 -B dev/media_snapshot.py restore /private/media.zip /private/database.sq
 ```
 
 Choose a new directory outside all web roots in a parent owned by your user and protected from writes by other users. Restore creates private staging files. Live cutover requires separate approval and verified file permissions.
+
+## Account recovery
+
+Set `FOURCMS_RECOVERY_URL` in the local PHP configuration to the canonical HTTPS base URL without a query or fragment. Supply a unique key of 64 random hex digits for `FOURCMS_RECOVERY_KEY` per installation. Rotate it when restoring older user rows. Point `FOURCMS_RECOVERY_STATE` to a dedicated writable directory with mode `0700` outside all web roots. Recovery sends mail only with a valid configuration.
+
+Check delivery with the intended mail setup before enabling recovery. Require HTTPS for the recovery routes at the web server or trusted proxy. Configure the web server and upstream proxies to omit recovery query strings from logs and rate-limit recovery requests. The application throttles repeat mail per account. Existing sessions require a one-time sign-in after the session change is deployed.
+
+Run the isolated mail check with `python3 -B dev/installer_smoke.py /path/to/4images1.11.zip --recovery`.

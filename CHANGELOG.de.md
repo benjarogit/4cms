@@ -1,0 +1,78 @@
+# 4cms-Changelog
+
+[English](CHANGELOG.md) · [Projektstatus](docs/PROJECT-STATUS.de.md) · [Voraussetzungen für die Veröffentlichung](docs/ARCHITECTURE.de.md#distribution-und-abhängigkeiten)
+
+Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezogenes 4images 1.11. Jeder Eintrag beschreibt die Änderung, ihren Grund und die zum jeweiligen Zeitpunkt verfügbaren Prüfnachweise. Die Commits identifizieren die Umsetzung. Versionsnummer und Veröffentlichungsdatum werden bei der Release-Freigabe vergeben.
+
+## Unveröffentlicht
+
+Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
+
+### Bestätigte Kontowiederherstellung und Registrierungsmails ohne Passwort
+
+2026-12-03 · `343e7b7`
+
+- Eine Wiederherstellungsanfrage sendet einen 30 Minuten gültigen HTTPS-Link an die eindeutig zugeordnete gespeicherte Adresse. Das bisherige Passwort bleibt dabei gültig. Der Link verwendet die ausdrücklich konfigurierte Website-Adresse und bindet sich an Konto, gespeicherte Adresse und aktuellen Passwort-Hash.
+- Die Bestätigung benötigt eine separate Formularübermittlung, ein sitzungsgebundenes CSRF-Token und ein übereinstimmendes neues Passwort. Der bedingte Schreibzugriff verbraucht den Link beim Passwortwechsel. Ein bereits genutzter oder abgelaufener Link sowie eine Änderung des Passworts oder der E-Mail-Adresse machen den Link ungültig.
+- Bestehende Anmeldungen werden bei der nächsten Anfrage am aktuellen Passwortstand geprüft. Vor der Änderung ausgestellte Sitzungen ohne dieses Merkmal brauchen eine neue Anmeldung. Registrierungs- und Aktivierungsmails auf Deutsch, Englisch und Spanisch enthalten keine Passwörter mehr.
+- Die Mail-Testumgebung prüfte unveränderte Zugangsdaten vor der Bestätigung, die gespeicherte Empfängeradresse, unbekannte und mehrdeutige Adressen, Sperrfrist, CSRF-Schutz, Ablauf, Wiederverwendung, Benachrichtigung und Ablehnung der alten Sitzung. Die HTTP-Prüfungen mit isoliertem Mailversand bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0.
+- Die [Konfiguration der Kontowiederherstellung](README.de.md#kontowiederherstellung) beschreibt die HTTPS-Adresse, das private Verzeichnis, den Schlüssel, Protokolle ohne Query und die Begrenzung von Anfragen. Produktiver Mailversand und installationsspezifischer Anwendungswechsel stehen aus.
+
+### Argon2id-Passwortspeicherung und Umstellung bei der Anmeldung
+
+2026-12-03 · `a1a2012`
+
+- Neue Installationen, Registrierung, Benutzerverwaltung, Profiländerungen und der bisherige Passwort-Schreibvorgang der Kontowiederherstellung speichern Argon2id-Hashes. PHP benötigt dafür Argon2id-Unterstützung. Der Installer prüft sie vor dem Anlegen von Tabellen. Der Schreibpfad prüft die Kapazität der Passwortspalte, bevor er den Hash zur Speicherung zurückgibt.
+- Die Anmeldung akzeptiert weiterhin alte MD5-Hashes mit und ohne Salt. Nach erfolgreicher Prüfung stellt ein vorbereitetes Update das Konto auf Argon2id um. Der bisherige Hash wird dabei bytegenau verglichen. Eine fehlgeschlagene Prüfung lässt den Hash unverändert. So können Benutzer ihre Passwörter behalten, während ihre Hashes bei der Anmeldung auf das neue Verfahren umgestellt werden.
+- Passwortänderungen im Profil verwenden denselben bedingten Schreibzugriff. Nach einer Hash-Umstellung verwendet ein neu ausgestelltes Cookie für dauerhaftes Anmelden den tatsächlich gespeicherten Hash. Damit stimmt das Cookie mit dem Stand in der Datenbank überein.
+- Die Prüfung alter Passwörter berücksichtigt die ursprüngliche Maskierung der Formulareingabe. Argon2id verwendet das demaskierte Passwort, sodass Zeichen wie Anführungszeichen und Backslashes bei der Umstellung erhalten bleiben.
+- Die HTTP-Tests in temporären Instanzen bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Sie deckten Argon2id beim Einrichten, beide MD5-Umstellungen, abgelehnte Anmeldungen, erneute Anmeldungen, das Cookie nach der Umstellung und die Passwortänderung im Profil ab. Registrierung und Benutzerbearbeitung im ACP wurden an ihren Schreibstellen geprüft. Zu diesem Stand mussten die bisherigen Registrierungsmails und der Mailablauf zur Kontowiederherstellung noch eigens modernisiert werden.
+
+### Gemeinsame Wiederherstellung von Datenbank und Medien
+
+2026-12-03 · `c461f4f`
+
+- Ein CLI-Befehl erstellt eine Offline-Mediensicherung der vier lokalen Medienwurzeln. Sie umfasst veröffentlichte Bilder, Vorschaubilder, ausstehende Uploads und deren Vorschaubilder. Verzeichniseinträge erhalten leere Kategorieordner und verschachtelte Originale.
+- Das Medienarchiv erfasst Dateigrößen und SHA-256-Prüfsummen und bindet sich per SHA-256 an den passenden SQL-Dump. Ein gemeinsamer Wiederherstellungspunkt setzt voraus, dass während beider Sicherungsschritte keine Änderungen geschrieben werden.
+- Sicherung und Wiederherstellung weisen symbolische Links und Sonderdateien ab. Die Wiederherstellung prüft außerdem Archivinhalt, Dateigrößen und Prüfsummen, benötigt ein neues privates Zielverzeichnis und räumt eine unvollständige Wiederherstellung auf. So bleiben bestehende Ziele geschützt und beschädigte oder falsch zugeordnete Sicherungspaare werden erkannt.
+- Der Test der Datenbankmigration stellt nun auch die Medienpaare vor und nach der Migration wieder her. Die temporäre Galerie lädt ihre Bilddetailseite aus der zurückgespielten Datenbank und liefert veröffentlichtes Bild und Vorschaubild bytegenau aus. Ausstehende Medien und verschachtelte Originale wurden durch die Wiederherstellung in ein privates Verzeichnis geprüft.
+- Die gemeinsame Wiederherstellung und die HTTP-Prüfungen bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Befehle und Anforderungen an ein Staging-Verzeichnis außerhalb des Webroots stehen in der [README](README.de.md#mediensicherung-im-staging). Der produktive Wechsel braucht installationsspezifische Staging-Prüfungen, geprüfte Dateirechte und eine Freigabe.
+
+### Versionierte 4images-Datenbankmigration ins Staging
+
+2026-12-03 · `b31629a`
+
+- Migration 001 unterstützt das 4images-Schema mit 15 Tabellen unter MariaDB 10.11. Als Quelle dient eine wiederhergestellte Sicherung ohne laufende Schreibzugriffe mit den erwarteten Storage-Engines und einheitlichem `utf8mb3_general_ci`. Die Migration liest sie über ein Konto mit reinen Leserechten und schreibt in eine eigene leere Staging-Datenbank.
+- Das Werkzeug prüft Datenbanknamen, Sperre und leeres Ziel sowie Tabellendefinitionen, Indizes und Kollationskonflikte im Quellschema. Es stoppt bei nicht unterstützten Abweichungen, etwa wenn die neue Kollation bisher unterschiedliche Werte gleich behandeln würde.
+- Die kopierten Daten werden anhand von Zeilenzahlen und Zeilensignaturen geprüft. Die Prüfung umfasst Kennungen, die nächsten Auto-Increment-Werte und Daten aus MEMORY-Sitzungen. Ein unvollständiges Staging-Ziel kann nach der Diagnose verworfen werden. Die erhaltene Quellsicherung bleibt der Wiederherstellungspunkt.
+- Temporäre Instanzen mit MariaDB 10.11.19 und PHP 8.4.28, 8.5.13 und 8.6.0 migrierten 80 synthetische Zeilen aus 15 Tabellen. Vollständige SQL-Dumps vor und nach der Migration ließen sich in getrennten Schemata wiederherstellen und wurden bytegleich reproduziert. Negativfälle deckten belegte Ziele, gesperrte Ziele, abweichende Großschreibung, Strukturabweichungen und Kollisionsfälle ab.
+- Die Nachweise beziehen sich auf das unterstützte Originalschema. Für eine Bestandsinstallation sind eigene Datenbankobjekte, das Verhalten der Benutzerkonten und der Anwendungswechsel gesondert zu prüfen.
+
+### Abgesicherte Neuinstallation
+
+2026-12-03 · `12a6fd7`
+
+- Der gepatchte Legacy-Installer prüft MySQLi, Tabellenpräfix, vorhandene Konfiguration und sichtbare Tabellen vor Schema-Schreibzugriffen. Eine lokale Dateisperre und eine MariaDB-Sperre serialisieren beteiligte Aufrufe. Der Installer weist belegte Präfixe und vorhandene Konfigurationen ab und stoppt bei einem Schemafehler vor Änderungen am Administratorkonto.
+- Bei Schreibzugriff wird die fertige Konfiguration atomar mit Modus `0600` veröffentlicht. Beim bisherigen Konfigurationsdownload werden die Daten kodiert und Caching deaktiviert. Geprüft wurden Datenbankpasswörter mit Leerzeichen, Anführungszeichen, Dollar- und Und-Zeichen.
+- Eine temporäre HTTP-Setup-Prüfung deckt schreibbare und schreibgeschützte Webroots sowie die Anmeldung im ACP ab. Die schreibbare Installation bestand unter PHP 8.4.28, 8.5.13 und 8.6.0 mit MariaDB 10.11.19. Der Downloadpfad wurde unter PHP 8.5.13 geprüft.
+- Die Datenbankrechte bestimmen weiterhin, welche vorhandenen Tabellen sichtbar sind. Nach einem DDL-Fehler können Tabellen eines unvollständigen Neuschemas zurückbleiben. Der freigegebene Upgrade-Ablauf bleibt eine eigene Aufgabe.
+
+### Unicode-Schema für neue Installationen
+
+2026-12-03 · `7529d91`
+
+- Das MySQLi-Neuschema setzt für alle 15 Tabellen `utf8mb4_unicode_520_ci`. Einstellungen und Benutzer wechseln zu InnoDB mit dynamischem Zeilenformat, um ihre indizierten Felder mit 255 Zeichen vollständig zu erhalten. Die Sitzungstabelle bleibt bei MEMORY. Die übrigen Storage-Engines, Ausgangsdaten und das konfigurierbare Präfix bleiben erhalten.
+- MySQLi fordert `utf8mb4` an und stoppt, wenn die Aushandlung fehlschlägt. Das Neuschema entfernt den Löschbefehl für die Tabelle der Sitzungsvariablen. Der Serverstandard der isolierten Entwicklungsdatenbank bleibt `utf8mb3`, damit sich das Originalschema weiterhin reproduzieren lässt.
+- Das Patch-Format unterstützt mehrere geprüfte Eingabestände und geordnete Änderungen innerhalb einer Datei. Damit lassen sich sowohl das Original als auch ein bekannter früherer Patch-Stand auf den neuen Stand bringen. Die Prüfsumme des Ergebnisses wird weiterhin überprüft.
+- Der originale Setup-Parser führte das Neuschema unter PHP 8.4.28, 8.5.13 und 8.6.0 in temporären MariaDB-10.11.19-Instanzen aus. Geprüft wurden ein eigenes Tabellenpräfix, volle Indexlängen, Lesen und Schreiben von Einstellungen sowie unterschiedliche Vier-Byte-Zeichen in Benutzernamen und Suchwörtern.
+
+### Reproduzierbare Entwicklungsbasis und erste Kompatibilitätskorrekturen
+
+2026-12-03 · `e8873f1`
+
+- 4images 1.11 ist die reproduzierbare Basis. Das bereitgestellte ZIP wurde mit dem Upstream-Tag `v1.11.0` auf Commit `ed63ba31e61710f753e43f91c707a4500c7833b5` abgeglichen. Die Pfade und Inhalte aller 517 regulären Dateien stimmen bytegenau überein. Archivprüfsumme und Rechteprüfung sind im [Baseline-Nachweis](docs/UPSTREAM-BASELINE.de.md) und in der [Übersicht der Drittanbieterkomponenten](docs/THIRD-PARTY-LICENSES.de.md) festgehalten.
+- Hinzu kamen privates Staging aus dem geprüften ZIP, ein schreibfreier Dry Run und das explizite Anwenden der Patches. Verwaltete Dateien werden gegen bekannte Eingabe- und Ausgabeprüfsummen abgeglichen. Unbekannte Stände stoppen vor dem Schreiben, und erkannte abgeschlossene Patches lassen sich erneut prüfen. Der Austausch erfolgt atomar pro Datei. Originalarchiv, generierter Arbeitsbestand und Testzugangsdaten bleiben außerhalb von Git.
+- Die lokale Apache/PHP- und MariaDB-Umgebung bindet den Referenz-Webroot schreibgeschützt ein und stellt einen temporären schreibbaren Cache bereit. Der Webserver ist auf Loopback beschränkt, die Datenbank hat keinen freigegebenen Hostport und Compose nutzt ein geprüftes Subnetz. Apache akzeptiert den vorgesehenen Host und schützt private Pfade. Die Originaldatenbank läuft mit `utf8mb3`, weil der MyISAM-Einstellungsindex unter `utf8mb4` seine Byte-Grenze überschreitet.
+- Korrigiert wurden doppelte Portnummern in Weiterleitungen, PHP-8.6-Diagnosen durch Konstruktor-Rückgabewerte in beiden Legacy-Datenbanktreibern und der GIF-Encoder-Aufruf bei GD-Vorschaubildern und Größenänderungen.
+- Hinzu kamen PHP-, Staging- und HTTP-Prüfungen, ein quellenbasierter Funktionsbestand, zweisprachige Projekthinweise, eine Architektur- und Umsetzungsübersicht, Lizenznachweise und eine Projektübergabe.
+- Alle 76 PHP-Dateien der Basis bestanden die Syntaxprüfung unter PHP 8.4.28, 8.5.13 und 8.6.0. Galerie, Suche, ACP-Einstieg und Weiterleitungen nach der Einrichtung wurden geprüft, ebenso GD-Vorschaubilder und Größenänderungen für synthetische GIF-, JPEG- und PNG-Dateien. Der Originalinstaller legte unter PHP 8.5.13 alle 15 Tabellen und einen synthetischen Administrator an. Chromium-Aufnahmen zeigten, dass das ursprüngliche Template mit fester Breite bei 390 Pixeln überläuft. Das gibt der späteren Frontend-Überarbeitung einen reproduzierbaren Ausgangspunkt.

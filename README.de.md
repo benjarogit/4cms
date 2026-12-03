@@ -2,7 +2,7 @@
 
 4cms ist eine inoffizielle Modernisierungssuite für die separat bezogene Galerie 4images 1.11. Dieses Repository befindet sich in Entwicklung. Es enthält die lokalen Baseline-Werkzeuge der Suite und die Projektdokumentation.
 
-[English](README.md) · [Bestandsaufnahme](docs/INVENTORY.de.md) · [Architektur und Roadmap](docs/ARCHITECTURE.de.md) · [Status](docs/PROJECT-STATUS.de.md)
+[English](README.md) · [Bestandsaufnahme](docs/INVENTORY.de.md) · [Architektur und Roadmap](docs/ARCHITECTURE.de.md) · [Status](docs/PROJECT-STATUS.de.md) · [Changelog](CHANGELOG.de.md)
 
 ## Lokale Baseline
 
@@ -51,3 +51,11 @@ python3 -B dev/media_snapshot.py restore /private/media.zip /private/database.sq
 ```
 
 Wähle einen neuen Zielordner außerhalb aller Webroots in einem übergeordneten Verzeichnis, das deinem Benutzer gehört und für andere Benutzer nicht schreibbar ist. Die Dateien werden als private Staging-Kopie wiederhergestellt. Der produktive Wechsel erfordert eine getrennte Freigabe und geprüfte Dateirechte.
+
+## Kontowiederherstellung
+
+Lege in der lokalen PHP-Konfiguration `FOURCMS_RECOVERY_URL` als kanonische HTTPS-Basisadresse ohne Query oder Fragment fest. Verwende pro Installation einen eigenen Schlüssel aus 64 zufälligen Hex-Zeichen für `FOURCMS_RECOVERY_KEY`. Wechsle ihn nach der Wiederherstellung älterer Benutzerzeilen. `FOURCMS_RECOVERY_STATE` verweist auf ein eigenes, beschreibbares Verzeichnis mit Modus `0700` außerhalb aller Webroots. Ohne gültige Konfiguration versendet der Wiederherstellungspfad keine Mails.
+
+Versende Wiederherstellungslinks erst nach einem Probeversand mit der vorgesehenen Mailkonfiguration. Erzwinge HTTPS für die Wiederherstellung am Webserver oder am vertrauenswürdigen Proxy. Stelle am Webserver und in vorgeschalteten Proxys sicher, dass Wiederherstellungs-URLs ohne Query protokolliert werden und Wiederherstellungsanfragen begrenzt sind. Der Anwendungscode drosselt Wiederholungsmails pro Konto. Nach Einspielen der Sitzungsänderung müssen ältere Sitzungen sich einmal neu anmelden.
+
+Die isolierte Mailprüfung läuft mit `python3 -B dev/installer_smoke.py /path/to/4images1.11.zip --recovery`.

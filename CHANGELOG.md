@@ -1,0 +1,78 @@
+# 4cms changelog
+
+[Deutsch](CHANGELOG.de.md) · [Project status](docs/PROJECT-STATUS.md) · [Release requirements](docs/ARCHITECTURE.md#distribution-and-dependencies)
+
+This log records changes to the 4cms suite for separately acquired 4images 1.11. Each entry describes the change, why it was made and the verification available at the time. Commits identify the implementation. Release dates and versions are assigned when a release is approved.
+
+## Unreleased
+
+The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
+
+### Confirmed account recovery and password-free registration mail
+
+2026-12-03 · `343e7b7`
+
+- A recovery request now sends a 30-minute HTTPS link to the uniquely matched stored mailbox. The request keeps the existing password valid. The link uses the explicitly configured site URL and binds to the account, stored address and current password hash.
+- Confirmation requires a separate form submission, a session-bound CSRF token and a matching new password. The conditional database write consumes the link when it changes the password. Reuse, expiration, address changes and password changes invalidate it.
+- Older authenticated sessions are checked against the current credential on their next request. Previously issued sessions without the credential marker require a new sign-in. Registration and activation messages in English, German and Spanish no longer include passwords.
+- The mail fixture verified unchanged credentials before confirmation, the stored recipient, unknown and ambiguous address responses, cooldown, CSRF, expiration, reuse, the notification and rejection of the old session. HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0 with isolated mail capture.
+- [Recovery configuration](README.md#account-recovery) describes the HTTPS URL, private state directory, key, query-free logging and request throttling needed for deployment. Live delivery and site-specific cutover remain pending.
+
+### Argon2id password storage and upgrades on sign-in
+
+2026-12-03 · `a1a2012`
+
+- Fresh setup, registration, account administration, profile changes and the existing password-recovery write now store Argon2id hashes. PHP needs Argon2id support for password writes, and the installer checks that support before creating tables. The writer checks the password column's capacity before returning a hash for storage.
+- Sign-in still accepts both salted and unsalted legacy MD5 hashes. A successful verification upgrades the account to Argon2id using a prepared update that compares the existing hash byte for byte. Failed verification leaves the hash intact. This lets users retain their credentials while their hashes are upgraded at sign-in.
+- Profile password changes use the same conditional update. Remember-me cookies issued after a hash upgrade use the committed hash, so a newly issued cookie matches the credential stored in the database.
+- Legacy password checks preserve the original form escaping. Argon2id reads the unescaped password, preserving characters such as quotes and backslashes across the transition.
+- Disposable HTTP tests passed on PHP 8.4.28, 8.5.13 and 8.6.0. They covered fresh Argon2id storage, both MD5 upgrades, rejected credentials, repeated sign-in, a cookie issued after upgrade and a profile password change. Registration and administrator editing were checked at their write calls. At this change, the legacy registration and recovery mail paths still required separate modernization.
+
+### Paired database and media recovery
+
+2026-12-03 · `c461f4f`
+
+- Added an offline media snapshot command for the four local media roots. It covers published images, thumbnails, pending uploads and pending thumbnails. Directory entries preserve empty category folders and nested originals.
+- The media archive records individual file sizes and SHA-256 hashes and binds to the matching SQL dump by SHA-256. Capturing a shared recovery point requires stopping writes while taking both parts of the backup.
+- Backup and restore reject symbolic links and special files. Restore also checks the archive inventory, file sizes and digests, requires a new private destination and cleans up an incomplete restore. These checks protect an existing destination and identify damaged or mismatched backup pairs.
+- The database migration rehearsal now restores both the original and migrated media pairs. The disposable gallery loads its image detail page from the restored database and serves the published image and thumbnail with their original bytes. Pending media and nested originals were checked through the private file restore.
+- The paired restore and HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0. Local recovery commands and requirements for a staging directory outside the web root are documented in the [README](README.md#staging-media-recovery). A production switch requires site-specific staging, ownership checks and approval.
+
+### Versioned 4images database migration into staging
+
+2026-12-03 · `b31629a`
+
+- Added migration 001 for the supported 15-table 4images schema on MariaDB 10.11. The source must be a quiescent, restored snapshot with the expected engines and uniform `utf8mb3_general_ci`. The migration reads it through a read-only account and writes to a separate, empty staging database.
+- The staging tool checks database naming, a migration lock, the empty target, source table definitions, indexes and collation conflicts before proceeding. It stops on unsupported differences, including values that would become equivalent under the new collation.
+- Copied data is checked against row counts and signatures. Verification includes identifiers, the next auto-increment values and data held in MEMORY sessions. An incomplete staging target can be discarded after investigation while the preserved source snapshot remains available for recovery.
+- Disposable fixtures on MariaDB 10.11.19 and PHP 8.4.28, 8.5.13 and 8.6.0 migrated 80 synthetic rows across 15 tables. Complete SQL dumps from before and after the migration were restored in separate schemas and reproduced byte for byte. Negative cases covered an occupied target, a held lock, name casing, schema drift and collation equivalence.
+- The verified scope is the supported original schema. An existing installation needs separate review of custom database objects, account behavior and the application cutover.
+
+### Guarded fresh installation
+
+2026-12-03 · `12a6fd7`
+
+- The patched legacy installer checks the MySQLi driver, the table prefix, the existing configuration and visible tables before schema writes. A local file lock and a MariaDB advisory lock serialize cooperating requests. The installer refuses an occupied prefix or existing configuration and stops before administrator updates if schema creation fails.
+- Writable setup publishes the completed configuration atomically with mode `0600`. The legacy download fallback encodes the configuration and disables caching. Tests exercised database passwords containing spaces, quotes, dollar signs and ampersands.
+- Added a disposable HTTP setup check for both writable and read-only web roots, including administrator sign-in. Writable setup passed on PHP 8.4.28, 8.5.13 and 8.6.0 with MariaDB 10.11.19. The download fallback was checked on PHP 8.5.13.
+- Database account rights still determine which existing tables are visible. A DDL error can leave tables in an incomplete fresh schema. The approved upgrade workflow remains a separate task.
+
+### Unicode schema for new installations
+
+2026-12-03 · `7529d91`
+
+- The fresh MySQLi schema specifies `utf8mb4_unicode_520_ci` for all 15 tables. Settings and users use InnoDB with dynamic row format to preserve their 255-character indexed fields. Session storage stays MEMORY, and the remaining engine choices, seed data and configurable prefix are retained.
+- MySQLi requests `utf8mb4` and stops on a failed negotiation. The fresh schema removes the session-variable table drop. The isolated development database retains its `utf8mb3` server default so the original schema can still be reproduced.
+- The patch format gained multiple verified input states and ordered edits within a file. This allows staged systems to move from either the original or a recognized earlier patch output while retaining the final digest check.
+- The original setup parser ran the new schema in disposable MariaDB 10.11.19 fixtures on PHP 8.4.28, 8.5.13 and 8.6.0. Checks covered a custom prefix, full index lengths, settings round-trip and distinct supplementary characters in username and search-word comparisons.
+
+### Reproducible development baseline and first compatibility fixes
+
+2026-12-03 · `e8873f1`
+
+- Established 4images 1.11 as the reproducible baseline. The supplied ZIP was checked against upstream tag `v1.11.0` at commit `ed63ba31e61710f753e43f91c707a4500c7833b5`. All 517 regular files matched by path and bytes. The archive digest and rights review are recorded in the [baseline](docs/UPSTREAM-BASELINE.md) and [third-party inventory](docs/THIRD-PARTY-LICENSES.md).
+- Added private staging from the verified ZIP, a read-only dry run and explicit patch application. Managed files are checked against known input and output digests, unknown states stop before writing and known completed patches can be retried. File replacement is atomic per file. The original archive, generated tree and test credentials stay outside Git.
+- Added a local-only Apache/PHP and MariaDB stack. The reference web root is mounted read-only and the cache is temporary and writable. The web service binds to loopback, the database has no published host port and the Compose network uses a checked subnet. Apache restricts access to the expected host and protects private paths. The original database baseline runs with `utf8mb3` because its MyISAM settings index exceeds its byte limit under `utf8mb4`.
+- Fixed duplicate port numbers in redirects, PHP 8.6 diagnostics caused by constructor return values in both legacy database drivers, and the GIF encoder call during GD thumbnail creation and resizing.
+- Added PHP, staging and HTTP checks, a source-based feature inventory, bilingual contributor instructions, an architecture and delivery roadmap, licensing records and a project handoff.
+- The 76 PHP baseline files passed lint on PHP 8.4.28, 8.5.13 and 8.6.0. Basic gallery, search, ACP and post-setup redirects were checked, as were GD thumbnail creation and resizing for synthetic GIF, JPEG and PNG images. The original installer created 15 tables and a synthetic administrator on PHP 8.5.13. Chromium baseline captures showed the fixed-width original theme overflowing a 390-pixel viewport, giving the frontend redesign a reproducible reference.
