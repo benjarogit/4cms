@@ -31,3 +31,5 @@ The Flowbite frame and home page of the `default_960px` template use code revisi
 The administration palette and dashboard hierarchy were refined at code revision `dcfc036`. Evidence is in `.local/evidence/acp-palette-*`. Use the shared navy, gold and neutral palette and the mode-specific action colors for further ACP screens.
 
 The public `default_960px` image detail page uses code revision `2711861`. Evidence is in `.local/evidence/public-gallery-details-*` and `.local/evidence/public-gallery-detail-*.png`. Keep the stock media template and authorization checks for each media type. Watch the existing duplicate-vote check in the session and browser cookie and the server-side update result when extending interactions.
+
+Public category browsing in the `default_960px` template uses code revision `f63f43f`. Evidence is in `.local/evidence/public-gallery-categories-*` and `.local/evidence/public-gallery-category-*.png`. Use the shared paging markup on future gallery result lists. For the `default_960px` template, check image visibility before rendering and keep the authorization-sensitive feeds out of the legacy disk cache.

@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public category pages and pagination
+
+2026-12-03 · `f63f43f`
+
+- The `default_960px` category page uses the gallery's responsive image and subcategory grids. The page retains its description, view count, search, account, random image and authorized upload link. It distinguishes an empty category from a category whose images the visitor cannot view.
+- Pagination identifies the current page, keeps category and language parameters and shows the visible item range. The category and page-size selectors have native labels and explicit submit buttons. The category jump preserves language and URL-session context. Page sizes outside the allowed range leave the previous supported setting in effect.
+- For `default_960px`, all image feeds honor category and image visibility. Image comment feeds also require permission to read comments and enabled comments. These feeds bypass the legacy disk cache and send a private, no-store response. Author email disclosure requires the account's public email setting. The shared RSS renderer handles comments without an enclosure on PHP 8.
+- Read-only HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked empty and restricted categories, authorized upload links, page-size bounds, page and locale state, well-formed feeds, and access revocation with disk caching enabled. Chromium checked keyboard pagination and a native category jump with the selected language at widths down to 320 px.
+
 ### Public image detail pages
 
 2026-12-03 · `2711861`

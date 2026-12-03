@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Kategorieseiten und Seitennavigation
+
+2026-12-03 · `f63f43f`
+
+- Die Kategorieseite des Templates `default_960px` verwendet die responsiven Bild- und Unterkategorienraster der Galerie. Beschreibung, Aufrufzahl, Suche, Konto, Zufallsbild und berechtigter Upload bleiben erreichbar. Die Seite unterscheidet leere Kategorien von Kategorien, deren Bilder der Besucher nicht ansehen darf.
+- Die Seitennavigation kennzeichnet die aktuelle Seite, erhält Kategorie und Sprache und zeigt den sichtbaren Bildbereich an. Kategorie- und Seitengrößenauswahl haben native Beschriftungen und eigene Schaltflächen. Der Kategoriesprung erhält Sprache und URL-Sitzung. Seitengrößen außerhalb des zulässigen Bereichs lassen die bisherige gültige Auswahl bestehen.
+- Für `default_960px` gilt das Kategorie- und Bildrecht auch in Bilderfeeds. Kommentarfeeds berücksichtigen zusätzlich die Kommentarfunktion und das Leserecht. Die Feeds umgehen den bisherigen Dateicache und senden eine private Antwort mit `no-store`. Die Autorenadresse erscheint nur bei ausdrücklich öffentlicher E-Mail-Adresse. Die gemeinsame RSS-Ausgabe verarbeitet Kommentarartikel ohne Medienanhang unter PHP 8.
+- HTTP-Testinstallationen im schreibgeschützten Betrieb bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüften leere und gesperrte Kategorien, berechtigte Upload-Links, Grenzen der Seitengröße, Seiten- und Sprachwahl, gültiges RSS-XML und Rechteentzug bei aktivem Dateicache. Chromium prüfte die Seitennavigation per Tastatur und den nativen Kategoriesprung mit gewählter Sprache bis 320 px.
+
 ### Öffentliche Bilddetailseiten
 
 2026-12-03 · `2711861`
