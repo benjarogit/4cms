@@ -106,7 +106,7 @@
     background: #29465f;
 }
 
-.fourcms-acp-link[aria-current="page"] {
+.fourcms-acp-link[aria-current] {
     color: var(--fourcms-accent);
     background: #29465f;
     font-weight: 700;

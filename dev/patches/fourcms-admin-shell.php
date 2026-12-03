@@ -87,8 +87,9 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
     }
     $path = preg_replace('~\A(?:\./)?\.\./admin/|\A\./~', '', $parts['path'] ?? '');
     parse_str($parts['query'] ?? '', $query);
-    if ($path === 'index.php' && $allowIndex && is_string($query['goto'] ?? null)) {
-        return fourcmsAdminRoute($query['goto'], false);
+    if ($path === 'index.php' && $allowIndex) {
+        $destination = $query['goto'] ?? $query['redirect'] ?? '';
+        return is_string($destination) ? fourcmsAdminRoute($destination, false) : 'home.php';
     }
 
     $routes = [
@@ -108,11 +109,8 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
     if (!isset($routes[$path]) || !is_string($action)) {
         return 'home.php';
     }
-    if ($action === '' && $path === 'home.php') {
-        return 'home.php';
-    }
     if (!in_array($action, $routes[$path], true)) {
-        return 'home.php';
+        return $action === '' ? $path : 'home.php';
     }
 
     $safe = ['action' => $action];
@@ -124,6 +122,13 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
     return $path . ($action === '' ? '' : '?' . http_build_query($safe, '', '&', PHP_QUERY_RFC3986));
 }
 
+function fourcmsAdminScript(): string
+{
+    $script = $_SERVER['SCRIPT_NAME'] ?? '';
+    $file = basename($script);
+    return basename(dirname($script)) === 'plugins' ? 'plugins/' . $file : $file;
+}
+
 function fourcmsAdminOpen(): void
 {
     global $action, $lang, $site_sess, $user_info;
@@ -131,21 +136,24 @@ function fourcmsAdminOpen(): void
     [, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel] = fourcmsAdminLabels();
     $escape = 'fourcmsAdminEscape';
     $signedIn = ($user_info['user_level'] ?? null) == ADMIN && !defined('FOURCMS_ACP_SIGNIN');
-    $path = $_SERVER['SCRIPT_NAME'] ?? '';
-    $current = basename($path);
-    if (basename(dirname($path)) === 'plugins') {
-        $current = 'plugins/' . $current;
-    }
+    $current = fourcmsAdminScript();
     $groups = $signedIn ? fourcmsAdminGroups() : [];
     $currentGroup = '';
     $currentLabel = $overview;
+    $currentRoute = '';
+    $exactRoute = false;
     foreach ($groups as [$group, $links]) {
         foreach ($links as [$label, $url]) {
             if (parse_url($url, PHP_URL_PATH) === $current) {
+                parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $parameters);
+                $exactRoute = ($parameters['action'] ?? '') === ($action ?? '');
+                if ($currentRoute !== '' && !$exactRoute) {
+                    continue;
+                }
                 $currentGroup = $group;
                 $currentLabel = $label;
-                parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $parameters);
-                if (($parameters['action'] ?? '') === ($action ?? '')) {
+                $currentRoute = $url;
+                if ($exactRoute) {
                     break 2;
                 }
             }
@@ -183,12 +191,7 @@ function fourcmsAdminOpen(): void
                     <div class="fourcms-acp-group">
                         <p><?= $escape($group) ?></p>
                         <?php foreach ($links as [$label, $path]): ?>
-                            <?php
-                            parse_str(parse_url($path, PHP_URL_QUERY) ?? '', $parameters);
-                            $active = parse_url($path, PHP_URL_PATH) === $current
-                                && (!isset($parameters['action']) || $parameters['action'] === ($action ?? ''));
-                            ?>
-                            <a class="fourcms-acp-link" href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $path, '&')) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= $escape($label) ?></a>
+                            <a class="fourcms-acp-link" href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $path, '&')) ?>"<?= $path === $currentRoute ? ($exactRoute ? ' aria-current="page"' : ' aria-current="location"') : '' ?>><?= $escape($label) ?></a>
                         <?php endforeach; ?>
                     </div>
                 <?php endforeach; ?>

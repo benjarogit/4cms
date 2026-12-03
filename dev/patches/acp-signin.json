@@ -1,17 +1,27 @@
 {
   "path": "admin/admin_global.php",
-  "after": "0fc90ec05b8fb651de87e6f151f92d97f31e58992a5f8631f5261f8461490273",
+  "after": "54224699af536977173b4b5de019d3080cac64787eddfb2e129f94d361c98c09",
   "inputs": {
     "a69431e612e1a85d95fba92b54889a736d18141bf4f93a809a36345413d3e1a3": [
       {
         "offset": 5300,
         "length": 1283,
-        "text": "if ($user_info['user_level'] != ADMIN) {\n    define('FOURCMS_ACP_SIGNIN', 1);\n    show_admin_header();\n    $destination = fourcmsAdminRoute($self_url);\n    ?>\n<section class=\"card fourcms-acp-login\">\n    <div class=\"card-body\">\n        <h1 class=\"h2 mb-3\"><?= fourcmsAdminEscape($lang['admin_login']) ?></h1>\n        <p class=\"text-secondary\"><?= fourcmsAdminEscape($lang['no_admin']) ?></p>\n        <form action=\"<?= fourcmsAdminEscape($site_sess->url(ROOT_PATH . 'admin/index.php', '&')) ?>\" method=\"post\">\n            <input type=\"hidden\" name=\"action\" value=\"login\">\n            <input type=\"hidden\" name=\"redirect\" value=\"<?= fourcmsAdminEscape($destination) ?>\">\n            <div class=\"mb-3\">\n                <label class=\"form-label\" for=\"acp-username\"><?= fourcmsAdminEscape($lang['field_username']) ?></label>\n                <input id=\"acp-username\" class=\"form-control\" type=\"text\" name=\"loginusername\" autocomplete=\"username\" required>\n            </div>\n            <div class=\"mb-3\">\n                <label class=\"form-label\" for=\"acp-password\"><?= fourcmsAdminEscape($lang['field_password']) ?></label>\n                <input id=\"acp-password\" class=\"form-control\" type=\"password\" name=\"loginpassword\" autocomplete=\"current-password\" required>\n            </div>\n            <button type=\"submit\" class=\"btn btn-primary\"><?= fourcmsAdminEscape($lang['admin_login']) ?></button>\n        </form>\n    </div>\n</section>\n<?php\n    show_admin_footer();\n}\n"
+        "text": "if ($user_info['user_level'] != ADMIN) {\n    define('FOURCMS_ACP_SIGNIN', 1);\n    show_admin_header();\n    $redirect = $HTTP_POST_VARS['redirect'] ?? null;\n    $request = fourcmsAdminScript() . '?' . ($_SERVER['QUERY_STRING'] ?? '');\n    $destination = fourcmsAdminRoute(is_string($redirect) ? $redirect : $request);\n    ?>\n<section class=\"card fourcms-acp-login\">\n    <div class=\"card-body\">\n        <h1 class=\"h2 mb-3\"><?= fourcmsAdminEscape($lang['admin_login']) ?></h1>\n        <p class=\"text-secondary\"><?= fourcmsAdminEscape($lang['no_admin']) ?></p>\n        <form action=\"<?= fourcmsAdminEscape($site_sess->url(ROOT_PATH . 'admin/index.php', '&')) ?>\" method=\"post\">\n            <input type=\"hidden\" name=\"action\" value=\"login\">\n            <input type=\"hidden\" name=\"redirect\" value=\"<?= fourcmsAdminEscape($destination) ?>\">\n            <div class=\"mb-3\">\n                <label class=\"form-label\" for=\"acp-username\"><?= fourcmsAdminEscape($lang['field_username']) ?></label>\n                <input id=\"acp-username\" class=\"form-control\" type=\"text\" name=\"loginusername\" autocomplete=\"username\" required>\n            </div>\n            <div class=\"mb-3\">\n                <label class=\"form-label\" for=\"acp-password\"><?= fourcmsAdminEscape($lang['field_password']) ?></label>\n                <input id=\"acp-password\" class=\"form-control\" type=\"password\" name=\"loginpassword\" autocomplete=\"current-password\" required>\n            </div>\n            <button type=\"submit\" class=\"btn btn-primary\"><?= fourcmsAdminEscape($lang['admin_login']) ?></button>\n        </form>\n    </div>\n</section>\n<?php\n    show_admin_footer();\n}\n"
       },
       {
         "offset": 3668,
         "length": 38,
         "text": "if (isset($HTTP_POST_VARS['logout']) || isset($HTTP_GET_VARS['logout'])) {"
+      },
+      {
+        "offset": 2431,
+        "length": 125,
+        "text": ""
+      },
+      {
+        "offset": 1836,
+        "length": 487,
+        "text": ""
       }
     ]
   }

@@ -222,6 +222,35 @@ def run_fixture(archive, php_image, read_only, recovery):
         )
         require(status == 302 and location == "http://4cms.localhost:8411/admin/users.php?action=edituser&user_id=1",
                 "A legacy ACP deep link did not preserve the user ID.")
+        edit_route = "/admin/users.php?action=edituser&user_id=1"
+        deep_link_jar = "/tmp/acp-deep-link.cookies"
+        status, signin, _ = request(edit_route, jar=deep_link_jar)
+        destination = FormValue("redirect", signin).value
+        token = FormValue("__csrf", signin).value
+        require(status == 200 and token and destination == edit_route.removeprefix("/admin/"),
+                "The sign-in form lost an unauthenticated direct entry.")
+        signin_form = {"loginusername": "fixtureadmin", "redirect": destination, "__csrf": token}
+        status, retry, _ = request("/admin/index.php", signin_form | {"loginpassword": "wrong"}, jar=deep_link_jar)
+        require(status == 200 and FormValue("redirect", retry).value == destination,
+                "The sign-in form lost the address after rejected credentials.")
+        signin_form["__csrf"] = FormValue("__csrf", retry).value
+        status, _, location = request("/admin/index.php", signin_form | {"loginpassword": admin_password},
+                                      jar=deep_link_jar, header="location")
+        require(status == 302 and location == "http://4cms.localhost:8411" + edit_route,
+                "Successful sign-in did not return to the requested edit page.")
+        status, edit_page, _ = request(edit_route, jar=deep_link_jar)
+        require(status == 200 and 'aria-current="location">Edit users</a>' in edit_page
+                and '<h1 class="fourcms-acp-title">Edit users</h1>' in edit_page,
+                "The user edit page lost its active section and heading.")
+        for field in ("goto", "redirect"):
+            route = "/admin/index.php?" + field + "%5B%5D=users.php"
+            status, _, location = request(route, header="location")
+            require(status == 302 and location == "http://4cms.localhost:8411/admin/home.php",
+                    "Malformed ACP destination did not fall back to the overview.")
+            status, signin, _ = request(route, jar="/tmp/acp-malformed-route.cookies")
+            require(status == 200 and FormValue("redirect", signin).value == "home.php",
+                    "Malformed ACP destination interfered with sign-in.")
+
         settings_route = "/admin/settings.php?action=modifysettings"
         for language, locale in (("deutsch", "de"), ("english", "en")):
             status, settings_page, _ = request(settings_route)
