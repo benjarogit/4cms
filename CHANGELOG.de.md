@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### E-Cards in der öffentlichen Galerie
+
+2026-12-03 · `69cb6b0`
+
+- Die Galerie in `default_960px` hat überarbeitete Seiten zum Verfassen, Prüfen und Lesen von E-Cards. Absender, Empfänger, Nachricht, Farben und Schrift sind weiterhin einstellbar. Text und Hintergrund brauchen mindestens ein Kontrastverhältnis von 4,5:1. Die Sitzung hält bis zu fünf Entwürfe. Jeder ist ab der Vorschau bis zu 30 Minuten gültig. Beim Bearbeiten wird der verwendete Entwurf ungültig. Die Karte zeigt die Nachricht als Klartext und gibt die E-Mail-Adressen aus den Formularfeldern nicht auf der Karte aus. Lokale Rasterbilder können direkt erscheinen. Andere Medien bleiben über den Bildlink in der Galerie erreichbar.
+- Wer den Empfängerlink hat, kann die Karte ab der ersten Speicherung bis zu zehn Tage lesen. Das Bild muss weiterhin aktiv sein und der Betrachter braucht die Rechte für Kategorie und Bild. Zum Versand ist zusätzlich das E-Card-Recht erforderlich. Der Versand prüft Entwurf, konfiguriertes Prüfzeichen und CSRF-Schutz und gleicht vor dem Speichern die aktuellen Kategorierechte unter der gemeinsamen Sperre ab. Die Seiten unterbinden Zwischenspeicherung, Referrer und Suchmaschinenindexierung. Beim Lesen werden keine Datensätze gelöscht. Ein bestätigter neuer Datensatz löst die Bereinigung abgelaufener Karten aus.
+- Neue Karten-IDs bestehen aus 32 zufälligen Hex-Zeichen. Die E-Mail enthält Kartenlink und Antwortadresse, während der Nachrichtentext auf der Kartenseite bleibt. Der Versand verwendet die konfigurierte Adresse der Galerie als Absender. Bei fehlgeschlagenem oder unbestätigtem Versand bleibt der Entwurf erhalten. Ein neuer Versuch verwendet dieselbe gespeicherte Karte. Hat der Mailtransport die Nachricht angenommen und ist die Antwort verloren gegangen, kann der erneute Versand denselben Link nochmals zustellen. Eine bestätigte Mailannahme verbraucht den Entwurf und leitet zur Bestätigung weiter. Im gemeinsamen SMTP-Transport gilt eine Annahme nach DATA auch dann, wenn der Server die Verbindung vor der Antwort auf QUIT beendet.
+- HTTP-Tests mit schreibgeschütztem Webroot prüften unter PHP 8.4.28, 8.5.13 und 8.6.0 das Verfassen, die Vorschau, das Bearbeiten, CSRF, CAPTCHA, eine fehlende Mailvorlage, einen Versandfehler und den erneuten Versand derselben Karte. Sie prüften auch bestehende Karten-IDs, Klartext, aktuelle Bildrechte, Ablauf und SMTP-Annahme ohne Antwort auf QUIT. Ein schreibbarer Test unter PHP 8.5.13 prüfte, dass die Kategorielöschung weiterhin Karten mit entfernt und der öffentliche Upload auf die gemeinsame Sperre wartet. Chromium prüfte gerenderte Seiten und Darstellungswechsel bis 320 px Breite.
+
 ### Uploads in der öffentlichen Galerie
 
 2026-12-03 · `ae955f8`

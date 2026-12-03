@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public eCards
+
+2026-12-03 · `69cb6b0`
+
+- The `default_960px` gallery has redesigned eCard forms, preview and recipient pages. Compose retains the original sender, recipient, message, colour and font controls and requires 4.5:1 contrast between the text and background. The session holds up to five drafts, each valid for up to 30 minutes from preview. Editing invalidates the draft being edited. The card displays the message as literal text and omits the dedicated email-address fields. Local raster media can appear on the card. Other media remain reachable through the gallery image link.
+- A holder of the recipient link can read the card for up to ten days from its first save, while the image remains active and the viewer has category and image access. Sending also requires permission to create eCards. The send action checks the draft, configured CAPTCHA and CSRF protection, and rechecks up-to-date category permissions under the shared lock before saving. The pages disable caching, referrers and search indexing. Recipient reads do not delete records. A confirmed new card triggers expiry cleanup.
+- New card IDs are random 32-character hexadecimal strings. The email contains the card link and reply address, and leaves the message on the card page. The transport uses the gallery's configured address as the sender. A failed or unconfirmed handoff preserves the draft and reuses the saved card on retry. If a mail transport accepted a message before its answer was lost, retry may send the same link again. Confirmed transport acceptance consumes the draft and redirects to a receipt. The shared SMTP client treats acceptance after DATA as sufficient even if the server closes before answering QUIT.
+- Read-only HTTP fixtures on PHP 8.4.28, 8.5.13 and 8.6.0 exercised compose, preview, editing, CSRF, CAPTCHA, a missing mail template, a failed mail handoff and a retry using the same card. They checked existing card IDs, literal text, current image permissions, expiry and SMTP acceptance without a QUIT response. A writable PHP 8.5.13 fixture verified that category deletion still removes cards and that a public upload waits for the shared lock. Chromium checked rendered pages and theme switching down to 320 px.
+
 ### Public gallery uploads
 
 2026-12-03 · `ae955f8`
