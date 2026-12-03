@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Administration palette and dashboard hierarchy
+
+2026-12-03 · `dcfc036`
+
+- The Tabler administration again uses a navy navigation rail and gold current-page indicators. Light mode uses neutral surfaces. Dark mode uses slate surfaces and distinct action colors. Login, review, category and settings actions share the palette, with focus indicators matched to their backgrounds.
+- The upload review queue uses a compact row. When uploads are pending, amber highlights the count and the top edge of the review card. Inventory totals and storage sit side by side on wide screens and stack at smaller widths. The online list keeps a single visible set of column labels on wide screens and shows the labels per entry on narrower screens.
+- Chromium checked the dashboard, category and settings navigation, all three appearance modes and keyboard focus at widths down to 320 px. Four text samples reached at least 7.30:1 in Light and 7.88:1 in Dark. HTTP fixtures on PHP 8.4.28, 8.5.13 and 8.6.0 verified the empty and populated review states.
+- The changes use the existing dashboard data and routes. The patch can update the two previously supported baselines along with fresh installations. [WoltLab dashboard design reference](https://www.woltlab.com/article/318-new-features-in-woltlab-suite-6-1-admin-panel-dashboard/)
+
 ### Administration appearance fix
 
 - The administration discards a superseded appearance choice from older tabs. Clearing the current browser preference now restores System instead of bringing back the old choice. The regression test covers the reload after clearing.

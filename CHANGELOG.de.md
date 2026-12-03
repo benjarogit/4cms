@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Farbgebung und Gliederung der Verwaltungsübersicht
+
+2026-12-03 · `dcfc036`
+
+- Die Tabler-Verwaltung verwendet wieder eine marineblaue Navigation mit goldener Markierung für die aktuelle Seite. Helle Flächen sind neutral, dunkle Flächen schieferfarben. Anmeldung, Freigabe, Kategorien und Einstellungen verwenden je Modus abgestimmte Aktionsfarben und zum Hintergrund passende Fokusmarkierungen.
+- Die Upload-Freigabe steht in einer kompakten Zeile. Bei ausstehenden Uploads hebt Bernstein die Anzahl und die obere Kante der Karte hervor. Bestand und Speicher stehen auf breiten Bildschirmen nebeneinander und rücken auf schmaleren Ansichten untereinander. Die Online-Liste zeigt die Spaltenbeschriftungen breit einmal und schmal bei jedem Eintrag.
+- Chromium prüfte die Übersicht, die Navigation zu Kategorien und Einstellungen, alle drei Darstellungsmodi und den Tastaturfokus bis 320 px. Vier Textstichproben erreichten mindestens 7,30:1 in Hell und 7,88:1 in Dunkel. HTTP-Testinstallationen unter PHP 8.4.28, 8.5.13 und 8.6.0 prüften die leere und die befüllte Freigabewarteschlange.
+- Die Änderungen verwenden die bestehenden Daten und Routen der Übersicht. Der Patch unterstützt Neuinstallationen und die beiden bisherigen Dateistände. [WoltLab-Dashboard als Gestaltungsreferenz](https://www.woltlab.com/article/317-neuerungen-in-woltlab-suite-6-1-acp-dashboard/)
+
 ### Korrektur der Darstellungswahl in der Verwaltung
 
 - Die Verwaltung verwirft eine überholte Darstellungswahl aus älteren Tabs. Wird die aktuelle Browsereinstellung gelöscht, gilt beim Neuladen wieder System. Ein Regressionstest prüft diesen Ablauf.
