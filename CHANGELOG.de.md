@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder im ACP über Unterkategorien hinweg finden und die Ansicht wechseln
+
+- Der Filter durchsucht standardmäßig die gewählte Kategorie. Auf Wunsch berücksichtigt er alle Unterkategorien. Vollständige Pfade unterscheiden gleichnamige Alben. Trefferzahl, weitere Filter und Folgeseiten berücksichtigen dieselbe Auswahl.
+- Beim Wechsel zwischen Liste und Raster bleiben markierte Bilder und aufgeklappte Dateinamen erhalten. Mit JavaScript und verfügbarem lokalem Speicher merkt sich der Browser die Ansicht. Browser ohne CSS-Unterstützung für :has zeigen die Liste.
+- Die Suche führt direkt zum Hinzufügen von Bildern. Fehlende Vorschaubilder sind gekennzeichnet. Dateinamen lassen sich bei Bedarf aufklappen. Markierungen, ein laufender Zähler und eine bei leerer Auswahl deaktivierte Löschaktion erleichtern mit JavaScript die Mehrfachauswahl. Sie gilt nur für die aktuelle Seite.
+- Nach dem Review wurden die mobile Ansicht und die Kontraste der Statusanzeigen und Löschaktionen verbessert. Neue Texte liegen auf Deutsch, Englisch und Spanisch vor. Keine Funktionen entfernt, keine Datenbankänderung erforderlich. Die Suite-Integration erneut anwenden, um vier bekannte Dateien zu aktualisieren. Eigene Anpassungen vorher prüfen. Die Prüfung der Vertriebsrechte bleibt offen.
+- Chromium prüfte beide Ansichten bei 320, 390, 768 und 1440 Pixeln, helle und dunkle Systemfarben, Auswahl, gespeicherte Ansicht und Bedienung ohne Skripte. HTTP-Tests decken zwei Unterebenen, kombinierte Filter und Folgeseiten ab. Nach der Aktualisierung von vier Dateien aus 80e02c8 waren keine weiteren Patches nötig. Zwei Testarchive waren bytegleich. Die eigenständige Integration mit dem Originalarchiv von 4images 1.11 gelang. Weitere Browser-Engines sind ungeprüft. · `f5ed144` · PHP 8.4.28, PHP 8.5.13, PHP 8.6.0 · `.local/evidence/media-list-` (`http84.txt`, `http85.txt`, `http86.txt`, `browser.txt`, `colors.txt`, `upgrade.txt`, `distribution.txt`)
+
 ### Kategorien im ACP finden und Unterkategorien direkt anlegen
 
 - Die Suche filtert den geladenen Kategoriebaum im Browser nach Namen oder exakter ID mit Raute. „Passstrassen“ findet „Passstraßen“, „bogen“ findet „Bögen“. Nur eine Raute mit anschließenden Ziffern steht für eine ID. Namen wie „#Sommer“ bleiben suchbar.

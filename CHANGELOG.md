@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Browse ACP images across subcategories and switch views
+
+- The category filter still searches the selected category by default. Include subcategories to search its entire branch. Full paths distinguish similarly named albums. Counts, other filters and pagination use the same scope.
+- Switch between list and grid without losing checked images or expanded file names. The browser remembers the view when local storage and scripts are available. Browsers without CSS :has support retain the list.
+- Open image creation directly from search. Missing previews have a label. File names expand on demand. Selection highlights, a live page count and an inactive delete button for an empty selection help prevent mistakes with JavaScript enabled. Selection applies to the current page only.
+- Improved narrow layouts and contrast for status labels and delete actions after review. Added English, German and Spanish labels. No features removed or database changes required. Reapply the suite integration to update four recognized assets. Review local modifications before updating. Distribution rights remain under review.
+- Chromium checked both views at 320, 390, 768 and 1440 pixels, system light and dark colors, selection, saved layout and operation without scripts. HTTP fixtures cover grandchildren, combined filters and pagination. Updating four files from 80e02c8 left no pending patches. Two rehearsal ZIPs were byte-identical and standalone integration with the original 4images 1.11 archive passed. Other browser engines remain unverified. · `f5ed144` · PHP 8.4.28, PHP 8.5.13, PHP 8.6.0 · `.local/evidence/media-list-` (`http84.txt`, `http85.txt`, `http86.txt`, `browser.txt`, `colors.txt`, `upgrade.txt`, `distribution.txt`)
+
 ### Find ACP categories and create children directly in the tree
 
 - Search the loaded category tree locally by name or exact hash-prefixed ID. “Passstrassen” finds “Passstraßen” and “bogen” finds “Bögen”. Only a hash followed entirely by digits denotes an ID. Names such as “#Sommer” remain searchable.
