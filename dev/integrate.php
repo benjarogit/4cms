@@ -180,17 +180,161 @@ function existingSitePreflight(string $site, array $original, array $expected, a
     return [$report, $verifiedDigests];
 }
 
+function writeUpdateFile(string $path, string $contents): void
+{
+    $stream = fopen($path, 'xb');
+    if ($stream === false) {
+        throw new RuntimeException('Could not create an update artifact file.');
+    }
+    try {
+        if (!chmod($path, 0600) || fwrite($stream, $contents) !== strlen($contents)
+            || !fflush($stream) || !fsync($stream)) {
+            throw new RuntimeException('Could not save an update artifact file.');
+        }
+    } finally {
+        fclose($stream);
+    }
+}
+
+function syncUpdateDirectory(string $path): void
+{
+    $directory = fopen($path, 'r');
+    if ($directory === false) {
+        throw new RuntimeException('Could not open an update directory for synchronization.');
+    }
+    try {
+        if (!fsync($directory)) {
+            throw new RuntimeException('Could not synchronize an update directory.');
+        }
+    } finally {
+        fclose($directory);
+    }
+}
+
+function syncUpdatePublication(string $root): void
+{
+    syncUpdateDirectory($root);
+    syncUpdateDirectory(dirname($root));
+    syncUpdateDirectory(dirname($root, 2));
+}
+
+function publishUpdateArtifact(
+    string $root,
+    string $target,
+    string $receipt,
+    array $files,
+    array $inventory,
+    string $directory,
+): void {
+    $stage = $root . '/.fourcms-stage-' . bin2hex(random_bytes(12));
+    if (!mkdir($stage, 0700)) {
+        throw new RuntimeException('Could not create the private update staging directory.');
+    }
+    try {
+        if (!mkdir($stage . '/' . $directory, 0700)) {
+            throw new RuntimeException('Could not create the update artifact directory.');
+        }
+        foreach ($files as $relative => $contents) {
+            $file = $stage . '/' . $directory . '/' . $relative;
+            if (!is_dir(dirname($file)) && !mkdir(dirname($file), 0700, true)) {
+                throw new RuntimeException('Could not create an update artifact subdirectory.');
+            }
+            writeUpdateFile($file, $contents);
+        }
+        writeUpdateFile($stage . '/integration.json', $receipt);
+        verifyIntegratedTarget($stage, $receipt, $inventory, $directory);
+        // Sync directory entries from the leaves to the publication directory.
+        foreach (array_reverse($inventory, true) as $relative => $digest) {
+            if ($digest === null) {
+                syncUpdateDirectory($stage . '/' . $directory . '/' . $relative);
+            }
+        }
+        syncUpdateDirectory($stage . '/' . $directory);
+        syncUpdateDirectory($stage);
+        clearstatcache(true, $target);
+        if (file_exists($target) || is_link($target) || !rename($stage, $target)) {
+            throw new RuntimeException('Could not publish the update artifact at the requested destination.');
+        }
+        $stage = null;
+        syncUpdatePublication($root);
+    } finally {
+        if ($stage !== null) {
+            removeStagingDirectory($stage);
+        }
+    }
+}
+
+function prepareFileCheckpoint(string $site, string $root, string $target, string $stagingReceipt, array $changes, bool $create): void
+{
+    $inventory = $originalFiles = $entries = [];
+    foreach ($changes as $relative => $change) {
+        $entry = existingSiteEntry($site, $relative);
+        if ($change['operation'] === 'add' && $entry === 'absent') {
+            $entries[$relative] = ['before' => null, 'after' => $change['after']];
+            continue;
+        }
+        if ($change['operation'] !== 'replace' || $entry !== 'file') {
+            throw new RuntimeException('The existing patch input changed before the checkpoint: ' . $relative);
+        }
+        $source = fopen($site . '/' . $relative, 'rb');
+        if ($source === false) {
+            throw new RuntimeException('Could not open a file to back up: ' . $relative);
+        }
+        try {
+            $metadata = fstat($source);
+            $contents = $metadata !== false && ($metadata['mode'] & 0170000) === 0100000
+                ? stream_get_contents($source) : false;
+        } finally {
+            fclose($source);
+        }
+        if ($contents === false || hash('sha256', $contents) !== $change['before']) {
+            throw new RuntimeException('The existing patch input changed before the checkpoint: ' . $relative);
+        }
+        $entries[$relative] = [
+            'before' => $change['before'],
+            'after' => $change['after'],
+            'mode' => $metadata['mode'] & 07777,
+            'uid' => $metadata['uid'],
+            'gid' => $metadata['gid'],
+        ];
+        $originalFiles[$relative] = $contents;
+        $inventory[$relative] = $change['before'];
+        for ($directory = dirname($relative); $directory !== '.'; $directory = dirname($directory)) {
+            $inventory[$directory] = null;
+        }
+    }
+    ksort($inventory, SORT_STRING);
+    $receipt = integrationJson([
+        'format' => 1,
+        'operation' => 'existing-site-file-checkpoint',
+        'stagingReceiptSha256' => hash('sha256', $stagingReceipt),
+        'files' => (object) $entries,
+    ]);
+    $checkpoint = $target . '.checkpoint';
+    clearstatcache(true, $checkpoint);
+    if (!$create || file_exists($checkpoint) || is_link($checkpoint)) {
+        verifyIntegratedTarget($checkpoint, $receipt, $inventory, 'originals');
+        if ($create) {
+            syncUpdatePublication($root);
+        }
+        fwrite(STDOUT, "Verified existing-site file checkpoint: $checkpoint\n");
+        return;
+    }
+    publishUpdateArtifact($root, $checkpoint, $receipt, $originalFiles, $inventory, 'originals');
+    fwrite(STDOUT, "Created existing-site file checkpoint: $checkpoint\n");
+}
+
 function stageExistingSite(
     string $site,
     string $name,
-    bool $create,
+    string $mode,
     array $report,
     array $verifiedDigests,
     array $plan,
     string $archiveSite,
 ): void {
     if ($report['conflicts'] || $report['config'] !== 'file') {
-        throw new RuntimeException('Staging requires a readable regular configuration file and a conflict-free existing-site preflight.');
+        throw new RuntimeException('An update artifact requires a readable regular configuration file and a conflict-free existing-site preflight.');
     }
 
     $changes = $payload = $inventory = [];
@@ -245,50 +389,32 @@ function stageExistingSite(
     if (pathWithinDirectory($local, $site) || pathWithinDirectory($site, $root)) {
         throw new RuntimeException('The update staging area must be separate from the existing site.');
     }
+    $create = $mode === '--stage-existing';
+    $checkpoint = $mode === '--checkpoint-existing';
     integrationDirectory($local, $create);
     integrationDirectory($root, $create);
     $lock = fopen($root, 'r');
-    $stage = null;
     try {
-        if ($lock === false || !flock($lock, $create ? LOCK_EX : LOCK_SH)) {
+        if ($lock === false || !flock($lock, $create || $checkpoint ? LOCK_EX : LOCK_SH)) {
             throw new RuntimeException('Could not lock the update staging directory.');
         }
         $target = $root . '/' . $name;
         clearstatcache(true, $target);
         if (!$create || file_exists($target) || is_link($target)) {
             verifyIntegratedTarget($target, $receipt, $inventory, 'payload');
-            fwrite(STDOUT, "Verified existing-site staging: $target\n");
+            if ($checkpoint || $mode === '--verify-checkpoint') {
+                prepareFileCheckpoint($site, $root, $target, $receipt, $changes, $checkpoint);
+            } else {
+                if ($create) {
+                    syncUpdatePublication($root);
+                }
+                fwrite(STDOUT, "Verified existing-site staging: $target\n");
+            }
             return;
         }
-        $directory = $root . '/.fourcms-stage-' . bin2hex(random_bytes(12));
-        if (!mkdir($directory, 0700)) {
-            throw new RuntimeException('Could not create the private update staging directory.');
-        }
-        $stage = $directory;
-        if (!mkdir($stage . '/payload', 0700)) {
-            throw new RuntimeException('Could not create the update payload directory.');
-        }
-        foreach ($payload as $relative => $contents) {
-            $file = $stage . '/payload/' . $relative;
-            if ((!is_dir(dirname($file)) && !mkdir(dirname($file), 0700, true))
-                || file_put_contents($file, $contents) !== strlen($contents)) {
-                throw new RuntimeException('Could not write an update payload file.');
-            }
-        }
-        if (file_put_contents($stage . '/integration.json', $receipt) !== strlen($receipt)) {
-            throw new RuntimeException('Could not write the update receipt.');
-        }
-        verifyIntegratedTarget($stage, $receipt, $inventory, 'payload');
-        clearstatcache(true, $target);
-        if (file_exists($target) || is_link($target) || !rename($stage, $target)) {
-            throw new RuntimeException('Could not publish the staging result at the requested destination.');
-        }
-        $stage = null;
+        publishUpdateArtifact($root, $target, $receipt, $payload, $inventory, 'payload');
         fwrite(STDOUT, "Staged existing-site changes: $target\n");
     } finally {
-        if ($stage !== null) {
-            removeStagingDirectory($stage);
-        }
         if (is_resource($lock)) {
             fclose($lock);
         }
@@ -355,7 +481,7 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
                 fwrite(STDOUT, integrationJson($report));
                 return !$report['conflicts'];
             }
-            stageExistingSite($existing, $name, $mode === '--stage-existing', $report, $verifiedDigests, $plan, $site);
+            stageExistingSite($existing, $name, $mode, $report, $verifiedDigests, $plan, $site);
             return true;
         }
         $receipt = integrationJson([
@@ -406,7 +532,7 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
 }
 
 $mode = $argv[2] ?? '';
-$namedExistingMode = in_array($mode, ['--stage-existing', '--verify-existing'], true);
+$namedExistingMode = in_array($mode, ['--stage-existing', '--verify-existing', '--checkpoint-existing', '--verify-checkpoint'], true);
 $sitePath = $mode === '--inspect-existing' || $namedExistingMode ? ($argv[3] ?? null) : null;
 $name = $namedExistingMode ? ($argv[4] ?? '') : ($argv[3] ?? '');
 $namedMode = in_array($mode, ['--apply', '--verify'], true);
@@ -415,7 +541,7 @@ if (!(($argc === 3 && $mode === '--plan')
     || ($argc === 4 && $mode === '--inspect-existing' && $sitePath !== '')
     || ($argc === 4 && $namedMode && $validName)
     || ($argc === 5 && $namedExistingMode && $sitePath !== '' && $validName))) {
-    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME)\n");
+    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME)\n");
     exit(2);
 }
 

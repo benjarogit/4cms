@@ -150,12 +150,19 @@ def check_existing_staging(scripts, archive, site):
     root = scripts.parent / ".local/updates"
     name = "configured-original"
     target = root / name
+    checkpoint = root / (name + ".checkpoint")
 
     def stage(status=0):
         return run(scripts, "integrate.php", archive, "--stage-existing", site, name, status=status)
 
     def verify(path=site, status=0):
         return run(scripts, "integrate.php", archive, "--verify-existing", path, name, status=status)
+
+    def create_checkpoint(status=0):
+        return run(scripts, "integrate.php", archive, "--checkpoint-existing", site, name, status=status)
+
+    def verify_checkpoint(status=0):
+        return run(scripts, "integrate.php", archive, "--verify-checkpoint", site, name, status=status)
 
     assert "configuration file" in stage(status=1)
     assert not target.exists()
@@ -171,7 +178,10 @@ def check_existing_staging(scripts, archive, site):
     custom.write_text("custom template")
     media.write_text("untracked media")
     before = {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()}
+    before_modes = {path: path.stat().st_mode & 0o7777 for path in before}
     try:
+        assert "target is missing" in create_checkpoint(status=1)
+        assert not checkpoint.exists()
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(lambda _: stage(), range(2)))
         assert sum("Staged existing-site changes" in output for output in results) == 1
@@ -196,12 +206,48 @@ def check_existing_staging(scripts, archive, site):
         payload_file.write_bytes(b"tampered")
         assert "files were preserved" in verify(status=1)
         assert "files were preserved" in stage(status=1)
+        assert "files were preserved" in create_checkpoint(status=1)
+        assert not checkpoint.exists()
         assert payload_file.read_bytes() == b"tampered"
         payload_file.write_bytes(contents)
 
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _: create_checkpoint(), range(2)))
+        assert sum("Created existing-site file checkpoint" in output for output in results) == 1
+        assert sum("Verified existing-site file checkpoint" in output for output in results) == 1
+        assert "Verified existing-site file checkpoint" in verify_checkpoint()
+        assert checkpoint.stat().st_mode & 0o077 == 0
+        saved = checkpoint / "originals"
+        assert (checkpoint / "integration.json").stat().st_mode & 0o077 == 0
+        recovery = json.loads((checkpoint / "integration.json").read_text())
+        assert recovery["stagingReceiptSha256"] == digest((target / "integration.json").read_bytes())
+        assert set(recovery["files"]) == set(changes)
+        assert {str(path.relative_to(saved)) for path in saved.rglob("*") if path.is_file()} == {
+            path for path, row in changes.items() if row["operation"] == "replace"
+        }
+        for path, entry in recovery["files"].items():
+            assert entry["after"] == changes[path]["after"]
+            if changes[path]["operation"] == "add":
+                assert entry == {"before": None, "after": changes[path]["after"]}
+                continue
+            metadata = (site / path).stat()
+            assert entry["mode"] == before_modes[site / path]
+            assert (entry["uid"], entry["gid"]) == (metadata.st_uid, metadata.st_gid)
+            assert (saved / path).stat().st_mode & 0o077 == 0
+            assert digest((saved / path).read_bytes()) == entry["before"] == before[site / path]
+
         changed = next(path for path, row in changes.items() if row["operation"] == "replace")
         source = site / changed
+        source.chmod(before_modes[source] ^ 0o100)
+        assert "files were preserved" in verify_checkpoint(status=1)
+        source.chmod(before_modes[source])
+        backup = saved / changed
         original = source.read_bytes()
+        backup.write_bytes(b"tampered checkpoint")
+        assert "files were preserved" in verify_checkpoint(status=1)
+        assert "files were preserved" in create_checkpoint(status=1)
+        assert backup.read_bytes() == b"tampered checkpoint"
+        backup.write_bytes(original)
         try:
             source.write_bytes(b"custom edit")
             assert "conflict-free existing-site preflight" in verify(status=1)
@@ -222,8 +268,7 @@ def check_existing_staging(scripts, archive, site):
         assert "Verified existing-site staging" in verify()
         assert not list(root.glob(".fourcms-stage-*"))
 
-        # Rehearse the payload on this disposable fixture and retain the original inputs for later checks.
-        original_files = {path: (site / path).read_bytes() for path in changes if (site / path).is_file()}
+        # Rehearse applying the files and recovering from the verified checkpoint.
         try:
             for path in changes:
                 shutil.copyfile(payload / path, site / path)
@@ -232,12 +277,16 @@ def check_existing_staging(scripts, archive, site):
             assert all(final["files"][path] == "current" for path in changes)
             assert all(digest(path.read_bytes()) == before[path] for path in (config, custom, media))
             assert not any(path.exists() for path in removed)
+            assert "files were preserved" in verify_checkpoint(status=1)
         finally:
-            for path in changes:
-                if path in original_files:
-                    (site / path).write_bytes(original_files[path])
+            for path, entry in recovery["files"].items():
+                if entry["before"] is not None:
+                    shutil.copyfile(saved / path, site / path)
+                    (site / path).chmod(entry["mode"])
                 else:
                     (site / path).unlink(missing_ok=True)
+        assert {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()} == before
+        assert "Verified existing-site file checkpoint" in verify_checkpoint()
     finally:
         for path, contents in removed.items():
             path.write_bytes(contents)
@@ -410,4 +459,4 @@ if __name__ == "__main__":
         raise SystemExit("Usage: python3 dev/tests/integration.py ORIGINAL.zip")
     with tempfile.TemporaryDirectory(prefix="fourcms-integration-") as directory:
         check(Path(sys.argv[1]).resolve(strict=True), Path(directory))
-    print("Archive, fresh integration, existing-site preflight and staging, conflict, dry-run, patch and retry checks passed.")
+    print("Archive, fresh integration, existing-site staging and checkpoint recovery rehearsal, conflict and retry checks passed.")
