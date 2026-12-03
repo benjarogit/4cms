@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Featured images and filters in the public gallery
+
+2026-12-03 · `4e7acab`, `90714f5`, `62bc126`
+
+- The home page opens with a random image when enabled. Visitors can step through up to six distinct previews drawn from images they can already see. The controls stay in place across different caption lengths, announce the position and title, and never advance automatically. With one image or JavaScript disabled, the original linked preview remains usable.
+- A shortcut strip leads to available sections and advanced search. Search results use the full width. Visitors can change page size above the grid and reopen populated filters in place. The existing edit URL remains available. The ‘New images’ page has its own localized title. Account, category and random image tools follow the results.
+- Portrait and landscape thumbnails share aligned frames. The image remains visible in full. Native selection arrows are visible again. Apply the route patches, templates and built assets together, then refresh cached assets. No schema change is needed.
+- Chromium checked preview navigation and layout from 320 to 1440 pixels. Firefox screenshots covered 390 and 1440 pixels. Search checks included keyboard paging, filter restoration and submission without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 passed the read-only installation and recovery fixtures. The local package rehearsal reproduced the ZIP and integrated it with 4images 1.11. Public redistribution and broader accessibility checks remain open.
+- The recovery test now counts messages created during its own checks. Each run found one earlier fixture message. The test separately verifies rejection and absence of new mail. The ACP appearance test also covers Escape and keyboard focus across layout changes.
+
 ### One task sidebar for administration
 
 2026-12-03 · `0315c49`

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- The gallery offers manual featured previews and inline search filters. Browser evidence `.local/evidence/home-feature-*`, `.local/evidence/catalog-search-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 + ZIP `.local/evidence/gallery-feature-*` · `4e7acab`
+
 - The ACP uses a single responsive task sidebar with active branches and keyboard focus transfer. `0315c49` · Chromium `.local/evidence/acp-backend-reference-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/acp-final-*.txt`
 
 - The 4images 1.11 archive and Git tag have been reconciled. The pristine ZIP remains the baseline and matches the recorded SHA-256. See [baseline details](UPSTREAM-BASELINE.md) and [the verified feature inventory](INVENTORY.md).

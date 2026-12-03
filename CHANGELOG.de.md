@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bildauswahl und Filter in der öffentlichen Galerie
+
+2026-12-03 · `4e7acab`, `90714f5`, `62bc126`
+
+- Wenn das Zufallsbild aktiviert ist, eröffnet es die Startseite. Besucher können durch bis zu sechs unterschiedliche, für sie sichtbare Vorschauen blättern. Die Steuerung bleibt bei unterschiedlich langen Titeln an derselben Stelle und meldet Position und Titel an assistive Technik. Der Wechsel erfolgt ausschließlich auf Wunsch. Bei einem einzelnen Bild oder ohne JavaScript bleibt die verlinkte Vorschau nutzbar.
+- Eine Leiste führt zu den verfügbaren Abschnitten und zur erweiterten Suche. Suchtreffer nutzen die gesamte Breite. Die Seitengröße lässt sich oberhalb des Rasters ändern. Die ausgefüllten Filter können direkt über den Treffern geöffnet werden. Die bisherige Bearbeitungsadresse bleibt erreichbar. Die Seite „Neue Bilder“ hat einen eigenen übersetzten Titel. Konto, Kategorieauswahl und Zufallsbild folgen unter den Treffern.
+- Hoch- und Querformate bleiben vollständig sichtbar und erhalten gleich hohe Vorschaufelder. Die Auswahlpfeile sind wieder sichtbar. Routen, Vorlagen und fertige Oberflächendateien gemeinsam aktualisieren und zwischengespeicherte Dateien erneuern. Das Datenbankschema bleibt unverändert.
+- Chromium prüfte Bildwechsel und Layout von 320 bis 1440 Pixeln. Für Firefox wurden Bildschirmaufnahmen bei 390 und 1440 Pixeln geprüft. Die Suchtests umfassten Blättern per Tastatur, Wiederherstellung der Filter und Absenden ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 bestanden die Tests zu Installation mit schreibgeschütztem Webverzeichnis und Kontowiederherstellung. Die lokale Paketprobe erzeugte identische ZIP-Dateien und integrierte das Paket mit 4images 1.11. Vertriebsfreigabe und weitergehende Barrierefreiheitsprüfungen stehen aus.
+- Der Wiederherstellungstest zählt nur die während seiner eigenen Prüfungen erzeugten Nachrichten. In jedem Lauf lag bereits eine ältere Testnachricht vor. Ablehnung der Anfrage und Ausbleiben neuer Nachrichten werden getrennt geprüft. Der ACP-Darstellungstest prüft zusätzlich Escape und Tastaturfokus beim Layoutwechsel.
+
 ### Eine gemeinsame Seitenleiste für die Verwaltung
 
 2026-12-03 · `0315c49`

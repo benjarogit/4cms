@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Die Galerie bietet eine manuelle Bildauswahl und direkt bearbeitbare Suchfilter. Browsernachweise `.local/evidence/home-feature-*`, `.local/evidence/catalog-search-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 + ZIP `.local/evidence/gallery-feature-*` · `4e7acab`
+
 - Das ACP hat eine gemeinsame responsive Seitenleiste mit geöffnetem aktivem Bereich und Fokusübergabe beim Layoutwechsel. `0315c49` · Chromium `.local/evidence/acp-backend-reference-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/acp-final-*.txt`
 
 - Archiv und Git-Tag von 4images 1.11 wurden abgeglichen. Die unveränderte ZIP bleibt die Baseline und entspricht der dokumentierten SHA-256-Prüfsumme. Siehe [Baseline-Nachweis](UPSTREAM-BASELINE.de.md) und [quellengestützte Funktionsmatrix](INVENTORY.de.md).
