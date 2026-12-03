@@ -2,7 +2,7 @@
 
 [English](INSTALLATION.md)
 
-4cms setzt die separat bezogene, unveränderte ZIP von 4images 1.11 voraus. Die Integration entpackt das Original und wendet die Modifikation an. Starte danach den Browserassistenten der integrierten Galerie. Er richtet eine frische Galerie mit einem unbenutzten Datenbankpräfix ein. Bestehende Installationen und individuell modifizierte Galerien liegen außerhalb des unterstützten Installationswegs. [Integrationsanleitung](INTEGRATION.de.md) · [Herkunft des Archivs](UPSTREAM-BASELINE.de.md)
+4cms setzt den geprüften Originalstand von 4images 1.11 voraus. Für eine frische Galerie integrierst du die lokale Original-ZIP oder nutzt den festgelegten GitHub-Abruf. Die Integration entpackt das Original und wendet die Modifikation an. Starte danach den Browserassistenten der integrierten Galerie. Er richtet eine Galerie mit einem unbenutzten Datenbankpräfix ein. Das Upgrade einer vorhandenen 4images-1.11-Galerie ist ein eigener Ablauf in Entwicklung. [Integrationsanleitung](INTEGRATION.de.md) · [Herkunft des Archivs](UPSTREAM-BASELINE.de.md)
 
 ## Hosting vorbereiten
 

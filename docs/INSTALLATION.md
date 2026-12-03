@@ -2,7 +2,7 @@
 
 [Deutsch](INSTALLATION.de.md)
 
-4cms requires the separately obtained, unmodified 4images 1.11 ZIP. The integration step extracts the original and applies the suite. Run the browser installer on that integrated site to create a fresh gallery with an unused database prefix. Existing installations and customised catalogues are outside the supported installation path. [Integration guide](INTEGRATION.md) · [Archive provenance](UPSTREAM-BASELINE.md)
+4cms requires the verified 4images 1.11 baseline. For a fresh gallery, integrate the original local ZIP or use the pinned GitHub download. The integration step extracts the original and applies the suite. Run the browser installer on that integrated site to create a gallery with an unused database prefix. Upgrading an existing 4images 1.11 gallery is a separate workflow under development. [Integration guide](INTEGRATION.md) · [Archive provenance](UPSTREAM-BASELINE.md)
 
 ## Prepare the host
 

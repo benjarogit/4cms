@@ -8,6 +8,13 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Pinned GitHub source for a fresh installation
+
+2026-12-03 · `a75d737`
+
+- Added `--from-github` for fresh integration from the official 4images 1.11 commit. The optional PHP cURL path limits the HTTPS transfer and checks every archive path, entry type and content digest against the vendor ZIP inventory before extraction. It records the commit and inventory digest in the integration receipt. The local ZIP option still checks the exact archive SHA-256. [Integration guide](docs/INTEGRATION.md)
+- The actual GitHub download produced the same file tree and patch plan as the verified local ZIP. Offline archive validation ran on PHP 8.4.28 and 8.6.0. The PHP 8.5.13 integration suite also rejected a path outside the allowed tree, a symbolic-link entry and changed bytes of the same size. A separate path for upgrading an installed 4images 1.11 gallery still needs end-to-end acceptance with its existing data.
+
 ### Fresh 4cms setup from the original 4images 1.11 ZIP
 
 2026-12-03 · `5a8a75b`

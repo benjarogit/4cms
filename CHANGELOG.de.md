@@ -8,6 +8,13 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Festgelegter GitHub-Abruf für die Neuinstallation
+
+2026-12-03 · `a75d737`
+
+- `--from-github` integriert eine frische Galerie aus dem offiziellen 4images-1.11-Commit. Der optionale PHP-cURL-Pfad begrenzt den HTTPS-Transfer und prüft vor dem Entpacken Pfade, Eintragstypen und Inhaltsprüfsummen anhand des Bestands der Anbieter-ZIP. Das Integrationsprotokoll hält Commit und Bestandsprüfsumme fest. Bei der lokalen ZIP gilt weiterhin die exakte SHA-256-Prüfsumme des Archivs. [Integrationsanleitung](docs/INTEGRATION.de.md)
+- Der tatsächliche GitHub-Abruf ergab denselben Dateibaum und Patchplan wie die geprüfte lokale ZIP. Die Offline-Archivprüfung lief unter PHP 8.4.28 und 8.6.0. Die Integrationstests unter PHP 8.5.13 wiesen zusätzlich einen Pfad außerhalb des erlaubten Baums, einen symbolischen Link und geänderte Bytes bei gleicher Dateigröße zurück. Ein eigener Upgrade-Weg für eine eingerichtete 4images-1.11-Galerie braucht noch die vollständige Abnahme mit ihren vorhandenen Daten.
+
 ### Frische 4cms-Galerie aus der Original-ZIP von 4images 1.11
 
 2026-12-03 · `5a8a75b`

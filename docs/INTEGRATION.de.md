@@ -12,6 +12,15 @@ php dev/integrate.php /path/to/4images1.11.zip --apply example-run1
 php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 ```
 
+Die CLI kann den separat bezogenen, fest vorgegebenen GitHub-Stand von 4images 1.11 auch selbst abrufen. Dafür braucht PHP zusätzlich zur ZIP-Erweiterung cURL.
+
+```sh
+php dev/integrate.php --from-github --apply example-run1
+php dev/integrate.php --from-github --verify example-run1
+```
+
+Der Abruf verwendet das offizielle Repository mit einem festgelegten Commit. 4cms prüft den vollständigen Datei- und Verzeichnisbestand vor dem Entpacken gegen die verifizierte Anbieter-ZIP. Die lokale ZIP bleibt der Weg ohne Internetzugriff. Verwende zum Prüfen oder Wiederholen eines benannten Laufs dieselbe Bezugsart, damit die aufgezeichnete Herkunft übereinstimmt. Lege lokale Archive außerhalb des öffentlichen Webroots ab. [Festgelegtes 4images-Release](https://github.com/4images/4images/releases/tag/v1.11.0)
+
 - **Planen.** Der Befehl prüft die Original-ZIP und die Ausgangsdateien aller Patches, berechnet Dateiprüfsummen und gibt das erwartete Ergebnis als JSON aus. Er verwendet ein privates temporäres Verzeichnis und räumt es am Ende des Laufs auf. Der Planungsmodus legt keine Projektdateien an.
 - **Integrieren.** Der Befehl wendet den Plan in einem privaten Vorbereitungsverzeichnis auf demselben Dateisystem wie die Ausgabe an und prüft das Ergebnis. Nach erfolgreicher Prüfung stellt er `.local/integrations/example-run1` bereit. Der ausführbare Dateibaum liegt im Unterverzeichnis `site`. Daneben dokumentiert `integration.json` den SHA-256-Wert des Archivs, die geplanten Änderungen und den resultierenden Dateibestand. Halte das übergeordnete Verzeichnis unter Kontrolle des Eigentümers und ändere es während eines Laufs ausschließlich über die Integrationsbefehle. Die Aufrufe verwenden eine gemeinsame Sperre für Vorbereitung und Bereitstellung.
 - **Prüfen.** Der Befehl berechnet den Bestand aus der geprüften ZIP und der aktuellen Suite erneut und vergleicht die vorhandene Ausgabe. Eine erneute Integration prüft und verwendet ein gleiches Ergebnis wieder. Ein abweichendes vorhandenes Ziel bleibt erhalten. Verwende für andere Eingaben einen neuen Ausgabenamen. Sobald die Browser-Einrichtung eine `config.php` schreibt oder die Galerie Benutzerdaten ablegt, weicht die Ausgabe erwartungsgemäß vom frischen Dateibestand ab.
@@ -22,7 +31,7 @@ Stelle für eine Neuinstallation nur `site` in einer isolierten Zielumgebung fü
 
 ## Entwicklungswerkzeuge für bestehende Galerien
 
-Die folgenden Werkzeuge gehören zu lokalen Entwicklungs- und Wiederherstellungsversuchen. Der unterstützte Installationsweg verwendet die Original-ZIP von 4images 1.11 und die oben beschriebene Neuinstallation.
+Die folgenden Werkzeuge liefern lokale Dateiprüfung, Vorbereitung und Wiederherstellung für eine vorhandene 4images-1.11-Galerie. Ein unterstützter Upgrade-Ablauf für eingerichtete Galerien braucht noch eine verifizierte Sicherung und einen vollständigen Abnahmetest mit vorhandenen Daten und Konfiguration.
 
 ## Dateiprüfung für eine bestehende Galerie
 

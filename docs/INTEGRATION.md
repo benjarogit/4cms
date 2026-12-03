@@ -12,6 +12,15 @@ php dev/integrate.php /path/to/4images1.11.zip --apply example-run1
 php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 ```
 
+The CLI can also fetch the separately hosted, pinned 4images 1.11 GitHub snapshot. This option needs PHP cURL as well as ZIP.
+
+```sh
+php dev/integrate.php --from-github --apply example-run1
+php dev/integrate.php --from-github --verify example-run1
+```
+
+The download uses the official repository at a fixed commit. 4cms checks the complete file and directory inventory against the verified vendor ZIP before extraction. Using the local ZIP remains the offline option. For a named integration, use the same source option when verifying or repeating it so the recorded provenance matches. Keep any local archive outside the public web root. [Pinned 4images release](https://github.com/4images/4images/releases/tag/v1.11.0)
+
 - **Plan.** The command checks the original ZIP and all patch inputs, computes file hashes and prints the expected result as JSON. It uses a temporary private directory and removes it when the run finishes. Plan mode creates no project files.
 - **Integrate.** The command applies and verifies the plan in a private staging directory on the same filesystem as the output. It publishes `.local/integrations/example-run1` after verification. The runnable file tree is the `site` subdirectory. Its sibling `integration.json` records the archive SHA-256, planned changes and resulting file inventory. Keep the parent owner-managed and reserve changes to it for integration commands while a run is active. Integration requests share a lock across the preparation and publication of their directories.
 - **Verify.** The command re-derives the inventory from the verified ZIP and the current suite and compares the existing output. A repeated apply verifies and reuses an equivalent result. An existing target that differs stays in place. To integrate different inputs, choose a new output name. After browser setup writes `config.php` or the gallery starts storing user data, the output intentionally differs from this pristine file inventory.
@@ -22,7 +31,7 @@ For a new installation, provide only the `site` directory to the web server in a
 
 ## Development utilities for existing galleries
 
-The following tools belong to local development and recovery experiments. The supported installation uses the original 4images 1.11 ZIP and the fresh setup above.
+The following tools provide the local file checks, staging and recovery steps for an existing 4images 1.11 gallery. A supported upgrade workflow for installed galleries still needs a verified backup and an end-to-end acceptance test with the existing data and configuration.
 
 ## File preflight for an existing gallery
 

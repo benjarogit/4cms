@@ -2,7 +2,7 @@
 
 [English](DISTRIBUTION.md)
 
-Das ZIP für den lokalen Probelauf entsteht aus einem einzelnen Git-Commit. Es enthält die Suite-Dateien für eine frische Integration, Einrichtungsdokumentation, fertig gebaute Assets und Lizenzhinweise. Der Empfänger stellt die geprüfte Original-ZIP von 4images 1.11 separat bereit. Das Paket unterstützt die Einrichtung einer frischen Galerie. Der Probelauf dient der internen Integrationsprüfung. Die Veröffentlichungsrechte werden separat geprüft. [Integrationsanleitung](INTEGRATION.de.md) · [Drittanbieterrechte](THIRD-PARTY-LICENSES.de.md)
+Das ZIP für den lokalen Probelauf entsteht aus einem einzelnen Git-Commit. Es enthält die Suite-Dateien für eine frische Integration, Einrichtungsdokumentation, fertig gebaute Assets und Lizenzhinweise. Das Original kommt separat als geprüfte 4images-1.11-ZIP oder über den festgelegten GitHub-Abruf hinzu. Das Paket unterstützt die Einrichtung einer frischen Galerie. Der Probelauf dient der internen Integrationsprüfung. Die Veröffentlichungsrechte werden separat geprüft. [Integrationsanleitung](INTEGRATION.de.md) · [Drittanbieterrechte](THIRD-PARTY-LICENSES.de.md)
 
 ## Erstellen und prüfen
 

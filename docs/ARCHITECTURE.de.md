@@ -42,7 +42,7 @@ Die [AnkerGames-Startseite](https://ankergames.net/) dient als Referenz für die
 
 ## Priorisierte Umsetzung
 
-Der unterstützte Ausgangspunkt ist das separat bezogene, geprüfte 4images-1.11-Archiv. 4cms integriert die Modifikation, bevor der Browserassistent die frische Galerie einrichtet. Ältere Archive und bestehende Installationen einschließlich individuell modifizierter Galerien liegen außerhalb dieses Umfangs. Die bisherigen Versuche zu Migration und Dateiwiederherstellung bleiben für die Entwicklung im Checkout.
+Der geprüfte Originalstand von 4images 1.11 ist die einzige unterstützte Ausgangsversion. Für eine frische Galerie verwendet die Integration die lokale Original-ZIP oder den festgelegten Abruf aus dem offiziellen GitHub-Repository. Ein eigener Upgrade-Weg für eine bereits eingerichtete 1.11-Galerie beginnt mit geprüften Sicherungen von Dateien, Konfiguration, Datenbank und Medien. Er prüft die verwalteten Dateien und hält bei unbekannten Änderungen an. Die vollständige Abnahme mit vorhandenen Daten steht aus.
 
 1. **Baseline und Isolation.** Upstream-ZIP reproduzieren, Dateibestand pflegen, PHP-Diagnosen erfassen und tatsächliche Ergebnisse dokumentieren. Referenzinstallation von Suite-Quellen trennen.
 2. **Kern und Integration.** Prüffähiges Patch-Verfahren für Bootstrap, Diagnosen, Medien, Datenbank und Anmeldung ausbauen. Regressionstests, Konflikterkennung, sichere Wiederherstellung und unabhängige Reviews ergänzen. Originalverhalten vor Änderungen mit synthetischen Daten erfassen.
