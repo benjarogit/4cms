@@ -102,11 +102,28 @@
         heading.textContent = label;
         // Reserve space for the longest caption so the controls stay under the pointer.
         stage.replaceChildren(...items);
+        const picker = document.createElement("div");
+        picker.className = "fourcms-feature-picker";
+        const choices = items.map((item, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            const title = item.querySelector("h3").textContent.trim();
+            button.title = title;
+            button.setAttribute("aria-label", (index + 1) + " / " + items.length + " · " + title);
+            button.addEventListener("click", () => show(index));
+            picker.append(button);
+            return button;
+        });
+        status.classList.add("sr-only");
+        status.before(picker);
         let current = 0;
         function show(index) {
             current = (index + items.length) % items.length;
             const item = items[current];
-            for (const slide of items) slide.inert = slide !== item;
+            items.forEach((slide, position) => {
+                slide.inert = slide !== item;
+                choices[position].setAttribute("aria-current", String(position === current));
+            });
             status.textContent = (current + 1) + " / " + items.length;
             const name = document.createElement("span");
             name.className = "sr-only";
