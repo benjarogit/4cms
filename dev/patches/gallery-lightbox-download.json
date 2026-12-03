@@ -1,0 +1,23 @@
+{
+  "path": "download.php",
+  "after": "23109cdd629d27c6f3b65126078ff3edf89b15817df7c5abfe942eb77a71bd1d",
+  "inputs": {
+    "744db878d8fdcb5b8d1eff76ff81f255efa1a2cb6c082db7ef2094c4ad7b72dc": [
+      {
+        "offset": 3880,
+        "length": 82,
+        "text": "  $image_id_sql = str_replace(\" \", \", \", trim($lightbox_token));\n"
+      },
+      {
+        "offset": 3780,
+        "length": 65,
+        "text": "  if (!check_download_token($lightbox_token)) {\n"
+      },
+      {
+        "offset": 3633,
+        "length": 112,
+        "text": "  $modern_lightbox = $config['template_dir'] === 'default_960px';\n  $lightbox_token = (string)($user_info['lightbox_image_ids'] ?? '');\n  if ($modern_lightbox) {\n    require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\n    $lightbox_token = implode(' ', fourcmsLightboxIds($lightbox_token));\n  }\n  if ($lightbox_token === ''  || !function_exists(\"gzcompress\") || !function_exists(\"crc32\")) {\n"
+      }
+    ]
+  }
+}

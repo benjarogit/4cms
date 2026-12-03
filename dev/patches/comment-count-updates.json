@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "ff76aa681f6ed0b79d148cddfbe75fb9d554957dd926532ab25f3f672be66435",
+  "after": "77e3f40a15c3609a9ed3c81b1c56ef545178be150034e2e40ea4a1a3f8a3ef6b",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -32,6 +32,11 @@
         "offset": 43180,
         "length": 0,
         "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n"
+      },
+      {
+        "offset": 40489,
+        "length": 68,
+        "text": "  $lightbox_array = function_exists('fourcmsLightboxIds')\n    ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? ''))\n    : explode(\" \", $user_info['lightbox_image_ids']);\n"
       },
       {
         "offset": 29371,
@@ -111,7 +116,7 @@
       {
         "offset": 14581,
         "length": 250,
-        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $lightbox_button = isset($lightbox_url) && $user_info['user_level'] >= USER\n      ? fourcmsGalleryDetailAction($site_sess->url($lightbox_url), $labels[$saved_to_lightbox ? 'remove' : 'save'])\n      : '';\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
       },
       {
         "offset": 14392,
@@ -124,9 +129,19 @@
         "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
       },
       {
-        "offset": 12469,
-        "length": 50,
-        "text": "    $saved_to_lightbox = check_lightbox($image_row['image_id']);\n    if ($saved_to_lightbox) {\n"
+        "offset": 13020,
+        "length": 119,
+        "text": ""
+      },
+      {
+        "offset": 12778,
+        "length": 236,
+        "text": "      $lightbox_button = \"<img src=\\\"\".get_gallery_image(\"lightbox_off.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" />\";\n"
+      },
+      {
+        "offset": 12204,
+        "length": 557,
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
       }
     ],
     "f7b506232be2e13b8976f4694253c455337a8f95e0b015515dc74ab7acafe6cb": [
@@ -159,6 +174,11 @@
         "offset": 42985,
         "length": 0,
         "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n"
+      },
+      {
+        "offset": 40294,
+        "length": 68,
+        "text": "  $lightbox_array = function_exists('fourcmsLightboxIds')\n    ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? ''))\n    : explode(\" \", $user_info['lightbox_image_ids']);\n"
       },
       {
         "offset": 29176,
@@ -223,7 +243,7 @@
       {
         "offset": 14581,
         "length": 250,
-        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $lightbox_button = isset($lightbox_url) && $user_info['user_level'] >= USER\n      ? fourcmsGalleryDetailAction($site_sess->url($lightbox_url), $labels[$saved_to_lightbox ? 'remove' : 'save'])\n      : '';\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
       },
       {
         "offset": 14392,
@@ -236,12 +256,27 @@
         "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
       },
       {
-        "offset": 12469,
-        "length": 50,
-        "text": "    $saved_to_lightbox = check_lightbox($image_row['image_id']);\n    if ($saved_to_lightbox) {\n"
+        "offset": 13020,
+        "length": 119,
+        "text": ""
+      },
+      {
+        "offset": 12778,
+        "length": 236,
+        "text": "      $lightbox_button = \"<img src=\\\"\".get_gallery_image(\"lightbox_off.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" />\";\n"
+      },
+      {
+        "offset": 12204,
+        "length": 557,
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
       }
     ],
     "51843a36c93ccab38c13d3eb764dfe5c7e14ca41db58e3da3f21af4d8496eb8d": [
+      {
+        "offset": 40769,
+        "length": 68,
+        "text": "  $lightbox_array = function_exists('fourcmsLightboxIds')\n    ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? ''))\n    : explode(\" \", $user_info['lightbox_image_ids']);\n"
+      },
       {
         "offset": 29651,
         "length": 0,
@@ -255,7 +290,7 @@
       {
         "offset": 14581,
         "length": 250,
-        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $lightbox_button = isset($lightbox_url) && $user_info['user_level'] >= USER\n      ? fourcmsGalleryDetailAction($site_sess->url($lightbox_url), $labels[$saved_to_lightbox ? 'remove' : 'save'])\n      : '';\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
       },
       {
         "offset": 14392,
@@ -268,9 +303,46 @@
         "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
       },
       {
-        "offset": 12469,
-        "length": 50,
-        "text": "    $saved_to_lightbox = check_lightbox($image_row['image_id']);\n    if ($saved_to_lightbox) {\n"
+        "offset": 13020,
+        "length": 119,
+        "text": ""
+      },
+      {
+        "offset": 12778,
+        "length": 236,
+        "text": "      $lightbox_button = \"<img src=\\\"\".get_gallery_image(\"lightbox_off.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" />\";\n"
+      },
+      {
+        "offset": 12204,
+        "length": 557,
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+      }
+    ],
+    "ff76aa681f6ed0b79d148cddfbe75fb9d554957dd926532ab25f3f672be66435": [
+      {
+        "offset": 42275,
+        "length": 68,
+        "text": "  $lightbox_array = function_exists('fourcmsLightboxIds')\n    ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? ''))\n    : explode(\" \", $user_info['lightbox_image_ids']);\n"
+      },
+      {
+        "offset": 15169,
+        "length": 208,
+        "text": ""
+      },
+      {
+        "offset": 13065,
+        "length": 119,
+        "text": ""
+      },
+      {
+        "offset": 12823,
+        "length": 236,
+        "text": "      $lightbox_button = \"<img src=\\\"\".get_gallery_image(\"lightbox_off.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" />\";\n"
+      },
+      {
+        "offset": 12204,
+        "length": 602,
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
       }
     ]
   }

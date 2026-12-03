@@ -1,8 +1,13 @@
 {
   "path": "includes/page_header.php",
-  "after": "8d3576ed3d8ef1f8f8e997fab3faf3e19d163e6f1959e1249461fd104401a188",
+  "after": "5290c6f3757574dccc913ec9560b077307b6e3431802a4f558f1ec690a96a42b",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
+      {
+        "offset": 16269,
+        "length": 0,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n    fourcmsLightboxHandleAction();\n}\n\n"
+      },
       {
         "offset": 14546,
         "length": 480,
@@ -17,6 +22,26 @@
         "offset": 13879,
         "length": 47,
         "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+      },
+      {
+        "offset": 13386,
+        "length": 281,
+        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+      },
+      {
+        "offset": 13184,
+        "length": 198,
+        "text": "  if ($action == \"clearlightbox\") {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (clear_lightbox()) ? $lang['lightbox_delete_success'] : $lang['lightbox_delete_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 13132,
+        "length": 48,
+        "text": "  if ($action == \"removefromlightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (remove_from_lightbox($id)) ? $lang['lightbox_remove_success'] : $lang['lightbox_remove_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 12948,
+        "length": 180,
+        "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
         "offset": 11526,
@@ -81,6 +106,11 @@
     ],
     "8b2f3d0ce4abc80b27b523816b64e4876a05e9236f8625edde8b7083495705ca": [
       {
+        "offset": 16636,
+        "length": 0,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n    fourcmsLightboxHandleAction();\n}\n\n"
+      },
+      {
         "offset": 14913,
         "length": 480,
         "text": "      if (!update_image_rating($id, $rating)) {\n        $msg = $lang['voting_error'];\n      } else {\n        $session_info['rated_imgs'] .= \" \".$id;\n        $session_info['rated_imgs'] = trim($session_info['rated_imgs']);\n        $site_sess->set_session_var(\"rated_imgs\", $session_info['rated_imgs']);\n        $cookie_rated[] = $id;\n        $cookie_expire = time() + 60 * 60 * 24 * 4;\n        setcookie($cookie_name.'rated', implode(\" \", $cookie_rated), $cookie_expire, COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE);\n        $msg = $lang['voting_success'];\n      }\n"
@@ -94,6 +124,26 @@
         "offset": 14246,
         "length": 47,
         "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+      },
+      {
+        "offset": 13753,
+        "length": 281,
+        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+      },
+      {
+        "offset": 13551,
+        "length": 198,
+        "text": "  if ($action == \"clearlightbox\") {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (clear_lightbox()) ? $lang['lightbox_delete_success'] : $lang['lightbox_delete_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 13499,
+        "length": 48,
+        "text": "  if ($action == \"removefromlightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (remove_from_lightbox($id)) ? $lang['lightbox_remove_success'] : $lang['lightbox_remove_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 13315,
+        "length": 180,
+        "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
         "offset": 11893,
@@ -153,6 +203,11 @@
     ],
     "3d3f953f2cee8194e2fc4d23ea2cce4d730b3f721145d0258dd0b4df683d758d": [
       {
+        "offset": 17138,
+        "length": 0,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n    fourcmsLightboxHandleAction();\n}\n\n"
+      },
+      {
         "offset": 15415,
         "length": 480,
         "text": "      if (!update_image_rating($id, $rating)) {\n        $msg = $lang['voting_error'];\n      } else {\n        $session_info['rated_imgs'] .= \" \".$id;\n        $session_info['rated_imgs'] = trim($session_info['rated_imgs']);\n        $site_sess->set_session_var(\"rated_imgs\", $session_info['rated_imgs']);\n        $cookie_rated[] = $id;\n        $cookie_expire = time() + 60 * 60 * 24 * 4;\n        setcookie($cookie_name.'rated', implode(\" \", $cookie_rated), $cookie_expire, COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE);\n        $msg = $lang['voting_success'];\n      }\n"
@@ -166,6 +221,26 @@
         "offset": 14748,
         "length": 47,
         "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+      },
+      {
+        "offset": 14255,
+        "length": 281,
+        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+      },
+      {
+        "offset": 14053,
+        "length": 198,
+        "text": "  if ($action == \"clearlightbox\") {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (clear_lightbox()) ? $lang['lightbox_delete_success'] : $lang['lightbox_delete_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 14001,
+        "length": 48,
+        "text": "  if ($action == \"removefromlightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (remove_from_lightbox($id)) ? $lang['lightbox_remove_success'] : $lang['lightbox_remove_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 13817,
+        "length": 180,
+        "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
         "offset": 12395,
@@ -195,6 +270,31 @@
     ],
     "232700345feef74ad8c7a840e391a0dc23d86c238855b5823947cf6555eef9eb": [
       {
+        "offset": 17229,
+        "length": 0,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n    fourcmsLightboxHandleAction();\n}\n\n"
+      },
+      {
+        "offset": 14255,
+        "length": 281,
+        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+      },
+      {
+        "offset": 14053,
+        "length": 198,
+        "text": "  if ($action == \"clearlightbox\") {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (clear_lightbox()) ? $lang['lightbox_delete_success'] : $lang['lightbox_delete_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 14001,
+        "length": 48,
+        "text": "  if ($action == \"removefromlightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (remove_from_lightbox($id)) ? $lang['lightbox_remove_success'] : $lang['lightbox_remove_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 13817,
+        "length": 180,
+        "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
         "offset": 12395,
         "length": 225,
         "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
@@ -218,6 +318,33 @@
         "offset": 9431,
         "length": 69,
         "text": "    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
+      }
+    ],
+    "8d3576ed3d8ef1f8f8e997fab3faf3e19d163e6f1959e1249461fd104401a188": [
+      {
+        "offset": 17781,
+        "length": 0,
+        "text": "if ($fourcmsGalleryLivePermissions) {\n    fourcmsLightboxHandleAction();\n}\n\n"
+      },
+      {
+        "offset": 14807,
+        "length": 281,
+        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+      },
+      {
+        "offset": 14605,
+        "length": 198,
+        "text": "  if ($action == \"clearlightbox\") {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (clear_lightbox()) ? $lang['lightbox_delete_success'] : $lang['lightbox_delete_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 14553,
+        "length": 48,
+        "text": "  if ($action == \"removefromlightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (remove_from_lightbox($id)) ? $lang['lightbox_remove_success'] : $lang['lightbox_remove_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
+      },
+      {
+        "offset": 14369,
+        "length": 180,
+        "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       }
     ]
   }

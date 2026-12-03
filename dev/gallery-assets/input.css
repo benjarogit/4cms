@@ -6,6 +6,7 @@
 @import "./details.css";
 @import "./categories.css";
 @import "./search.css";
+@import "./lightbox.css";
 @plugin "flowbite/plugin";
 @source "../patches/fourcms-gallery-header.html";
 @source "../patches/fourcms-gallery-footer.html";
@@ -16,4 +17,5 @@
 @source "../patches/fourcms-gallery-categories.html";
 @source "../patches/fourcms-gallery-search.html";
 @source "../patches/fourcms-gallery-search-form.html";
+@source "../patches/fourcms-gallery-lightbox.html";
 @custom-variant dark (&:where(.dark, .dark *));

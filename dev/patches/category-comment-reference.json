@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2",
+  "after": "a24171d300dce73d3c61a55a1ae47e391ddbb975e7445f1256dac92e0b4a60b9",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -82,6 +82,11 @@
         "offset": 4911,
         "length": 158,
         "text": "  if ($fourcms_detail) {\n    require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n    $payload = $site_sess->get_session_var('search_id');\n    if ($payload) {\n      $criteria = unserialize($payload, ['allowed_classes' => false]);\n      $filter = fourcmsPublicSearchFilter((array)$criteria) ?? 'AND 1 = 0';\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 $filter\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n  } else {\n    if (!isset($session_info['searchid']) || empty($session_info['searchid'])) {\n      $session_info['search_id'] = $site_sess->get_session_var(\"search_id\");\n    }\n"
+      },
+      {
+        "offset": 4313,
+        "length": 134,
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
         "offset": 3603,
@@ -171,6 +176,11 @@
         "text": "  if ($fourcms_detail) {\n    require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n    $payload = $site_sess->get_session_var('search_id');\n    if ($payload) {\n      $criteria = unserialize($payload, ['allowed_classes' => false]);\n      $filter = fourcmsPublicSearchFilter((array)$criteria) ?? 'AND 1 = 0';\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 $filter\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n  } else {\n    if (!isset($session_info['searchid']) || empty($session_info['searchid'])) {\n      $session_info['search_id'] = $site_sess->get_session_var(\"search_id\");\n    }\n"
       },
       {
+        "offset": 4313,
+        "length": 134,
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+      },
+      {
         "offset": 3603,
         "length": 0,
         "text": "if ($fourcms_detail) {\n  $site_template->register_vars(['exif_info' => '', 'iptc_info' => '']);\n}\n"
@@ -236,6 +246,18 @@
         "offset": 5118,
         "length": 158,
         "text": "  if ($fourcms_detail) {\n    require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n    $payload = $site_sess->get_session_var('search_id');\n    if ($payload) {\n      $criteria = unserialize($payload, ['allowed_classes' => false]);\n      $filter = fourcmsPublicSearchFilter((array)$criteria) ?? 'AND 1 = 0';\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1 $filter\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n  } else {\n    if (!isset($session_info['searchid']) || empty($session_info['searchid'])) {\n      $session_info['search_id'] = $site_sess->get_session_var(\"search_id\");\n    }\n"
+      },
+      {
+        "offset": 4520,
+        "length": 134,
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+      }
+    ],
+    "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2": [
+      {
+        "offset": 4520,
+        "length": 134,
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       }
     ]
   }

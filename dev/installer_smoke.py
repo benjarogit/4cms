@@ -4,6 +4,7 @@ import argparse
 import base64
 import fcntl
 import html
+from io import BytesIO
 import re
 import hashlib
 import json
@@ -155,7 +156,75 @@ def check_public_search(request, query):
               f" UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 
 
-def check_public_gallery(request, query, site, cache_enabled):
+def check_public_lightbox(request, query, password):
+    jar = "/tmp/public-gallery-lightbox.cookies"
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 1816,'lightboxfixture','lightbox@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;")
+    try:
+        status, guest, _ = request("/lightbox.php", jar=jar)
+        require(status == 200 and 'class="fourcms-gallery-lightbox-page"' in guest
+                and "In order to use the lightbox" in guest, "The Lightbox did not explain how guests can sign in.")
+        token = FormValue("__csrf", guest).value
+        require(token, "The Lightbox sign-in form did not have a CSRF token.")
+        status, _, _ = request("/login.php", {
+            "user_name": "lightboxfixture", "user_password": password, "__csrf": token,
+        }, jar=jar)
+        require(status in (302, 303), "The ordinary Lightbox test account could not sign in.")
+        stored = "SELECT lightbox_image_ids FROM fixture_lightboxes WHERE user_id=1816;"
+        image_route = "/details.php?image_id=1811"
+        status, detail, _ = request(image_route, jar=jar)
+        form = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*>.*?</form>', detail, re.DOTALL)
+        token = FormValue("__csrf", form[0]).value if form else None
+        require(status == 200 and token and 'name="action" value="addtolightbox"' in form[0],
+                "The detail page did not provide a protected form to save the image.")
+        request(image_route + "&action=addtolightbox&id=1811", jar=jar)
+        require(query(stored) == "", "Opening a Lightbox action by GET changed the saved list.")
+        request(image_route, {"action": "addtolightbox", "id": "1811", "__csrf": "invalid"}, jar=jar)
+        require(query(stored) == "", "A rejected POST changed the saved list.")
+        request(image_route, {"action": "addtolightbox", "id": "1812", "__csrf": token}, jar=jar)
+        require(query(stored) == "", "The Lightbox accepted an image without visibility.")
+        for _ in range(2):
+            status, _, _ = request(image_route, {"action": "addtolightbox", "id": "1811", "__csrf": token}, jar=jar)
+            require(status in (302, 303) and query(stored) == "1811",
+                    "Saving or retrying a Lightbox action did not retain one copy of the image.")
+        query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811\t 1812  1811 x' WHERE user_id=1816;")
+        status, page, _ = request("/lightbox.php", jar=jar)
+        require(status == 200 and 'class="fourcms-gallery-grid"' in page and "Harbour &amp; light" in page
+                and "Restricted fixture image" not in page and 'name="action" value="removefromlightbox"' in page
+                and 'download.php?action=lightbox' in page, "The Lightbox did not filter saved images or show available actions.")
+        status, archive, disposition = request("/download.php?action=lightbox", jar=jar,
+                                               header="content-disposition", binary=True)
+        require(status == 200 and ".zip" in disposition and zipfile.is_zipfile(BytesIO(archive)),
+                "The ordinary account could not download its authorized saved images.")
+        with zipfile.ZipFile(BytesIO(archive)) as bundle:
+            require(bundle.namelist() == ["harbour.png"], "The Lightbox ZIP contained unexpected entries.")
+        query("UPDATE fixture_categories SET auth_download=9 WHERE cat_id=1811;")
+        status, visible, _ = request("/lightbox.php", jar=jar)
+        require(status == 200 and "Harbour &amp; light" in visible and 'download.php?action=lightbox' not in visible,
+                "The Lightbox offered an archive after download permission was revoked.")
+        status, _, _ = request("/download.php?action=lightbox", jar=jar)
+        require(status in (302, 303), "The ZIP endpoint ignored revoked download permission.")
+        query("UPDATE fixture_categories SET auth_download=0 WHERE cat_id=1811;")
+        status, _, _ = request("/lightbox.php", {
+            "action": "removefromlightbox", "id": "1811", "__csrf": token,
+        }, jar=jar)
+        require(status in (302, 303) and query(stored) == "1812",
+                "Removing a saved image changed a different saved entry.")
+        status, hidden, _ = request("/lightbox.php", jar=jar)
+        clear_form = re.search(r'<form[^>]*>[^<]*(?:<input[^>]*>\s*)+<p>[^<]*</p>.*?</form>', hidden, re.DOTALL)
+        token = FormValue("__csrf", clear_form[0]).value if clear_form else None
+        require(status == 200 and token and 'name="action" value="clearlightbox"' in clear_form[0]
+                and 'class="fourcms-gallery-grid"' not in hidden and 'download.php?action=lightbox' not in hidden,
+                "A Lightbox with only hidden entries did not offer just the permitted clear action.")
+        status, _, _ = request("/lightbox.php", {"action": "clearlightbox", "__csrf": token}, jar=jar)
+        require(status in (302, 303) and query(stored) == "", "Clearing the Lightbox did not remove the remaining entries.")
+    finally:
+        query("DELETE FROM fixture_sessions WHERE session_user_id=1816;"
+              " DELETE FROM fixture_lightboxes WHERE user_id=1816;"
+              " DELETE FROM fixture_users WHERE user_id=1816;")
+
+
+def check_public_gallery(request, query, site, cache_enabled, admin_password):
     status, empty, _ = request("/", jar="/tmp/modern-gallery.cookies")
     theme = re.search(r'<select[^>]*data-gallery-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
     require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', empty)
@@ -290,7 +359,7 @@ def check_public_gallery(request, query, site, cache_enabled):
             and 'href="./postcards.php?image_id=1811' in detail and 'Add to lightbox' not in detail,
             "The public image detail lost content, adjacent navigation, comments or authorized media actions.")
     status, owner_detail, _ = request(detail_route)
-    require(status == 200 and "Add to lightbox" in owner_detail and "action=addtolightbox" in owner_detail
+    require(status == 200 and "Add to lightbox" in owner_detail and 'name="action" value="addtolightbox"' in owner_detail
             and 'class="fourcms-detail-admin"' in owner_detail,
             "The authenticated detail page lost Lightbox or moderation links.")
     for locale, language, title in (("deutsch", "de", "Bilddetails"), ("spanish", "es", "Detalles de la imagen")):
@@ -356,6 +425,7 @@ def check_public_gallery(request, query, site, cache_enabled):
             and re.search(r'class="fourcms-gallery-brand [^"]*" href="[^"]*index\.php\?[^"]*l=spanish', spanish),
             "The gallery did not expose or preserve the selected language on its home link.")
     check_public_search(request, query)
+    check_public_lightbox(request, query, admin_password)
     query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
     status, alternate, _ = request("/", jar="/tmp/gallery-alternate-theme.cookies")
     require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,
@@ -368,7 +438,7 @@ def check_public_gallery(request, query, site, cache_enabled):
         path = site / "data" / base / "1811"
         (path / "harbour.png").unlink()
         path.rmdir()
-    print("Public gallery: themes, categories, pagination, RSS, search, details, votes and comment permissions passed.")
+    print("Public gallery: themes, categories, pagination, RSS, search, details, votes, comments and Lightbox passed.")
 
 
 def check_dashboard(request, query, site):
@@ -1403,7 +1473,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         if not read_only:
             stack.callback(execute, ["docker", "exec", web, "chown", "-hR", f"{os.getuid()}:{os.getgid()}", "/var/www/html/data"])
 
-        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None):
+        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None, binary=False):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
                     "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80",
                     "--cookie", jar, "--cookie-jar", jar,
@@ -1417,7 +1487,13 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             elif form is not None:
                 args.extend(["--data", "@-"])
                 data = urlencode(form, doseq=True)
-            body, metadata = execute(args, data).rsplit("\n", 1)
+            if binary:
+                result = subprocess.run(args, input=data.encode() if data is not None else None,
+                                        capture_output=True, check=True).stdout
+                body, metadata_bytes = result.rsplit(b"\n", 1)
+                metadata = metadata_bytes.decode()
+            else:
+                body, metadata = execute(args, data).rsplit("\n", 1)
             status, value = metadata.split("\t", 1)
             return int(status), body, value
 
@@ -1508,11 +1584,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             require(config_contents.endswith("?>"), "Fixture config did not end with a PHP closing tag.")
             config_path.write_text(config_contents[:-2] + "$cache_enable = 1;\n?>", encoding="utf-8")
             try:
-                check_public_gallery(request, query, site, cache_enabled=True)
+                check_public_gallery(request, query, site, cache_enabled=True, admin_password=admin_password)
             finally:
                 config_path.write_text(config_contents, encoding="utf-8")
         else:
-            check_public_gallery(request, query, site, cache_enabled=False)
+            check_public_gallery(request, query, site, cache_enabled=False, admin_password=admin_password)
         check_dashboard(request, query, site)
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)

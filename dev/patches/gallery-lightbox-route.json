@@ -1,0 +1,68 @@
+{
+  "path": "lightbox.php",
+  "after": "e18422113fbff78d1e47e698009267a64a0cfab9e62352ea69790150733ae037",
+  "inputs": {
+    "d400c6d7debfb267d37f6b1b66cb6c2d21e212277fe466c32ff4dc9a1b54c58a": [
+      {
+        "offset": 7799,
+        "length": 0,
+        "text": "if ($modern_lightbox) {\n  [$page_label, $browse_label, $zip_label] = fourcmsLightboxLabels($config['language_dir']);\n  $zip = $download_allowed && function_exists('gzcompress') && function_exists('crc32')\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox'), $zip_label)\n    : '';\n  $site_template->register_vars([\n    'fourcms_gallery_lightbox_has_saved' => (bool)$saved_ids,\n    'fourcms_gallery_lightbox_pages' => $page_label,\n    'fourcms_gallery_lightbox_browse' => $browse_label,\n    'download_button' => $zip,\n    'prepend_head_title' => format_text($lang['lightbox'], 2) . ' - ',\n  ]);\n}\n"
+      },
+      {
+        "offset": 6162,
+        "length": 32,
+        "text": "  $lightbox_lastaction = $modern_lightbox ? '' : \"n/a\";\n"
+      },
+      {
+        "offset": 5992,
+        "length": 122,
+        "text": "$lightbox_lastaction = format_date($config['date_format'].\" \".$config['time_format'], $user_info['lightbox_lastaction'] ?? 0);\n"
+      },
+      {
+        "offset": 4611,
+        "length": 90,
+        "text": "  if ($modern_lightbox) {\n    $notice = $can_use_lightbox ? $lang['lightbox_no_images'] : $lang['lightbox_register'];\n    $msg .= ($msg !== '' ? '<br>' : '') . $site_template->parse_array(['notice' => $notice])['notice'];\n  } else {\n    $msg .= ($msg != \"\") ? \"<p>\".$lang['lightbox_no_images'] : $lang['lightbox_no_images'];\n  }\n}\nelseif ($modern_lightbox) {\n  if ($download_allowed) {\n    set_download_token(implode(' ', $saved_ids));\n  }\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, 'lightbox');\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+      },
+      {
+        "offset": 4179,
+        "length": 161,
+        "text": "          WHERE i.image_active = 1 AND i.image_id IN ($image_id_sql) AND c.cat_id = i.cat_id AND i.cat_id NOT IN ($viewable_categories, $viewable_images)\n"
+      },
+      {
+        "offset": 3242,
+        "length": 134,
+        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n"
+      },
+      {
+        "offset": 3167,
+        "length": 0,
+        "text": "  $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n  if ($modern_lightbox) {\n    $download_denied .= \", $viewable_categories, $viewable_images\";\n  }\n"
+      },
+      {
+        "offset": 3050,
+        "length": 91,
+        "text": "  \"paging\" => $modern_lightbox ? $getpaging->get_gallery_paging(fourcmsGalleryCategoryLabels($config['language_dir'])) : $getpaging->get_paging(),\n  \"paging_stats\" => $modern_lightbox\n    ? $getpaging->get_gallery_paging_summary(fourcmsGalleryCategoryLabels($config['language_dir'])['summary'])\n    : $getpaging->get_paging_stats()\n"
+      },
+      {
+        "offset": 2595,
+        "length": 133,
+        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($viewable_categories, $viewable_images)\";\n"
+      },
+      {
+        "offset": 2389,
+        "length": 131,
+        "text": "$stored_lightbox = (string)($user_info['lightbox_image_ids'] ?? '');\n$saved_ids = $modern_lightbox && $can_use_lightbox ? fourcmsLightboxIds($stored_lightbox) : [];\n$viewable_categories = get_auth_cat_sql('auth_viewcat', 'NOTIN');\n$viewable_images = $modern_lightbox ? get_auth_cat_sql('auth_viewimage', 'NOTIN') : '0';\n\nif ($modern_lightbox ? (bool)$saved_ids : $stored_lightbox !== '')  {\n  $image_id_sql = $modern_lightbox ? implode(',', $saved_ids) : str_replace(\" \", \", \", trim($stored_lightbox));\n"
+      },
+      {
+        "offset": 1983,
+        "length": 340,
+        "text": "if (!$modern_lightbox) {\n  $imgtable_width = ceil((intval($config['image_table_width'])) / $config['image_cells']);\n  if ((substr($config['image_table_width'], -1)) == \"%\") {\n    $imgtable_width .= \"%\";\n  }\n"
+      },
+      {
+        "offset": 1847,
+        "length": 86,
+        "text": "$modern_lightbox = $config['template_dir'] === 'default_960px';\n$can_use_lightbox = $user_info['user_level'] >= USER;\nif (!$can_use_lightbox && !$modern_lightbox) {\n"
+      }
+    ]
+  }
+}

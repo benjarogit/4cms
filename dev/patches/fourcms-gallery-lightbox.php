@@ -1,0 +1,116 @@
+<?php
+
+if (!defined('ROOT_PATH')) {
+    http_response_code(404);
+    exit;
+}
+
+function fourcmsLightboxLabels(string $language): array
+{
+    return match ($language) {
+        'deutsch' => ['Seiten der Merkliste', 'Galerie ansehen', 'Gespeicherte Bilder als ZIP herunterladen'],
+        'spanish' => ['Páginas de imágenes guardadas', 'Ver la galería', 'Descargar imágenes guardadas en ZIP'],
+        default => ['Saved image pages', 'Browse the gallery', 'Download saved images as ZIP'],
+    };
+}
+
+function fourcmsLightboxIds(string $ids): array
+{
+    $values = preg_split('/\s+/', trim($ids), -1, PREG_SPLIT_NO_EMPTY);
+    $numbers = array_map('intval', array_filter($values, 'ctype_digit'));
+    return array_values(array_unique(array_filter($numbers, static fn(int $id): bool => $id > 0)));
+}
+
+function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $saved, string $label): string
+{
+    $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    $action = $saved ? 'removefromlightbox' : 'addtolightbox';
+    return '<form class="fourcms-gallery-lightbox-action" method="post" action="' . $escape($url) . '">'
+        . '<input type="hidden" name="action" value="' . $action . '">'
+        . '<input type="hidden" name="id" value="' . $imageId . '">'
+        . '<input type="hidden" name="mode" value="' . $escape($mode) . '">'
+        . '<button class="fourcms-gallery-detail-action" type="submit">' . $escape($label) . '</button>'
+        . '</form>';
+}
+
+function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
+{
+    global $site_db;
+
+    if ($action === 'addtolightbox') {
+        $image = $site_db->query_firstrow('SELECT cat_id FROM ' . IMAGES_TABLE
+            . " WHERE image_active = 1 AND image_id = $imageId");
+        if (!$image || !check_permission('auth_viewcat', $image['cat_id'])
+            || !check_permission('auth_viewimage', $image['cat_id'])) {
+            return false;
+        }
+    }
+
+    // Keep an edit from another tab when both requests start with the same list.
+    for ($attempt = 0; $attempt < 3; $attempt++) {
+        $record = $site_db->query_firstrow('SELECT lightbox_id, lightbox_image_ids FROM ' . LIGHTBOXES_TABLE
+            . " WHERE user_id = $userId ORDER BY lightbox_id LIMIT 1");
+        if (!$record) {
+            return false;
+        }
+        $stored = (string)$record['lightbox_image_ids'];
+        $ids = fourcmsLightboxIds($stored);
+        $next = match ($action) {
+            'addtolightbox' => array_unique([...$ids, $imageId]),
+            'removefromlightbox' => array_diff($ids, [$imageId]),
+            'clearlightbox' => [],
+        };
+        $serialized = implode(' ', $next);
+        if ($stored === $serialized) {
+            return true;
+        }
+
+        $previous = $site_db->escape($stored);
+        $rowId = $site_db->escape($record['lightbox_id']);
+        $now = time();
+        $written = $site_db->query('UPDATE ' . LIGHTBOXES_TABLE
+            . " SET lightbox_image_ids = '$serialized', lightbox_lastaction = $now"
+            . " WHERE user_id = $userId AND lightbox_id = '$rowId'"
+            . " AND BINARY COALESCE(lightbox_image_ids, '') = BINARY '$previous' LIMIT 1");
+        if (!$written) {
+            return false;
+        }
+        if ($site_db->affected_rows() === 1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function fourcmsLightboxHandleAction(): void
+{
+    global $action, $mode, $self_url, $site_sess, $user_info, $HTTP_POST_VARS;
+
+    $messages = [
+        'addtolightbox' => ['lightbox_add_error', 'lightbox_add_success'],
+        'removefromlightbox' => ['lightbox_remove_error', 'lightbox_remove_success'],
+        'clearlightbox' => ['lightbox_delete_error', 'lightbox_delete_success'],
+    ];
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($HTTP_POST_VARS['action'] ?? '') !== $action
+        || !isset($messages[$action])) {
+        return;
+    }
+    if ($user_info['user_level'] < USER) {
+        $site_sess->set_session_var('fourcms_lightbox_status', 'lightbox_register');
+        redirect('lightbox.php');
+    }
+
+    $imageId = (int)filter_var($HTTP_POST_VARS['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $success = ($imageId > 0 || $action === 'clearlightbox')
+        && fourcmsLightboxChange($action, $imageId, (int)$user_info['user_id']);
+    $site_sess->set_session_var('fourcms_lightbox_status', $messages[$action][(int)$success]);
+
+    $returnUrl = str_replace('&amp;', '&', $self_url);
+    if (!preg_match('/\A(?:index|categories|search|top|lightbox|details|member)\.php(?:\?[a-zA-Z0-9_=&]*)?\z/', $returnUrl)) {
+        $returnUrl = 'lightbox.php';
+    }
+    if (str_starts_with($returnUrl, 'details.php?') && in_array($mode, ['lightbox', 'search'], true)) {
+        $returnUrl .= '&mode=' . $mode;
+    }
+    redirect($returnUrl);
+}

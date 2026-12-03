@@ -1,0 +1,261 @@
+.fourcms-gallery-lightbox-page {
+    display: grid;
+    gap: clamp(1.5rem, 3.5vw, 2.5rem);
+    min-width: 0;
+}
+
+.fourcms-lightbox-intro {
+    display: grid;
+    gap: .5rem;
+    min-width: 0;
+    padding-block-end: 1rem;
+    border-block-end: 1px solid var(--gallery-rule);
+}
+
+.fourcms-lightbox-intro h1 {
+    margin: 0;
+    color: var(--gallery-ink);
+    font: 500 clamp(2.125rem, 4.5vw, 3.875rem)/1.07 Georgia, Cambria, serif;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-lightbox-updated,
+.fourcms-lightbox-updated dd {
+    margin: 0;
+}
+
+.fourcms-lightbox-updated > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .125rem .375rem;
+}
+
+.fourcms-lightbox-updated,
+.fourcms-lightbox-paging-stats {
+    color: var(--gallery-muted);
+    font-size: .875rem;
+}
+
+.fourcms-lightbox-updated dd {
+    font-variant-numeric: tabular-nums;
+}
+
+.fourcms-lightbox-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
+    align-items: start;
+    gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.fourcms-lightbox-content,
+.fourcms-lightbox-sidebar {
+    display: grid;
+    gap: 1.125rem;
+    min-width: 0;
+}
+
+.fourcms-lightbox-sidebar {
+    gap: 1.25rem;
+}
+
+.fourcms-lightbox-toolbar,
+.fourcms-lightbox-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem 1rem;
+    min-width: 0;
+}
+
+.fourcms-lightbox-toolbar {
+    justify-content: space-between;
+}
+
+.fourcms-lightbox-toolbar:not(:has(.fourcms-lightbox-paging-stats, .fourcms-lightbox-download, .fourcms-lightbox-clear)),
+.fourcms-lightbox-actions:not(:has(.fourcms-lightbox-download, .fourcms-lightbox-clear)) {
+    display: none;
+}
+
+.fourcms-lightbox-actions {
+    gap: .5rem;
+}
+
+.fourcms-lightbox-clear {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fourcms-gallery .fourcms-lightbox-browse,
+.fourcms-gallery .fourcms-lightbox-download a,
+.fourcms-lightbox-clear summary,
+.fourcms-lightbox-clear button[type="submit"],
+.fourcms-gallery-lightbox-page .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    max-width: 100%;
+    padding: .375rem .75rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+    color: var(--gallery-link);
+    font: 650 .875rem/1.3 system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.fourcms-gallery .fourcms-lightbox-browse,
+.fourcms-gallery .fourcms-lightbox-download a {
+    border-color: var(--gallery-action);
+    background: var(--gallery-action);
+    color: var(--gallery-action-ink);
+}
+
+.fourcms-gallery .fourcms-lightbox-browse {
+    justify-self: start;
+}
+
+.fourcms-gallery :is(.fourcms-lightbox-browse, .fourcms-lightbox-download a):hover {
+    background: var(--gallery-action-hover);
+    color: var(--gallery-action-ink);
+    text-decoration: underline;
+}
+
+.fourcms-lightbox-clear summary,
+.fourcms-lightbox-clear button[type="submit"] {
+    color: var(--gallery-alert);
+}
+
+.fourcms-lightbox-clear summary {
+    gap: .625rem;
+    list-style: none;
+}
+
+.fourcms-lightbox-clear summary::-webkit-details-marker {
+    display: none;
+}
+
+.fourcms-lightbox-clear summary::after {
+    content: "";
+    flex: none;
+    width: .4375rem;
+    height: .4375rem;
+    border-inline-end: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.fourcms-lightbox-clear[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.fourcms-lightbox-clear :is(summary, button[type="submit"]):hover,
+.fourcms-gallery-lightbox-page .button:hover {
+    background: var(--gallery-mat);
+    text-decoration: underline;
+}
+
+.fourcms-gallery .fourcms-lightbox-clear form {
+    display: grid;
+    justify-items: start;
+    gap: .625rem;
+    max-width: 28rem;
+    margin-block-start: .5rem;
+    padding: .75rem;
+    border: 1px solid var(--gallery-rule);
+    border-inline-start: 2px solid var(--gallery-alert);
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+}
+
+.fourcms-lightbox-clear form p {
+    margin: 0;
+}
+
+.fourcms-lightbox-images {
+    min-width: 0;
+}
+
+.fourcms-gallery .fourcms-lightbox-images .fourcms-gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    margin-block-start: 0;
+}
+
+.fourcms-lightbox-pagination .fourcms-gallery-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fourcms-gallery .fourcms-lightbox-pagination :is(a, span) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: .375rem .625rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+    color: var(--gallery-link);
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.fourcms-gallery .fourcms-lightbox-pagination a:hover {
+    background: var(--gallery-mat);
+    color: var(--gallery-ink);
+    text-decoration: underline;
+}
+
+.fourcms-gallery .fourcms-lightbox-pagination [aria-current="page"] {
+    border-color: var(--gallery-action);
+    background: var(--gallery-action);
+    color: var(--gallery-action-ink);
+    font-weight: 700;
+}
+
+.fourcms-lightbox-browse-tools,
+.fourcms-lightbox-sidebar > * {
+    min-width: 0;
+    padding-block-start: .75rem;
+    border-block-start: 1px solid var(--gallery-rule);
+}
+
+.fourcms-lightbox-sidebar h2 {
+    margin: 0 0 .5rem;
+    font-size: 1rem;
+    font-weight: 680;
+}
+
+.fourcms-lightbox-sidebar :is(form, table, img) {
+    max-width: 100%;
+}
+
+.fourcms-lightbox-sidebar .logininput {
+    width: 100%;
+    max-width: 17rem;
+    min-height: 2.5rem;
+    margin-block: .125rem .375rem;
+    padding: .375rem .5rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+    color: var(--gallery-ink);
+    font: inherit;
+}
+
+@media (max-width: 880px) {
+    .fourcms-lightbox-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fourcms-lightbox-sidebar {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    }
+}

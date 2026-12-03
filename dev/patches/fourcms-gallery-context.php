@@ -4,6 +4,8 @@ if (!defined('ROOT_PATH') || !isset($site_template)) {
     http_response_code(404);
     exit;
 }
+require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';
+$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);
 
 $galleryLabels = match ($config['language_dir'] ?? '') {
     'deutsch' => ['de', 'Zum Inhalt', 'Menü', 'Darstellung', 'System', 'Hell', 'Dunkel'],

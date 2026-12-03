@@ -1,0 +1,13 @@
+{
+  "path": "includes/csrf_utils.php",
+  "after": "e78c81d2a478e032c021fe1777d6132e16c3cef1b0f4d1f252dd829972679de1",
+  "inputs": {
+    "5bd217bd96d95b7a98ab9da98612739e0f28e771868ffec12e073c04d0bb068d": [
+      {
+        "offset": 3190,
+        "length": 26,
+        "text": "            $session = [];\n"
+      }
+    ]
+  }
+}
