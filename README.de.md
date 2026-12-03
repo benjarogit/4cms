@@ -6,7 +6,7 @@
 
 ## Lokale Baseline
 
-Verwende PHP 8.4 oder neuer mit der zip-Erweiterung sowie Docker Compose. Benötigt wird die Original-ZIP von 4images 1.11, die im [Baseline-Nachweis](docs/UPSTREAM-BASELINE.de.md) beschrieben ist.
+Verwende PHP 8.4 oder neuer mit der zip-Erweiterung sowie Docker Compose. Die Web-Laufzeit benötigt Argon2id-Unterstützung für Passwort-Schreibvorgänge. Benötigt wird die Original-ZIP von 4images 1.11, die im [Baseline-Nachweis](docs/UPSTREAM-BASELINE.de.md) beschrieben ist.
 
 ```sh
 php dev/prepare.php /path/to/4images1.11.zip --verify

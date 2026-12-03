@@ -2,6 +2,7 @@
 
 import argparse
 import fcntl
+import hashlib
 import os
 from contextlib import ExitStack
 from pathlib import Path
@@ -86,10 +87,10 @@ def run_fixture(archive, php_image, read_only):
             "--mount", mount, php_image,
         )
 
-        def request(route, form=None):
+        def request(route, form=None, jar="/tmp/setup-test.cookies"):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
                     "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80",
-                    "--cookie", "/tmp/setup-test.cookies", "--cookie-jar", "/tmp/setup-test.cookies",
+                    "--cookie", jar, "--cookie-jar", jar,
                     "--write-out", "\n%{http_code}\t%header{cache-control}", "http://4cms.localhost:8411" + route]
             if form is not None:
                 args.extend(["--data", "@-"])
@@ -164,13 +165,64 @@ def run_fixture(archive, php_image, read_only):
                 "The HTTP installer did not initialize the administrator.")
         require(request("/install.php", form)[0] == 302, "An active site accepted another setup request.")
         require(request("/")[0] == 200, "The installed gallery did not respond.")
-        status, body, _ = request("/admin/index.php")
+        def acp_login(credential, jar):
+            status, body, _ = request("/admin/index.php", jar=jar)
+            token = FormValue("__csrf", body).value
+            require(status == 200 and token, "The ACP did not expose a login form.")
+            status, body, _ = request("/admin/index.php", {
+                "loginusername": "fixtureadmin", "loginpassword": credential, "__csrf": token,
+            }, jar=jar)
+            return status == 200 and "<frameset" in body.lower()
+
+        password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
+        require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
+        require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+
+        legacy_password = "Frühling" + chr(39) + chr(92) + chr(34) + "2026"
+        escaped = "".join(chr(92) + char if char in (chr(39), chr(92), chr(34)) else char
+                          for char in legacy_password)
+        for label, salt in (("md5", ""), ("salted-md5", "Fixture01")):
+            legacy = hashlib.md5((salt + escaped).encode()).hexdigest()
+            if salt:
+                legacy = salt + ":" + legacy
+            query(f"UPDATE fixture_users SET user_password = '{legacy}' WHERE user_id = 1;")
+            require(not acp_login("wrong fixture password", f"/tmp/{label}-wrong.cookies")
+                    and query(password_query) == legacy, "Failed authentication changed the legacy credential.")
+            require(acp_login(legacy_password, f"/tmp/{label}-success.cookies"), "Legacy ACP login failed.")
+            upgraded = query(password_query)
+            require(upgraded.startswith("$argon2id$"), "Legacy hash did not upgrade after login.")
+            require(acp_login(legacy_password, f"/tmp/{label}-rehash.cookies")
+                    and query(password_query) == upgraded, "The upgraded password did not remain valid.")
+
+        query(f"UPDATE fixture_users SET user_password = '{legacy}' WHERE user_id = 1;")
+        remember_jar = "/tmp/password-remember.cookies"
+        require(request("/login.php", {
+            "user_name": "fixtureadmin", "user_password": legacy_password, "auto_login": "1",
+        }, jar=remember_jar)[0] == 302, "Gallery sign-in did not complete.")
+        upgraded = query(password_query)
+        require(upgraded.startswith("$argon2id$"), "Gallery sign-in did not migrate the legacy hash.")
+        cookie_lines = execute(["docker", "exec", web, "cat", remember_jar]).splitlines()
+        cookies = [line.split("\t") for line in cookie_lines]
+        remember = [entry for entry in cookies if entry[-2:-1] == ["4images_userpass"]]
+        require(len(remember) == 1 and remember[0][-1] == hashlib.md5(upgraded.encode()).hexdigest(),
+                "The remember-me cookie did not use the committed hash.")
+
+        status, body, _ = request("/member.php?action=editprofile", jar=remember_jar)
         token = FormValue("__csrf", body).value
-        require(status == 200 and token, "The ACP did not expose a login form.")
-        status, body, _ = request("/admin/index.php", {
-            "loginusername": "fixtureadmin", "loginpassword": admin_password, "__csrf": token,
-        })
-        require(status == 200 and "<frameset" in body.lower(), "ACP login did not reach the authenticated frameset.")
+        require(status == 200 and token, "The authenticated password form was unavailable.")
+        changed_password = legacy_password + "-neu"
+        status, _, _ = request("/member.php", {
+            "action": "updatepassword", "__csrf": token,
+            "current_user_password": legacy_password,
+            "user_password": changed_password, "user_password2": changed_password,
+        }, jar=remember_jar)
+        changed = query(password_query)
+        require(status == 200 and changed.startswith("$argon2id$") and changed != upgraded,
+                "The profile did not save the changed password.")
+        require(not acp_login(legacy_password, "/tmp/profile-old.cookies")
+                and acp_login(changed_password, "/tmp/profile-new.cookies"),
+                "Profile password change did not replace the authenticator.")
+
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
         diagnostics = ("PHP Fatal error", "PHP Warning", "PHP Notice", "PHP Deprecated")
@@ -178,7 +230,7 @@ def run_fixture(archive, php_image, read_only):
         require(not observed, "Unexpected PHP diagnostics: " + ", ".join(observed))
         version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
         mode = "read-only" if read_only else "writable"
-        print(f"PHP {version}: prefix and lock checks, HTTP setup ({mode}) and ACP login passed.")
+        print(f"PHP {version}: prefix and lock checks, HTTP setup ({mode}), ACP login, legacy upgrades and profile password change passed.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
   "path": "install.php",
-  "after": "debeb62edcdccdda69d87f53fef6f8740e192be75323f1117236eb21da9189c1",
+  "after": "c16e8beaebe94ade10d7b34a50ea04ecb5ec5cece3d32c480d420aba5a1b61b0",
   "inputs": {
     "efb12fcc81a4a091fb80a2dc801d52524eabfb4a0c4ec0df35fe5f7ebf5a4633": [
       {
@@ -17,6 +17,11 @@
         "offset": 13312,
         "length": 414,
         "text": "            $settings = [\n                'db_servertype' => $db_servertype,\n                'db_host' => stripslashes($db_host),\n                'db_name' => stripslashes($db_name),\n                'db_user' => stripslashes($db_user),\n                'db_password' => stripslashes($db_password),\n                'table_prefix' => $table_prefix,\n            ];\n            foreach ($settings as $setting => $value) {\n                $config_file .= '$' . $setting . ' = ' . var_export($value, true) . \";\\n\";\n            }\n\n"
+      },
+      {
+        "offset": 10127,
+        "length": 62,
+        "text": "            $admin_pass_hashed = fourcms_hash_password($admin_password);"
       },
       {
         "offset": 9914,
@@ -36,7 +41,7 @@
       {
         "offset": 8974,
         "length": 0,
-        "text": "        $germanSetup = $install_lang === 'deutsch';\n        if ($db_servertype !== 'mysqli' || !preg_match('/\\A[A-Za-z0-9_]{1,53}\\z/', $table_prefix)) {\n            if (!headers_sent()) {\n                http_response_code(400);\n            }\n            exit($germanSetup ? 'MySQLi und ein gültiges Tabellenpräfix sind erforderlich.'\n                              : 'MySQLi and a valid table prefix are required.');\n        }\n\n\n        $siteSetupLock = fopen(__FILE__, 'rb');\n        if ($siteSetupLock === false || !flock($siteSetupLock, LOCK_EX | LOCK_NB)) {\n            http_response_code(503);\n            exit($germanSetup ? 'Für diese Installation läuft bereits eine Einrichtung.'\n                              : 'This site already has a setup in progress.');\n        }\n        // Keep the lock until the request finishes, including the configuration write.\n        clearstatcache(true, __DIR__ . '/config.php');\n        if (file_exists(__DIR__ . '/config.php') || is_link(__DIR__ . '/config.php')) {\n            http_response_code(409);\n            exit($germanSetup ? 'Eine Konfigurationsdatei ist bereits vorhanden.'\n                              : 'A configuration file already exists.');\n        }\n\n"
+        "text": "        $germanSetup = $install_lang === 'deutsch';\n        if ($db_servertype !== 'mysqli' || !preg_match('/\\A[A-Za-z0-9_]{1,53}\\z/', $table_prefix)) {\n            if (!headers_sent()) {\n                http_response_code(400);\n            }\n            exit($germanSetup ? 'MySQLi und ein gültiges Tabellenpräfix sind erforderlich.'\n                              : 'MySQLi and a valid table prefix are required.');\n        }\n\n\n        if (!defined('PASSWORD_ARGON2ID')) {\n            http_response_code(503);\n            exit($germanSetup ? 'Für die Einrichtung benötigt PHP Argon2id-Unterstützung.'\n                              : 'Setup requires PHP with Argon2id support.');\n        }\n\n        $siteSetupLock = fopen(__FILE__, 'rb');\n        if ($siteSetupLock === false || !flock($siteSetupLock, LOCK_EX | LOCK_NB)) {\n            http_response_code(503);\n            exit($germanSetup ? 'Für diese Installation läuft bereits eine Einrichtung.'\n                              : 'This site already has a setup in progress.');\n        }\n        // Keep the lock until the request finishes, including the configuration write.\n        clearstatcache(true, __DIR__ . '/config.php');\n        if (file_exists(__DIR__ . '/config.php') || is_link(__DIR__ . '/config.php')) {\n            http_response_code(409);\n            exit($germanSetup ? 'Eine Konfigurationsdatei ist bereits vorhanden.'\n                              : 'A configuration file already exists.');\n        }\n\n"
       },
       {
         "offset": 7076,
@@ -57,6 +62,18 @@
         "offset": 1528,
         "length": 48,
         "text": ""
+      }
+    ],
+    "debeb62edcdccdda69d87f53fef6f8740e192be75323f1117236eb21da9189c1": [
+      {
+        "offset": 13334,
+        "length": 62,
+        "text": "            $admin_pass_hashed = fourcms_hash_password($admin_password);"
+      },
+      {
+        "offset": 9589,
+        "length": 0,
+        "text": "        if (!defined('PASSWORD_ARGON2ID')) {\n            http_response_code(503);\n            exit($germanSetup ? 'Für die Einrichtung benötigt PHP Argon2id-Unterstützung.'\n                              : 'Setup requires PHP with Argon2id support.');\n        }\n\n"
       }
     ]
   }

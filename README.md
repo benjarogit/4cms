@@ -6,7 +6,7 @@
 
 ## Local baseline
 
-Use PHP 8.4 or newer with the zip extension and Docker Compose. Supply the original 1.11 ZIP identified in [the baseline record](docs/UPSTREAM-BASELINE.md).
+Use PHP 8.4 or newer with the zip extension and Docker Compose. The web runtime needs Argon2id support for password writes. Supply the original 1.11 ZIP identified in [the baseline record](docs/UPSTREAM-BASELINE.md).
 
 ```sh
 php dev/prepare.php /path/to/4images1.11.zip --verify
