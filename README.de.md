@@ -28,8 +28,11 @@ Für einen vollständigen Baseline-Test mit leerer 4cms-Datenbank und Python 3 f
 python3 dev/tests/integration.py /path/to/4images1.11.zip
 docker compose exec -T -w /var/www/html web php -d error_reporting=-1 < dev/tests/media.php
 bash dev/tests/fresh-schema.sh
+python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
 ```
 
 Die Integrationsprüfung verwendet einen temporären Arbeitsbestand und die Original-ZIP. Die Medienprüfung nutzt synthetische Dateien im laufenden Entwicklungscontainer. Die Docker-Bridge trennt das Dienstnetz von anderen Compose-Projekten und lässt ausgehende Verbindungen zu.
 
 Die Schema-Prüfung benötigt OpenSSL und verwendet einen temporären MariaDB-Container ohne Netzwerkzugriff mit Daten im Arbeitsspeicher. Neue Tabellen erhalten ausdrücklich `utf8mb4`, unabhängig vom Datenbankstandard. Bestehende Tabellen behalten ihren Zeichensatz, bis eine getrennt geprüfte Bestandsmigration ausgeführt wird.
+
+Die HTTP-Prüfung entpackt die verifizierte ZIP in ein temporäres Verzeichnis, startet isolierte Apache- und MariaDB-Container ohne freigegebenen Port und räumt sie anschließend auf. `--read-only` prüft den Konfigurationsdownload.

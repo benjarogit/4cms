@@ -28,8 +28,11 @@ On an empty 4cms database, run `python3 dev/baseline_smoke.py` with Python 3 to 
 python3 dev/tests/integration.py /path/to/4images1.11.zip
 docker compose exec -T -w /var/www/html web php -d error_reporting=-1 < dev/tests/media.php
 bash dev/tests/fresh-schema.sh
+python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
 ```
 
 The integration check uses a temporary tree and the original ZIP. The media check uses synthetic files in the running dev container. Docker's project bridge separates the service network from other Compose projects and permits outbound connections.
 
 The schema check requires OpenSSL and uses a disposable, network-isolated MariaDB container with in-memory storage. New tables explicitly use `utf8mb4`, independently of the database default. Existing tables keep their charset until a separately verified migration is run.
+
+The HTTP check stages the verified ZIP in a temporary directory, starts an isolated Apache and MariaDB pair without a published port and removes the containers afterward. Use `--read-only` to verify the configuration download path.

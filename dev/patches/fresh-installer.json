@@ -1,0 +1,63 @@
+{
+  "path": "install.php",
+  "after": "debeb62edcdccdda69d87f53fef6f8740e192be75323f1117236eb21da9189c1",
+  "inputs": {
+    "efb12fcc81a4a091fb80a2dc801d52524eabfb4a0c4ec0df35fe5f7ebf5a4633": [
+      {
+        "offset": 14368,
+        "length": 97,
+        "text": "                $msg .= '<input type=\"hidden\" name=\"config_file\" value=\"'\n                    . htmlspecialchars($config_file, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '\" />';\n"
+      },
+      {
+        "offset": 13831,
+        "length": 253,
+        "text": "            $cant_write_config = 1;\n            if (is_writable(__DIR__)) {\n                $temporaryConfig = __DIR__ . '/.fourcms-config-' . bin2hex(random_bytes(16)) . '.php';\n                $previousMask = umask(0077);\n                try {\n                    $configHandle = fopen($temporaryConfig, 'xb');\n                } finally {\n                    umask($previousMask);\n                }\n                if (is_resource($configHandle)) {\n                    try {\n                        $complete = fwrite($configHandle, $config_file) === strlen($config_file);\n                        $complete = fclose($configHandle) && $complete;\n                        if ($complete && link($temporaryConfig, __DIR__ . '/config.php')) {\n                            unset($cant_write_config);\n                        }\n                    } finally {\n                        unlink($temporaryConfig);\n                    }\n                }\n            }\n\n\n            if (isset($cant_write_config)) {\n                clearstatcache(true, __DIR__ . '/config.php');\n                if (file_exists(__DIR__ . '/config.php') || is_link(__DIR__ . '/config.php')) {\n                    http_response_code(409);\n                    exit($germanSetup ? 'Während der Einrichtung wurde eine Konfigurationsdatei erstellt.'\n                                      : 'A configuration file appeared while setup was running.');\n                }\n            }\n\n"
+      },
+      {
+        "offset": 13312,
+        "length": 414,
+        "text": "            $settings = [\n                'db_servertype' => $db_servertype,\n                'db_host' => stripslashes($db_host),\n                'db_name' => stripslashes($db_name),\n                'db_user' => stripslashes($db_user),\n                'db_password' => stripslashes($db_password),\n                'table_prefix' => $table_prefix,\n            ];\n            foreach ($settings as $setting => $value) {\n                $config_file .= '$' . $setting . ' = ' . var_export($value, true) . \";\\n\";\n            }\n\n"
+      },
+      {
+        "offset": 9914,
+        "length": 116,
+        "text": "                    if (!$database->query($sql)) {\n                        if (!headers_sent()) {\n                            http_response_code(500);\n                        }\n                        exit($germanSetup ? 'Der Datenbankaufbau wurde abgebrochen.'\n                                          : 'Database initialization stopped.');\n                    }"
+      },
+      {
+        "offset": 9261,
+        "length": 0,
+        "text": "        $database = $site_db->connection;\n        $lockResult = $database->query(\"SELECT GET_LOCK(SHA2(CONCAT('4cms:setup:', LOWER(DATABASE())), 256), 0)\");\n        $ownsSetupLock = $lockResult instanceof mysqli_result && (int) $lockResult->fetch_row()[0] === 1;\n        if ($ownsSetupLock) {\n            register_shutdown_function(static function () use ($database): void {\n                $database->query(\"DO RELEASE_LOCK(SHA2(CONCAT('4cms:setup:', LOWER(DATABASE())), 256))\");\n            });\n        }\n        $tables = $ownsSetupLock ? $database->query('SHOW FULL TABLES') : false;\n        if (!$tables instanceof mysqli_result) {\n            if (!headers_sent()) {\n                http_response_code(503);\n            }\n            exit($germanSetup ? 'Die Datenbank konnte vor der Einrichtung nicht geprüft werden.'\n                              : 'The database could not be checked before setup.');\n        }\n        $normalizedPrefix = strtolower($table_prefix);\n        foreach ($tables->fetch_all(MYSQLI_NUM) as [$tableName]) {\n            if (str_starts_with(strtolower($tableName), $normalizedPrefix)) {\n                if (!headers_sent()) {\n                    http_response_code(409);\n                }\n                exit($germanSetup ? 'Das Tabellenpräfix ist bereits belegt. Verwende für die Neuinstallation ein freies Präfix.'\n                                  : 'The table prefix is already in use. Choose an unused prefix for a fresh installation.');\n            }\n        }\n\n"
+      },
+      {
+        "offset": 9051,
+        "length": 70,
+        "text": "        $site_db = new Db(stripslashes($db_host), stripslashes($db_user), stripslashes($db_password), stripslashes($db_name));"
+      },
+      {
+        "offset": 8974,
+        "length": 0,
+        "text": "        $germanSetup = $install_lang === 'deutsch';\n        if ($db_servertype !== 'mysqli' || !preg_match('/\\A[A-Za-z0-9_]{1,53}\\z/', $table_prefix)) {\n            if (!headers_sent()) {\n                http_response_code(400);\n            }\n            exit($germanSetup ? 'MySQLi und ein gültiges Tabellenpräfix sind erforderlich.'\n                              : 'MySQLi and a valid table prefix are required.');\n        }\n\n\n        $siteSetupLock = fopen(__FILE__, 'rb');\n        if ($siteSetupLock === false || !flock($siteSetupLock, LOCK_EX | LOCK_NB)) {\n            http_response_code(503);\n            exit($germanSetup ? 'Für diese Installation läuft bereits eine Einrichtung.'\n                              : 'This site already has a setup in progress.');\n        }\n        // Keep the lock until the request finishes, including the configuration write.\n        clearstatcache(true, __DIR__ . '/config.php');\n        if (file_exists(__DIR__ . '/config.php') || is_link(__DIR__ . '/config.php')) {\n            http_response_code(409);\n            exit($germanSetup ? 'Eine Konfigurationsdatei ist bereits vorhanden.'\n                              : 'A configuration file already exists.');\n        }\n\n"
+      },
+      {
+        "offset": 7076,
+        "length": 0,
+        "text": "\nif ($action === 'startinstall') {\n    // The form starts rendering before the legacy setup code runs.\n    ob_start();\n}\n"
+      },
+      {
+        "offset": 6800,
+        "length": 34,
+        "text": "if ($action === 'startinstall' || $action === 'downloadconfig') {\n    header('Cache-Control: no-store');\n}\nif ($action == \"downloadconfig\") {"
+      },
+      {
+        "offset": 5926,
+        "length": 103,
+        "text": "$db_password     = is_string($HTTP_POST_VARS['db_password'] ?? null) ? $HTTP_POST_VARS['db_password'] : '';"
+      },
+      {
+        "offset": 1528,
+        "length": 48,
+        "text": ""
+      }
+    ]
+  }
+}

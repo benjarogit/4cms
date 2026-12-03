@@ -90,7 +90,7 @@ def main():
     require("Install success!" in result, "The original installer did not complete successfully.")
     config = FormValue("config_file", result).value
     require(config and 'define("4IMAGES_ACTIVE", 1);' in config, "Missing activation configuration.")
-    require(f'$db_password = "{password}";' in config, "Unexpected activation configuration.")
+    require(f"$db_password = '{password}';" in config, "Unexpected activation configuration.")
     require(len(query("SHOW TABLES").splitlines()) == 15, "The installation did not create its 15 tables.")
     require(query("SELECT COUNT(*) FROM 4images_users WHERE user_name='baselineqa'") == "1", "Missing synthetic administrator.")
     # Apache reads the bind mount from a dedicated local directory that is private to the host user.
