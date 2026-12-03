@@ -18,6 +18,7 @@ import tempfile
 import time
 import zipfile
 from urllib.parse import urlencode, urlsplit
+from xml.etree import ElementTree
 
 from baseline_smoke import FormValue, ROOT, require
 
@@ -66,10 +67,12 @@ def check_public_gallery(request, query, site, cache_enabled):
     require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
             "The compiled local Flowbite and Tailwind stylesheet did not load.")
 
-    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewimage,"
+    query("INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_upload,"
           "auth_download,auth_vote,auth_sendpostcard,auth_readcomment,auth_postcomment) VALUES "
-          "(1811,'Coastal studies','Fixture collection',0,0,0,0,0,0),"
-          "(1812,'Restricted studies','',9,9,9,9,9,9);")
+          "(1811,0,'Coastal studies','Fixture collection',0,0,2,0,0,0,0,0),"
+          "(1812,0,'Restricted studies','',0,9,9,9,9,9,9,9),"
+          "(1814,1811,'Empty inlet','An empty visible subcategory',0,0,2,0,0,0,0,0),"
+          "(1815,1811,'Hidden inlet','An invisible subcategory',9,9,9,9,9,9,9,9);")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date) VALUES "
           "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',1700000020);")
@@ -99,6 +102,80 @@ def check_public_gallery(request, query, site, cache_enabled):
         status, page, _ = request(path, jar="/tmp/modern-gallery.cookies")
         require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', page) and 'id="copyright"' in page,
                 f"The shared gallery frame did not render on {path}.")
+    category_route = "/categories.php?cat_id=1811"
+    category_jar = "/tmp/gallery-pagination.cookies"
+    status, category, _ = request(category_route, jar=category_jar)
+    require(status == 200 and '<div class="fourcms-gallery-category-page">' in category
+            and '<h1>Coastal studies</h1>' in category and "Fixture collection" in category
+            and 'class="fourcms-gallery-grid"' in category and 'class="fourcms-gallery-category-grid"' in category
+            and "Empty inlet" in category and "Hidden inlet" not in category
+            and 'class="fourcms-category-upload"' not in category and '/rss.php?action=images&amp;cat_id=1811' in category,
+            "The category page lost its description, image grid, subcategories or upload permissions.")
+    status, admin_category, _ = request(category_route)
+    require(status == 200 and 'class="fourcms-category-upload"' in admin_category
+            and 'member.php?action=uploadform&amp;cat_id=1811' in admin_category,
+            "The category page lost its authorized upload action.")
+    status, empty_category, _ = request("/categories.php?cat_id=1814", jar=category_jar)
+    require(status == 200 and "There are no images in this category." in empty_category and 'class="fourcms-gallery-grid"' not in empty_category,
+            "The empty visible category did not explain its state.")
+    status, blocked_category, _ = request("/categories.php?cat_id=1812", jar=category_jar)
+    require(status == 200 and "You do not have permission to view images in this category." in blocked_category
+            and "Restricted fixture image" not in blocked_category and 'class="fourcms-gallery-grid"' not in blocked_category
+            and 'class="fourcms-category-paging-stats"' not in blocked_category,
+            "The category page exposed images or pagination without image visibility.")
+
+    original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")
+    query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='image_cells';")
+    _, choices, _ = request(category_route + "&l=spanish", jar=category_jar)
+    jump = re.search(r'<form [^>]*name="jumpbox"[^>]*>.*?</form>', choices, re.DOTALL)
+    page_size = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', choices, re.DOTALL)
+    require(jump and page_size and 'name="l" value="spanish"' in jump[0] and '<label>' in jump[0]
+            and '<label>' in page_size[0] and '<option value="1"' in page_size[0],
+            "The category navigation forms lost their labels, locale or page-size choice.")
+    token = FormValue("__csrf", page_size[0]).value
+    require(token, "The category page-size form did not have a CSRF token.")
+    status, first, _ = request(category_route + "&l=spanish", {"cat_id": "1811", "setperpage": "1", "__csrf": token},
+                               jar=category_jar)
+    require(status == 200 and 'aria-current="page">1' in first and 'amp;l=spanish&amp;page=2" rel="next"' in first,
+            "The category page did not preserve the page size or language in the next-page link.")
+    status, second, _ = request(category_route + "&l=spanish&page=2", jar=category_jar)
+    tiles = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>(.*?)</ul>', second, re.DOTALL)
+    require(status == 200 and 'aria-current="page">2' in second and 'rel="prev"' in second
+            and "2 en total · Página 2 de 2 · Mostradas 2" in second
+            and tiles and "Tidal flats" in tiles[1] and "Harbour" not in tiles[1],
+            "The second category page did not return the correct image and current-page state.")
+    for invalid_size in ("-1", "999999999"):
+        status, retained, _ = request(category_route + "&page=2", {
+            "cat_id": "1811", "setperpage": invalid_size, "__csrf": token,
+        }, jar=category_jar)
+        require(status == 200 and 'aria-current="page">2' in retained
+                and re.search(r'<option value="1" selected=', retained),
+                "An unsupported page size changed the existing gallery pagination.")
+    query(f"UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
+
+    feed_route = "/rss.php?action=images&cat_id=1811"
+    original_email_visibility = query("SELECT user_showemail FROM fixture_users WHERE user_id=1;")
+    query("UPDATE fixture_users SET user_showemail=0 WHERE user_id=1;"
+          " UPDATE fixture_images SET user_id=1 WHERE image_id=1811;")
+    status, feed, cache_control = request(feed_route, jar=category_jar)
+    require(status == 200 and ElementTree.fromstring(feed).find(".//item") is not None
+            and "Harbour" in feed and "no-store" in cache_control
+            and "fixture@example.invalid" not in feed,
+            "The visible category feed did not render its visible images with private cache handling.")
+    query(f"UPDATE fixture_users SET user_showemail={int(original_email_visibility)} WHERE user_id=1;")
+    status, blocked_feed, _ = request("/rss.php?action=images&cat_id=1812", jar=category_jar)
+    require(status == 200 and ElementTree.fromstring(blocked_feed).find(".//item") is None
+            and "Restricted fixture image" not in blocked_feed,
+            "The category RSS feed exposed a view-restricted image.")
+    status, comments_feed, _ = request("/rss.php?action=comments&image_id=1811", jar=category_jar)
+    require(status == 200 and ElementTree.fromstring(comments_feed).findtext(".//item/title") == "Harbour notes",
+            "The available image comments feed lost its comments.")
+    query("UPDATE fixture_categories SET auth_readcomment=9 WHERE cat_id=1811;")
+    status, blocked_comments, _ = request("/rss.php?action=comments&image_id=1811", jar=category_jar)
+    require(status == 200 and ElementTree.fromstring(blocked_comments).find(".//item") is None
+            and "Harbour notes" not in blocked_comments,
+            "The comments feed exposed comments after access was revoked.")
+    query("UPDATE fixture_categories SET auth_readcomment=0 WHERE cat_id=1811;")
     detail_route = "/details.php?image_id=1811"
     jar = "/tmp/modern-gallery.cookies"
     status, detail, _ = request(detail_route, jar=jar)
@@ -166,6 +243,10 @@ def check_public_gallery(request, query, site, cache_enabled):
         status, revoked, _ = request("/", jar="/tmp/modern-gallery.cookies")
         require(status == 200 and "Coastal studies" not in revoked and "Harbour &amp; light" not in revoked,
                 "The gallery displayed stale categories or media after permissions changed with caching enabled.")
+        status, revoked_feed, _ = request(feed_route, jar=category_jar)
+        require(status == 200 and ElementTree.fromstring(revoked_feed).find(".//item") is None
+                and "Coastal studies" not in revoked_feed,
+                "The gallery RSS feed reused content after category access was revoked.")
         query("UPDATE fixture_categories SET auth_viewcat=0, auth_viewimage=0 WHERE cat_id=1811;")
     status, spanish, _ = request("/?l=spanish", jar="/tmp/modern-gallery-language.cookies")
     require(status == 200 and '<html lang="es"' in spanish
@@ -178,12 +259,12 @@ def check_public_gallery(request, query, site, cache_enabled):
     query("UPDATE fixture_settings SET setting_value='default_960px' WHERE setting_name='template_dir';"
           " DELETE FROM fixture_comments WHERE comment_id=1811;"
           " DELETE FROM fixture_images WHERE image_id IN (1811,1812,1813);"
-          " DELETE FROM fixture_categories WHERE cat_id IN (1811,1812);")
+          " DELETE FROM fixture_categories WHERE cat_id IN (1811,1812,1814,1815);")
     for base in ("media", "thumbnails"):
         path = site / "data" / base / "1811"
         (path / "harbour.png").unlink()
         path.rmdir()
-    print("Public gallery: themes, grids, image details, media actions, vote, comment validation and permissions passed.")
+    print("Public gallery: themes, category grids, pagination, RSS, image details, vote and comment permissions passed.")
 
 
 def check_dashboard(request, query, site):

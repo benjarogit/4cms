@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "232700345feef74ad8c7a840e391a0dc23d86c238855b5823947cf6555eef9eb",
+  "after": "8d3576ed3d8ef1f8f8e997fab3faf3e19d163e6f1959e1249461fd104401a188",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -19,6 +19,26 @@
         "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
       },
       {
+        "offset": 11526,
+        "length": 225,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+      },
+      {
+        "offset": 11280,
+        "length": 75,
+        "text": "  $perpage = $fourcmsGalleryLivePermissions ? $default_page_size : ceil($config['default_image_rows'] * $config['image_cells']);\n}\nif ($fourcmsGalleryLivePermissions && ($perpage < 1 || $perpage > $maximum_page_size)) {\n  $perpage = $default_page_size;\n"
+      },
+      {
+        "offset": 11064,
+        "length": 21,
+        "text": "  if ($setperpage && (!$fourcmsGalleryLivePermissions || ($setperpage > 0 && $setperpage <= $maximum_page_size))) {\n"
+      },
+      {
+        "offset": 10965,
+        "length": 0,
+        "text": "$default_page_size = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']));\n$maximum_page_size = max($default_page_size, $config['image_cells'] * $config['custom_row_steps']);\n"
+      },
+      {
         "offset": 10712,
         "length": 62,
         "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);\n"
@@ -30,8 +50,8 @@
       },
       {
         "offset": 8631,
-        "length": 22,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
+        "length": 91,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
       },
       {
         "offset": 7395,
@@ -76,6 +96,26 @@
         "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
       },
       {
+        "offset": 11893,
+        "length": 225,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+      },
+      {
+        "offset": 11647,
+        "length": 75,
+        "text": "  $perpage = $fourcmsGalleryLivePermissions ? $default_page_size : ceil($config['default_image_rows'] * $config['image_cells']);\n}\nif ($fourcmsGalleryLivePermissions && ($perpage < 1 || $perpage > $maximum_page_size)) {\n  $perpage = $default_page_size;\n"
+      },
+      {
+        "offset": 11431,
+        "length": 21,
+        "text": "  if ($setperpage && (!$fourcmsGalleryLivePermissions || ($setperpage > 0 && $setperpage <= $maximum_page_size))) {\n"
+      },
+      {
+        "offset": 11332,
+        "length": 0,
+        "text": "$default_page_size = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']));\n$maximum_page_size = max($default_page_size, $config['image_cells'] * $config['custom_row_steps']);\n"
+      },
+      {
         "offset": 11079,
         "length": 62,
         "text": "$site_template->register_vars(\"random_image\", $fourcmsGalleryLivePermissions ? ($random_image ?? '') : $random_image);\n"
@@ -87,8 +127,8 @@
       },
       {
         "offset": 8998,
-        "length": 22,
-        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n"
+        "length": 91,
+        "text": "if (!$cache_enable || $fourcmsGalleryLivePermissions) {\n    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
       },
       {
         "offset": 7762,
@@ -126,6 +166,58 @@
         "offset": 14748,
         "length": 47,
         "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+      },
+      {
+        "offset": 12395,
+        "length": 225,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+      },
+      {
+        "offset": 12149,
+        "length": 75,
+        "text": "  $perpage = $fourcmsGalleryLivePermissions ? $default_page_size : ceil($config['default_image_rows'] * $config['image_cells']);\n}\nif ($fourcmsGalleryLivePermissions && ($perpage < 1 || $perpage > $maximum_page_size)) {\n  $perpage = $default_page_size;\n"
+      },
+      {
+        "offset": 11933,
+        "length": 21,
+        "text": "  if ($setperpage && (!$fourcmsGalleryLivePermissions || ($setperpage > 0 && $setperpage <= $maximum_page_size))) {\n"
+      },
+      {
+        "offset": 11834,
+        "length": 0,
+        "text": "$default_page_size = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']));\n$maximum_page_size = max($default_page_size, $config['image_cells'] * $config['custom_row_steps']);\n"
+      },
+      {
+        "offset": 9431,
+        "length": 69,
+        "text": "    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
+      }
+    ],
+    "232700345feef74ad8c7a840e391a0dc23d86c238855b5823947cf6555eef9eb": [
+      {
+        "offset": 12395,
+        "length": 225,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+      },
+      {
+        "offset": 12149,
+        "length": 75,
+        "text": "  $perpage = $fourcmsGalleryLivePermissions ? $default_page_size : ceil($config['default_image_rows'] * $config['image_cells']);\n}\nif ($fourcmsGalleryLivePermissions && ($perpage < 1 || $perpage > $maximum_page_size)) {\n  $perpage = $default_page_size;\n"
+      },
+      {
+        "offset": 11933,
+        "length": 21,
+        "text": "  if ($setperpage && (!$fourcmsGalleryLivePermissions || ($setperpage > 0 && $setperpage <= $maximum_page_size))) {\n"
+      },
+      {
+        "offset": 11834,
+        "length": 0,
+        "text": "$default_page_size = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']));\n$maximum_page_size = max($default_page_size, $config['image_cells'] * $config['custom_row_steps']);\n"
+      },
+      {
+        "offset": 9431,
+        "length": 69,
+        "text": "    $category_dropdown_selfjump = get_category_dropdown($cat_id, $fourcmsGalleryLivePermissions ? 0 : 1);\n"
       }
     ]
   }

@@ -39,3 +39,34 @@ foreach (fourcmsGalleryDetailLabels($config['language_dir'] ?? '') as $galleryKe
     $site_template->register_vars('fourcms_gallery_detail_' . $galleryKey, $galleryLabel);
 }
 unset($galleryKey, $galleryLabel);
+
+function fourcmsGalleryCategoryLabels(string $language): array
+{
+    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary'];
+    $labels = match ($language) {
+        'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s'],
+        'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s'],
+        default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s'],
+    };
+    return array_combine($keys, $labels);
+}
+
+$galleryCategoryLabels = fourcmsGalleryCategoryLabels($config['language_dir'] ?? '');
+foreach ($galleryCategoryLabels as $galleryKey => $galleryLabel) {
+    $site_template->register_vars('fourcms_gallery_category_' . $galleryKey, $galleryLabel);
+}
+
+// GET forms replace the action's query, so keep the routing context in hidden inputs.
+$galleryQuery = '';
+if (!empty($l)) {
+    $galleryQuery .= '<input type="hidden" name="l" value="' . htmlspecialchars($l, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+}
+if ($site_sess->mode === 'get') {
+    $galleryQuery .= '<input type="hidden" name="' . SESSION_NAME . '" value="'
+        . htmlspecialchars($site_sess->session_id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+}
+$site_template->register_vars([
+    'fourcms_gallery_category_select' => $lang['select_category'],
+    'fourcms_gallery_category_query_fields' => $galleryQuery,
+]);
+unset($galleryCategoryLabels, $galleryKey, $galleryLabel, $galleryQuery);

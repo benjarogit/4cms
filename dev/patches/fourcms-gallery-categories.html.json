@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/categories.html",
+  "after": "be2411954b47676c5b26df83c9210d2072a18dd57e747ad5d4a74c6a95027aae",
+  "source": "fourcms-gallery-categories.html",
+  "replaceInputs": [
+    "6b9e5b33f890147770fabff31495dbe93845bae8de7b8a5458e5d61a4a49ba42"
+  ]
+}

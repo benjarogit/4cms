@@ -1,0 +1,13 @@
+{
+  "path": "includes/paging.php",
+  "after": "aa8e9db2ce9834470c3eebc0e44119cd44454e3ecd7332ad086a0c98f69d46a1",
+  "inputs": {
+    "cc17efb070be25bfe07cf6d4612507260467a24cc1c0f39da4207cc5fc76efb6": [
+      {
+        "offset": 4817,
+        "length": 0,
+        "text": "  public function get_gallery_paging(array $labels): string {\n    $total = (int)$this->total_pages;\n    if ($total <= 1) {\n      return '';\n    }\n\n    $base = htmlspecialchars($this->link_args, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . 'page=';\n    $link = static function (int $page, string $label, string $relation = '') use ($base): string {\n      $label = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n      $rel = $relation === '' ? '' : ' rel=\"' . $relation . '\"';\n      return '<li><a href=\"' . $base . $page . '\"' . $rel . '>' . $label . '</a></li>';\n    };\n\n    $html = '<ul class=\"fourcms-gallery-pagination\" role=\"list\">';\n    if ($this->page > 1) {\n      $html .= $link($this->page - 1, $labels['previous'], 'prev');\n    }\n\n    $range = max(0, (int)$this->range);\n    $first = max(1, $this->page - $range);\n    $last = min($total, $this->page + $range);\n    $pages = array_unique([1, ...range($first, $last), $total]);\n    $previous = 0;\n    foreach ($pages as $page) {\n      if ($previous && $page - $previous > 1) {\n        $html .= '<li class=\"fourcms-gallery-page-gap\" aria-hidden=\"true\">…</li>';\n      }\n      $label = htmlspecialchars(sprintf($labels['page'], $page), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n      $item = $page === $this->page\n        ? '<span aria-label=\"' . $label . '\" aria-current=\"page\">' . $page . '</span>'\n        : '<a href=\"' . $base . $page . '\" aria-label=\"' . $label . '\">' . $page . '</a>';\n      $html .= '<li>' . $item . '</li>';\n      $previous = $page;\n    }\n\n    if ($this->page < $total) {\n      $html .= $link($this->page + 1, $labels['next'], 'next');\n    }\n    return $html . '</ul>';\n  }\n\n  public function get_gallery_paging_summary(string $format): string {\n    if (!$this->num_rows_all) {\n      return '';\n    }\n    $range = $this->first === $this->last\n      ? (string)$this->first : $this->first . '–' . $this->last;\n    return htmlspecialchars(sprintf($format, $this->num_rows_all, $this->page, $this->total_pages, $range),\n                            ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  }\n\n"
+      }
+    ]
+  }
+}

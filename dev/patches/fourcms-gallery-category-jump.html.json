@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/category_dropdown_form.html",
+  "after": "0b7f3a2aa5fd20b6acc2090cef6c5c3a1ceaccf3719d63c5cc9397190c681b17",
+  "source": "fourcms-gallery-category-jump.html",
+  "replaceInputs": [
+    "23433252f4a388383a1507d9954d5658290b0e5ce961cdd4834a7f84d3495173"
+  ]
+}

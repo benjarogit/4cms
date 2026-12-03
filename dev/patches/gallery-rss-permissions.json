@@ -1,0 +1,58 @@
+{
+  "path": "rss.php",
+  "after": "03c5af9e481de9484ef5ca5f700a4ebd00a5edbe61b9cf7faff7fd94ff5654a2",
+  "inputs": {
+    "598e158e8c2ea976ba43f7d301e8cc193077e1f270896f7dd4f0c54491ceb84f": [
+      {
+        "offset": 13268,
+        "length": 95,
+        "text": "if ($fourcms_gallery_rss) {\n  header('Cache-Control: private, no-store');\n} else {\n  header('Cache-Control: must-revalidate, post-check=0, pre-check=0');\n  header('Pragma: public');\n}\n"
+      },
+      {
+        "offset": 11865,
+        "length": 40,
+        "text": "  if (!empty($item['enclosure'])) {\n"
+      },
+      {
+        "offset": 9722,
+        "length": 224,
+        "text": "        if (!empty($row[$user_table_fields['user_email']]) && ((!$fourcms_gallery_rss && !isset($row[$user_table_fields['user_showemail']])) || ($row[$user_table_fields['user_showemail']] ?? 0) == 1)) {\n"
+      },
+      {
+        "offset": 9194,
+        "length": 82,
+        "text": "              AND i.cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\")\"\n              . ($fourcms_gallery_rss ? \" AND i.cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewimage\", \"NOTIN\").\")\" : \"\") . \"\n"
+      },
+      {
+        "offset": 8575,
+        "length": 359,
+        "text": "    $sql = \"SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_description, i.image_keywords, i.image_date, i.image_active, i.image_media_file, i.image_thumb_file, i.image_download_url, i.image_allow_comments, i.image_comments, i.image_downloads, i.image_votes, i.image_rating, i.image_hits, c.cat_name\".get_user_table_field(\", u.\", \"user_name\")\n                .($fourcms_gallery_rss ? get_user_table_field(\", u.\", \"user_email\").get_user_table_field(\", u.\", \"user_showemail\") : \"\").\"\n"
+      },
+      {
+        "offset": 8230,
+        "length": 0,
+        "text": "    if ($fourcms_gallery_rss && $cat_id && !check_permission('auth_viewcat', $cat_id)) {\n      break;\n    }\n"
+      },
+      {
+        "offset": 7331,
+        "length": 224,
+        "text": "        if (!empty($row[$user_table_fields['user_email']]) && ((!$fourcms_gallery_rss && !isset($row[$user_table_fields['user_showemail']])) || ($row[$user_table_fields['user_showemail']] ?? 0) == 1)) {\n"
+      },
+      {
+        "offset": 5289,
+        "length": 0,
+        "text": "    if ($fourcms_gallery_rss && (!$image_row['image_active'] || !check_permission('auth_viewcat', $cat_id)\n        || !check_permission('auth_viewimage', $cat_id) || !$image_row['image_allow_comments']\n        || !check_permission('auth_readcomment', $cat_id))) {\n      break;\n    }\n"
+      },
+      {
+        "offset": 2222,
+        "length": 0,
+        "text": "  $num_items = RSS_DEFAULT_ITEMS;\n}\n\nif ($fourcms_gallery_rss && $num_items < 1) {\n"
+      },
+      {
+        "offset": 1777,
+        "length": 0,
+        "text": "$fourcms_gallery_rss = $config['template_dir'] === 'default_960px';\nif ($fourcms_gallery_rss) {\n  $cache_page_rss = false;\n}\n\n"
+      }
+    ]
+  }
+}

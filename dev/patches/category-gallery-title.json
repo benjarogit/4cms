@@ -1,12 +1,94 @@
 {
   "path": "categories.php",
-  "after": "6bde53bcf0865bc7dc1cc4f58bada25d24e4dc991b1ad5f6bce2a5d5281c9708",
+  "after": "39ee34a8c267c1d9438d2a0ab86c2bfcd20ddeab689d9692a5cdf06305008a2c",
   "inputs": {
     "82b74120e3cc3ac38eb5bc2bcfb001d0fa1b5651492a7f67a9f981d5e0723e54": [
       {
-        "offset": 2760,
-        "length": 39,
-        "text": "format_text($cat_cache[$cat_id]['cat_name'], 2) . \" - \""
+        "offset": 6043,
+        "length": 29,
+        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+      },
+      {
+        "offset": 5926,
+        "length": 77,
+        "text": "$num_rows = 0;\nif ($can_list_category_images) {\n  $result = $site_db->query($sql);\n  $num_rows = $site_db->get_numrows($result);\n}\n"
+      },
+      {
+        "offset": 4745,
+        "length": 91,
+        "text": "  \"paging\" => $fourcms_category\n    ? $getpaging->get_gallery_paging($gallery_category_labels)\n    : $getpaging->get_paging(),\n  \"paging_stats\" => $fourcms_category\n    ? $getpaging->get_gallery_paging_summary($gallery_category_labels['summary'])\n    : $getpaging->get_paging_stats()\n"
+      },
+      {
+        "offset": 4707,
+        "length": 0,
+        "text": "$gallery_category_labels = $fourcms_category ? fourcmsGalleryCategoryLabels($config['language_dir']) : [];\n"
+      },
+      {
+        "offset": 4379,
+        "length": 100,
+        "text": "$num_rows_all = $can_list_category_images ? ($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n"
+      },
+      {
+        "offset": 4139,
+        "length": 23,
+        "text": "  \"has_rss\"   => $can_list_category_images,\n"
+      },
+      {
+        "offset": 3860,
+        "length": 42,
+        "text": "  \"random_cat_image\" => $fourcms_category ? ($random_cat_image ?? '') : $random_cat_image,\n  \"fourcms_gallery_category_restricted\" => !$can_list_category_images\n"
+      },
+      {
+        "offset": 2700,
+        "length": 103,
+        "text": "$site_template->register_vars(array('prepend_head_title' => format_text($cat_cache[$cat_id]['cat_name'], 2) . \" - \"));\n"
+      },
+      {
+        "offset": 1985,
+        "length": 0,
+        "text": "$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n\n"
+      }
+    ],
+    "6bde53bcf0865bc7dc1cc4f58bada25d24e4dc991b1ad5f6bce2a5d5281c9708": [
+      {
+        "offset": 6059,
+        "length": 29,
+        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+      },
+      {
+        "offset": 5942,
+        "length": 77,
+        "text": "$num_rows = 0;\nif ($can_list_category_images) {\n  $result = $site_db->query($sql);\n  $num_rows = $site_db->get_numrows($result);\n}\n"
+      },
+      {
+        "offset": 4761,
+        "length": 91,
+        "text": "  \"paging\" => $fourcms_category\n    ? $getpaging->get_gallery_paging($gallery_category_labels)\n    : $getpaging->get_paging(),\n  \"paging_stats\" => $fourcms_category\n    ? $getpaging->get_gallery_paging_summary($gallery_category_labels['summary'])\n    : $getpaging->get_paging_stats()\n"
+      },
+      {
+        "offset": 4723,
+        "length": 0,
+        "text": "$gallery_category_labels = $fourcms_category ? fourcmsGalleryCategoryLabels($config['language_dir']) : [];\n"
+      },
+      {
+        "offset": 4395,
+        "length": 100,
+        "text": "$num_rows_all = $can_list_category_images ? ($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n"
+      },
+      {
+        "offset": 4155,
+        "length": 23,
+        "text": "  \"has_rss\"   => $can_list_category_images,\n"
+      },
+      {
+        "offset": 3876,
+        "length": 42,
+        "text": "  \"random_cat_image\" => $fourcms_category ? ($random_cat_image ?? '') : $random_cat_image,\n  \"fourcms_gallery_category_restricted\" => !$can_list_category_images\n"
+      },
+      {
+        "offset": 1984,
+        "length": 0,
+        "text": "\n$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n"
       }
     ]
   }
