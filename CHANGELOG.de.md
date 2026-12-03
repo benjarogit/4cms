@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vorhandene Serverdateien im ACP importieren
+
+2026-12-03 · `a65766f`
+
+- Der Tabler-Import prüft vorhandene Kategorieverzeichnisse auf Wunsch mit Unterkategorien. Die Vorschau zeigt pro Scan bis zu 50 importierbare Dateien und bis zu 50 weitere Ergebnisse. Sie unterscheidet importierbare, bereits registrierte, nicht unterstützte und nicht lesbare Dateien. Importierbare Einträge lassen sich einzeln auswählen und vor dem Speichern mit einem Bildtitel versehen.
+- Der Basisimport registriert ausgewählte vorhandene Dateien in ihren aktuellen Kategorien. Er aktiviert die neuen Einträge, erlaubt Kommentare und trägt den angemeldeten Administrator als Eigentümer ein. Ein vorhandenes geprüftes Vorschaubild mit demselben Namensstamm kann zugeordnet werden. Originale und Vorschaubilder bleiben an ihrem Speicherort. Für Dateien im Medien-Hauptverzeichnis, Verschieben, Größenänderungen, IPTC und konfigurierte Pflichtfelder steht der klassische Einstieg zur Verfügung.
+- Die Vorschau prüft die konfigurierte Dateiendung und das erkannte Rasterformat oder den Medientyp. Sie prüft reguläre lokale Dateien, überspringt symbolische Links und speichert SHA-256-Prüfsummen und Dateimerkmale bis zu 30 Minuten in einem an Administrator und Sitzung gebundenen Ticket. Vor dem Speichern prüft der Import Kategorie, Dateien und bestehende Registrierungen unter denselben Anwendungs- und Tabellensperren wie die übrigen Bildoperationen erneut. Lokale Pfadverweise in veröffentlichten und ausstehenden Datensätzen zählen als vorhandene Verwendung. Die gemeinsame Pfadprüfung erkennt Prozent- und HTML-Kodierung.
+- Das Speichern im Basisimport verwendet POST, CSRF und das einmalig verwendbare Vorschau-Ticket. Jeder neue Datensatz wird vor der Aktualisierung des Suchindex bestätigt. Fehlgeschlagene Einfügevorgänge können ohne Änderung der Mediendateien rückgängig gemacht werden. Die Rückmeldung zeigt je Datei bestätigte Einträge, zwischenzeitliche Änderungen, vorhandene Registrierungen und Fehler. Bestätigte Einträge haben einen Bearbeitungslink.
+- Der klassische Einstieg verlangt zum Speichern POST und CSRF, akzeptiert definierte Auswahlwerte, prüft Quellpfade und Medientypen beim Speichern und nutzt die gemeinsame Anwendungssperre. Klassische Vorschauen greifen auf geprüfte lokale Dateien zu. Dateien, die bereits über einen verwalteten Pfad verwendet werden, sind von klassischen Verschiebungen ausgeschlossen. Die klassischen Bildbearbeitungen und der Umgang mit Originaldateien brauchen eine eigene Prüfung.
+- HTTP-Tests mit PHP 8.4.28 und 8.6.0 in schreibgeschützten Verzeichnissen sowie PHP 8.5.13 mit beschreibbaren Medien prüften Kategorien und Unterkategorien, vorhandene und nicht unterstützte Dateien, symbolische Links, doppelte Vorschauen, einen geänderten Dateistand, Wiederherstellung nach einem abgelehnten Einfügen, Suchindex und erhaltene Originaldaten. Sie prüften auch den Zugang zum klassischen Scan sowie dessen Methoden- und Auswahlprüfungen. Chromium prüfte gerenderte Formulare und Rückmeldungen, Tastaturauswahl und Layout von 320 bis 1440 px in Hell und Dunkel.
+
 ### Veröffentlichte Bilder im ACP löschen
 
 2026-12-03 · `5571977`

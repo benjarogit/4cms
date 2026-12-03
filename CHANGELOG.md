@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Register server media in the ACP
+
+2026-12-03 · `a65766f`
+
+- The Tabler import scans existing category directories with an option to include subcategories. It lists up to 50 eligible files and up to 50 other results per scan. It distinguishes available, registered, unsupported and unreadable files. Eligible entries can be selected individually and given an image title before submission.
+- The basic import registers the selected existing files in their current categories. It creates active entries with comments enabled, assigns ownership to the signed-in administrator and can attach an existing verified thumbnail with the same filename stem. Source media and thumbnails stay in place. The advanced tools for root-directory imports, moving and resizing files, IPTC and configured required fields remain available through the classic entry.
+- The preview checks the configured extension and the detected raster format or media type. It verifies regular local files, skips symbolic links and stores SHA-256 digests and file identities in a ticket tied to the administrator and session for up to 30 minutes. Before saving, the importer rechecks the category, files and existing registrations under the same advisory and database locks used by other image writes. Local path references in published and pending records count as existing use. The shared path check recognizes percent-encoded and HTML-encoded paths.
+- Saving the basic import uses POST, CSRF and the one-time preview ticket. Each new database row is verified before indexing. A failed insert can be compensated without altering the media. The receipt reports verified additions, changed files, existing registrations and failures per selection, with edit links for confirmed rows.
+- The classic entry requires POST and CSRF for saving, accepts defined selection values, checks source paths and media types at save time and joins the shared advisory lock. Classic previews resolve verified local files, and media used through a managed path are excluded from classic moves. The classic transformation and original-file handling still require their own verification.
+- Disposable HTTP fixtures on PHP 8.4.28 and 8.6.0 with read-only mounts and PHP 8.5.13 with writable media tested category and subcategory scans, existing and unsupported files, symbolic links, duplicate previews, a changed source, rollback after a rejected insert, search indexing and unchanged source bytes. They also checked access to the classic scan and method and selection guards. Chromium checked the rendered form and receipt, keyboard selection and layout from 320 to 1440 px in Light and Dark.
+
 ### Published image deletion in the ACP
 
 2026-12-03 · `5571977`
