@@ -4,6 +4,8 @@
 
 4cms setzt den geprüften Originalstand von 4images 1.11 voraus. Für eine frische Galerie integrierst du die lokale Original-ZIP oder nutzt den festgelegten GitHub-Abruf. Die Integration entpackt das Original und wendet die Modifikation an. Starte danach den Browserassistenten der integrierten Galerie. Er richtet eine Galerie mit einem unbenutzten Datenbankpräfix ein. Das Upgrade einer vorhandenen 4images-1.11-Galerie ist ein eigener Ablauf in Entwicklung. [Integrationsanleitung](INTEGRATION.de.md) · [Herkunft des Archivs](UPSTREAM-BASELINE.de.md)
 
+Für eine Neuinstallation kannst du [das Original im Browser oder auf der Kommandozeile vorbereiten](INTEGRATION.de.md). Beim Browserweg stellst du vor der Datenbankeinrichtung das Webverzeichnis manuell um.
+
 ## Hosting vorbereiten
 
 - Verwende HTTPS, das der Webserver oder der vertrauenswürdige Proxy an PHP meldet. PHP ab 8.4 benötigt MySQLi, Argon2id und funktionierende Sitzungen. Für die Bildverarbeitung braucht PHP GD und Schreibrechte in den vier Medienverzeichnissen.

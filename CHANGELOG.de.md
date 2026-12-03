@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Originalarchiv von 4images 1.11 im Browser einbinden
+
+`46cf446`
+
+Der zweisprachige Assistent akzeptiert das Original-ZIP als Upload, ein privat abgelegtes Serverarchiv oder den festgelegten GitHub-Abruf. Er nutzt dieselbe Prüfung und Vorbereitung wie die Kommandozeile. Es entsteht eine Galerie ohne separate Vorinstallation des Originals. Das private Protokoll bleibt außerhalb der Galerie. Einrichtungsschlüssel und Bestätigung des Sicherungshinweises sind erforderlich. Belegte Ziele bleiben unverändert. Vor der Datenbankeinrichtung ist das Webverzeichnis manuell umzustellen. Für bestehende Galerien bleibt der separate Ablauf erhalten. Die Vertriebsrechte sind noch zu klären.
+
+Die Tests für Upload und Serverarchiv prüften Ablehnung, Wiederholung nach Fehlern und den Wechsel zum Datenbankformular auf allen drei PHP-Versionen. Separate Apache-Läufe prüften Installation und ACP-Anmeldung. PHP 8.5 rief zusätzlich den echten GitHub-Stand ab und verifizierte ihn über die Kommandozeile. Chromium prüfte den Upload und die Darstellung bei 320, 768 und 1440 Pixeln. Andere Browser-Engines sind hier ungeprüft. Die eigenständige Integration aus dem Testpaket bestand.
+
 ### Galeriedarstellung auf skriptfreien Mitgliederseiten übernehmen
 
 - Galerie und Verwaltung haben getrennte Darstellungseinstellungen. Die Passwortzurücksetzung und der Galeriehinweis bei zu großen Uploads übernehmen jetzt die gespeicherte Wahl Hell oder Dunkel. Beim Besuch einer regulären Galerieseite wird sie im Sitzungscookie `fourcms_gallery_palette` hinterlegt. Es gilt nur für den aktuellen Host und den Installationspfad von `member.php`. Es enthält ausschließlich den Farbnamen, verwendet SameSite=Lax und bei HTTPS zusätzlich Secure. Die Wahl System entfernt es.

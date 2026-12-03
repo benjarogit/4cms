@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Prepare the original 4images 1.11 archive in the browser · `46cf446` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/archive-{browser84,browser85,browser86,http84,http85,http86,github,visual,cli,distribution,package}.txt`
+
 - Use the gallery appearance on script-free member pages · `3d3f51f` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/theme-sync-{apache84,apache85,apache86,browser2,unit,history,distribution}.txt`
 - Read and link individual gallery comments · `f2f8a70` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/discussion-{check84,check85,check86,browser,seed-check,history,distribution}.txt`
 - Preview neighboring images on the detail page · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
@@ -89,4 +91,4 @@
 - All 76 PHP files of the patched baseline passed lint without diagnostics on PHP 8.4.28, 8.5.13 and 8.6.0. On all three runtimes, the empty gallery, search and ACP entry returned the expected markup and the installer redirected to the gallery after setup. Focused GD tests passed for GIF, JPEG and PNG thumbnails and in-place resize. This check covers synthetic static images. Uploads, transparency, animation and CAPTCHA remain open. Original code still applies its own narrower error-reporting policy in some paths.
 - Chromium baseline screenshots at 1440 × 900 and 390 × 844 were inspected. The 960px original template visibly overflows the mobile viewport. Captures and text results are under `.local/evidence/`.
 - Isolated network configuration, host restriction, MariaDB connectivity and denial of direct private files were checked. During the work a separate WSC QA stack stopped before the 4cms containers came up. Docker events showed its separate shutdown, and its services were not used for 4cms testing. Running CrozzTube container IDs and host port bindings matched.
-- Browser-based archive integration and the redistributable package remain open. Fresh setup starts with the original 4images 1.11 ZIP or pinned GitHub download. The installed-gallery upgrade has passed an isolated stock-fixture rehearsal. Real installation-specific checks remain open. Further behavioral tests, browser coverage, restore drills, release checks and a rights decision remain open. See [architecture and roadmap](ARCHITECTURE.md).
+- The redistributable package remains open. Fresh setup starts with the original 4images 1.11 ZIP or pinned GitHub download. The installed-gallery upgrade has passed an isolated stock-fixture rehearsal. Real installation-specific checks remain open. Further behavioral tests, browser coverage, restore drills, release checks and a rights decision remain open. See [architecture and roadmap](ARCHITECTURE.md).

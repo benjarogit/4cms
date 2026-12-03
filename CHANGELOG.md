@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Prepare the original 4images 1.11 archive in the browser
+
+`46cf446`
+
+The bilingual assistant accepts an original ZIP upload, a private server ZIP or the pinned GitHub download. It shares verification and staging with the CLI. One gallery is prepared without installing the original separately. The private record stays outside the site. A setup key and backup acknowledgement are required. Occupied destinations stay untouched. Switch the document root manually before database setup. Existing galleries keep their separate workflow. Distribution rights remain under review.
+
+Upload and server tests covered rejection, recovery and the switch to the database form on all three runtimes. Separate Apache runs covered installation and ACP login. PHP 8.5 also fetched the live GitHub revision and verified it through the CLI. Chromium exercised upload and checked layouts at 320, 768 and 1440 pixels. Other engines remain untested. The rehearsal package passed standalone integration.
+
 ### Use the gallery appearance on script-free member pages
 
 - The gallery and administration have independent appearance settings. Password reset and the gallery’s oversized upload notice now honor a saved Light or Dark gallery choice. A regular gallery visit mirrors it in the host-only session cookie `fourcms_gallery_palette`, scoped to the installation’s `member.php` path. It contains only the palette name, uses SameSite=Lax and adds Secure over HTTPS. Choosing System removes it.

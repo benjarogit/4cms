@@ -2,9 +2,21 @@
 
 [English](INTEGRATION.md)
 
-Verwende PHP ab 8.4 mit der ZIP-Erweiterung und das [geprüfte 4images-1.11-Archiv](UPSTREAM-BASELINE.de.md). Der Befehl erzeugt einen frischen Dateibaum für die [Browser-Einrichtung](INSTALLATION.de.md). Er braucht temporären Platz für Archivinhalt und Patchplan. Dabei verbindet er sich mit keiner Datenbank. Die laufende Entwicklungsgalerie und ihre Medien bleiben erhalten.
+Verwende PHP ab 8.4 mit der ZIP-Erweiterung und das [geprüfte 4images-1.11-Archiv](UPSTREAM-BASELINE.de.md). Die Integration erzeugt einen frischen Dateibaum für die [Browser-Einrichtung](INSTALLATION.de.md). Sie braucht temporären Platz für Archivinhalt und Patchplan. Dabei verbindet sie sich mit keiner Datenbank. Die laufende Entwicklungsgalerie und ihre Medien bleiben erhalten.
 
 Die Einrichtung beginnt mit dem geprüften Archiv. Die Integration entpackt sie in ein privates Verzeichnis, ersetzt oder ergänzt Dateien an den vorgesehenen Pfaden und stellt denselben Dateibaum als einzige Galerie bereit. Das Archiv und das 4cms-Paket bleiben außerhalb des Webroots.
+
+## Neue Galerie im Browser vorbereiten
+
+Dieser Weg setzt voraus, dass du das Webverzeichnis umstellen kannst. Für bereits installierte Galerien gibt es weiter unten einen separaten Ablauf mit Testkopie. Sichere vor einem Wechsel Dateien, Medien und Datenbank und prüfe die Wiederherstellung.
+
+1. Entpacke das Paket außerhalb öffentlicher Verzeichnisse. Belasse den Code schreibgeschützt. Lege `.local` mit Modus `0700` für das eigene PHP-Konto an. Aktiviere PHP-Sitzungen und ZIP. Für Uploads aktiviere `file_uploads` und erlaube mindestens `2M` pro Datei und `4M` pro POST.
+2. Erzeuge mit `openssl rand -hex 32` einen Schlüssel. Speichere die 64 Hexzeichen außerhalb beider Webverzeichnisse und des Integrationsziels in einer privaten Datei. PHP braucht Lesezugriff mit Modus `0600` oder eigener Gruppe und `0640`. Setze **FOURCMS_SETUP_KEY_FILE** für beide Schritte auf den absoluten Dateipfad.
+3. Gib vorübergehend ausschließlich `dev/browser` über HTTPS frei. Halte Paket und private Verzeichnisse auch über andere Hosts und Aliase geschlossen. Öffne `/index.php`. Lade das unveränderte ZIP hoch, lege es privat unter `.local/4images1.11.zip` ab oder hole den festgelegten offiziellen GitHub-Stand über PHP-cURL. Beliebige URLs werden nicht unterstützt. Gib den Schlüssel ein und bestätige den Sicherungshinweis.
+4. Prüfe das Ergebnis in `.local/integrations/browser/integration.json`. Kontrolliere nach einem Timeout zuerst das Ziel. HTTP 409 bedeutet, dass es belegt ist. Der Assistent prüft und ersetzt dort nichts. Kläre, ob die Galerie schon eingerichtet ist. Im unveränderten Ausgangszustand kannst du als dasselbe Konto `php dev/integrate.php /pfad/zu/4images1.11.zip --verify browser` ausführen. Bei GitHub ersetzt du den ZIP-Pfad durch `--from-github`. Bewahre unklare Ergebnisse zur Prüfung auf.
+5. Schalte den temporären Zugang ab. Gib ausschließlich `.local/integrations/browser/site` frei oder binde dieses Verzeichnis separat ein. Halte die Elternverzeichnisse privat. Prüfe den Zugriff auf statische Dateien und die Rechte laut [Installationsanleitung](INSTALLATION.de.md). Öffne `/install.php` mit demselben Schlüssel für Datenbank und Administratorkonto. Entferne anschließend den Schlüssel.
+
+## Dateien über die Kommandozeile vorbereiten
 
 ```sh
 php dev/integrate.php /path/to/4images1.11.zip --plan

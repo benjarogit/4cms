@@ -4,6 +4,8 @@
 
 4cms requires the verified 4images 1.11 baseline. For a fresh gallery, integrate the original local ZIP or use the pinned GitHub download. The integration step extracts the original and applies the suite. Run the browser installer on that integrated site to create a gallery with an unused database prefix. Upgrading an existing 4images 1.11 gallery is a separate workflow under development. [Integration guide](INTEGRATION.md) · [Archive provenance](UPSTREAM-BASELINE.md)
 
+For fresh setup, [prepare the original in the browser or on the command line](INTEGRATION.md). The browser route requires a manual document root switch before database setup.
+
 ## Prepare the host
 
 - Use HTTPS as reported to PHP by the web server or trusted proxy. Use PHP 8.4 or newer with MySQLi, Argon2id and working PHP sessions. For image processing, enable GD and make the four media directories writable by PHP.
