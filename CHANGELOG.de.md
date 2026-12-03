@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Responsive Einstellungen in der Verwaltung
+
+2026-12-03 · `609e7ef`
+
+- Die Einstellungstabelle wurde durch sieben direkt anwählbare Tabler-Bereiche ersetzt. Alle 62 bisherigen Felder sind verfügbar. Zusammengehörige Angaben stehen beieinander, jeder Bereich lässt sich einzeln speichern und Fehlermeldungen verlinken auf die betreffenden Felder. Das Layout passt sich schmalen Bildschirmen an und verwendet das vorhandene helle und dunkle Design.
+- Änderungen verlangen POST und einen geprüften Sitzungsnachweis. Änderbar sind die Felder des bisherigen Standardformulars. Vor dem Schreiben werden die Feldnamen sowie neue und geänderte Werte geprüft, einschließlich Sortierwerten, Zahlengrenzen, SMTP-Host ohne expliziten Port und installierten Sprach- und Template-Paketen. Neue Konverterpfade müssen absolut sein und dürfen keine Shell-Sonderzeichen enthalten. Neue Kategorie-Trennzeichen verwenden Text oder Entitäten. Neu gewählte Templates brauchen die nichtleere Startseite und die benötigten Teilvorlagen. Bestehende Plugin-Einstellungen bleiben erhalten. Bei der Standardsortierung der Kategorien bleibt der Name als zweiter Sortierschlüssel erhalten.
+- SMTP-Passwörter stehen nicht im Formularquelltext. Ein leeres Feld behält den gespeicherten Wert bei. Beim Ersetzen bleiben eingegebene Leerzeichen und Satzzeichen erhalten. Das Löschen erfolgt über eine eigene Option.
+- Native Abschnittsformulare erkennen, wenn sich der betreffende Bereich seit dem Öffnen geändert hat. Vor dem erneuten Speichern sind die aktuellen Werte zu prüfen. Kompatible Anfragen ohne Abschnitt können weiterhin geprüfte Teiländerungen ohne Abschnittsrevision senden. Die gespeicherte Standardsprache bleibt von einer vorübergehend gewählten Oberflächensprache getrennt.
+- Der Schreibweg überprüft die gespeicherten Werte. InnoDB verwendet eine Transaktion. Bei MyISAM wird eine Schreibsperre gesetzt, das Ergebnis geprüft und bei einem Fehler die Wiederherstellung der betroffenen Werte versucht. Das MyISAM-Datenbankkonto benötigt das Recht `LOCK TABLES`. Bei unklarem Ausgang sind die gespeicherten Werte vor einem neuen Versuch zu prüfen.
+- Die mitgelieferten Galerie-Kopfvorlagen geben den gespeicherten Seitennamen sicher in HTML, Attributen und JavaScript aus. Apostrophe, Anführungszeichen und Backslashes bleiben beim Speichern und Anzeigen erhalten.
+- Isolierte HTTP-Tests prüften die vorhandenen Felder, Abschnittsspeicherung, abgewiesene Eingaben, Passwörter, Revisionskonflikte, Sprachwechsel und Schreibfehler unter PHP 8.4.28, 8.5.13 und 8.6.0. PHP 8.5.13 wurde zusätzlich mit einer älteren MyISAM-Einstellungstabelle und separatem schreibgeschütztem Webverzeichnis geprüft. Chromium prüfte Bereichsnavigation, Tastatur-Sprunglink und Darstellung bei 1440, 390 und 320 px. Der lokale Patch funktioniert auf der ursprünglichen Version und auf der bereits gepatchten Einstellungsroute. Die Kategorieseiten, der gemeinsame Design-Durchgang und die vollständige Barrierefreiheitsprüfung stehen noch aus.
+
 ### Bildfreischaltung und Bearbeitung ausstehender Bilder
 
 2026-12-03 · `dbe2c11`

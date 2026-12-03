@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Responsive administration settings
+
+2026-12-03 · `609e7ef`
+
+- Replaced the settings table with seven directly navigable Tabler sections. All 62 stock fields remain available. Related controls sit together, each section has its own save action, and validation links lead to the relevant fields. The layout reflows for narrow screens and uses the existing light and dark themes.
+- Settings writes require POST and a verified session token. Only settings exposed by the stock form can change. The writer checks the submitted field names and validates new or changed values before writing, including sort values, numeric limits, the SMTP host without an explicit port and installed language or template choices. New converter paths must be absolute and avoid shell-special characters, and new category separators use text or entities. New template selections need the nonempty home page and supporting templates. Existing plugin settings stay intact. The category settings section carries the legacy secondary sort by name when the default is selected.
+- SMTP passwords stay out of the form HTML. An empty field keeps the existing value, a replacement preserves the entered spaces and punctuation, and a separate control removes the stored password.
+- Native section forms detect a stale version of that section and ask the administrator to review current values before saving again. Compatibility requests without a section still accept a validated partial update without the section revision. The stored default language stays separate from a temporary interface language.
+- The writer verifies the saved values. InnoDB uses a transaction. MyISAM uses a write lock, verifies the result and attempts to restore affected values if a write fails. The MyISAM database account needs the `LOCK TABLES` privilege. An uncertain result requires checking the saved settings before retrying.
+- The bundled gallery headers render the stored site name safely in HTML, attribute and script contexts. Names containing apostrophes, quotes and backslashes retain their spelling when saved and displayed.
+- Isolated HTTP fixtures verified field parity, section saves, rejected input, password handling, revision conflicts, language changes and database failure handling on PHP 8.4.28, 8.5.13 and 8.6.0. PHP 8.5.13 also passed with a legacy MyISAM settings table and a read-only web root in separate fixtures. Chromium checked section navigation, the keyboard skip link and layout at 1440, 390 and 320 px. The local patch works on the original release and the previous patched settings route. The category pages, the shared visual review and the full accessibility checks remain open.
+
 ### Image review queue and pending-image editor
 
 2026-12-03 · `dbe2c11`
