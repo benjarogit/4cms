@@ -49,7 +49,7 @@ function integrationJson(array $value): string
     return json_encode($value, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
 }
 
-function verifyIntegratedTarget(string $target, string $receipt, array $expected): void
+function verifyIntegratedTarget(string $target, string $receipt, array $expected, string $directory = 'site'): void
 {
     if (is_link($target) || !is_dir($target)) {
         throw new RuntimeException('The integration target is missing or is not a regular directory.');
@@ -59,10 +59,10 @@ function verifyIntegratedTarget(string $target, string $receipt, array $expected
     }
     $entries = scandir($target);
     $path = $target . '/integration.json';
-    if ($entries === false || array_diff($entries, ['.', '..', 'site', 'integration.json']) !== []
+    if ($entries === false || array_diff($entries, ['.', '..', $directory, 'integration.json']) !== []
         || is_link($path) || !is_file($path) || !is_readable($path)
         || file_get_contents($path, length: strlen($receipt) + 1) !== $receipt
-        || integrationTree($target . '/site') !== $expected) {
+        || integrationTree($target . '/' . $directory) !== $expected) {
         throw new RuntimeException('The existing integration differs from the verified result. Its files were preserved.');
     }
 }
@@ -104,12 +104,30 @@ function existingSitePath(string $path): string
     return $input;
 }
 
-function inspectExistingSite(string $site, array $original, array $expected, array $manifests, string $archiveDigest): bool
+function pathWithinDirectory(string $path, string $directory): bool
+{
+    if ($path === $directory || str_starts_with($path, rtrim($directory, '/') . '/')) {
+        return true;
+    }
+    if (!is_dir($directory) || ($identity = stat($directory)) === false) {
+        return false;
+    }
+    // Detect aliases of the directory that occur among the visible ancestors.
+    for (; $path !== '/'; $path = dirname($path)) {
+        if (is_dir($path) && ($ancestor = stat($path)) !== false
+            && $ancestor['dev'] === $identity['dev'] && $ancestor['ino'] === $identity['ino']) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function existingSitePreflight(string $site, array $original, array $expected, array $manifests, string $archiveDigest): array
 {
     $managed = array_column($manifests, null, 'path');
     $config = existingSiteEntry($site, 'config.php');
     $conflicts = !in_array($config, ['file', 'absent'], true);
-    $files = $counts = [];
+    $files = $counts = $verifiedDigests = [];
     $mediaDirectories = ['data/media', 'data/thumbnails', 'data/tmp_media', 'data/tmp_thumbnails'];
     foreach ($expected as $relative => $targetDigest) {
         if ($targetDigest === null || in_array(dirname($relative), $mediaDirectories, true)) {
@@ -143,10 +161,12 @@ function inspectExistingSite(string $site, array $original, array $expected, arr
         $counts[$state] = ($counts[$state] ?? 0) + 1;
         if (in_array($state, ['missing', 'modified', 'unsafe', 'unavailable'], true)) {
             $conflicts = true;
+        } elseif ($entry === 'file') {
+            $verifiedDigests[$relative] = $digest;
         }
     }
     ksort($counts, SORT_STRING);
-    fwrite(STDOUT, integrationJson([
+    $report = [
         'format' => 1,
         'operation' => 'existing-site-file-preflight',
         'original' => ['product' => '4images', 'version' => '1.11', 'sha256' => $archiveDigest],
@@ -156,17 +176,132 @@ function inspectExistingSite(string $site, array $original, array $expected, arr
         'conflicts' => $conflicts,
         'counts' => $counts,
         'files' => $files,
-    ]));
-    return !$conflicts;
+    ];
+    return [$report, $verifiedDigests];
 }
 
-function integrate(string $archivePath, string $mode, ?string $name): bool
+function stageExistingSite(
+    string $site,
+    string $name,
+    bool $create,
+    array $report,
+    array $verifiedDigests,
+    array $plan,
+    string $archiveSite,
+): void {
+    if ($report['conflicts'] || $report['config'] !== 'file') {
+        throw new RuntimeException('Staging requires a readable regular configuration file and a conflict-free existing-site preflight.');
+    }
+
+    $changes = $payload = $inventory = [];
+    foreach ($plan as $path => $patch) {
+        $relative = substr($path, strlen($archiveSite) + 1);
+        $state = $report['files'][$relative] ?? null;
+        if (in_array($state, ['current', 'installer-removed', 'optional-file-absent'], true)) {
+            continue;
+        }
+        if (!in_array($state, ['original', 'recognized-preimage', 'suite-file-absent'], true)) {
+            throw new RuntimeException('Could not establish an existing-site operation for: ' . $relative);
+        }
+        $directory = dirname($relative);
+        $parent = $directory === '.' ? $site : $site . '/' . $directory;
+        if (realpath($parent) !== $parent || !is_dir($parent)) {
+            throw new RuntimeException('The target directory is missing or unsafe: ' . $directory);
+        }
+        $before = $verifiedDigests[$relative] ?? null;
+        // Even when the verified archive already contains the target bytes, a
+        // recognized earlier suite component can still need that target.
+        $contents = $patch['contents'] ?? file_get_contents($path);
+        if ($contents === false) {
+            throw new RuntimeException('Could not read the verified target bytes: ' . $relative);
+        }
+        $after = hash('sha256', $contents);
+        $changes[$relative] = ['operation' => $before === null ? 'add' : 'replace', 'before' => $before, 'after' => $after];
+        $payload[$relative] = $contents;
+        $inventory[$relative] = $after;
+        for (; $directory !== '.'; $directory = dirname($directory)) {
+            $inventory[$directory] = null;
+        }
+    }
+    ksort($changes, SORT_STRING);
+    ksort($inventory, SORT_STRING);
+    $identity = stat($site);
+    if ($identity === false) {
+        throw new RuntimeException('Could not identify the existing site.');
+    }
+    $receipt = integrationJson([
+        'format' => 1,
+        'operation' => 'existing-site-file-staging',
+        'original' => $report['original'],
+        'expectedTreeSha256' => $report['expectedTreeSha256'],
+        'sourceIdentitySha256' => hash('sha256', integrationJson([$site, $identity['dev'], $identity['ino']])),
+        'sourceSnapshotSha256' => hash('sha256', integrationJson([$report, $verifiedDigests])),
+        'notInspected' => $report['notInspected'],
+        'changes' => (object) $changes,
+    ]);
+
+    $local = dirname(__DIR__) . '/.local';
+    $root = $local . '/updates';
+    if (pathWithinDirectory($local, $site) || pathWithinDirectory($site, $root)) {
+        throw new RuntimeException('The update staging area must be separate from the existing site.');
+    }
+    integrationDirectory($local, $create);
+    integrationDirectory($root, $create);
+    $lock = fopen($root, 'r');
+    $stage = null;
+    try {
+        if ($lock === false || !flock($lock, $create ? LOCK_EX : LOCK_SH)) {
+            throw new RuntimeException('Could not lock the update staging directory.');
+        }
+        $target = $root . '/' . $name;
+        clearstatcache(true, $target);
+        if (!$create || file_exists($target) || is_link($target)) {
+            verifyIntegratedTarget($target, $receipt, $inventory, 'payload');
+            fwrite(STDOUT, "Verified existing-site staging: $target\n");
+            return;
+        }
+        $directory = $root . '/.fourcms-stage-' . bin2hex(random_bytes(12));
+        if (!mkdir($directory, 0700)) {
+            throw new RuntimeException('Could not create the private update staging directory.');
+        }
+        $stage = $directory;
+        if (!mkdir($stage . '/payload', 0700)) {
+            throw new RuntimeException('Could not create the update payload directory.');
+        }
+        foreach ($payload as $relative => $contents) {
+            $file = $stage . '/payload/' . $relative;
+            if ((!is_dir(dirname($file)) && !mkdir(dirname($file), 0700, true))
+                || file_put_contents($file, $contents) !== strlen($contents)) {
+                throw new RuntimeException('Could not write an update payload file.');
+            }
+        }
+        if (file_put_contents($stage . '/integration.json', $receipt) !== strlen($receipt)) {
+            throw new RuntimeException('Could not write the update receipt.');
+        }
+        verifyIntegratedTarget($stage, $receipt, $inventory, 'payload');
+        clearstatcache(true, $target);
+        if (file_exists($target) || is_link($target) || !rename($stage, $target)) {
+            throw new RuntimeException('Could not publish the staging result at the requested destination.');
+        }
+        $stage = null;
+        fwrite(STDOUT, "Staged existing-site changes: $target\n");
+    } finally {
+        if ($stage !== null) {
+            removeStagingDirectory($stage);
+        }
+        if (is_resource($lock)) {
+            fclose($lock);
+        }
+    }
+}
+
+function integrate(string $archivePath, string $mode, ?string $name, ?string $sitePath): bool
 {
     $archive = readVerifiedArchive($archivePath);
     if (!class_exists(ZipArchive::class)) {
         throw new RuntimeException('Enable the PHP zip extension for staging.');
     }
-    $existing = $mode === '--inspect-existing' ? existingSitePath($name) : null;
+    $existing = $sitePath === null ? null : existingSitePath($sitePath);
     $target = $stage = $lock = null;
     try {
         $parent = realpath(sys_get_temp_dir());
@@ -186,7 +321,7 @@ function integrate(string $archivePath, string $mode, ?string $name): bool
         if ($parent === false) {
             throw new RuntimeException('Could not locate a temporary directory.');
         }
-        if ($existing !== null && ($parent === $existing || str_starts_with($parent, $existing . '/'))) {
+        if ($existing !== null && pathWithinDirectory($parent, $existing)) {
             throw new RuntimeException('Use a temporary directory outside the inspected site.');
         }
         $stagingPath = $parent . '/.fourcms-integrate-' . bin2hex(random_bytes(12));
@@ -215,7 +350,13 @@ function integrate(string $archivePath, string $mode, ?string $name): bool
         ksort($patches, SORT_STRING);
         $archiveDigest = hash('sha256', $archive);
         if ($existing !== null) {
-            return inspectExistingSite($existing, $original, $expected, $manifests, $archiveDigest);
+            [$report, $verifiedDigests] = existingSitePreflight($existing, $original, $expected, $manifests, $archiveDigest);
+            if ($mode === '--inspect-existing') {
+                fwrite(STDOUT, integrationJson($report));
+                return !$report['conflicts'];
+            }
+            stageExistingSite($existing, $name, $mode === '--stage-existing', $report, $verifiedDigests, $plan, $site);
+            return true;
         }
         $receipt = integrationJson([
             'format' => 1,
@@ -265,17 +406,21 @@ function integrate(string $archivePath, string $mode, ?string $name): bool
 }
 
 $mode = $argv[2] ?? '';
-$name = $argv[3] ?? null;
+$namedExistingMode = in_array($mode, ['--stage-existing', '--verify-existing'], true);
+$sitePath = $mode === '--inspect-existing' || $namedExistingMode ? ($argv[3] ?? null) : null;
+$name = $namedExistingMode ? ($argv[4] ?? '') : ($argv[3] ?? '');
 $namedMode = in_array($mode, ['--apply', '--verify'], true);
+$validName = preg_match('/\A[a-z0-9][a-z0-9_-]{0,62}\z/', $name) === 1;
 if (!(($argc === 3 && $mode === '--plan')
-    || ($argc === 4 && $mode === '--inspect-existing' && $name !== '')
-    || ($argc === 4 && $namedMode && preg_match('/\A[a-z0-9][a-z0-9_-]{0,62}\z/', $name)))) {
-    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY)\n");
+    || ($argc === 4 && $mode === '--inspect-existing' && $sitePath !== '')
+    || ($argc === 4 && $namedMode && $validName)
+    || ($argc === 5 && $namedExistingMode && $sitePath !== '' && $validName))) {
+    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME)\n");
     exit(2);
 }
 
 try {
-    exit(integrate($argv[1], $mode, $name) ? 0 : 1);
+    exit(integrate($argv[1], $mode, $name, $sitePath) ? 0 : 1);
 } catch (RuntimeException | JsonException $exception) {
     fwrite(STDERR, $exception->getMessage() . "\n");
     exit(1);

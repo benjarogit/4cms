@@ -49,6 +49,13 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
     config.write_text("<?php throw new RuntimeException('DO NOT LOAD CONFIG');")
     media = site / "data/media/local-user-file"
     media.write_text("PRIVATE DEMO CONTENT")
+    assert "Staged existing-site changes" in run(
+        scripts, "integrate.php", archive, "--stage-existing", site, "current-version")
+    staged = integrated.parent.parent / "updates/current-version"
+    assert json.loads((staged / "integration.json").read_text())["changes"] == {}
+    assert not list((staged / "payload").iterdir())
+    assert "Verified existing-site staging" in run(
+        scripts, "integrate.php", archive, "--verify-existing", site, "current-version")
     retired = [site / "install.php", *site.glob("update_*_to_*.php")]
     optional = [site / "docs/Installation.english.txt", site / "data/database/default/mysqli_default.sql"]
     removed = {path: path.read_bytes() for path in retired + optional}
@@ -92,6 +99,19 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
     try:
         target.write_bytes(previous)
         assert inspect(site)["files"][manifest["path"]] == "recognized-preimage"
+        config.write_text("<?php throw new RuntimeException('DO NOT LOAD CONFIG');")
+        try:
+            assert "Staged existing-site changes" in run(
+                scripts, "integrate.php", archive, "--stage-existing", site, "previous-version")
+            staged = integrated.parent.parent / "updates/previous-version"
+            changes = json.loads((staged / "integration.json").read_text())["changes"]
+            assert changes == {manifest["path"]: {
+                "operation": "replace", "before": digest(previous), "after": digest(current),
+            }}
+            assert (staged / "payload" / manifest["path"]).read_bytes() == current
+            assert target.read_bytes() == previous
+        finally:
+            config.unlink()
         target.write_bytes(b"locally modified managed file")
         readme.unlink()
         context.unlink()
@@ -124,6 +144,105 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
         assert "without symbolic links" in result
     finally:
         alias.unlink()
+
+
+def check_existing_staging(scripts, archive, site):
+    root = scripts.parent / ".local/updates"
+    name = "configured-original"
+    target = root / name
+
+    def stage(status=0):
+        return run(scripts, "integrate.php", archive, "--stage-existing", site, name, status=status)
+
+    def verify(path=site, status=0):
+        return run(scripts, "integrate.php", archive, "--verify-existing", path, name, status=status)
+
+    assert "configuration file" in stage(status=1)
+    assert not target.exists()
+    config = site / "config.php"
+    custom = site / "templates/local-custom.html"
+    media = site / "data/media/local-user-file"
+    setup = site / "install.php"
+    schema = site / "data/database/default/mysqli_default.sql"
+    removed = {path: path.read_bytes() for path in (setup, schema)}
+    for path in removed:
+        path.unlink()
+    config.write_text("<?php throw new RuntimeException('DO NOT LOAD CONFIG');")
+    custom.write_text("custom template")
+    media.write_text("untracked media")
+    before = {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()}
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _: stage(), range(2)))
+        assert sum("Staged existing-site changes" in output for output in results) == 1
+        assert sum("Verified existing-site staging" in output for output in results) == 1
+        assert "Verified existing-site staging" in verify()
+        assert target.stat().st_mode & 0o077 == 0
+        receipt = json.loads((target / "integration.json").read_text())
+        payload = target / "payload"
+        changes = receipt["changes"]
+        assert set(changes) == {str(path.relative_to(payload)) for path in payload.rglob("*") if path.is_file()}
+        assert {"replace", "add"} == {row["operation"] for row in changes.values()}
+        assert all(digest((payload / path).read_bytes()) == row["after"] for path, row in changes.items())
+        assert all(changes[str(path.relative_to(site))]["before"] == data
+                   for path, data in before.items() if str(path.relative_to(site)) in changes)
+        assert not {"config.php", "install.php", "data/database/default/mysqli_default.sql",
+                    "data/media/local-user-file", "templates/local-custom.html"} & changes.keys()
+        assert {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()} == before
+        assert not any(path.exists() for path in removed)
+
+        payload_file = next(path for path in payload.rglob("*") if path.is_file())
+        contents = payload_file.read_bytes()
+        payload_file.write_bytes(b"tampered")
+        assert "files were preserved" in verify(status=1)
+        assert "files were preserved" in stage(status=1)
+        assert payload_file.read_bytes() == b"tampered"
+        payload_file.write_bytes(contents)
+
+        changed = next(path for path, row in changes.items() if row["operation"] == "replace")
+        source = site / changed
+        original = source.read_bytes()
+        try:
+            source.write_bytes(b"custom edit")
+            assert "conflict-free existing-site preflight" in verify(status=1)
+            assert "conflict-free existing-site preflight" in run(
+                scripts, "integrate.php", archive, "--stage-existing", site, "conflict", status=1)
+            assert not (root / "conflict").exists()
+            source.write_bytes((payload / changed).read_bytes())
+            assert "files were preserved" in verify(status=1)
+        finally:
+            source.write_bytes(original)
+
+        moved = site.with_name("relocated")
+        site.rename(moved)
+        try:
+            assert "files were preserved" in verify(moved, status=1)
+        finally:
+            moved.rename(site)
+        assert "Verified existing-site staging" in verify()
+        assert not list(root.glob(".fourcms-stage-*"))
+
+        # Rehearse the payload on this disposable fixture and retain the original inputs for later checks.
+        original_files = {path: (site / path).read_bytes() for path in changes if (site / path).is_file()}
+        try:
+            for path in changes:
+                shutil.copyfile(payload / path, site / path)
+            final = json.loads(run(scripts, "integrate.php", archive, "--inspect-existing", site))
+            assert not final["conflicts"]
+            assert all(final["files"][path] == "current" for path in changes)
+            assert all(digest(path.read_bytes()) == before[path] for path in (config, custom, media))
+            assert not any(path.exists() for path in removed)
+        finally:
+            for path in changes:
+                if path in original_files:
+                    (site / path).write_bytes(original_files[path])
+                else:
+                    (site / path).unlink(missing_ok=True)
+    finally:
+        for path, contents in removed.items():
+            path.write_bytes(contents)
+        for path in (config, custom, media):
+            path.unlink()
 
 
 def check(archive, workspace):
@@ -193,6 +312,7 @@ def check(archive, workspace):
     assert not (integrated / "site/config.php").exists()
     assert not (integrated / "site/integration.json").exists()
     check_existing_sites(scripts, archive, site, integrated, manifests)
+    check_existing_staging(scripts, archive, site)
     assert "Verified existing integration" in run(scripts, "integrate.php", archive, "--verify", "clean-example")
     (integrated / "site/install.php").write_bytes(b"local edit")
     assert "files were preserved" in run(scripts, "integrate.php", archive, "--verify", "clean-example", status=1)
@@ -290,4 +410,4 @@ if __name__ == "__main__":
         raise SystemExit("Usage: python3 dev/tests/integration.py ORIGINAL.zip")
     with tempfile.TemporaryDirectory(prefix="fourcms-integration-") as directory:
         check(Path(sys.argv[1]).resolve(strict=True), Path(directory))
-    print("Archive, integration, staging, existing-site preflight, conflict, dry-run, patch and retry checks passed.")
+    print("Archive, fresh integration, existing-site preflight and staging, conflict, dry-run, patch and retry checks passed.")
