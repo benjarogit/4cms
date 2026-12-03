@@ -126,6 +126,42 @@
     text-decoration: none;
 }
 
+.fourcms-detail-adjacent img {
+    grid-row: 1 / 3;
+    align-self: center;
+    width: clamp(3rem, 6vw, 5rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: var(--gallery-mat);
+    border-radius: .375rem;
+}
+
+.fourcms-detail-adjacent .fourcms-detail-previous:has(img) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: .875rem;
+}
+
+.fourcms-detail-adjacent .fourcms-detail-next:has(img) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: .875rem;
+}
+
+.fourcms-detail-next img {
+    grid-column: 2;
+}
+
+@media (max-width: 36rem) {
+    .fourcms-detail-adjacent {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .25rem;
+    }
+
+    .fourcms-detail-adjacent .fourcms-detail-next {
+        grid-column: 1;
+    }
+}
+
 .fourcms-detail-adjacent a:hover {
     background: var(--gallery-mat);
 }

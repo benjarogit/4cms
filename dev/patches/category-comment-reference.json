@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "ef94d7fd2e9aa63ed9b381094eabc0a48f37366c5e3f9e1ebdb20ba525e6b29e",
+  "after": "08566a2fe24ada3e309cbd574c8957de6e442f7767e8b3e4541545783966f2f7",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -26,7 +26,7 @@
       {
         "offset": 10521,
         "length": 0,
-        "text": "  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
       },
       {
         "offset": 8028,
@@ -123,7 +123,7 @@
       {
         "offset": 10521,
         "length": 0,
-        "text": "  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
       },
       {
         "offset": 8028,
@@ -213,6 +213,11 @@
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
+        "offset": 10967,
+        "length": 0,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 6682,
         "length": 367,
         "text": "    if (!empty($sql_where_query)) {\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1\n              $sql_where_query\n              $cat_id_sql\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n"
@@ -275,6 +280,11 @@
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
+        "offset": 11692,
+        "length": 0,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 4520,
         "length": 134,
         "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
@@ -285,6 +295,18 @@
         "offset": 14994,
         "length": 476,
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+      },
+      {
+        "offset": 11897,
+        "length": 0,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      }
+    ],
+    "ef94d7fd2e9aa63ed9b381094eabc0a48f37366c5e3f9e1ebdb20ba525e6b29e": [
+      {
+        "offset": 11897,
+        "length": 0,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       }
     ]
   }

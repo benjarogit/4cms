@@ -140,6 +140,30 @@ try {
         await evaluate("document.querySelector('.fourcms-category-pagination [rel=prev]').click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '1'");
         console.log("Ten distinct album previews across two pages at", width);
+
+        // Open an interior image and follow its next link back through the previous preview.
+        await expect(images + ".length === 9");
+        await evaluate(images + "[4].closest('a').click()");
+        const nav = "document.querySelector('.fourcms-detail-adjacent')";
+        await expect(nav + "?.querySelectorAll('a img').length === 2");
+        await evaluate(nav + ".scrollIntoView({block:'center'})");
+        await expect("[..." + nav + ".querySelectorAll('img')].every(i => i.alt === '' && i.naturalWidth > 0)");
+        await expect("document.documentElement.scrollWidth <= innerWidth");
+        const neighbors = await evaluate("[..." + nav + ".querySelectorAll('a')].map(link => ["
+            + "decodeURIComponent(new URL(link.querySelector('img').src).pathname.split('/').pop()),"
+            + "link.querySelector('strong').textContent])");
+        assert.equal(neighbors.length, 2);
+        assert.notEqual(neighbors[0][0], neighbors[1][0]);
+        for (const [file, label] of neighbors) assert.equal(expected[file], label);
+        const title = await evaluate("document.querySelector('h1').textContent");
+        const next = nav + ".querySelector('[rel=next]')";
+        const nextTitle = await evaluate(next + ".querySelector('strong').textContent");
+        await evaluate(next + ".click()");
+        await expect("document.querySelector('h1')?.textContent === " + JSON.stringify(nextTitle));
+        await expect(nav + "?.querySelector('[rel=prev] strong')?.textContent === " + JSON.stringify(title));
+        await evaluate(nav + ".querySelector('[rel=prev]').click()");
+        await expect("document.querySelector('h1')?.textContent === " + JSON.stringify(title));
+        console.log("Adjacent previews and return navigation passed at", width);
     }
 } finally {
     browser.kill();

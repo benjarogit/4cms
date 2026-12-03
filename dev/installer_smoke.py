@@ -984,6 +984,11 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         status, fallback, _ = request("/", jar="/tmp/modern-gallery.cookies")
         require(status == 200 and 'class="fourcms-category-cover" src="./data/thumbnails/1811/harbour.png"' in fallback,
                 "A missing newer thumbnail suppressed an available older album cover.")
+        status, detail, _ = request("/details.php?image_id=1811", jar="/tmp/modern-gallery.cookies")
+        neighbor = re.search(r'<nav class="fourcms-detail-adjacent"[^>]*>.*?</nav>', detail, re.DOTALL)
+        require(status == 200 and neighbor and 'Tidal flats' in neighbor[0] and '<img' not in neighbor[0]
+                and 'details.php?image_id=1813' in neighbor[0],
+                "A missing adjacent thumbnail must leave a working text link without a broken preview.")
         query("UPDATE fixture_images SET cat_id=1818,image_thumb_file='nested.png' WHERE image_id=1813;")
         for route in ("/", "/categories.php?cat_id=1811"):
             status, branch, _ = request(route, jar="/tmp/modern-gallery.cookies")
@@ -1148,6 +1153,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             < detail_body.index('class="fourcms-detail-layout"') < detail_body.index('id="comments"')
             < detail_body.index('class="fourcms-detail-tools"')
             and adjacent and re.search(r'href="[^"]*details\.php\?image_id=1813[^"]*" rel="(?:prev|next)"', adjacent[0])
+            and 'src="./data/thumbnails/1811/harbour.png"' in adjacent[0] and 'alt=""' in adjacent[0]
             and detail.count('name="search_keywords"') == 1 and 'name="search_keywords"' not in detail_body
             and account_panel and 'name="user_name"' in account_panel[0] and 'name="user_password"' in account_panel[0],
             "The image detail lost viewer order, shared search or account access.")

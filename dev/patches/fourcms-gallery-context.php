@@ -165,6 +165,18 @@ $site_template->register_vars([
 ]);
 unset($galleryCategoryLabels, $galleryKey, $galleryLabel, $galleryQuery);
 
+// Only use a local thumbnail from an already authorized row. Never substitute the original.
+function fourcmsGalleryLocalPreview(?array $row): string
+{
+    $file = (string)($row['image_thumb_file'] ?? '');
+    $id = (int)($row['cat_id'] ?? 0);
+    if ($id < 1 || $file === '' || basename($file) !== $file || !check_thumb_type($file)) {
+        return '';
+    }
+    $path = get_file_path($file, 'thumb', $id, 0, 0, false);
+    return $path ? htmlspecialchars(dirname($path) . '/' . rawurlencode($file), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
+}
+
 // Resolve one local preview per displayed branch including nested albums.
 function fourcmsGalleryCovers(array $roots, array $children): array
 {
@@ -212,12 +224,9 @@ function fourcmsGalleryCovers(array $roots, array $children): array
             if (isset($covers[$owner])) {
                 continue;
             }
-            $file = $row['image_thumb_file'];
-            $path = basename($file) === $file && check_thumb_type($file)
-                ? get_file_path($file, 'thumb', $id, 0, 0, false)
-                : false;
-            if ($path) {
-                $covers[$owner] = htmlspecialchars($path, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $preview = fourcmsGalleryLocalPreview($row);
+            if ($preview !== '') {
+                $covers[$owner] = $preview;
             } else {
                 $skipped[] = (int)$row['image_id'];
                 $pending[$id] = $owner;
