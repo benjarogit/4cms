@@ -17,3 +17,19 @@ php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 Names have 1–63 characters and use lower-case ASCII letters, digits, underscores and hyphens, beginning with a letter or digit. Both `.local` and `.local/integrations` require owner-only access. A handled failure removes the current staging directory. A process killed during staging can leave a hidden `.fourcms-integrate-*` directory. Determine whether the owning process has exited before removing its staging files.
 
 For a new installation, provide only the `site` directory to the web server in an isolated target environment, for example through a dedicated bind mount. Keep the private parent directories and the integration record outside the web root. A PHP worker running under a separate account needs access through the target environment. Then follow the installation guide. The command covers a fresh file integration from the original archive. Modernizing a running gallery, migrating an existing database, upgrading a configured instance and packaging a distribution have separate requirements.
+
+## File preflight for an existing gallery
+
+Run the preflight against a stable local 4images or 4cms directory. Supply its real path and keep the system temporary directory outside it. Check the directory during a maintenance window or use an unchanged snapshot.
+
+```sh
+php dev/integrate.php /path/to/4images1.11.zip --inspect-existing /path/to/gallery
+```
+
+The JSON report identifies the verified original ZIP and the expected suite tree by SHA-256. It lists known files from the original archive and suite. Each file has a state, and `counts` summarizes the results.
+
+- `original`, `current` and `recognized-preimage` identify exact byte matches to the tested original, current suite output or an input digest listed in a patch manifest.
+- `suite-file-absent` identifies an addition missing from the inspected site. With a readable regular `config.php`, `installer-removed` and `optional-file-absent` record removed installer and update scripts, documentation or default SQL templates permitted by the original setup instructions.
+- `missing`, `modified`, `unsafe` and `unavailable` identify conflicts such as absent originals, local edits, symbolic links or unreadable paths. An unsafe or unreadable configuration path also counts as a conflict. The command exits with status 1 when it reports conflicts, and status 0 if the checked paths have none.
+
+The command writes nothing to the inspected site and reports whether its configuration file is absent, readable or unsafe. The readable state confirms only the presence of a regular readable file. The report lists the excluded scope in `notInspected`, including media directories, untracked paths, the database and configuration contents. A conflict-free report only describes the files checked at that moment. Applying an update still requires a verified backup and a migration and recovery procedure.

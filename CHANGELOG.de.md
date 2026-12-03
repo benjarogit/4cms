@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Lesende Dateiprüfung für bestehende Galerien
+
+2026-12-03 · `4f4270d`
+
+- Der [lokale Integrationsbefehl](docs/INTEGRATION.de.md#dateiprüfung-für-eine-bestehende-galerie) bietet `--inspect-existing SITE_DIRECTORY`. Die Prüfung vergleicht bekannte Dateien mit dem geprüften 4images-Archiv, dem Ergebnis der Suite und den exakten Eingabeprüfsummen aus den Patchmanifesten. Ein JSON-Bericht listet die Dateizustände auf und identifiziert das geprüfte Original und den erwarteten Dateibaum. Bei Konflikten liefert der Befehl einen Fehlerstatus.
+- Bei einer regulären lesbaren Konfigurationsdatei berücksichtigt der Bericht die laut Originalanleitung entfernbaren Installations- und Update-Skripte, Dokumentation und Standard-SQL-Vorlagen. Fehlende Pflichtdateien, unbekannte Inhalte, symbolische Links und unlesbare Pfade werden gemeldet. Der Bericht weist ausgelassene Pfade aus. Die Prüfung liest weder Medien noch Konfigurationsinhalte und schreibt nichts in die untersuchte Galerie.
+- Die Integrationstests bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Geprüft wurden originale und integrierte Dateibäume, ein synthetischer früherer Dateistand mit Prüfsumme im Testmanifest, entfernte Setup-Dateien, lokale Änderungen, fehlende Pflichtdateien und ungültige Verknüpfungen. Der Test bestätigte außerdem, dass ein temporäres Verzeichnis innerhalb der Installation abgelehnt wird. Die aktive lokale Demo bestand die Dateiprüfung. Für ein Update bleiben eine verifizierte Sicherung sowie Verfahren für Migration und Wiederherstellung erforderlich.
+
 ### Verschachtelte Kategorienavigation in der Galeriekopfzeile
 
 2026-12-03 · `3bdd3bb`

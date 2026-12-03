@@ -4,6 +4,8 @@
 
 Der [lokale Integrationsbefehl](INTEGRATION.de.md) erzeugt unter `.local/integrations` einen frischen, separaten Dateibaum. Die HTTP-Testläufe für Einrichtung und Migration verwenden diesen Einstieg. Erhalte die aktive Demo und verwende für Einrichtung und Migration ein isoliertes Ziel.
 
+Die [Dateiprüfung für bestehende Galerien](INTEGRATION.de.md#dateiprüfung-für-eine-bestehende-galerie) verwendet die Code-Revision `4f4270d`. Die Nachweise liegen unter `.local/evidence/existing-site-preflight-*`. Verwende einen lokalen Dateibaum, der sich während der Prüfung nicht ändert. Die erwartete Baumprüfsumme identifiziert das Ergebnis der Suite. Jeder Dateistatus beschreibt den geprüften Stand. Ergänze darauf aufbauend einen Staging-Plan, der geprüfte eigene Daten und den Installationszustand erhält. Verknüpfe die Aktivierung mit passenden Datenbank- und Dateisicherungen und prüfe vor einem produktiven Update die Wiederherstellung in einer isolierten Testinstallation.
+
 Die lokale Galerie enthält sechs geometrische Demobilder in einer Hierarchie aus neun Kategorien, darunter ein leeres Unteralbum und eine Kategorie nur für Administratoren. Der [Demoimport](../dev/demo-gallery/README.md) lässt sich wiederholen. Nutze die isolierten HTTP-Tests für leere Galerien, Rechteänderungen und Fehlerfälle.
 
 Arbeite im lokalen Branch `suite` im 4images-Arbeitsverzeichnis. Lies [Projektregeln](../AGENTS.de.md), [Herkunft der Baseline](UPSTREAM-BASELINE.de.md), [Funktionsmatrix](INVENTORY.de.md), [Architektur](ARCHITECTURE.de.md) und [Status](PROJECT-STATUS.de.md). Die Remotes origin und upstream sind mit deaktivierten Push-URLs eingetragen.

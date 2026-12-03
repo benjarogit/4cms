@@ -4,6 +4,8 @@
 
 The [local integration command](INTEGRATION.md) produces a fresh, separate site under `.local/integrations`. The installation and migration HTTP fixtures use that entry point. Preserve the active demo and use an isolated target for setup and migration.
 
+The [existing-site file preflight](INTEGRATION.md#file-preflight-for-an-existing-gallery) uses code revision `4f4270d`. Evidence is in `.local/evidence/existing-site-preflight-*`. Run it against a stable local directory. Its expected tree digest identifies the suite output, while each file state describes the inspected snapshot. Build on this with an existing-site staging plan that preserves verified custom data and the site's setup state. Tie activation to paired database and file backups and verify recovery on an isolated fixture before any live update.
+
 The local gallery contains six geometric demo images across a nine-category hierarchy, including an empty nested album and an album restricted to administrators. The [demo loader](../dev/demo-gallery/README.md) can repeat the import safely. Use isolated smoke tests for empty sites, permission changes and negative cases.
 
 Start from the local `suite` branch in the 4images workspace. Read [project rules](../AGENTS.md), [baseline provenance](UPSTREAM-BASELINE.md), [feature inventory](INVENTORY.md), [architecture](ARCHITECTURE.md) and [status](PROJECT-STATUS.md). The origin and upstream remotes already exist with disabled push URLs.

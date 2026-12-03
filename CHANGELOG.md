@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Read-only file preflight for existing galleries
+
+2026-12-03 · `4f4270d`
+
+- Added `--inspect-existing SITE_DIRECTORY` to the [local integration command](docs/INTEGRATION.md#file-preflight-for-an-existing-gallery). It compares known files with the verified 4images archive, the suite output and exact input digests from the patch manifests. A single JSON report lists the file states and identifies the verified original and expected tree. Conflicts return a nonzero exit status.
+- With a readable regular configuration file, the report accounts for installer and update scripts, documentation and default SQL templates removed as described in the original setup instructions. Missing required originals, unknown contents, symbolic links and unreadable paths are flagged. The report lists excluded paths and reads no media or configuration contents. The existing site is left untouched.
+- The integration regression suite passed on PHP 8.4.28, 8.5.13 and 8.6.0 with original and integrated trees, a synthetic earlier file state listed in the fixture manifest, post-setup removals, local edits, missing required files and invalid links. It also checked that a temporary directory inside the site is rejected. The active local demo passed the file preflight. Existing installations still need a verified backup and tested migration and recovery procedures before an update can be applied.
+
 ### Nested category navigation in the gallery header
 
 2026-12-03 · `3bdd3bb`

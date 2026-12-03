@@ -17,3 +17,19 @@ php dev/integrate.php /path/to/4images1.11.zip --verify example-run1
 Namen haben 1–63 Zeichen. Sie verwenden kleingeschriebene ASCII-Buchstaben, Ziffern, Unterstriche und Bindestriche und beginnen mit einem Buchstaben oder einer Ziffer. Für `.local` und `.local/integrations` benötigt ausschließlich der Eigentümer Zugriff. Nach einem behandelten Fehler räumt der Befehl das aktuelle Vorbereitungsverzeichnis auf. Ein hart beendeter Prozess kann ein verstecktes Verzeichnis mit dem Namensmuster `.fourcms-integrate-*` hinterlassen. Prüfe vor dem Entfernen, ob der zugehörige Prozess beendet wurde.
 
 Stelle für eine Neuinstallation nur `site` in einer isolierten Zielumgebung für den Webserver bereit, etwa über einen eigenen Bind-Mount. Die privaten Elternverzeichnisse und das Integrationsprotokoll bleiben außerhalb des Webroots. Ein PHP-Prozess mit separatem Konto benötigt Zugriff über die Zielumgebung. Folge danach der Installationsanleitung. Der Befehl deckt die frische Dateiintegration aus dem Originalarchiv ab. Für die Modernisierung einer laufenden Galerie, die Migration einer vorhandenen Datenbank, die Aktualisierung einer eingerichteten Instanz und die Paketierung gelten eigene Anforderungen.
+
+## Dateiprüfung für eine bestehende Galerie
+
+Verwende den tatsächlichen Pfad einer lokalen 4images- oder 4cms-Installation. Das temporäre Systemverzeichnis muss außerhalb der Installation liegen. Verwende ein Wartungsfenster oder einen unveränderten Dateisystemstand, damit sich die Dateien während der Prüfung nicht ändern.
+
+```sh
+php dev/integrate.php /path/to/4images1.11.zip --inspect-existing /path/to/gallery
+```
+
+Der JSON-Bericht identifiziert die geprüfte Original-ZIP und den erwarteten Dateibaum der Suite per SHA-256. Er listet die bekannten Dateien aus Originalarchiv und Suite auf. Jede Datei bekommt einen Status, und `counts` fasst die Ergebnisse zusammen.
+
+- `original`, `current` und `recognized-preimage` stehen für bytegenaue Treffer mit dem geprüften Original, dem aktuellen Ergebnis der Suite oder einer im Patchmanifest hinterlegten Eingabeprüfsumme.
+- `suite-file-absent` zeigt fehlende Dateien an, die die Suite ergänzt. Bei einer regulären lesbaren `config.php` erfassen `installer-removed` und `optional-file-absent` entfernte Installations- und Update-Skripte, Dokumentation oder Standard-SQL-Vorlagen entsprechend der Originalanleitung.
+- `missing`, `modified`, `unsafe` und `unavailable` kennzeichnen Konflikte wie fehlende Originaldateien, lokale Änderungen, symbolische Links oder unlesbare Pfade. Ein unsicherer oder unlesbarer Konfigurationspfad zählt ebenfalls als Konflikt. Der Befehl endet bei gemeldeten Konflikten mit Status 1 und bei konfliktfreien geprüften Pfaden mit Status 0.
+
+Der Befehl schreibt nichts in die untersuchte Installation und meldet, ob die Konfigurationsdatei fehlt, lesbar ist oder einen unsicheren Pfad hat. Der Status für eine lesbare Datei bestätigt nur das Vorhandensein einer regulären lesbaren Datei. Unter `notInspected` nennt der Bericht die ausgelassenen Bereiche, darunter Medienverzeichnisse, zusätzliche Pfade, Datenbank und Konfigurationsinhalte. Ein konfliktfreier Bericht beschreibt die zum Prüfzeitpunkt untersuchten Dateien. Für ein Update sind weiterhin eine verifizierte Sicherung und ein Verfahren für Migration und Wiederherstellung erforderlich.
