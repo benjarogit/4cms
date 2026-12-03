@@ -64,7 +64,7 @@ function fourcmsAdminGroups(): array
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],
-        ], 'images'],
+        ], 'images', [0 => $lang['nav_categories_main'], 2 => $lang['nav_images_main']]],
         [$labels[13], [
             [$lang['nav_images_validate'], 'validateimages.php?action=validateimages'],
             [$lang['nav_comments_edit'], 'comments.php?action=modifycomments'],
@@ -242,15 +242,22 @@ function fourcmsAdminOpen(): void
                     <?php fourcmsAdminIcon('overview'); ?>
                     <span><?= $escape($overview) ?></span>
                 </a>
-                <?php foreach ($groups as [$group, $links, $section]): ?>
-                    <?php $activeSection = $section === $currentSection; ?>
-                    <details name="fourcms-acp-navigation" class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>">
+                <?php foreach ($groups as $entry): ?>
+                    <?php
+                    [$group, $links, $section] = $entry;
+                    $subheadings = $entry[3] ?? [];
+                    $activeSection = $section === $currentSection;
+                    ?>
+                    <details name="fourcms-acp-navigation" class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>"<?= $activeSection ? ' open' : '' ?>>
                         <summary<?= $activeSection ? ' aria-current="true"' : '' ?>>
                             <?php fourcmsAdminIcon($section); ?>
                             <span><?= $escape($group) ?></span>
                         </summary>
                         <div class="fourcms-acp-group-links">
-                            <?php foreach ($links as [$label, $path]): ?>
+                            <?php foreach ($links as $index => [$label, $path]): ?>
+                                <?php if (isset($subheadings[$index])): ?>
+                                    <p class="fourcms-acp-subheading"><?= $escape($subheadings[$index]) ?></p>
+                                <?php endif; ?>
                                 <a class="fourcms-acp-link" href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $path, '&')) ?>"<?= $path === $currentRoute ? ($exactRoute ? ' aria-current="page"' : ' aria-current="location"') : '' ?>><?= $escape($label) ?></a>
                             <?php endforeach; ?>
                         </div>

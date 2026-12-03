@@ -1144,6 +1144,15 @@ def check_dashboard(request, query, site):
             and "<span>Moderation</span>" in navigation[1]
             and not re.search(r'<details\b[^>]*\bclass="fourcms-acp-group[^"]*"[^>]*\bopen\b', navigation[1]),
             "The ACP needs one task navigation with unobstructed content on entry.")
+    status, category, _ = request("/admin/categories.php?action=modifycats")
+    category_nav = re.search(r'<nav aria-label="Administration">(.*?)</nav>', category, re.DOTALL)
+    require(status == 200 and category_nav
+            and '<details name="fourcms-acp-navigation" class="fourcms-acp-group fourcms-acp-group-active" open>' in category_nav[1]
+            and category_nav[1].count('aria-current="page"') == 1
+            and 'categories.php?action=modifycats" aria-current="page"' in category_nav[1]
+            and '<p class="fourcms-acp-subheading">Categories</p>' in category_nav[1]
+            and '<p class="fourcms-acp-subheading">Images</p>' in category_nav[1],
+            "The category deep link did not open a single active branch or retain the library subdivisions.")
     require(request("/admin/fourcms-admin-dashboard.php")[0] == 404,
             "The dashboard module was served outside the shared administration entry.")
     status, signin, _ = request("/admin/home.php", jar="/tmp/dashboard-guest.cookies")
