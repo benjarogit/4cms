@@ -122,6 +122,71 @@ function pathWithinDirectory(string $path, string $directory): bool
     return false;
 }
 
+function updateArtifactRoot(string $site, bool $create): string
+{
+    $local = dirname(__DIR__) . '/.local';
+    $root = $local . '/updates';
+    if (pathWithinDirectory($local, $site) || pathWithinDirectory($site, $root)) {
+        throw new RuntimeException('The update staging area must be separate from the existing site.');
+    }
+    integrationDirectory($local, $create);
+    return integrationDirectory($root, $create);
+}
+
+function updateSourceIdentity(string $site): string
+{
+    $identity = stat($site);
+    if ($identity === false) {
+        throw new RuntimeException('Could not identify the existing site.');
+    }
+    return hash('sha256', integrationJson([$site, $identity['dev'], $identity['ino']]));
+}
+
+function existingStageReceipt(string $site, array $report, string $snapshot, array $changes): string
+{
+    return integrationJson([
+        'format' => 1,
+        'operation' => 'existing-site-file-staging',
+        'original' => $report['original'],
+        'expectedTreeSha256' => $report['expectedTreeSha256'],
+        'sourceIdentitySha256' => updateSourceIdentity($site),
+        'sourceSnapshotSha256' => $snapshot,
+        'notInspected' => $report['notInspected'],
+        'changes' => (object) $changes,
+    ]);
+}
+
+function existingCheckpointReceipt(string $stagingReceipt, array $entries): string
+{
+    return integrationJson([
+        'format' => 1,
+        'operation' => 'existing-site-file-checkpoint',
+        'stagingReceiptSha256' => hash('sha256', $stagingReceipt),
+        'files' => (object) $entries,
+    ]);
+}
+
+function existingFileChange(string $state, ?string $before, string $after): ?array
+{
+    return match ($state) {
+        'original', 'recognized-preimage', 'suite-file-absent' => [
+            'operation' => $before === null ? 'add' : 'replace',
+            'before' => $before,
+            'after' => $after,
+        ],
+        'current', 'installer-removed', 'optional-file-absent' => null,
+        default => throw new RuntimeException('Could not establish an existing-site file operation.'),
+    };
+}
+
+function addUpdateInventoryFile(array &$inventory, string $path, string $digest): void
+{
+    $inventory[$path] = $digest;
+    for ($directory = dirname($path); $directory !== '.'; $directory = dirname($directory)) {
+        $inventory[$directory] = null;
+    }
+}
+
 function existingSitePreflight(string $site, array $original, array $expected, array $manifests, string $archiveDigest): array
 {
     $managed = array_column($manifests, null, 'path');
@@ -298,18 +363,10 @@ function prepareFileCheckpoint(string $site, string $root, string $target, strin
             'gid' => $metadata['gid'],
         ];
         $originalFiles[$relative] = $contents;
-        $inventory[$relative] = $change['before'];
-        for ($directory = dirname($relative); $directory !== '.'; $directory = dirname($directory)) {
-            $inventory[$directory] = null;
-        }
+        addUpdateInventoryFile($inventory, $relative, $change['before']);
     }
     ksort($inventory, SORT_STRING);
-    $receipt = integrationJson([
-        'format' => 1,
-        'operation' => 'existing-site-file-checkpoint',
-        'stagingReceiptSha256' => hash('sha256', $stagingReceipt),
-        'files' => (object) $entries,
-    ]);
+    $receipt = existingCheckpointReceipt($stagingReceipt, $entries);
     $checkpoint = $target . '.checkpoint';
     clearstatcache(true, $checkpoint);
     if (!$create || file_exists($checkpoint) || is_link($checkpoint)) {
@@ -332,6 +389,7 @@ function stageExistingSite(
     array $verifiedDigests,
     array $plan,
     string $archiveSite,
+    array $expected,
 ): void {
     if ($report['conflicts'] || $report['config'] !== 'file') {
         throw new RuntimeException('An update artifact requires a readable regular configuration file and a conflict-free existing-site preflight.');
@@ -340,59 +398,32 @@ function stageExistingSite(
     $changes = $payload = $inventory = [];
     foreach ($plan as $path => $patch) {
         $relative = substr($path, strlen($archiveSite) + 1);
-        $state = $report['files'][$relative] ?? null;
-        if (in_array($state, ['current', 'installer-removed', 'optional-file-absent'], true)) {
+        $change = existingFileChange($report['files'][$relative] ?? '', $verifiedDigests[$relative] ?? null, $expected[$relative]);
+        if ($change === null) {
             continue;
-        }
-        if (!in_array($state, ['original', 'recognized-preimage', 'suite-file-absent'], true)) {
-            throw new RuntimeException('Could not establish an existing-site operation for: ' . $relative);
         }
         $directory = dirname($relative);
         $parent = $directory === '.' ? $site : $site . '/' . $directory;
         if (realpath($parent) !== $parent || !is_dir($parent)) {
             throw new RuntimeException('The target directory is missing or unsafe: ' . $directory);
         }
-        $before = $verifiedDigests[$relative] ?? null;
         // Even when the verified archive already contains the target bytes, a
         // recognized earlier suite component can still need that target.
         $contents = $patch['contents'] ?? file_get_contents($path);
-        if ($contents === false) {
+        if ($contents === false || hash('sha256', $contents) !== $change['after']) {
             throw new RuntimeException('Could not read the verified target bytes: ' . $relative);
         }
-        $after = hash('sha256', $contents);
-        $changes[$relative] = ['operation' => $before === null ? 'add' : 'replace', 'before' => $before, 'after' => $after];
+        $changes[$relative] = $change;
         $payload[$relative] = $contents;
-        $inventory[$relative] = $after;
-        for (; $directory !== '.'; $directory = dirname($directory)) {
-            $inventory[$directory] = null;
-        }
+        addUpdateInventoryFile($inventory, $relative, $change['after']);
     }
     ksort($changes, SORT_STRING);
     ksort($inventory, SORT_STRING);
-    $identity = stat($site);
-    if ($identity === false) {
-        throw new RuntimeException('Could not identify the existing site.');
-    }
-    $receipt = integrationJson([
-        'format' => 1,
-        'operation' => 'existing-site-file-staging',
-        'original' => $report['original'],
-        'expectedTreeSha256' => $report['expectedTreeSha256'],
-        'sourceIdentitySha256' => hash('sha256', integrationJson([$site, $identity['dev'], $identity['ino']])),
-        'sourceSnapshotSha256' => hash('sha256', integrationJson([$report, $verifiedDigests])),
-        'notInspected' => $report['notInspected'],
-        'changes' => (object) $changes,
-    ]);
+    $receipt = existingStageReceipt($site, $report, hash('sha256', integrationJson([$report, $verifiedDigests])), $changes);
 
-    $local = dirname(__DIR__) . '/.local';
-    $root = $local . '/updates';
-    if (pathWithinDirectory($local, $site) || pathWithinDirectory($site, $root)) {
-        throw new RuntimeException('The update staging area must be separate from the existing site.');
-    }
     $create = $mode === '--stage-existing';
     $checkpoint = $mode === '--checkpoint-existing';
-    integrationDirectory($local, $create);
-    integrationDirectory($root, $create);
+    $root = updateArtifactRoot($site, $create);
     $lock = fopen($root, 'r');
     try {
         if ($lock === false || !flock($lock, $create || $checkpoint ? LOCK_EX : LOCK_SH)) {
@@ -414,6 +445,167 @@ function stageExistingSite(
         }
         publishUpdateArtifact($root, $target, $receipt, $payload, $inventory, 'payload');
         fwrite(STDOUT, "Staged existing-site changes: $target\n");
+    } finally {
+        if (is_resource($lock)) {
+            fclose($lock);
+        }
+    }
+}
+
+function readUpdateReceipt(string $artifact): string
+{
+    integrationDirectory($artifact, false);
+    if (existingSiteEntry($artifact, 'integration.json') !== 'file') {
+        throw new RuntimeException('An update artifact receipt is missing or unsafe.');
+    }
+    $receipt = file_get_contents($artifact . '/integration.json', length: 1048577);
+    if ($receipt === false || strlen($receipt) > 1048576) {
+        throw new RuntimeException('Could not read the bounded update artifact receipt.');
+    }
+    return $receipt;
+}
+
+function recoveryFileState(string $site, string $path, array $checkpoint, ?string $digest): string
+{
+    $parent = dirname($site . '/' . $path);
+    if (realpath($parent) !== $parent || !is_dir($parent)) {
+        return 'unexpected';
+    }
+    if ($checkpoint['before'] === null && existingSiteEntry($site, $path) === 'absent') {
+        return 'before';
+    }
+    if ($digest === null || ($digest !== $checkpoint['before'] && $digest !== $checkpoint['after'])) {
+        return 'unexpected';
+    }
+    if ($checkpoint['before'] !== null) {
+        $metadata = stat($site . '/' . $path);
+        if ($metadata === false || ($metadata['mode'] & 07777) !== $checkpoint['mode']
+            || $metadata['uid'] !== $checkpoint['uid'] || $metadata['gid'] !== $checkpoint['gid']) {
+            return 'metadata-conflict';
+        }
+    }
+    return $digest === $checkpoint['before'] ? 'before' : 'after';
+}
+
+function inspectUpdateRecovery(
+    string $site,
+    string $name,
+    array $report,
+    array $verifiedDigests,
+    array $original,
+    array $expected,
+    array $manifests,
+): bool {
+    $root = updateArtifactRoot($site, false);
+    $target = $root . '/' . $name;
+    $checkpoint = $target . '.checkpoint';
+    $lock = fopen($root, 'r');
+    try {
+        if ($lock === false || !flock($lock, LOCK_SH)) {
+            throw new RuntimeException('Could not lock the update staging directory.');
+        }
+        $stageReceipt = readUpdateReceipt($target);
+        $backupReceipt = readUpdateReceipt($checkpoint);
+        $stage = json_decode($stageReceipt, true, flags: JSON_THROW_ON_ERROR);
+        $backup = json_decode($backupReceipt, true, flags: JSON_THROW_ON_ERROR);
+        if (($stage['format'] ?? null) !== 1 || ($stage['operation'] ?? null) !== 'existing-site-file-staging'
+            || ($stage['original'] ?? null) !== $report['original']
+            || ($stage['expectedTreeSha256'] ?? null) !== $report['expectedTreeSha256']
+            || ($stage['sourceIdentitySha256'] ?? null) !== updateSourceIdentity($site)
+            || !is_string($stage['sourceSnapshotSha256'] ?? null)
+            || preg_match('/\A[0-9a-f]{64}\z/', $stage['sourceSnapshotSha256']) !== 1) {
+            throw new RuntimeException('The staged receipt does not match the source, archive or expected suite.');
+        }
+        if (($backup['format'] ?? null) !== 1 || ($backup['operation'] ?? null) !== 'existing-site-file-checkpoint'
+            || ($backup['stagingReceiptSha256'] ?? null) !== hash('sha256', $stageReceipt)
+            || !is_array($stage['changes'] ?? null) || !is_array($backup['files'] ?? null)
+            || array_keys($stage['changes']) !== array_keys($backup['files'])) {
+            throw new RuntimeException('The checkpoint receipt does not match the staged update.');
+        }
+
+        $managed = array_column($manifests, null, 'path');
+        $payloadTree = $backupTree = $states = $normalizedChanges = $normalizedBackup = [];
+        $baseline = $report;
+        $beforeDigests = $verifiedDigests;
+        foreach ($stage['changes'] as $path => $change) {
+            $manifest = $managed[$path] ?? null;
+            $entry = $backup['files'][$path];
+            $stock = $original[$path] ?? null;
+            $before = $change['before'] ?? null;
+            $after = $change['after'] ?? null;
+            $recognized = is_string($before) && ($before === $stock
+                || isset($manifest['inputs'][$before]) || in_array($before, $manifest['replaceInputs'] ?? [], true));
+            if ($manifest === null || !isset($report['files'][$path]) || !is_string($after)
+                || $after !== $expected[$path] || $before === $after
+                || !is_array($change) || !array_key_exists('before', $change)
+                || !is_array($entry) || !array_key_exists('before', $entry)
+                || $before !== $entry['before'] || $after !== ($entry['after'] ?? null)
+                || !(($before === null && $stock === null && ($change['operation'] ?? null) === 'add')
+                    || ($recognized && ($change['operation'] ?? null) === 'replace'
+                        && is_int($entry['mode'] ?? null) && $entry['mode'] >= 0 && $entry['mode'] <= 07777
+                        && is_int($entry['uid'] ?? null) && $entry['uid'] >= 0
+                        && is_int($entry['gid'] ?? null) && $entry['gid'] >= 0))) {
+                throw new RuntimeException('An update artifact lists a file change outside the verified patch plan.');
+            }
+            $normalizedChanges[$path] = ['operation' => $change['operation'], 'before' => $before, 'after' => $after];
+            $normalizedBackup[$path] = ['before' => $before, 'after' => $after];
+            addUpdateInventoryFile($payloadTree, $path, $after);
+            if ($before === null) {
+                $baseline['files'][$path] = 'suite-file-absent';
+                unset($beforeDigests[$path]);
+            } else {
+                addUpdateInventoryFile($backupTree, $path, $before);
+                $baseline['files'][$path] = $before === $stock ? 'original' : 'recognized-preimage';
+                $beforeDigests[$path] = $before;
+                $normalizedBackup[$path] += ['mode' => $entry['mode'], 'uid' => $entry['uid'], 'gid' => $entry['gid']];
+            }
+            $states[$path] = recoveryFileState($site, $path, $entry, $verifiedDigests[$path] ?? null);
+        }
+        ksort($payloadTree, SORT_STRING);
+        ksort($backupTree, SORT_STRING);
+        ksort($normalizedChanges, SORT_STRING);
+        ksort($normalizedBackup, SORT_STRING);
+        $snapshot = $stage['sourceSnapshotSha256'];
+        if ($stageReceipt !== existingStageReceipt($site, $report, $snapshot, $normalizedChanges)
+            || $backupReceipt !== existingCheckpointReceipt($stageReceipt, $normalizedBackup)) {
+            throw new RuntimeException('An update artifact receipt differs from the canonical format.');
+        }
+        verifyIntegratedTarget($target, $stageReceipt, $payloadTree, 'payload');
+        verifyIntegratedTarget($checkpoint, $backupReceipt, $backupTree, 'originals');
+
+        $baseline['counts'] = array_count_values($baseline['files']);
+        ksort($baseline['counts'], SORT_STRING);
+        ksort($beforeDigests, SORT_STRING);
+        $baseline['conflicts'] = false; // A staging receipt requires a conflict-free source.
+        $matches = hash('sha256', integrationJson([$baseline, $beforeDigests])) === $snapshot;
+        if ($matches) {
+            $complete = [];
+            foreach ($managed as $path => $manifest) {
+                $change = existingFileChange($baseline['files'][$path] ?? '', $beforeDigests[$path] ?? null, $expected[$path]);
+                if ($change !== null) {
+                    $complete[$path] = $change;
+                }
+            }
+            ksort($complete, SORT_STRING);
+            if ($complete !== $normalizedChanges) {
+                throw new RuntimeException('The staged file changes do not cover the verified starting state.');
+            }
+        }
+        $counts = array_count_values($states);
+        ksort($counts, SORT_STRING);
+        $conflicts = !$matches || isset($counts['unexpected']) || isset($counts['metadata-conflict']);
+        fwrite(STDOUT, integrationJson([
+            'format' => 1,
+            'operation' => 'existing-site-recovery-inspection',
+            'stagingReceiptSha256' => hash('sha256', $stageReceipt),
+            'checkpointReceiptSha256' => hash('sha256', $backupReceipt),
+            'otherInspectedFilesMatch' => $matches,
+            'conflicts' => $conflicts,
+            'notInspected' => $report['notInspected'],
+            'counts' => (object) $counts,
+            'files' => (object) $states,
+        ]));
+        return !$conflicts;
     } finally {
         if (is_resource($lock)) {
             fclose($lock);
@@ -481,7 +673,10 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
                 fwrite(STDOUT, integrationJson($report));
                 return !$report['conflicts'];
             }
-            stageExistingSite($existing, $name, $mode, $report, $verifiedDigests, $plan, $site);
+            if ($mode === '--inspect-recovery') {
+                return inspectUpdateRecovery($existing, $name, $report, $verifiedDigests, $original, $expected, $manifests);
+            }
+            stageExistingSite($existing, $name, $mode, $report, $verifiedDigests, $plan, $site, $expected);
             return true;
         }
         $receipt = integrationJson([
@@ -532,7 +727,9 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
 }
 
 $mode = $argv[2] ?? '';
-$namedExistingMode = in_array($mode, ['--stage-existing', '--verify-existing', '--checkpoint-existing', '--verify-checkpoint'], true);
+$namedExistingMode = in_array($mode, [
+    '--stage-existing', '--verify-existing', '--checkpoint-existing', '--verify-checkpoint', '--inspect-recovery',
+], true);
 $sitePath = $mode === '--inspect-existing' || $namedExistingMode ? ($argv[3] ?? null) : null;
 $name = $namedExistingMode ? ($argv[4] ?? '') : ($argv[3] ?? '');
 $namedMode = in_array($mode, ['--apply', '--verify'], true);
@@ -541,7 +738,7 @@ if (!(($argc === 3 && $mode === '--plan')
     || ($argc === 4 && $mode === '--inspect-existing' && $sitePath !== '')
     || ($argc === 4 && $namedMode && $validName)
     || ($argc === 5 && $namedExistingMode && $sitePath !== '' && $validName))) {
-    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME)\n");
+    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME | --inspect-recovery SITE_DIRECTORY NAME)\n");
     exit(2);
 }
 

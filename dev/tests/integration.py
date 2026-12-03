@@ -164,6 +164,9 @@ def check_existing_staging(scripts, archive, site):
     def verify_checkpoint(status=0):
         return run(scripts, "integrate.php", archive, "--verify-checkpoint", site, name, status=status)
 
+    def inspect_recovery(status=0):
+        return json.loads(run(scripts, "integrate.php", archive, "--inspect-recovery", site, name, status=status))
+
     assert "configuration file" in stage(status=1)
     assert not target.exists()
     config = site / "config.php"
@@ -222,6 +225,9 @@ def check_existing_staging(scripts, archive, site):
         recovery = json.loads((checkpoint / "integration.json").read_text())
         assert recovery["stagingReceiptSha256"] == digest((target / "integration.json").read_bytes())
         assert set(recovery["files"]) == set(changes)
+        initial_recovery = inspect_recovery()
+        assert initial_recovery["counts"] == {"before": len(changes)}
+        assert initial_recovery["otherInspectedFilesMatch"] and not initial_recovery["conflicts"]
         assert {str(path.relative_to(saved)) for path in saved.rglob("*") if path.is_file()} == {
             path for path, row in changes.items() if row["operation"] == "replace"
         }
@@ -238,31 +244,90 @@ def check_existing_staging(scripts, archive, site):
 
         changed = next(path for path, row in changes.items() if row["operation"] == "replace")
         source = site / changed
+        added = next(path for path, row in changes.items() if row["operation"] == "add")
+        staging_receipt = target / "integration.json"
+        checkpoint_receipt = checkpoint / "integration.json"
+        stage_bytes = staging_receipt.read_bytes()
+        backup_bytes = checkpoint_receipt.read_bytes()
+        omitted_payload = payload / added
+        omitted_bytes = omitted_payload.read_bytes()
+        try:
+            checkpoint_receipt.write_bytes(backup_bytes.replace(b'"format": 1,', b'"format": 1,\n    "format": 1,', 1))
+            assert "canonical format" in run(
+                scripts, "integrate.php", archive, "--inspect-recovery", site, name, status=1)
+
+            # Even a pair of well-formed receipts with matching hashes must cover the entire staged plan.
+            reduced_stage = json.loads(stage_bytes)
+            reduced_backup = json.loads(backup_bytes)
+            reduced_stage["changes"].pop(added)
+            reduced_backup["files"].pop(added)
+            staging_receipt.write_text(json.dumps(reduced_stage, indent=4) + "\n")
+            reduced_backup["stagingReceiptSha256"] = digest(staging_receipt.read_bytes())
+            checkpoint_receipt.write_text(json.dumps(reduced_backup, indent=4) + "\n")
+            omitted_payload.unlink()
+            parent = omitted_payload.parent
+            while parent != payload and not any(parent.iterdir()):
+                parent.rmdir()
+                parent = parent.parent
+            assert "do not cover the verified starting state" in run(
+                scripts, "integrate.php", archive, "--inspect-recovery", site, name, status=1)
+        finally:
+            staging_receipt.write_bytes(stage_bytes)
+            checkpoint_receipt.write_bytes(backup_bytes)
+            omitted_payload.parent.mkdir(parents=True, exist_ok=True)
+            omitted_payload.write_bytes(omitted_bytes)
+
         source.chmod(before_modes[source] ^ 0o100)
         assert "files were preserved" in verify_checkpoint(status=1)
+        wrong_mode = inspect_recovery(status=1)
+        assert wrong_mode["files"][changed] == "metadata-conflict"
+        assert wrong_mode["otherInspectedFilesMatch"] and wrong_mode["conflicts"]
         source.chmod(before_modes[source])
         backup = saved / changed
         original = source.read_bytes()
         backup.write_bytes(b"tampered checkpoint")
         assert "files were preserved" in verify_checkpoint(status=1)
         assert "files were preserved" in create_checkpoint(status=1)
+        assert "files were preserved" in run(
+            scripts, "integrate.php", archive, "--inspect-recovery", site, name, status=1)
         assert backup.read_bytes() == b"tampered checkpoint"
         backup.write_bytes(original)
         try:
             source.write_bytes(b"custom edit")
+            edited = inspect_recovery(status=1)
+            assert edited["files"][changed] == "unexpected"
+            assert edited["otherInspectedFilesMatch"] and edited["conflicts"]
             assert "conflict-free existing-site preflight" in verify(status=1)
             assert "conflict-free existing-site preflight" in run(
                 scripts, "integrate.php", archive, "--stage-existing", site, "conflict", status=1)
             assert not (root / "conflict").exists()
             source.write_bytes((payload / changed).read_bytes())
             assert "files were preserved" in verify(status=1)
+            shutil.copyfile(payload / added, site / added)
+            partial = inspect_recovery()
+            assert partial["counts"] == {"after": 2, "before": len(changes) - 2}
+            assert partial["files"][changed] == partial["files"][added] == "after"
+            assert not partial["conflicts"] and partial["otherInspectedFilesMatch"]
+
+            other = site / "README.md"
+            other_bytes = other.read_bytes()
+            other.write_bytes(b"modified outside the managed update")
+            try:
+                drift = inspect_recovery(status=1)
+                assert not drift["otherInspectedFilesMatch"] and drift["conflicts"]
+                assert drift["counts"] == partial["counts"]
+            finally:
+                other.write_bytes(other_bytes)
         finally:
             source.write_bytes(original)
+            (site / added).unlink(missing_ok=True)
 
         moved = site.with_name("relocated")
         site.rename(moved)
         try:
             assert "files were preserved" in verify(moved, status=1)
+            assert "does not match the source" in run(
+                scripts, "integrate.php", archive, "--inspect-recovery", moved, name, status=1)
         finally:
             moved.rename(site)
         assert "Verified existing-site staging" in verify()
@@ -275,6 +340,7 @@ def check_existing_staging(scripts, archive, site):
             final = json.loads(run(scripts, "integrate.php", archive, "--inspect-existing", site))
             assert not final["conflicts"]
             assert all(final["files"][path] == "current" for path in changes)
+            assert inspect_recovery()["counts"] == {"after": len(changes)}
             assert all(digest(path.read_bytes()) == before[path] for path in (config, custom, media))
             assert not any(path.exists() for path in removed)
             assert "files were preserved" in verify_checkpoint(status=1)
@@ -287,6 +353,7 @@ def check_existing_staging(scripts, archive, site):
                     (site / path).unlink(missing_ok=True)
         assert {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()} == before
         assert "Verified existing-site file checkpoint" in verify_checkpoint()
+        assert inspect_recovery() == initial_recovery
     finally:
         for path, contents in removed.items():
             path.write_bytes(contents)
@@ -459,4 +526,4 @@ if __name__ == "__main__":
         raise SystemExit("Usage: python3 dev/tests/integration.py ORIGINAL.zip")
     with tempfile.TemporaryDirectory(prefix="fourcms-integration-") as directory:
         check(Path(sys.argv[1]).resolve(strict=True), Path(directory))
-    print("Archive, fresh integration, existing-site staging and checkpoint recovery rehearsal, conflict and retry checks passed.")
+    print("Archive, fresh integration, staging, checkpoint and interrupted-update inspection checks passed.")
