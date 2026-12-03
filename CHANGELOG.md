@@ -8,13 +8,21 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Managed-file activation and rollback for an existing gallery
+
+2026-12-03 · `694d453`
+
+- Added `--activate-existing` and `--rollback-existing` for a gallery in a maintenance window. Both commands validate the source and artifact pair under an exclusive lock, process files still in the starting state for that direction, and verify the resulting file inventory. Running the same command again after a verified completion reports zero changed files. [Integration guide](docs/INTEGRATION.md#activate-or-roll-back-the-managed-files)
+- Replacements retain the recorded Unix mode and numeric owner and group. New checkpoints record those attributes for additions. Before deleting an added file, rollback checks that its bytes and metadata still match. A hard-link probe confirms that directories with pending writes share the mount of the private artifact directory. Each managed file is published atomically. Legacy checkpoints remain readable. Write commands involving additions require the recorded addition metadata.
+- CLI regression tests on PHP 8.4.28, 8.5.13 and 8.6.0 resumed a mixed update, tested concurrent activation and rolled back the resulting files to their prior hashes and modes. A separate Linux test rejected distinct bind mounts on the same device before changing the gallery files. Configuration, media and custom templates stayed intact. The commands cover managed files. Database, configuration and media migration, website acceptance and production cutover still require separate verification.
+
 ### Read-only diagnosis of interrupted file updates
 
 2026-12-03 · `87ff604`
 
 - Added `--inspect-recovery` for an existing staging result and its file checkpoint. It verifies the source identity, original archive, current suite file tree, both receipts and all staged and backed-up bytes. It reconstructs the inspected pre-update file state and checks the complete planned change set when that state matches the saved snapshot. [Integration guide](docs/INTEGRATION.md#inspect-an-interrupted-file-update)
 - The JSON report distinguishes files that match the original or staged bytes, unexpected states and metadata conflicts on replacements. It also flags drift in the remaining inspected file state. The command leaves the inspected site and update artifacts untouched. Configuration contents, database, media and untracked paths remain outside the inspection.
-- Regression tests on PHP 8.4.28, 8.5.13 and 8.6.0 covered original, partially copied and fully copied states, exact recovery in the disposable fixture, unknown file bytes, changed mode, unrelated file drift, a moved source, corrupted backup bytes, duplicate JSON keys and a change omitted from both receipts. The active demo's artifact pair verified with zero changes. Automated activation and recovery remain open.
+- Regression tests on PHP 8.4.28, 8.5.13 and 8.6.0 covered original, partially copied and fully copied states, exact recovery in the disposable fixture, unknown file bytes, changed mode, unrelated file drift, a moved source, corrupted backup bytes, duplicate JSON keys and a change omitted from both receipts. The active demo's artifact pair verified with zero changes. This revision added the diagnostic step before the subsequent write commands.
 
 ### Backup of managed files before an existing-gallery update
 
@@ -22,7 +30,7 @@ The current development baseline and test results are recorded below. A public p
 
 - Added `--checkpoint-existing` and `--verify-checkpoint`. The commands recheck the pre-update source and the staged payload, then verify or create the associated private checkpoint. Its receipt ties it to the staged receipt and records exact original file hashes, modes and numeric owners and groups for replacements. Intended additions have no original copy. [Integration guide](docs/INTEGRATION.md#create-and-verify-a-file-checkpoint-before-activation)
 - Checkpoint creation and staging share a lock. Artifact publication verifies the stored files and synchronizes them and their directories before a same-filesystem rename. It then synchronizes the publication directory and its parents. Existing checkpoint bytes are preserved if a source, payload or backup no longer verifies. Configuration, media and database backups remain separate.
-- CLI regression tests passed on PHP 8.4.28, 8.5.13 and 8.6.0. After copying the payload, the test fixture restored the backed-up bytes and modes and removed added files. It checked the full file inventory against the initial one and verified the checkpoint again. It also covered concurrent checkpoint creation, altered backup bytes, source mode changes and a modified staged payload. The current demo had zero file changes. CLI checkpoint verification is for the pre-update state. Automated activation and recovery after interruption remain open.
+- CLI regression tests passed on PHP 8.4.28, 8.5.13 and 8.6.0. After copying the payload, the test fixture restored the backed-up bytes and modes and removed added files. It checked the full file inventory against the initial one and verified the checkpoint again. It also covered concurrent checkpoint creation, altered backup bytes, source mode changes and a modified staged payload. The current demo had zero file changes. This revision added checkpoint verification for the pre-update state.
 
 ### Private staging for existing-gallery file changes
 
