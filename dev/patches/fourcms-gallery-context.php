@@ -8,6 +8,10 @@ require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';
 require_once ROOT_PATH . 'includes/fourcms-gallery-account.php';
 $site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);
 $site_template->register_vars([
+    // The template engine keeps conditional content for unregistered variables.
+    // show_error_page supplies the localized title only when rendering an error.
+    'lang_error' => '',
+    'fourcms_gallery_home_label' => fourcmsLightboxLabels($config['language_dir'])[1],
     'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
     'fourcms_gallery_login_destination' => htmlspecialchars(
         $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),

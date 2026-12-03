@@ -141,6 +141,8 @@
     "dev/patches/fourcms-gallery-contributor.php.json": "patch-manifest",
     "dev/patches/fourcms-gallery-details.html": "suite-component",
     "dev/patches/fourcms-gallery-details.html.json": "patch-manifest",
+    "dev/patches/fourcms-gallery-error.html": "suite-component",
+    "dev/patches/fourcms-gallery-error.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-footer.html": "suite-component",
     "dev/patches/fourcms-gallery-footer.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-header.html": "suite-component",

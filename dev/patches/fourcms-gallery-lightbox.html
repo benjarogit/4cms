@@ -10,51 +10,52 @@
     {endif lightbox_lastaction}
   </header>
 
-  <div class="fourcms-lightbox-layout">
-    <div class="fourcms-lightbox-content min-w-0">
-      <div class="fourcms-lightbox-toolbar flex flex-wrap">
-        {if paging_stats}<div class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
-        <div class="fourcms-lightbox-actions flex flex-wrap">
-          {if download_button}<div class="fourcms-lightbox-download">{download_button}</div>{endif download_button}
-          {if fourcms_gallery_lightbox_has_saved}
-          <details class="fourcms-lightbox-clear">
-            <summary>{lang_delete_lightbox}</summary>
-            <form method="post" action="{self}">
-              <input type="hidden" name="action" value="clearlightbox">
-              <p>{lang_delete_lightbox_confirm}</p>
-              <button type="submit">{lang_delete_lightbox}</button>
-            </form>
-          </details>
-          {endif fourcms_gallery_lightbox_has_saved}
-        </div>
-      </div>
-
-      {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
-      {if thumbnails}<div class="fourcms-lightbox-images">{thumbnails}</div>{endif thumbnails}
-      {ifnot thumbnails}<a class="fourcms-lightbox-browse" href="{home_url}">{fourcms_gallery_lightbox_browse}</a>{endifnot thumbnails}
-      {if paging}
-      <nav class="fourcms-lightbox-pagination" aria-label="{fourcms_gallery_lightbox_pages}">{paging}</nav>
-      {endif paging}
-
-      <div class="fourcms-gallery-browse-tools fourcms-lightbox-browse-tools flex flex-wrap items-center">
-        {category_dropdown_form}
-        {setperpage_dropdown_form}
-      </div>
+  <div class="fourcms-lightbox-toolbar flex flex-wrap">
+    {if paging_stats}<div class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
+    {if thumbnails}{setperpage_dropdown_form}{endif thumbnails}
+    <div class="fourcms-lightbox-actions flex flex-wrap">
+      {if download_button}<div class="fourcms-lightbox-download">{download_button}</div>{endif download_button}
+      {if fourcms_gallery_lightbox_has_saved}
+      <details class="fourcms-lightbox-clear">
+        <summary>{lang_delete_lightbox}</summary>
+        <form method="post" action="{self}">
+          <input type="hidden" name="action" value="clearlightbox">
+          <p>{lang_delete_lightbox_confirm}</p>
+          <button type="submit">{lang_delete_lightbox}</button>
+        </form>
+      </details>
+      {endif fourcms_gallery_lightbox_has_saved}
     </div>
+  </div>
 
-    <aside class="fourcms-lightbox-sidebar min-w-0">
-      <section class="fourcms-gallery-account" aria-labelledby="fourcms-lightbox-account">
-        <h2 id="fourcms-lightbox-account">{lang_registered_user}</h2>
-        {user_box}
-      </section>
+  {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
+  {if user_loggedout}
+  <section class="fourcms-account-panel fourcms-lightbox-login" aria-labelledby="fourcms-lightbox-login">
+    <h2 id="fourcms-lightbox-login">{lang_login}</h2>
+    {user_box}
+  </section>
+  {endif user_loggedout}
+  {if thumbnails}<div class="fourcms-lightbox-images">{thumbnails}</div>{endif thumbnails}
+  {ifnot thumbnails}<a class="fourcms-lightbox-browse" href="{url_home}">{fourcms_gallery_lightbox_browse}</a>{endifnot thumbnails}
+  {if paging}
+  <nav class="fourcms-lightbox-pagination" aria-label="{fourcms_gallery_lightbox_pages}">{paging}</nav>
+  {endif paging}
 
-      {if random_image}
-      <section class="fourcms-gallery-random" aria-labelledby="fourcms-lightbox-random">
-        <h2 id="fourcms-lightbox-random">{lang_random_image}</h2>
-        <div class="fourcms-gallery-random-content">{random_image}</div>
-      </section>
-      {endif random_image}
-    </aside>
+  {if random_image}
+  <section class="fourcms-gallery-random fourcms-gallery-related-preview" aria-labelledby="fourcms-lightbox-random">
+    <h2 id="fourcms-lightbox-random">{lang_random_image}</h2>
+    <div class="fourcms-gallery-random-content">{random_image}</div>
+  </section>
+  {endif random_image}
+  <div class="fourcms-gallery-browse-tools fourcms-lightbox-browse-tools">
+    {category_dropdown_form}
+    {ifnot thumbnails}{setperpage_dropdown_form}{endifnot thumbnails}
+    {if user_loggedin}
+    <details class="fourcms-gallery-account-disclosure">
+      <summary>{lang_registered_user}</summary>
+      {user_box}
+    </details>
+    {endif user_loggedin}
   </div>
 </div>
 {footer}

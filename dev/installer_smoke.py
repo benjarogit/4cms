@@ -838,6 +838,8 @@ def check_public_lightbox(request, query, password):
     try:
         status, guest, _ = request("/lightbox.php", jar=jar)
         require(status == 200 and 'class="fourcms-gallery-lightbox-page"' in guest
+                and 'class="fourcms-account-panel fourcms-lightbox-login"' in guest
+                and guest.count('name="user_name"') == 1 and 'fourcms-lightbox-sidebar' not in guest
                 and "In order to use the lightbox" in guest, "The Lightbox did not explain how guests can sign in.")
         token = FormValue("__csrf", guest).value
         require(token, "The Lightbox sign-in form did not have a CSRF token.")
@@ -845,6 +847,12 @@ def check_public_lightbox(request, query, password):
             "user_name": "lightboxfixture", "user_password": password, "__csrf": token,
         }, jar=jar)
         require(status in (302, 303), "The ordinary Lightbox test account could not sign in.")
+        status, denied, _ = request("/member.php?action=uploadform&cat_id=1812", jar=jar)
+        require(status == 403 and '<title>Error · ' in denied and '<h1>Error</h1>' in denied
+                and denied.count('class="fourcms-gallery-header"') == 1
+                and 'class="fourcms-gallery-account-disclosure"' in denied
+                and 'id="fourcms-error-login"' not in denied and 'name="user_password"' not in denied,
+                "A denied upload lost the signed-in account tools or displayed a second sign-in form.")
         stored = "SELECT lightbox_image_ids FROM fixture_lightboxes WHERE user_id=1816;"
         image_route = "/details.php?image_id=1811"
         status, detail, _ = request(image_route, jar=jar)
@@ -866,6 +874,9 @@ def check_public_lightbox(request, query, password):
         status, page, _ = request("/lightbox.php", jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' in page and "Harbour &amp; light" in page
                 and "Restricted fixture image" not in page and 'name="action" value="removefromlightbox"' in page
+                and page.count('name="perpagebox"') == 1
+                and page.index('name="perpagebox"') < page.index('class="fourcms-gallery-grid"')
+                < page.index('class="fourcms-gallery-account-disclosure"')
                 and 'download.php?action=lightbox' in page, "The Lightbox did not filter saved images or show available actions.")
         status, archive, disposition = request("/download.php?action=lightbox", jar=jar,
                                                header="content-disposition", binary=True)
@@ -917,6 +928,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'name="search_keywords"' in empty and 'search_new_images=1' in empty,
             "The empty start page lost its search, category or latest-image navigation.")
     header = re.search(r'<header class="fourcms-gallery-header">.*?</header>', empty, re.DOTALL)
+    require("<title> · " not in empty and "<title>Error · " not in empty,
+            "A normal gallery title inherited the error prefix.")
     require(header and 'class="fourcms-nav-login"' in header[0] and 'class="fourcms-nav-register"' in header[0]
             and 'class="fourcms-gallery-header-search"' in header[0]
             and 'name="search_keywords"' in header[0] and 'Advanced search' in header[0]
@@ -1199,6 +1212,14 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(status == 200 and '<html lang="es"' in spanish
             and re.search(r'class="fourcms-gallery-brand [^"]*" href="[^"]*index\.php\?[^"]*l=spanish', spanish),
             "The gallery did not expose or preserve the selected language on its home link.")
+    for route, expected in (("uploadform&cat_id=1811", 403), ("editprofile", 200)):
+        status, error, _ = request("/member.php?action=" + route + "&l=deutsch", jar="/tmp/gallery-error.cookies")
+        require(status == expected and '<title>Fehler · ' in error and '<h1>Fehler</h1>' in error and 'erforderlichen Rechte' in error
+                and error.count('class="fourcms-gallery-header"') == 1 and error.count('name="search_keywords"') == 1
+                and 'header_logo.gif' not in error and 'width="960"' not in error
+                and 'Galerie ansehen</a>' in error and 'name="jumpbox"' in error and 'name="perpagebox"' in error
+                and error.count('name="user_name"') == 1 and 'id="copyright"' in error,
+                f"The shared error page lost context, navigation or the original status for {route}.")
     check_public_rankings(request, query)
     check_public_search(request, query)
     check_public_lightbox(request, query, admin_password)

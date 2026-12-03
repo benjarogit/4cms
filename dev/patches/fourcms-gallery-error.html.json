@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/error.html",
+  "after": "9a699b001fd3426e411f43000ee4737adebc616280191530d7474eb42f12a0ee",
+  "source": "fourcms-gallery-error.html",
+  "replaceInputs": [
+    "6b5a49dc5f18049bac3cfd7bc6dec74dc0b208c138f2c7dd6e43a7df069293b3"
+  ]
+}

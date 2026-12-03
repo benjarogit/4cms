@@ -1,0 +1,29 @@
+{header}
+<div class="fourcms-gallery-account-page fourcms-error-page">
+  <header class="fourcms-account-intro">
+    <div class="fourcms-gallery-trail">{clickstream}</div>
+    <h1>{lang_error}</h1>
+  </header>
+  <div class="fourcms-error-message">{error_msg}</div>
+  <div class="fourcms-account-links">
+    <a class="fourcms-account-button fourcms-account-primary" href="{url_home}">{fourcms_gallery_home_label}</a>
+    <a href="{url_search}">{lang_advanced_search}</a>
+  </div>
+  {if user_loggedout}
+  <section class="fourcms-account-panel" aria-labelledby="fourcms-error-login">
+    <h2 id="fourcms-error-login">{lang_login}</h2>
+    {user_box}
+  </section>
+  {endif user_loggedout}
+  {if user_loggedin}
+  <details class="fourcms-gallery-account-disclosure">
+    <summary>{lang_registered_user}</summary>
+    {user_box}
+  </details>
+  {endif user_loggedin}
+  <div class="fourcms-gallery-browse-tools">
+    {category_dropdown_form}
+    {setperpage_dropdown_form}
+  </div>
+</div>
+{footer}
