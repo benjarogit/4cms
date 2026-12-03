@@ -42,7 +42,7 @@ def wait_for(check, description):
     raise RuntimeError(f"Fixture did not become ready: {description}")
 
 
-def stage(workspace, archive, package_bytes=None):
+def stage(workspace, archive, package_bytes=None, *, pristine=False):
     dev = workspace / "dev"
     if package_bytes is None:
         dev.mkdir()
@@ -53,6 +53,9 @@ def stage(workspace, archive, package_bytes=None):
         # A supplied ZIP has already been compared byte-for-byte to the pinned build.
         with zipfile.ZipFile(BytesIO(package_bytes)) as candidate:
             candidate.extractall(workspace)
+    if pristine:
+        execute(["php", str(dev / "prepare.php"), str(archive)])
+        return workspace / ".local/site"
     execute(["php", str(dev / "integrate.php"), str(archive), "--apply", "http-fixture"])
     return workspace / ".local/integrations/http-fixture/site"
 
