@@ -8,12 +8,27 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Gallery discovery and compact ACP navigation
+
+2026-12-03 · `58b0467`, `2f570f5`, `1f294d9`
+
+- Reordered the `default_960px` home page around an optional featured image, quick paths to categories and advanced search, popular and recent images, then the category catalogue. On desktop, the featured image has its own area beside the title and metadata. Narrow layouts stack them in reading order. Popular images appear only when permitted, published images have recorded views. The home page preserves complete images inside consistent preview frames, including sparse rankings, and keeps quick search in the header.
+- Consolidated ACP navigation into a compact task bar with Library, Moderation, Users, Settings, and System tools, with a Plugins menu when plugin links are available. Menus open inline on small screens. Settings retain their section controls above the form. Both surfaces retain the System, Light and Dark options.
+- Chromium checked the gallery at widths from 320 to 1440 px and the ACP at widths from 320 to 1440 px, including keyboard navigation and deep links in the ACP. The HTTP fixture on PHP 8.4.28, 8.5.13 and 8.6.0 covered empty and restricted gallery states, section order and existing ACP routes. The wider design pass for individual ACP workflows and gallery pages remains open.
+
+### Upgrade and restore rehearsal for an installed 4images 1.11 gallery
+
+2026-12-03 · `d7cf43b`
+
+- Added an isolated HTTP rehearsal for the file-based upgrade with an original schema, existing images and thumbnails, and an existing administrator. On PHP 8.4.28, 8.5.13 and 8.6.0, the test verified the existing configuration and schema, signed in twice from fresh sessions and confirmed the transition from MD5 to Argon2id.
+- The test also restored damaged and missing media from the paired backup, rolled back the managed files and restored the original SQL dump into a separate recovery schema. The original public gallery and administrator login passed HTTP checks against that schema. Plan rollback with the pre-upgrade database and media backup together, particularly after 4cms has written data.
+
 ### Pinned GitHub source for a fresh installation
 
 2026-12-03 · `a75d737`
 
 - Added `--from-github` for fresh integration from the official 4images 1.11 commit. The optional PHP cURL path limits the HTTPS transfer and checks every archive path, entry type and content digest against the vendor ZIP inventory before extraction. It records the commit and inventory digest in the integration receipt. The local ZIP option still checks the exact archive SHA-256. [Integration guide](docs/INTEGRATION.md)
-- The actual GitHub download produced the same file tree and patch plan as the verified local ZIP. Offline archive validation ran on PHP 8.4.28 and 8.6.0. The PHP 8.5.13 integration suite also rejected a path outside the allowed tree, a symbolic-link entry and changed bytes of the same size. A separate path for upgrading an installed 4images 1.11 gallery still needs end-to-end acceptance with its existing data.
+- The actual GitHub download produced the same file tree and patch plan as the verified local ZIP. Offline archive validation ran on PHP 8.4.28 and 8.6.0. The PHP 8.5.13 integration suite also rejected a path outside the allowed tree, a symbolic-link entry and changed bytes of the same size. The separate installed-gallery path has its own upgrade and restore rehearsal.
 
 ### Fresh 4cms setup from the original 4images 1.11 ZIP
 

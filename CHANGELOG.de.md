@@ -8,12 +8,27 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Galerie zum Entdecken und kompakte ACP-Navigation
+
+2026-12-03 · `58b0467`, `2f570f5`, `1f294d9`
+
+- Die Startseite von `default_960px` beginnt mit einem hervorgehobenen Bild, sofern ein geeignetes Bild vorhanden ist. Auf breiten Bildschirmen steht das Motiv neben Titel und Metadaten. Auf schmalen Bildschirmen stehen sie in Lesereihenfolge untereinander. Es folgen Schnellzugriffe auf Kategorien und erweiterte Suche, beliebte und neueste Bilder und danach der Kategorienkatalog. Beliebte Bilder erscheinen, sobald sichtbare, veröffentlichte Bilder Aufrufe haben. Die Startseite zeigt vollständige Bilder in einheitlichen Vorschauen, auch bei wenigen Einträgen in der Rangliste. Die Schnellsuche bleibt in der Kopfzeile.
+- Das ACP bündelt den Zugang zu Mediathek, Moderation, Benutzern, Einstellungen, Systemwerkzeugen in einer kompakten Leiste. Sind Plugin-Links vorhanden, gibt es dort auch ein Plugin-Menü. Auf schmalen Bildschirmen klappen die Menüs im Seitenfluss auf. Die Auswahl der Einstellungsabschnitte bleibt über dem Formular. Beide Oberflächen bieten weiterhin System, Hell und Dunkel.
+- Chromium prüfte die Galerie und das ACP bei Bildschirmbreiten von 320 bis 1440 px, im ACP auch Tastaturbedienung und Direktaufrufe. Der HTTP-Test unter PHP 8.4.28, 8.5.13 und 8.6.0 deckte leere und zugriffsbeschränkte Galerien, die Abschnittsreihenfolge und bestehende ACP-Routen ab. Der weitere Design-Durchgang für einzelne ACP-Abläufe und Galerieseiten steht aus.
+
+### Upgrade und Wiederherstellung einer installierten 4images-1.11-Galerie
+
+2026-12-03 · `d7cf43b`
+
+- Ein isolierter HTTP-Probelauf prüft das dateibasierte Upgrade mit Originalschema, vorhandenen Bildern und Vorschaubildern sowie einem bestehenden Administratorkonto. Unter PHP 8.4.28, 8.5.13 und 8.6.0 blieben Konfiguration und Schema erhalten. Der Test meldete sich zweimal mit frischer Sitzung an und bestätigte die Umstellung des Passwort-Hashes von MD5 auf Argon2id.
+- Der Test stellte auch beschädigte und fehlende Medien aus der zugehörigen Sicherung wieder her, nahm die verwalteten Dateien zurück und spielte den ursprünglichen SQL-Dump in ein separates Wiederherstellungsschema ein. Die Originalgalerie und ACP-Anmeldung bestanden gegen dieses Schema die HTTP-Prüfung. Plane für den Rücklauf die zusammengehörige Datenbank- und Mediensicherung von vor dem Upgrade ein, besonders nach Schreibzugriffen durch 4cms.
+
 ### Festgelegter GitHub-Abruf für die Neuinstallation
 
 2026-12-03 · `a75d737`
 
 - `--from-github` integriert eine frische Galerie aus dem offiziellen 4images-1.11-Commit. Der optionale PHP-cURL-Pfad begrenzt den HTTPS-Transfer und prüft vor dem Entpacken Pfade, Eintragstypen und Inhaltsprüfsummen anhand des Bestands der Anbieter-ZIP. Das Integrationsprotokoll hält Commit und Bestandsprüfsumme fest. Bei der lokalen ZIP gilt weiterhin die exakte SHA-256-Prüfsumme des Archivs. [Integrationsanleitung](docs/INTEGRATION.de.md)
-- Der tatsächliche GitHub-Abruf ergab denselben Dateibaum und Patchplan wie die geprüfte lokale ZIP. Die Offline-Archivprüfung lief unter PHP 8.4.28 und 8.6.0. Die Integrationstests unter PHP 8.5.13 wiesen zusätzlich einen Pfad außerhalb des erlaubten Baums, einen symbolischen Link und geänderte Bytes bei gleicher Dateigröße zurück. Ein eigener Upgrade-Weg für eine eingerichtete 4images-1.11-Galerie braucht noch die vollständige Abnahme mit ihren vorhandenen Daten.
+- Der tatsächliche GitHub-Abruf ergab denselben Dateibaum und Patchplan wie die geprüfte lokale ZIP. Die Offline-Archivprüfung lief unter PHP 8.4.28 und 8.6.0. Die Integrationstests unter PHP 8.5.13 wiesen zusätzlich einen Pfad außerhalb des erlaubten Baums, einen symbolischen Link und geänderte Bytes bei gleicher Dateigröße zurück. Das separate Upgrade einer eingerichteten 4images-1.11-Galerie wurde mit Originalschema und synthetischen Testdaten geprüft.
 
 ### Frische 4cms-Galerie aus der Original-ZIP von 4images 1.11
 
