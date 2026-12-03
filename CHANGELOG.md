@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public profiles and account settings
+
+2026-12-03 · `01ca808`
+
+- The `default_960px` gallery menu gives signed-in users direct access to account settings. The profile page uses separate forms for account details and password changes. It exposes the existing privacy preferences separately and keeps configured account fields in the private form.
+- Public profiles link to the member's images and to a valid HTTP(S) website when available. The member's email preference controls display of the obfuscated address. Contact requires active sender and recipient accounts and a valid recipient address that is enabled for display. The form explains that the recipient sees the sender's email address. Other visitors cannot see the member's last activity when invisible mode is on. The profile shows saved ICQ numbers as text and skips the external status lookup.
+- The profile and contact routes suppress caching, require POST for changes and respect the frontend CSRF setting. A failed contact delivery retains the subject and message. When a non-admin email change requires reactivation, the configured transport must accept the message to the new address or the administrator before the profile update runs. One prepared update checks the previous address, user level and activation key, then saves the new address, activation key and pending status together. The user is signed out after the save. If the database rejects the write after the transport has accepted the message, the link in that message may be unusable.
+- The patch command can install the suite-owned gallery stylesheet on a clean site and replace only recognized earlier builds. The integration suite verified clean staging and conflict handling.
+- Read-only HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked profile form protection, private fields, contact permissions, rejected writes and mail deliveries, a missing administrator email address and reactivation after a successful address change. Chromium checked rendered profile, settings and contact pages down to 320 px and switched appearance modes.
+
 ### Public sign-in, registration and account recovery
 
 2026-12-03 · `d300608`

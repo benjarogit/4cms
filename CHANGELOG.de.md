@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Profile und Kontoeinstellungen
+
+2026-12-03 · `01ca808`
+
+- Angemeldete Benutzer erreichen die Kontoeinstellungen direkt aus dem Galeriemenü in `default_960px`. Die Profilseite hat getrennte Formulare für Kontodaten und Passwortänderung. Die bisherigen Privatsphäre-Einstellungen bleiben einzeln einstellbar. Konfigurierte Profilfelder stehen im privaten Formular zur Verfügung.
+- Öffentliche Profile führen zu den Bildern des Mitglieds und zur Website, wenn eine gültige HTTP(S)-Adresse vorliegt. Die Einstellung zur E-Mail-Anzeige steuert, ob die verschleierte Adresse erscheint. Kontakt setzt aktive Absender- und Empfängerkonten sowie eine gültige, zur Anzeige freigegebene Empfängeradresse voraus. Das Formular erklärt, dass der Empfänger die Absenderadresse sieht. Bei verborgenem Online-Status sehen andere Besucher die letzte Aktivität nicht. Das Profil zeigt gespeicherte ICQ-Nummern als Text und lässt die externe Statusabfrage entfallen.
+- Die Profil- und Kontaktrouten unterdrücken die Zwischenspeicherung, verlangen POST für Änderungen und berücksichtigen die CSRF-Einstellung des Frontends. Bei einem Versandfehler bleiben Betreff und Nachricht im Formular. Wenn der E-Mail-Wechsel eines Benutzers ohne Admin-Rechte eine Aktivierung erfordert, muss der konfigurierte Mailtransport zuerst die Nachricht an die neue Adresse oder an die Verwaltung annehmen. Ein vorbereitetes Datenbank-Update gleicht bisherige Adresse, Benutzerstufe und Aktivierungsschlüssel ab und speichert dann neue Adresse, Aktivierungsschlüssel und ausstehenden Status gemeinsam. Nach dem Speichern wird der Benutzer abgemeldet. Weist die Datenbank das Schreiben nach der Annahme durch den Mailtransport ab, kann die bereits angenommene Nachricht einen unbrauchbaren Link enthalten.
+- Der Patch-Befehl kann das 4cms-Stylesheet der Galerie bei einer Neuinstallation anlegen und ersetzt nur bekannte frühere Fassungen. Die Integrationstests prüften den Aufbau einer frischen Installation und die Behandlung von Konflikten.
+- HTTP-Tests mit schreibgeschütztem Webroot bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüften Formularschutz, private Felder, Kontaktberechtigungen, abgelehnte Datenbank-Schreibvorgänge und Mailversuche, eine fehlende Admin-E-Mail-Adresse und die Reaktivierung nach einem erfolgreichen Adresswechsel. Chromium prüfte Ausgabe, Kontoeinstellungen und Kontaktformular bis 320 px Breite sowie den Wechsel der Darstellungsmodi.
+
 ### Öffentliche Anmeldung, Registrierung und Kontowiederherstellung
 
 2026-12-03 · `d300608`
