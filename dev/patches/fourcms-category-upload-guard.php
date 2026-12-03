@@ -52,7 +52,7 @@ function fourcmsCategoryWriteLock(): ?string
 function fourcmsCategoryCurrentPermissions(int $id, array $fields): ?array
 {
     global $site_db, $user_info;
-    $supported = ['auth_viewcat', 'auth_upload', 'auth_directupload', 'auth_viewimage', 'auth_sendpostcard'];
+    $supported = ['auth_viewcat', 'auth_upload', 'auth_directupload', 'auth_viewimage', 'auth_sendpostcard', 'auth_readcomment'];
     $fields = array_values(array_intersect($supported, ['auth_viewcat', ...$fields]));
     $columns = implode(', ', $fields);
     $db = $site_db->connection;

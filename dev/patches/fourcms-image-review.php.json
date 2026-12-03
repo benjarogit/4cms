@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-image-review.php",
-  "after": "b44d9b05282ca20b56ac077d4071ee6d04bc4b4feb2cc53076e67a8d23d64a0d",
-  "source": "fourcms-image-review.php"
+  "after": "1b3dcb3af097b65a1ea05023c26e820d4a9891be28dc9b2a14cd0053ceac5c52",
+  "source": "fourcms-image-review.php",
+  "replaceInputs": [
+    "b44d9b05282ca20b56ac077d4071ee6d04bc4b4feb2cc53076e67a8d23d64a0d"
+  ],
+  "createIfMissing": true
 }

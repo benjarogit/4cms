@@ -5,6 +5,8 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+
 function fourcmsReviewLabels(): array
 {
     return match (fourcmsAdminLabels()[0]) {
@@ -123,12 +125,6 @@ function fourcmsReviewRow(int $id): ?array
     return fourcmsReviewQuery('SELECT * FROM ' . IMAGES_TEMP_TABLE . ' WHERE image_id = ?', [$id])->fetch_assoc();
 }
 
-function fourcmsReviewLocalName(string $name): bool
-{
-    return preg_match('/\A[^.\/\\\\\x00-\x1f\x7f][^\/\\\\\x00-\x1f\x7f]*\z/u', $name) === 1
-        && preg_match('/\.(?:php[0-9]*|phtml|phar|pht|cgi|fcgi|pl|py|shtml|ssi|asp|aspx|jsp)(?:\.|\z)/i', $name) === 0;
-}
-
 function fourcmsReviewRemote(string $value, bool $thumbnail): bool
 {
     if (!filter_var($value, FILTER_VALIDATE_URL)) {
@@ -140,20 +136,6 @@ function fourcmsReviewRemote(string $value, bool $thumbnail): bool
     }
     $path = $parts['path'] ?? '';
     return $thumbnail ? check_thumb_type($path) : check_media_type($path);
-}
-
-function fourcmsReviewStat(string $root, string $name): ?array
-{
-    if (!fourcmsReviewLocalName($name) || !is_dir($root) || is_link($root)) {
-        return null;
-    }
-    $file = $root . '/' . $name;
-    clearstatcache(true, $file);
-    if (is_link($file) || !is_file($file)) {
-        return null;
-    }
-    $info = @stat($file);
-    return $info === false ? null : array_intersect_key($info, array_flip(['dev', 'ino', 'size', 'mtime', 'ctime']));
 }
 
 function fourcmsReviewFiles(array $row): array

@@ -1,0 +1,19 @@
+<form class="fourcms-account-form fourcms-contributor-delete" method="post" action="{fourcms_gallery_contributor_action_url}"
+  aria-label="{fourcms_gallery_contributor_title}" aria-describedby="fourcms-contributor-consequence">
+  <input type="hidden" name="action" value="{fourcms_gallery_contributor_action}">
+  <input type="hidden" name="{fourcms_gallery_contributor_id_name}" value="{fourcms_gallery_contributor_id}">
+  <input type="hidden" name="revision" value="{fourcms_gallery_contributor_revision}">
+
+  <div class="fourcms-contributor-target">
+    {if fourcms_gallery_contributor_target}<h2>{fourcms_gallery_contributor_target}</h2>{endif fourcms_gallery_contributor_target}
+    {if fourcms_gallery_contributor_excerpt}
+    <p class="fourcms-contributor-excerpt">{fourcms_gallery_contributor_excerpt}</p>
+    {endif fourcms_gallery_contributor_excerpt}
+  </div>
+  <p class="fourcms-contributor-consequence" id="fourcms-contributor-consequence">{fourcms_gallery_contributor_consequence}</p>
+
+  <div class="fourcms-account-actions fourcms-contributor-actions">
+    <a class="fourcms-account-button" href="{fourcms_gallery_contributor_back_url}">{fourcms_gallery_contributor_cancel}</a>
+    <button class="fourcms-account-button fourcms-contributor-remove" type="submit">{fourcms_gallery_contributor_confirm_label}</button>
+  </div>
+</form>

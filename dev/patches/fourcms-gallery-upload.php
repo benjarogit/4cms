@@ -104,16 +104,19 @@ function fourcmsGalleryUploadOptions(int $selected): string
         . fourcmsUploadEscape($lang['select_category']) . '</option>' . $options . '</select>';
 }
 
-function fourcmsGalleryUploadFields(array $definitions): array
+function fourcmsGalleryUploadFields(array $definitions, bool $includePending = true): array
 {
     global $site_db;
     if (!$definitions) {
         return [];
     }
-    $columns = array_intersect_key($site_db->get_table_fields(IMAGES_TABLE), $site_db->get_table_fields(IMAGES_TEMP_TABLE));
+    $columns = $site_db->get_table_fields(IMAGES_TABLE);
+    if ($includePending) {
+        $columns = array_intersect_key($columns, $site_db->get_table_fields(IMAGES_TEMP_TABLE));
+    }
     $reserved = ['image_id', 'cat_id', 'user_id', 'image_name', 'image_description', 'image_keywords', 'image_date',
         'image_media_file', 'image_thumb_file', 'image_download_url', 'image_allow_comments', 'image_active',
-        'image_hits', 'image_downloads', 'image_votes', 'image_rating'];
+        'image_hits', 'image_downloads', 'image_votes', 'image_rating', 'image_comments'];
     return array_filter(array_diff_key(array_intersect_key($definitions, $columns), array_flip($reserved)),
         static fn(string $name): bool => (bool)preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $name), ARRAY_FILTER_USE_KEY);
 }

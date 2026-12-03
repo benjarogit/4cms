@@ -445,6 +445,139 @@ def check_public_upload(request, query, site, password, read_only):
                     shutil.rmtree(path)
 
 
+def check_public_contributor(request, query, site, password, read_only):
+    route = "/member.php"
+    owner = "/tmp/public-gallery-contributor.cookies"
+    visitor = "/tmp/public-gallery-comment-author.cookies"
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_comments) "
+          "SELECT 1841,'contributorowner','owner@example.invalid',user_password,2,0 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_comments) "
+          "SELECT 1842,'contributorvisitor','visitor@example.invalid',user_password,2,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1841,'Member gallery','');"
+          "INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,"
+          "image_allow_comments,image_active,image_comments,image_media_file,image_thumb_file) "
+          "VALUES (1841,1841,1841,'Member photo','Old description','',1,1,2,'shared.png','unique.png'),"
+          "(1842,1841,1842,'Shared photo','','',1,1,0,'shared.png','');"
+          "INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text) "
+          "VALUES (1841,1841,1842,'contributorvisitor','Member feedback','Old feedback'),"
+          "(1842,1841,1842,'contributorvisitor','Second comment','Additional feedback');"
+          "INSERT INTO fixture_postcards (postcard_id,image_id,postcard_message) VALUES (REPEAT('a',32),1841,'Member card');")
+    shared = site / "data/media/1841/shared.png"
+    unique = site / "data/thumbnails/1841/unique.png"
+    if not read_only:
+        for path in (shared, unique):
+            path.parent.mkdir()
+            path.parent.chmod(0o777)
+            path.write_bytes(b"fixture image")
+
+    def get_form(action, field, jar=owner):
+        status, body, cache = request(f"{route}?action={action}&{field}=1841", jar=jar)
+        values = {name: FormValue(name, body).value for name in (field, "revision", "__csrf")}
+        require(status == 200 and cache == "no-store" and all(values.values()),
+                f"Contributor action {action} returned HTTP {status} without a complete form.")
+        return values
+
+    def receipt(data, message):
+        status, body, location = request(route, data, jar=owner, header="location")
+        feedback = re.search(r'<div class="fourcms-gallery-message" role="status">(.*?)</div>', body, re.DOTALL)
+        require(status == 303 and "action=contributorreceipt" in location,
+                f"Contributor {data['action']} returned HTTP {status} instead of its receipt. "
+                f"{feedback[1] if feedback else ''}")
+        target = urlsplit(location)
+        receipt_route = target.path + "?" + target.query
+        status, body, _ = request(receipt_route, jar=owner)
+        require(status == 200 and message in body and request(receipt_route, jar=owner)[0] == 302,
+                f"The contributor receipt for {data['action']} did not show the result once.")
+
+    try:
+        for name, jar in (("contributorowner", owner), ("contributorvisitor", visitor)):
+            status, body, _ = request("/login.php", jar=jar)
+            require(status == 200 and request("/login.php", {
+                "user_name": name, "user_password": password, "__csrf": FormValue("__csrf", body).value,
+            }, jar=jar)[0] == 302, f"{name} could not sign in.")
+
+        for action, field in (("editimage", "image_id"), ("removeimage", "image_id"),
+                              ("editcomment", "comment_id"), ("removecomment", "comment_id")):
+            require(request(f"{route}?action={action}&{field}=1841", jar=visitor)[0] == 404,
+                    f"The other member reached {action} for the owner's image.")
+        image = get_form("editimage", "image_id") | {
+            "action": "updateimage", "image_name": "Member's north {header}", "image_description": "<em>New field</em>",
+            "image_keywords": "membertestingterm, membertestingterm", "image_allow_comments": "1",
+        }
+        require(request(route + "?action=deleteimage&image_id=1841", jar=owner)[0] == 405,
+                "Deleting a public image accepted GET.")
+        require(request(route, {key: value for key, value in image.items() if key != "__csrf"}, jar=owner)[0] == 403,
+                "The contributor form accepted a missing CSRF token.")
+        query("UPDATE fixture_images SET image_description='Someone updated this' WHERE image_id=1841;")
+        require(request(route, image, jar=owner)[0] == 409
+                and query("SELECT image_description FROM fixture_images WHERE image_id=1841;") == "Someone updated this",
+                "Saving an older contributor form overwrote an intervening change.")
+        image |= get_form("editimage", "image_id")
+        status, body, _ = request(route, image | {"image_name": "", "image_description": "Keep this draft"}, jar=owner)
+        require(status == 422 and "Keep this draft" in body, "Invalid images lost the draft.")
+        query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='user_edit_image';")
+        require(request(route, image, jar=owner)[0] == 404, "Disabling edits did not revoke the existing image form.")
+        get_form("removeimage", "image_id")
+        query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='user_edit_image';")
+        receipt(image, "Image edited")
+        require(query("SELECT CONCAT(image_name,'|',image_description,'|',image_keywords) FROM fixture_images WHERE image_id=1841;")
+                == "Member's north {header}|&lt;em&gt;New field&lt;/em&gt;|membertestingterm"
+                and query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
+                          "WHERE image_id=1841 AND word_text='membertestingterm';") == "1",
+                "The contributor image update lost literal text or failed to rebuild its index.")
+
+        comment = get_form("editcomment", "comment_id") | {
+            "action": "updatecomment", "comment_headline": "Updated by the image owner", "comment_text": "[b]Updated[/b] <em>literal</em>",
+        }
+        receipt(comment, "Comment edited")
+        require(query("SELECT CONCAT(user_id,'|',comment_text) FROM fixture_comments WHERE comment_id=1841;")
+                == "1842|[b]Updated[/b] &lt;em&gt;literal&lt;/em&gt;",
+                "Moderating a comment changed attribution or failed to preserve literal text and BBCode.")
+        remove_comment = get_form("removecomment", "comment_id") | {"action": "deletecomment"}
+        query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='user_delete_comments';")
+        require(request(route, remove_comment, jar=owner)[0] == 404,
+                "Disabling comment deletion did not revoke an existing confirmation.")
+        get_form("editcomment", "comment_id")
+        query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='user_delete_comments';")
+        receipt(remove_comment, "Comment deleted")
+        require(query("SELECT image_comments FROM fixture_images WHERE image_id=1841;") == "1"
+                and query("SELECT user_comments FROM fixture_users WHERE user_id=1842;") == "1",
+                "Public comment deletion did not recalculate both counters.")
+
+        remove_image = get_form("removeimage", "image_id") | {"action": "deleteimage"}
+        query("CREATE TRIGGER reject_contributor_delete BEFORE DELETE ON fixture_postcards FOR EACH ROW "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'contributor fixture';")
+        try:
+            status, body, _ = request(route, remove_image, jar=owner)
+            require(status == 500 and "previous version was preserved" in body
+                    and query("SELECT COUNT(*) FROM fixture_images WHERE image_id=1841 AND image_comments=1;") == "1"
+                    and query("SELECT COUNT(*) FROM fixture_comments WHERE comment_id=1842;") == "1"
+                    and (read_only or (shared.exists() and unique.exists())),
+                    "A failed dependency deletion did not restore the affected image and comment.")
+        finally:
+            query("DROP TRIGGER reject_contributor_delete;")
+        receipt(remove_image, "Image deleted")
+        for table in ("images", "comments", "postcards", "wordmatch"):
+            require(query(f"SELECT COUNT(*) FROM fixture_{table} WHERE image_id=1841;") == "0",
+                    f"The deleted contributor image retained rows in {table}.")
+        require(query("SELECT user_comments FROM fixture_users WHERE user_id=1842;") == "0"
+                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_text='membertestingterm';") == "0"
+                and (read_only or (shared.exists() and not unique.exists())),
+                "Image deletion lost a shared file, retained a unique file, or left stale counters or words.")
+    finally:
+        query("DELETE FROM fixture_wordmatch WHERE image_id=1841;"
+              "DELETE FROM fixture_postcards WHERE image_id=1841;"
+              "DELETE FROM fixture_comments WHERE image_id=1841;"
+              "DELETE FROM fixture_images WHERE image_id IN (1841,1842);"
+              "DELETE FROM fixture_categories WHERE cat_id=1841;"
+              "DELETE FROM fixture_users WHERE user_id IN (1841,1842);"
+              "UPDATE fixture_settings SET setting_value='1' WHERE setting_name IN ('user_edit_image','user_delete_comments');")
+        if not read_only:
+            for path in (shared, unique):
+                path.unlink(missing_ok=True)
+                path.parent.rmdir()
+
+
 def check_smtp_acceptance(web):
     execute(["docker", "exec", "-d", web, "php", "-r", """
         $server = stream_socket_server('tcp://127.0.0.1:25');
@@ -2077,6 +2210,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         if not read_only or recovery:
             check_public_upload(request, query, site, admin_password, read_only)
             print("Public upload permissions, retained fields, verification and moderation receipt passed.")
+        check_public_contributor(request, query, site, admin_password, read_only)
+        print("Contributor ownership, revisions, metadata, counters, dependency rollback and deletion passed.")
         check_comments(request, query)
         check_published_images(request, query, site)
         check_published_image_edit(request, query, site, web, read_only)

@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-category-delete.php",
-  "after": "ad7934323a22d8539a3ec0d31160fda94cdddad5853f2758c6403b210432a8d9",
-  "source": "fourcms-admin-category-delete.php"
+  "after": "8e44fcc209d89411c3d1f5e05d719a7198aaff9ea091af54b17aaa335b0fb69f",
+  "source": "fourcms-admin-category-delete.php",
+  "replaceInputs": [
+    "ad7934323a22d8539a3ec0d31160fda94cdddad5853f2758c6403b210432a8d9"
+  ],
+  "createIfMissing": true
 }

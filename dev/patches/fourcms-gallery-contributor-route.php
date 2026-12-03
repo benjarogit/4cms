@@ -1,0 +1,163 @@
+<?php
+
+if (!defined('ROOT_PATH')) {
+    http_response_code(404);
+    exit;
+}
+
+require_once ROOT_PATH . 'includes/fourcms-gallery-contributor.php';
+header('Cache-Control: no-store');
+
+$copy = fourcmsContributorCopy();
+$main_template = 'fourcms_account';
+$receipt = $action === 'contributorreceipt';
+$isComment = str_ends_with($action, 'comment');
+$delete = str_starts_with($action, 'remove') || str_starts_with($action, 'delete');
+$writing = str_starts_with($action, 'update') || str_starts_with($action, 'delete');
+$resource = $isComment ? 'comment' : 'image';
+$operation = $resource . ($delete ? '_delete' : '_edit');
+$title = $lang[$operation];
+
+if ($receipt) {
+    $key = $HTTP_GET_VARS['receipt'] ?? null;
+    if (!is_string($key) || !preg_match('/\A[a-f0-9]{24}\z/', $key)
+        || !isset($_SESSION['fourcms_contributor_receipts'][$key])) {
+        redirect('index.php');
+    }
+    [$title, $msg, $back] = $_SESSION['fourcms_contributor_receipts'][$key];
+    unset($_SESSION['fourcms_contributor_receipts'][$key]);
+}
+
+$site_template->register_vars([
+    'fourcms_gallery_account_title' => fourcmsContributorEscape($title),
+    'prepend_head_title' => format_text($title, 2) . ' - ',
+]);
+include ROOT_PATH . 'includes/page_header.php';
+
+$site_template->register_vars('clickstream',
+    '<a href="' . fourcmsContributorEscape($site_sess->url(ROOT_PATH . 'index.php', '&')) . '">'
+    . fourcmsContributorEscape($lang['home']) . '</a>');
+
+if ($receipt) {
+    $content = '<div class="fourcms-account-actions"><a class="fourcms-account-button" href="'
+        . fourcmsContributorEscape($site_sess->url(ROOT_PATH . $back, '&')) . '">'
+        . fourcmsContributorEscape($lang['continue'] ?? $lang['back_to_gallery']) . '</a></div>';
+} else {
+    $idName = $isComment ? URL_COMMENT_ID : URL_IMAGE_ID;
+    $id = fourcmsContributorId($writing ? ($fourcmsContributorPost[$idName] ?? null) : ($HTTP_GET_VARS[$idName] ?? null));
+    $extra = $isComment ? [] : fourcmsGalleryUploadFields($additional_image_fields, false);
+    if ($id === null) {
+        http_response_code(404);
+        show_error_page($lang['no_permission']);
+    }
+
+    $status = '';
+    $values = null;
+    $item = null;
+    if ($writing) {
+        [$status, $item, $values] = array_pad(fourcmsContributorWrite($id, $isComment, $delete, $fourcmsContributorPost, $extra), 3, null);
+        if ($status === 'missing') {
+            http_response_code(404);
+            show_error_page($lang['no_permission']);
+        }
+        if ($status === 'attention') {
+            http_response_code(500);
+            show_error_page($copy[$status]);
+        }
+    }
+
+    try {
+        $item ??= fourcmsContributorTarget($id, $isComment);
+        if ($item === null || (!$writing || in_array($status, ['busy', 'stale'], true))
+            && !fourcmsContributorAllowed($item, $isComment, $delete)) {
+            http_response_code(404);
+            show_error_page($lang['no_permission']);
+        }
+        $image = $item['image'];
+        $imageRemoved = !$isComment && in_array($status, ['deleted', 'media'], true);
+        $back = (int)$image['image_active'] === 1 && !$imageRemoved
+            ? 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id']
+            : 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'];
+
+        if (in_array($status, ['saved', 'deleted', 'index', 'media'], true)) {
+            $key = bin2hex(random_bytes(12));
+            $receipts = $_SESSION['fourcms_contributor_receipts'] ?? [];
+            $receipts[$key] = [$title, $copy[$status] ?? $lang[$operation . '_success'], $back];
+            $_SESSION['fourcms_contributor_receipts'] = array_slice($receipts, -10, null, true);
+            http_response_code(303);
+            redirect('member.php?action=contributorreceipt&receipt=' . $key);
+        }
+
+        $revision = fourcmsContributorRevision($item, $isComment, $delete, $extra);
+    } catch (RuntimeException) {
+        http_response_code(500);
+        show_error_page($copy['attention']);
+    }
+
+    $msg = $copy[$status] ?? '';
+    if ($status !== '') {
+        http_response_code(match ($status) {
+            'invalid' => 422,
+            'restored' => 500,
+            default => 409,
+        });
+    }
+
+    $target = html_entity_decode($image['image_name'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $excerpt = '';
+    if ($delete && $isComment) {
+        $target = html_entity_decode($item['comment']['comment_headline'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        preg_match('/\A.{0,240}/us', html_entity_decode($item['comment']['comment_text'], ENT_QUOTES | ENT_HTML5, 'UTF-8'), $preview);
+        $excerpt = $preview[0] ?? '';
+    }
+    $site_template->register_vars([
+        'fourcms_gallery_contributor_action_url' => fourcmsContributorEscape($site_sess->url(ROOT_PATH . 'member.php', '&')),
+        'fourcms_gallery_contributor_back_url' => fourcmsContributorEscape($site_sess->url(ROOT_PATH . $back, '&')),
+        'fourcms_gallery_contributor_id_name' => $idName,
+        'fourcms_gallery_contributor_id' => $id,
+        'fourcms_gallery_contributor_action' => ($delete ? 'delete' : 'update') . $resource,
+        'fourcms_gallery_contributor_title' => fourcmsContributorEscape($title),
+        'fourcms_gallery_contributor_revision' => $revision,
+        'fourcms_gallery_contributor_target' => fourcmsContributorEscape($target),
+        'fourcms_gallery_contributor_excerpt' => fourcmsContributorEscape($excerpt),
+        'fourcms_gallery_contributor_cancel' => $copy['cancel'],
+        'fourcms_gallery_contributor_consequence' => $copy[$resource . '_consequence'],
+        'fourcms_gallery_contributor_confirm_label' => $title,
+    ]);
+
+    $template = 'fourcms_contributor_delete';
+    if (!$delete) {
+        $values ??= fourcmsContributorValues($isComment ? $item['comment'] : $image, $isComment, $extra);
+        $site_template->register_vars(array_map('fourcmsContributorEscape', $values));
+        $site_template->register_vars('lang_submit', $lang['save']);
+        foreach (['reset', 'headline', 'comment', 'image_name', 'description', 'keywords', 'allow_comments', 'yes', 'no'] as $label) {
+            $site_template->register_vars('lang_' . $label, $lang[$label]);
+        }
+        if ($isComment) {
+            $bbcode = '';
+            if ($config['bb_comments'] == 1) {
+                foreach (['bbcode', 'tag_prompt', 'link_text_prompt', 'link_url_prompt', 'link_email_prompt', 'list_type_prompt', 'list_item_prompt'] as $label) {
+                    $site_template->register_vars('lang_' . $label, $lang[$label]);
+                }
+                $bbcode = $site_template->parse_template('bbcode');
+            }
+            $site_template->register_vars('bbcode', $bbcode);
+            $template = 'fourcms_contributor_editcomment';
+        } else {
+            $markup = fourcmsGalleryUploadExtraMarkup($extra, array_map('addslashes', array_intersect_key($values, $extra)));
+            $site_template->register_vars([
+                'image_allow_comments_yes' => $values['image_allow_comments'] === '1' ? 'checked' : '',
+                'image_allow_comments_no' => $values['image_allow_comments'] === '0' ? 'checked' : '',
+                'fourcms_gallery_contributor_keywords_hint' => fourcmsGalleryUploadLabels()['keywords_hint'],
+                'fourcms_gallery_contributor_extra_fields' => strtr($markup, ['{' => '&#123;', '}' => '&#125;']),
+            ]);
+            $template = 'fourcms_contributor_editimage';
+        }
+    }
+    $content = $site_template->parse_template($template);
+}
+
+$site_template->register_vars(['msg' => fourcmsContributorEscape($msg), 'content' => $content]);
+$site_template->print_template($site_template->parse_template($main_template));
+include ROOT_PATH . 'includes/page_footer.php';
+exit;

@@ -5,25 +5,7 @@ if (!defined('IN_CP')) {
     exit;
 }
 
-function fourcmsCategoryRowsFor(string $table, string $key, array $ids): array
-{
-    $rows = [];
-    foreach (array_chunk($ids, 200) as $chunk) {
-        $params = implode(', ', array_fill(0, count($chunk), '?'));
-        $result = fourcmsCategoryQuery("SELECT * FROM $table WHERE $key IN ($params)", $chunk);
-        while ($row = $result->fetch_assoc()) {
-            $rows[] = $row;
-        }
-    }
-    return $rows;
-}
-
-function fourcmsCategoryCanonicalRows(array $rows): array
-{
-    $values = array_map(static fn ($row) => hash('sha256', serialize($row), true), $rows);
-    sort($values, SORT_STRING);
-    return $values;
-}
+require_once ROOT_PATH . 'includes/fourcms-content-storage.php';
 
 function fourcmsCategoryFileDigests(string $directory, array $allowed): array
 {
@@ -203,39 +185,6 @@ function fourcmsCategoryRemoveStage(string $stage): bool
     } catch (RuntimeException) {
         return false;
     }
-}
-
-function fourcmsCategoryRestoreRows(array $operations): bool
-{
-    $restored = true;
-    foreach (array_reverse($operations) as [$table, $key, $ids, $expected]) {
-        try {
-            $current = fourcmsCategoryRowsFor($table, $key, $ids);
-            if (fourcmsCategoryCanonicalRows($current) === fourcmsCategoryCanonicalRows($expected)) {
-                continue;
-            }
-            $present = array_count_values(fourcmsCategoryCanonicalRows($current));
-            foreach ($expected as $row) {
-                $signature = hash('sha256', serialize($row), true);
-                if (!empty($present[$signature])) {
-                    $present[$signature]--;
-                    continue;
-                }
-                $columns = implode(', ', array_map(
-                    static fn ($column) => chr(96) . str_replace(chr(96), chr(96) . chr(96), $column) . chr(96),
-                    array_keys($row),
-                ));
-                $parameters = implode(', ', array_fill(0, count($row), '?'));
-                fourcmsCategoryQuery("INSERT INTO $table ($columns) VALUES ($parameters)", array_values($row));
-            }
-            if (fourcmsCategoryCanonicalRows(fourcmsCategoryRowsFor($table, $key, $ids)) !== fourcmsCategoryCanonicalRows($expected)) {
-                $restored = false;
-            }
-        } catch (RuntimeException) {
-            $restored = false;
-        }
-    }
-    return $restored;
 }
 
 function fourcmsCategoryDelete(array $children, int $id, mixed $revision): string

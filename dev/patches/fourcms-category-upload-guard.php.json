@@ -1,9 +1,10 @@
 {
   "path": "includes/fourcms-category-upload-guard.php",
-  "after": "837b14c6f44df2c9936899cd528c97597942086b0fad2ce27323bc69643343fa",
+  "after": "00555af94c0251c21758e2e81bbe2b32faf12073993a38dc03624c3ff94a647a",
   "source": "fourcms-category-upload-guard.php",
   "replaceInputs": [
-    "139a717bf5535583b89772ff65d6c58ecb690008c65d2c0d22a05bfc76879bd1"
+    "139a717bf5535583b89772ff65d6c58ecb690008c65d2c0d22a05bfc76879bd1",
+    "837b14c6f44df2c9936899cd528c97597942086b0fad2ce27323bc69643343fa"
   ],
   "createIfMissing": true
 }

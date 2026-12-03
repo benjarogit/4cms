@@ -5,6 +5,8 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+
 function fourcmsImageEditCopy(): array
 {
     return match (fourcmsAdminLabels()[0]) {
@@ -348,91 +350,6 @@ function fourcmsImageEditCommit(array $row, array $fields): string
         }
     } finally {
         fourcmsReviewQuery('UNLOCK TABLES', []);
-    }
-}
-
-function fourcmsImageEditClean(array $obsolete, int $category): bool
-{
-    $clean = true;
-    foreach ($obsolete as $column => [$directory, $name, $expected]) {
-        $match = $column . ' = ?';
-        $params = [$category, $name];
-        if (rtrim(MEDIA_PATH, '/') === rtrim(THUMB_PATH, '/')) {
-            $match = 'image_media_file = ? OR image_thumb_file = ?';
-            $params[] = $name;
-        }
-        try {
-            if (fourcmsReviewQuery('SELECT 1 FROM ' . IMAGES_TABLE . ' WHERE cat_id = ? AND (' . $match . ') LIMIT 1', $params)->fetch_row() !== null) {
-                continue;
-            }
-            $base = $column === 'image_media_file' ? MEDIA_DIR : THUMB_DIR;
-            $relative = '/' . trim($base, '/') . '/' . $category . '/' . $name;
-            if (fourcmsImageEditReferencedPath($relative, $name)) {
-                continue;
-            }
-            $path = $directory . '/' . $name;
-            $current = fourcmsReviewStat($directory, $name);
-            if (($current !== null && ($current !== $expected || !@unlink($path)))
-                || ($current === null && (file_exists($path) || is_link($path)))) {
-                $clean = false;
-            }
-        } catch (FourcmsReviewQueryError) {
-            $clean = false;
-        }
-    }
-    return $clean;
-}
-
-function fourcmsImageEditReferencedPath(string $relative, string $name): bool
-{
-    $columns = ['image_media_file', 'image_thumb_file', 'image_download_url'];
-    foreach ([IMAGES_TABLE, IMAGES_TEMP_TABLE] as $table) {
-        $conditions = $parameters = [];
-        foreach ($columns as $column) {
-            $path = "SUBSTRING_INDEX(SUBSTRING_INDEX($column, '?', 1), '#', 1)";
-            $conditions[] = "RIGHT($path, CHAR_LENGTH(?)) = ? OR (LOCATE('/', $path) > 0 AND LOCATE('%', $path) > 0)";
-            array_push($parameters, '/' . $name, '/' . $name);
-        }
-        $candidates = fourcmsReviewQuery('SELECT ' . implode(',', $columns) . ' FROM ' . $table . ' WHERE '
-            . implode(' OR ', $conditions), $parameters);
-        while ($row = $candidates->fetch_assoc()) {
-            foreach ($row as $value) {
-                $path = parse_url($value, PHP_URL_PATH);
-                if (!is_string($path) || !str_contains($path, '/')) {
-                    continue;
-                }
-                $segments = [];
-                foreach (explode('/', rawurldecode($path)) as $segment) {
-                    if ($segment === '..') {
-                        array_pop($segments);
-                    } elseif ($segment !== '' && $segment !== '.') {
-                        $segments[] = $segment;
-                    }
-                }
-                // The application may be installed under a URL prefix, so compare the managed path suffix.
-                if (str_ends_with('/' . implode('/', $segments), $relative)) {
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-
-function fourcmsImageEditIndex(int $id, array $row): bool
-{
-    global $search_match_fields;
-    $driver = new mysqli_driver();
-    $report = $driver->report_mode;
-    try {
-        $driver->report_mode = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
-        remove_searchwords((string) $id);
-        add_searchwords($id, array_intersect_key($row, $search_match_fields));
-        return true;
-    } catch (mysqli_sql_exception) {
-        return false;
-    } finally {
-        $driver->report_mode = $report;
     }
 }
 

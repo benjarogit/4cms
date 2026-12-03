@@ -1,0 +1,27 @@
+<form class="fourcms-account-form fourcms-contributor-form" name="commentform" method="post" action="{fourcms_gallery_contributor_action_url}"
+  aria-label="{fourcms_gallery_contributor_title}">
+  <input type="hidden" name="action" value="{fourcms_gallery_contributor_action}">
+  <input type="hidden" name="comment_id" value="{fourcms_gallery_contributor_id}">
+  <input type="hidden" name="revision" value="{fourcms_gallery_contributor_revision}">
+  <div class="fourcms-contributor-target">
+    {if fourcms_gallery_contributor_target}<h2>{fourcms_gallery_contributor_target}</h2>{endif fourcms_gallery_contributor_target}
+    {if fourcms_gallery_contributor_excerpt}<p class="fourcms-contributor-excerpt">{fourcms_gallery_contributor_excerpt}</p>{endif fourcms_gallery_contributor_excerpt}
+  </div>
+  <label class="fourcms-account-field">
+    <span>{lang_headline}</span>
+    <input type="text" name="comment_headline" value="{comment_headline}" maxlength="255" required>
+  </label>
+  <label class="fourcms-account-field">
+    <span>{lang_comment}</span>
+    <textarea name="comment_text" rows="8" required>{comment_text}</textarea>
+  </label>
+  {if bbcode}<div class="fourcms-contributor-bbcode">{bbcode}</div>{endif bbcode}
+
+  <div class="fourcms-account-actions fourcms-contributor-actions">
+    <button class="fourcms-account-button fourcms-account-primary" type="submit" name="uploadbutton" value="{lang_submit}">{lang_submit}</button>
+    <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+    {if fourcms_gallery_contributor_back_url}
+    <a class="fourcms-account-button" href="{fourcms_gallery_contributor_back_url}">{fourcms_gallery_contributor_cancel}</a>
+    {endif fourcms_gallery_contributor_back_url}
+  </div>
+</form>
