@@ -2682,6 +2682,156 @@ def check_admin_users(request, query):
     query('DELETE FROM fixture_users WHERE user_id BETWEEN 12181 AND 12184')
 
 
+def check_admin_account_forms(request, query, web):
+    route = '/admin/users.php'
+    batch = route + '?action=addusers&num_newusers=2'
+    status, form, _ = request(batch)
+    token = FormValue('__csrf', form).value
+    require(status == 200 and token and FormValue('num_newusers', form).value == '2'
+            and 'name="user_password_2"' in form and FormValue('user_password_2', form).value is None,
+            'The ACP batch form did not show two accounts and an empty password field.')
+    password = "Fixture ü ' / \\ alpha"
+    create = {'action': 'saveusers', 'num_newusers': '2', '__csrf': token,
+              'user_name_1': 'Account form first', 'user_email_1': 'acp-forms-first@example.invalid',
+              'user_level_1': '2', 'user_password_1': password, 'user_homepage_1': 'example.invalid/first',
+              'user_icq_1': '12345', 'user_showemail_1': '1', 'user_allowemails_1': '0', 'user_invisible_1': '1',
+              'user_name_2': 'Account form pending', 'user_email_2': 'acp-forms-pending@example.invalid',
+              'user_level_2': '1', 'user_password_2': password}
+    require(request(route + '?action=saveusers', header='allow')[::2] == (405, 'POST')
+            and request(route, {key: value for key, value in create.items() if key != '__csrf'})[0] == 403,
+            'Account creation did not enforce POST and CSRF.')
+    status, invalid, _ = request(route, create | {'user_name_2': 'ACCOUNT FORM FIRST'})
+    require(status == 422 and 'Username already exists!' in invalid and password not in invalid
+            and query("SELECT COUNT(*) FROM fixture_users WHERE user_email LIKE 'acp-forms-%'") == '0',
+            'A collation-equivalent name in the batch was accepted or a rejected password was echoed.')
+    status, result, _ = request(route, create)
+    require(status == 200 and 'Created 2 of 2 accounts.' in result and password not in result,
+            'A valid account batch did not report both creations.')
+    first_id = query("SELECT user_id FROM fixture_users WHERE user_email='acp-forms-first@example.invalid'")
+    pending_id = query("SELECT user_id FROM fixture_users WHERE user_email='acp-forms-pending@example.invalid'")
+    group_lookup = 'SELECT group_id FROM fixture_groupmatch WHERE user_id = '
+    group_id = query(group_lookup + first_id)
+    pending_group = query(group_lookup + pending_id)
+    require(group_id.isdigit() and pending_group.isdigit() and pending_group != group_id
+            and query(f'SELECT group_name FROM fixture_groups WHERE group_id={group_id} AND group_type=2') == 'Account form first',
+            'The new accounts did not each have a linked personal group.')
+    original_hash = query(f'SELECT user_password FROM fixture_users WHERE user_id={first_id}')
+    require(original_hash.startswith('$argon2id$')
+            and query(f'SELECT user_showemail,user_allowemails,user_invisible,user_icq FROM fixture_users WHERE user_id={first_id}') == '1\t0\t1\t12345',
+            'The new account did not retain its password format and preferences.')
+    jar = '/tmp/acp-form-public-login.cookies'
+    status, signin, _ = request('/login.php', jar=jar)
+    require(status == 200 and request('/login.php', {'user_name': 'Account form first', 'user_password': password,
+                                                     '__csrf': FormValue('__csrf', signin).value}, jar=jar)[0] in (302, 303),
+            'A created account could not sign in with quotes, Unicode and a backslash in its password.')
+
+    def edit_form(user_id):
+        status, form, _ = request(route + '?action=edituser&user_id=' + user_id)
+        fields = {name: FormValue(name, form).value for name in ('__csrf', 'user_id', 'edit_revision', 'seen_lastaction')}
+        require(status == 200 and fields['user_id'] == user_id and fields['edit_revision']
+                and fields['__csrf'] and FormValue('user_password', form).value is None,
+                'The account editor did not provide the saved account and revision.')
+        return fields | {'action': 'updateuser', 'user_password': ''}
+
+    require(request(route + '?action=edituser&user_id=2100042742')[0] == 404
+            and request(route + '?action=updateuser', header='allow')[::2] == (405, 'POST'),
+            'An unavailable account or non-POST edit was not rejected.')
+    query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES ({group_id},12180,1);"
+          f"UPDATE fixture_groups SET group_name='Historical personal group' WHERE group_id={group_id};")
+    old_edit = edit_form(first_id)
+    update = {'user_name': 'Account form renamed', 'user_joindate': '2024-02-01 01:02:03',
+              'user_lastaction': '2024-02-02 04:05:06'}
+    for invalid_date in ('2024-02-30', '2024-03-31 02:15:00', '2024-10-27 02:15:00'):
+        status, invalid, _ = request(route, old_edit | update | {'user_joindate': invalid_date})
+        require(status == 422 and 'aria-invalid="true"' in invalid and '<details class="border-top pt-3" open>' in invalid,
+                'An invalid date or a missing or ambiguous local time could be submitted.')
+    query(f"UPDATE fixture_users SET user_homepage='https://example.invalid/revised' WHERE user_id={first_id};")
+    status, stale, _ = request(route, old_edit | update)
+    require(status == 409 and 'This account has changed.' in stale and 'https://example.invalid/revised' in stale,
+            'The editor did not reject stale changes or render the current account.')
+    query("DELIMITER //\n"
+          "CREATE TRIGGER acp_account_edit_failure BEFORE UPDATE ON fixture_users FOR EACH ROW "
+          "BEGIN IF NEW.user_name='Account form renamed' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture'; END IF; END//\n"
+          "DELIMITER ;")
+    try:
+        require(request(route, edit_form(first_id) | update)[0] == 409
+                and query(f'SELECT group_name FROM fixture_groups WHERE group_id={group_id}') == 'Historical personal group',
+                'A rejected user update renamed its personal group.')
+    finally:
+        query('DROP TRIGGER acp_account_edit_failure;')
+    status, updated, _ = request(route, edit_form(first_id) | update)
+    require(status == 200 and FormValue('user_name', updated).value == 'Account form renamed'
+            and FormValue('user_joindate', updated).value == '2024-02-01 01:02:03'
+            and FormValue('user_lastaction', updated).value == '2024-02-02 04:05:06'
+            and query(f'SELECT user_password FROM fixture_users WHERE user_id={first_id}') == original_hash
+            and query(f'SELECT group_name FROM fixture_groups WHERE group_id={group_id}') == 'Account form renamed'
+            and query(f'SELECT auth_viewcat FROM fixture_groupaccess WHERE group_id={group_id} AND cat_id=12180') == '1',
+            'Account edit did not retain its password, exact dates or related permissions.')
+    fresh = edit_form(first_id)
+    query(f'UPDATE fixture_users SET user_lastaction=user_lastaction+27 WHERE user_id={first_id};')
+    later = query(f'SELECT user_lastaction FROM fixture_users WHERE user_id={first_id}')
+    require(request(route, fresh | {'user_lastaction': fresh['seen_lastaction'], 'user_allowemails': '1'})[0] == 200
+            and query(f'SELECT user_lastaction FROM fixture_users WHERE user_id={first_id}') == later,
+            'The editor overwrote a newer last activity when the displayed value was unchanged.')
+    new_password = "Updated ü ' / \\ beta"
+    status, changed, _ = request(route, edit_form(first_id) | {'user_password': new_password})
+    new_hash = query(f'SELECT user_password FROM fixture_users WHERE user_id={first_id}')
+    require(status == 200 and new_password not in changed and new_hash.startswith('$argon2id$') and new_hash != original_hash,
+            'The editor did not save a new Argon2id password with a blank response field.')
+    jar = '/tmp/acp-form-updated-login.cookies'
+    _, signin, _ = request('/login.php', jar=jar)
+    credentials = {'user_name': 'Account form renamed', '__csrf': FormValue('__csrf', signin).value}
+    require(request('/login.php', credentials | {'user_password': password}, jar=jar)[0] == 200
+            and request('/login.php', credentials | {'user_password': new_password}, jar=jar)[0] in (302, 303),
+            'The account could not sign in with only the edited password.')
+    require(request(route, edit_form('1') | {'user_level': '2'})[0] == 409
+            and query('SELECT user_level FROM fixture_users WHERE user_id=1') == '9',
+            'The editor allowed the last administrator to be demoted.')
+
+    activation = query("SELECT setting_value FROM fixture_settings WHERE setting_name='account_activation'")
+    query("UPDATE fixture_settings SET setting_value='2' WHERE setting_name='account_activation';")
+    try:
+        old_key = query(f'SELECT user_activationkey FROM fixture_users WHERE user_id={pending_id}')
+        status, activated, _ = request(route, edit_form(pending_id) | {'user_level': '2', 'activation': '1'})
+        new_role, new_key = query(f'SELECT user_level, user_activationkey FROM fixture_users WHERE user_id={pending_id}').split('\t')
+        require(status == 200 and 'could not be sent' not in activated
+                and new_role == '2' and re.fullmatch(r'[0-9a-f]{32}', new_key) and new_key != old_key,
+                'Activating a pending account did not store the status, rotate the key and receive a mail acknowledgement.')
+        captured = execute(['docker', 'exec', web, 'sh', '-ec',
+                            'for mail in /run/fourcms-recovery/mail-*; do [ ! -f "$mail" ] || grep -il "^To: acp-forms-pending@example.invalid" "$mail"; done'])
+        require(len(captured.splitlines()) == 1, 'The fixture mail sink did not record exactly one activation message for the new account.')
+        require(request(route, edit_form(pending_id) | {'user_level': '1'})[0] == 200,
+                'The account fixture could not reset the role for a delivery failure test.')
+        failure_marker = '/run/fourcms-recovery/fail-mail'
+        execute(['docker', 'exec', web, 'touch', failure_marker])
+        try:
+            status, failed_mail, _ = request(route, edit_form(pending_id) | {'user_level': '2', 'activation': '1'})
+            require(status == 200 and 'activation message could not be sent' in failed_mail
+                    and query(f'SELECT user_level FROM fixture_users WHERE user_id={pending_id}') == '2',
+                    'A transport failure lost the saved activation or its separate warning.')
+        finally:
+            execute(['docker', 'exec', web, 'rm', '-f', failure_marker])
+    finally:
+        query("UPDATE fixture_settings SET setting_value='" + activation + "' WHERE setting_name='account_activation';")
+
+    query("CREATE TRIGGER acp_account_group_failure BEFORE INSERT ON fixture_groupmatch FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture';")
+    try:
+        rejected = {'action': 'saveusers', 'num_newusers': '1', '__csrf': token, 'user_name_1': 'Account form undo',
+                    'user_email_1': 'acp-forms-undo@example.invalid', 'user_level_1': '2', 'user_password_1': password}
+        status, undone, _ = request(route, rejected)
+        require(status == 409 and 'Created 0 of 1 accounts.' in undone
+                and query("SELECT COUNT(*) FROM fixture_users WHERE user_email='acp-forms-undo@example.invalid'") == '0'
+                and query("SELECT COUNT(*) FROM fixture_groups WHERE group_name='Account form undo'") == '0',
+                'A failed personal group membership left behind an incomplete account.')
+    finally:
+        query('DROP TRIGGER acp_account_group_failure;')
+    query(f'DELETE FROM fixture_groupaccess WHERE group_id={group_id} AND cat_id=12180;'
+          f'DELETE FROM fixture_groupmatch WHERE user_id IN ({first_id},{pending_id});'
+          f'DELETE FROM fixture_groups WHERE group_id IN ({group_id},{pending_group});'
+          f'DELETE FROM fixture_users WHERE user_id IN ({first_id},{pending_id});')
+
+
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
@@ -2905,6 +3055,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         print("ACP resizer: exact target, stale confirmation, shared-file protection, atomic replacement and protected recovery passed.")
         check_admin_users(request, query)
         print("ACP user directory: filters, stable pagination, authentication, and account action handoffs passed.")
+        check_admin_account_forms(request, query, web)
+        print("ACP account forms: validated batch, password parity, concurrent edit protection, personal groups, activation and compensation passed.")
         status, css, _ = request("/admin/fourcms-tabler.min.css")
         require(status == 200 and "Tabler v1.7.5" in css, "The local Tabler stylesheet was unavailable.")
         status, _, location = request(
