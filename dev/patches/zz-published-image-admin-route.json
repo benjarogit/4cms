@@ -1,0 +1,23 @@
+{
+  "path": "admin/images.php",
+  "after": "0870afefcfb9f80aa4f29213382e8fd53ae4b59bb74bc8026339456a90785135",
+  "inputs": {
+    "0ea7b3853b622bcd016b9515c6ccb8d4f68a00e68f1d0596d56e00240d0a52a9": [
+      {
+        "offset": 29492,
+        "length": 11755,
+        "text": ""
+      },
+      {
+        "offset": 1747,
+        "length": 496,
+        "text": ""
+      },
+      {
+        "offset": 1580,
+        "length": 28,
+        "text": "// Preserve search inputs before the legacy bootstrap adds SQL escapes.\n$fourcmsImagesSearch = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\nrequire('admin_global.php');\nif ($action === '' || $action === 'modifyimages' || $action === 'findimages') {\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images-view.php';\n    fourcmsImagesList($action === 'findimages' ? $fourcmsImagesSearch : []);\n}"
+      }
+    ]
+  }
+}

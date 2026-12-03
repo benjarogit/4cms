@@ -288,6 +288,78 @@ def check_image_review(request, query, site, read_only):
     print("ACP image review passed filters, guarded decisions, approval/rejection, retries, collision handling and SQL failure cases.")
 
 
+def check_published_images(request, query, site):
+    route = "/admin/images.php"
+    status, guest, _ = request(route, jar="/tmp/published-images-guest.cookies")
+    require(status == 200 and 'name="loginusername"' in guest, "Guest reached ACP published images.")
+    require(request("/admin/fourcms-admin-images.php")[0] == 404
+            and request("/admin/fourcms-admin-images-view.php")[0] == 404,
+            "An image list module was directly accessible.")
+
+    title = "North's \\ Panorama"
+    title_sql = title.encode().hex()
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1991,'North & coast','');"
+          " INSERT INTO fixture_categories (cat_id,cat_name,cat_description,cat_parent_id) VALUES (1992,'Albums','',1991);"
+          " INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,image_active,"
+          "image_media_file,image_thumb_file,image_date,image_downloads,image_rating,image_votes,image_hits) VALUES "
+          f"(1911,1992,1,UNHEX('{title_sql}'),'Water & sky','range',1,'image.png','preview.png',1700000010,21,3.5,6,40),"
+          f"(1912,1992,1,CONCAT(UNHEX('{title_sql}'),' second'),'Water & sky','range',0,"
+          "'https://gallery.example.invalid/remote.png','https://gallery.example.invalid/thumb.png',1700000009,22,4.2,7,41),"
+          "(1913,1992,-1,'Broken fixture','Missing media','range',1,'missing.png','invalid.png',1700000008,2,2.1,3,7),"
+          "(1914,1992,-1,'Orphaned preview','Test','range',1,'missing.png','linked.png',1700000007,3,3.2,2,9);")
+    thumb = site / "data/thumbnails/1992"
+    media = site / "data/media/1992"
+    thumb.mkdir()
+    media.mkdir()
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==")
+    (thumb / "preview.png").write_bytes(png)
+    (media / "image.png").write_bytes(png)
+    (thumb / "invalid.png").write_text("Fixture without an image header")
+    (thumb / "linked.png").symlink_to("preview.png")
+    status, listing, _ = request(route + "?action=findimages&cat_id=1992")
+    require(status == 200 and 'class="fourcms-images"' in listing and 'North &amp; coast / Albums' in listing
+            and 'preview.png" alt=' in listing and listing.count('class="fourcms-images-preview"') == 1
+            and 'File missing' in listing and 'File available' in listing and 'File reference' in listing
+            and not re.search(r'<img[^>]*gallery[.]example[.]invalid', listing),
+            "Image listing did not expose hierarchy, safe previews and clear local/reference states.")
+    require('action=editimage&amp;image_id=1911' in listing and 'action=removeimage&amp;image_id=1911' in listing,
+            "The image list did not retain the edit and remove actions.")
+    require('data-fourcms-select-all' in listing and 'fourcms-admin-comments.js' in listing,
+            "Image bulk selection did not load the shared controls.")
+
+    query_values = {"action": "findimages", "cat_id": "001992", "image_name": title, "image_description": "Water & sky",
+                    "image_keywords": "range", "dateafter": "2023-11-13", "datebefore": "2023-11-15",
+                    "downloadsupper": "20", "downloadslower": "23", "ratingupper": "3.4", "ratinglower": "4.3",
+                    "votesupper": "5", "voteslower": "8", "hitsupper": "39", "hitslower": "42", "limitnumber": "1"}
+    search = route + "?" + urlencode(query_values)
+    status, first, _ = request(search)
+    status_next, second, _ = request(search + "&page=2")
+    require(status == status_next == 200 and 'editimage&amp;image_id=1911' in first
+            and 'editimage&amp;image_id=1912' in second and 'editimage&amp;image_id=1911' not in second,
+            "Image filters and literal punctuation were not preserved through pagination.")
+    status, sorted_list, _ = request(search + "&orderby=i.image_rating&direction=DESC")
+    require(status == 200 and 'editimage&amp;image_id=1912' in sorted_list
+            and 'editimage&amp;image_id=1911' not in sorted_list,
+            "The selected image sort did not supersede newest-first ordering.")
+    token = FormValue("__csrf", listing).value
+    protocol = {"action": "findimages", "image_id": "001912", "image_media_file": "remote.png", "image_thumb_file": "thumb.png",
+                "orderby": "i.image_rating", "direction": "ASC", "limitstart": "1", "limitnumber": "1", "__csrf": token}
+    require(token and 'editimage&amp;image_id=1912' in request(route, protocol)[1],
+            "Legacy POST search did not preserve image ID and filename filters.")
+    require(request(route + "?action=findimages&dateafter=2024-02-31")[0] == 422
+            and request(route + "?action=findimages&ratinglower=invalid")[0] == 422,
+            "Invalid date/rating filters were not rejected.")
+    status, confirm, _ = request(route + "?action=removeimage", {"deleteimages[]": ["1911", "1912"], "__csrf": token})
+    require(status == 200 and 'value="1911"' in confirm and 'value="1912"' in confirm,
+            "Image list did not connect bulk selection to the existing confirmation form.")
+    status, _, location = request(route + "?action=deleteimage", {"goback": "No", "__csrf": token}, header="location")
+    destination = urlsplit(location)
+    require(status == 302 and destination.path == route and "action=findimages" in destination.query
+            and "image_id=1912" in destination.query and "orderby=i.image_rating" in destination.query,
+            "Cancelling image removal did not return to the last search.")
+    print("ACP published images: authorized list, safe thumbnail states, complete search controls, pagination and legacy actions passed.")
+
+
 def check_comments(request, query):
     route = "/admin/comments.php"
     rows = "FROM fixture_comments WHERE comment_id IN (901,902,903)"
@@ -959,6 +1031,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)
         check_comments(request, query)
+        check_published_images(request, query, site)
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")

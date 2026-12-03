@@ -1,0 +1,270 @@
+<?php
+
+if (!defined('IN_CP')) {
+    http_response_code(404);
+    exit;
+}
+
+function fourcmsImagesViewCopy(): array
+{
+    global $config;
+    return match ($config['language_dir'] ?? '') {
+        'deutsch' => [
+            'advanced' => 'Erweiterte Filter', 'clear' => 'Filter zurücksetzen',
+            'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
+            'date_format' => 'YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS',
+            'range' => 'Bilder %d–%d von %d', 'page' => 'Seite %d von %d', 'previous' => 'Vorherige Seite',
+            'select' => 'Bild auswählen', 'select_all' => 'Alle auf dieser Seite auswählen', 'delete_selected' => 'Auswahl löschen',
+            'published' => 'Sichtbar', 'hidden' => 'Ausgeblendet', 'owner' => 'Hochgeladen von',
+            'available' => 'Datei verfügbar', 'missing' => 'Datei fehlt', 'reference' => 'Dateiverweis',
+            'media_file' => 'Mediendatei',
+        ],
+        'spanish' => [
+            'advanced' => 'Filtros avanzados', 'clear' => 'Restablecer filtros',
+            'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
+            'date_format' => 'YYYY-MM-DD o YYYY-MM-DD HH:MM:SS',
+            'range' => 'Imágenes %d–%d de %d', 'page' => 'Página %d de %d', 'previous' => 'Página anterior',
+            'select' => 'Seleccionar imagen', 'select_all' => 'Seleccionar todas en esta página', 'delete_selected' => 'Eliminar selección',
+            'published' => 'Visible', 'hidden' => 'Oculta', 'owner' => 'Subida por',
+            'available' => 'Archivo disponible', 'missing' => 'Archivo ausente', 'reference' => 'Referencia a archivo',
+            'media_file' => 'Archivo multimedia',
+        ],
+        default => [
+            'advanced' => 'Advanced filters', 'clear' => 'Clear filters',
+            'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
+            'date_format' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM:SS',
+            'range' => 'Images %d–%d of %d', 'page' => 'Page %d of %d', 'previous' => 'Previous page',
+            'select' => 'Select image', 'select_all' => 'Select all on this page', 'delete_selected' => 'Delete selected',
+            'published' => 'Visible', 'hidden' => 'Hidden', 'owner' => 'Uploaded by',
+            'available' => 'File available', 'missing' => 'File missing', 'reference' => 'File reference',
+            'media_file' => 'Media file',
+        ],
+    };
+}
+
+function fourcmsImagesFilterField(
+    string $name,
+    string $label,
+    string $value,
+    array $errors,
+    ?array $options = null,
+    string $hint = '',
+    ?string $inputMode = null,
+): void {
+    $escape = 'fourcmsAdminEscape';
+    $id = 'images-filter-' . $name;
+    $error = $errors[$name] ?? null;
+    $described = array_filter([$hint !== '' ? $id . '-hint' : '', $error !== null ? $id . '-error' : '']);
+    $attributes = $described === [] ? '' : ' aria-describedby="' . implode(' ', $described) . '"';
+    $attributes .= $error !== null ? ' aria-invalid="true"' : '';
+    $invalid = $error !== null ? ' is-invalid' : '';
+    ?>
+    <div>
+        <label class="form-label" for="<?= $id ?>"><?= $escape($label) ?></label>
+        <?php if ($options !== null): ?>
+            <select class="form-select<?= $invalid ?>" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
+                <?php foreach ($options as $key => $title): ?>
+                    <option value="<?= $escape((string) $key) ?>"<?= (string) $key === $value ? ' selected' : '' ?>><?= $escape($title) ?></option>
+                <?php endforeach; ?>
+            </select>
+        <?php else: ?>
+            <input class="form-control<?= $invalid ?>" type="text" id="<?= $id ?>" name="<?= $name ?>" value="<?= $escape($value) ?>"<?= $attributes ?>
+                <?= $inputMode !== null ? 'inputmode="' . $escape($inputMode) . '"' : '' ?>>
+        <?php endif; ?>
+        <?php if ($hint !== ''): ?>
+            <p class="form-hint mb-0" id="<?= $id ?>-hint"><?= $escape($hint) ?></p>
+        <?php endif; ?>
+        <?php if ($error !== null): ?>
+            <p class="invalid-feedback d-block mb-0" id="<?= $id ?>-error"><?= $escape($error) ?></p>
+        <?php endif; ?>
+    </div>
+    <?php
+}
+
+function fourcmsImagesResult(array $row, array $copy): void
+{
+    global $lang, $config, $url_show_profile;
+    $escape = 'fourcmsAdminEscape';
+    $id = (int) $row['image_id'];
+    $category = (int) $row['cat_id'];
+    $user = (int) $row['user_id'];
+    $name = (string) $row['image_name'];
+    $preview = $row['preview'] ?? null;
+    $media = $row['media_state'];
+    $published = (int) $row['image_active'] === 1;
+    $date = (int) $row['image_date'];
+    ?>
+    <li class="card fourcms-images-result<?= $preview !== null ? ' fourcms-images-result-with-preview' : '' ?>">
+        <input class="form-check-input" type="checkbox" name="deleteimages[]" value="<?= $id ?>" data-fourcms-select-row
+            aria-label="<?= $escape($copy['select'] . ' · ' . $name . ' · ' . $id) ?>">
+        <?php if ($preview !== null): ?>
+            <img class="fourcms-images-preview" src="<?= $escape($preview) ?>" alt="" loading="lazy" decoding="async">
+        <?php endif; ?>
+        <div class="fourcms-images-result-content">
+            <h3><a href="<?= fourcmsImagesHref('../details.php?' . URL_IMAGE_ID . '=' . $id) ?>"><?= $escape($name) ?></a></h3>
+            <p class="fourcms-images-status">
+                <span class="badge <?= $published ? 'bg-green-lt' : 'bg-secondary-lt' ?>"><?= $escape($copy[$published ? 'published' : 'hidden']) ?></span>
+                <span class="badge <?= $media === 'missing' ? 'bg-warning-lt' : 'bg-secondary-lt' ?>"><?= $escape($copy[$media]) ?></span>
+                <span class="text-secondary">ID <?= $id ?></span>
+            </p>
+            <dl class="fourcms-images-meta">
+                <div>
+                    <dt><?= $escape($lang['field_category']) ?></dt>
+                    <dd>
+                        <?php if ($row['category_name'] !== null): ?>
+                            <a href="<?= fourcmsImagesHref('../categories.php?' . URL_CAT_ID . '=' . $category) ?>"><?= $escape((string) $row['category_name']) ?></a>
+                        <?php else: ?>
+                            <?= $category > 0 ? 'ID ' . $category : $escape($lang['no_category']) ?>
+                        <?php endif; ?>
+                    </dd>
+                </div>
+                <div>
+                    <dt><?= $escape($copy['owner']) ?></dt>
+                    <dd>
+                        <?php if ($row['owner_name'] !== null && $user > 0 && !defined('USER_INTEGRATION') && empty($url_show_profile)): ?>
+                            <a href="<?= fourcmsImagesHref('../member.php?action=showprofile&' . URL_USER_ID . '=' . $user) ?>"><?= $escape((string) $row['owner_name']) ?></a>
+                        <?php else: ?>
+                            <?= $row['owner_name'] !== null ? $escape((string) $row['owner_name']) : ($user > 0 ? 'ID ' . $user : '—') ?>
+                        <?php endif; ?>
+                    </dd>
+                </div>
+                <div>
+                    <dt><?= $escape($lang['field_date']) ?></dt>
+                    <dd><time datetime="<?= $escape(date('c', $date)) ?>"><?= $escape(format_date($config['date_format'], $date)) ?></time></dd>
+                </div>
+                <?php if ($row['image_media_file'] !== ''): ?>
+                    <div class="fourcms-images-files">
+                        <dt><?= $escape($copy['media_file']) ?></dt>
+                        <dd><?= $escape((string) $row['image_media_file']) ?></dd>
+                    </div>
+                <?php endif; ?>
+                <?php if ($row['image_thumb_file'] !== ''): ?>
+                    <div class="fourcms-images-files">
+                        <dt><?= $escape($lang['field_thumb_file']) ?></dt>
+                        <dd><?= $escape((string) $row['image_thumb_file']) ?></dd>
+                    </div>
+                <?php endif; ?>
+            </dl>
+        </div>
+        <div class="fourcms-images-row-actions">
+            <a class="btn btn-sm" aria-label="<?= $escape($lang['edit'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . $id) ?>"><?= $escape($lang['edit']) ?></a>
+            <a class="btn btn-sm btn-outline-danger" aria-label="<?= $escape($lang['delete'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=removeimage&image_id=' . $id) ?>"><?= $escape($lang['delete']) ?></a>
+        </div>
+    </li>
+    <?php
+}
+
+function fourcmsImagesRender(array $filters, array $labels, array $categories, array $rows, int $total, int $page, array $errors = []): never
+{
+    global $lang, $site_sess, $l;
+    $escape = 'fourcmsAdminEscape';
+    $copy = fourcmsImagesViewCopy();
+    $list = fourcmsImagesHref('images.php?action=modifyimages');
+    $limit = max(1, (int) ($filters['limitnumber'] !== '' ? $filters['limitnumber'] : '50'));
+    $lastPage = intdiv(max(0, $total - 1), $limit) + 1;
+    $start = ($page - 1) * $limit + 1;
+    $fields = $labels['fields'];
+    $advancedText = ['image_description', 'image_keywords', 'image_media_file', 'image_thumb_file'];
+    $advancedNumber = ['downloadsupper', 'downloadslower', 'ratingupper', 'ratinglower', 'votesupper', 'voteslower', 'hitsupper', 'hitslower'];
+    $advancedDefaults = array_fill_keys([...$advancedText, ...$advancedNumber, 'dateafter', 'datebefore'], '')
+        + ['orderby' => 'i.image_date', 'direction' => 'DESC', 'limitnumber' => '50'];
+    $advancedOpen = array_intersect_key($errors, $advancedDefaults) !== []
+        || array_diff_assoc($advancedDefaults, $filters) !== [];
+    $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number));
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css') . '">');
+    ?>
+    <div class="fourcms-images">
+        <?php if ($errors !== []): ?>
+            <div class="alert alert-danger mb-0" role="alert">
+                <p class="fw-semibold mb-1"><?= $escape($copy['review']) ?></p>
+                <ul class="mb-0">
+                    <?php foreach (array_unique($errors) as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+        <form class="card" method="get" action="<?= fourcmsImagesHref('images.php') ?>">
+            <input type="hidden" name="action" value="findimages">
+            <?php if ($site_sess->mode === 'get'): ?>
+                <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
+            <?php endif; ?>
+            <?php if (is_string($l) && $l !== ''): ?>
+                <input type="hidden" name="l" value="<?= $escape($l) ?>">
+            <?php endif; ?>
+            <div class="card-header">
+                <h2 class="card-title"><?= $escape($lang['search']) ?></h2>
+            </div>
+            <div class="card-body">
+                <div class="fourcms-images-fields">
+                    <?php
+                    fourcmsImagesFilterField('image_name', $fields['image_name'], $filters['image_name'], $errors);
+                    fourcmsImagesFilterField('image_id', $fields['image_id'], $filters['image_id'], $errors, inputMode: 'numeric');
+                    fourcmsImagesFilterField('cat_id', $fields['cat_id'], $filters['cat_id'], $errors, $categories);
+                    ?>
+                </div>
+                <details class="fourcms-images-advanced"<?= $advancedOpen ? ' open' : '' ?>>
+                    <summary><?= $escape($copy['advanced']) ?></summary>
+                    <div class="fourcms-images-fields">
+                        <?php
+                        foreach ($advancedText as $field) {
+                            fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors);
+                        }
+                        foreach (['dateafter', 'datebefore'] as $field) {
+                            fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors, hint: $copy['date_format']);
+                        }
+                        foreach ($advancedNumber as $field) {
+                            $mode = str_starts_with($field, 'rating') ? 'decimal' : 'numeric';
+                            fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors, inputMode: $mode);
+                        }
+                        fourcmsImagesFilterField('orderby', $fields['orderby'] ?? $lang['order_by'], $filters['orderby'], $errors, $labels['order']);
+                        fourcmsImagesFilterField('direction', $copy['sort_direction'], $filters['direction'], $errors, ['ASC' => $lang['asc'], 'DESC' => $lang['desc']]);
+                        fourcmsImagesFilterField('limitnumber', $fields['limitnumber'] ?? $lang['results_per_page'], $filters['limitnumber'], $errors, inputMode: 'numeric');
+                        ?>
+                    </div>
+                </details>
+            </div>
+            <div class="card-footer fourcms-images-actions">
+                <a class="btn" href="<?= $list ?>"><?= $escape($copy['clear']) ?></a>
+                <button class="btn btn-primary" type="submit"><?= $escape($lang['search']) ?></button>
+            </div>
+        </form>
+        <?php if ($rows === [] && $errors === []): ?>
+            <section class="card card-body fourcms-images-empty">
+                <h2><?= $escape($lang['no_search_results']) ?></h2>
+            </section>
+        <?php elseif ($rows !== []): ?>
+            <form class="fourcms-images-results" method="post" action="<?= fourcmsImagesHref('images.php?action=removeimage') ?>" data-fourcms-bulk>
+                <?php fourcmsImagesToken(); ?>
+                <div class="fourcms-images-results-header">
+                    <h2><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
+                    <div class="fourcms-images-actions">
+                        <label class="fourcms-images-select-all" hidden>
+                            <input class="form-check-input" type="checkbox" data-fourcms-select-all>
+                            <span><?= $escape($copy['select_all']) ?></span>
+                        </label>
+                        <button class="btn btn-outline-danger" type="submit"><?= $escape($copy['delete_selected']) ?></button>
+                    </div>
+                </div>
+                <ul class="fourcms-images-list" role="list">
+                    <?php foreach ($rows as $row): ?>
+                        <?php fourcmsImagesResult($row, $copy); ?>
+                    <?php endforeach; ?>
+                </ul>
+            </form>
+            <script defer src="<?= $escape(ROOT_PATH . 'admin/fourcms-admin-comments.js') ?>"></script>
+        <?php endif; ?>
+        <?php if ($errors === [] && $lastPage > 1): ?>
+            <nav class="fourcms-images-pagination" aria-label="<?= $escape(sprintf($copy['page'], $page, $lastPage)) ?>">
+                <?php if ($page > 1): ?>
+                    <a class="btn" rel="prev" href="<?= $pageHref($page - 1) ?>"><?= $escape($copy['previous']) ?></a>
+                <?php endif; ?>
+                <span><?= $escape(sprintf($copy['page'], $page, $lastPage)) ?></span>
+                <?php if ($page < $lastPage): ?>
+                    <a class="btn" rel="next" href="<?= $pageHref($page + 1) ?>"><?= $escape($lang['search_next_page']) ?></a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
+    </div>
+    <?php
+    show_admin_footer();
+    exit;
+}
