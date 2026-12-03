@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder in der Verwaltung suchen und sichten
+
+2026-12-03 · `722fa36`
+
+- Die bisherige Route der Bildverwaltung öffnet eine responsive Tabler-Suche mit Trefferliste. Name, ID und Kategorie sind direkt verfügbar. Beschreibung, Stichwörter, Dateinamen, Datums- und Zahlenbereiche sowie Sortierung stehen unter aufklappbaren Optionen. Die Kategorieauswahl zeigt den Pfad übergeordneter Kategorien. Die Liste beginnt mit den neuesten Bilddatensätzen und zeigt standardmäßig 50, höchstens 100 Treffer pro Seite.
+- Die Suche erhält alle 17 bisherigen Filterfelder und neun Sortierspalten. Textfilter finden wörtliche Teilstrings unabhängig von der Groß- und Kleinschreibung. Parametrisierte Abfragen binden die Suchwerte. Seitenlinks übernehmen die Suche, und die bisherigen POST-Feldnamen und Seitenanfänge aus dem alten Formular werden weiter akzeptiert. Das GET-Formular erhält bei Bedarf die Sitzungskennung in der URL und die vorübergehend gewählte Sprache.
+- Treffer zeigen die Sichtbarkeit, den Besitzer, Kategorie, Datum und den Status lokaler Dateien oder Verweise. Die separate Vorschauprüfung nimmt lesbare lokale JPEG-, PNG-, GIF- oder WebP-Dateien mit passendem Bild-Header und passender Dateiendung an. Die geprüften Pfade schließen symbolische Links aus. Externe Verweise erscheinen als Text. Das Öffnen der Liste lädt keine externen Medien.
+- Galerielinks, bisherige Bearbeitungs- und Löschaktionen sowie die Auswahl für die bisherige Löschbestätigung bleiben erreichbar. Beim Abbrechen führt die Bestätigung zur zuletzt in derselben Verwaltungssitzung gespeicherten Bildsuche und Seite zurück. Alle Treffer auf der aktuellen Seite lassen sich gemeinsam per JavaScript auswählen. Einzelauswahl funktioniert auch bei deaktiviertem JavaScript. Deutsch, Englisch und Spanisch nutzen dieselben Bedienelemente.
+- Die isolierten HTTP-Tests bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0 mit schreibbaren Medien sowie unter PHP 8.5.13 mit schreibgeschütztem Webverzeichnis. Geprüft wurden der geschützte Zugriff, Kategoriepfade, Suchwerte mit Satzzeichen, Seitennavigation und Sortierung, lokale Dateizustände, die bisherige Bestätigung mit Rücksprung und die Ablehnung ungeeigneter Vorschauen. Chromium prüfte Tastaturnavigation, Suche und Filter-Reset sowie das Layout ohne horizontalen Überlauf bei 1440, 390 und 320 px.
+- Diese Änderung umfasst Suche, Sichtung und Auswahl. Direkte Bildänderungen, ACP-Uploads, Dateilöschung und Import verwenden weiterhin die bisherigen Abläufe. Die gemeinsame Koordination der Medienzugriffe, der vollständige Design-Durchgang und die Barrierefreiheitsprüfung der Verwaltung stehen noch aus.
+
 ### Kommentare suchen, bearbeiten und bestätigt löschen
 
 2026-12-03 · `957781f`

@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Search and browse images in the administration
+
+2026-12-03 · `722fa36`
+
+- The original image-management route now opens a responsive Tabler search and list. Image name, ID and category are directly available. Description, keywords, filenames, dates, numeric ranges and sort options sit under expandable controls. Category choices show their parent paths. The list starts with newest image records, uses 50 rows by default and allows up to 100 per page.
+- The search retains all 17 legacy filter fields and nine sort columns. Text filters match literal substrings without regard to case. Prepared statements bind search values. Page links preserve the search, and the old form’s POST field names and page-start offsets are accepted. The GET form preserves a URL session and a temporary language when in use.
+- Search results show publication status, owner, category, date, and local file or reference status. The separate preview check accepts readable local JPEG, PNG, GIF or WebP thumbnails with a matching image header and extension. The checked paths exclude symbolic links. External references stay text in the list. Opening the list does not fetch remote media.
+- Gallery links, the existing edit and remove actions, and the selection sent to the existing deletion confirmation remain available. Cancelling removal returns to the image search and page last saved in the same administration session. The shared select-all control also serves the image list, and individual selection works with JavaScript disabled. English, German and Spanish share the same controls.
+- Isolated HTTP tests passed on PHP 8.4.28, 8.5.13 and 8.6.0 with writable media and PHP 8.5.13 with a read-only web root. They exercised private access, category paths, filters with punctuation, pagination and sorting, local file states, the existing confirmation and return links, and rejection of unsuitable previews. Chromium checked keyboard navigation, the actual search and filter reset, and horizontal fit at 1440, 390 and 320 px.
+- This change covers discovery and selection. Direct image changes, ACP uploads, file removal and import still use the legacy workflows. Their media coordination and the full administration design and accessibility review remain open.
+
 ### Comment search, editing and confirmed removal
 
 2026-12-03 · `957781f`
