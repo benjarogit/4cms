@@ -3,6 +3,7 @@
 import argparse
 import base64
 import fcntl
+import html
 import re
 import hashlib
 import json
@@ -14,6 +15,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import zipfile
 from urllib.parse import urlencode, urlsplit
 
 from baseline_smoke import FormValue, ROOT, require
@@ -285,7 +287,147 @@ def check_image_review(request, query, site, read_only):
     print("ACP image review passed filters, guarded decisions, approval/rejection, retries, collision handling and SQL failure cases.")
 
 
-def run_fixture(archive, php_image, read_only, recovery):
+def check_admin_settings(request, query, archive, site, legacy_settings):
+    route = "/admin/settings.php?action=modifysettings"
+    if legacy_settings:
+        query("ALTER TABLE fixture_settings CONVERT TO CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci, "
+              "ENGINE=MyISAM ROW_FORMAT=DYNAMIC;")
+    engine = query("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() "
+                   "AND TABLE_NAME='fixture_settings';")
+    require(engine == ("MyISAM" if legacy_settings else "InnoDB"), "The settings fixture has the wrong engine.")
+
+    with zipfile.ZipFile(archive) as source:
+        baseline = source.read("4images/admin/settings.php").decode()
+    expected = set(re.findall(r'show_setting_row\("([a-z_]+)"', baseline))
+    seen = set()
+    for section in ("general", "categories", "images", "uploads", "comments", "navigation", "accounts"):
+        status, page, _ = request(route + "&section=" + section)
+        require(status == 200 and '<form method="post" class="card fourcms-settings-form"' in page
+                and FormValue("settings_section", page).value == section and "<table" not in page,
+                f"The {section} settings did not render as a separate form.")
+        group = set(re.findall(r'name="setting_item\[([a-z_]+)\]"', page))
+        require(group and not seen.intersection(group), f"The {section} settings overlap another settings section.")
+        seen.update(group)
+    require(seen == expected, f"The settings fields differ from the stock page: {seen.symmetric_difference(expected)}")
+    status, guest, _ = request(route, jar="/tmp/settings-guest.cookies")
+    require(status == 200 and 'name="loginusername"' in guest and 'name="setting_item[site_name]"' not in guest,
+            "The settings form was exposed without login.")
+    require(request("/admin/settings.php?action=updatesettings")[0] == 405
+            and request("/admin/settings.php", {"action": "updatesettings"})[0] == 403,
+            "The settings writer accepted an unsafe method or absent CSRF token.")
+
+    def post_settings(values, section=None, extra=None, revision=None):
+        destination = route + ("&section=" + section if section else "")
+        status, form, _ = request(destination)
+        csrf = FormValue("__csrf", form).value
+        require(status == 200 and csrf, "The settings form did not provide a session token.")
+        fields = {"action": "updatesettings", "__csrf": csrf} | {
+            f"setting_item[{key}]": value for key, value in values.items()
+        }
+        if section:
+            fields["settings_section"] = section
+            fields["settings_revision"] = revision or FormValue("settings_revision", form).value
+        return request("/admin/settings.php", fields | (extra or {}), header="location")
+
+    def save(values, section=None, extra=None, notice="success"):
+        status, _, location = post_settings(values, section, extra)
+        expected = "http://4cms.localhost:8411" + route + ("&section=" + section if section else "")
+        require(status == 302 and location == expected, f"Settings did not redirect to the saved section (HTTP {status}).")
+        status, form, _ = request(location.removeprefix("http://4cms.localhost:8411"))
+        require(status == 200 and f'class="alert alert-{notice}"' in form,
+                "The settings did not show the save result.")
+        return form
+
+    def value(key):
+        return query(f"SELECT setting_value FROM fixture_settings WHERE setting_name='{key}';")
+
+    original_name = value("site_name")
+    partial_template = site / "templates/fixture-incomplete"
+    partial_template.mkdir()
+    for filename in ("header.html", "home.html", "footer.html"):
+        (partial_template / filename).write_text("Fixture", encoding="utf-8")
+    empty_template = site / "templates/fixture-empty-view"
+    empty_template.mkdir()
+    for filename in (
+        "header.html", "footer.html", "category_dropdown_form.html", "setperpage_dropdown_form.html",
+        "user_loginform.html", "user_logininfo.html", "thumbnail_bit.html", "category_bit.html",
+        "random_image.html", "random_cat_image.html", "whos_online.html",
+    ):
+        (empty_template / filename).write_text("Fixture", encoding="utf-8")
+    (empty_template / "home.html").write_text("", encoding="utf-8")
+    query("INSERT INTO fixture_settings VALUES ('plugin_fixture', 'retained');")
+    require(post_settings({"site_name": "Invalid request"}, extra={"setting_item[cat_cells][]": "4"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "plugin_fixture": "replaced"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "cat_cells": "0"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "custom_row_steps": "101"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "smtp_host": "mail.example.invalid:2525"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "cat_order": "not_an_option"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "language_dir": "missing-package"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "template_dir": "missing-package"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "template_dir": "fixture-incomplete"})[0] == 422
+            and post_settings({"site_name": "Invalid request", "template_dir": "fixture-empty-view"})[0] == 422
+            and value("site_name") == original_name and value("plugin_fixture") == "retained",
+            "A malformed key, value or missing package caused a partial save.")
+
+    require(value("cat_order") == "" and value("cat_sort") == "", "The new-install fixture already has category sort values.")
+    _, default_categories, _ = request(route + "&section=categories")
+    require('<option value="cat_order, cat_name" selected' in default_categories,
+            "The category form does not show the actual implicit sort order.")
+    save({"cat_order": "cat_order, cat_name", "cat_sort": "ASC", "cat_cells": "2"}, "categories")
+    require(value("cat_order") == "cat_order, cat_name", "Saving another category setting removed the default tie-breaker.")
+    save({"cat_order": "cat_name", "cat_sort": "DESC"}, "categories")
+    require(value("cat_order") == "cat_name" and value("cat_sort") == "DESC", "The category sort defaults were not upserted.")
+    require(post_settings({"site_name": "Wrong section"}, "categories")[0] == 422,
+            "A native section form could save an unrelated setting.")
+
+    old_site_name = FormValue("settings_revision", request(route)[1]).value
+    title = "Benny's \"gallery\" \\ Fotos"
+    rendered = save({"site_name": title}, "general")
+    require(FormValue("setting_item[site_name]", rendered).value == title, "The settings form lost literal punctuation.")
+    require(post_settings({"site_name": "Stale edit"}, "general", revision=old_site_name)[0] == 409 and value("site_name") != "Stale edit",
+            "A stale form overwrote settings saved from another view.")
+    save({"site_name": title}, "general", notice="info")
+    require(query("SELECT HEX(setting_value) FROM fixture_settings WHERE setting_name='site_name';")
+            == title.encode().hex().upper(), "Resaving the site name changed its bytes.")
+    status, home, _ = request("/")
+    title_match = re.search(r"<title>(.*?)</title>", home)
+    script_match = re.search(r'alert\("© Copyright by " \+ (".*?")\);', home)
+    require(status == 200 and title_match and html.unescape(title_match[1]).endswith(title)
+            and script_match and json.loads(script_match[1]) == title,
+            "The gallery did not render the saved site name in HTML and script contexts.")
+
+    secret = "  fixture's \"secret\" \\  "
+    for fields, extra in (({"smtp_password": secret}, None), ({"smtp_password": ""}, None)):
+        page = save(fields, "general", extra, notice="success" if fields["smtp_password"] else "info")
+        require("fixture&#039;s" not in page and "fixture's" not in page
+                and FormValue("setting_item[smtp_password]", page).value == ""
+                and query("SELECT HEX(setting_value) FROM fixture_settings WHERE setting_name='smtp_password';")
+                == secret.encode().hex().upper(), "The stored SMTP password was exposed or changed by a blank field.")
+    require(post_settings({"smtp_password": "different"}, "general", {"clear_smtp_password": "1"})[0] == 422,
+            "The same submission both replaced and removed an SMTP password.")
+    save({"smtp_password": ""}, "general", {"clear_smtp_password": "1"})
+    require(value("smtp_password") == "", "The explicit SMTP removal did not clear the password.")
+
+    prior_cells = value("cat_cells")
+    query("DELIMITER //\n"
+          "CREATE TRIGGER settings_fixture BEFORE UPDATE ON fixture_settings FOR EACH ROW BEGIN\n"
+          "  IF NEW.setting_name='cat_cells' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='settings fixture'; END IF;\n"
+          "END//\nDELIMITER ;")
+    status, failure, _ = post_settings({"site_name": "Must roll back", "cat_cells": "4"})
+    require(status == 500 and "previous values were retained" in failure.lower() and 'alert-success' not in failure
+            and query("SELECT HEX(setting_value) FROM fixture_settings WHERE setting_name='site_name';")
+            == title.encode().hex().upper() and value("cat_cells") == prior_cells,
+            f"{engine} kept a partial settings write or signalled a successful save.")
+    query("DROP TRIGGER settings_fixture;")
+    save({"site_name": original_name}, "general")
+    status, overridden, _ = request(route + "&l=spanish")
+    require(status == 200 and '<html lang="es"' in overridden and '<option value="english" selected' in overridden
+            and value("language_dir") == "english", "The temporary interface language replaced the stored default.")
+    print(f"ACP settings ({engine}): stock field inventory, section saves, method and CSRF guards, validated inputs, "
+          "secrets, stale forms, contextual output and database failure handling passed.")
+
+
+def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -499,6 +641,7 @@ def run_fixture(archive, php_image, read_only, recovery):
                     "Malformed ACP destination interfered with sign-in.")
 
         settings_route = "/admin/settings.php?action=modifysettings"
+        check_admin_settings(request, query, archive, site, legacy_settings)
         for language, locale, pending_label in (
             ("deutsch", "de", "Bilder zur Freischaltung"),
             ("spanish", "es", "Imágenes pendientes"),
@@ -670,5 +813,6 @@ if __name__ == "__main__":
     parser.add_argument("--php-image", default="fourcms-dev-web:latest")
     parser.add_argument("--read-only", action="store_true")
     parser.add_argument("--recovery", action="store_true")
+    parser.add_argument("--legacy-settings", action="store_true")
     args = parser.parse_args()
-    run_fixture(args.archive, args.php_image, args.read_only, args.recovery)
+    run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings)

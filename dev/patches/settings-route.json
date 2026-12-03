@@ -1,0 +1,20 @@
+{
+  "path": "admin/settings.php",
+  "after": "644c17ec1c5596729803a6ccee801e5bb9c4009e289509b7c91d2c1372704e9f",
+  "inputs": {
+    "5555c9e1061436e78b47983a2abc8392ceda6a2a829431e7365bf1ccaddc03b6": [
+      {
+        "offset": 1580,
+        "length": 11374,
+        "text": "// Keep form values before the legacy bootstrap adds SQL escapes.\n$fourcmsSettingsPost = $_POST;\nrequire('admin_global.php');\nrequire_once ROOT_PATH . 'admin/fourcms-admin-settings.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-settings-view.php';\nfourcmsSettingsPage($action, $fourcmsSettingsPost);\n"
+      }
+    ],
+    "743a567bce746080eb11ed86b1af3874ae1968e105ce9fc5734f975068ebeb0b": [
+      {
+        "offset": 1580,
+        "length": 10782,
+        "text": "// Keep form values before the legacy bootstrap adds SQL escapes.\n$fourcmsSettingsPost = $_POST;\nrequire('admin_global.php');\nrequire_once ROOT_PATH . 'admin/fourcms-admin-settings.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-settings-view.php';\nfourcmsSettingsPage($action, $fourcmsSettingsPost);\n"
+      }
+    ]
+  }
+}

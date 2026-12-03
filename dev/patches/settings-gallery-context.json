@@ -1,0 +1,13 @@
+{
+  "path": "includes/page_header.php",
+  "after": "8b2f3d0ce4abc80b27b523816b64e4876a05e9236f8625edde8b7083495705ca",
+  "inputs": {
+    "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
+      {
+        "offset": 4556,
+        "length": 38,
+        "text": "  \"site_name\" => strtr(\n    htmlspecialchars($config['site_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n    [\"\\\\\" => '&#92;', \"\\u{2028}\" => '&#8232;', \"\\u{2029}\" => '&#8233;']\n  ),\n  \"site_name_script\" => json_encode(\n    html_entity_decode($config['site_name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),\n    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE\n  ),"
+      }
+    ]
+  }
+}

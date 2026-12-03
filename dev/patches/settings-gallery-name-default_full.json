@@ -1,0 +1,23 @@
+{
+  "path": "templates/default_full/header.html",
+  "after": "11da56a386f8427c96f07d72d4a004750b20d35966207c9fc0619840cd4390b4",
+  "inputs": {
+    "3d24bba395e0fd8f6b71be696d17e58c70963dbbc872ea779de1d72f1f508933": [
+      {
+        "offset": 1918,
+        "length": 91,
+        "text": "document.oncontextmenu = function () { alert(\"© Copyright by \" + {site_name_script}); return false; };"
+      },
+      {
+        "offset": 1617,
+        "length": 37,
+        "text": "alert(\"© Copyright by \" + {site_name_script});"
+      },
+      {
+        "offset": 1488,
+        "length": 37,
+        "text": "alert(\"© Copyright by \" + {site_name_script});"
+      }
+    ]
+  }
+}
