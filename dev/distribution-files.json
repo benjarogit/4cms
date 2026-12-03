@@ -5,7 +5,6 @@
     "CHANGELOG.md": "documentation",
     "dev/baseline.json": "integration",
     "dev/integrate.php": "integration",
-    "dev/migrations/001-utf8mb4.php": "migration",
     "dev/patch.php": "integration",
     "dev/patches/acp-dashboard.json": "patch-manifest",
     "dev/patches/acp-index.json": "patch-manifest",

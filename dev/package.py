@@ -25,7 +25,6 @@ ROLES = {
 PATCH_ROOT = "dev/patches/"
 REQUIRED = {
     "dev/baseline.json", "dev/integrate.php", "dev/patch.php", "dev/prepare.php",
-    "dev/migrations/001-utf8mb4.php",
     "dev/patches/fourcms-gallery-LICENSE.txt", "dev/patches/fourcms-tabler-LICENSE.txt",
     "docs/INSTALLATION.md", "docs/INSTALLATION.de.md", "docs/INTEGRATION.md", "docs/INTEGRATION.de.md",
 }
