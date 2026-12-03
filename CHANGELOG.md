@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Member image editing and comment moderation
+
+2026-12-03 · `3289f3c`
+
+- In `default_960px`, members can edit the title, description, keywords, comment setting and configured extra fields on their own gallery images or remove an image when allowed. Image owners can edit and remove comments on those images when the corresponding permission is enabled. Comment attribution is retained. Administrators retain their override. The forms and BBCode buttons follow the gallery's System, Light and Dark settings. A separate confirmation explains permanent removal.
+- Updates and removals require POST. They use the configured frontend CSRF protection and a session-bound revision of the displayed item. The server checks ownership, category permissions and the independent edit and delete settings again before writing. A stale form opens the current version and a validation error keeps the submitted values. A successful write redirects to a one-time result page.
+- Changing image metadata rebuilds its search entries from stored values. Image removal deletes its comments, eCards, search matches and indexed terms that no other images use. It recalculates comment counts for affected registered authors when user comment counters are configured. Comment removal also recalculates the image's count. The MyISAM path attempts to restore changed database rows if an operation fails. Media cleanup starts after database removal is confirmed. Files used by other images are preserved. The result page warns when an unverified legacy file is retained or cleanup fails. A separate message reports unconfirmed search index updates.
+- The gallery and the ACP reuse the same database checks for comments, image storage and dependent rows. The legacy member actions used by custom templates also require POST. They continue to use their existing forms.
+- HTTP fixtures on PHP 8.4.28, 8.5.13 and 8.6.0 checked ownership, independent permissions, POST and CSRF handling, stale and invalid forms, search terms, counters and restoration after an induced dependency failure. The writable fixture also checked that a shared original survives and a dedicated thumbnail is removed. Chromium checked the four rendered forms and gallery themes across viewport widths from 320 to 1440 px.
+
 ### Public eCards
 
 2026-12-03 · `69cb6b0`

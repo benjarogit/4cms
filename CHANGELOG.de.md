@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eigene Bilder bearbeiten und Kommentare dazu moderieren
+
+2026-12-03 · `3289f3c`
+
+- In `default_960px` können Mitglieder Titel, Beschreibung, Stichwörter, Kommentarfunktion und konfigurierte Zusatzfelder ihrer eigenen Galeriebilder bearbeiten oder ein Bild bei entsprechender Berechtigung entfernen. Bildeigentümer können mit den jeweiligen Berechtigungen Kommentare zu diesen Bildern bearbeiten und entfernen. Die Urheberschaft der Kommentare bleibt erhalten. Administratoren behalten ihre Sonderrechte. Die Formulare und BBCode-Schaltflächen folgen der Galerieeinstellung System, Hell oder Dunkel. Eine eigene Bestätigung erklärt die Folgen des endgültigen Entfernens.
+- Änderungen und Löschungen erfordern POST. Sie verwenden den konfigurierten CSRF-Schutz des Frontends und einen sitzungsgebundenen Stand des angezeigten Eintrags. Der Server prüft vor dem Schreiben Eigentum, Kategorierechte und die getrennten Einstellungen für Bearbeiten und Löschen erneut. Bei einem veralteten Formular erscheint der aktuelle Stand. Bei einem Eingabefehler bleiben die eingegebenen Werte erhalten. Nach erfolgreicher Änderung führt eine Weiterleitung zu einer einmalig angezeigten Rückmeldung.
+- Nach einer Änderung der Bilddaten baut die Suche ihre Einträge aus den gespeicherten Werten neu auf. Beim Löschen eines Bildes werden Kommentare, E-Cards, Suchzuordnungen und Suchbegriffe ohne weitere Bildzuordnung entfernt. Wenn benutzerbezogene Kommentarzähler konfiguriert sind, werden die Zähler der betroffenen registrierten Autoren neu berechnet. Beim Löschen eines einzelnen Kommentars wird auch der Bildzähler neu berechnet. Scheitert ein Vorgang, versucht der MyISAM-Schreibweg, veränderte Datenbankzeilen wiederherzustellen. Die Dateibereinigung beginnt nach bestätigter Löschung in der Datenbank. Dateien, die weitere Bilder verwenden, bleiben erhalten. Die Rückmeldung warnt, wenn eine nicht eindeutig prüfbare Altdatei erhalten bleibt oder die Bereinigung fehlschlägt. Für einen nicht bestätigten Suchindex gibt es eine eigene Meldung.
+- Galerie und ACP verwenden gemeinsame Datenbankprüfungen für Kommentare, Bildspeicherung und zugehörige Datensätze. Die bisherigen Aktionen für Mitglieder mit eigenen Templates erfordern ebenfalls POST. Sie verwenden weiterhin ihre vorhandenen Formulare.
+- HTTP-Tests unter PHP 8.4.28, 8.5.13 und 8.6.0 prüften Eigentum, getrennte Berechtigungen, POST und CSRF, veraltete und ungültige Formulare, Suchbegriffe, Zähler und Wiederherstellung nach einem gezielt ausgelösten Fehler beim Löschen einer Abhängigkeit. Die beschreibbare Testinstallation prüfte zusätzlich, dass ein gemeinsam verwendetes Original erhalten bleibt und eine eigene Miniaturdatei entfernt wird. Chromium prüfte alle vier gerenderten Formulare und die Galeriedarstellung bei Fensterbreiten von 320 bis 1440 px.
+
 ### E-Cards in der öffentlichen Galerie
 
 2026-12-03 · `69cb6b0`
