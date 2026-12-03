@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Category workspace in the ACP
+
+2026-12-03 · `a3b29a4`
+
+- Replaced individual category cards with a compact tree. A category name opens its editor. The row actions provide subcategory creation, gallery view, sibling ordering and the existing deletion preview.
+- Grouped the editor by name and description, placement and permissions. When JavaScript is available, the position selector shows positions under the selected parent and restores each parent's previous selection when you switch back. Changing the parent in the editor preserves the selected permissions. The server still validates the parent, position and permissions on save.
+- Chromium checked the tree at 320, 390, 768 and 1440 px and the editor at 320, 390 and 1440 px. The browser check covered keyboard controls, System theme, position restoration and availability of position choices without JavaScript. The writable HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0, including category creation, moves, permissions and verified deletion.
+
 ### Gallery discovery and compact ACP navigation
 
 2026-12-03 · `58b0467`, `2f570f5`, `1f294d9`

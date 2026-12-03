@@ -35,6 +35,8 @@
 - Die Revisionen `58b0467`, `2f570f5` und `1f294d9` gliedern die Galerie-Startseite neu und bündeln ACP-Aktionen in einer Leiste. Lokale Browsernachweise stehen in `.local/evidence/home-discovery-*` und `.local/evidence/acp-structure-*`. Der gemeinsame HTTP-Test bestand unter PHP 8.4.28, 8.5.13 und 8.6.0. Einzelne ACP-Abläufe und Galeriedetailseiten brauchen einen abgestimmten Design-Durchgang.
 - Revision `d7cf43b` prüft die Dateiaktivierung und zusammengehörige Wiederherstellung an einer isolierten 4images-1.11-Testinstallation mit PHP 8.4.28, 8.5.13 und 8.6.0. Die Nachweise stehen in `.local/evidence/restructured-gallery-acp-final-php*.txt`.
 
+- Kategorie-Revision `a3b29a4` ergänzt einen kompakten Baum mit Zeilenaktionen und filtert die Positionsauswahl bei verfügbarem JavaScript nach übergeordneter Kategorie. Nachweise stehen in `.local/evidence/category-workspace-http-php*.txt`, `.local/evidence/category-workspace-browser.txt` und `.local/evidence/acp-category-workspace-*.png`.
+
 ## Nachweise und Grenzen
 
 - Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.

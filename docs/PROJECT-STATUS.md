@@ -35,6 +35,8 @@
 - Revisions `58b0467`, `2f570f5` and `1f294d9` reorganize gallery discovery and group ACP actions in one task bar. Local browser evidence is in `.local/evidence/home-discovery-*` and `.local/evidence/acp-structure-*`. The shared HTTP test passed on PHP 8.4.28, 8.5.13 and 8.6.0. Individual workflows and gallery detail pages still need a coordinated design pass.
 - Revision `d7cf43b` verifies file activation and paired restoration on a disposable installed 4images 1.11 fixture using PHP 8.4.28, 8.5.13 and 8.6.0. See `.local/evidence/restructured-gallery-acp-final-php*.txt`.
 
+- Category revision `a3b29a4` adds a compact row-action tree and filters editor position choices by parent when JavaScript is available. See `.local/evidence/category-workspace-http-php*.txt`, `.local/evidence/category-workspace-browser.txt` and `.local/evidence/acp-category-workspace-*.png`.
+
 ## Evidence and limits
 
 - Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The complete accessibility and legacy-workflow matrix is open.

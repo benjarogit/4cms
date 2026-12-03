@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorieverwaltung im ACP
+
+2026-12-03 · `a3b29a4`
+
+- Der kompakte Kategoriebaum ersetzt die einzelnen Karten. Der Kategoriename verlinkt auf die Bearbeitung. Im Zeilenmenü lassen sich Unterkategorien anlegen, die Galerie öffnen, Einträge auf derselben Ebene verschieben und die bestehende Löschvorschau aufrufen.
+- Das Formular gliedert sich in Name und Beschreibung, Platz im Kategoriebaum und Berechtigungen. Mit JavaScript zeigt die Positionsauswahl die Positionen unter der gewählten übergeordneten Kategorie. Beim Zurückwechseln stellt sie die vorherige Auswahl für diesen Zweig wieder her. Ein Wechsel der übergeordneten Kategorie erhält die ausgewählten Rechte. Beim Speichern prüft der Server weiterhin übergeordnete Kategorie, Position und Rechte.
+- Chromium prüfte den Baum bei 320, 390, 768 und 1440 px sowie das Formular bei 320, 390 und 1440 px. Der Browsertest deckte Tastaturbedienung, Systemdarstellung, das Wiederherstellen der Position und die Positionsauswahl ohne JavaScript ab. Die HTTP-Tests mit schreibbaren Testmedien bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0, einschließlich Anlegen, Verschieben, Berechtigungen und bestätigtem Löschen.
+
 ### Galerie zum Entdecken und kompakte ACP-Navigation
 
 2026-12-03 · `58b0467`, `2f570f5`, `1f294d9`
