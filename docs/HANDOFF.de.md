@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Prüfe als Nächstes die verbleibenden öffentlichen Fehler- und Kontoansichten im gemeinsamen Galerielayout, auch auf schmalen Bildschirmen und mit Tastatur. Die installierte Fehlervorlage enthält noch eine Tabelle mit fester Breite. Prüfe vor dem Umbau, welche Routen sie tatsächlich verwenden. Browser-Installer und Prüfung der Vertriebsrechte bleiben offen.
+
+Ranglisten, verschachtelte Albumvorschauen und Kontozugang · `63a9002`, `5a7c40e` · Chromium `.local/evidence/rankings-browser.txt`, `.local/evidence/covers-browser.txt`, `.local/evidence/gallery-account-browser.txt`, `.local/evidence/gallery-noscript-run1.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/gallery-package-run4-*.txt` · ZIP `.local/evidence/gallery-release-package.txt`
+
 Die Galerie bietet eine manuelle Bildauswahl und direkt bearbeitbare Suchfilter. Browsernachweise `.local/evidence/home-feature-*`, `.local/evidence/catalog-search-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 + ZIP `.local/evidence/gallery-feature-*` · `4e7acab`
 
 Das ACP hat eine gemeinsame responsive Seitenleiste mit geöffnetem aktivem Bereich und Fokusübergabe beim Layoutwechsel. `0315c49` · Chromium `.local/evidence/acp-backend-reference-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/acp-final-*.txt`

@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Rankings, album covers and account access
+
+2026-12-03 · `63a9002`, `5a7c40e`
+
+- The public Top images page now uses the shared header with a single search control. Visitors can link to the ten leading images by views, rating, votes or downloads and narrow the list to one category. Cards show position, preview, author and album. Ratings and votes appear together. Missing or inaccessible selections stay empty. The classic template keeps its original route.
+- The popular section on the home page still requires at least one view. Ties now follow the ranking order by name and then image ID. Rankings apply visibility before the ten-item limit and bypass the older page cache so a changed permission takes effect on the next request.
+- Category cards can show a cropped local preview from the album itself or a visible descendant. The gallery checks up to four candidates per eligible category in batches. If none works, the card stays text-only. Original files and the random-image setting are unchanged.
+- Guests can open registration from the shared header. The home page groups account access and online activity in expandable sections, retaining the server’s visibility rules and links.
+- Apply the updated routes, templates, helpers and built assets together. Review differences in customized templates before updating. No database change is required. The package remains a local rehearsal pending distribution review.
+- Chromium covered desktop and mobile layouts, keyboard navigation and category selection without JavaScript. The isolated HTTP and recovery tests passed on PHP 8.4.28, 8.5.13 and 8.6.0. All ten known inputs for the two revised home and category transformations produced the expected checksums.
+- With JavaScript enabled, the gallery menu collapses below 960 CSS pixels. Sign-in and registration stay grouped, and keyboard focus follows the menu when the layout changes. Chromium covered both 959 and 960 pixels. The local rehearsal for `5a7c40e` reproduced a ZIP containing 294 payload files and a manifest and integrated it with the original 1.11 archive.
+
 ### Featured images and filters in the public gallery
 
 2026-12-03 · `4e7acab`, `90714f5`, `62bc126`

@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Ranglisten, Albumvorschauen und Kontozugang
+
+2026-12-03 · `63a9002`, `5a7c40e`
+
+- Die öffentliche Seite „Top Bilder“ verwendet die gemeinsame Kopfzeile mit einer einzigen Suche. Die zehn führenden Bilder nach Aufrufen, Bewertung, Stimmen oder Downloads lassen sich direkt verlinken und auf eine Kategorie eingrenzen. Jede Karte zeigt Platz, Vorschau, Urheber und Album. Bewertung und Stimmen stehen zusammen. Fehlende oder gesperrte Auswahlen bleiben leer. Das klassische Template behält seine bisherige Verarbeitung.
+- Die Startseite zeigt weiterhin nur Bilder mit mindestens einem Aufruf in der Rangvorschau. Bei Gleichstand gilt jetzt dieselbe Reihenfolge wie in der Rangliste nach Name und anschließend Bild-ID. Die Rangliste prüft die Sichtbarkeit vor der Begrenzung auf zehn Treffer. Sie umgeht den alten Seitencache, damit geänderte Rechte beim nächsten Aufruf greifen.
+- Kategoriekarten können einen Ausschnitt aus einer lokalen Vorschau des Albums selbst oder eines sichtbaren Unteralbums zeigen. Die Galerie prüft gebündelt bis zu vier Kandidaten je berechtigter Kategorie. Ohne passenden Treffer bleibt die Karte rein textbasiert. Originaldateien und die Zufallsbild-Einstellung bleiben unverändert.
+- Gäste erreichen die Registrierung über die gemeinsame Kopfzeile. Auf der Startseite lassen sich Kontozugang und Online-Aktivität aufklappen. Sichtbarkeitsregeln und Links bleiben erhalten.
+- Geänderte Routen, Vorlagen, Hilfsfunktionen und fertige Oberflächendateien gemeinsam einspielen. Eigene Vorlagen vorher abgleichen. Das Datenbankschema bleibt unverändert. Das Paket dient bis zur Prüfung der Vertriebsrechte der lokalen Erprobung.
+- Chromium prüfte Desktop- und Mobilansichten, Tastaturbedienung und die Kategorieauswahl ohne JavaScript. Die isolierten HTTP- und Wiederherstellungstests bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Alle zehn bekannten Eingangsstände der beiden geänderten Transformationen für Startseite und Kategorien ergaben die erwarteten Prüfsummen.
+- Bei aktiviertem JavaScript klappt das Galeriemenü unter 960 CSS-Pixeln ein. Anmeldung und Registrierung bleiben zusammen. Beim Layoutwechsel folgt der Tastaturfokus dem Menü. Chromium prüfte beide Seiten der Grenze bei 959 und 960 Pixeln. Die lokale Paketprobe für `5a7c40e` erzeugte ein reproduzierbares ZIP mit 294 Nutzdateien und einem Manifest und integrierte es mit dem Originalarchiv 1.11.
+
 ### Bildauswahl und Filter in der öffentlichen Galerie
 
 2026-12-03 · `4e7acab`, `90714f5`, `62bc126`
