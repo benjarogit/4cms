@@ -1,0 +1,25 @@
+[
+  {
+    "name": "Küstenlicht",
+    "description": "Licht und Wasser an der Atlantikküste.",
+    "images": {"tidal-light.jpg": "Letztes Licht am Leuchtturm"}
+  },
+  {
+    "name": "Pflanzen und Glas",
+    "description": "Botanische Motive mit wechselnden Lichtstimmungen.",
+    "images": {"glasshouse.jpg": "Spätnachmittag im Glashaus"}
+  },
+  {
+    "name": "Stadt und Wege",
+    "description": "Verkehrswege und Landschaften zwischen Tag und Nacht.",
+    "images": {
+      "blue-platform.jpg": "Bahnsteig nach dem Regen",
+      "alpine-pass.jpg": "Blaue Stunde am Alpenpass"
+    }
+  },
+  {
+    "name": "Album ohne Bilder",
+    "description": "Leerer Zustand für die Entwicklungsdemo.",
+    "images": {}
+  }
+]

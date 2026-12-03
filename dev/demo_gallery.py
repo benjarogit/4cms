@@ -1,0 +1,172 @@
+"""Add the bundled sample catalogue to the dedicated local 4cms development gallery."""
+
+import fcntl
+import hashlib
+import http.cookiejar
+import json
+import re
+import subprocess
+import tempfile
+import urllib.request
+from pathlib import Path
+
+from baseline_smoke import FormValue, LocalRedirect, ROOT, query, request, require
+
+
+DEMO = ROOT / "dev/demo-gallery"
+LOCAL = ROOT / ".local"
+MARKER = "4cms-Entwicklungsdemo · "
+
+
+def sql_text(text):
+    return f"CONVERT(0x{text.encode().hex()} USING utf8mb4)"
+
+
+def catalogue_id(name, description, position):
+    name_sql, description_sql = sql_text(name), sql_text(MARKER + description)
+    result = query(f"""
+        SET @demo_lock = SHA2(CONCAT(DATABASE(), ':4cms-review:', '4images_images_temp'), 256);
+        SET @demo_access = GET_LOCK(@demo_lock, 2);
+        LOCK TABLES 4images_categories WRITE;
+        SELECT COUNT(*) INTO @demo_existing FROM 4images_categories WHERE cat_name = {name_sql};
+        INSERT INTO 4images_categories
+            (cat_name,cat_description,cat_order,auth_download,auth_upload,auth_directupload,auth_postcomment)
+            SELECT {name_sql},{description_sql},{position},2,2,9,2
+              FROM DUAL WHERE @demo_access = 1 AND DATABASE() = 'fourcms' AND @demo_existing = 0;
+        SELECT cat_id FROM 4images_categories
+            WHERE @demo_access = 1 AND cat_name = {name_sql} AND BINARY cat_description = BINARY {description_sql}
+              AND cat_parent_id = 0 AND auth_viewcat = 0 AND auth_viewimage = 0;
+        UNLOCK TABLES;
+        DO RELEASE_LOCK(@demo_lock);
+    """)
+    require(result.isdecimal() and int(result) > 0, f"Could not reserve demo category: {name}")
+    return result
+
+
+def stage_media(category, files, filenames):
+    for source_dir, target_dir in (("media", "media"), ("thumbnails", "thumbnails")):
+        parent = LOCAL / "site/data" / target_dir
+        require(parent.is_dir() and not parent.is_symlink() and parent.resolve() == parent,
+                f"Unexpected local media directory: {parent}")
+        folder = parent / category
+        folder.mkdir(exist_ok=True)
+        require(not folder.is_symlink() and folder.is_dir(), f"Unexpected demo media directory: {folder}")
+        for filename in filenames:
+            content = files[source_dir + "/" + filename]
+            target = folder / filename
+            if target.is_symlink():
+                require(False, f"Demo file is a symlink: {target}")
+            with tempfile.NamedTemporaryFile(dir=folder) as temporary:
+                temporary.write(content)
+                temporary.flush()
+                Path(temporary.name).chmod(0o644)
+                try:
+                    target.hardlink_to(temporary.name)
+                except FileExistsError:
+                    require(target.is_file() and not target.is_symlink() and target.read_bytes() == content,
+                            f"Demo media already exists with different contents: {target}")
+
+
+def register_category(client, category, images):
+    route = "/admin/checkimages.php"
+    registered = {}
+    for filename in images:
+        result = query(f"SELECT image_active FROM 4images_images WHERE cat_id={category} "
+                       f"AND image_media_file={sql_text(filename)} AND image_thumb_file={sql_text(filename)}")
+        if result:
+            require(result == "1", f"Inactive or duplicate demo image in category {category}: {filename}")
+            registered[filename] = result
+    pending = {filename: title for filename, title in images.items() if filename not in registered}
+    if not pending:
+        return
+    page = request(client, route + f"?action=checkimages&cat_id={category}")
+    form = {name: FormValue(name, page).value for name in ("__csrf", "import_ticket")}
+    require(all(form.values()), f"The ACP did not provide an import ticket for category {category}.")
+    selected = []
+    for filename, title in pending.items():
+        rows = re.findall(r'id="image-import-name-(\d+)">' + re.escape(filename) + r'</h3>', page)
+        require(len(rows) == 1 and f'id="image-import-select-{rows[0]}"' in page,
+                f"The ACP did not offer one matching demo image: {filename}")
+        index = rows[0]
+        selected.append(index)
+        form[f"title[{index}]"] = title
+    request(client, route + "?action=importfiles", list(form.items()) + [("selected[]", index) for index in selected])
+    for filename in pending:
+        require(query(f"SELECT COUNT(*) FROM 4images_images WHERE cat_id={category} AND image_active=1 "
+                      f"AND image_media_file={sql_text(filename)} AND image_thumb_file={sql_text(filename)}") == "1",
+                f"The ACP did not register the demo image: {filename}")
+
+
+def demo_files(categories):
+    checksums = json.loads((DEMO / "checksums.json").read_text())
+    files = {}
+    for item in categories:
+        for filename in item["images"]:
+            require(re.fullmatch(r"[a-z0-9-]+\.jpg", filename), f"Invalid demo filename: {filename}")
+            for directory in ("media", "thumbnails"):
+                name = directory + "/" + filename
+                source = DEMO / name
+                require(source.is_file() and source.resolve() == source, f"Unexpected demo source: {name}")
+                content = source.read_bytes()
+                require(hashlib.sha256(content).hexdigest() == checksums.get(name), f"Unexpected demo bytes: {name}")
+                files[name] = content
+    require(files.keys() == checksums.keys(), "The demo catalogue and checksums differ.")
+    return files
+
+
+def verify_local_stack():
+    containers = subprocess.check_output([
+        "docker", "compose", "--project-name", "fourcms-dev", "--file", str(ROOT / "compose.yaml"),
+        "ps", "-q", "web", "database",
+    ], text=True).split()
+    require(len(containers) == 2, "Start the dedicated 4cms development stack before loading demo data.")
+    web_mount = {"Source": str(LOCAL / "site"), "Destination": "/var/www/html"}
+    services = set()
+    details = subprocess.check_output([
+        "docker", "inspect", "--format", "{{json .Config.Labels}}\t{{json .Mounts}}", *containers,
+    ], text=True)
+    for row in details.splitlines():
+        labels, mounts = map(json.loads, row.split("\t", 1))
+        service = labels.get("com.docker.compose.service")
+        require(labels.get("com.docker.compose.project") == "fourcms-dev"
+                and labels.get("com.docker.compose.project.config_files") == str(ROOT / "compose.yaml"),
+                "Unexpected 4cms demo Compose project.")
+        if service == "web":
+            require(any(all(mount.get(key) == value for key, value in web_mount.items())
+                        for mount in mounts), "The web service does not use this checkout's local gallery.")
+        services.add(service)
+    require(services == {"web", "database"}, "Unexpected services in the 4cms demo stack.")
+
+
+def main():
+    categories = json.loads((DEMO / "catalog.json").read_text())
+    files = demo_files(categories)
+    verify_local_stack()
+    require(query("SELECT IF(DATABASE()='fourcms',COUNT(*),0) FROM 4images_settings "
+                  "WHERE setting_name='template_dir' AND setting_value='default_960px'") == "1",
+            "The dedicated local development gallery with the default_960px template is required.")
+    secret = LOCAL / "baseline-admin.txt"
+    require(secret.is_file() and not secret.is_symlink() and secret.stat().st_mode & 0o077 == 0,
+            "The private local baseline administrator file is required.")
+    credentials = dict(line.split(": ", 1) for line in secret.read_text().splitlines())
+    client = urllib.request.build_opener(urllib.request.ProxyHandler({}), LocalRedirect(),
+                                        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    login = request(client, "/admin/index.php")
+    token = FormValue("__csrf", login).value
+    require(token, "The local administrator login did not provide a CSRF token.")
+    signed_in = request(client, "/admin/index.php", {
+        "loginusername": credentials["User"], "loginpassword": credentials["Password"], "__csrf": token,
+    })
+    require('class="fourcms-acp-sidebar"' in signed_in, "The local administrator could not sign in.")
+
+    with (LOCAL / "demo-gallery.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for position, item in enumerate(categories, 1):
+            category = catalogue_id(item["name"], item["description"], position * 10)
+            stage_media(category, files, item["images"])
+            register_category(client, category, item["images"])
+            print(f"{category}\t{item['name']}\t{len(item['images'])}")
+
+
+if __name__ == "__main__":
+    main()
