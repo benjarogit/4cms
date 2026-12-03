@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public gallery uploads
+
+2026-12-03 · `ae955f8`
+
+- The `default_960px` upload page groups the category, media, optional thumbnail, image details and verification controls. It lists categories the visitor can see and upload to. The form shows the configured limits. When validation returns the form, it retains the category if still available and keeps the text and URLs. The browser requires a fresh selection of local files.
+- The upload route checks the request method and respects the existing CSRF setting. It rechecks upload and direct-publication permissions under the shared category lock, including time-limited group membership. It verifies local JPEG, GIF and PNG types and dimensions from the file and rejects files that fail decoding when GD is available. New public-upload descriptions are escaped for plain-text display. Linked HTTP(S) media and thumbnails are checked for URL syntax and filename extension. When enabled, automatic thumbnail generation uses a local raster upload with no supplied preview. The upload route does not fetch linked media.
+- Local uploads use private staging directories and hard links to create destination files without overwriting existing names, including when a legacy overwrite setting is active. Modes 1 and 2 give colliding names a numbered suffix. The local Apache configuration denies HTTP access to the staging directories. After a confirmed write failure, cleanup attempts to remove only unchanged files created by that request. When a connection error prevents confirmation, the route retains the files for reconciliation and advises the uploader to check the gallery before retrying.
+- A successful upload redirects to a one-time receipt. It distinguishes a queued submission, a directly saved image and a directly published image with a view link. The view link requires an active image and permission to view it. Revisiting the receipt returns to the form without repeating the submission. Failure to index or send a notification after a successful insert is logged without changing the saved result.
+- Writable HTTP fixtures verified the direct upload, generated thumbnail, search entry, corrupted thumbnail handling, collision protection, rejected database insert and category removal race on PHP 8.4.28, 8.5.13 and 8.6.0. The PHP 8.5.13 read-only fixture exercised CAPTCHA and a linked submission for review. The development stack returned HTTP 413 with a localized upload response for an oversized request. Chromium checked the rendered form and receipt down to 320 px.
+
 ### Public profiles and account settings
 
 2026-12-03 · `01ca808`

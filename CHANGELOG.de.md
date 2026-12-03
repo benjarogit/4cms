@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Uploads in der öffentlichen Galerie
+
+2026-12-03 · `ae955f8`
+
+- Die Upload-Seite in `default_960px` gliedert Kategorie, Mediendatei, optionales Vorschaubild, Bilddaten und Prüfzeichen. Die Auswahl enthält Kategorien, die der Besucher sehen und in die er hochladen darf. Das Formular zeigt die konfigurierten Grenzen. Wenn es nach einem Validierungsfehler erneut erscheint, bleiben Texte, Adressen und die weiterhin verfügbare Kategorie erhalten. Lokale Dateien müssen im Browser neu ausgewählt werden.
+- Die Upload-Route prüft die Anfragemethode und berücksichtigt die bestehende CSRF-Einstellung. Unter der gemeinsamen Kategoriesperre prüft sie Upload- und Direktfreigaberechte erneut, einschließlich befristeter Gruppenmitgliedschaften. Bei lokalen JPEG-, GIF- und PNG-Dateien prüft sie Typ und Abmessungen anhand der Datei. Wenn GD verfügbar ist, weist sie Dateien ab, die sich damit nicht dekodieren lassen. Neue Beschreibungen aus dem öffentlichen Upload werden für die Klartextanzeige maskiert. Bei verlinkten HTTP(S)-Medien und Vorschaubildern prüft die Route URL-Syntax und Dateiendung. Wenn die automatische Vorschau aktiviert ist, entsteht sie aus einer lokalen Rasterdatei ohne mitgeliefertes Vorschaubild. Die Upload-Route ruft keine verlinkten Medien ab.
+- Lokale Uploads verwenden private Zwischenordner und legen Zieldateien per Hardlink ohne Überschreiben an. In den Modi 1 und 2 bekommen kollidierende Dateinamen einen Zahlensuffix. Die lokale Apache-Konfiguration sperrt den HTTP-Zugriff auf die Zwischenordner. Bei einem bestätigten Schreibfehler versucht die Route, ausschließlich unveränderte Dateien des aktuellen Uploads zu entfernen. Kann sie die Speicherung wegen eines Verbindungsfehlers nicht bestätigen, behält sie die Dateien für den Abgleich und bittet den Benutzer, vor dem Wiederholen in der Galerie nachzusehen.
+- Nach erfolgreicher Speicherung führt eine Weiterleitung zu einer einmaligen Bestätigung. Sie unterscheidet Einreichung zur Freigabe, direkte Speicherung und direkte Veröffentlichung mit Bildlink. Der Bildlink setzt ein aktives Bild und die nötigen Anzeigerechte voraus. Ein erneuter Aufruf der Bestätigung führt zum Formular, ohne den Upload zu wiederholen. Fehler bei Suchindex oder Benachrichtigung nach der Speicherung werden protokolliert und ändern den gespeicherten Stand nicht.
+- Schreibbare HTTP-Testinstallationen prüften Direktupload, automatisch erzeugte Vorschau, Suchindex, Ablehnung eines beschädigten Vorschaubilds, Namenskollisionen, Ablehnung eines Datenbank-Inserts und eine konkurrierende Kategorielöschung unter PHP 8.4.28, 8.5.13 und 8.6.0. Der schreibgeschützte Test unter PHP 8.5.13 prüfte CAPTCHA und die Einreichung eines verlinkten Mediums. Die lokale Entwicklungsumgebung lieferte für eine zu große Anfrage HTTP 413 mit übersetzbarer Rückmeldung. Chromium prüfte das gerenderte Formular und die Bestätigung bis 320 px Breite.
+
 ### Öffentliche Profile und Kontoeinstellungen
 
 2026-12-03 · `01ca808`
