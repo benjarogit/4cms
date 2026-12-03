@@ -22,10 +22,12 @@ A partial schema can remain after a write error. Keep it inactive. Identify the 
 
 ## Test locally
 
-The Compose web service runs on loopback and explicitly enables loopback HTTP. It serves the gallery from a read-only mount. To try the patched browser installer on a fresh disposable local database, run:
+The local Compose gallery uses a read-only mount. Requests to its published HTTP port reach PHP from the Docker bridge. The setup exception for loopback HTTP applies only to requests made inside the web container. For interactive setup, open `install.php` over HTTPS in a prepared hosting environment using the requirements above.
+
+Run the isolated HTTP test from the repository root with the verified archive. The test starts its own Apache and MariaDB containers, connects to Apache over loopback inside the web container and checks the first ACP sign-in.
 
 ```sh
-openssl rand -hex 32 | docker compose exec -T web sh -ec 'umask 077; cat > /var/www/.fourcms-setup-key; chown www-data:www-data /var/www/.fourcms-setup-key'
+python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
 ```
 
-Open [local setup](http://4cms.localhost:8411/install.php). Read the key privately from `/var/www/.fourcms-setup-key` in that container. Use database host `database`, database and user `fourcms`, and the application password from `.local/compose.env`. Place the downloaded configuration in `.local/site/config.php` and make it readable by the PHP worker. Container recreation clears the temporary setup key. Use `dev/installer_smoke.py` for automated testing with disposable data and separate containers.
+Add `--read-only` to test the configuration download path.

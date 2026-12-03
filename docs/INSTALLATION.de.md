@@ -22,10 +22,12 @@ Nach einem Schreibfehler können einzelne Tabellen zurückbleiben. Halte die Gal
 
 ## Lokal testen
 
-Compose bindet den Webdienst an Loopback und erlaubt dort ausdrücklich HTTP. Die Galerie liegt auf einem schreibgeschützten Mount. Für einen Versuch mit dem gepatchten Browserassistenten und einer frischen lokalen Testdatenbank:
+Die lokale Compose-Galerie liegt auf einem schreibgeschützten Mount. Anfragen an ihren veröffentlichten HTTP-Port erreichen PHP über die Docker-Bridge. Die HTTP-Ausnahme für Loopback gilt nur für Anfragen innerhalb des Webcontainers. Für die Einrichtung im Browser öffne `install.php` per HTTPS in einer Hosting-Umgebung, die die oben genannten Voraussetzungen erfüllt.
+
+Starte den isolierten HTTP-Test im Repository-Stamm mit dem geprüften Archiv. Der Test startet eigene Apache- und MariaDB-Container, verbindet sich innerhalb des Webcontainers über Loopback mit Apache und prüft die erste ACP-Anmeldung.
 
 ```sh
-openssl rand -hex 32 | docker compose exec -T web sh -ec 'umask 077; cat > /var/www/.fourcms-setup-key; chown www-data:www-data /var/www/.fourcms-setup-key'
+python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
 ```
 
-Öffne [den lokalen Assistenten](http://4cms.localhost:8411/install.php). Lies den Schlüssel vertraulich aus `/var/www/.fourcms-setup-key` im Container. Verwende den Datenbankserver `database`, Datenbank und Benutzer `fourcms` sowie das Anwendungspasswort aus `.local/compose.env`. Lege die heruntergeladene Konfiguration in `.local/site/config.php` ab und gib dem PHP-Prozess Lesezugriff. Beim Neuerstellen des Containers entfällt der temporäre Schlüssel. Für den automatisierten Test mit separaten Containern und Testdaten steht `dev/installer_smoke.py` bereit.
+Ergänze `--read-only`, um den Konfigurationsdownload zu prüfen.

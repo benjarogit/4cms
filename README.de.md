@@ -16,7 +16,7 @@ php dev/patch.php --apply
 docker compose up --build --wait
 ```
 
-Öffne [die lokale Baseline](http://4cms.localhost:8411/) auf Port 8411. Compose nutzt eine private MariaDB mit eigenem Datenträger und stellt die Webdateien schreibgeschützt bereit. Der Cache ist temporär und schreibbar. Die [4cms-Installationsanleitung](docs/INSTALLATION.de.md) beschreibt die Einrichtung mit einer frischen Datenbank und lokalem Einrichtungsschlüssel.
+Öffne [die lokale Baseline](http://4cms.localhost:8411/) auf Port 8411. Compose nutzt eine private MariaDB mit eigenem Datenträger und stellt die Webdateien schreibgeschützt bereit. Der Cache ist temporär und schreibbar. Die [4cms-Installationsanleitung](docs/INSTALLATION.de.md) beschreibt die Neueinrichtung im Browser über HTTPS und den isolierten HTTP-Test innerhalb des Webcontainers.
 
 Die [lokale Verwaltung](http://4cms.localhost:8411/admin/index.php) verwendet direkte Seitennavigation und lädt das Tabler-Stylesheet lokal. Auf schmalen Bildschirmen lässt sich das Menü aufklappen. Die Darstellung folgt der Browsereinstellung, bis du ein helles oder dunkles Design für den aktuellen Tab auswählst.
 
