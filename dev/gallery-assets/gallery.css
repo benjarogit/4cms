@@ -272,6 +272,35 @@ html.dark .fourcms-gallery {
     text-decoration: underline;
 }
 
+.fourcms-gallery-header-tools {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: .625rem;
+}
+
+.fourcms-gallery-header-search summary {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .375rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.fourcms-gallery-header-search summary::-webkit-details-marker {
+    display: none;
+}
+
+.fourcms-gallery-header-search[open] summary,
+.fourcms-gallery-header-search summary:hover {
+    background: var(--gallery-mat);
+    border-color: var(--gallery-input-rule);
+}
+
 .fourcms-gallery-theme:not([hidden]) {
     display: inline-flex;
     align-items: center;
@@ -349,20 +378,19 @@ html.dark .fourcms-gallery {
 }
 
 .fourcms-gallery-search {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .625rem 1rem;
+    position: absolute;
+    z-index: 4;
+    inset-block-start: calc(100% + .5rem);
+    inset-inline-end: 0;
+    display: grid;
+    gap: .625rem;
+    width: min(23rem, calc(100vw - 3rem));
     min-width: 0;
     padding: .875rem 1rem;
     background: var(--gallery-surface);
     border: 1px solid var(--gallery-rule);
     border-radius: .5rem;
-}
-
-.fourcms-gallery-search .fourcms-gallery-search-fields {
-    flex: 1 1 18rem;
-    max-width: 32rem;
+    box-shadow: 0 .75rem 1.75rem rgb(15 25 36 / .18);
 }
 
 .fourcms-gallery-search label {
@@ -799,7 +827,7 @@ html.dark .fourcms-gallery {
     }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
     .fourcms-gallery-masthead {
         grid-template-columns: minmax(0, 1fr) auto;
         gap: .125rem .5rem;
@@ -818,7 +846,7 @@ html.dark .fourcms-gallery {
         gap: .125rem .5rem;
     }
 
-    .fourcms-gallery-theme {
+    .fourcms-gallery-header-tools {
         grid-area: 1 / 2;
     }
 

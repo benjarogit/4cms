@@ -54,20 +54,38 @@
         <nav class="fourcms-gallery-nav-links flex flex-wrap items-center" aria-label="{fourcms_gallery_menu}">
           <a href="{url_new_images}">{lang_new_images}</a>
           <a href="{url_top_images}">{lang_top_images}</a>
-          <a href="{url_search}">{lang_search}</a>
           {if user_loggedin}<a href="{url_lightbox}">{fourcms_gallery_lightbox_label}</a>{endif user_loggedin}
           {if user_loggedin}<a href="{url_control_panel}">{lang_control_panel}</a>{endif user_loggedin}
           {if user_loggedout}<a href="{url_login}">{lang_login}</a>{endif user_loggedout}
         </nav>
       </details>
-      <label class="fourcms-gallery-theme" data-gallery-theme-control hidden>
-        <span>{fourcms_gallery_appearance}</span>
-        <select data-gallery-theme>
-          <option value="system">{fourcms_gallery_system}</option>
-          <option value="light">{fourcms_gallery_light}</option>
-          <option value="dark">{fourcms_gallery_dark}</option>
-        </select>
-      </label>
+      <div class="fourcms-gallery-header-tools">
+        <details class="fourcms-gallery-header-search">
+          <summary aria-label="{lang_search}" title="{lang_search}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <circle cx="10.5" cy="10.5" r="5.75"/>
+              <path d="m15 15 4 4"/>
+            </svg>
+          </summary>
+          <form method="post" action="{url_search}" class="fourcms-gallery-search" role="search" aria-label="{lang_search}">
+            <label for="fourcms-gallery-search">{lang_search}</label>
+            <div class="fourcms-gallery-search-fields">
+              <input id="fourcms-gallery-search" type="search" name="search_keywords">
+              <button type="submit" name="submit" value="{lang_search}">{lang_search}</button>
+            </div>
+            <a href="{url_search}">{lang_advanced_search}</a>
+          </form>
+        </details>
+        <label class="fourcms-gallery-theme" data-gallery-theme-control hidden>
+          <span>{fourcms_gallery_appearance}</span>
+          <select data-gallery-theme>
+            <option value="system">{fourcms_gallery_system}</option>
+            <option value="light">{fourcms_gallery_light}</option>
+            <option value="dark">{fourcms_gallery_dark}</option>
+          </select>
+        </label>
+      </div>
     </div>
   </header>
   <main class="fourcms-gallery-main fourcms-gallery-frame" id="fourcms-gallery-content" tabindex="-1">

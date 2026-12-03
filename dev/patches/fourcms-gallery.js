@@ -87,10 +87,32 @@
 
         const menu = document.querySelector(".fourcms-gallery-nav");
         if (menu) {
-            const mobile = window.matchMedia("(max-width: 720px)");
+            const mobile = window.matchMedia("(max-width: 860px)");
             const adapt = () => { menu.open = !mobile.matches; };
             mobile.addEventListener("change", adapt);
             adapt();
+        }
+        const search = document.querySelector(".fourcms-gallery-header-search");
+        if (search) {
+            const toggle = search.querySelector("summary");
+            const input = search.querySelector('input[type="search"]');
+            search.addEventListener("toggle", () => {
+                if (search.open && document.activeElement === toggle) {
+                    input.focus();
+                }
+            });
+            search.addEventListener("keydown", event => {
+                if (event.key === "Escape" && search.open) {
+                    event.preventDefault();
+                    search.open = false;
+                    toggle.focus();
+                }
+            });
+            document.addEventListener("click", event => {
+                if (search.open && !search.contains(event.target)) {
+                    search.open = false;
+                }
+            });
         }
         const refresh = document.querySelector("[data-gallery-captcha-refresh]");
         if (refresh) {

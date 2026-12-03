@@ -1,6 +1,6 @@
 {
   "path": "templates/default_960px/fourcms-gallery.js",
-  "after": "d05f45609b1eca43955880ee96203bdec275cb5da9dc7eec063fd1a3e4986863",
+  "after": "e6d3a5ec4e8f79bd0a9a6bf4a964323d68cff8e0b9b386eba15f853818b9e3b2",
   "source": "fourcms-gallery.js",
   "inputs": {
     "36f7c7be7dde588538caac667f9d28ade5ae8b141bac729523ad48b573389727": [
@@ -10,5 +10,8 @@
         "text": "        const refresh = document.querySelector(\"[data-gallery-captcha-refresh]\");\n        if (refresh) {\n            refresh.hidden = false;\n            refresh.addEventListener(\"click\", () => window.new_captcha_image());\n        }\n"
       }
     ]
-  }
+  },
+  "replaceInputs": [
+    "d05f45609b1eca43955880ee96203bdec275cb5da9dc7eec063fd1a3e4986863"
+  ]
 }
