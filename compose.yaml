@@ -1,0 +1,53 @@
+name: fourcms-dev
+
+services:
+  web:
+    build:
+      context: dev
+      args:
+        PHP_BASE: ${PHP_BASE:-php:8.5.13-apache-bookworm@sha256:d957bad3ee176f590dd7585c24cbd995e1635d203225d82d0cace11422793e34}
+    ports:
+      - "127.0.0.1:8411:80"
+    volumes:
+      - type: bind
+        source: ./.local/site
+        target: /var/www/html
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /var/www/html/cache:mode=1777
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "--max-time", "3", "--header", "Host: 4cms.localhost:8411", "http://127.0.0.1/"]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - dev
+
+  database:
+    image: mariadb:10.11@sha256:0d0945c57f75b3a3b9ebe71aedaaad005fa5305054e8fca3d2e42a8c92b43b5e
+    # Original MyISAM schema requires a 3-byte default for its 255-character primary key.
+    command: ["--character-set-server=utf8mb3", "--collation-server=utf8mb3_general_ci"]
+    env_file: ./.local/compose.env
+    volumes:
+      - database:/var/lib/mysql
+    networks:
+      - dev
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+networks:
+  dev:
+    ipam:
+      config:
+        - subnet: ${FOURCMS_SUBNET:-10.253.113.0/28}
+
+volumes:
+  database: {}

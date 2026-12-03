@@ -1,0 +1,11 @@
+# 4cms project rules
+
+[Deutsch](AGENTS.de.md)
+
+- Maintain 4cms as an unofficial modernization and extension suite for separately acquired 4images 1.11. Preserve the 4images name, notices, license terms and relevant behavior. Write original suite files in this repository. Store original and generated integration trees, credentials and evidence under ignored local paths. Review each component, transformation and patch for distribution rights before publication.
+- Work only in this project and its project-specific Docker resources. Use the existing Compose project, bind the web server to loopback and keep the database private. Never reuse or alter other projects' services, files, databases or host settings. Verify the original archive by digest and keep it untouched.
+- Keep PHP 8.4 as the minimum, run supported flows on PHP 8.4, 8.5 and 8.6, and report each runtime separately. Keep full diagnostics during development. Fix underlying compatibility defects. Use server-rendered PHP and progressively enhanced HTML, CSS and JavaScript.
+- Use Tabler for administration and setup, with Flowbite for the gallery. Isolate their bundles and ship licensed built assets with the distribution. No end-user Node.js, npm or Composer. Preserve complete English and German copies and retain additional upstream locales where feasible. Treat WCAG 2.2 AA as the design target.
+- Keep integrations versioned, reproducible, conflict-aware and recoverable. Validate the starting state, backups and resulting state. Preserve existing data, services and features. Test non-destructive migration and full restore with synthetic fixtures before supporting existing installations.
+- Use source review, targeted tests and independent review for high-risk changes. Record the runtime, revision, evidence and pending checks in the status and handoff. Keep the English documentation canonical and its German counterpart complete.
+- Commit cohesive changes locally after inspecting every staged file. Upstream is read-only. Public pushes, releases, GitHub restructuring and external transfer of protected material require the owner's express approval. Decisions affecting other projects, global settings, licensing rights, costs, destructive data changes or permanent feature removals require the owner's consent.

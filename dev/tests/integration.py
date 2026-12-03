@@ -1,0 +1,100 @@
+"""Regression checks for the local prepare and patch commands."""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+
+DEV = Path(__file__).resolve().parents[1]
+
+
+def digest(contents):
+    return hashlib.sha256(contents).hexdigest()
+
+
+def run(scripts, name, *args, status=0):
+    result = subprocess.run(
+        ["php", str(scripts / name), *map(str, args)],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != status:
+        raise RuntimeError(f"{name} exited with {result.returncode}: {result.stderr}{result.stdout}")
+    return result.stdout + result.stderr
+
+
+def check(archive, workspace):
+    scripts = workspace / "dev"
+    scripts.mkdir()
+    for entry in ("prepare.php", "patch.php", "baseline.json"):
+        shutil.copyfile(DEV / entry, scripts / entry)
+    shutil.copytree(DEV / "patches", scripts / "patches")
+
+    local = workspace / ".local"
+    invalid = workspace / "invalid.zip"
+    changed = bytearray(archive.read_bytes())
+    changed[8] ^= 1
+    invalid.write_bytes(changed)
+    assert "readable" in run(scripts, "prepare.php", workspace / "missing.zip", status=1)
+    assert "does not match" in run(scripts, "prepare.php", invalid, status=1)
+    assert "Verified" in run(scripts, "prepare.php", archive, "--verify")
+    assert not local.exists()
+    assert "Prepared" in run(scripts, "prepare.php", archive)
+
+    site = local / "site"
+    env = local / "compose.env"
+    assert env.stat().st_mode & 0o077 == 0
+    with zipfile.ZipFile(archive) as source:
+        expected = {
+            entry.filename.removeprefix("4images/"): digest(source.read(entry))
+            for entry in source.infolist() if not entry.is_dir()
+        }
+    actual = {
+        str(path.relative_to(site)): digest(path.read_bytes())
+        for path in site.rglob("*") if path.is_file()
+    }
+    assert actual == expected and len(actual) == 517
+    assert "already exists" in run(scripts, "prepare.php", archive, status=1)
+
+    manifests = [json.loads(path.read_text()) for path in sorted((DEV / "patches").glob("*.json"))]
+    sources = {spec["path"]: (site / spec["path"]).read_bytes() for spec in manifests}
+    assert run(scripts, "patch.php").count("Ready to patch") == len(manifests)
+    assert all((site / name).read_bytes() == content for name, content in sources.items())
+
+    last = manifests[-1]["path"]
+    modified = sources[last] + b"\n"
+    (site / last).write_bytes(modified)
+    assert "Unexpected local patch input" in run(scripts, "patch.php", "--apply", status=1)
+    assert (site / last).read_bytes() == modified
+    assert all((site / name).read_bytes() == content for name, content in sources.items() if name != last)
+    (site / last).write_bytes(sources[last])
+
+    assert run(scripts, "patch.php", "--apply").count("Applied patch") == len(manifests)
+    assert all(digest((site / spec["path"]).read_bytes()) == spec["after"] for spec in manifests)
+    assert run(scripts, "patch.php", "--apply").count("Already patched") == len(manifests)
+
+    first = manifests[0]["path"]
+    (site / first).write_bytes(sources[first])
+    result = run(scripts, "patch.php", "--apply")
+    assert result.count("Applied patch") == 1
+    assert result.count("Already patched") == len(manifests) - 1
+    assert all(digest((site / spec["path"]).read_bytes()) == spec["after"] for spec in manifests)
+
+    site.rename(workspace / "previous-site")
+    env.write_text("STALE=yes\n")
+    assert "private local format" in run(scripts, "prepare.php", archive, status=1)
+    assert not site.exists()
+    assert not list(local.glob("prepare-*"))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or not __debug__:
+        raise SystemExit("Usage: python3 dev/tests/integration.py ORIGINAL.zip")
+    with tempfile.TemporaryDirectory(prefix="fourcms-integration-") as directory:
+        check(Path(sys.argv[1]).resolve(strict=True), Path(directory))
+    print("Archive, staging, conflict, dry-run, patch and retry checks passed.")

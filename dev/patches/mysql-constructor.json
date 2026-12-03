@@ -1,0 +1,7 @@
+{
+  "path": "includes/db_mysql.php",
+  "before": "35f0f72160d2b4acbeb4c8639beb109c495ae4e1e7455e7677f6d7cfd6b200dd",
+  "after": "5b1c9c26047525b72dda420271f1933d6444081db8979c876d0ff2397f5b10b3",
+  "offset": 2440,
+  "length": 30
+}

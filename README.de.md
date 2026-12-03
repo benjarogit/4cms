@@ -1,0 +1,32 @@
+# 4cms
+
+4cms ist eine inoffizielle Modernisierungssuite für die separat bezogene Galerie 4images 1.11. Dieses Repository befindet sich in Entwicklung. Es enthält die lokalen Baseline-Werkzeuge der Suite und die Projektdokumentation.
+
+[English](README.md) · [Bestandsaufnahme](docs/INVENTORY.de.md) · [Architektur und Roadmap](docs/ARCHITECTURE.de.md) · [Status](docs/PROJECT-STATUS.de.md)
+
+## Lokale Baseline
+
+Verwende PHP 8.4 oder neuer mit der zip-Erweiterung sowie Docker Compose. Benötigt wird die Original-ZIP von 4images 1.11, die im [Baseline-Nachweis](docs/UPSTREAM-BASELINE.de.md) beschrieben ist.
+
+```sh
+php dev/prepare.php /path/to/4images1.11.zip --verify
+php dev/prepare.php /path/to/4images1.11.zip
+php dev/patch.php
+php dev/patch.php --apply
+docker compose up --build --wait
+```
+
+Öffne [die lokale Baseline](http://4cms.localhost:8411/) auf Port 8411. Compose nutzt eine interne MariaDB mit eigenem Datenträger und dem Baseline-Zeichensatz `utf8mb3` und stellt die Originaldateien im Webcontainer schreibgeschützt bereit. Der Installer verwendet den Datenbankhost `database`, die Datenbank und den Benutzer `fourcms` sowie das erzeugte Anwendungspasswort in `.local/compose.env`. Der Container-Cache ist temporär und schreibbar. Tests für Uploads und Template-Bearbeitung stehen aus. Wegen des schreibgeschützten Verzeichnisses kann der Originalinstaller die Konfiguration als Download anbieten. Behandle heruntergeladene Konfigurationen als geheim. Der Projektstatus dokumentiert die geprüften Anwendungsabläufe.
+
+`docker compose down` stoppt die 4cms-Dienste und erhält den projektspezifischen Datenbankdatenträger. Ein normaler Neustart verwendet dieselben erzeugten Zugangsdaten. `docker compose logs web` zeigt die Anwendungsdiagnosen.
+
+Für einen vollständigen Baseline-Test mit leerer 4cms-Datenbank und Python 3 führt `python3 dev/baseline_smoke.py` den Originalinstaller mit synthetischen Zugangsdaten aus und prüft das ACP-Login. Danach liegt das lokale Administratorkonto in der privaten Datei `.local/baseline-admin.txt`. Bei einem belegten Schema oder einer bestehenden Konfiguration bricht der Test ab. Die Entwicklungsadresse verwendet ein geprüftes eigenes Subnetz (`10.253.113.0/28` als Standard). Bei einem Konflikt auf einem anderen Host kann es mit `FOURCMS_SUBNET` für Compose geändert werden.
+
+## Entwicklungsprüfungen
+
+```sh
+python3 dev/tests/integration.py /path/to/4images1.11.zip
+docker compose exec -T -w /var/www/html web php -d error_reporting=-1 < dev/tests/media.php
+```
+
+Die Integrationsprüfung verwendet einen temporären Arbeitsbestand und die Original-ZIP. Die Medienprüfung nutzt synthetische Dateien im laufenden Entwicklungscontainer. Die Docker-Bridge trennt das Dienstnetz von anderen Compose-Projekten und lässt ausgehende Verbindungen zu.

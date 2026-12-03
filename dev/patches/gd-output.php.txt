@@ -1,0 +1,5 @@
+    match ((int) $image_info[2]) {
+      IMAGETYPE_GIF => imagegif($thumb, $dest),
+      IMAGETYPE_JPEG => imagejpeg($thumb, $dest, $quality),
+      IMAGETYPE_PNG => imagepng($thumb, $dest, 9),
+    };

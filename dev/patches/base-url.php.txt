@@ -1,0 +1,15 @@
+    $serverPort = (int) ($_SERVER['SERVER_PORT'] ?? 0);
+    $usingHttps = in_array(strtolower((string) ($_SERVER['HTTPS'] ?? '')), ['on', '1'], true)
+        || $serverPort === 443;
+    $authority = $_SERVER['HTTP_HOST'] ?? '';
+    if ($authority === '') {
+        $authority = $_SERVER['SERVER_NAME'] ?? 'localhost';
+        if (str_contains($authority, ':') && !str_starts_with($authority, '[')) {
+            $authority = '[' . $authority . ']';
+        }
+        if ($serverPort !== 0 && $serverPort !== ($usingHttps ? 443 : 80)) {
+            $authority .= ':' . $serverPort;
+        }
+    }
+
+    $script_url = ($usingHttps ? 'https://' : 'http://') . $authority;

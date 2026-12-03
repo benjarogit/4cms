@@ -1,0 +1,32 @@
+# 4cms
+
+4cms is an unofficial modernization suite for the separately acquired 4images 1.11 gallery. This repository is in development. It contains the suite's local baseline tools and project documentation.
+
+[Deutsch](README.de.md) · [Inventory](docs/INVENTORY.md) · [Architecture and roadmap](docs/ARCHITECTURE.md) · [Status](docs/PROJECT-STATUS.md)
+
+## Local baseline
+
+Use PHP 8.4 or newer with the zip extension and Docker Compose. Supply the original 1.11 ZIP identified in [the baseline record](docs/UPSTREAM-BASELINE.md).
+
+```sh
+php dev/prepare.php /path/to/4images1.11.zip --verify
+php dev/prepare.php /path/to/4images1.11.zip
+php dev/patch.php
+php dev/patch.php --apply
+docker compose up --build --wait
+```
+
+Open [the local baseline](http://4cms.localhost:8411/) at port 8411. Compose uses a private MariaDB with its own volume and the baseline `utf8mb3` charset and keeps the original files in a read-only web mount. The installer uses database host `database`, database and user `fourcms`, and the generated local application password in `.local/compose.env`. The container cache is writable and temporary. Uploads and template editing are pending. The original installer can offer a configuration download because the web mount is read-only. Treat any downloaded configuration as a secret. The status document records which application flows have been verified.
+
+`docker compose down` stops the 4cms services and retains the project data volume. A normal restart reuses the same generated credentials. Inspect application diagnostics with `docker compose logs web`.
+
+On an empty 4cms database, run `python3 dev/baseline_smoke.py` with Python 3 to drive the original setup with synthetic credentials and check ACP login. The private file `.local/baseline-admin.txt` then holds the local administrator credentials. The check stops on a populated schema or existing configuration. The development stack uses a verified dedicated subnet, `10.253.113.0/28` by default. On another host with an overlap, set `FOURCMS_SUBNET` for Compose.
+
+## Development checks
+
+```sh
+python3 dev/tests/integration.py /path/to/4images1.11.zip
+docker compose exec -T -w /var/www/html web php -d error_reporting=-1 < dev/tests/media.php
+```
+
+The integration check uses a temporary tree and the original ZIP. The media check uses synthetic files in the running dev container. Docker's project bridge separates the service network from other Compose projects and permits outbound connections.

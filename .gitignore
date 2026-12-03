@@ -1,0 +1,4 @@
+/.local/
+/dist/
+/vendor/
+/node_modules/
