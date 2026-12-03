@@ -2,7 +2,7 @@
 
 [English](PACKAGE.md)
 
-Dieses ZIP dient der lokalen Integrationsprüfung. Die Veröffentlichungsrechte werden noch geprüft. Stelle das geprüfte 4images-1.11-Archiv separat bereit. [Herkunft des Archivs](UPSTREAM-BASELINE.de.md) · [Rechte und Lizenzhinweise](THIRD-PARTY-LICENSES.de.md)
+4cms ist ein inoffizielles Community-Upgrade für 4images 1.11. Dieses ZIP enthält die Integrationswerkzeuge, 4cms-Komponenten und Änderungen. Das separat bezogene Originalarchiv von 4images 1.11 liefert die Galeriesoftware, die 4cms zum Betrieb voraussetzt. Das Paket dient der lokalen Integrationsprüfung, solange die Veröffentlichungsrechte geprüft werden. [Herkunft des Archivs](UPSTREAM-BASELINE.de.md) · [Rechte und Lizenzhinweise](THIRD-PARTY-LICENSES.de.md)
 
 1. Entpacke das Paket in ein privates Verzeichnis. Verwende PHP ab 8.4 mit der ZIP-Erweiterung. [Integrationsanleitung](INTEGRATION.de.md)
 2. Integriere das Originalarchiv direkt und nutze den Browserassistenten einmal für die integrierte Galerie in einer isolierten Hosting-Umgebung. [Installationsanleitung](INSTALLATION.de.md)

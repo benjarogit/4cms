@@ -1,6 +1,6 @@
 # 4cms
 
-4cms is an unofficial modernization suite for the separately acquired 4images 1.11 gallery. This repository is in development. It contains the suite's local baseline tools and project documentation.
+4cms is an unofficial community upgrade for 4images 1.11. The original, separately acquired archive supplies the gallery application. 4cms supplies its own components and the changes applied during integration. The project is in development.
 
 [Deutsch](README.de.md) · [Inventory](docs/INVENTORY.md) · [Architecture and roadmap](docs/ARCHITECTURE.md) · [Status](docs/PROJECT-STATUS.md) · [Changelog](CHANGELOG.md)
 
