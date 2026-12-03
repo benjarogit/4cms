@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Lightbox
+
+2026-12-03 · `c384748`
+
+- Die Lightbox in `default_960px` verwendet das Galerieraster, eine beschriftete Seitennavigation und einen Menülink für angemeldete Benutzer. Sie zeigt die letzte Änderung, bei leerer Liste einen Link zur Galerie und für Gäste einen Hinweis zur Anmeldung.
+- Speichern, Entfernen und Leeren verwenden native POST-Formulare mit dem CSRF-Schutz der Galerie. Zum Leeren muss die Bestätigung aufgeklappt werden. Beim Speichern prüft der Server, ob das Bild aktiv und sichtbar ist. Nach der Verarbeitung führt eine Weiterleitung zur Ausgangsseite, wenn diese unterstützt wird, oder zur Lightbox. Dort erscheint das Ergebnis. Der Server gleicht den vorherigen Stand ab und kann die Änderung auf der aktuellen Liste mit insgesamt bis zu drei Versuchen anwenden.
+- Lightbox, Navigation zwischen gespeicherten Bildern und ZIP-Download lesen ältere Bild-ID-Listen einheitlich ein. Der ZIP-Endpunkt prüft Bild- und Downloadrechte beim Erstellen des Archivs. Auch wenn alle gespeicherten Bilder inzwischen verborgen sind, lässt sich die Merkliste leeren.
+- Bei mehrfach vorhandenen Lightbox-Datensätzen verwenden der Leser und der neue Schreibvorgang die erste Lightbox-ID der Datenbanksortierung. Weitere Datensätze bleiben erhalten. Der gemeinsame CSRF-Schutz weist POST-Anfragen mit einem Token ab, wenn in der Sitzung keine Tokenliste vorhanden ist.
+- HTTP-Testinstallationen im schreibgeschützten Betrieb bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüften die Anmeldung mit einem normalen Konto, abgewiesene GET- und POST-Aktionen, Speichern und Wiederholen, Entfernen und Leeren, ältere Merklisten und den tatsächlichen ZIP-Download vor und nach einem Rechteentzug. Chromium prüfte die Lightbox bis 320 px, das Entfernen-Formular und die Bestätigung per Tastatur.
+
 ### Öffentliche Galeriesuche
 
 2026-12-03 · `847b298`

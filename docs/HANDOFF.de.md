@@ -35,3 +35,5 @@ Die öffentliche Bilddetailseite für `default_960px` verwendet Code-Revision `2
 Die öffentlichen Kategorieseiten in `default_960px` verwenden Code-Revision `f63f43f`. Nachweise liegen unter `.local/evidence/public-gallery-categories-*` und `.local/evidence/public-gallery-category-*.png`. Verwende die gemeinsame Seitennavigation auch für weitere Ergebnislisten der Galerie. Prüfe für `default_960px` vor der Ausgabe das Bildrecht und halte rechteabhängige Feeds aus dem bisherigen Dateicache heraus.
 
 Die öffentliche Suche in `default_960px` verwendet Code-Revision `847b298`. Nachweise liegen unter `.local/evidence/public-gallery-search-*`. Verwende dieselbe Sichtbarkeitsprüfung für Trefferzahlen und Bildnavigation. Prüfe bei POST zuerst den CSRF-Token. Unterscheide einen aktiven Filter ohne Treffer von einem ungesetzten Filter.
+
+Die öffentliche Lightbox in `default_960px` verwendet Code-Revision `c384748`. Nachweise liegen unter `.local/evidence/public-gallery-lightbox-*`. Behalte POST- und CSRF-Prüfungen vor Schreibzugriffen bei und verwende dieselben bereinigten IDs für Galerie, Detailnavigation und ZIP-Token.

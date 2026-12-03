@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public Lightbox
+
+2026-12-03 · `c384748`
+
+- The `default_960px` Lightbox uses the gallery grid, labeled pagination and a navigation link for signed-in users. The page shows the last update, a link back to the gallery when empty and an inline sign-in prompt for guests.
+- Saving, removing and clearing images use native POST forms with the gallery CSRF guard. Clearing requires expanding a confirmation. Saving checks that the image is active and visible. After processing, the request returns to the originating gallery page when supported, or to the Lightbox, and reports the result. The server compares the previous stored value and can retry the update on the latest list up to three attempts in total.
+- The gallery uses the same normalized image IDs for the Lightbox, adjacent-image navigation and ZIP downloads. The ZIP endpoint checks image and download permission when it builds the archive. Lists with saved images that have since become hidden still offer the clear action.
+- For duplicate legacy rows, reads and modern writes use the first Lightbox ID in database order and preserve the additional rows. The shared CSRF guard now rejects a POST with a token when the session has no token list.
+- Read-only HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked ordinary-account sign-in, rejected GET and POST actions, saving and retrying, removing and clearing, older saved lists, and actual ZIP contents before and after a download permission change. Chromium checked the rendered Lightbox at widths down to 320 px, the removal form and the keyboard-operated confirmation.
+
 ### Public gallery search
 
 2026-12-03 · `847b298`
