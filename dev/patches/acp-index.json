@@ -1,0 +1,13 @@
+{
+  "path": "admin/index.php",
+  "after": "000d894efb861ad4993f6048c35abc904166bf365e081508e63f1d0c629ccedc",
+  "inputs": {
+    "1098daf109f6340aa88ab536c2e27a025dbba687bed4811b396f187839949442": [
+      {
+        "offset": 1607,
+        "length": 6595,
+        "text": "\n$requested = $HTTP_POST_VARS['redirect'] ?? $HTTP_GET_VARS['goto'] ?? $HTTP_GET_VARS['redirect'] ?? '';\n$destination = fourcmsAdminRoute(is_string($requested) ? $requested : '');\nredirect($destination);\n"
+      }
+    ]
+  }
+}

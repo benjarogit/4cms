@@ -1,0 +1,5 @@
+{
+  "path": "admin/fourcms-admin-shell.php",
+  "after": "10fc0524f742e2f45b3202498193f8e2be1b60f26a15484c3df3aead0ac8c6a5",
+  "source": "fourcms-admin-shell.php"
+}

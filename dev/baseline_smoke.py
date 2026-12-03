@@ -108,8 +108,8 @@ def main():
     acp = request(client, "/admin/index.php", {
         "loginusername": "baselineqa", "loginpassword": admin_password, "__csrf": token,
     })
-    require("<frameset" in acp.lower(), "Original ACP login did not reach the authenticated frameset.")
-    print("Original ACP login reached the authenticated frameset. Credentials are in .local/baseline-admin.txt.")
+    require('class="fourcms-acp-sidebar"' in acp, "ACP login did not reach the authenticated dashboard.")
+    print("ACP login reached the authenticated dashboard. Credentials are in .local/baseline-admin.txt.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,38 @@
+{
+  "path": "admin/admin_functions.php",
+  "after": "d86440500f94ae053bdb2c24bfe443086d834cb64d9dc9dd465b22523e33376c",
+  "inputs": {
+    "0f00d64932795a50a81e093caf393e21ba34550261c326f81fea75b9304f5048": [
+      {
+        "offset": 24205,
+        "length": 1229,
+        "text": ""
+      },
+      {
+        "offset": 10572,
+        "length": 47,
+        "text": "  fourcmsAdminClose();\n?>\n  </body>\n</html>\n<?php\n  $site_db->close();"
+      },
+      {
+        "offset": 10254,
+        "length": 182,
+        "text": "  <body<?= $onload ?>>\n<?php fourcmsAdminOpen();"
+      },
+      {
+        "offset": 8529,
+        "length": 76,
+        "text": "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <link rel=\"stylesheet\" href=\"<?= ROOT_PATH ?>admin/fourcms-tabler.min.css\">\n    <link rel=\"stylesheet\" href=\"<?= ROOT_PATH ?>admin/fourcms-admin.css\">\n    <script defer src=\"<?= ROOT_PATH ?>admin/fourcms-admin.js\"></script>"
+      },
+      {
+        "offset": 8268,
+        "length": 110,
+        "text": "<!doctype html>\n<html lang=\"<?= fourcmsAdminLabels()[0] ?>\" dir=\"<?= fourcmsAdminEscape($lang['direction'] ?? 'ltr') ?>\">"
+      },
+      {
+        "offset": 6526,
+        "length": 46,
+        "text": "require_once ROOT_PATH . 'admin/fourcms-admin-shell.php';\n\nfunction show_admin_header($headinsert = \"\") {"
+      }
+    ]
+  }
+}

@@ -119,16 +119,16 @@ def run_fixture(archive, php_image, read_only, recovery):
             "--mount", mount, *extra, php_image,
         )
 
-        def request(route, form=None, jar="/tmp/setup-test.cookies"):
+        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control"):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
                     "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80",
                     "--cookie", jar, "--cookie-jar", jar,
-                    "--write-out", "\n%{http_code}\t%header{cache-control}", "http://4cms.localhost:8411" + route]
+                    "--write-out", "\n%{http_code}\t%header{" + header + "}", "http://4cms.localhost:8411" + route]
             if form is not None:
                 args.extend(["--data", "@-"])
             body, metadata = execute(args, None if form is None else urlencode(form)).rsplit("\n", 1)
-            status, cache_control = metadata.split("\t", 1)
-            return int(status), body, cache_control
+            status, value = metadata.split("\t", 1)
+            return int(status), body, value
 
         def web_ready():
             try:
@@ -204,11 +204,40 @@ def run_fixture(archive, php_image, read_only, recovery):
             status, body, _ = request("/admin/index.php", {
                 "loginusername": "fixtureadmin", "loginpassword": credential, "__csrf": token,
             }, jar=jar)
-            return status == 200 and "<frameset" in body.lower()
+            if status != 302:
+                return False
+            status, body, _ = request("/admin/home.php", jar=jar)
+            return status == 200 and 'class="fourcms-acp-sidebar"' in body and "<frameset" not in body.lower()
 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        status, users, _ = request("/admin/users.php?action=modifyusers")
+        require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
+                "The user route did not use the administration shell.")
+        status, css, _ = request("/admin/fourcms-tabler.min.css")
+        require(status == 200 and "Tabler v1.7.5" in css, "The local Tabler stylesheet was unavailable.")
+        status, _, location = request(
+            "/admin/index.php?goto=users.php%3Faction%3Dedituser%26amp%3Buser_id%3D1", header="location",
+        )
+        require(status == 302 and location == "http://4cms.localhost:8411/admin/users.php?action=edituser&user_id=1",
+                "A legacy ACP deep link did not preserve the user ID.")
+        settings_route = "/admin/settings.php?action=modifysettings"
+        for language, locale in (("deutsch", "de"), ("english", "en")):
+            status, settings_page, _ = request(settings_route)
+            token = FormValue("__csrf", settings_page).value
+            require(status == 200 and token, "The settings form did not expose a CSRF token.")
+            status, _, location = request("/admin/settings.php", {
+                "action": "updatesettings", "__csrf": token, "setting_item[language_dir]": language,
+            }, header="location")
+            require(status == 302 and location == "http://4cms.localhost:8411" + settings_route,
+                    "Saving settings did not redirect to the shared page.")
+            status, localized, _ = request(settings_route)
+            require(status == 200 and f'<html lang="{locale}"' in localized and 'class="alert alert-success"' in localized,
+                    "The language or save notice did not appear after the redirect.")
+            require('class="alert alert-success"' not in request(settings_route)[1],
+                    "The settings save notice remained after being read.")
+        print("Frame-free ACP, local Tabler CSS, deep link and settings language changes passed.")
 
         legacy_password = "Frühling" + chr(39) + chr(92) + chr(34) + "2026"
         escaped = "".join(chr(92) + char if char in (chr(39), chr(92), chr(34)) else char
@@ -333,7 +362,7 @@ def run_fixture(archive, php_image, read_only, recovery):
                     and recovered.startswith("$argon2id$") and recovered != changed and len(mails()) == 2,
                     "Confirmed recovery did not set and notify the new password.")
             status, previous_session, _ = request("/admin/index.php", jar="/tmp/profile-new.cookies")
-            require(status == 200 and "<frameset" not in previous_session.lower(),
+            require(status == 200 and 'name="loginusername"' in previous_session,
                     "The old authenticated PHP session survived password recovery.")
             require(request(route, confirmation, jar=jar)[0] == 200 and query(password_query) == recovered,
                     "A used link changed the authenticator.")

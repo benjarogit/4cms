@@ -1,0 +1,279 @@
+:root {
+    --fourcms-night: #172e44;
+    --fourcms-accent: #ffd26b;
+    --fourcms-paper: #f7f8fb;
+}
+
+.fourcms-acp {
+    display: grid;
+    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+    min-height: 100vh;
+    grid-template-rows: auto 1fr auto;
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.fourcms-acp-top,
+.fourcms-acp-footer {
+    grid-column: 1 / -1;
+}
+
+.fourcms-acp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .875rem 1.5rem;
+    background: var(--tblr-bg-surface);
+    border-bottom: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-acp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--tblr-body-color);
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.fourcms-acp-brand small {
+    display: block;
+    margin-top: .25rem;
+    color: var(--tblr-secondary-color);
+}
+
+.fourcms-acp-mark {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--fourcms-accent);
+    background: var(--fourcms-night);
+    border-radius: .5rem;
+    font-size: 1.25rem;
+    font-weight: 750;
+}
+
+.fourcms-acp-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .25rem;
+}
+
+.fourcms-acp-tools form {
+    margin: 0;
+}
+
+.fourcms-acp-sidebar {
+    min-width: 0;
+    background: var(--fourcms-night);
+    color: var(--fourcms-paper);
+    border-inline-end: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-acp-sidebar summary {
+    display: none;
+}
+
+.fourcms-acp-sidebar nav {
+    padding: 1rem;
+}
+
+.fourcms-acp-group {
+    margin-top: 1.25rem;
+}
+
+.fourcms-acp-group p {
+    margin: 0 0 .375rem;
+    padding-inline: .5rem;
+    color: #b7c8da;
+    font-size: .75rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-acp-link {
+    display: block;
+    padding: .375rem .5rem;
+    border-radius: .25rem;
+    color: var(--fourcms-paper);
+    text-decoration: none;
+}
+
+.fourcms-acp-link:hover {
+    color: var(--fourcms-paper);
+    background: #29465f;
+}
+
+.fourcms-acp-link[aria-current="page"] {
+    color: var(--fourcms-accent);
+    background: #29465f;
+    font-weight: 700;
+}
+
+.fourcms-acp :is(a, button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: 3px;
+}
+
+.fourcms-acp-sidebar :is(a, summary):focus-visible {
+    outline-color: var(--fourcms-accent);
+}
+
+.fourcms-acp-main {
+    min-width: 0;
+    padding: 1.75rem clamp(1rem, 3vw, 2.5rem);
+    overflow-x: auto;
+}
+
+.fourcms-acp-title {
+    margin: 0 0 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 730;
+}
+
+.fourcms-acp-footer {
+    padding: .75rem 1.5rem;
+    background: var(--tblr-bg-surface);
+    border-top: 1px solid var(--tblr-border-color);
+    color: var(--tblr-secondary-color);
+    font-size: .875rem;
+}
+
+.fourcms-acp-guest {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.fourcms-acp-login {
+    max-width: 28rem;
+    margin: clamp(1rem, 10vh, 5rem) auto 2rem;
+}
+
+.fourcms-acp-skip {
+    position: fixed;
+    inset: .5rem auto auto .5rem;
+    z-index: 20;
+    translate: 0 -200%;
+    padding: .75rem;
+    background: var(--tblr-bg-surface);
+}
+
+.fourcms-acp-skip:focus {
+    translate: none;
+}
+
+.fourcms-acp-main .headline {
+    font-size: 1.125rem;
+    font-weight: 650;
+}
+
+.fourcms-acp-main .smalltext {
+    color: var(--tblr-secondary-color);
+    font-size: .8125rem;
+}
+
+.fourcms-acp-main :is(.msg, .marktext) {
+    color: var(--tblr-danger);
+}
+
+.fourcms-acp-main .rowtitle {
+    font-weight: 650;
+}
+
+.fourcms-acp-main table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.fourcms-acp-main .tableborder {
+    border: 1px solid var(--tblr-border-color);
+    border-radius: .375rem;
+}
+
+.fourcms-acp-main :is(.tableheader, .tableseparator, .tablefooter) {
+    padding: .5rem .75rem;
+    background: var(--tblr-bg-surface-tertiary);
+    font-weight: 650;
+}
+
+.fourcms-acp-main :is(.tablerow, .tablerow2) {
+    background: var(--tblr-bg-surface);
+}
+
+.fourcms-acp-main .tablerow2 {
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.fourcms-acp-main :is(.tablerow, .tablerow2) > td {
+    padding: .5rem .75rem;
+}
+
+.fourcms-acp-main td > p:last-child {
+    margin-bottom: 0;
+}
+
+.fourcms-acp-main :is(input:not([type]), input[type="text"], input[type="password"], select, textarea) {
+    max-width: 100%;
+    padding: .375rem .5rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: .25rem;
+    background-color: var(--tblr-bg-forms);
+    color: var(--tblr-body-color);
+}
+
+.fourcms-acp-main :is(.button, input[type="submit"], input[type="reset"]) {
+    padding: .375rem .625rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: .25rem;
+    background-color: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+    font-weight: 600;
+}
+
+.fourcms-acp-main :is(.button, input[type="submit"], input[type="reset"]):hover {
+    background-color: var(--tblr-bg-surface-tertiary);
+}
+
+.fourcms-acp-main :is(.calendar_dayname, .calendar_day, .calendar_today) {
+    background-color: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+    border: 1px solid var(--tblr-border-color);
+    text-align: center;
+}
+
+@media (max-width: 760px) {
+    .fourcms-acp {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr auto;
+    }
+
+    .fourcms-acp-guest {
+        grid-template-rows: auto 1fr auto;
+    }
+
+    .fourcms-acp-top {
+        align-items: start;
+        flex-wrap: wrap;
+        gap: .5rem;
+        padding: .75rem 1rem;
+    }
+
+    .fourcms-acp-top .btn {
+        padding: .375rem .5rem;
+    }
+
+    .fourcms-acp-sidebar summary {
+        display: list-item;
+        margin: .25rem 1rem;
+        padding: .5rem;
+    }
+
+    .fourcms-acp-main {
+        padding-block: 1.25rem;
+    }
+
+    .fourcms-acp-title {
+        font-size: 1.5rem;
+    }
+}

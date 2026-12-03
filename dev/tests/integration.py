@@ -62,24 +62,42 @@ def check(archive, workspace):
     assert "already exists" in run(scripts, "prepare.php", archive, status=1)
 
     manifests = [json.loads(path.read_text()) for path in sorted((DEV / "patches").glob("*.json"))]
-    sources = {spec["path"]: (site / spec["path"]).read_bytes() for spec in manifests}
+    def read_target(name):
+        target = site / name
+        return target.read_bytes() if target.exists() else None
+
+    sources = {spec["path"]: read_target(spec["path"]) for spec in manifests}
     assert run(scripts, "patch.php").count("Ready to patch") == len(manifests)
-    assert all((site / name).read_bytes() == content for name, content in sources.items())
+    assert all(read_target(name) == content for name, content in sources.items())
 
     last = manifests[-1]["path"]
-    modified = sources[last] + b"\n"
+    modified = (sources[last] or b"") + b"\n"
     (site / last).write_bytes(modified)
     assert "Unexpected local patch input" in run(scripts, "patch.php", "--apply", status=1)
     assert (site / last).read_bytes() == modified
-    assert all((site / name).read_bytes() == content for name, content in sources.items() if name != last)
-    (site / last).write_bytes(sources[last])
+    assert all(read_target(name) == content for name, content in sources.items() if name != last)
+    if sources[last] is None:
+        (site / last).unlink()
+    else:
+        (site / last).write_bytes(sources[last])
+
+    additions = [name for name, content in sources.items() if content is None]
+    if additions:
+        new_file = site / additions[0]
+        new_file.write_text("custom file")
+        assert "Unexpected local patch input" in run(scripts, "patch.php", "--apply", status=1)
+        assert new_file.read_text() == "custom file"
+        new_file.unlink()
 
     assert run(scripts, "patch.php", "--apply").count("Applied patch") == len(manifests)
     assert all(digest((site / spec["path"]).read_bytes()) == spec["after"] for spec in manifests)
     assert run(scripts, "patch.php", "--apply").count("Already patched") == len(manifests)
 
     first = manifests[0]["path"]
-    (site / first).write_bytes(sources[first])
+    if sources[first] is None:
+        (site / first).unlink()
+    else:
+        (site / first).write_bytes(sources[first])
     result = run(scripts, "patch.php", "--apply")
     assert result.count("Applied patch") == 1
     assert result.count("Already patched") == len(manifests) - 1

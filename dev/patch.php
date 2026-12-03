@@ -17,7 +17,24 @@ function planLocalPatches(string $site): array
         if (array_key_exists($target, $changes)) {
             throw new RuntimeException('Multiple changes target the same file: ' . $relative);
         }
-        if (realpath(dirname($target)) !== dirname($target) || is_link($target) || !is_file($target)) {
+        if (realpath(dirname($target)) !== dirname($target) || is_link($target)) {
+            throw new RuntimeException('Unsafe local patch target: ' . $relative);
+        }
+        if (isset($manifest['source'])) {
+            $source = $manifest['source'];
+            if (basename($source) !== $source || !is_file(__DIR__ . '/patches/' . $source)) {
+                throw new RuntimeException('Missing asset for local patch: ' . $relative);
+            }
+            $contents = file_get_contents(__DIR__ . '/patches/' . $source);
+            if ($contents === false || hash('sha256', $contents) !== $manifest['after']) {
+                throw new RuntimeException('Local asset failed its integrity check: ' . $relative);
+            }
+            if (!file_exists($target)) {
+                $changes[$target] = ['contents' => $contents, 'create' => true];
+                continue;
+            }
+        }
+        if (!is_file($target)) {
             throw new RuntimeException('Missing or non-regular local patch target: ' . $relative);
         }
 
@@ -55,13 +72,13 @@ function planLocalPatches(string $site): array
         if (hash('sha256', $updated) !== $manifest['after']) {
             throw new RuntimeException('Patch output failed its integrity check: ' . $relative);
         }
-        $changes[$target] = $updated;
+        $changes[$target] = ['contents' => $updated, 'create' => false];
     }
 
     return $changes;
 }
 
-function applyLocalPatch(string $target, string $updated): void
+function applyLocalPatch(string $target, string $updated, bool $create): void
 {
     $directory = dirname($target);
     // The verified original ZIP contains the exact pre-image for this change.
@@ -73,9 +90,13 @@ function applyLocalPatch(string $target, string $updated): void
         throw new RuntimeException('Could not stage the patch next to its target.');
     }
     try {
-        $mode = fileperms($target);
+        $mode = $create ? 0644 : fileperms($target);
         if ($mode === false || file_put_contents($staged, $updated) !== strlen($updated)
-            || !chmod($staged, $mode & 0777) || !rename($staged, $target)) {
+            || !chmod($staged, $mode & 0777)) {
+            throw new RuntimeException('Could not stage patch: ' . basename($target));
+        }
+        // An installation action never overwrites an unexpected preexisting asset.
+        if (!($create ? link($staged, $target) : rename($staged, $target))) {
             throw new RuntimeException('Could not activate patch: ' . basename($target));
         }
     } finally {
@@ -106,14 +127,14 @@ function patchLocalBaseline(bool $apply): void
             throw new RuntimeException('Prepare the local baseline first.');
         }
 
-        foreach (planLocalPatches($site) as $target => $updated) {
+        foreach (planLocalPatches($site) as $target => $change) {
             $relative = substr($target, strlen($site) + 1);
-            if ($updated === null) {
+            if ($change === null) {
                 fwrite(STDOUT, "Already patched: $relative\n");
                 continue;
             }
             if ($apply) {
-                applyLocalPatch($target, $updated);
+                applyLocalPatch($target, $change['contents'], $change['create']);
                 fwrite(STDOUT, "Applied patch: $relative\n");
             } else {
                 fwrite(STDOUT, "Ready to patch: $relative\n");
