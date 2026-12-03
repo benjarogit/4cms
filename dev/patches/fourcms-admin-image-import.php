@@ -53,45 +53,6 @@ function fourcmsImageImportDirectory(string $base, int $category): ?string
     return !is_link($root) && !is_link($path) && is_dir($path) ? $path : null;
 }
 
-function fourcmsImageImportVerifiedFile(string $directory, string $name, bool $thumbnail = false, bool $classic = false): ?array
-{
-    static $mime = null;
-    if ($mime === null) {
-        $mime_type_match = [];
-        require ROOT_PATH . 'includes/upload_definitions.php';
-        $mime = $mime_type_match;
-    }
-    if (!fourcmsReviewLocalName($name) || (!$classic && !preg_match('/\A[\p{L}\p{N}_. -]+\z/u', $name))
-        || !($thumbnail ? check_thumb_type($name) : check_media_type($name))) {
-        return null;
-    }
-    $identity = fourcmsReviewStat($directory, $name);
-    if ($identity === null || !is_readable($directory . '/' . $name)) {
-        return null;
-    }
-    $extension = get_file_extension($name);
-    $format = ['jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG, 'gif' => IMAGETYPE_GIF, 'png' => IMAGETYPE_PNG];
-    $path = $directory . '/' . $name;
-    if (isset($format[$extension])) {
-        $info = @getimagesize($path);
-        if (($info[2] ?? null) !== $format[$extension]) {
-            return null;
-        }
-    } elseif (!in_array((new finfo(FILEINFO_MIME_TYPE))->file($path), $mime[$extension] ?? [], true)) {
-        return null;
-    }
-    if (!$classic) {
-        $digest = @hash_file('sha256', $path);
-        if (!is_string($digest)) {
-            return null;
-        }
-    }
-    if (fourcmsReviewStat($directory, $name) !== $identity) {
-        return null;
-    }
-    return $classic ? $identity : $identity + ['sha256' => $digest];
-}
-
 function fourcmsImageImportThumbnail(int $category, string $media): array
 {
     $directory = fourcmsImageImportDirectory(THUMB_PATH, $category);
@@ -99,7 +60,7 @@ function fourcmsImageImportThumbnail(int $category, string $media): array
     if ($directory !== null && $stem !== false) {
         foreach (['jpg', 'JPG', 'jpeg', 'JPEG', 'gif', 'GIF', 'png', 'PNG'] as $suffix) {
             $name = $stem . '.' . $suffix;
-            if (($identity = fourcmsImageImportVerifiedFile($directory, $name, true)) !== null) {
+            if (($identity = fourcmsLocalMediaIdentity($directory, $name, true)) !== null) {
                 return [$name, $identity];
             }
         }
@@ -164,7 +125,7 @@ function fourcmsImageImportScan(array $categories, int $category, bool $subcats)
                 $state = 'registered';
             } elseif ($entry->isLink() || !is_readable($entry->getPathname())) {
                 $state = 'unreadable';
-            } elseif (($identity = fourcmsImageImportVerifiedFile($directory, $name)) !== null) {
+            } elseif (($identity = fourcmsLocalMediaIdentity($directory, $name)) !== null) {
                 if (fourcmsImageImportReferenced($id, $name)) {
                     $state = 'registered';
                 } else {
@@ -301,7 +262,7 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
             $name = $row['name'];
             $imageId = null;
             $directory = isset($latest[$id]) ? fourcmsImageImportDirectory(MEDIA_PATH, $id) : null;
-            if ($directory === null || fourcmsImageImportVerifiedFile($directory, $name) !== $row['media']
+            if ($directory === null || fourcmsLocalMediaIdentity($directory, $name) !== $row['media']
                 || fourcmsImageImportThumbnail($id, $name) !== $row['thumb']) {
                 $message = $copy['changed'];
             } else {
@@ -400,7 +361,7 @@ function fourcmsImageImportClassicGuard(string $action, array $input): void
         }
 
         $source = fourcmsImageImportDirectory(MEDIA_PATH, (int) $old);
-        if ($source === null || fourcmsImageImportVerifiedFile($source, $name, classic: true) === null
+        if ($source === null || fourcmsLocalMediaIdentity($source, $name, classic: true) === null
             || isset($sources[(int) $old][$name]) || isset(fourcmsImageImportRegistered((int) $old)[$name])
             || fourcmsImageImportReferenced((int) $old, $name)) {
             fourcmsReviewFail('bad_request', 409);

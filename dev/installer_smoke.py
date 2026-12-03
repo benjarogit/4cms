@@ -1764,6 +1764,97 @@ def check_published_image_import(request, query, site):
             path.rmdir()
 
 
+def check_thumbnailer(request, query, site, read_only):
+    route = "/admin/thumbnailer.php"
+    scan = route + "?action=checkthumbnails&cat_id=1881&num_newimages=10"
+    save = route + "?action=createthumbnails"
+    media = site / "data/media/1881"
+    thumbs = site / "data/thumbnails/1881"
+    for folder in (media, thumbs):
+        folder.mkdir()
+        folder.chmod(0o777)
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
+    source = media / "thumbnail-source.png"
+    preserved = thumbs / "existing.png"
+    source.write_bytes(png)
+    preserved.write_bytes(png)
+    (media / "bad.png").write_bytes(b"not raster data")
+    (media / "zero.png").write_bytes(png[:16] + b"\x00" * 4 + png[20:])
+    (media / "large.png").write_bytes(png)
+    with (media / "large.png").open("r+b") as candidate:
+        candidate.truncate(64 * 1024 * 1024 + 1)
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1881,'Thumbnail fixture','');"
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) "
+          "VALUES (1881,1881,'Local thumbnail fixture','','','thumbnail-source.png',''),"
+          "(1882,1881,'Existing thumbnail fixture','','','thumbnail-source.png','existing.png'),"
+          "(1883,1881,'External thumbnail fixture','','','https://fixture.invalid/unfetched.png',''),"
+          "(1884,1881,'Invalid thumbnail fixture','','','bad.png',''),"
+          "(1885,1881,'Large thumbnail fixture','','','large.png',''),"
+          "(1886,1881,'Zero dimension fixture','','','zero.png','');")
+
+    def get_form():
+        status, body, _ = request(scan)
+        form = {key: FormValue(key, body).value for key in ("__csrf", "thumbnail_ticket")}
+        require(status == 200 and all(form.values()) and 'name="image_list[1881]"' in body
+                and all(f'name="image_list[{ident}]"' not in body for ident in (1882,1883,1884,1885,1886))
+                and 'src="https://fixture.invalid/unfetched.png"' not in body,
+                "Thumbnail preview did not restrict selection to verified local sources without thumbnails.")
+        return form | {"image_list[1881]": "1", "dimension": "1", "quality": "0", "resize_type": "2"}
+
+    def receipt(data):
+        status, _, location = request(save, data, header="location")
+        require(status == 303, f"The thumbnail generator returned HTTP {status} instead of a receipt.")
+        target = urlsplit(urljoin(save, location))
+        require(target.path == route and "thumbnail_receipt=" in target.query, "Thumbnail receipt redirected outside the ACP.")
+        destination = target.path + "?" + target.query
+        status, body, _ = request(destination)
+        require(status == 200 and request(destination)[0] == 409, "A thumbnail receipt could be reused.")
+        return body
+
+    try:
+        require(request(save)[0] == 405, "The thumbnail writer accepted GET.")
+        data = get_form()
+        require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
+                "The thumbnail generator accepted a POST without CSRF.")
+        require(request(save, data | {"image_list[1882]": "1"})[0] == 422
+                and request(save, data | {"dimension": "8193"})[0] == 422,
+                "The thumbnail ticket accepted a different row or an out-of-range dimension.")
+        source.write_bytes(png + b"changed")
+        require("changed since you checked it" in receipt(data)
+                and query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;") == "",
+                "A changed source bypassed the thumbnail preview.")
+        data = get_form()
+        query("CREATE TRIGGER reject_thumbnail_update BEFORE UPDATE ON fixture_images FOR EACH ROW "
+              "SET NEW.image_thumb_file=IF(NEW.image_id=1881, OLD.image_thumb_file, NEW.image_thumb_file);")
+        try:
+            require("Could not create the thumbnail" in receipt(data)
+                    and sorted(path.name for path in thumbs.iterdir()) == ["existing.png"]
+                    and query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;") == "",
+                    "An unverified thumbnail write left a registered or newly created file.")
+        finally:
+            query("DROP TRIGGER reject_thumbnail_update;")
+        data = get_form()
+        body = receipt(data)
+        name = query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;")
+        if read_only:
+            require("Could not create the thumbnail" in body and name == "",
+                    "A read-only thumbnail destination was reported as saved.")
+        else:
+            require("Thumbnail created!" in body and re.fullmatch(r"thumb-1881-[0-9a-f]{16}\.png", name)
+                    and (thumbs / name).read_bytes()[16:24] == b"\x00\x00\x00\x01\x00\x00\x00\x01",
+                    "The saved PNG did not honor the selected width.")
+        require(preserved.read_bytes() == png and source.read_bytes() == png + b"changed"
+                and request(save, data)[0] == 409,
+                "The generator modified existing data or accepted a reused ticket.")
+    finally:
+        query("DELETE FROM fixture_images WHERE image_id BETWEEN 1881 AND 1886;"
+              "DELETE FROM fixture_categories WHERE cat_id=1881;")
+        for path in (*media.iterdir(), *thumbs.iterdir()):
+            path.unlink()
+        media.rmdir()
+        thumbs.rmdir()
+
+
 def check_published_image_edit(request, query, site, web, read_only):
     route = "/admin/images.php"
     edit = route + "?action=editimage&image_id=1911"
@@ -2609,6 +2700,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         print("ACP image deletion: exact confirmation, batch rollback, counters, Lightboxes and shared-media protection passed.")
         check_published_image_import(request, query, site)
         print("ACP server media import: scan classification, exact identity, duplicate prevention, rollback and indexing passed.")
+        check_thumbnailer(request, query, site, read_only)
+        print("ACP thumbnails: eligibility, stale source, verified save, cleanup and original preservation passed.")
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")

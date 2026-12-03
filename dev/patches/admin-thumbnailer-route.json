@@ -1,0 +1,28 @@
+{
+  "path": "admin/thumbnailer.php",
+  "after": "f471cb8b28274a502b0c1ae58ca443717cc507ea6158a638a01f25ae244aa22f",
+  "inputs": {
+    "7d049ae259bb54c4df45e82ef8ab4abef8c8ebaea86c7ea1ff93afd1616c2f04": [
+      {
+        "offset": 1723,
+        "length": 7593,
+        "text": "fourcmsThumbnailDispatch($action === 'createthumbnails', $fourcmsThumbnailInput);\n"
+      },
+      {
+        "offset": 1669,
+        "length": 52,
+        "text": "require_once ROOT_PATH . 'admin/fourcms-image-review.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-images.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-thumbnailer.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-thumbnailer-view.php';\n\nif ($action === '') {\n    $action = 'checkthumbnails';\n"
+      },
+      {
+        "offset": 1621,
+        "length": 47,
+        "text": ""
+      },
+      {
+        "offset": 1592,
+        "length": 0,
+        "text": "$fourcmsThumbnailInput = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\n"
+      }
+    ]
+  }
+}

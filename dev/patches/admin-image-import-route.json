@@ -1,6 +1,6 @@
 {
   "path": "admin/checkimages.php",
-  "after": "499aaa2f0db0233f0e6effbd0c937091d1d9e645bc44b76bc6aef0a482ce57ab",
+  "after": "76c621fbde82908100cd9b3c5cd20c13d7f66cfac2cf11cdb8e41a5c0e387dec",
   "inputs": {
     "cdadbe726e262f7fe2ed8905b182806317d44f5fe07e738b2f1374ef2f569928": [
       {
@@ -31,7 +31,7 @@
       {
         "offset": 1719,
         "length": 56,
-        "text": "$showthumb = false;\r\nif (array_key_exists('showthumb', $_GET)) {\r\n    $file = $_GET['showthumb'];\r\n    $folder = $_GET['cat_id'] ?? '0';\r\n    $directory = is_string($folder) && preg_match('/^[0-9]{1,10}$/D', $folder)\r\n        ? fourcmsImageImportDirectory(MEDIA_PATH, (int) $folder) : null;\r\n    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || $directory === null || !is_string($file)\r\n        || fourcmsImageImportVerifiedFile($directory, $file, (bool) check_thumb_type($file), classic: true) === null) {\r\n        http_response_code(404);\r\n        exit;\r\n    }\r\n    $cat_id = (int) $folder;\r\n    $showthumb = $file;\r\n} elseif ($action === 'importfiles'\r\n    || (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['classic'] ?? '') !== '1' && $action !== 'savenewimages')) {\r\n    fourcmsImageImportDispatch($action === 'importfiles', $fourcmsImportInput);\r\n} else {\r\n    fourcmsImageImportClassicGuard($action, $fourcmsImportInput);\r\n}\r\n"
+        "text": "$showthumb = false;\r\nif (array_key_exists('showthumb', $_GET)) {\r\n    $file = $_GET['showthumb'];\r\n    $folder = $_GET['cat_id'] ?? '0';\r\n    $directory = is_string($folder) && preg_match('/^[0-9]{1,10}$/D', $folder)\r\n        ? fourcmsImageImportDirectory(MEDIA_PATH, (int) $folder) : null;\r\n    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || $directory === null || !is_string($file)\r\n        || fourcmsLocalMediaIdentity($directory, $file, (bool) check_thumb_type($file), classic: true) === null) {\r\n        http_response_code(404);\r\n        exit;\r\n    }\r\n    $cat_id = (int) $folder;\r\n    $showthumb = $file;\r\n} elseif ($action === 'importfiles'\r\n    || (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['classic'] ?? '') !== '1' && $action !== 'savenewimages')) {\r\n    fourcmsImageImportDispatch($action === 'importfiles', $fourcmsImportInput);\r\n} else {\r\n    fourcmsImageImportClassicGuard($action, $fourcmsImportInput);\r\n}\r\n"
       },
       {
         "offset": 1717,
@@ -42,6 +42,13 @@
         "offset": 1604,
         "length": 0,
         "text": "$fourcmsImportInput = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\r\n"
+      }
+    ],
+    "499aaa2f0db0233f0e6effbd0c937091d1d9e645bc44b76bc6aef0a482ce57ab": [
+      {
+        "offset": 2583,
+        "length": 121,
+        "text": "        || fourcmsLocalMediaIdentity($directory, $file, (bool) check_thumb_type($file), classic: true) === null) {\r\n"
       }
     ]
   }

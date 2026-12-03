@@ -27,6 +27,58 @@ function fourcmsReviewStat(string $root, string $name): ?array
     return $info === false ? null : array_intersect_key($info, array_flip(['dev', 'ino', 'size', 'mtime', 'ctime']));
 }
 
+function fourcmsLocalMediaIdentity(string $directory, string $name, bool $thumbnail = false, bool $classic = false, ?int $maxBytes = null): ?array
+{
+    static $mime = null;
+    if ($mime === null) {
+        $mime_type_match = [];
+        require ROOT_PATH . 'includes/upload_definitions.php';
+        $mime = $mime_type_match;
+    }
+    if (!fourcmsReviewLocalName($name) || (!$classic && !preg_match('/\A[\p{L}\p{N}_. -]+\z/u', $name))
+        || !($thumbnail ? check_thumb_type($name) : check_media_type($name))) {
+        return null;
+    }
+    $identity = fourcmsReviewStat($directory, $name);
+    if ($identity === null || !is_readable($directory . '/' . $name)
+        || ($maxBytes !== null && $identity['size'] > $maxBytes)) {
+        return null;
+    }
+    $extension = get_file_extension($name);
+    $format = ['jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG, 'gif' => IMAGETYPE_GIF, 'png' => IMAGETYPE_PNG];
+    $path = $directory . '/' . $name;
+    if (isset($format[$extension])) {
+        $info = @getimagesize($path);
+        if (($info[2] ?? null) !== $format[$extension]) {
+            return null;
+        }
+    } elseif (!in_array((new finfo(FILEINFO_MIME_TYPE))->file($path), $mime[$extension] ?? [], true)) {
+        return null;
+    }
+    if (!$classic) {
+        $digest = false;
+        if ($maxBytes === null) {
+            $digest = @hash_file('sha256', $path);
+        } elseif (($file = @fopen($path, 'rb')) !== false) {
+            try {
+                $context = hash_init('sha256');
+                if (hash_update_stream($context, $file, $identity['size'] + 1) === $identity['size']) {
+                    $digest = hash_final($context);
+                }
+            } finally {
+                fclose($file);
+            }
+        }
+        if (!is_string($digest)) {
+            return null;
+        }
+    }
+    if (fourcmsReviewStat($directory, $name) !== $identity) {
+        return null;
+    }
+    return $classic ? $identity : $identity + ['sha256' => $digest];
+}
+
 function fourcmsImageEditClean(array $obsolete, int $category): bool
 {
     $clean = true;
