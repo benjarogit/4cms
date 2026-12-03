@@ -62,6 +62,21 @@ function fourcmsSettingsSections(): array
     ];
 }
 
+function fourcmsSettingsUrl(?string $section = null): string
+{
+    return 'settings.php?' . http_build_query(['action' => 'modifysettings'] + ($section === null ? [] : ['section' => $section]));
+}
+
+function fourcmsSettingsNavigation(): array
+{
+    $labels = match (fourcmsAdminLabels()[0]) {
+        'de' => ['Allgemein', 'Kategorien', 'Bilder', 'Uploads', 'Kommentare', 'Seitennavigation', 'Konten und Sitzungen'],
+        'es' => ['General', 'Categorías', 'Imágenes', 'Subidas', 'Comentarios', 'Navegación', 'Cuentas y sesiones'],
+        default => ['General', 'Categories', 'Images', 'Uploads', 'Comments', 'Page navigation', 'Accounts and sessions'],
+    };
+    return array_combine(array_keys(fourcmsSettingsSections()), $labels);
+}
+
 function fourcmsSettingsCopy(): array
 {
     return match (fourcmsAdminLabels()[0]) {

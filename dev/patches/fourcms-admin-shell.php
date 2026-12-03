@@ -5,6 +5,8 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once __DIR__ . '/fourcms-admin-settings.php';
+
 function fourcmsAdminEscape(string $text): string
 {
     return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -14,9 +16,9 @@ function fourcmsAdminLabels(): array
 {
     global $config;
     return match ($config['language_dir'] ?? '') {
-        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel'],
-        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro'],
-        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark'],
+        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel', 'Systemwerkzeuge'],
+        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro', 'Herramientas del sistema'],
+        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark', 'System tools'],
     };
 }
 
@@ -37,7 +39,12 @@ function fourcmsAdminPlugins(): array
 
 function fourcmsAdminGroups(): array
 {
-    global $lang;
+    global $lang, $setting_group;
+    $settings = [];
+    foreach (fourcmsSettingsNavigation() as $key => $label) {
+        $settings[] = [$label, fourcmsSettingsUrl($key === 'general' ? null : $key), $key,
+            $setting_group[count($settings) + 1] ?? $label];
+    }
     $groups = [
         [$lang['nav_categories_main'], [
             [$lang['nav_categories_edit'], 'categories.php?action=modifycats'],
@@ -58,13 +65,13 @@ function fourcmsAdminGroups(): array
             [$lang['nav_users_edit'], 'users.php?action=modifyusers'],
             [$lang['nav_usergroups'], 'usergroups.php?action=modifygroups'],
         ], 'users'],
-        [$lang['nav_general_main'], [
-            [$lang['nav_general_settings'], 'settings.php?action=modifysettings'],
+        [$lang['nav_general_settings'], $settings, 'settings'],
+        [fourcmsAdminLabels()[11], [
             [$lang['nav_general_templates'], 'templates.php?action=modifytemplates'],
             [$lang['nav_general_backup'], 'backup.php?action=modifybackups'],
             [$lang['nav_general_stats'], 'stats.php?action=resetstats'],
             ['PHP', 'phpinfo.php'],
-        ], 'settings'],
+        ], 'system'],
     ];
 
     if (!defined('USER_INTEGRATION')) {
@@ -110,6 +117,9 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
     if (!isset($routes[$path]) || !is_string($action)) {
         return 'home.php';
     }
+    if ($path === 'settings.php' && $action === '') {
+        $action = 'modifysettings';
+    }
     if (!in_array($action, $routes[$path], true)) {
         return $action === '' ? $path : 'home.php';
     }
@@ -119,6 +129,9 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
         if (is_string($query[$name] ?? null) && preg_match('/\A[0-9]{1,10}\z/', $query[$name])) {
             $safe[$name] = $query[$name];
         }
+    }
+    if ($path === 'settings.php' && is_string($query['section'] ?? null) && isset(fourcmsSettingsNavigation()[$query['section']])) {
+        $safe['section'] = $query['section'];
     }
     return $path . ($action === '' ? '' : '?' . http_build_query($safe, '', '&', PHP_QUERY_RFC3986));
 }
@@ -139,6 +152,7 @@ function fourcmsAdminIcon(string $name): void
         'comments' => '<path d="M21 5v11H10l-5 4v-4H3V5zM7 9h10M7 12h7"/>',
         'users' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>',
         'settings' => '<path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h3m4 0h9M10 4v4m4 2v4m-7 2v4"/>',
+        'system' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/>',
         'plugins' => '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/><path d="M17 4v6m-3-3h6"/>',
         'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
     };
@@ -147,29 +161,38 @@ function fourcmsAdminIcon(string $name): void
 
 function fourcmsAdminOpen(): void
 {
-    global $action, $lang, $site_sess, $user_info;
+    global $action, $lang, $site_sess, $user_info, $fourcmsSettingsPost;
 
     [, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel, $system, $light, $dark] = fourcmsAdminLabels();
     $escape = 'fourcmsAdminEscape';
     $signedIn = ($user_info['user_level'] ?? null) == ADMIN && !defined('FOURCMS_ACP_SIGNIN');
     $current = fourcmsAdminScript();
     $groups = $signedIn ? fourcmsAdminGroups() : [];
+    $settingsKey = null;
+    if ($current === 'settings.php') {
+        $input = ($action ?? '') === 'updatesettings' ? ($fourcmsSettingsPost['settings_section'] ?? null) : ($_GET['section'] ?? null);
+        $settingsKey = is_string($input) && isset(fourcmsSettingsNavigation()[$input]) ? $input : 'general';
+    }
     $currentGroup = '';
     $currentSection = '';
     $currentLabel = $overview;
     $currentRoute = '';
     $exactRoute = false;
     foreach ($groups as [$group, $links, $section]) {
-        foreach ($links as [$label, $url]) {
+        foreach ($links as $link) {
+            [$label, $url] = $link;
             if (parse_url($url, PHP_URL_PATH) === $current) {
+                if ($section === 'settings' && $link[2] !== $settingsKey) {
+                    continue;
+                }
                 parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $parameters);
-                $exactRoute = ($parameters['action'] ?? '') === ($action ?? '');
+                $exactRoute = $section === 'settings' || ($parameters['action'] ?? '') === ($action ?? '');
                 if ($currentRoute !== '' && !$exactRoute) {
                     continue;
                 }
                 $currentGroup = $group;
                 $currentSection = $section;
-                $currentLabel = $label;
+                $currentLabel = $link[3] ?? $label;
                 $currentRoute = $url;
                 if ($exactRoute) {
                     break 2;
@@ -220,7 +243,7 @@ function fourcmsAdminOpen(): void
                 </a>
                 <?php foreach ($groups as [$group, $links, $section]): ?>
                     <?php $activeSection = $section === $currentSection; ?>
-                    <details class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>"<?= $activeSection ? ' open' : '' ?>>
+                    <details name="fourcms-acp-navigation" class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>"<?= $activeSection ? ' open' : '' ?>>
                         <summary>
                             <?php fourcmsAdminIcon($section); ?>
                             <span><?= $escape($group) ?></span>

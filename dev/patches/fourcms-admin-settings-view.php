@@ -5,11 +5,6 @@ if (!defined('IN_CP')) {
     exit;
 }
 
-function fourcmsSettingsUrl(?string $section = null): string
-{
-    return 'settings.php?' . http_build_query(['action' => 'modifysettings'] + ($section === null ? [] : ['section' => $section]));
-}
-
 function fourcmsSettingsHelp(string $help): void
 {
     // Keep references in the supplied language packs without rendering their layout markup.
@@ -63,7 +58,8 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     $attributes .= $error === null ? '' : ' aria-invalid="true"';
     $classes = $error === null ? '' : ' is-invalid';
     $wide = in_array($type, ['textarea', 'password'], true) || in_array($key, [
-        'site_name', 'allowed_mediatypes', 'convert_tool_path', 'upload_emails', 'category_separator',
+        'site_name', 'site_email', 'use_smtp', 'allowed_mediatypes', 'convert_tool_path', 'upload_emails',
+        'category_separator',
     ], true);
     ?>
     <<?= $type === 'radio' ? 'fieldset id="' . $id . '"' : 'div' ?> class="fourcms-settings-field<?= $wide ? ' fourcms-settings-field-wide' : '' ?>">
@@ -116,9 +112,8 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
 
 function fourcmsSettingsPage(string $action, array $rawPost): never
 {
-    global $lang, $setting_group, $site_db, $site_sess, $csrf_protection_name, $csrf_protection_enable, $csrf_protection_backend;
+    global $lang, $site_db, $site_sess, $csrf_protection_name, $csrf_protection_enable, $csrf_protection_backend;
     $allSections = fourcmsSettingsSections();
-    $sectionKeys = array_keys($allSections);
     $sectionInput = $action === 'updatesettings' ? ($rawPost['settings_section'] ?? null) : ($_GET['section'] ?? null);
     $validSection = is_string($sectionInput) && isset($allSections[$sectionInput]);
     $section = $validSection ? $sectionInput : 'general';
@@ -201,26 +196,15 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
         ) ?></p>
     <?php endif; ?>
     <?php if ($showForm): ?>
-        <div class="fourcms-settings-layout">
-            <nav class="card fourcms-settings-nav" aria-label="<?= $escape($lang['nav_general_settings']) ?>">
-                <ul>
-                    <?php foreach ($sectionKeys as $index => $key): ?>
-                        <li><a href="<?= $href(fourcmsSettingsUrl($key)) ?>" <?= $key === $section ? 'aria-current="page"' : '' ?>><?= $escape($setting_group[$index + 1]) ?></a></li>
-                    <?php endforeach; ?>
-                </ul>
-            </nav>
-            <form method="post" class="card fourcms-settings-form" action="<?= $href('settings.php?action=updatesettings') ?>">
+            <form method="post" class="fourcms-settings-form" action="<?= $href('settings.php?action=updatesettings') ?>">
                 <?php if (!$csrf_protection_enable || !$csrf_protection_backend): ?><?= csrf_form_input() ?><?php endif; ?>
                 <input type="hidden" name="action" value="updatesettings">
                 <input type="hidden" name="settings_section" value="<?= $escape($section) ?>">
                 <input type="hidden" name="settings_revision" value="<?= fourcmsSettingsRevision($stored, $fields) ?>">
-                <header class="card-header">
-                    <h2 class="card-title"><?= $escape($setting_group[array_search($section, $sectionKeys, true) + 1]) ?></h2>
-                </header>
-                <div class="card-body">
+                <div class="fourcms-settings-groups">
                     <?php foreach ($allSections[$section] as $group => $items): ?>
-                        <section class="fourcms-settings-group">
-                            <?php if ($group !== ''): ?><h3><?= $escape($copy[$group]) ?></h3><?php endif; ?>
+                        <section class="fourcms-settings-group<?= $group === '' ? ' fourcms-settings-group-wide' : '' ?>">
+                            <?php if ($group !== ''): ?><h2><?= $escape($copy[$group]) ?></h2><?php endif; ?>
                             <div class="fourcms-settings-fields">
                                 <?php foreach ($items as $name => $type): ?>
                                     <?php fourcmsSettingsField($name, $type, [$stored, $submitted, $options, $errors, $copy]); ?>
@@ -229,11 +213,10 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
                         </section>
                     <?php endforeach; ?>
                 </div>
-                <footer class="card-footer fourcms-settings-actions">
+                <footer class="fourcms-settings-actions">
                     <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
                 </footer>
             </form>
-        </div>
     <?php endif; ?>
 </div>
 <?php

@@ -1067,7 +1067,7 @@ def check_dashboard(request, query, site):
         "backup.php?action=modifybackups", "stats.php?action=resetstats", "phpinfo.php",
     }
     require(navigation and all(f'../admin/{target}"' in navigation[1] for target in targets)
-            and len(re.findall(r'<details class="fourcms-acp-group', navigation[1])) >= 5,
+            and len(re.findall(r'<details\b[^>]*\bclass="fourcms-acp-group', navigation[1])) >= 5,
             "Grouped navigation lost a standard administration action.")
     require(request("/admin/fourcms-admin-dashboard.php")[0] == 404,
             "The dashboard module was served outside the shared administration entry.")
@@ -2469,9 +2469,13 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
     seen = set()
     for section in ("general", "categories", "images", "uploads", "comments", "navigation", "accounts"):
         status, page, _ = request(route + "&section=" + section)
-        require(status == 200 and '<form method="post" class="card fourcms-settings-form"' in page
+        require(status == 200 and '<form method="post" class="fourcms-settings-form"' in page
                 and FormValue("settings_section", page).value == section and "<table" not in page,
                 f"The {section} settings did not render as a separate form.")
+        active = re.search(r'<a class="fourcms-acp-link" href="([^"]*)" aria-current="page">', page)
+        expected_link = route + ("&section=" + section if section != "general" else "")
+        require(page.count('<nav ') == 1 and active and html.unescape(active[1]).endswith(expected_link),
+                f"The {section} settings did not show a single current link in the main navigation.")
         group = set(re.findall(r'name="setting_item\[([a-z_]+)\]"', page))
         require(group and not seen.intersection(group), f"The {section} settings overlap another settings section.")
         seen.update(group)
@@ -2479,6 +2483,15 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
     status, guest, _ = request(route, jar="/tmp/settings-guest.cookies")
     require(status == 200 and 'name="loginusername"' in guest and 'name="setting_item[site_name]"' not in guest,
             "The settings form was exposed without login.")
+    settings_destination = route + '&section=uploads'
+    for destination in ('settings.php?section=uploads', 'settings.php?action=modifysettings&section=uploads'):
+        deep_link = '/admin/index.php?' + urlencode({'goto': destination})
+        status, _, location = request(deep_link, header='location')
+        require(status == 302 and location.endswith(settings_destination),
+                'The administration entry point did not preserve the settings section.')
+        status, login, _ = request(deep_link, jar="/tmp/settings-guest.cookies")
+        require(status == 200 and FormValue("redirect", login).value == settings_destination.removeprefix('/admin/'),
+                'The settings section was lost at sign-in.')
     require(request("/admin/settings.php?action=updatesettings")[0] == 405
             and request("/admin/settings.php", {"action": "updatesettings"})[0] == 403,
             "The settings writer accepted an unsafe method or absent CSRF token.")
