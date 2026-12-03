@@ -803,10 +803,13 @@ function processUpdateRecovery(
 
 function integrate(string $archivePath, string $mode, ?string $name, ?string $sitePath): bool
 {
-    $archive = readVerifiedArchive($archivePath);
     if (!class_exists(ZipArchive::class)) {
         throw new RuntimeException('Enable the PHP zip extension for staging.');
     }
+    $github = $archivePath === '--from-github';
+    $baseline = json_decode(file_get_contents(__DIR__ . '/baseline.json'), true, flags: JSON_THROW_ON_ERROR);
+    $githubCommit = $github ? $baseline['gitCommit'] : null;
+    $archive = $github ? downloadPinnedGithubArchive($githubCommit) : readVerifiedArchive($archivePath);
     $existing = $sitePath === null ? null : existingSitePath($sitePath);
     $target = $stage = $lock = null;
     try {
@@ -836,7 +839,7 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
         }
         $stage = $stagingPath;
 
-        extractVerifiedArchive($archive, $stage);
+        extractVerifiedArchive($archive, $stage, $githubCommit);
         $site = $stage . '/4images';
         $original = $expected = integrationTree($site);
         $manifests = localPatchManifests();
@@ -870,7 +873,10 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
         $receipt = integrationJson([
             'format' => 1,
             'distribution' => '4cms',
-            'original' => ['product' => '4images', 'version' => '1.11', 'sha256' => $archiveDigest],
+            'original' => $github
+                ? ['product' => '4images', 'version' => '1.11', 'githubCommit' => $githubCommit,
+                    'inventorySha256' => $baseline['inventorySha256']]
+                : ['product' => '4images', 'version' => '1.11', 'sha256' => $archiveDigest],
             'patches' => $patches,
             'tree' => $expected,
         ]);
@@ -923,11 +929,12 @@ $sitePath = $mode === '--inspect-existing' || $namedExistingMode ? ($argv[3] ?? 
 $name = $namedExistingMode ? ($argv[4] ?? '') : ($argv[3] ?? '');
 $namedMode = in_array($mode, ['--apply', '--verify'], true);
 $validName = preg_match('/\A[a-z0-9][a-z0-9_-]{0,62}\z/', $name) === 1;
-if (!(($argc === 3 && $mode === '--plan')
+if ((($argv[1] ?? null) === '--from-github' && $sitePath !== null)
+    || !(($argc === 3 && $mode === '--plan')
     || ($argc === 4 && $mode === '--inspect-existing' && $sitePath !== '')
     || ($argc === 4 && $namedMode && $validName)
     || ($argc === 5 && $namedExistingMode && $sitePath !== '' && $validName))) {
-    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME | --inspect-recovery SITE_DIRECTORY NAME | --activate-existing SITE_DIRECTORY NAME | --rollback-existing SITE_DIRECTORY NAME)\n");
+    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip|--from-github (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME | --inspect-recovery SITE_DIRECTORY NAME | --activate-existing SITE_DIRECTORY NAME | --rollback-existing SITE_DIRECTORY NAME)\n");
     exit(2);
 }
 

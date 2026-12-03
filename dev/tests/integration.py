@@ -31,6 +31,58 @@ def run(scripts, name, *args, status=0, env=None):
     return result.stdout + result.stderr
 
 
+def check_github_archive(archive, scripts, workspace):
+    baseline = json.loads((scripts / "baseline.json").read_text())
+    prefix = "4images-" + baseline["gitCommit"] + "/"
+    candidate = workspace / "github.zip"
+    stage = workspace / "verify-github"
+    stage.mkdir(mode=0o700)
+    php = """
+require $argv[1];
+try {
+    extractVerifiedArchive(file_get_contents($argv[2]), $argv[3], $argv[4]);
+} catch (RuntimeException $exception) {
+    fwrite(STDERR, $exception->getMessage());
+    exit(1);
+}
+"""
+
+    def build(variant=None):
+        with zipfile.ZipFile(archive) as source, zipfile.ZipFile(candidate, "w", zipfile.ZIP_DEFLATED) as output:
+            for entry in source.infolist():
+                relative = entry.filename.split("/", 1)[1]
+                contents = source.read(entry)
+                name = "../index.php" if variant == "path" and relative == "index.php" else relative
+                metadata = zipfile.ZipInfo(prefix + name)
+                metadata.create_system = 3
+                metadata.external_attr = (0o40755 if entry.is_dir() else 0o100644) << 16
+                if variant == "symlink" and relative == "index.php":
+                    metadata.external_attr = 0o120777 << 16
+                if variant == "contents" and relative == "index.php":
+                    contents = bytes([contents[0] ^ 1]) + contents[1:]
+                output.writestr(metadata, contents, compress_type=zipfile.ZIP_DEFLATED)
+
+    def extract():
+        return subprocess.run(
+            ["php", "-r", php, str(scripts / "prepare.php"), str(candidate), str(stage), baseline["gitCommit"]],
+            capture_output=True, text=True,
+        )
+
+    build()
+    result = extract()
+    assert result.returncode == 0, result.stderr
+    with zipfile.ZipFile(archive) as source:
+        assert digest((stage / "4images/index.php").read_bytes()) == digest(source.read("4images/index.php"))
+    assert not (stage / prefix).exists()
+    shutil.rmtree(stage / "4images")
+    for variant, error in (("path", "Ambiguous path"), ("symlink", "Unsupported entry type"),
+                           ("contents", "file inventory does not match")):
+        build(variant)
+        result = extract()
+        assert result.returncode == 1 and error in result.stderr, result.stderr
+        assert not (stage / "4images").exists() and not (stage / prefix).exists()
+
+
 def check_existing_sites(scripts, archive, stock, integrated, manifests):
     def inspect(site, status=0):
         return json.loads(run(scripts, "integrate.php", archive, "--inspect-existing", site, status=status))
@@ -430,6 +482,8 @@ def check(archive, workspace):
     assert "does not match" in run(scripts, "integrate.php", invalid, "--apply", "invalid", status=1)
     assert not local.exists()
     assert "Usage:" in run(scripts, "integrate.php", archive, "--apply", "../outside", status=2)
+    assert "Usage:" in run(scripts, "integrate.php", "--from-github", "--inspect-existing", local, status=2)
+    check_github_archive(archive, scripts, workspace)
     plan = json.loads(run(scripts, "integrate.php", archive, "--plan"))
     assert plan["original"]["sha256"] == digest(archive.read_bytes())
     assert not local.exists()

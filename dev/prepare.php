@@ -30,14 +30,56 @@ function readVerifiedArchive(string $archivePath): string
     return $archive;
 }
 
-function validateArchiveEntries(ZipArchive $zip): void
+function downloadPinnedGithubArchive(string $commit): string
 {
+    if (preg_match('/\A[0-9a-f]{40}\z/', $commit) !== 1) {
+        throw new RuntimeException('The pinned GitHub commit is invalid.');
+    }
+    if (!extension_loaded('curl')) {
+        throw new RuntimeException('Enable the PHP cURL extension for GitHub downloads, or use the original local ZIP.');
+    }
+    $remote = curl_init('https://codeload.github.com/4images/4images/zip/' . $commit);
+    if ($remote === false) {
+        throw new RuntimeException('Could not open the GitHub download client.');
+    }
+    $limit = 2 * 1024 * 1024;
+    $contents = '';
+    $configured = curl_setopt_array($remote, [
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_USERAGENT => '4cms-integrator',
+        CURLOPT_HTTPHEADER => ['Accept: application/zip'],
+        CURLOPT_WRITEFUNCTION => static function (CurlHandle $client, string $chunk) use (&$contents, $limit): int {
+            $size = strlen($chunk);
+            if (strlen($contents) + $size > $limit) {
+                return 0;
+            }
+            $contents .= $chunk;
+            return $size;
+        },
+    ]);
+    if (!$configured || curl_exec($remote) === false
+        || curl_getinfo($remote, CURLINFO_RESPONSE_CODE) !== 200 || $contents === '') {
+        throw new RuntimeException('Could not fetch the pinned 4images archive from GitHub. Use the original local ZIP if GitHub is unavailable.');
+    }
+    return $contents;
+}
+
+function validateArchiveEntries(ZipArchive $zip, string $prefix, bool $checkContent): void
+{
+    $baseline = json_decode(file_get_contents(__DIR__ . '/baseline.json'), true, flags: JSON_THROW_ON_ERROR);
+    if ($checkContent && $zip->numFiles !== $baseline['archiveEntries']) {
+        throw new RuntimeException('The GitHub ZIP does not have the expected entry count.');
+    }
     $files = 0;
     $bytes = 0;
-    $seen = [];
+    $seen = $inventory = [];
     for ($index = 0; $index < $zip->numFiles; $index++) {
         $entry = $zip->statIndex($index);
-        if ($entry === false || !str_starts_with($entry['name'], '4images/')
+        if ($entry === false || !str_starts_with($entry['name'], $prefix)
             || preg_match('~[[:cntrl:]\\\\:]~', $entry['name'])) {
             throw new RuntimeException('Unexpected path in the verified ZIP.');
         }
@@ -46,31 +88,68 @@ function validateArchiveEntries(ZipArchive $zip): void
         if (isset($seen[$path]) || array_intersect(['', '.', '..'], explode('/', $path)) !== []) {
             throw new RuntimeException('Ambiguous path in the verified ZIP.');
         }
-        $seen[$path] = true;
+        $seen[$path] = [$entry['name'], $directory, $index, $entry['size']];
         if (!$zip->getExternalAttributesIndex($index, $system, $attributes)
+            || ($checkContent && $system !== ZipArchive::OPSYS_UNIX
+                && ($system !== ZipArchive::OPSYS_DOS || $attributes !== ($directory ? 0x10 : 0)))
             || ($system === ZipArchive::OPSYS_UNIX
                 && (($attributes >> 16) & 0170000) !== ($directory ? 0040000 : 0100000))) {
             throw new RuntimeException('Unsupported entry type in the verified ZIP.');
         }
+        if ($entry['size'] < 0 || ($checkContent && $directory && $entry['size'] !== 0)) {
+            throw new RuntimeException('Unexpected entry size in the verified ZIP.');
+        }
         if (!$directory) {
             $files++;
             $bytes += $entry['size'];
+            if ($files > $baseline['fileCount'] || $bytes > $baseline['extractedBytes']) {
+                throw new RuntimeException('Unexpected contents in the verified ZIP.');
+            }
         }
     }
 
-    $baseline = json_decode(file_get_contents(__DIR__ . '/baseline.json'), true, flags: JSON_THROW_ON_ERROR);
     if ($files !== $baseline['fileCount'] || $bytes !== $baseline['extractedBytes']) {
         throw new RuntimeException('Unexpected contents in the verified ZIP.');
     }
+    if ($checkContent) {
+        foreach ($seen as [$name, $directory, $index, $size]) {
+            $digest = '';
+            if (!$directory) {
+                $stream = $zip->getStreamIndex($index);
+                if ($stream === false) {
+                    throw new RuntimeException('Could not verify an entry in the GitHub ZIP.');
+                }
+                try {
+                    $hash = hash_init('sha256');
+                    $read = hash_update_stream($hash, $stream, $size + 1);
+                    if ($read !== $size) {
+                        throw new RuntimeException('A GitHub ZIP entry differs from its declared size.');
+                    }
+                    $digest = hash_final($hash);
+                } finally {
+                    fclose($stream);
+                }
+            }
+            $inventory[substr($name, strlen($prefix))] = $digest;
+        }
+        ksort($inventory, SORT_STRING);
+        $hash = hash_init('sha256');
+        foreach ($inventory as $path => $digest) {
+            hash_update($hash, $path . "\0" . $digest . "\n");
+        }
+        if (hash_final($hash) !== $baseline['inventorySha256']) {
+            throw new RuntimeException('The GitHub ZIP file inventory does not match the verified 4images 1.11 original.');
+        }
+    }
 }
 
-function extractVerifiedArchive(string $archive, string $stage): void
+function extractVerifiedArchive(string $archive, string $stage, ?string $githubCommit = null): void
 {
     if (!class_exists(ZipArchive::class)) {
         throw new RuntimeException('Enable the PHP zip extension for staging.');
     }
 
-    // Extract the exact bytes verified by readVerifiedArchive, never a reopened user path.
+    // Work on the exact bytes read from the local ZIP or the pinned download.
     $snapshot = $stage . '/original.zip';
     if (file_put_contents($snapshot, $archive) !== strlen($archive)) {
         throw new RuntimeException('Could not stage the verified ZIP.');
@@ -79,8 +158,9 @@ function extractVerifiedArchive(string $archive, string $stage): void
     if ($zip->open($snapshot, ZipArchive::CHECKCONS | ZipArchive::RDONLY) !== true) {
         throw new RuntimeException('Could not open the staged ZIP.');
     }
+    $directory = $githubCommit === null ? '4images' : '4images-' . $githubCommit;
     try {
-        validateArchiveEntries($zip);
+        validateArchiveEntries($zip, $directory . '/', $githubCommit !== null);
         if (!$zip->extractTo($stage)) {
             throw new RuntimeException('Could not extract the staged ZIP.');
         }
@@ -89,6 +169,9 @@ function extractVerifiedArchive(string $archive, string $stage): void
     }
     if (!unlink($snapshot)) {
         throw new RuntimeException('Could not remove the archive snapshot.');
+    }
+    if ($githubCommit !== null && !rename($stage . '/' . $directory, $stage . '/4images')) {
+        throw new RuntimeException('Could not normalize the verified GitHub archive directory.');
     }
 }
 
