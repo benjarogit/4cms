@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-thumbnailer.php",
-  "after": "55ddb824ccf324466af9b3f51f6e3d633f8c616b8cd34b1ddfc673b2ce52d7b5",
-  "source": "fourcms-admin-thumbnailer.php"
+  "after": "4e962495979b5f21168f41aa0d624bfd67d8114e6a0f58e50beb22b771ab94b7",
+  "source": "fourcms-admin-thumbnailer.php",
+  "replaceInputs": [
+    "55ddb824ccf324466af9b3f51f6e3d633f8c616b8cd34b1ddfc673b2ce52d7b5"
+  ],
+  "createIfMissing": true
 }

@@ -6,6 +6,7 @@ if (!defined('IN_CP')) {
 }
 
 require_once ROOT_PATH . 'includes/fourcms-category-upload-guard.php';
+require_once ROOT_PATH . 'admin/fourcms-admin-raster.php';
 
 function fourcmsThumbnailCopy(): array
 {
@@ -113,193 +114,33 @@ function fourcmsThumbnailScan(array $categories, int $category, int $limit): arr
     return [...$ready, ...$skipped];
 }
 
-function fourcmsThumbnailRun(array $arguments, string $input, string $output, string $tracked, int $maxBytes): bool
-{
-    if (!function_exists('proc_open') || !is_executable($arguments[0])) {
-        return false;
-    }
-    $discard = DIRECTORY_SEPARATOR === '/' ? '/dev/null' : 'NUL';
-    $descriptors = [0 => ['file', $input, 'r'], 1 => ['file', $output, 'w'], 2 => ['file', $discard, 'w']];
-    $process = @proc_open($arguments, $descriptors, $pipes);
-    if (!is_resource($process)) {
-        return false;
-    }
-    $deadline = hrtime(true) + 15_000_000_000;
-    do {
-        $status = proc_get_status($process);
-        clearstatcache(true, $tracked);
-        $size = @filesize($tracked);
-        if (!$status['running']) {
-            $closed = proc_close($process);
-            $exit = $status['exitcode'] >= 0 ? $status['exitcode'] : $closed;
-            return $exit === 0 && $size !== false && $size > 0 && $size <= $maxBytes;
-        }
-        if (hrtime(true) >= $deadline || ($size !== false && $size > $maxBytes)) {
-            proc_terminate($process, 9);
-            proc_close($process);
-            return false;
-        }
-        usleep(20000);
-    } while (true);
-}
-
-function fourcmsThumbnailConvert(string $input, string $output, array $info, array $target, array $options): bool
-{
-    global $convert_options;
-    $width = (int) $target['width'];
-    $height = (int) $target['height'];
-    $format = (int) $info[2];
-    if ($convert_options['convert_tool'] === 'gd') {
-        $suffix = match ($format) {
-            IMAGETYPE_GIF => 'gif',
-            IMAGETYPE_JPEG => 'jpeg',
-            IMAGETYPE_PNG => 'png',
-        };
-        $read = 'imagecreatefrom' . $suffix;
-        $write = 'image' . $suffix;
-        if (!function_exists($read) || !function_exists($write) || ($source = @$read($input)) === false) {
-            return false;
-        }
-        $trueColor = $convert_options['convert_gd2'];
-        $destination = $trueColor ? @imagecreatetruecolor($width, $height) : @imagecreate($width, $height);
-        if ($destination === false) {
-            return false;
-        }
-        if ($trueColor && $format === IMAGETYPE_PNG) {
-            imagealphablending($destination, false);
-            imagesavealpha($destination, true);
-        }
-        $scale = $trueColor ? 'imagecopyresampled' : 'imagecopyresized';
-        if (!@$scale($destination, $source, 0, 0, 0, 0, $width, $height, $info[0], $info[1])) {
-            return false;
-        }
-        return match ($format) {
-            IMAGETYPE_GIF => @$write($destination, $output),
-            IMAGETYPE_JPEG => @$write($destination, $output, $options['quality']),
-            IMAGETYPE_PNG => @$write($destination, $output, 9),
-        };
-    }
-    $quality = (string) $options['quality'];
-    $discard = DIRECTORY_SEPARATOR === '/' ? '/dev/null' : 'NUL';
-    if ($convert_options['convert_tool'] === 'im') {
-        return fourcmsThumbnailRun([$convert_options['convert_path'], '-limit', 'memory', '256MiB',
-            '-limit', 'map', '256MiB', '-limit', 'disk', '256MiB', '-limit', 'time', '15', '-limit', 'thread', '1',
-            '-define', 'registry:temporary-path=' . dirname($output), $input . '[0]',
-            '-resize', $width . 'x' . $height . '!', '-strip', '-quality', $quality, $output],
-            $discard, $discard, $output, 64 * 1024 * 1024);
-    }
-
-    $bin = static fn (string $name): string => $convert_options['convert_path'] . '/' . check_executable($name);
-    $reader = match ($format) {
-        IMAGETYPE_GIF => [$bin('giftopnm'), '-image=1'],
-        IMAGETYPE_PNG => [$bin('pngtopnm')],
-        IMAGETYPE_JPEG => [$bin('jpegtopnm')],
-    };
-    $pnm = dirname($output) . '/original.pnm';
-    $scaled = dirname($output) . '/scaled.pnm';
-    if (!fourcmsThumbnailRun($reader, $input, $pnm, $pnm, 256 * 1024 * 1024)
-        || !fourcmsThumbnailRun([$bin('pnmscale'), '-xsize', (string) $width, '-ysize', (string) $height],
-            $pnm, $scaled, $scaled, 64 * 1024 * 1024)) {
-        return false;
-    }
-
-    if ($format === IMAGETYPE_GIF) {
-        $palette = dirname($output) . '/palette.pnm';
-        return fourcmsThumbnailRun([$bin('ppmquant'), '256'], $scaled, $palette, $palette, 64 * 1024 * 1024)
-            && fourcmsThumbnailRun([$bin('ppmtogif')], $palette, $output, $output, 64 * 1024 * 1024);
-    }
-    $writer = $format === IMAGETYPE_PNG ? [$bin('pnmtopng')]
-        : [is_executable($bin('pnmtojpeg')) ? $bin('pnmtojpeg') : $bin('ppmtojpeg'), '--quality=' . $quality];
-    return fourcmsThumbnailRun($writer, $scaled, $output, $output, 64 * 1024 * 1024);
-}
-
 function fourcmsThumbnailGenerate(array $row, array $proof, array $options): string
 {
-    global $convert_options;
     $category = (int) $row['cat_id'];
     $media = $row['image_media_file'];
     $source = fourcmsImagesStoredFile(MEDIA_PATH, $category, $media);
     if ($source === null) {
         return 'changed';
     }
-    require_once ROOT_PATH . 'includes/image_utils.php';
-    $convert_options = init_convert_options();
-    $temp = realpath(sys_get_temp_dir());
-    $webRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? ROOT_PATH);
-    if ($convert_options['convert_error'] || $temp === false || $webRoot === false || $temp === $webRoot
-        || str_starts_with($temp, $webRoot . '/')) {
-        return 'failed';
-    }
-    $stage = $temp . '/fourcms-thumbnail-' . bin2hex(random_bytes(12));
-    if (!@mkdir($stage, 0700)) {
-        return 'failed';
-    }
-    $extension = get_file_extension($media);
-    $input = "$stage/source.$extension";
-    $output = "$stage/preview.$extension";
-    $created = [];
-    try {
-        $reader = @fopen($source, 'rb');
-        $writer = @fopen($input, 'xb');
-        $written = false;
-        try {
-            if ($reader !== false && $writer !== false) {
-                $written = stream_copy_to_stream($reader, $writer, $proof['size'] + 1);
-            }
-        } finally {
-            if ($reader !== false) {
-                fclose($reader);
-            }
-            if ($writer !== false) {
-                fclose($writer);
-            }
-        }
-        if ($written !== $proof['size'] || @hash_file('sha256', $input) !== $proof['sha256']) {
-            return 'changed';
-        }
-        $info = @getimagesize($input);
-        if ($info === false || $info[0] < 1 || $info[1] < 1) {
-            return 'failed';
-        }
-        $target = get_width_height($options['dimension'], $info[0], $info[1], $options['resize_type']);
-        $sourcePixels = $info[0] * $info[1];
-        $outputPixels = $target['width'] * $target['height'];
-        $memory = ini_parse_quantity((string) ini_get('memory_limit'));
-        if ($sourcePixels > 64000000 || $outputPixels < 1 || $outputPixels > 16000000
-            || ($memory > 0 && ($sourcePixels + $outputPixels) * 8 > $memory - memory_get_usage(true))) {
-            return 'failed';
-        }
-
-        if (!fourcmsThumbnailConvert($input, $output, $info, $target, $options)
-            || fourcmsLocalMediaIdentity($stage, basename($output), true, classic: true, maxBytes: 64 * 1024 * 1024) === null) {
-            return 'failed';
-        }
-        $actual = @getimagesize($output);
-        if ($actual === false || $actual[0] !== (int) $target['width'] || $actual[1] !== (int) $target['height']) {
-            return 'failed';
-        }
+    return fourcmsRasterWithOutput($source, $proof, $options, static function (string $output) use ($row, $proof, $category, $media): string {
         if (fourcmsThumbnailCandidate($row) !== ['ready', $proof]) {
             return 'changed';
         }
 
-        $name = 'thumb-' . $row['image_id'] . '-' . bin2hex(random_bytes(8)) . '.' . $extension;
-        $published = fourcmsReviewPublishFile($output, rtrim(THUMB_PATH, '/'), $category, $name, 'image_thumb_file', $created);
-        $status = fourcmsImageEditCommit($row, ['image_thumb_file' => $published]);
-        if ($status === 'saved' || $status === 'attention') {
-            return $status;
-        }
-        return fourcmsReviewDiscard($created) ? ($status === 'stale' ? 'changed' : 'failed') : 'attention';
-    } catch (RuntimeException | ValueError) {
-        // A failure after publishing may leave a referenced file.
-        return $created === [] ? 'failed' : 'attention';
-    } finally {
-        foreach (new FilesystemIterator($stage, FilesystemIterator::SKIP_DOTS) as $entry) {
-            if ($entry->isFile() || $entry->isLink()) {
-                @unlink($entry->getPathname());
+        $created = [];
+        try {
+            $name = 'thumb-' . $row['image_id'] . '-' . bin2hex(random_bytes(8)) . '.' . get_file_extension($media);
+            $published = fourcmsReviewPublishFile($output, rtrim(THUMB_PATH, '/'), $category, $name, 'image_thumb_file', $created);
+            $status = fourcmsImageEditCommit($row, ['image_thumb_file' => $published]);
+            if ($status === 'saved' || $status === 'attention') {
+                return $status;
             }
+            return fourcmsReviewDiscard($created) ? ($status === 'stale' ? 'changed' : 'failed') : 'attention';
+        } catch (RuntimeException) {
+            // A failure after publishing may leave a referenced file.
+            return $created === [] ? 'failed' : 'attention';
         }
-        @rmdir($stage);
-    }
+    });
 }
 
 function fourcmsThumbnailDispatch(bool $writing, array $input): never

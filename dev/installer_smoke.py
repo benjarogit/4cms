@@ -1855,6 +1855,116 @@ def check_thumbnailer(request, query, site, read_only):
         thumbs.rmdir()
 
 
+def check_resizer(request, query, site, web, read_only):
+    route = "/admin/resizer.php"
+    scan = route + "?action=selectoptions&cat_id=1891&num_newimages=10&dimension=6&height=2&resize_type=1&quality=80&image_type="
+    save = route + "?action=resizeimages"
+    media_root = site / "data/media"
+    thumb_root = site / "data/thumbnails"
+    media = media_root / "1891"
+    thumbs = thumb_root / "1891"
+    for folder in (media, thumbs):
+        folder.mkdir()
+        folder.chmod(0o777)
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAYAAAAECAIAAAAiZtkUAAAAEUlEQVR4nGPgqohCQwzkCgEACLkUoQjq4KUAAAAASUVORK5CYII=")
+    source = media / "resize-source.png"
+    shared = media / "resize-shared.png"
+    thumb = thumbs / "resize-thumb.png"
+    for path in (source, shared, thumb):
+        path.write_bytes(png)
+    animated = media / "resize-animated.gif"
+    gif = base64.b64decode("R0lGODlhBgAEAPAAAP+lAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQABQAAACwAAAAABgAEAAACBISPqVcAIfkEAAUAAAAsAAAAAAYABACAAAD/AAAAAgSEj6lXADs=")
+    animated.write_bytes(gif)
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1891,'Resize fixture','');"
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) "
+          "VALUES (1891,1891,'Resize original','','','resize-source.png','resize-thumb.png'),"
+          "(1892,1891,'Resize shared A','','','resize-shared.png',''),"
+          "(1893,1891,'Resize shared B','','','resize-shared.png',''),"
+          "(1894,1891,'Resize external','','','https://fixture.invalid/unfetched.png',''),"
+          "(1895,1891,'Resize animated','','','resize-animated.gif','');")
+
+    def get_form(kind):
+        status, body, _ = request(scan + kind)
+        fields = {name: FormValue(name, body).value for name in ("__csrf", "resize_ticket")}
+        require(status == 200 and all(fields.values()) and 'name="image_list[1891]"' in body
+                and all(f'name="image_list[{ident}]"' not in body for ident in (1892, 1893, 1894, 1895)),
+                f"The resize preview for {kind} did not restrict the selected rows.")
+        return fields | {"image_list[1891]": "1"}
+
+    def receipt(data):
+        status, _, location = request(save, data, header="location")
+        require(status == 303, f"The resizer returned HTTP {status} instead of a receipt.")
+        target = urlsplit(urljoin(save, location))
+        require(target.path == route and "resize_receipt=" in target.query, "Resizer receipt redirected outside the ACP.")
+        destination = target.path + "?" + target.query
+        status, body, _ = request(destination)
+        require(status == 200 and request(destination)[0] == 409, "A resize receipt could be reused.")
+        return body
+
+    def check_replacement(body, file, expected, target):
+        if read_only:
+            require("Could not replace the file" in body and file.read_bytes() == expected
+                    and not execute(["docker", "exec", web, "ls", "-A", "/var/www/fourcms-resize-backups"]).strip(),
+                    "A read-only replacement was reported as saved or changed its source.")
+            return
+        backup = re.search(r'/var/www/fourcms-resize-backups/image-1891-[0-9a-f]{24}/original\.png', body)
+        require("Image file converted!" in body and backup is not None, "A successful resize omitted its recovery copy.")
+        recovered = subprocess.run(["docker", "exec", web, "cat", backup[0]], capture_output=True, check=True).stdout
+        record = json.loads(execute(["docker", "exec", web, "cat", backup[0].removesuffix("original.png") + "recovery.json"]))
+        require(recovered == expected and record["restore_path"] == target
+                and record["original_sha256"] == hashlib.sha256(expected).hexdigest()
+                and record["resized_sha256"] == hashlib.sha256(file.read_bytes()).hexdigest()
+                and request("/" + backup[0].removeprefix("/var/www/"))[0] == 404,
+                "The recovery copy lost its bytes, was reachable over HTTP or recorded the wrong source or target.")
+        require(file.read_bytes()[16:24] == b"\x00\x00\x00\x03\x00\x00\x00\x02",
+                "The verified result did not match the confirmed 3 × 2 bounds.")
+
+    try:
+        require(request(save)[0] == 405, "The resize writer accepted GET.")
+        status, initial, _ = request(route)
+        require(status == 200 and FormValue("quality", initial).value == "100",
+                "The resizer did not retain the default JPEG quality.")
+        data = get_form("media")
+        require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403
+                and request(save, data | {"image_list[1892]": "1"})[0] == 422,
+                "A resize accepted a missing CSRF token or an unconfirmed file.")
+        changed = png + b"changed"
+        source.write_bytes(changed)
+        require("changed after the preview" in receipt(data) and source.read_bytes() == changed,
+                "A changed source bypassed its resize preview.")
+        data = get_form("media")
+        query("UPDATE fixture_images SET image_download_url='data/media/1891/resize-source.png' WHERE image_id=1893;")
+        require("changed after the preview" in receipt(data) and source.read_bytes() == changed,
+                "A new local alias did not protect the source.")
+        query("UPDATE fixture_images SET image_download_url='' WHERE image_id=1893;")
+        if not read_only:
+            # The web user may write here, but the sticky bit blocks renaming the host-owned original.
+            media.chmod(0o1777)
+            try:
+                require("Could not replace the file" in receipt(get_form("media")) and source.read_bytes() == changed
+                        and not execute(["docker", "exec", web, "ls", "-A", "/var/www/fourcms-resize-backups"]).strip()
+                        and not list(media.glob(".fourcms-category-resize-*")),
+                        "A failed atomic replacement left a changed file or an unused recovery directory.")
+            finally:
+                media.chmod(0o777)
+        data = get_form("media")
+        # A POST field cannot replace the dimensions bound to the review ticket.
+        body = receipt(data | {"dimension": "1", "height": "1"})
+        check_replacement(body, source, changed, "data/media/1891/resize-source.png")
+        require(request(save, data)[0] == 409, "A resize confirmation could be reused.")
+        check_replacement(receipt(get_form("thumb")), thumb, png, "data/thumbnails/1891/resize-thumb.png")
+        require(shared.read_bytes() == png and animated.read_bytes() == gif and query("SELECT CONCAT(image_media_file,'|',image_thumb_file) "
+                "FROM fixture_images WHERE image_id=1891;") == "resize-source.png|resize-thumb.png",
+                "A resize changed a shared file or the stored gallery paths.")
+    finally:
+        query("DELETE FROM fixture_images WHERE image_id BETWEEN 1891 AND 1895;"
+              "DELETE FROM fixture_categories WHERE cat_id=1891;")
+        for path in (source, shared, thumb, animated):
+            path.unlink()
+        for folder in (media, thumbs):
+            folder.rmdir()
+
+
 def check_published_image_edit(request, query, site, web, read_only):
     route = "/admin/images.php"
     edit = route + "?action=editimage&image_id=1911"
@@ -2521,7 +2631,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         mount = f"type=bind,source={site},target=/var/www/html"
         if read_only:
             mount += ",readonly"
-        extra = ["--tmpfs", "/run/fourcms-recovery:uid=33,gid=33,mode=0700"]
+        extra = ["--tmpfs", "/run/fourcms-recovery:uid=33,gid=33,mode=0700",
+                 "--tmpfs", "/var/www/fourcms-resize-backups:uid=33,gid=33,mode=0700"]
         mailer = workspace / "mail.sh"
         mailer.write_text(
             "#!/bin/sh\n"
@@ -2702,6 +2813,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         print("ACP server media import: scan classification, exact identity, duplicate prevention, rollback and indexing passed.")
         check_thumbnailer(request, query, site, read_only)
         print("ACP thumbnails: eligibility, stale source, verified save, cleanup and original preservation passed.")
+        check_resizer(request, query, site, web, read_only)
+        print("ACP resizer: exact target, stale confirmation, shared-file protection, atomic replacement and protected recovery passed.")
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")
