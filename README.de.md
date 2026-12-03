@@ -28,6 +28,8 @@ Der [lokale Demokatalog](dev/demo-gallery/README.md) füllt die Entwicklungsgale
 
 Für einen separaten frischen Dateibaum steht der [lokale Integrationsbefehl](docs/INTEGRATION.de.md) bereit.
 
+Der [lokale Distributionsprobelauf](docs/DISTRIBUTION.de.md) lässt sich getrennt von der integrierten Galerie erstellen und testen.
+
 ## Entwicklungsprüfungen
 
 ```sh

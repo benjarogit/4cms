@@ -17,6 +17,6 @@ Führe `python3 -B dev/demo_gallery.py` im Repository-Stamm mit der dedizierten 
     - Touren in Vorbereitung · leer / empty
   - Interne Auswahl · nur Administratoren / administrators only
 
-Die Motive sind eigens erstellte geometrische Illustrationen. Für die Medientests verwenden die JPEGs und Vorschaubilder dieselben Abmessungen wie ihre Vorgänger. Die Prüfsummen liegen in `checksums.json`.
+Die Motive sind eigens erstellte geometrische Illustrationen. Die vier bereits versionierten Motive und ihre Vorschauen behalten ihre bisherigen Abmessungen für Medientests. Die Prüfsummen liegen in `checksums.json`.
 
-The examples are original geometric illustrations. JPEGs and thumbnails retain the dimensions of their predecessors for media testing. Their checksums are recorded in `checksums.json`.
+The examples are original geometric illustrations. The four previously versioned images and their thumbnails retain their original dimensions for media testing. Their checksums are recorded in `checksums.json`.

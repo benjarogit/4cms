@@ -8,6 +8,22 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kopfzeilensuche und verschachtelte Demoalben
+
+2026-12-03 · `c380314` · Frische Integration `6317111` · Demokatalog `04b40bc`
+
+- Die Schnellsuche öffnet sich auf Galerieseiten mit gemeinsamer Kopfzeile über eine Lupe in der Kopfzeile. Beim Öffnen per Tastatur erhält das Suchfeld den Fokus. Escape schließt das Suchfeld und setzt den Fokus zurück auf die Lupe. Die erweiterte Suche bleibt dort erreichbar. Auf schmaleren Ansichten klappt die Navigation früher ein und hält Platz für die Kopfzeilenaktionen frei.
+- Die Demo enthält jetzt sechs minimalistische geometrische Illustrationen und insgesamt neun Kategorien. Die öffentliche Hierarchie zeigt Unteralben auf drei Ebenen, mehrere Geschwister und ein leeres Unteralbum. Eine weitere Kategorie ist nur für Administratoren sichtbar. Der Import aktualisiert Bilder aus der vorherigen Demo ausschließlich bei passenden Vorgängerprüfsummen. IDs und bestehende Bildtitel bleiben ihren Bildern zugeordnet.
+- Chromium prüfte Suche, sichtbare Größe des Suchfelds, echte Ergebnisse und Tastaturbedienung bei 320, 390, 749 und 1440 px. Lokale HTTP-Prüfungen bestätigten das leere Unteralbum und die unterschiedlichen Ansichten für Gäste und Administratoren.
+
+### Deterministischer lokaler Paketprobelauf
+
+2026-12-03 · `d8b10c8` · Paketierte Einrichtung und Dokumentationsprüfungen `0fd7dc7`
+
+- Der lokale Paketbau liest die explizite Dateiliste und reguläre Git-Blobs aus einem festgelegten Suite-Commit. Er prüft sämtliche Patch-Abhängigkeiten und lokale Dateiziele von Dokumentationslinks und erzeugt ein bytegenau reproduzierbares ZIP. Das Prüfsummenmanifest enthält Nutzdateien, ihre Rollen, den Quell-Commit und das separat bezogene Originalarchiv. Die Rechteprüfung ist pro Datei als ausstehend markiert.
+- Das Archiv enthält einen eigenen zweisprachigen Einstieg, beide vollständigen Changelogs, die Integrationsskripte, fertig gebaute Assets, Lizenzhinweise und Migration 001. Original-ZIP, integrierte Galerie, lokale Konfigurationen, Logs und Demokatalog liegen außerhalb des Pakets. Der Paketbau bleibt auch bei einem fremden Git-Kontext an den vorgesehenen Suite-Checkout gebunden.
+- Ein unabhängig entpacktes Prüf-ZIP integriert das Originalarchiv und liefert denselben vollständigen Integrationsplan einschließlich Dateiprüfsummen wie der Quell-Commit. Der HTTP-Test kann ein verifiziertes Prüf-ZIP als Quelle verwenden und läuft mit einer frischen isolierten Datenbank und einem separaten Webcontainer. Das öffentliche Paket und seine Weitergabe setzen weiterhin eine Release-Prüfung voraus. [Distributionsanleitung](docs/DISTRIBUTION.de.md)
+
 ### Reproduzierbare Dateiintegration aus dem Originalarchiv
 
 2026-12-03 · `a21216c`

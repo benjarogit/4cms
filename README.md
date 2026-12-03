@@ -28,6 +28,8 @@ Use the [local demonstration catalogue](dev/demo-gallery/README.md) to populate 
 
 For a separate fresh file tree, use the [local integration command](docs/INTEGRATION.md).
 
+Build and test the [local distribution rehearsal](docs/DISTRIBUTION.md) separately from the integrated site.
+
 ## Development checks
 
 ```sh

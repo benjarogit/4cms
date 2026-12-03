@@ -8,6 +8,22 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Gallery header search and nested demo catalogue
+
+2026-12-03 · `c380314` · Fresh integration `6317111` · Demo catalogue `04b40bc`
+
+- Moved the public quick search into a header disclosure available on gallery pages that use the shared header. It opens from a search icon, focuses the input on keyboard opening and returns focus to the icon on Escape. Advanced search remains linked inside the disclosure. At narrower widths the navigation collapses sooner, keeping it clear of the header tools.
+- The demo now has six minimalist geometric illustrations and nine categories in total. The public hierarchy includes siblings, three levels and a visibly empty album below a parent category. Another example is restricted to administrators. The loader updates the previous demo images only when the stored bytes match the recorded predecessor checksums. Existing IDs and captions stay associated with their images.
+- Chromium exercised the quick search, popup dimensions, actual search results and keyboard access at 320, 390, 749 and 1440 px. The local HTTP checks confirmed the nested empty album and the different guest and administrator views.
+
+### Deterministic local package rehearsal
+
+2026-12-03 · `d8b10c8` · Packaged installer and documentation checks `0fd7dc7`
+
+- The local builder reads an explicit file list and its regular Git blobs from a pinned suite commit. It checks the complete patch dependency set and local documentation link targets and creates a byte-reproducible ZIP. The checksum manifest records each payload file, its role, the source commit and the separate original archive. Rights review is marked pending per file.
+- The archive includes a dedicated bilingual entry point, both full change logs, the original-integration scripts, built assets, notices and Migration 001. It omits the original ZIP, integrated gallery, local configuration, logs and demo catalogue. The builder stays bound to the suite checkout even when invoked with a foreign Git context.
+- An independently extracted rehearsal integrates the original archive and matches the full source-commit integration plan, including file hashes. The HTTP fixture supports a verified rehearsal ZIP as its source and starts in a fresh isolated database and web container. Public packaging and distribution remain subject to release review. [Distribution guide](docs/DISTRIBUTION.md)
+
 ### Reproducible file integration from the original archive
 
 2026-12-03 · `a21216c`
