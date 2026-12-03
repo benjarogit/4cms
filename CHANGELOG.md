@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Editing images in the administration
+
+2026-12-03 · `ff806e8`
+
+- The existing edit route has a responsive Tabler form with metadata, category, owner, gallery visibility, whether comments are allowed, counters, rating and configured custom fields. The file area accepts replacements and references and can remove a thumbnail. It displays the current filenames and a local raster preview when available. It does not retrieve remote image data while opening the form.
+- Existing local JPEGs can supply IPTC title, description, keywords and date on request. The operation fills the form without saving it. Description appends on a new line and keywords append with a comma. Title and date replace the draft values. Select any previous upload files again after applying a suggestion.
+- Updates require POST, a CSRF token and a revision tied to the stored image. Metadata updates leave counters and the rating untouched unless explicitly requested. Updating them requires a separate match against the original counts. Source paths and category come from the database, and a fresh destination category is required. New references use HTTP(S) without embedded credentials or a site-relative path to an existing allowed file within a configured media or thumbnail category directory. Media and thumbnail references each check their applicable file type. Existing references can be retained as stored.
+- Editing shares the database lock used for category changes, gallery uploads and pending image review. Replacement uploads check their actual MIME type. Local media copies are created without overwriting existing files. Old files remain until the database update is verified, and shared files remain when referenced by other records, including site-relative aliases. If the stored result diverges, the writer attempts to recover the prior values and checks the result before discarding the new files. The write requires `LOCK TABLES`.
+- Search reindexing happens after the image write. Storage cleanup and index problems are reported explicitly after a confirmed save. When the outcome is uncertain, files are retained for review. In legacy overwrite mode a replacement using the previous filename gets a new name. Direct ACP image creation, deletion and import still need their own modernization and coordination with the shared lock.
+- Isolated HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0 with writable media. They covered metadata and counter conflicts, MIME rejection, shared-file aliases, category moves, database rollback, an index failure with successful retry, and local IPTC title and keyword suggestions. With a read-only web root, PHP 8.5.13 verified metadata and reference edits. Chromium rendered the populated HTTP fixture at 1440, 390 and 320 px and verified light and dark presentation and the counter control. Abrupt termination and external user integration were outside these checks.
+
 ### Search and browse images in the administration
 
 2026-12-03 · `722fa36`

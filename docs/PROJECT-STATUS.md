@@ -20,10 +20,12 @@
 - Category administration uses a responsive tree with sibling ordering, dedicated creation and edit forms, editable inherited permissions and a confirmation tied to the exact subtree. Category writes share a lock with image review and public uploads.
 - Comment administration provides responsive search and results, verified edits and revision-bound single or bulk removal.
 - Published-image administration provides responsive search, hierarchy-aware categories, paginated results and local raster thumbnail previews. Existing edit and removal links remain available.
+- The image editor now uses a responsive form with verified metadata, media replacement and category moves under the shared lock.
 
 ## Evidence and limits
 
-- Image search evidence is in `.local/evidence/published-images-*`. Direct image edits, ACP uploads, file removal and import still use the legacy writers. Their modernization, shared media coordination and full administration design and accessibility checks remain open.
+- Image editor evidence is in `.local/evidence/published-image-edit-*`. An abrupt interruption or an unverified outcome requires checking the image record, files and search index. Direct creation, deletion and import still use their legacy writers.
+- Image search evidence is in `.local/evidence/published-images-*`. Direct ACP creation and uploads, file removal and import still use the legacy writers. Their modernization, shared media coordination and full administration design and accessibility checks remain open.
 - Comment evidence is in `.local/evidence/comments-*`. The MyISAM write path requires `LOCK TABLES` and attempts verified recovery after an unexpected edit result or a failed deletion or counter update. Abrupt interruption and external user integration were outside the comment workflow checks.
 - Category evidence is recorded in `.local/evidence/categories-*`. The local web mount is read-only. In the PHP 8.5.13 fixture, failed directory creation left no category row. The complete removal workflow passed with writable test media. Abrupt interruption was outside this check. Shared-lock coverage of the legacy direct ACP image writers and import, the coordinated visual treatment and the complete accessibility review remain open.
 - Settings HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0. An induced trigger failure retained prior values in the InnoDB fixtures and on an isolated settings table converted to MyISAM under PHP 8.5.13. MyISAM requires `LOCK TABLES`. Abrupt interruption was outside this fixture. The read-only web-root path passed on PHP 8.5.13 without restricting database settings writes. Chromium confirmed direct section navigation, the keyboard skip link, a blank SMTP password field and layout at 1440, 390 and 320 px.

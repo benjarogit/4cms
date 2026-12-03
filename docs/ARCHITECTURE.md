@@ -34,6 +34,8 @@ Maintain an inventory of approved assets and licenses at the pinned-version leve
 
 Tabler and Tabler Icons, Flowbite Community, Bootstrap and Tailwind are designated UI inputs. Pin and review their dependency licenses before adoption. See [third-party components and rights](THIRD-PARTY-LICENSES.md). Evaluate Alba as an installer implementation candidate and WoltLab 6.3 as a UX reference. Use the existing PHP architecture and select additional dependencies only when required. Classic hosting needs PHP with the selected extensions and a supported SQL server. Bundled assets remove the need for Node.js, npm and Composer at installation.
 
+Preserve the complete feature set and existing data. Modernize information architecture, navigation, page layout and workflows around the needs of image collections and administration. Give the Tabler administration and the Flowbite gallery each an explicit System, Light and Dark choice. System follows the operating-system preference.
+
 ## Prioritized delivery
 
 1. **Baseline and isolation.** Reproduce the upstream ZIP, maintain the file inventory, run PHP diagnostics and record actual results. Keep the reference installation separated from suite source.

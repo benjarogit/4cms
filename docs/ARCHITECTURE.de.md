@@ -34,6 +34,8 @@ Pflege eine Übersicht zugelassener Assets und ihrer Lizenzen für die jeweils f
 
 Tabler und Tabler Icons, Flowbite Community, Bootstrap und Tailwind sind für die Oberflächen vorgesehen. Lege ihre Versionen fest und prüfe die Abhängigkeitslizenzen vor der Übernahme. Siehe [Drittanbieterkomponenten und Rechte](THIRD-PARTY-LICENSES.de.md). Evaluiere Alba als Installer-Kandidaten und WoltLab 6.3 als Referenz für die Benutzerführung. Nutze die bestehende PHP-Architektur und ergänze nur erforderliche Abhängigkeiten. Klassisches Hosting benötigt PHP mit den gewählten Erweiterungen und einen unterstützten SQL-Server. Fertige Assets machen Node.js, npm und Composer bei der Installation entbehrlich.
 
+Erhalte den vollständigen Funktionsumfang und die vorhandenen Daten. Modernisiere Informationsarchitektur, Navigation, Seitenaufbau und Bedienabläufe passend zur Bildsammlung und ihrer Verwaltung. Die Verwaltung mit Tabler und die Galerie mit Flowbite erhalten jeweils die explizite Auswahl System, Hell und Dunkel. System folgt der Einstellung des Betriebssystems.
+
 ## Priorisierte Umsetzung
 
 1. **Baseline und Isolation.** Upstream-ZIP reproduzieren, Dateibestand pflegen, PHP-Diagnosen erfassen und tatsächliche Ergebnisse dokumentieren. Referenzinstallation von Suite-Quellen trennen.
