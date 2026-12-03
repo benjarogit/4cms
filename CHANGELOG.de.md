@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Geschützte Browser-Einrichtung für eine frische Galerie
+
+2026-12-03 · `617028c`
+
+- Das klassische Setup-Formular wurde durch einen eigenen Tabler-Assistenten auf Deutsch und Englisch ersetzt. Er führt mit System, Hell und Dunkel von der Freigabe über Einstellungen und Prüfung bis zum Abschluss. Die Vorschau gruppiert Datenbank-, Galerie- und Administratordaten und zeigt die Systemprüfungen. Galeriename, optionale kanonische Adresse und Zeitzone lassen sich bei der Einrichtung festlegen. Bei gesetzter Galerieadresse bleibt das aktuelle Verwaltungsverzeichnis in ACP-Weiterleitungen erhalten.
+- Die Einrichtung erfordert einen privat bereitgestellten Schlüssel außerhalb des Webroots sowie HTTPS im regulären Hosting. Eine kurzlebige Sitzung, CSRF-Prüfung und einmalige Vorschau schützen die Bestätigung. Die Vorschau prüft die Datenbankverbindung und das freie Tabellenpräfix. Sie lässt Galeriedateien und Datenbankschema unangetastet. Zugangsdaten werden bei Bedarf erneut eingegeben und bleiben aus Vorschau, Sitzung und HTML. Die Originallizenz muss akzeptiert werden.
+- Der Assistent prüft das festgelegte Schema, erstellt fünfzehn Unicode-Tabellen und legt das erste Administratorkonto direkt mit Argon2id an. Datei- und Datenbanksperren koordinieren parallele Anfragen. Die Aktivierung folgt auf die Prüfung von Tabellenbestand, Engines, Kollation, Indizes, ausgewählten Einstellungen und Administratorkonto. Die automatische Aktivierung veröffentlicht die Konfiguration mit Modus `0600` aus einem privaten Verzeichnis auf demselben Mount. Der manuelle Ablauf liefert die Datei direkt nach der Bestätigung als einmaligen Download aus, auch bei schreibgeschütztem Webroot. Nach einem Schemafehler können inaktive Tabellen zur Diagnose zurückbleiben. Siehe [Installationsanleitung](docs/INSTALLATION.de.md).
+- Mit MariaDB 10.11.19 bestand der vollständige HTTP-Test unter PHP 8.5.13 bei beschreibbarem und schreibgeschütztem Webroot. Gezielte Tests unter PHP 8.4.28 und 8.6.0 bestätigten die Einrichtung per Download und die erste ACP-Anmeldung. Geprüft wurden unberechtigter Zugriff, CSRF, Schlüsselwechsel, veraltete Bestätigung, belegtes Präfix, Konfigurationskonflikte, beide Sperren und ein erzwungener Teilfehler beim Schemaaufbau. Chromium prüfte gerenderte Einrichtungsseiten bei 320, 390 und 1440 px in System, Hell und Dunkel. Browser-Integration des Originalarchivs, Aktualisierung, Modernisierung bestehender Galerien und Reparatur stehen aus.
+
 ### Kontolöschung im ACP
 
 2026-12-03 · `17885c1` · Kontoprüfungen bei gleichzeitigen Schreibzugriffen `9d94707`

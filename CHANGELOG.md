@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Protected browser setup for a fresh gallery
+
+2026-12-03 · `617028c`
+
+- Replaced the classic setup form with a native Tabler wizard in English and German. It provides access, settings, review and completion screens, with System, Light and Dark themes. The review groups database, gallery and administrator details and shows the system checks. Gallery name, optional canonical address and time zone can be set during installation. A configured gallery address now retains the current administration directory in ACP redirects.
+- Setup requires an operator-provisioned key outside the web root and HTTPS on normal hosting. A short-lived setup session, CSRF check and single-use review protect confirmation. Review validates the database connection and checks that the table prefix is unused. It leaves gallery files and the database schema untouched. Passwords are re-entered as needed and are kept out of the review, session and HTML. The original licence must be accepted.
+- The wizard verifies the pinned schema, creates fifteen Unicode tables and seeds the first administrator directly with Argon2id. Site and database locks coordinate concurrent setup requests. Activation follows verification of the table set, engines, collation, indexes, selected settings and administrator account. Automatic activation publishes a mode `0600` configuration from private same-mount staging. The manual path serves a single attachment directly after confirmation, including on read-only hosting. A failed schema write can leave inactive tables for diagnosis. See the [installation guide](docs/INSTALLATION.md).
+- With MariaDB 10.11.19, the complete HTTP fixture passed on PHP 8.5.13 for writable and read-only hosting. Focused setup and first ACP login passed on PHP 8.4.28 and 8.6.0 with the manual attachment. The checks include invalid access, CSRF, a rotated key, stale confirmation, an occupied prefix, conflicting configuration, both locks and an induced partial schema failure. Chromium checked rendered HTTP setup screens at 320, 390 and 1440 px in System, Light and Dark. Browser integration of the original archive, upgrades, in-place modernization and repair remain open.
+
 ### Account deletion in the ACP
 
 2026-12-03 · `17885c1` · account checks on concurrent writes `9d94707`
