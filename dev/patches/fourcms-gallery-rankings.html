@@ -1,0 +1,36 @@
+{header}
+<div class="fourcms-rankings">
+  <div class="fourcms-gallery-trail">{clickstream}</div>
+  <div class="fourcms-ranking-heading">
+    <h1>{lang_top_images}</h1>
+    <form class="fourcms-gallery-browse-form" action="{url_top_images}" method="get">
+      {fourcms_gallery_category_query_fields}
+      <input type="hidden" name="rank" value="{ranking_metric}">
+      <label>
+        <span>{lang_categories}</span>
+        <select name="{ranking_category_key}" class="categoryselect">
+          <option value="0">{ranking_all}</option>
+          {ranking_options}
+        </select>
+      </label>
+      <button type="submit">{ranking_apply}</button>
+    </form>
+  </div>
+  <nav class="fourcms-ranking-metrics" aria-label="{ranking_order}">{ranking_links}</nav>
+  {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
+  {if ranking_cards}<ol class="fourcms-ranking-grid" role="list">{ranking_cards}</ol>{endif ranking_cards}
+  {ifnot ranking_cards}<p class="fourcms-gallery-message">{ranking_empty}</p>{endifnot ranking_cards}
+  {if ranking_global}
+  {if random_image}
+  <section class="fourcms-gallery-random fourcms-gallery-related-preview" aria-labelledby="fourcms-ranking-random">
+    <h2 id="fourcms-ranking-random">{lang_random_image}</h2>
+    <div class="fourcms-gallery-random-content">{random_image}</div>
+  </section>
+  {endif random_image}
+  {endif ranking_global}
+  <details class="fourcms-gallery-account-disclosure">
+    <summary>{lang_registered_user}</summary>
+    {user_box}
+  </details>
+</div>
+{footer}

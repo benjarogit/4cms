@@ -60,6 +60,63 @@ def stage(workspace, archive, package_bytes=None, *, pristine=False):
     return workspace / ".local/integrations/http-fixture/site"
 
 
+def check_public_rankings(request, query):
+    jar = "/tmp/gallery-rankings.cookies"
+
+    def rankings(path):
+        status, page, _ = request("/top.php" + path, jar=jar)
+        require(status == 200 and page.count('class="fourcms-gallery-header"') == 1
+                and page.count('name="search_keywords"') == 1 and 'class="fourcms-ranking-metrics"' in page,
+                "Rankings lost the shared gallery header, metric links or single search.")
+        return page
+
+    def cards(page):
+        return re.findall(r'<li class="fourcms-ranking-card">.*?</li>', page, re.DOTALL)
+
+    page = rankings("")
+    rows = cards(page)
+    require(len(rows) == 2 and "Tidal flats" in rows[0] and "Harbour &amp; light" in rows[1]
+            and 'thumbnails/1811/harbour.png' in rows[0] and 'categories.php?cat_id=1811' in rows[0]
+            and 'details.php?image_id=1813' in rows[0] and 'Restricted fixture image' not in page
+            and 'private.png' not in page and 'Hidden inlet' not in page and 'Behind closed inlet' not in page,
+            "Global rankings lost ordering, thumbnails, links or visibility filtering.")
+    for category in (1812, 1814, 1815, 1817, 999999):
+        empty = rankings(f"?cat_id={category}")
+        require(not cards(empty) and "No images are available for this selection." in empty
+                and f'value="{category}" selected' in empty and 'Hidden inlet' not in empty
+                and 'Behind closed inlet' not in empty and 'Restricted fixture image' not in empty,
+                "An empty or unavailable ranking scope widened to all images or disclosed a hidden category.")
+
+    # Keep synthetic scores separate from the gallery fixtures used by the remaining workflows.
+    records = []
+    for i in range(12):
+        records.append(f"({1910+i},1814,1,'Rank fixture','','',{int(i != 11)},'rank.png','',1700000000,"
+                       f"{i},{5 if i == 1 else 1},{20 if i == 2 else 1},{30 if i == 3 else 0})")
+    query("INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,"
+          "image_active,image_media_file,image_thumb_file,image_date,image_hits,image_rating,image_votes,image_downloads)"
+          " VALUES " + ",".join(records) + ";")
+    try:
+        for metric, first in (("hits", 1920), ("rating", 1911), ("votes", 1912), ("downloads", 1913)):
+            page = rankings(f"?rank={metric}&cat_id=1814&l=spanish")
+            rows = cards(page)
+            require(len(rows) == 10 and f'image_id={first}' in rows[0] and 'image_id=1921' not in page
+                    and 'member.php?action=showprofile&amp;user_id=1' in rows[0]
+                    and 'fixtureadmin' in rows[0] and 'Empty inlet' in rows[0] and 'Tidal flats' not in page
+                    and f'name="rank" value="{metric}"' in page and 'name="l" value="spanish"' in page
+                    and re.search(rf'rank={metric}&amp;cat_id=1814[^"]*l=spanish" aria-current="page"', page),
+                    f"The {metric} ranking lost scope, locale, attribution, order, active status or its ten-item limit.")
+            if metric in ("rating", "votes"):
+                require('image_id=1910' in rows[1] and '<dt>Votos</dt>' in rows[0] and '<dt>Puntuación</dt>' in rows[0],
+                        "Rating and vote rankings lost tie order or their complementary metric.")
+        query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1814;")
+        require(not cards(rankings("?rank=downloads&cat_id=1814&l=spanish"))
+                and 'Rank fixture' not in rankings(""),
+                "Rankings reused stale image permissions after access changed.")
+    finally:
+        query("DELETE FROM fixture_images WHERE image_id BETWEEN 1910 AND 1921 AND cat_id=1814;"
+              " UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1814;")
+
+
 def check_public_search(request, query):
     jar = "/tmp/public-gallery-search.cookies"
     original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")
@@ -843,6 +900,10 @@ def check_public_lightbox(request, query, password):
 
 
 def check_public_gallery(request, query, site, cache_enabled, admin_password):
+    status, empty_rankings, _ = request("/top.php", jar="/tmp/empty-rankings.cookies")
+    require(status == 200 and "No images are available for this selection." in empty_rankings
+            and 'class="fourcms-ranking-grid"' not in empty_rankings,
+            "The empty ranking page did not explain why no cards appear.")
     status, empty, _ = request("/", jar="/tmp/modern-gallery.cookies")
     theme = re.search(r'<select[^>]*data-gallery-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
     require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', empty)
@@ -896,6 +957,34 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         path.mkdir()
         (path / "harbour.png").write_bytes(png)
     status, home, _ = request("/", jar="/tmp/modern-gallery.cookies")
+    require(home.count('class="fourcms-category-cover"') == 1
+            and 'class="fourcms-category-cover" src="./data/thumbnails/1811/harbour.png"' in home,
+            "Only the visible album with a usable thumbnail should have a cover.")
+    # Exercise a three-level branch with a real local thumbnail and then revoke its visibility.
+    nested = site / "data/thumbnails/1818"
+    nested.mkdir()
+    preview = nested / "nested.png"
+    preview.hardlink_to(site / "data/thumbnails/1811/harbour.png")
+    try:
+        query("UPDATE fixture_images SET image_thumb_file='missing.png' WHERE image_id=1813;")
+        status, fallback, _ = request("/", jar="/tmp/modern-gallery.cookies")
+        require(status == 200 and 'class="fourcms-category-cover" src="./data/thumbnails/1811/harbour.png"' in fallback,
+                "A missing newer thumbnail suppressed an available older album cover.")
+        query("UPDATE fixture_images SET cat_id=1818,image_thumb_file='nested.png' WHERE image_id=1813;")
+        for route in ("/", "/categories.php?cat_id=1811"):
+            status, branch, _ = request(route, jar="/tmp/modern-gallery.cookies")
+            require(status == 200 and 'class="fourcms-category-cover" src="./data/thumbnails/1818/nested.png"' in branch,
+                    "An accessible nested thumbnail did not reach its parent album.")
+        query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1818;")
+        status, branch, _ = request("/", jar="/tmp/modern-gallery.cookies")
+        require(status == 200 and "nested.png" not in branch
+                and 'class="fourcms-category-cover" src="./data/thumbnails/1811/harbour.png"' in branch,
+                "The parent album retained a restricted cover after image visibility changed.")
+    finally:
+        query("UPDATE fixture_images SET cat_id=1811,image_thumb_file='harbour.png' WHERE image_id=1813;"
+              " UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1818;")
+        preview.unlink()
+        nested.rmdir()
     spotlight = re.search(r'<section class="fourcms-gallery-random"[^>]*>.*?</section>', home, re.DOTALL)
     discovery = re.search(r'<nav class="fourcms-gallery-discovery"[^>]*>.*?</nav>', home, re.DOTALL)
     popular = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-popular">.*?</section>', home, re.DOTALL)
@@ -1109,12 +1198,17 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(status == 200 and '<html lang="es"' in spanish
             and re.search(r'class="fourcms-gallery-brand [^"]*" href="[^"]*index\.php\?[^"]*l=spanish', spanish),
             "The gallery did not expose or preserve the selected language on its home link.")
+    check_public_rankings(request, query)
     check_public_search(request, query)
     check_public_lightbox(request, query, admin_password)
     query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
     status, alternate, _ = request("/", jar="/tmp/gallery-alternate-theme.cookies")
     require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,
             "The alternate installed template did not keep its own assets.")
+    status, alternate_top, _ = request("/top.php", jar="/tmp/gallery-alternate-theme.cookies")
+    require(status == 200 and 'class="fourcms-ranking-grid"' not in alternate_top
+            and 'fourcms-gallery.css' not in alternate_top and 'id="copyright"' in alternate_top,
+            "The classic ranking template unexpectedly used the suite rendering path.")
     query("UPDATE fixture_settings SET setting_value='default_960px' WHERE setting_name='template_dir';"
           " DELETE FROM fixture_comments WHERE comment_id=1811;"
           " DELETE FROM fixture_images WHERE image_id IN (1811,1812,1813);"
@@ -1123,7 +1217,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         path = site / "data" / base / "1811"
         (path / "harbour.png").unlink()
         path.rmdir()
-    print("Public gallery: themes, categories, pagination, RSS, search, details, votes, comments and Lightbox passed.")
+    print("Public gallery: themes, categories, pagination, RSS, search, rankings, details, votes, comments and Lightbox passed.")
 
 
 def check_dashboard(request, query, site):

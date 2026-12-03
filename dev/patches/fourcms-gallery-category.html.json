@@ -1,8 +1,9 @@
 {
   "path": "templates/default_960px/category_bit.html",
-  "after": "63d06e7ff2b082dc5c0e6e472cc114bff1c9c9e50d6022371461259910f5e26a",
+  "after": "1093419790b3716ee8f14129504883e8453eb096864c72ec8ac3e2b3328456c7",
   "source": "fourcms-gallery-category.html",
   "replaceInputs": [
-    "d998a2459fd235d77111091bd1d427d53ca20b5912777c31fd7a8bb9496b9738"
+    "d998a2459fd235d77111091bd1d427d53ca20b5912777c31fd7a8bb9496b9738",
+    "63d06e7ff2b082dc5c0e6e472cc114bff1c9c9e50d6022371461259910f5e26a"
   ]
 }

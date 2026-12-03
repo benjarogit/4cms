@@ -1239,3 +1239,174 @@ html.dark .fourcms-gallery {
         padding: 4.5rem clamp(1.5rem, 3vw, 3.5rem) 6rem;
     }
 }
+
+/* Each ranking has its own URL, so category and metric remain shareable without scripts. */
+.fourcms-rankings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 2vw, 1.5rem);
+    overflow-wrap: anywhere;
+}
+
+.fourcms-ranking-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.fourcms-ranking-heading h1 {
+    margin: 0;
+    color: var(--gallery-ink);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 720;
+    letter-spacing: -.035em;
+    line-height: 1.08;
+}
+
+.fourcms-ranking-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    padding-block-end: .75rem;
+    border-block-end: 1px solid var(--gallery-rule);
+}
+
+.fourcms-gallery .fourcms-ranking-metrics a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border-radius: .375rem;
+    color: var(--gallery-ink);
+    font-size: .9375rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.fourcms-gallery .fourcms-ranking-metrics a:hover {
+    background: var(--gallery-mat);
+    text-decoration: underline;
+}
+
+.fourcms-gallery .fourcms-ranking-metrics a[aria-current] {
+    background: var(--gallery-action);
+    color: var(--gallery-action-ink);
+}
+
+.fourcms-ranking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 1.75rem clamp(.75rem, 1.6vw, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fourcms-ranking-card {
+    display: grid;
+    align-content: start;
+    gap: .625rem;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.fourcms-gallery .fourcms-ranking-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .625rem;
+    color: var(--gallery-ink);
+    text-decoration: none;
+}
+
+.fourcms-ranking-detail:hover .fourcms-ranking-name {
+    color: var(--gallery-link);
+    text-decoration: underline;
+}
+
+.fourcms-ranking-detail .fourcms-gallery-image-frame {
+    grid-area: 1 / 1;
+    border-radius: .5rem;
+}
+
+.fourcms-ranking-detail img {
+    border-radius: inherit;
+}
+
+.fourcms-ranking-position {
+    grid-area: 1 / 1;
+    place-self: start;
+    margin: .5rem;
+    border: 1px solid var(--gallery-rule);
+    min-width: 1.6em;
+    padding: .15em;
+    border-radius: .25rem;
+    background: var(--gallery-mat);
+    font-weight: 750;
+    text-align: center;
+}
+
+.fourcms-ranking-card:first-child .fourcms-ranking-position {
+    background: var(--gallery-action);
+    color: var(--gallery-action-ink);
+}
+
+.fourcms-ranking-name {
+    hyphens: auto;
+    font-size: 1.0625rem;
+    font-weight: 680;
+    line-height: 1.3;
+}
+
+.fourcms-ranking-card :is(dl, dd) {
+    margin: 0;
+}
+
+.fourcms-ranking-card dl,
+.fourcms-ranking-card dl > div,
+.fourcms-ranking-credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    color: var(--gallery-muted);
+    font-size: .875rem;
+}
+
+.fourcms-ranking-card dl > div {
+    column-gap: .375rem;
+}
+
+.fourcms-ranking-card dd {
+    color: var(--gallery-ink);
+    font-weight: 700;
+}
+
+@media (max-width: 540px) {
+    .fourcms-ranking-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+    }
+
+    .fourcms-ranking-heading .fourcms-gallery-browse-form {
+        width: 100%;
+    }
+
+    .fourcms-ranking-heading label {
+        flex: 1 1 8rem;
+    }
+
+    .fourcms-ranking-heading .fourcms-gallery-browse-form .categoryselect {
+        width: 100%;
+    }
+
+    .fourcms-ranking-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fourcms-gallery .fourcms-ranking-metrics a {
+        justify-content: center;
+        border: 1px solid var(--gallery-rule);
+    }
+}

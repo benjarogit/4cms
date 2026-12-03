@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "77e3f40a15c3609a9ed3c81b1c56ef545178be150034e2e40ea4a1a3f8a3ef6b",
+  "after": "4c4a893e5a2b38265fe946c696019c2efbb6613d85fcadbc0a98124b42106f33",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -12,6 +12,11 @@
         "offset": 45617,
         "length": 0,
         "text": "    if ($fourcmsFlowbiteCategories) {\n      $categories .= '</li>';\n      continue;\n    }\n"
+      },
+      {
+        "offset": 44929,
+        "length": 0,
+        "text": "    if ($fourcmsFlowbiteCategories && function_exists('fourcmsGalleryCovers')) {\n      $fourcmsCovers ??= fourcmsGalleryCovers($visible_cat_cache, $cat_parent_cache);\n      $site_template->register_vars('fourcms_category_cover', $fourcmsCovers[$category_id] ?? '');\n    }\n\n"
       },
       {
         "offset": 44669,
@@ -156,6 +161,11 @@
         "text": "    if ($fourcmsFlowbiteCategories) {\n      $categories .= '</li>';\n      continue;\n    }\n"
       },
       {
+        "offset": 44734,
+        "length": 0,
+        "text": "    if ($fourcmsFlowbiteCategories && function_exists('fourcmsGalleryCovers')) {\n      $fourcmsCovers ??= fourcmsGalleryCovers($visible_cat_cache, $cat_parent_cache);\n      $site_template->register_vars('fourcms_category_cover', $fourcmsCovers[$category_id] ?? '');\n    }\n\n"
+      },
+      {
         "offset": 44474,
         "length": 132,
         "text": "    if ($fourcmsFlowbiteCategories || (defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0)\n        || (defined('SHOW_RANDOM_CAT_IMAGE') && SHOW_RANDOM_CAT_IMAGE == 0)) {\n"
@@ -273,6 +283,11 @@
     ],
     "51843a36c93ccab38c13d3eb764dfe5c7e14ca41db58e3da3f21af4d8496eb8d": [
       {
+        "offset": 45496,
+        "length": 0,
+        "text": "    if ($fourcmsFlowbiteCategories && function_exists('fourcmsGalleryCovers')) {\n      $fourcmsCovers ??= fourcmsGalleryCovers($visible_cat_cache, $cat_parent_cache);\n      $site_template->register_vars('fourcms_category_cover', $fourcmsCovers[$category_id] ?? '');\n    }\n\n"
+      },
+      {
         "offset": 40769,
         "length": 68,
         "text": "  $lightbox_array = function_exists('fourcmsLightboxIds')\n    ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? ''))\n    : explode(\" \", $user_info['lightbox_image_ids']);\n"
@@ -320,6 +335,11 @@
     ],
     "ff76aa681f6ed0b79d148cddfbe75fb9d554957dd926532ab25f3f672be66435": [
       {
+        "offset": 47002,
+        "length": 0,
+        "text": "    if ($fourcmsFlowbiteCategories && function_exists('fourcmsGalleryCovers')) {\n      $fourcmsCovers ??= fourcmsGalleryCovers($visible_cat_cache, $cat_parent_cache);\n      $site_template->register_vars('fourcms_category_cover', $fourcmsCovers[$category_id] ?? '');\n    }\n\n"
+      },
+      {
         "offset": 42275,
         "length": 68,
         "text": "  $lightbox_array = function_exists('fourcmsLightboxIds')\n    ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? ''))\n    : explode(\" \", $user_info['lightbox_image_ids']);\n"
@@ -343,6 +363,13 @@
         "offset": 12204,
         "length": 602,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+      }
+    ],
+    "77e3f40a15c3609a9ed3c81b1c56ef545178be150034e2e40ea4a1a3f8a3ef6b": [
+      {
+        "offset": 47601,
+        "length": 0,
+        "text": "    if ($fourcmsFlowbiteCategories && function_exists('fourcmsGalleryCovers')) {\n      $fourcmsCovers ??= fourcmsGalleryCovers($visible_cat_cache, $cat_parent_cache);\n      $site_template->register_vars('fourcms_category_cover', $fourcmsCovers[$category_id] ?? '');\n    }\n\n"
       }
     ]
   }

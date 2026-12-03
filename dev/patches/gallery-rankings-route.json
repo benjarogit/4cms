@@ -1,0 +1,13 @@
+{
+  "path": "top.php",
+  "after": "45ff3cf08cb84462a3d0ddcdc821bcd0ffb05e617d40b5f364bedcd11b857844",
+  "inputs": {
+    "18149e629448a2f362c1f54caa5566dba69fc99a0c3d972117711f76c38c6bf9": [
+      {
+        "offset": 1798,
+        "length": 0,
+        "text": "// The suite template renders a live, permission-filtered list before the classic page cache.\nif ($config['template_dir'] === 'default_960px') {\n  require ROOT_PATH . 'includes/fourcms-gallery-rankings.php';\n  require ROOT_PATH . 'includes/page_footer.php';\n  return;\n}\n\n"
+      }
+    ]
+  }
+}

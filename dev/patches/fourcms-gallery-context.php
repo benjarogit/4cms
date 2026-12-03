@@ -136,3 +136,67 @@ $site_template->register_vars([
     'fourcms_gallery_category_query_fields' => $galleryQuery,
 ]);
 unset($galleryCategoryLabels, $galleryKey, $galleryLabel, $galleryQuery);
+
+// Resolve one local preview per displayed branch including nested albums.
+function fourcmsGalleryCovers(array $roots, array $children): array
+{
+    global $site_db;
+
+    $owners = [];
+    $visited = [];
+    foreach ($roots as $root) {
+        $pending = [(int)$root];
+        while ($pending) {
+            $id = array_pop($pending);
+            if ($id < 1 || isset($visited[$id]) || !check_permission('auth_viewcat', $id)) {
+                continue;
+            }
+            $visited[$id] = true;
+            if (check_permission('auth_viewimage', $id)) {
+                $owners[$id] = (int)$root;
+            }
+            foreach ($children[$id] ?? [] as $child) {
+                $pending[] = (int)$child;
+            }
+        }
+    }
+    if (!$owners) {
+        return [];
+    }
+
+    $table = IMAGES_TABLE;
+    $covers = [];
+    $pending = $owners;
+    $skipped = [];
+    // Retry only missing previews, in batches. Bound work even for broken media libraries.
+    for ($attempt = 0; $pending && $attempt < 4; ++$attempt) {
+        $ids = implode(',', array_keys($pending));
+        $exclude = $skipped ? ' AND image_id NOT IN (' . implode(',', $skipped) . ')' : '';
+        $result = $site_db->query("SELECT i.image_id, i.cat_id, i.image_thumb_file FROM $table i
+            JOIN (SELECT MAX(image_id) AS image_id FROM $table
+                  WHERE image_active = 1 AND image_thumb_file <> '' AND cat_id IN ($ids) $exclude
+                  GROUP BY cat_id) latest ON latest.image_id = i.image_id
+            ORDER BY i.image_id DESC");
+        $pending = [];
+        while ($row = $site_db->fetch_array($result)) {
+            $id = (int)$row['cat_id'];
+            $owner = $owners[$id];
+            if (isset($covers[$owner])) {
+                continue;
+            }
+            $file = $row['image_thumb_file'];
+            $path = basename($file) === $file && check_thumb_type($file)
+                ? get_file_path($file, 'thumb', $id, 0, 0, false)
+                : false;
+            if ($path) {
+                $covers[$owner] = htmlspecialchars($path, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            } else {
+                $skipped[] = (int)$row['image_id'];
+                $pending[$id] = $owner;
+            }
+        }
+        $site_db->free_result($result);
+        $pending = array_filter($pending, static fn(int $owner): bool => !isset($covers[$owner]));
+    }
+    return $covers;
+}
