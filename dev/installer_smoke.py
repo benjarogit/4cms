@@ -2511,6 +2511,12 @@ def check_categories(request, query, site, web, database, read_only):
     status, folded, _ = request(route + "?action=modifycats&closeall=1")
     require(status == 200 and re.search(r'<details class="fourcms-category-branch"\s*>', folded)
             and "Category child" in folded, "Collapse all broke the category tree.")
+    require('class="fourcms-category-filter" hidden' in folded and 'id="category-filter"' in folded
+            and 'class="fourcms-category-results mb-0" role="status"' in folded
+            and f'data-category-id="{child}"' in folded and 'class="fourcms-category-visibility"' in folded
+            and 'class="btn btn-sm fourcms-category-add-child"' in folded
+            and f'action=addcat&amp;cat_parent_id={alpha}' in folded,
+            "The category tree lost its progressive filter, visibility label or direct child action.")
 
     def ordered():
         return query("SELECT cat_id FROM fixture_categories WHERE cat_parent_id=0 ORDER BY cat_order,cat_name,cat_id;")

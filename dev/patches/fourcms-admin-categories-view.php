@@ -10,6 +10,11 @@ function fourcmsCategoryViewLabels(): array
     global $config;
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
+            'filter' => 'Name oder #ID suchen',
+            'clear' => 'Suche löschen',
+            'matches' => 'Treffer',
+            'no_matches' => 'Keine passende Kategorie gefunden.',
+            'filter_hint' => 'Zum Sortieren oder Löschen die Suche leeren.',
             'empty' => 'Lege eine Kategorie an, um Bilder in der Galerie zu organisieren.',
             'up' => 'Nach oben', 'down' => 'Nach unten', 'keep' => 'Position beibehalten',
             'open_all' => 'Alle aufklappen', 'close_all' => 'Alle zuklappen',
@@ -25,6 +30,11 @@ function fourcmsCategoryViewLabels(): array
             'details' => 'Name und Beschreibung', 'placement' => 'Platz im Kategoriebaum',
         ],
         'spanish' => [
+            'filter' => 'Buscar por nombre o #ID',
+            'clear' => 'Borrar búsqueda',
+            'matches' => 'Coincidencias',
+            'no_matches' => 'No se encontraron categorías.',
+            'filter_hint' => 'Borra la búsqueda para ordenar o eliminar categorías.',
             'empty' => 'Crea una categoría para organizar las imágenes de la galería.',
             'up' => 'Subir', 'down' => 'Bajar', 'keep' => 'Conservar la posición',
             'open_all' => 'Expandir todas', 'close_all' => 'Contraer todas',
@@ -40,6 +50,11 @@ function fourcmsCategoryViewLabels(): array
             'details' => 'Nombre y descripción', 'placement' => 'Ubicación en la jerarquía',
         ],
         default => [
+            'filter' => 'Search by name or #ID',
+            'clear' => 'Clear search',
+            'matches' => 'Matches',
+            'no_matches' => 'No matching categories.',
+            'filter_hint' => 'Clear the search to reorder or delete categories.',
             'empty' => 'Create a category to organize images in the gallery.',
             'up' => 'Move up', 'down' => 'Move down', 'keep' => 'Keep position',
             'open_all' => 'Expand all', 'close_all' => 'Collapse all',
@@ -55,6 +70,17 @@ function fourcmsCategoryViewLabels(): array
             'details' => 'Name and description', 'placement' => 'Placement in category tree',
         ],
     };
+}
+
+function fourcmsCategoryAccessLabels(): array
+{
+    global $lang;
+    return [
+        AUTH_ALL => $lang['all'],
+        AUTH_USER => $lang['userlevel_registered'],
+        AUTH_ACL => $lang['private'],
+        AUTH_ADMIN => $lang['userlevel_admin'],
+    ];
 }
 
 function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
@@ -89,14 +115,30 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
         <?php else: ?>
             <div class="fourcms-categories-toolbar">
                 <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="fourcms-category-filter" hidden>
+                    <label class="visually-hidden" for="category-filter"><?= $escape($labels['filter']) ?></label>
+                    <input class="form-control" type="search" id="category-filter" autocomplete="off"
+                        placeholder="<?= $escape($labels['filter']) ?>">
+                    <button class="btn btn-outline-secondary" type="button" hidden
+                        aria-label="<?= $escape($labels['clear']) ?>" title="<?= $escape($labels['clear']) ?>">
+                        <span><?= $escape($labels['clear']) ?></span>
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
+                            stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <path d="m4 4 10 10M14 4 4 14"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="fourcms-category-expand d-flex flex-wrap gap-2">
                     <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&openall=1') ?>"><?= $escape($labels['open_all']) ?></a>
                     <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&closeall=1') ?>"><?= $escape($labels['close_all']) ?></a>
                 </div>
             </div>
+            <p class="fourcms-category-results mb-0" role="status" aria-atomic="true"
+                data-matches="<?= $escape($labels['matches']) ?>" data-empty="<?= $escape($labels['no_matches']) ?>"
+                data-hint="<?= $escape($labels['filter_hint']) ?>"></p>
             <?php fourcmsCategoryRenderTree($children[0] ?? [], $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch); ?>
             <?php if (count($seen) < count($rows)): ?>
-                <h2 class="h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>
+                <h2 class="fourcms-category-unlinked h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>
                 <?php fourcmsCategoryRenderTree(array_keys(array_diff_key($rows, $seen)), $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch); ?>
             <?php endif; ?>
         <?php endif; ?>
@@ -117,6 +159,7 @@ function fourcmsCategoryRenderTree(
 ): void {
     global $lang;
     $escape = 'fourcmsAdminEscape';
+    $access = fourcmsCategoryAccessLabels();
     $pending = array_values(array_filter($ids, static fn (int $id): bool => isset($rows[$id]) && !isset($seen[$id])));
     if ($pending === []) {
         return;
@@ -136,18 +179,36 @@ function fourcmsCategoryRenderTree(
         $index = array_search($id, $siblings, true);
         $branch = array_values(array_filter($children[$id] ?? [], static fn (int $child): bool => isset($rows[$child]) && !isset($seen[$child])));
         ?>
-        <li>
+        <li data-category-id="<?= $id ?>">
             <div class="fourcms-category-row">
                 <div class="fourcms-category-info">
                     <a class="fourcms-category-name" href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($name) ?></a>
+                    <span class="fourcms-category-id">#<?= $id ?></span>
+                    <?php if ((int) $row['auth_viewcat'] !== AUTH_ALL): ?>
+                        <span class="fourcms-category-visibility"><?= $escape($lang['auth_viewcat']) ?> · <?= $escape($access[(int) $row['auth_viewcat']] ?? (string) $row['auth_viewcat']) ?></span>
+                    <?php endif; ?>
                     <?php if (isset($row['num_images'])): ?>
                         <span class="fourcms-category-count"><?= $escape($lang['images']) ?> <?= (int) $row['num_images'] ?></span>
                     <?php endif; ?>
                 </div>
+                <a class="btn btn-sm fourcms-category-add-child"
+                    href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"
+                    aria-label="<?= $escape($lang['add_subcategory'] . ': ' . $name) ?>"
+                    title="<?= $escape($lang['add_subcategory']) ?>">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+                        <path d="M12 10v7m-3.5-3.5h7"/>
+                    </svg>
+                </a>
                 <details class="fourcms-category-menu" name="fourcms-category-actions">
-                    <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>"><?= $escape($labels['actions']) ?></summary>
+                    <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>">
+                        <span><?= $escape($labels['actions']) ?></span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+                            <circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/>
+                        </svg>
+                    </summary>
                     <div class="fourcms-category-actions">
-                        <a href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
                         <a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
                         <?php
                         $disabledMoves = [
@@ -263,12 +324,7 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
             $positions[$parent] = ['label' => $name, 'options' => $options];
         }
     }
-    $access = [
-        AUTH_ALL => $lang['all'],
-        AUTH_USER => $lang['userlevel_registered'],
-        AUTH_ACL => $lang['private'],
-        AUTH_ADMIN => $lang['userlevel_admin'],
-    ];
+    $access = fourcmsCategoryAccessLabels();
     $action = $editing ? 'updatecat' : 'savecat';
     fourcmsCategoryHeader();
     ?>

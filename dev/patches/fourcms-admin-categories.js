@@ -37,3 +37,76 @@ document.querySelector(".fourcms-categories")?.addEventListener("keydown", (even
         disclosure.querySelector("summary").focus();
     }
 });
+
+function enableCategoryFilter(container) {
+    const filter = container.querySelector(".fourcms-category-filter");
+    if (!filter) return;
+
+    const input = filter.querySelector("input");
+    const clear = filter.querySelector("button");
+    const status = container.querySelector(".fourcms-category-results");
+    const trees = [...container.querySelectorAll(".fourcms-category-tree")];
+    const normalize = value => value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").replaceAll("ß", "ss");
+    // Children are processed first so a matching leaf keeps its complete path visible.
+    const entries = [...container.querySelectorAll("li[data-category-id]")].reverse().map(item => ({
+        item,
+        name: normalize(item.querySelector(".fourcms-category-name").textContent),
+        branch: item.querySelector(":scope > .fourcms-category-branch"),
+        wasOpen: false,
+    }));
+    let filtering = false;
+
+    function update() {
+        const query = normalize(input.value.trim());
+        const active = query !== "";
+        const byId = /^#\d+$/.test(query);
+        let matches = 0;
+        for (const entry of entries) {
+            const { item, name, branch } = entry;
+            const match = active && (byId
+                ? item.dataset.categoryId === query.slice(1)
+                : name.includes(query));
+            if (match) matches++;
+            const hasChildren = branch && [...branch.querySelectorAll(":scope > ul > li")].some(child => !child.hidden);
+            if (branch) {
+                if (active && !filtering) entry.wasOpen = branch.open;
+                branch.hidden = active && !hasChildren;
+                if (active) branch.open = hasChildren;
+                else if (filtering) branch.open = entry.wasOpen;
+            }
+            item.hidden = active && !match && !hasChildren;
+            item.classList.toggle("fourcms-category-match", match);
+        }
+        for (const tree of trees) {
+            tree.hidden = active && ![...tree.children].some(item => !item.hidden);
+            const heading = tree.previousElementSibling;
+            if (heading?.matches(".fourcms-category-unlinked")) heading.hidden = tree.hidden;
+        }
+        filtering = active;
+        container.classList.toggle("fourcms-category-filtering", active);
+        clear.hidden = !active;
+        status.textContent = !active ? "" : matches
+            ? status.dataset.matches + " · " + matches + ". " + status.dataset.hint
+            : status.dataset.empty;
+    }
+
+    function reset() {
+        input.value = "";
+        update();
+        input.focus();
+    }
+    input.addEventListener("input", update);
+    input.addEventListener("keydown", event => {
+        if (event.key === "Escape" && filtering) {
+            event.preventDefault();
+            reset();
+        }
+    });
+    clear.addEventListener("click", reset);
+    window.addEventListener("pageshow", update);
+    filter.hidden = false;
+    update();
+}
+
+const categoryWorkspace = document.querySelector(".fourcms-categories");
+if (categoryWorkspace) enableCategoryFilter(categoryWorkspace);
