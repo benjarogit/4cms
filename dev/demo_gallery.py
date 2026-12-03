@@ -22,20 +22,22 @@ def sql_text(text):
     return f"CONVERT(0x{text.encode().hex()} USING utf8mb4)"
 
 
-def catalogue_id(name, description, position):
+def catalogue_id(name, description, position, parent, visibility):
     name_sql, description_sql = sql_text(name), sql_text(MARKER + description)
     result = query(f"""
         SET @demo_lock = SHA2(CONCAT(DATABASE(), ':4cms-review:', '4images_images_temp'), 256);
         SET @demo_access = GET_LOCK(@demo_lock, 2);
         LOCK TABLES 4images_categories WRITE;
-        SELECT COUNT(*) INTO @demo_existing FROM 4images_categories WHERE cat_name = {name_sql};
+        SELECT COUNT(*) INTO @demo_existing FROM 4images_categories
+            WHERE cat_name = {name_sql} AND cat_parent_id = {parent};
         INSERT INTO 4images_categories
-            (cat_name,cat_description,cat_order,auth_download,auth_upload,auth_directupload,auth_postcomment)
-            SELECT {name_sql},{description_sql},{position},2,2,9,2
+            (cat_name,cat_description,cat_order,cat_parent_id,auth_viewcat,auth_viewimage,
+             auth_download,auth_upload,auth_directupload,auth_postcomment)
+            SELECT {name_sql},{description_sql},{position},{parent},{visibility},{visibility},2,2,9,2
               FROM DUAL WHERE @demo_access = 1 AND DATABASE() = 'fourcms' AND @demo_existing = 0;
         SELECT cat_id FROM 4images_categories
             WHERE @demo_access = 1 AND cat_name = {name_sql} AND BINARY cat_description = BINARY {description_sql}
-              AND cat_parent_id = 0 AND auth_viewcat = 0 AND auth_viewimage = 0;
+              AND cat_parent_id = {parent} AND auth_viewcat = {visibility} AND auth_viewimage = {visibility};
         UNLOCK TABLES;
         DO RELEASE_LOCK(@demo_lock);
     """)
@@ -43,7 +45,7 @@ def catalogue_id(name, description, position):
     return result
 
 
-def stage_media(category, files, filenames):
+def stage_media(category, files, filenames, predecessor):
     for source_dir, target_dir in (("media", "media"), ("thumbnails", "thumbnails")):
         parent = LOCAL / "site/data" / target_dir
         require(parent.is_dir() and not parent.is_symlink() and parent.resolve() == parent,
@@ -52,19 +54,22 @@ def stage_media(category, files, filenames):
         folder.mkdir(exist_ok=True)
         require(not folder.is_symlink() and folder.is_dir(), f"Unexpected demo media directory: {folder}")
         for filename in filenames:
-            content = files[source_dir + "/" + filename]
+            asset = source_dir + "/" + filename
+            content = files[asset]
             target = folder / filename
-            if target.is_symlink():
-                require(False, f"Demo file is a symlink: {target}")
-            with tempfile.NamedTemporaryFile(dir=folder) as temporary:
-                temporary.write(content)
-                temporary.flush()
-                Path(temporary.name).chmod(0o644)
+            with tempfile.TemporaryDirectory(prefix=".demo-", dir=folder) as staging:
+                temporary = Path(staging) / filename
+                temporary.write_bytes(content)
+                temporary.chmod(0o644)
                 try:
-                    target.hardlink_to(temporary.name)
+                    target.hardlink_to(temporary)
                 except FileExistsError:
-                    require(target.is_file() and not target.is_symlink() and target.read_bytes() == content,
-                            f"Demo media already exists with different contents: {target}")
+                    require(target.is_file() and not target.is_symlink(), f"Unexpected demo media target: {target}")
+                    current = target.read_bytes()
+                    if current != content:
+                        require(hashlib.sha256(current).hexdigest() == predecessor.get(asset),
+                                f"Demo media already exists with different contents: {target}")
+                        temporary.replace(target)
 
 
 def register_category(client, category, images):
@@ -114,6 +119,19 @@ def demo_files(categories):
     return files
 
 
+def demo_categories():
+    categories = json.loads((DEMO / "catalog.json").read_text())
+    names = set()
+    for row in categories:
+        name, parent = row["name"], row.get("parent")
+        require(name not in names and (parent is None or parent in names),
+                f"Demo categories need unique names and must follow their parent: {name}")
+        require(row.get("visibility", "public") in {"public", "administrators"},
+                f"Unexpected visibility for demo category: {name}")
+        names.add(name)
+    return categories
+
+
 def verify_local_stack():
     containers = subprocess.check_output([
         "docker", "compose", "--project-name", "fourcms-dev", "--file", str(ROOT / "compose.yaml"),
@@ -139,8 +157,9 @@ def verify_local_stack():
 
 
 def main():
-    categories = json.loads((DEMO / "catalog.json").read_text())
+    categories = demo_categories()
     files = demo_files(categories)
+    predecessor = json.loads((DEMO / "predecessor-checksums.json").read_text())
     verify_local_stack()
     require(query("SELECT IF(DATABASE()='fourcms',COUNT(*),0) FROM 4images_settings "
                   "WHERE setting_name='template_dir' AND setting_value='default_960px'") == "1",
@@ -161,9 +180,13 @@ def main():
 
     with (LOCAL / "demo-gallery.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        ids = {None: 0}
         for position, item in enumerate(categories, 1):
-            category = catalogue_id(item["name"], item["description"], position * 10)
-            stage_media(category, files, item["images"])
+            parent = ids[item.get("parent")]
+            visibility = 9 if item.get("visibility") == "administrators" else 0
+            category = catalogue_id(item["name"], item["description"], position * 10, parent, visibility)
+            ids[item["name"]] = int(category)
+            stage_media(category, files, item["images"], predecessor)
             register_category(client, category, item["images"])
             print(f"{category}\t{item['name']}\t{len(item['images'])}")
 

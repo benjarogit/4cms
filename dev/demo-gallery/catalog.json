@@ -2,12 +2,16 @@
   {
     "name": "Küstenlicht",
     "description": "Licht und Wasser an der Atlantikküste.",
-    "images": {"tidal-light.jpg": "Letztes Licht am Leuchtturm"}
+    "images": {
+      "tidal-light.jpg": "Letztes Licht am Leuchtturm"
+    }
   },
   {
     "name": "Pflanzen und Glas",
     "description": "Botanische Motive mit wechselnden Lichtstimmungen.",
-    "images": {"glasshouse.jpg": "Spätnachmittag im Glashaus"}
+    "images": {
+      "glasshouse.jpg": "Spätnachmittag im Glashaus"
+    }
   },
   {
     "name": "Stadt und Wege",
@@ -20,6 +24,41 @@
   {
     "name": "Album ohne Bilder",
     "description": "Leerer Zustand für die Entwicklungsdemo.",
+    "images": {}
+  },
+  {
+    "name": "Nahverkehr",
+    "parent": "Stadt und Wege",
+    "description": "Unterwegs in der Stadt, zwischen früher Schicht und erstem Licht.",
+    "images": {
+      "morning-tram.jpg": "Straßenbahn am frühen Morgen"
+    }
+  },
+  {
+    "name": "Fernwege",
+    "parent": "Stadt und Wege",
+    "description": "Routen über das Umland hinaus. Die Motive sind in Unteralben gegliedert.",
+    "images": {}
+  },
+  {
+    "name": "Passstraßen",
+    "parent": "Fernwege",
+    "description": "Bergstraßen und Serpentinen in den Alpen.",
+    "images": {
+      "mountain-switchbacks.jpg": "Serpentinen im Abendlicht"
+    }
+  },
+  {
+    "name": "Touren in Vorbereitung",
+    "parent": "Fernwege",
+    "description": "Leeres Unteralbum für die Navigationsdemo.",
+    "images": {}
+  },
+  {
+    "name": "Interne Auswahl",
+    "parent": "Stadt und Wege",
+    "description": "Beispiel für einen Zugriff nur durch Administratoren.",
+    "visibility": "administrators",
     "images": {}
   }
 ]
