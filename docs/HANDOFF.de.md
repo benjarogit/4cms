@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Vorschau auf benachbarte Bilder in der Detailansicht · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
+
+Der Navigationstest folgt den Links in beide Richtungen bei 320, 768 und 1440 Pixeln und gleicht die Vorschaudateien mit den Demotiteln ab. HTTP-Tests prüfen den Textlink bei fehlender Vorschau. Das Original und fünf bekannte frühere Stände der Detailroute ergaben dasselbe Ergebnis. Die Testarchive waren bytegleich und die eigenständige Integration gelang. Die Browserprüfung beschränkt sich auf Chromium.
+
+Als Nächstes den Kommentarbereich unter dem Bild überarbeiten. Auch bei leerer Diskussion erscheinen noch die überflüssigen Spaltenüberschriften für Autor und Kommentar.
+
 Bilder im ACP über Unterkategorien hinweg finden und die Ansicht wechseln · `f5ed144` · PHP 8.4.28, PHP 8.5.13, PHP 8.6.0 · `.local/evidence/media-list-` (`http84.txt`, `http85.txt`, `http86.txt`, `browser.txt`, `colors.txt`, `upgrade.txt`, `distribution.txt`)
 
 Chromium prüfte beide Ansichten bei 320, 390, 768 und 1440 Pixeln, helle und dunkle Systemfarben, Auswahl, gespeicherte Ansicht und Bedienung ohne Skripte. HTTP-Tests decken zwei Unterebenen, kombinierte Filter und Folgeseiten ab. Nach der Aktualisierung von vier Dateien aus 80e02c8 waren keine weiteren Patches nötig. Zwei Testarchive waren bytegleich. Die eigenständige Integration mit dem Originalarchiv von 4images 1.11 gelang. Weitere Browser-Engines sind ungeprüft.

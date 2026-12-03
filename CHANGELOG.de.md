@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vorschau auf benachbarte Bilder in der Detailansicht
+
+- Die Links zum vorherigen und nächsten Bild zeigen Richtung, Titel und eine unbeschnittene lokale Vorschau. Auf schmalen Bildschirmen stehen die Links untereinander. Bei fehlenden oder externen Vorschaudateien bleibt der Titel anklickbar. Der leere Alternativtext verhindert, dass Screenreader den Titel doppelt vorlesen.
+- Die Detailansicht verwendet die bereits nach Zugriffsrechten gefilterten Nachbarbilder ohne zusätzliche Datenbankabfrage. Albumcover und Nachbarbilder teilen sich die Prüfung lokaler Vorschaudateien und die URL-Kodierung. Beim Update die Detailroute, den Galeriekontext, das Detailtemplate und das gebaute Stylesheet gemeinsam aktualisieren. Keine Datenbankänderung und keine entfernten Funktionen. Die Vertriebsrechte bleiben zu prüfen.
+- Der Navigationstest folgt den Links in beide Richtungen bei 320, 768 und 1440 Pixeln und gleicht die Vorschaudateien mit den Demotiteln ab. HTTP-Tests prüfen den Textlink bei fehlender Vorschau. Das Original und fünf bekannte frühere Stände der Detailroute ergaben dasselbe Ergebnis. Die Testarchive waren bytegleich und die eigenständige Integration gelang. Die Browserprüfung beschränkt sich auf Chromium. · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
+
 ### Bilder im ACP über Unterkategorien hinweg finden und die Ansicht wechseln
 
 - Der Filter durchsucht standardmäßig die gewählte Kategorie. Auf Wunsch berücksichtigt er alle Unterkategorien. Vollständige Pfade unterscheiden gleichnamige Alben. Trefferzahl, weitere Filter und Folgeseiten berücksichtigen dieselbe Auswahl.

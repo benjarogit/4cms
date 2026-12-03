@@ -2,10 +2,11 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-03 · Local branch `suite` · [Handoff](HANDOFF.md)
+2026-12-04 · Local branch `suite` · [Handoff](HANDOFF.md)
 
 ## Delivered locally
 
+- Preview neighboring images on the detail page · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
 - Browse ACP images across subcategories and switch views · `f5ed144` · PHP 8.4.28, PHP 8.5.13, PHP 8.6.0 · `.local/evidence/media-list-` (`http84.txt`, `http85.txt`, `http86.txt`, `browser.txt`, `colors.txt`, `upgrade.txt`, `distribution.txt`)
 - Find ACP categories and create children directly in the tree · `5515afd` · `.local/evidence/acp-tree-*` · PHP 8.4.28 `http84.txt` · PHP 8.5.13 `http85-run2.txt` · PHP 8.6.0 `http86.txt` · Chromium `browser.txt`, `filter.txt`, `fixture.txt` · `upgrade.txt`, `distribution.txt`
 - Larger demonstration gallery and compact album grids · `f32269f` · `.local/evidence/demo-expand-*` · Chromium `navigation.txt`, `size.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `http{84,85,86}.txt` · `distribution.txt`

@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Preview neighboring images on the detail page · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
+
+The gallery navigation test follows links in both directions at 320, 768 and 1440 pixels and matches preview filenames to demo titles. HTTP tests check the text link with a missing thumbnail. The original and five recognized earlier route versions produced the same result. Rehearsal archives were byte-identical and standalone integration passed. Browser coverage is limited to Chromium.
+
+Review the discussion area below the image next. The empty state still shows redundant author and comment column headings.
+
 Browse ACP images across subcategories and switch views · `f5ed144` · PHP 8.4.28, PHP 8.5.13, PHP 8.6.0 · `.local/evidence/media-list-` (`http84.txt`, `http85.txt`, `http86.txt`, `browser.txt`, `colors.txt`, `upgrade.txt`, `distribution.txt`)
 
 Chromium checked both views at 320, 390, 768 and 1440 pixels, system light and dark colors, selection, saved layout and operation without scripts. HTTP fixtures cover grandchildren, combined filters and pagination. Updating four files from 80e02c8 left no pending patches. Two rehearsal ZIPs were byte-identical and standalone integration with the original 4images 1.11 archive passed. Other browser engines remain unverified.

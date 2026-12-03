@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Preview neighboring images on the detail page
+
+- Previous and next links now show direction, title and an uncropped local thumbnail. The links stack on narrow screens. The title stays usable when a thumbnail is missing or external. Decorative previews have empty alternative text so the title is announced once.
+- The viewer reuses the already filtered neighboring rows without another database query. Album covers and adjacent links share local thumbnail lookup and URL encoding. Apply the route, gallery context, detail template and built stylesheet together. No schema changes or feature removals. Distribution rights review remains open.
+- The gallery navigation test follows links in both directions at 320, 768 and 1440 pixels and matches preview filenames to demo titles. HTTP tests check the text link with a missing thumbnail. The original and five recognized earlier route versions produced the same result. Rehearsal archives were byte-identical and standalone integration passed. Browser coverage is limited to Chromium. · `beae7a7` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/neighbors-{check84,check85,check86,browser,history,distribution}.txt`
+
 ### Browse ACP images across subcategories and switch views
 
 - The category filter still searches the selected category by default. Include subcategories to search its entire branch. Full paths distinguish similarly named albums. Counts, other filters and pagination use the same scope.
