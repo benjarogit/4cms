@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Galeriedarstellung auf skriptfreien Mitgliederseiten übernehmen · `3d3f51f` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/theme-sync-{apache84,apache85,apache86,browser2,unit,history,distribution}.txt`
+
+Chromium prüfte gegensätzliche System- und Galeriefarben, Systemwechsel, Wiederherstellung und blockiertes Galerie-JavaScript. Andere Browser-Engines bleiben ungeprüft. Node prüfte Unterverzeichnisse, HTTPS, Speicheränderungen, die tablokale Auswahl und blockierte Cookie-Schreibzugriffe. Apache lieferte bei allen drei PHP-Versionen die gestaltete HTTP-413-Antwort. Jeder Lauf enthielt genau die eine erwartete Warnung zur POST-Größe. Der PHP-8.6-Entwicklungsserver antwortete bereits vor der PHP-Ausführung mit seiner eigenen 413-Seite. Alle acht bekannten Stände der Mitgliederroute führten zum selben Ergebnis. Die beiden Testarchive waren bytegleich und die eigenständige Integration gelang.
+
 Einzelne Galeriekommentare lesen und verlinken · `f2f8a70` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/discussion-{check84,check85,check86,browser,seed-check,history,distribution}.txt`
 
 Chromium prüfte Direktlinks, lange Texte und Layout bei 320, 390, 768 und 1440 Pixeln mit heller oder dunkler Systemdarstellung. Andere Browser-Engines bleiben ungeprüft. HTTP-Tests umfassten leere, gemischte und verborgene Diskussionen, Kontaktfreigaben, Moderationslinks und Formularzugriff. Temporäre Tabellen bestätigten wiederholte Importe, Zählerkorrektur und den Erhalt eigener Änderungen. Alle sieben bekannten Eingangsstände der Detailroute ergaben dasselbe Ergebnis. Zwei Testarchive waren bytegleich und die eigenständige Integration gelang.
@@ -14,7 +18,7 @@ Bilder im ACP über Unterkategorien hinweg finden und die Ansicht wechseln · `f
 
 Chromium prüfte beide Ansichten bei 320, 390, 768 und 1440 Pixeln, helle und dunkle Systemfarben, Auswahl, gespeicherte Ansicht und Bedienung ohne Skripte. HTTP-Tests decken zwei Unterebenen, kombinierte Filter und Folgeseiten ab. Nach der Aktualisierung von vier Dateien aus 80e02c8 waren keine weiteren Patches nötig. Zwei Testarchive waren bytegleich. Die eigenständige Integration mit dem Originalarchiv von 4images 1.11 gelang. Weitere Browser-Engines sind ungeprüft.
 
-Prüfe die weiteren Galerieansichten und eine skriptfreie Übernahme der Darstellungswahl auf den Sonderseiten. Die Einbindung des Originalarchivs im Browser und die Prüfung der Vertriebsrechte stehen noch aus.
+Prüfe die weiteren Galerieansichten. Die Einbindung des Originalarchivs im Browser und die Prüfung der Vertriebsrechte stehen noch aus.
 
 Kategorien im ACP finden und Unterkategorien direkt anlegen · `5515afd` · `.local/evidence/acp-tree-*` · PHP 8.4.28 `http84.txt` · PHP 8.5.13 `http85-run2.txt` · PHP 8.6.0 `http86.txt` · Chromium `browser.txt`, `filter.txt`, `fixture.txt` · `upgrade.txt`, `distribution.txt`
 

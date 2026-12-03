@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Use the gallery appearance on script-free member pages · `3d3f51f` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/theme-sync-{apache84,apache85,apache86,browser2,unit,history,distribution}.txt`
+
+Chromium checked opposite system and gallery settings, System changes, restoration and blocked gallery JavaScript. Other engines remain unverified. Node checked subdirectory scope, HTTPS, storage events, tab fallback and blocked cookie writes. Apache returned the styled HTTP 413 response on all three runtimes. Each run matched exactly one expected POST size warning. The PHP 8.6 development server returned its own 413 before PHP executed. All eight recognized member route inputs converged. The two rehearsal ZIPs were byte-identical and standalone integration passed.
+
 Read and link individual gallery comments · `f2f8a70` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/discussion-{check84,check85,check86,browser,seed-check,history,distribution}.txt`
 
 Chromium checked direct links, long text and layout at 320, 390, 768 and 1440 pixels in light or dark system mode. Other engines remain unverified. HTTP tests covered empty, mixed and hidden discussions, member contact visibility, moderation links and form access. Temporary tables verified repeat imports, counter recovery and preservation of edits. All seven recognized route inputs converged. Two rehearsal archives were byte-identical and standalone integration passed.
@@ -14,7 +18,7 @@ Browse ACP images across subcategories and switch views · `f5ed144` · PHP 8.4.
 
 Chromium checked both views at 320, 390, 768 and 1440 pixels, system light and dark colors, selection, saved layout and operation without scripts. HTTP fixtures cover grandchildren, combined filters and pagination. Updating four files from 80e02c8 left no pending patches. Two rehearsal ZIPs were byte-identical and standalone integration with the original 4images 1.11 archive passed. Other browser engines remain unverified.
 
-Continue reviewing gallery views and investigate carrying appearance preferences into standalone pages without scripts. Browser integration of the original archive and distribution rights review remain open.
+Continue reviewing gallery views. Browser integration of the original archive and distribution rights review remain open.
 
 Find ACP categories and create children directly in the tree · `5515afd` · `.local/evidence/acp-tree-*` · PHP 8.4.28 `http84.txt` · PHP 8.5.13 `http85-run2.txt` · PHP 8.6.0 `http86.txt` · Chromium `browser.txt`, `filter.txt`, `fixture.txt` · `upgrade.txt`, `distribution.txt`
 

@@ -8,6 +8,13 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Use the gallery appearance on script-free member pages
+
+- The gallery and administration have independent appearance settings. Password reset and the gallery’s oversized upload notice now honor a saved Light or Dark gallery choice. A regular gallery visit mirrors it in the host-only session cookie `fourcms_gallery_palette`, scoped to the installation’s `member.php` path. It contains only the palette name, uses SameSite=Lax and adds Secure over HTTPS. Choosing System removes it.
+- Without the cookie, these pages follow the operating system. This includes a direct visit after the cookie expires, until a regular gallery page restores the saved preference. A tab-only fallback stays local to that tab and can differ from the shared choice. A server or proxy that rejects an upload before PHP runs controls its own error page.
+- The gallery now tracks system color changes even when its script is unavailable. Both layouts share palette definitions and the clearer dark input border. Recovery remains script-free. Update the member route, upload helper, gallery script and compiled CSS together. No database changes or feature removals. Include the preference cookie in deployment documentation. Distribution rights review remains open.
+- Chromium checked opposite system and gallery settings, System changes, restoration and blocked gallery JavaScript. Other engines remain unverified. Node checked subdirectory scope, HTTPS, storage events, tab fallback and blocked cookie writes. Apache returned the styled HTTP 413 response on all three runtimes. Each run matched exactly one expected POST size warning. The PHP 8.6 development server returned its own 413 before PHP executed. All eight recognized member route inputs converged. The two rehearsal ZIPs were byte-identical and standalone integration passed. · `3d3f51f` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/theme-sync-{apache84,apache85,apache86,browser2,unit,history,distribution}.txt`
+
 ### Read and link individual gallery comments
 
 - Image discussions now show the actual number of loaded posts. Each post has a byline, linked date, subject and full-width text. Following a date highlights the post. Existing `#comment` links still work. Long names and subjects wrap on small screens.
@@ -70,7 +77,7 @@ With the local demo running, `node dev/tests/gallery-navigation.mjs` checks five
 
 - Visitors can select any of up to six homepage previews directly. Each marker has an accessible name containing its position and image title. An elongated marker and `aria-current` identify the selection. Arrows and live announcements remain available. The first image stays linked without JavaScript.
 - The tablet caption column reserves room for all six targets and both arrows, keeping the controls clear of landscape images.
-- Password recovery and oversized upload notices now use the gallery palette, system typography and a narrow layout that wraps long text. Password fields and the submit button fill the available width. These standalone pages still follow the system colour scheme. They do not yet inherit the saved gallery override. Recovery remains script-free.
+- Password recovery and oversized upload notices now use the gallery palette, system typography and a narrow layout that wraps long text. Password fields and the submit button fill the available width. This revision initially followed system colors. The later appearance update above adds the saved gallery choice. Recovery remains script-free.
 - The update replaces recognised CSS and JavaScript versions without database changes. Chromium exercised selection, Enter activation and spacing at six widths from 320 to 1440 pixels. Standalone checks used a real invalid-link response and simulated form and upload layouts at four widths in both colour schemes. Isolated PHP runs during development covered setup and recovery. The final packaging rehearsal with 4images 1.11 produced byte-identical archives.
 
 `9d709c0` / `c3df7ae` · Chromium `.local/evidence/standalone-browser.txt`, `.local/evidence/picker-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/standalone-http*.txt` · `.local/evidence/picker-distribution.txt`

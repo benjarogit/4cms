@@ -20,6 +20,10 @@ Open [the local baseline](http://4cms.localhost:8411/) at port 8411. Compose use
 
 The [local administration](http://4cms.localhost:8411/admin/index.php) uses direct page navigation and a locally served Tabler stylesheet. Its single menu includes all settings sections and collapses on narrow screens. Choose System, Light or Dark. The browser remembers the choice when local storage is available.
 
+The gallery and administration have independent appearance settings. Password reset and the gallery’s oversized upload notice now honor a saved Light or Dark gallery choice. A regular gallery visit mirrors it in the host-only session cookie `fourcms_gallery_palette`, scoped to the installation’s `member.php` path. It contains only the palette name, uses SameSite=Lax and adds Secure over HTTPS. Choosing System removes it.
+
+Without the cookie, these pages follow the operating system. This includes a direct visit after the cookie expires, until a regular gallery page restores the saved preference. A tab-only fallback stays local to that tab and can differ from the shared choice. A server or proxy that rejects an upload before PHP runs controls its own error page.
+
 `docker compose down` stops the 4cms services and retains the project data volume. A normal restart reuses the same generated credentials. Inspect application diagnostics with `docker compose logs web`.
 
 For a forensic check of the untouched upstream archive, use `python3 dev/baseline_smoke.py` before applying any patches, with a separate empty test database. Its private credentials file is `.local/baseline-admin.txt`. The development stack uses a dedicated network (`10.253.113.0/28` by default). Override an overlapping subnet with `FOURCMS_SUBNET`.

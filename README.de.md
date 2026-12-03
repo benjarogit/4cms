@@ -20,6 +20,10 @@ docker compose up --build --wait
 
 Die [lokale Verwaltung](http://4cms.localhost:8411/admin/index.php) verwendet direkte Seitennavigation und lädt das Tabler-Stylesheet lokal. Das gemeinsame Menü enthält alle Einstellungsbereiche und lässt sich auf schmalen Bildschirmen aufklappen. Du kannst System, Hell oder Dunkel wählen. Der Browser merkt sich die Auswahl, wenn lokaler Speicher verfügbar ist.
 
+Galerie und Verwaltung haben getrennte Darstellungseinstellungen. Die Passwortzurücksetzung und der Galeriehinweis bei zu großen Uploads übernehmen jetzt die gespeicherte Wahl Hell oder Dunkel. Beim Besuch einer regulären Galerieseite wird sie im Sitzungscookie `fourcms_gallery_palette` hinterlegt. Es gilt nur für den aktuellen Host und den Installationspfad von `member.php`. Es enthält ausschließlich den Farbnamen, verwendet SameSite=Lax und bei HTTPS zusätzlich Secure. Die Wahl System entfernt es.
+
+Ohne dieses Cookie folgen die Sonderseiten dem Betriebssystem. Das gilt auch beim direkten Aufruf nach Ablauf des Cookies, bis eine reguläre Galerieseite die gespeicherte Wahl wieder überträgt. Eine nur im aktuellen Tab verfügbare Auswahl kann von der gemeinsamen Einstellung abweichen. Lehnt der Server oder Proxy einen Upload bereits vor dem PHP-Aufruf ab, bestimmt er seine eigene Fehlerseite.
+
 `docker compose down` stoppt die 4cms-Dienste und erhält den projektspezifischen Datenbankdatenträger. Ein normaler Neustart verwendet dieselben erzeugten Zugangsdaten. `docker compose logs web` zeigt die Anwendungsdiagnosen.
 
 Für eine Prüfung des unveränderten Originals steht `python3 dev/baseline_smoke.py` vor dem Patchen mit einer separaten leeren Testdatenbank zur Verfügung. Die privaten Zugangsdaten stehen danach in `.local/baseline-admin.txt`. Der Entwicklungsstack verwendet ein separates Netz mit dem Standard `10.253.113.0/28`. Ein überlappendes Netz lässt sich mit `FOURCMS_SUBNET` ändern.
