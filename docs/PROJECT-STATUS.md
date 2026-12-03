@@ -21,9 +21,11 @@
 - Comment administration provides responsive search and results, verified edits and revision-bound single or bulk removal.
 - Published-image administration provides responsive search, hierarchy-aware categories, paginated results and local raster thumbnail previews. Existing edit and removal links remain available.
 - The image editor now uses a responsive form with verified metadata, media replacement and category moves under the shared lock.
+- The shared Tabler frame now has expandable navigation, a queue-first dashboard and an explicit System, Light and Dark switch.
 
 ## Evidence and limits
 
+- Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The gallery design and its own appearance control remain pending. The complete accessibility and legacy-workflow matrix is open.
 - Image editor evidence is in `.local/evidence/published-image-edit-*`. An abrupt interruption or an unverified outcome requires checking the image record, files and search index. Direct creation, deletion and import still use their legacy writers.
 - Image search evidence is in `.local/evidence/published-images-*`. Direct ACP creation and uploads, file removal and import still use the legacy writers. Their modernization, shared media coordination and full administration design and accessibility checks remain open.
 - Comment evidence is in `.local/evidence/comments-*`. The MyISAM write path requires `LOCK TABLES` and attempts verified recovery after an unexpected edit result or a failed deletion or counter update. Abrupt interruption and external user integration were outside the comment workflow checks.

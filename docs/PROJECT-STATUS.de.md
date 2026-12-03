@@ -21,9 +21,11 @@
 - Die Kommentarverwaltung bietet eine responsive Suche und Trefferliste, geprüfte Bearbeitung und revisionsgebundenes Löschen einzelner oder mehrerer Kommentare.
 - Die direkte Bildverwaltung bietet eine responsive Suche mit Kategoriepfaden, Seitennavigation und lokalen Raster-Vorschaubildern. Die bisherigen Links zum Bearbeiten und Löschen bleiben verfügbar.
 - Die Bildbearbeitung nutzt ein responsives Formular mit geprüften Metadaten, Dateiersatz und Kategorieverschiebung unter der gemeinsamen Sperre.
+- Der gemeinsame Tabler-Rahmen bietet aufklappbare Navigation, eine Übersicht mit hervorgehobener Upload-Warteschlange und die ausdrückliche Auswahl System, Hell und Dunkel.
 
 ## Nachweise und Grenzen
 
+- Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Galerie-Design und dessen eigene Moduswahl stehen noch aus. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.
 - Die Nachweise zur Bildbearbeitung liegen unter `.local/evidence/published-image-edit-*`. Nach abrupter Unterbrechung oder unklarem Ausgang sind Bilddatensatz, Dateien und Suchindex zu prüfen. Direktes Anlegen, Löschen und Import nutzen weiterhin ihre bisherigen Schreibwege.
 - Die Nachweise zur Bildsuche liegen unter `.local/evidence/published-images-*`. Direktes Anlegen und Uploads im ACP, Dateilöschung und Import nutzen weiterhin die bisherigen Schreibwege. Deren Modernisierung und gemeinsame Medienkoordination, der vollständige Design-Durchgang und die Barrierefreiheitsprüfung der Verwaltung stehen noch aus.
 - Die Nachweise zur Kommentarverwaltung liegen unter `.local/evidence/comments-*`. Der MyISAM-Schreibweg benötigt `LOCK TABLES` und versucht nach einer abweichenden Bearbeitung, fehlgeschlagenem Löschen oder einem fehlgeschlagenen Zähler-Update eine geprüfte Wiederherstellung. Abrupte Unterbrechungen und externe Benutzerintegrationen waren außerhalb dieser Ablaufprüfungen.

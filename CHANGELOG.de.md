@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Gemeinsame Navigation, Übersicht und Darstellung der Verwaltung
+
+2026-12-03 · `670dc8d`
+
+- Der gemeinsame Tabler-Rahmen gruppiert die Verwaltungsfunktionen in nativ aufklappbare Bereiche. Der aktuelle Bereich öffnet sich beim Aufruf und markiert den aktiven Link. Die Standardnavigation, verfügbare Integrations- und Plugin-Links, die Weiterleitung nach der Anmeldung und die Abmeldung per POST bleiben erreichbar. Die nativen Gruppen funktionieren auch ohne JavaScript. Auf breiten Bildschirmen steht die Navigation neben dem Inhalt. Auf schmalen Bildschirmen öffnet sich das Menü bei Bedarf oberhalb der Seite.
+- In der Übersicht steht die Warteschlange für Uploads mit ihrer Aktion neben der Zusammenfassung von Bestand und Speicherplatz. Ein Hinweis zeigt, ob die Warteschlange leer ist. Die Online-Aktivität bleibt ohne externe Benutzerintegration verfügbar. Alle fünf Ranglisten stehen weiterhin in einem eigenen Abschnitt. Die Zahlen verwenden die bestehenden Daten und Abfragen.
+- Die Kopfzeile der Verwaltung bietet die ausdrückliche Auswahl System, Hell und Dunkel auf Deutsch, Englisch und Spanisch. System folgt Änderungen der Betriebssystem-Einstellung. Hell und Dunkel bleiben fest ausgewählt, bis der Modus gewechselt wird. Bei verfügbarem lokalem Browserspeicher gilt die Auswahl tabübergreifend. Schlägt das Schreiben fehl, speichert der aktuelle Tab die Auswahl nach Möglichkeit im Sitzungsspeicher. Sind beide Speicher nicht verfügbar, gilt die Auswahl für die aktuelle Seite. Die alte Tab-Einstellung wird übernommen, sofern keine gültige gemeinsame Wahl und kein Tab-Rückfallwert vorliegen. Das Skript läuft vor den Tabler-Stylesheets. Die Modusauswahl ist mit JavaScript bedienbar.
+- Die isolierten HTTP-Tests bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0 sowie im schreibgeschützten Aufbau unter PHP 8.5.13. Sie prüfen die drei ausgegebenen Optionen, die frühe Skripteinbindung, Standardnavigation und leere sowie befüllte Übersichten. Chromium prüfte Moduswechsel, gemeinsame Einstellungen, Navigation, Tastaturfokus und Abmeldung auf Desktop und Mobilgeräten bis 320 px. Vier Text-Kontraststichproben erreichten mindestens 7,73:1 im hellen und 8,11:1 im dunklen Modus. Der separate Node-Test prüft alte Einstellungen, fehlenden Speicherzugriff und die Wiederherstellung beim pageshow-Ereignis.
+- Die Flowbite-Galerie braucht noch ihre eigene Auswahl und ihr responsives Design. Die übrigen Verwaltungsabläufe und die vollständige Barrierefreiheitsprüfung stehen ebenfalls noch aus.
+
 ### Bilder in der Verwaltung bearbeiten
 
 2026-12-03 · `ff806e8`

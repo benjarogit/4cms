@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Shared administration navigation, dashboard and appearance
+
+2026-12-03 · `670dc8d`
+
+- The shared Tabler frame groups administrative functions into native expandable sections. The current section opens on arrival and marks the active link. The standard navigation links, optional integration and plugin links, direct sign-in continuation and POST sign-out remain available. Native groups also work without JavaScript. On wide screens the navigation stays beside the content. On narrow screens the menu opens above the page when needed.
+- The dashboard puts the upload review queue and its action first beside the catalogue and storage overview. A message shows whether the queue is empty. Online activity remains available without external user integration, and all five rankings remain in their own section. The numbers and relationships use the existing data and queries.
+- The administration header provides explicit System, Light and Dark options in English, German and Spanish. System follows changes in the operating-system preference. Light and Dark stay fixed until changed. The choice persists across tabs when local storage is available. If writing fails, the current tab stores it in session storage when possible. With both stores unavailable, the selection applies to the current page. The old tab setting is carried forward when neither a valid shared choice nor a tab fallback exists. The script runs before the Tabler stylesheets, and the control becomes available with JavaScript.
+- Isolated HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0 and in the read-only PHP 8.5.13 setup. They verify the three rendered options, early script inclusion, standard navigation and empty and populated dashboard data. Chromium exercised theme changes, cross-context preferences, navigation, keyboard focus and sign-out at desktop and mobile widths, including 320 px. Four text contrast samples measured at least 7.73:1 in light mode and 8.11:1 in dark mode. The separate Node test checks prior preferences, unavailable storage and pageshow restoration.
+- The Flowbite gallery still needs its own appearance control and responsive design. The remaining legacy administration workflows and the full accessibility review also remain open.
+
 ### Editing images in the administration
 
 2026-12-03 · `ff806e8`
