@@ -331,11 +331,16 @@ function publishUpdateArtifact(
 
 function prepareFileCheckpoint(string $site, string $root, string $target, string $stagingReceipt, array $changes, bool $create): void
 {
-    $inventory = $originalFiles = $entries = [];
+    $inventory = $originalFiles = $entries = $legacyAdditions = [];
     foreach ($changes as $relative => $change) {
         $entry = existingSiteEntry($site, $relative);
         if ($change['operation'] === 'add' && $entry === 'absent') {
-            $entries[$relative] = ['before' => null, 'after' => $change['after']];
+            $parent = stat(dirname($site . '/' . $relative));
+            if ($parent === false) {
+                throw new RuntimeException('Could not identify the owner of the addition directory: ' . $relative);
+            }
+            $legacyAdditions[$relative] = ['before' => null, 'after' => $change['after']];
+            $entries[$relative] = $legacyAdditions[$relative] + ['mode' => 0644, 'uid' => $parent['uid'], 'gid' => $parent['gid']];
             continue;
         }
         if ($change['operation'] !== 'replace' || $entry !== 'file') {
@@ -370,6 +375,13 @@ function prepareFileCheckpoint(string $site, string $root, string $target, strin
     $checkpoint = $target . '.checkpoint';
     clearstatcache(true, $checkpoint);
     if (!$create || file_exists($checkpoint) || is_link($checkpoint)) {
+        // Checkpoints created for read-only inspection originally omitted addition metadata.
+        if ($legacyAdditions !== [] && is_dir($checkpoint) && !is_link($checkpoint)) {
+            $legacy = existingCheckpointReceipt($stagingReceipt, array_replace($entries, $legacyAdditions));
+            if (readUpdateReceipt($checkpoint) === $legacy) {
+                $receipt = $legacy;
+            }
+        }
         verifyIntegratedTarget($checkpoint, $receipt, $inventory, 'originals');
         if ($create) {
             syncUpdatePublication($root);
@@ -477,7 +489,7 @@ function recoveryFileState(string $site, string $path, array $checkpoint, ?strin
     if ($digest === null || ($digest !== $checkpoint['before'] && $digest !== $checkpoint['after'])) {
         return 'unexpected';
     }
-    if ($checkpoint['before'] !== null) {
+    if (isset($checkpoint['mode'])) {
         $metadata = stat($site . '/' . $path);
         if ($metadata === false || ($metadata['mode'] & 07777) !== $checkpoint['mode']
             || $metadata['uid'] !== $checkpoint['uid'] || $metadata['gid'] !== $checkpoint['gid']) {
@@ -487,125 +499,301 @@ function recoveryFileState(string $site, string $path, array $checkpoint, ?strin
     return $digest === $checkpoint['before'] ? 'before' : 'after';
 }
 
-function inspectUpdateRecovery(
+function verifyUpdateRecovery(
     string $site,
-    string $name,
+    string $target,
     array $report,
     array $verifiedDigests,
     array $original,
     array $expected,
     array $manifests,
+): array {
+    $checkpoint = $target . '.checkpoint';
+    $stageReceipt = readUpdateReceipt($target);
+    $backupReceipt = readUpdateReceipt($checkpoint);
+    $stage = json_decode($stageReceipt, true, flags: JSON_THROW_ON_ERROR);
+    $backup = json_decode($backupReceipt, true, flags: JSON_THROW_ON_ERROR);
+    if (($stage['format'] ?? null) !== 1 || ($stage['operation'] ?? null) !== 'existing-site-file-staging'
+        || ($stage['original'] ?? null) !== $report['original']
+        || ($stage['expectedTreeSha256'] ?? null) !== $report['expectedTreeSha256']
+        || ($stage['sourceIdentitySha256'] ?? null) !== updateSourceIdentity($site)
+        || !is_string($stage['sourceSnapshotSha256'] ?? null)
+        || preg_match('/\A[0-9a-f]{64}\z/', $stage['sourceSnapshotSha256']) !== 1) {
+        throw new RuntimeException('The staged receipt does not match the source, archive or expected suite.');
+    }
+    if (($backup['format'] ?? null) !== 1 || ($backup['operation'] ?? null) !== 'existing-site-file-checkpoint'
+        || ($backup['stagingReceiptSha256'] ?? null) !== hash('sha256', $stageReceipt)
+        || !is_array($stage['changes'] ?? null) || !is_array($backup['files'] ?? null)
+        || array_keys($stage['changes']) !== array_keys($backup['files'])) {
+        throw new RuntimeException('The checkpoint receipt does not match the staged update.');
+    }
+
+    $managed = array_column($manifests, null, 'path');
+    $payloadTree = $backupTree = $states = $normalizedChanges = $normalizedBackup = [];
+    $baseline = $report;
+    $beforeDigests = $verifiedDigests;
+    foreach ($stage['changes'] as $path => $change) {
+        $manifest = $managed[$path] ?? null;
+        $entry = $backup['files'][$path];
+        $stock = $original[$path] ?? null;
+        $before = $change['before'] ?? null;
+        $after = $change['after'] ?? null;
+        $hasMetadata = isset($entry['mode']) || isset($entry['uid']) || isset($entry['gid']);
+        $validMetadata = is_int($entry['mode'] ?? null) && $entry['mode'] >= 0 && $entry['mode'] <= 07777
+            && is_int($entry['uid'] ?? null) && $entry['uid'] >= 0
+            && is_int($entry['gid'] ?? null) && $entry['gid'] >= 0;
+        $recognized = is_string($before) && ($before === $stock
+            || isset($manifest['inputs'][$before]) || in_array($before, $manifest['replaceInputs'] ?? [], true));
+        if ($manifest === null || !isset($report['files'][$path]) || !is_string($after)
+            || $after !== $expected[$path] || $before === $after
+            || !is_array($change) || !array_key_exists('before', $change)
+            || !is_array($entry) || !array_key_exists('before', $entry)
+            || $before !== $entry['before'] || $after !== ($entry['after'] ?? null)
+            || !(($before === null && $stock === null && ($change['operation'] ?? null) === 'add'
+                    && (!$hasMetadata || ($validMetadata && $entry['mode'] === 0644)))
+                || ($recognized && ($change['operation'] ?? null) === 'replace' && $validMetadata))) {
+            throw new RuntimeException('An update artifact lists a file change outside the verified patch plan.');
+        }
+        $normalizedChanges[$path] = ['operation' => $change['operation'], 'before' => $before, 'after' => $after];
+        $normalizedBackup[$path] = ['before' => $before, 'after' => $after];
+        if ($validMetadata) {
+            $normalizedBackup[$path] += ['mode' => $entry['mode'], 'uid' => $entry['uid'], 'gid' => $entry['gid']];
+        }
+        addUpdateInventoryFile($payloadTree, $path, $after);
+        if ($before === null) {
+            $baseline['files'][$path] = 'suite-file-absent';
+            unset($beforeDigests[$path]);
+        } else {
+            addUpdateInventoryFile($backupTree, $path, $before);
+            $baseline['files'][$path] = $before === $stock ? 'original' : 'recognized-preimage';
+            $beforeDigests[$path] = $before;
+        }
+        $states[$path] = recoveryFileState($site, $path, $entry, $verifiedDigests[$path] ?? null);
+    }
+    ksort($payloadTree, SORT_STRING);
+    ksort($backupTree, SORT_STRING);
+    ksort($normalizedChanges, SORT_STRING);
+    ksort($normalizedBackup, SORT_STRING);
+    $snapshot = $stage['sourceSnapshotSha256'];
+    if ($stageReceipt !== existingStageReceipt($site, $report, $snapshot, $normalizedChanges)
+        || $backupReceipt !== existingCheckpointReceipt($stageReceipt, $normalizedBackup)) {
+        throw new RuntimeException('An update artifact receipt differs from the canonical format.');
+    }
+    verifyIntegratedTarget($target, $stageReceipt, $payloadTree, 'payload');
+    verifyIntegratedTarget($checkpoint, $backupReceipt, $backupTree, 'originals');
+
+    $baseline['counts'] = array_count_values($baseline['files']);
+    ksort($baseline['counts'], SORT_STRING);
+    ksort($beforeDigests, SORT_STRING);
+    $baseline['conflicts'] = false; // A staging receipt requires a conflict-free source.
+    $matches = hash('sha256', integrationJson([$baseline, $beforeDigests])) === $snapshot;
+    if ($matches) {
+        $complete = [];
+        foreach ($managed as $path => $manifest) {
+            $change = existingFileChange($baseline['files'][$path] ?? '', $beforeDigests[$path] ?? null, $expected[$path]);
+            if ($change !== null) {
+                $complete[$path] = $change;
+            }
+        }
+        ksort($complete, SORT_STRING);
+        if ($complete !== $normalizedChanges) {
+            throw new RuntimeException('The staged file changes do not cover the verified starting state.');
+        }
+    }
+    $counts = array_count_values($states);
+    ksort($counts, SORT_STRING);
+    $conflicts = !$matches || isset($counts['unexpected']) || isset($counts['metadata-conflict']);
+    return [[
+        'format' => 1,
+        'operation' => 'existing-site-recovery-inspection',
+        'stagingReceiptSha256' => hash('sha256', $stageReceipt),
+        'checkpointReceiptSha256' => hash('sha256', $backupReceipt),
+        'otherInspectedFilesMatch' => $matches,
+        'conflicts' => $conflicts,
+        'notInspected' => $report['notInspected'],
+        'counts' => (object) $counts,
+        'files' => (object) $states,
+    ], $normalizedBackup];
+}
+
+function publishManagedUpdateFile(string $root, string $target, string $contents, array $metadata, bool $add): void
+{
+    $temporary = tempnam($root, '.fourcms-live-');
+    if ($temporary === false || dirname($temporary) !== $root) {
+        if ($temporary !== false) {
+            unlink($temporary);
+        }
+        throw new RuntimeException('Could not create a private temporary file for the update.');
+    }
+    try {
+        $stream = fopen($temporary, 'r+b');
+        if ($stream === false) {
+            throw new RuntimeException('Could not open the private update file.');
+        }
+        try {
+            $current = fstat($stream);
+            if ($current === false || fwrite($stream, $contents) !== strlen($contents)
+                || ($current['uid'] !== $metadata['uid'] && !chown($temporary, $metadata['uid']))
+                || ($current['gid'] !== $metadata['gid'] && !chgrp($temporary, $metadata['gid']))
+                || !chmod($temporary, $metadata['mode']) || !fflush($stream) || !fsync($stream)) {
+                throw new RuntimeException('Could not synchronize the managed file or preserve its metadata: ' . basename($target));
+            }
+            $saved = fstat($stream);
+            if ($saved === false || ($saved['mode'] & 07777) !== $metadata['mode']
+                || $saved['uid'] !== $metadata['uid'] || $saved['gid'] !== $metadata['gid']) {
+                throw new RuntimeException('The staged file metadata does not match the requested state: ' . basename($target));
+            }
+        } finally {
+            fclose($stream);
+        }
+        if (!($add ? link($temporary, $target) : rename($temporary, $target))) {
+            throw new RuntimeException('Could not publish the managed file on the same filesystem: ' . basename($target));
+        }
+    } finally {
+        if (is_file($temporary)) {
+            unlink($temporary);
+        }
+    }
+    syncUpdateDirectory(dirname($target));
+    syncUpdateDirectory($root);
+}
+
+function verifyUpdateMounts(string $root, array $parents): void
+{
+    if ($parents === []) {
+        return;
+    }
+    $probe = tempnam($root, '.fourcms-mount-');
+    if ($probe === false || dirname($probe) !== $root) {
+        if ($probe !== false) {
+            unlink($probe);
+        }
+        throw new RuntimeException('Could not create an empty mount test file.');
+    }
+    try {
+        // A hard link proves both paths share a mount. PHP rename may otherwise
+        // copy on EXDEV even when both directories have the same device ID.
+        foreach (array_keys($parents) as $parent) {
+            $link = $parent . '/' . basename($probe);
+            if (!link($probe, $link)) {
+                throw new RuntimeException('The private staging directory and target must share the same writable mount.');
+            }
+            if (!unlink($link)) {
+                throw new RuntimeException('Could not remove the empty target mount test file.');
+            }
+        }
+    } finally {
+        unlink($probe);
+    }
+}
+
+function changeManagedFiles(string $site, string $root, string $artifact, array $states, array $entries, bool $activate): int
+{
+    $required = $activate ? 'before' : 'after';
+    $rootStat = stat($root);
+    if ($rootStat === false) {
+        throw new RuntimeException('Could not identify the private update filesystem.');
+    }
+    $parents = $writingParents = [];
+    foreach ($states as $path => $state) {
+        if (!isset($entries[$path]['mode'])) {
+            throw new RuntimeException('Use a new staging name and checkpoint with addition metadata before changing files.');
+        }
+        $parent = dirname($site . '/' . $path);
+        $parents[$parent] = true;
+        if ($state === $required) {
+            $metadata = stat($parent);
+            if ($metadata === false || $metadata['dev'] !== $rootStat['dev'] || !is_writable($parent)) {
+                throw new RuntimeException('A target directory is not writable on the private update filesystem: ' . dirname($path));
+            }
+            if ($activate && $entries[$path]['before'] === null
+                && ($metadata['uid'] !== $entries[$path]['uid'] || $metadata['gid'] !== $entries[$path]['gid'])) {
+                throw new RuntimeException('The owner or group of an addition directory changed since the checkpoint: ' . dirname($path));
+            }
+            $writingParents[$parent] = true;
+        }
+    }
+    verifyUpdateMounts($root, $writingParents);
+    $changed = 0;
+    foreach ($states as $path => $state) {
+        if ($state !== $required) {
+            continue;
+        }
+        $entry = $entries[$path];
+        $destination = $site . '/' . $path;
+        $additional = $entry['before'] === null;
+        $desired = $entry[$activate ? 'after' : 'before'];
+        $contents = null;
+        if ($desired !== null) {
+            $source = $activate ? $artifact . '/payload/' : $artifact . '.checkpoint/originals/';
+            $contents = file_get_contents($source . $path);
+            if ($contents === false || hash('sha256', $contents) !== $desired) {
+                throw new RuntimeException('A verified input changed before the operation: ' . $path);
+            }
+        }
+        clearstatcache(true);
+        $digest = existingSiteEntry($site, $path) === 'file' ? hash_file('sha256', $destination) : false;
+        if (recoveryFileState($site, $path, $entry, $digest === false ? null : $digest) !== $required) {
+            throw new RuntimeException('The managed file changed before the operation: ' . $path);
+        }
+        if ($contents === null) {
+            if (!unlink($destination)) {
+                throw new RuntimeException('Could not remove the verified update addition: ' . $path);
+            }
+            syncUpdateDirectory(dirname($destination));
+        } else {
+            publishManagedUpdateFile($root, $destination, $contents, $entry, $additional);
+        }
+        $changed++;
+    }
+    // A repeat may find a file published by a run interrupted before its directory sync.
+    foreach (array_keys($parents) as $parent) {
+        syncUpdateDirectory($parent);
+    }
+    syncUpdateDirectory($root);
+    return $changed;
+}
+
+function processUpdateRecovery(
+    string $site,
+    string $name,
+    string $mode,
+    array $original,
+    array $expected,
+    array $manifests,
+    string $archiveDigest,
 ): bool {
     $root = updateArtifactRoot($site, false);
     $target = $root . '/' . $name;
-    $checkpoint = $target . '.checkpoint';
+    $inspect = $mode === '--inspect-recovery';
     $lock = fopen($root, 'r');
     try {
-        if ($lock === false || !flock($lock, LOCK_SH)) {
+        if ($lock === false || !flock($lock, $inspect ? LOCK_SH : LOCK_EX)) {
             throw new RuntimeException('Could not lock the update staging directory.');
         }
-        $stageReceipt = readUpdateReceipt($target);
-        $backupReceipt = readUpdateReceipt($checkpoint);
-        $stage = json_decode($stageReceipt, true, flags: JSON_THROW_ON_ERROR);
-        $backup = json_decode($backupReceipt, true, flags: JSON_THROW_ON_ERROR);
-        if (($stage['format'] ?? null) !== 1 || ($stage['operation'] ?? null) !== 'existing-site-file-staging'
-            || ($stage['original'] ?? null) !== $report['original']
-            || ($stage['expectedTreeSha256'] ?? null) !== $report['expectedTreeSha256']
-            || ($stage['sourceIdentitySha256'] ?? null) !== updateSourceIdentity($site)
-            || !is_string($stage['sourceSnapshotSha256'] ?? null)
-            || preg_match('/\A[0-9a-f]{64}\z/', $stage['sourceSnapshotSha256']) !== 1) {
-            throw new RuntimeException('The staged receipt does not match the source, archive or expected suite.');
+        [$report, $digests] = existingSitePreflight($site, $original, $expected, $manifests, $archiveDigest);
+        [$result, $entries] = verifyUpdateRecovery($site, $target, $report, $digests, $original, $expected, $manifests);
+        if ($inspect || $result['conflicts']) {
+            fwrite(STDOUT, integrationJson($result));
+            return !$result['conflicts'];
         }
-        if (($backup['format'] ?? null) !== 1 || ($backup['operation'] ?? null) !== 'existing-site-file-checkpoint'
-            || ($backup['stagingReceiptSha256'] ?? null) !== hash('sha256', $stageReceipt)
-            || !is_array($stage['changes'] ?? null) || !is_array($backup['files'] ?? null)
-            || array_keys($stage['changes']) !== array_keys($backup['files'])) {
-            throw new RuntimeException('The checkpoint receipt does not match the staged update.');
-        }
-
-        $managed = array_column($manifests, null, 'path');
-        $payloadTree = $backupTree = $states = $normalizedChanges = $normalizedBackup = [];
-        $baseline = $report;
-        $beforeDigests = $verifiedDigests;
-        foreach ($stage['changes'] as $path => $change) {
-            $manifest = $managed[$path] ?? null;
-            $entry = $backup['files'][$path];
-            $stock = $original[$path] ?? null;
-            $before = $change['before'] ?? null;
-            $after = $change['after'] ?? null;
-            $recognized = is_string($before) && ($before === $stock
-                || isset($manifest['inputs'][$before]) || in_array($before, $manifest['replaceInputs'] ?? [], true));
-            if ($manifest === null || !isset($report['files'][$path]) || !is_string($after)
-                || $after !== $expected[$path] || $before === $after
-                || !is_array($change) || !array_key_exists('before', $change)
-                || !is_array($entry) || !array_key_exists('before', $entry)
-                || $before !== $entry['before'] || $after !== ($entry['after'] ?? null)
-                || !(($before === null && $stock === null && ($change['operation'] ?? null) === 'add')
-                    || ($recognized && ($change['operation'] ?? null) === 'replace'
-                        && is_int($entry['mode'] ?? null) && $entry['mode'] >= 0 && $entry['mode'] <= 07777
-                        && is_int($entry['uid'] ?? null) && $entry['uid'] >= 0
-                        && is_int($entry['gid'] ?? null) && $entry['gid'] >= 0))) {
-                throw new RuntimeException('An update artifact lists a file change outside the verified patch plan.');
+        $activate = $mode === '--activate-existing';
+        try {
+            $changed = changeManagedFiles($site, $root, $target, (array) $result['files'], $entries, $activate);
+            clearstatcache(true);
+            [$report, $digests] = existingSitePreflight($site, $original, $expected, $manifests, $archiveDigest);
+            [$final] = verifyUpdateRecovery($site, $target, $report, $digests, $original, $expected, $manifests);
+            if ($final['conflicts'] || array_diff((array) $final['files'], [$activate ? 'after' : 'before']) !== []) {
+                throw new RuntimeException('The resulting managed file state did not verify.');
             }
-            $normalizedChanges[$path] = ['operation' => $change['operation'], 'before' => $before, 'after' => $after];
-            $normalizedBackup[$path] = ['before' => $before, 'after' => $after];
-            addUpdateInventoryFile($payloadTree, $path, $after);
-            if ($before === null) {
-                $baseline['files'][$path] = 'suite-file-absent';
-                unset($beforeDigests[$path]);
-            } else {
-                addUpdateInventoryFile($backupTree, $path, $before);
-                $baseline['files'][$path] = $before === $stock ? 'original' : 'recognized-preimage';
-                $beforeDigests[$path] = $before;
-                $normalizedBackup[$path] += ['mode' => $entry['mode'], 'uid' => $entry['uid'], 'gid' => $entry['gid']];
-            }
-            $states[$path] = recoveryFileState($site, $path, $entry, $verifiedDigests[$path] ?? null);
+        } catch (RuntimeException $exception) {
+            throw new RuntimeException($exception->getMessage()
+                . ' Use --inspect-recovery to check the resulting file state before retrying.', previous: $exception);
         }
-        ksort($payloadTree, SORT_STRING);
-        ksort($backupTree, SORT_STRING);
-        ksort($normalizedChanges, SORT_STRING);
-        ksort($normalizedBackup, SORT_STRING);
-        $snapshot = $stage['sourceSnapshotSha256'];
-        if ($stageReceipt !== existingStageReceipt($site, $report, $snapshot, $normalizedChanges)
-            || $backupReceipt !== existingCheckpointReceipt($stageReceipt, $normalizedBackup)) {
-            throw new RuntimeException('An update artifact receipt differs from the canonical format.');
-        }
-        verifyIntegratedTarget($target, $stageReceipt, $payloadTree, 'payload');
-        verifyIntegratedTarget($checkpoint, $backupReceipt, $backupTree, 'originals');
-
-        $baseline['counts'] = array_count_values($baseline['files']);
-        ksort($baseline['counts'], SORT_STRING);
-        ksort($beforeDigests, SORT_STRING);
-        $baseline['conflicts'] = false; // A staging receipt requires a conflict-free source.
-        $matches = hash('sha256', integrationJson([$baseline, $beforeDigests])) === $snapshot;
-        if ($matches) {
-            $complete = [];
-            foreach ($managed as $path => $manifest) {
-                $change = existingFileChange($baseline['files'][$path] ?? '', $beforeDigests[$path] ?? null, $expected[$path]);
-                if ($change !== null) {
-                    $complete[$path] = $change;
-                }
-            }
-            ksort($complete, SORT_STRING);
-            if ($complete !== $normalizedChanges) {
-                throw new RuntimeException('The staged file changes do not cover the verified starting state.');
-            }
-        }
-        $counts = array_count_values($states);
-        ksort($counts, SORT_STRING);
-        $conflicts = !$matches || isset($counts['unexpected']) || isset($counts['metadata-conflict']);
-        fwrite(STDOUT, integrationJson([
-            'format' => 1,
-            'operation' => 'existing-site-recovery-inspection',
-            'stagingReceiptSha256' => hash('sha256', $stageReceipt),
-            'checkpointReceiptSha256' => hash('sha256', $backupReceipt),
-            'otherInspectedFilesMatch' => $matches,
-            'conflicts' => $conflicts,
-            'notInspected' => $report['notInspected'],
-            'counts' => (object) $counts,
-            'files' => (object) $states,
-        ]));
-        return !$conflicts;
+        $final['operation'] = $activate ? 'existing-site-file-activation' : 'existing-site-file-rollback';
+        $final['changed'] = $changed;
+        fwrite(STDOUT, integrationJson($final));
+        return true;
     } finally {
         if (is_resource($lock)) {
             fclose($lock);
@@ -668,13 +856,13 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
         ksort($patches, SORT_STRING);
         $archiveDigest = hash('sha256', $archive);
         if ($existing !== null) {
+            if (in_array($mode, ['--inspect-recovery', '--activate-existing', '--rollback-existing'], true)) {
+                return processUpdateRecovery($existing, $name, $mode, $original, $expected, $manifests, $archiveDigest);
+            }
             [$report, $verifiedDigests] = existingSitePreflight($existing, $original, $expected, $manifests, $archiveDigest);
             if ($mode === '--inspect-existing') {
                 fwrite(STDOUT, integrationJson($report));
                 return !$report['conflicts'];
-            }
-            if ($mode === '--inspect-recovery') {
-                return inspectUpdateRecovery($existing, $name, $report, $verifiedDigests, $original, $expected, $manifests);
             }
             stageExistingSite($existing, $name, $mode, $report, $verifiedDigests, $plan, $site, $expected);
             return true;
@@ -729,6 +917,7 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
 $mode = $argv[2] ?? '';
 $namedExistingMode = in_array($mode, [
     '--stage-existing', '--verify-existing', '--checkpoint-existing', '--verify-checkpoint', '--inspect-recovery',
+    '--activate-existing', '--rollback-existing',
 ], true);
 $sitePath = $mode === '--inspect-existing' || $namedExistingMode ? ($argv[3] ?? null) : null;
 $name = $namedExistingMode ? ($argv[4] ?? '') : ($argv[3] ?? '');
@@ -738,7 +927,7 @@ if (!(($argc === 3 && $mode === '--plan')
     || ($argc === 4 && $mode === '--inspect-existing' && $sitePath !== '')
     || ($argc === 4 && $namedMode && $validName)
     || ($argc === 5 && $namedExistingMode && $sitePath !== '' && $validName))) {
-    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME | --inspect-recovery SITE_DIRECTORY NAME)\n");
+    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME | --inspect-recovery SITE_DIRECTORY NAME | --activate-existing SITE_DIRECTORY NAME | --rollback-existing SITE_DIRECTORY NAME)\n");
     exit(2);
 }
 

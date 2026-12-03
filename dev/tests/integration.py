@@ -167,6 +167,9 @@ def check_existing_staging(scripts, archive, site):
     def inspect_recovery(status=0):
         return json.loads(run(scripts, "integrate.php", archive, "--inspect-recovery", site, name, status=status))
 
+    def run_update(mode, status=0):
+        return json.loads(run(scripts, "integrate.php", archive, mode, site, name, status=status))
+
     assert "configuration file" in stage(status=1)
     assert not target.exists()
     config = site / "config.php"
@@ -180,6 +183,9 @@ def check_existing_staging(scripts, archive, site):
     config.write_text("<?php throw new RuntimeException('DO NOT LOAD CONFIG');")
     custom.write_text("custom template")
     media.write_text("untracked media")
+    executable = site / "admin/admin_functions.php"
+    original_mode = executable.stat().st_mode & 0o7777
+    executable.chmod(0o750)
     before = {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()}
     before_modes = {path: path.stat().st_mode & 0o7777 for path in before}
     try:
@@ -234,7 +240,9 @@ def check_existing_staging(scripts, archive, site):
         for path, entry in recovery["files"].items():
             assert entry["after"] == changes[path]["after"]
             if changes[path]["operation"] == "add":
-                assert entry == {"before": None, "after": changes[path]["after"]}
+                parent = (site / path).parent.stat()
+                assert entry == {"before": None, "after": changes[path]["after"],
+                                 "mode": 0o644, "uid": parent.st_uid, "gid": parent.st_gid}
                 continue
             metadata = (site / path).stat()
             assert entry["mode"] == before_modes[site / path]
@@ -252,6 +260,24 @@ def check_existing_staging(scripts, archive, site):
         omitted_payload = payload / added
         omitted_bytes = omitted_payload.read_bytes()
         try:
+            changed_parent = json.loads(backup_bytes)
+            changed_parent["files"][added]["uid"] += 1
+            checkpoint_receipt.write_text(json.dumps(changed_parent, indent=4) + "\n")
+            assert "addition directory changed since the checkpoint" in run(
+                scripts, "integrate.php", archive, "--activate-existing", site, name, status=1)
+            assert {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()} == before
+
+            legacy = json.loads(backup_bytes)
+            for entry in legacy["files"].values():
+                if entry["before"] is None:
+                    for field in ("mode", "uid", "gid"):
+                        entry.pop(field)
+            checkpoint_receipt.write_text(json.dumps(legacy, indent=4) + "\n")
+            assert "Verified existing-site file checkpoint" in verify_checkpoint()
+            assert inspect_recovery()["counts"] == initial_recovery["counts"]
+            assert "checkpoint with addition metadata" in run(
+                scripts, "integrate.php", archive, "--activate-existing", site, name, status=1)
+
             checkpoint_receipt.write_bytes(backup_bytes.replace(b'"format": 1,', b'"format": 1,\n    "format": 1,', 1))
             assert "canonical format" in run(
                 scripts, "integrate.php", archive, "--inspect-recovery", site, name, status=1)
@@ -282,6 +308,7 @@ def check_existing_staging(scripts, archive, site):
         wrong_mode = inspect_recovery(status=1)
         assert wrong_mode["files"][changed] == "metadata-conflict"
         assert wrong_mode["otherInspectedFilesMatch"] and wrong_mode["conflicts"]
+        assert run_update("--activate-existing", status=1) == wrong_mode
         source.chmod(before_modes[source])
         backup = saved / changed
         original = source.read_bytes()
@@ -297,6 +324,8 @@ def check_existing_staging(scripts, archive, site):
             edited = inspect_recovery(status=1)
             assert edited["files"][changed] == "unexpected"
             assert edited["otherInspectedFilesMatch"] and edited["conflicts"]
+            assert run_update("--rollback-existing", status=1) == edited
+            assert source.read_bytes() == b"custom edit"
             assert "conflict-free existing-site preflight" in verify(status=1)
             assert "conflict-free existing-site preflight" in run(
                 scripts, "integrate.php", archive, "--stage-existing", site, "conflict", status=1)
@@ -304,10 +333,15 @@ def check_existing_staging(scripts, archive, site):
             source.write_bytes((payload / changed).read_bytes())
             assert "files were preserved" in verify(status=1)
             shutil.copyfile(payload / added, site / added)
+            (site / added).chmod(0o644)
             partial = inspect_recovery()
             assert partial["counts"] == {"after": 2, "before": len(changes) - 2}
             assert partial["files"][changed] == partial["files"][added] == "after"
             assert not partial["conflicts"] and partial["otherInspectedFilesMatch"]
+            (site / added).chmod(0o744)
+            assert run_update("--rollback-existing", status=1)["files"][added] == "metadata-conflict"
+            assert (site / added).read_bytes() == (payload / added).read_bytes()
+            (site / added).chmod(0o644)
 
             other = site / "README.md"
             other_bytes = other.read_bytes()
@@ -316,8 +350,11 @@ def check_existing_staging(scripts, archive, site):
                 drift = inspect_recovery(status=1)
                 assert not drift["otherInspectedFilesMatch"] and drift["conflicts"]
                 assert drift["counts"] == partial["counts"]
+                assert run_update("--activate-existing", status=1) == drift
             finally:
                 other.write_bytes(other_bytes)
+            assert run_update("--rollback-existing")["changed"] == 2
+            assert inspect_recovery() == initial_recovery
         finally:
             source.write_bytes(original)
             (site / added).unlink(missing_ok=True)
@@ -333,18 +370,34 @@ def check_existing_staging(scripts, archive, site):
         assert "Verified existing-site staging" in verify()
         assert not list(root.glob(".fourcms-stage-*"))
 
-        # Rehearse applying the files and recovering from the verified checkpoint.
+        # Resume a mixed update, then exercise the actual rollback and retry paths.
         try:
-            for path in changes:
+            for path in (changed, added):
                 shutil.copyfile(payload / path, site / path)
+            (site / added).chmod(0o644)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                activation = list(pool.map(lambda _: run_update("--activate-existing"), range(2)))
+            assert sorted(result["changed"] for result in activation) == [0, len(changes) - 2]
+            assert all(result["operation"] == "existing-site-file-activation" and not result["conflicts"]
+                       for result in activation)
             final = json.loads(run(scripts, "integrate.php", archive, "--inspect-existing", site))
             assert not final["conflicts"]
             assert all(final["files"][path] == "current" for path in changes)
+            assert executable.stat().st_mode & 0o7777 == 0o750
             assert inspect_recovery()["counts"] == {"after": len(changes)}
             assert all(digest(path.read_bytes()) == before[path] for path in (config, custom, media))
             assert not any(path.exists() for path in removed)
             assert "files were preserved" in verify_checkpoint(status=1)
+            rollback = run_update("--rollback-existing")
+            assert rollback["operation"] == "existing-site-file-rollback"
+            assert rollback["changed"] == len(changes) and rollback["counts"] == {"before": len(changes)}
+            assert run_update("--rollback-existing")["changed"] == 0
+            assert {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()} == before
+            assert {path: path.stat().st_mode & 0o7777 for path in before} == before_modes
+            assert "Verified existing-site file checkpoint" in verify_checkpoint()
+            assert inspect_recovery() == initial_recovery
         finally:
+            # Keep the fixture usable after a failed assertion so cleanup does not hide the failure.
             for path, entry in recovery["files"].items():
                 if entry["before"] is not None:
                     shutil.copyfile(saved / path, site / path)
@@ -355,6 +408,7 @@ def check_existing_staging(scripts, archive, site):
         assert "Verified existing-site file checkpoint" in verify_checkpoint()
         assert inspect_recovery() == initial_recovery
     finally:
+        executable.chmod(original_mode)
         for path, contents in removed.items():
             path.write_bytes(contents)
         for path in (config, custom, media):
@@ -526,4 +580,4 @@ if __name__ == "__main__":
         raise SystemExit("Usage: python3 dev/tests/integration.py ORIGINAL.zip")
     with tempfile.TemporaryDirectory(prefix="fourcms-integration-") as directory:
         check(Path(sys.argv[1]).resolve(strict=True), Path(directory))
-    print("Archive, fresh integration, staging, checkpoint and interrupted-update inspection checks passed.")
+    print("Archive, fresh integration, staging, checkpoint, inspection, activation and rollback checks passed.")
