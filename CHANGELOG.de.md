@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Sicherung verwalteter Dateien vor der Aktualisierung einer bestehenden Galerie
+
+2026-12-03 · `b15f4a5`
+
+- `--checkpoint-existing` und `--verify-checkpoint` prüfen den Ausgangsstand und das vorbereitete Dateipaket erneut und erstellen oder verifizieren die zugehörige private Sicherung. Das Sicherungsprotokoll ist an das Staging-Protokoll gebunden und erfasst bei geplanten Ersetzungen die exakte Ausgangsprüfsumme, den Modus und die numerischen Kennungen für Eigentümer und Gruppe. Für geplante Ergänzungen gibt es keine Ausgangskopie. [Integrationsanleitung](docs/INTEGRATION.de.md#dateisicherung-vor-der-aktivierung-erstellen-und-prüfen)
+- Sicherung und Staging verwenden dieselbe Sperre. Der Befehl prüft die gespeicherten Dateien und synchronisiert sie und ihre Verzeichnisse vor dem Umbenennen auf demselben Dateisystem. Anschließend synchronisiert er das Veröffentlichungsverzeichnis und seine Eltern. Eine vorhandene Sicherung bleibt erhalten, wenn sich Quelle, Paket oder Sicherung nicht mehr verifizieren lassen. Konfiguration, Medien und Datenbank benötigen separate Sicherungen.
+- Die CLI-Regressionstests bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Nach dem Kopieren des Pakets stellte der Test gesicherte Bytes und Modi wieder her und entfernte die hinzugefügten Dateien. Er glich den gesamten Dateibestand mit dem Ausgangszustand ab und prüfte die Sicherung erneut. Weitere Fälle waren parallele Sicherungsaufrufe, veränderte Sicherungsdateien, geänderte Dateimodi und ein manipuliertes Staging-Paket. Bei der aktuellen Demo waren keine Dateiänderungen nötig. Der Prüfbefehl ist für den Stand vor dem Update vorgesehen. Automatisierte Aktivierung und Wiederherstellung nach einer Unterbrechung bleiben offen.
+
 ### Private Vorbereitung von Dateiänderungen für bestehende Galerien
 
 2026-12-03 · `c9de4e1`

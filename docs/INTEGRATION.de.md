@@ -48,3 +48,16 @@ Nach erfolgreicher Prüfung stellt der Befehl `.local/updates/modernization-run1
 Beim Verifizieren wiederholt der Befehl die Dateiprüfung und vergleicht Protokoll und Dateipaket mit dem neu berechneten Ergebnis. Ein erneuter Aufruf zur Vorbereitung mit demselben Namen prüft und verwendet ein gleiches Ergebnis wieder. Wenn sich der Quellstand oder das Dateipaket geändert hat, bleibt das vorhandene Ergebnis erhalten. Verwende einen neuen Namen für einen neuen Plan. Ein hart beendeter Prozess kann ein verstecktes Verzeichnis mit dem Namensmuster `.fourcms-stage-*` hinterlassen. Prüfe vor dem Entfernen, ob der zugehörige Prozess beendet wurde.
 
 Die Vorbereitung erzeugt ein privates Dateipaket. Die Quelle bleibt an ihrem Ort. Die produktive Aktivierung setzt separate verifizierte Sicherungen, Prüfungen von Datenbank und Konfiguration sowie Verfahren zur Wiederherstellung voraus. Halte die vorbereiteten Dateien außerhalb von Webroots und öffentlichen Alias-Pfaden.
+
+## Dateisicherung vor der Aktivierung erstellen und prüfen
+
+```sh
+php dev/integrate.php /path/to/4images1.11.zip --checkpoint-existing /path/to/gallery modernization-run1
+php dev/integrate.php /path/to/4images1.11.zip --verify-checkpoint /path/to/gallery modernization-run1
+```
+
+Verwende dieselbe Quelle und denselben Namen wie bei der Vorbereitung. Beide Aufrufe prüfen den Ausgangsstand und das vorbereitete Dateipaket erneut. Die Vorbereitung und das Erstellen der Sicherung verwenden dieselbe Updatesperre. Die Quelle muss während der gesamten Prüfung stabil bleiben.
+
+Die Sicherung liegt neben dem vorbereiteten Paket unter `.local/updates/modernization-run1.checkpoint`. Im Verzeichnis `originals` liegen die Ausgangsdateien für jeden geplanten Ersatz. Das Protokoll bindet die Sicherung per SHA-256 an das Staging-Protokoll und erfasst je ersetzter Datei den Modus sowie die numerischen Kennungen für Eigentümer und Gruppe. Für eine Ergänzung erfasst es, dass die Ausgangsdatei fehlt. Bei einem Wiederholungsaufruf wird eine vorhandene Sicherung geprüft. Änderungen an Quelle, Dateipaket, Sicherung oder erfassten Metadaten der Ausgangsdateien verhindern die Wiederverwendung. Die vorhandene Sicherung bleibt erhalten. Das lokale Dateisystem muss die Synchronisierung von Dateien und Verzeichnissen unterstützen. Der Befehl synchronisiert Dateien und Verzeichniseinträge, bevor er die erfolgreiche Erstellung meldet.
+
+Die Sicherung erfasst nur die verwalteten Dateien aus dem vorbereiteten Update. Halte sie gemeinsam mit dem Paket privat. Bewahre das getrennte Wiederherstellungspaar aus Datenbank und Medien sowie die Sicherungen von Konfiguration und Deployment auf. Der Prüfbefehl setzt den Stand vor dem Update voraus. Automatisierte Aktivierung und Wiederherstellung nach einer unterbrochenen Bereitstellung brauchen noch einen eigenen Ablauf.
