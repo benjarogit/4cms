@@ -594,6 +594,11 @@ html.dark .fourcms-gallery {
     list-style: none;
 }
 
+.fourcms-gallery-home .fourcms-gallery-section .fourcms-gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: clamp(.75rem, 1.4vw, 1.125rem);
+}
+
 .fourcms-gallery .fourcms-gallery-grid > li,
 .fourcms-gallery .fourcms-gallery-category-grid > li {
     min-width: 0;
