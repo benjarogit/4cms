@@ -70,6 +70,9 @@ function verifyIntegratedTarget(string $target, string $receipt, array $expected
 function integrate(string $archivePath, string $mode, ?string $name): void
 {
     $archive = readVerifiedArchive($archivePath);
+    if (!class_exists(ZipArchive::class)) {
+        throw new RuntimeException('Enable the PHP zip extension for staging.');
+    }
     $target = $stage = $lock = null;
     try {
         $parent = realpath(sys_get_temp_dir());

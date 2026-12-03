@@ -102,6 +102,9 @@ function prepare(string $archivePath, bool $verifyOnly): void
     if (!class_exists(ZipArchive::class)) {
         throw new RuntimeException('Enable the PHP zip extension for staging.');
     }
+    if (!class_exists(ZipArchive::class)) {
+        throw new RuntimeException('Enable the PHP zip extension for staging.');
+    }
 
     $local = dirname(__DIR__) . '/.local';
     if (is_link($local) || (!is_dir($local) && !mkdir($local, 0700) && !is_dir($local))) {
