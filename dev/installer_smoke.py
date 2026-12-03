@@ -156,6 +156,53 @@ def check_public_search(request, query):
               f" UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 
 
+def check_public_account(request, password):
+    jar = "/tmp/public-gallery-account.cookies"
+    status, sign_in, _ = request("/login.php?url=search.php%3Fshow_result%3D1", jar=jar)
+    token = FormValue("__csrf", sign_in).value
+    destination = FormValue("url", sign_in).value
+    require(status == 200 and token and destination == "search.php?show_result=1" and '<h1>Log In</h1>' in sign_in
+            and 'autocomplete="username"' in sign_in and 'autocomplete="current-password"' in sign_in
+            and "action=lostpassword" in sign_in and "register.php" in sign_in,
+            "The public sign-in page did not expose its labeled form or account links.")
+    status, _, _ = request("/login.php", {"user_name": "fixtureadmin", "user_password": password}, jar=jar)
+    require(status == 403, "The public login accepted a POST without a valid form token.")
+    status, error, _ = request("/login.php", {
+        "user_name": "fixtureadmin", "user_password": "fixture-invalid-password", "__csrf": token, "url": destination,
+    }, jar=jar)
+    require(status == 200 and "You have specified an invalid username or password." in error
+            and 'value="fixtureadmin"' in error and "fixture-invalid-password" not in error,
+            "The sign-in error did not retain only the username.")
+    fresh_token = FormValue("__csrf", error).value
+    retained_destination = FormValue("url", error).value
+    require(retained_destination == destination, "A rejected sign-in lost the intended gallery page.")
+    status, _, location = request("/login.php", {
+        "user_name": "fixtureadmin", "user_password": password, "__csrf": fresh_token, "url": retained_destination,
+    }, jar=jar, header="location")
+    require(status in (302, 303) and "search.php?show_result=1" in location,
+            "A valid public login did not return to the requested gallery route.")
+
+    jar = "/tmp/public-gallery-registration.cookies"
+    status, agreement, _ = request("/register.php", jar=jar)
+    token = FormValue("__csrf", agreement).value
+    require(status == 200 and token and 'class="fourcms-gallery-account-page"' in agreement
+            and 'name="action" value="register"' in agreement and 'name="user_password"' not in agreement,
+            "The registration agreement did not lead to the account form.")
+    status, form, _ = request("/register.php", {"action": "register", "__csrf": token}, jar=jar)
+    token = FormValue("__csrf", form).value
+    require(status == 200 and token and 'autocomplete="new-password"' in form
+            and 'type="email"' in form and 'data-gallery-captcha-refresh' in form,
+            "The registration form did not preserve the account and verification controls.")
+    status, rejected, _ = request("/register.php", {
+        "action": "register", "user_name": "Registration draft", "user_email": "draft@example.invalid",
+        "user_password": "fixture-registration-password", "captcha": "", "__csrf": token,
+    }, jar=jar)
+    require(status == 200 and "Please enter the verification code." in rejected
+            and 'value="Registration draft"' in rejected and 'value="draft@example.invalid"' in rejected
+            and "fixture-registration-password" not in rejected,
+            "A registration error did not retain the non-password form values.")
+
+
 def check_public_lightbox(request, query, password):
     jar = "/tmp/public-gallery-lightbox.cookies"
     query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
@@ -1548,6 +1595,10 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             })
             require(download_status == 200 and downloaded == config and download_cache == "no-store",
                     "The configuration download changed or exposed the caching policy.")
+            if recovery:
+                # Exercise the real CAPTCHA request and validation with a known answer in this disposable site.
+                require(downloaded.endswith("?>"), "Fixture config did not end with a PHP closing tag.")
+                downloaded = downloaded[:-2] + "$captcha_chars = 'b';\n?>"
             with config_path.open("x", encoding="utf-8") as file:
                 file.write(downloaded)
             config_path.chmod(0o644)
@@ -1579,6 +1630,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        check_public_account(request, admin_password)
         if read_only:
             config_contents = config_path.read_text(encoding="utf-8")
             require(config_contents.endswith("?>"), "Fixture config did not end with a PHP closing tag.")
@@ -1677,8 +1729,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
 
         query(f"UPDATE fixture_users SET user_password = '{legacy}' WHERE user_id = 1;")
         remember_jar = "/tmp/password-remember.cookies"
+        login_status, login_form, _ = request("/login.php", jar=remember_jar)
+        login_csrf = FormValue("__csrf", login_form).value
+        require(login_status == 200 and login_csrf, "Gallery sign-in did not provide a CSRF token.")
         require(request("/login.php", {
-            "user_name": "fixtureadmin", "user_password": legacy_password, "auto_login": "1",
+            "user_name": "fixtureadmin", "user_password": legacy_password, "auto_login": "1", "__csrf": login_csrf,
         }, jar=remember_jar)[0] == 302, "Gallery sign-in did not complete.")
         upgraded = query(password_query)
         require(upgraded.startswith("$argon2id$"), "Gallery sign-in did not migrate the legacy hash.")
@@ -1713,7 +1768,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             route = "/member.php"
             status, body, _ = request(route + "?action=lostpassword", jar=jar)
             csrf = FormValue("__csrf", body).value
-            require(status == 200 and csrf, "Recovery request form was missing.")
+            require(status == 200 and csrf and 'class="fourcms-gallery-account-page"' in body
+                    and 'autocomplete="email"' in body, "Recovery request form was missing.")
             form = {"action": "sendpassword", "user_email": "fixture@example.invalid"}
             require(request(route, form, jar=jar)[0] == 403 and not mails(), "A request without CSRF sent mail.")
             form["__csrf"] = csrf
@@ -1727,8 +1783,10 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                     "An ambiguous mailbox was accepted for recovery.")
             query("UPDATE fixture_users SET user_email = 'distinct@example.invalid' WHERE user_id = 99;")
             form["user_email"] = "FIXTURE@example.invalid"
-            status, body, cache = request(route, form, jar=jar)
-            require(status == 200 and generic in body and cache == "no-store" and len(mails()) == 1
+            localized_route = route + "?l=spanish"
+            status, body, cache = request(localized_route, form, jar=jar)
+            spanish_generic = "Si la dirección corresponde a una cuenta activa, recibirás un enlace."
+            require(status == 200 and spanish_generic in body and cache == "no-store" and len(mails()) == 1
                     and query(password_query) == changed, "Request did not preserve the current password.")
             message = execute(["docker", "exec", web, "cat", mails()[0]])
             link = re.search(r"https://4cms[.]localhost:8411/member[.]php[?]action=passwordreset&token=\S+", message)
@@ -1738,6 +1796,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                     "The account cooldown did not suppress a repeat mail.")
 
             target = urlsplit(link.group())
+            require(target.query.endswith("&l=spanish"), "The recovery link lost the selected language.")
             recovery_route = target.path + "?" + target.query
             query("UPDATE fixture_users SET user_email = 'updated@example.invalid' WHERE user_id = 1;")
             changed_mail = request(recovery_route, jar=jar)
@@ -1749,6 +1808,17 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             recovery_csrf = FormValue("recovery_csrf", body).value
             require(status == 200 and cache == "no-store" and token and recovery_csrf
                     and query(password_query) == changed, "Opening the link changed the current password.")
+            require('class="fourcms-recovery-main"' in body and "templates/default_960px/fourcms-gallery.css" in body
+                    and "<script" not in body, "The isolated recovery form did not use its local stylesheet.")
+            require('<html lang="es">' in body and 'action="member.php?l=spanish"' in body
+                    and 'href="login.php?l=spanish"' in body, "The reset page lost the selected language.")
+            reset_status, reset_body, policy = request(recovery_route, jar=jar, header="content-security-policy")
+            require(reset_status == 200 and "default-src 'none'" in policy and "style-src 'self'" in policy
+                    and "frame-ancestors 'none'" in policy, "The reset page lost its restrictive content policy.")
+            reset_status, reset_body, referrer = request(recovery_route, jar=jar, header="referrer-policy")
+            recovery_csrf = FormValue("recovery_csrf", reset_body).value
+            require(reset_status == 200 and referrer == "no-referrer" and recovery_csrf,
+                    "The reset page did not suppress the recovery URL in referrers.")
             expired = execute(
                 ["docker", "exec", "-i", web, "php", "-r",
                  """
@@ -1776,9 +1846,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
             confirmation["recovery_csrf"] = recovery_csrf
             require(request(route, confirmation, jar="/tmp/recovery-other-session.cookies")[0] == 403
                     and query(password_query) == changed, "A second session accepted the first session's CSRF token.")
-            status, body, _ = request(route, confirmation, jar=jar)
+            status, body, _ = request(localized_route, confirmation, jar=jar)
             recovered = query(password_query)
-            require(status == 200 and "Your password has been changed" in body
+            require(status == 200 and "Tu contraseña ha cambiado." in body
                     and recovered.startswith("$argon2id$") and recovered != changed and len(mails()) == 2,
                     "Confirmed recovery did not set and notify the new password.")
             status, previous_session, _ = request("/admin/index.php", jar="/tmp/profile-new.cookies")
@@ -1790,6 +1860,41 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                     and acp_login(new_password, "/tmp/recovery-new.cookies"),
                     "Recovery did not replace the authentication credential.")
             print("Recovery request, confirmation, cooldown, notification and session invalidation passed.")
+
+            if read_only:
+                try:
+                    jar = "/tmp/new-registration.cookies"
+                    status, agreement, _ = request("/register.php", jar=jar)
+                    csrf = FormValue("__csrf", agreement).value
+                    require(status == 200 and csrf, "Registration agreement did not render in the isolated fixture.")
+                    status, signup, _ = request("/register.php", {"action": "register", "__csrf": csrf}, jar=jar)
+                    csrf = FormValue("__csrf", signup).value
+                    require(status == 200 and csrf and 'id="captcha_input"' in signup,
+                            "Registration did not render the verification form.")
+                    captcha_status, captcha_image, _ = request("/captcha.php", jar=jar, binary=True)
+                    require(captcha_status == 200 and captcha_image, "Registration could not load its verification image.")
+                    account_password = secrets.token_hex(18)
+                    status, result, _ = request("/register.php", {
+                        "action": "register", "__csrf": csrf, "user_name": "New gallery fixture",
+                        "user_email": "new-gallery@example.invalid", "user_password": account_password, "captcha": "bbbbbb",
+                    }, jar=jar)
+                    row = query("SELECT user_level,user_password,user_activationkey FROM fixture_users "
+                                "WHERE user_name='New gallery fixture';")
+                    require(status == 200 and 'class="fourcms-gallery-account-page"' in result and row,
+                            "The registration form did not create an account.")
+                    level, password_hash, activation = row.split("\t")
+                    require(level == "1" and password_hash.startswith("$argon2id$") and activation,
+                            "Registration did not preserve the pending account and password storage.")
+                    require(any("To: new-gallery@example.invalid" in execute(["docker", "exec", web, "cat", path])
+                                for path in mails()), "Registration did not send its activation message.")
+                    status, _, _ = request("/register.php?" + urlencode({"action": "activate", "activationkey": activation}),
+                                           jar=jar)
+                    require(status == 200 and query("SELECT user_level FROM fixture_users "
+                                                   "WHERE user_name='New gallery fixture';") == "2",
+                            "The registration activation link did not activate the account.")
+                finally:
+                    query("DELETE FROM fixture_users WHERE user_name='New gallery fixture';")
+                print("Public registration and email activation passed in the isolated mail fixture.")
 
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout

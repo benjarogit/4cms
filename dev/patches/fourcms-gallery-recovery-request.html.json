@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/member_lostpassword.html",
+  "after": "e4317d582f33e49fb3412f7da7b225bc294e5e9befafd32a779d66f69b96264a",
+  "source": "fourcms-gallery-recovery-request.html",
+  "replaceInputs": [
+    "738983bb4b1ca6f0d19cb1e30918191a915f4a5ea3f0d0cf72c59be0fe5e37fa"
+  ]
+}

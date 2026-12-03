@@ -1,0 +1,68 @@
+.fourcms-recovery {
+    --recovery-canvas: light-dark(#f6f5f0, #19211e);
+    --recovery-ink: light-dark(#25302c, #eeefe9);
+    --recovery-surface: light-dark(#fcfbf7, #232d29);
+    --recovery-rule: light-dark(#cdd1c7, #44554b);
+    --recovery-action: light-dark(#24594e, #b6ddc9);
+    --recovery-action-ink: light-dark(#f8faf6, #1d3128);
+    margin: 0;
+    background: var(--recovery-canvas);
+    color: var(--recovery-ink);
+    color-scheme: light dark;
+    font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.fourcms-recovery-main {
+    box-sizing: border-box;
+    width: min(100% - 2rem, 34rem);
+    margin: clamp(2rem, 9vh, 6rem) auto;
+}
+
+.fourcms-recovery-main h1 {
+    margin: 0 0 1.5rem;
+    font: 500 clamp(2rem, 5vw, 3rem)/1.1 Georgia, Cambria, serif;
+    letter-spacing: -.025em;
+}
+
+.fourcms-recovery-main form {
+    display: grid;
+    gap: 1rem;
+}
+
+.fourcms-recovery-main form p {
+    margin: 0;
+}
+
+.fourcms-recovery-main label {
+    display: grid;
+    gap: .375rem;
+    font-weight: 650;
+}
+
+.fourcms-recovery-main :is(input, button) {
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    border: 1px solid var(--recovery-rule);
+    border-radius: .25rem;
+    background: var(--recovery-surface);
+    color: var(--recovery-ink);
+    font: inherit;
+}
+
+.fourcms-recovery-main button {
+    background: var(--recovery-action);
+    color: var(--recovery-action-ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fourcms-recovery-main a {
+    color: var(--recovery-action);
+    text-underline-offset: .2em;
+}
+
+.fourcms-recovery-main :is(a, button, input):focus-visible {
+    outline: 2px solid var(--recovery-action);
+    outline-offset: 3px;
+}

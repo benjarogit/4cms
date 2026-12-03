@@ -1,0 +1,23 @@
+{
+  "path": "login.php",
+  "after": "7532ad8c5597ad2da17771743c2c0d3b05ff8c70ce58b1c350a7ad3b0b695cff",
+  "inputs": {
+    "d8e56d8f6887ebe65b7fbb99acd15e8b8b4745236f653c564fd116dc75f828bc": [
+      {
+        "offset": 1667,
+        "length": 0,
+        "text": "\nif ($config['template_dir'] === 'default_960px') {\n  require_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n  $destination = fourcmsGalleryLoginDestination($url);\n  if ($user_info['user_level'] != GUEST) {\n    redirect($destination);\n  }\n\n  $name = $HTTP_POST_VARS['user_name'] ?? '';\n  $password = $HTTP_POST_VARS['user_password'] ?? '';\n  $name = is_string($name) ? trim($name) : '';\n  $password = is_string($password) ? trim($password) : '';\n  $message = '';\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n    if ($csrf_protection_enable && $csrf_protection_frontend) {\n      csrf_check();\n    }\n    $remember = ($HTTP_POST_VARS['auto_login'] ?? '') == 1;\n    if ($name !== '' && $password !== '' && $site_sess->login($name, $password, $remember)) {\n      redirect($destination);\n    }\n    $message = $lang['invalid_login'];\n  }\n\n  $fourcmsLoginName = stripslashes($name);\n  $fourcmsLoginDestination = $destination;\n  $user_access = get_permission();\n  include ROOT_PATH . 'includes/page_header.php';\n  $site_template->register_vars([\n    'fourcms_gallery_account_title' => $lang['login'],\n    'msg' => $message,\n    'prepend_head_title' => format_text($lang['login'], 2) . ' - ',\n    'clickstream' => '<a href=\"' . $site_sess->url(ROOT_PATH . 'index.php') . '\">' . $lang['home'] . '</a>'\n      . $config['category_separator'] . $lang['login'],\n  ]);\n  $site_template->register_vars('content', $site_template->parse_template('user_loginform'));\n  $site_template->print_template($site_template->parse_template('fourcms_account'));\n  include ROOT_PATH . 'includes/page_footer.php';\n}\n"
+      },
+      {
+        "offset": 1590,
+        "length": 0,
+        "text": "define('MAIN_SCRIPT', __FILE__);\n"
+      },
+      {
+        "offset": 1563,
+        "length": 0,
+        "text": "define('GET_CACHES', 1);\n"
+      }
+    ]
+  }
+}

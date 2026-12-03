@@ -5,7 +5,16 @@ if (!defined('ROOT_PATH') || !isset($site_template)) {
     exit;
 }
 require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';
+require_once ROOT_PATH . 'includes/fourcms-gallery-account.php';
 $site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);
+$site_template->register_vars([
+    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+    'fourcms_gallery_login_destination' => htmlspecialchars(
+        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8',
+    ),
+]);
 
 $galleryLabels = match ($config['language_dir'] ?? '') {
     'deutsch' => ['de', 'Zum Inhalt', 'Menü', 'Darstellung', 'System', 'Hell', 'Dunkel'],

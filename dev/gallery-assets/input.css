@@ -7,6 +7,8 @@
 @import "./categories.css";
 @import "./search.css";
 @import "./lightbox.css";
+@import "./account.css";
+@import "./recovery.css";
 @plugin "flowbite/plugin";
 @source "../patches/fourcms-gallery-header.html";
 @source "../patches/fourcms-gallery-footer.html";
@@ -18,4 +20,9 @@
 @source "../patches/fourcms-gallery-search.html";
 @source "../patches/fourcms-gallery-search-form.html";
 @source "../patches/fourcms-gallery-lightbox.html";
+@source "../patches/fourcms-gallery-account.html";
+@source "../patches/fourcms-gallery-login-form.html";
+@source "../patches/fourcms-gallery-register-signup.html";
+@source "../patches/fourcms-gallery-register-form.html";
+@source "../patches/fourcms-gallery-recovery-request.html";
 @custom-variant dark (&:where(.dark, .dark *));

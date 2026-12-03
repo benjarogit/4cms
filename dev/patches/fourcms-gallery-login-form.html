@@ -1,0 +1,24 @@
+<div class="fourcms-account-login">
+  <form class="fourcms-account-form" method="post" action="{url_login}">
+    <input type="hidden" name="url" value="{fourcms_gallery_login_destination}">
+    <label class="fourcms-account-field">
+      <span>{lang_user_name}</span>
+      <input type="text" name="user_name" value="{fourcms_gallery_login_name}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label class="fourcms-account-field">
+      <span>{lang_password}</span>
+      <input type="password" name="user_password" autocomplete="current-password" required>
+    </label>
+    <label class="fourcms-account-choice">
+      <input type="checkbox" name="auto_login" value="1">
+      <span>{lang_auto_login}</span>
+    </label>
+    <div class="fourcms-account-actions">
+      <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_login}</button>
+    </div>
+  </form>
+  <div class="fourcms-account-links flex flex-wrap">
+    <a href="{url_lost_password}">{lang_lost_password}</a>
+    <a href="{url_register}">{lang_register}</a>
+  </div>
+</div>

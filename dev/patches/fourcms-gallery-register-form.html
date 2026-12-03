@@ -1,0 +1,37 @@
+<form class="fourcms-account-form" method="post" action="{url_register}">
+  <input type="hidden" name="action" value="register">
+  <p class="fourcms-account-help">{lang_register_msg}</p>
+  <label class="fourcms-account-field">
+    <span>{lang_user_name}</span>
+    <input type="text" name="user_name" value="{user_name}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  </label>
+  <label class="fourcms-account-field">
+    <span>{lang_password}</span>
+    <input type="password" name="user_password" autocomplete="new-password" required>
+  </label>
+  <label class="fourcms-account-field">
+    <span>{lang_email}</span>
+    <input type="email" name="user_email" value="{user_email}" autocomplete="email" spellcheck="false" required>
+  </label>
+  {if captcha_registration}
+  <div class="fourcms-account-captcha">
+    <div class="fourcms-account-captcha-image flex flex-wrap items-center">
+      <img id="captcha_image" src="{url_captcha_image}" alt="{lang_captcha}">
+      <button class="fourcms-account-button" type="button" data-gallery-captcha-refresh hidden>{fourcms_gallery_detail_refresh}</button>
+    </div>
+    <label class="fourcms-account-field" for="captcha_input">
+      <span>{lang_captcha}</span>
+      <input id="captcha_input" type="text" name="captcha" aria-describedby="fourcms-account-captcha-help"
+        autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <p class="fourcms-account-help" id="fourcms-account-captcha-help">{fourcms_gallery_detail_captcha_help}</p>
+  </div>
+  {endif captcha_registration}
+  {if fourcms_gallery_registration_extra_fields}
+  <div class="fourcms-account-extra">{fourcms_gallery_registration_extra_fields}</div>
+  {endif fourcms_gallery_registration_extra_fields}
+  <div class="fourcms-account-actions flex flex-wrap">
+    <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_submit}</button>
+    <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+  </div>
+</form>

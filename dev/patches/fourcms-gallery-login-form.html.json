@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/user_loginform.html",
+  "after": "53d51d2e1239947d0510866e27d134c45d86781dec35b28447d0f899d3ae6d15",
+  "source": "fourcms-gallery-login-form.html",
+  "replaceInputs": [
+    "9d0048da7c70dc04cf0525f203d24bd82fdb8790d0d04427ff4694728a36d5b0"
+  ]
+}

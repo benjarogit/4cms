@@ -1,0 +1,11 @@
+<form class="fourcms-account-form" method="post" action="{url_member}">
+  <input type="hidden" name="action" value="sendpassword">
+  <p class="fourcms-account-help">{lang_lost_password_msg}</p>
+  <label class="fourcms-account-field">
+    <span>{lang_email}</span>
+    <input type="email" name="user_email" value="{user_email}" autocomplete="email" spellcheck="false" required>
+  </label>
+  <div class="fourcms-account-actions">
+    <button class="fourcms-account-button fourcms-account-primary" type="submit" name="submit" value="{lang_submit}">{lang_submit}</button>
+  </div>
+</form>

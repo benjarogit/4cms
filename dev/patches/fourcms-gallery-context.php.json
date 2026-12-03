@@ -1,6 +1,6 @@
 {
   "path": "includes/fourcms-gallery-context.php",
-  "after": "33826661466c738e71c240217be5a8d7fa8a1222cd26a68dbab84b710557b709",
+  "after": "0e5fda31ae1d070376b0fcf6d656fa480d2349e66c9aafea0d21f1f44ba7490f",
   "source": "fourcms-gallery-context.php",
   "inputs": {
     "02f6bee030cb250a4582e21b1d57602ee1e1b416fede337cfd0441297d20a75f": [
@@ -12,7 +12,7 @@
       {
         "offset": 103,
         "length": 0,
-        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n"
+        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\nrequire_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
       }
     ],
     "c73e044f853bcfe7b18020ff9332566dd1d0a35801825f146a1e8382176c19f9": [
@@ -24,14 +24,26 @@
       {
         "offset": 103,
         "length": 0,
-        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n"
+        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\nrequire_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
       }
     ],
     "e2d876bd65992d465187ea4dc3471de6178473bd581c5f5bce86ca3f31309ff8": [
       {
         "offset": 103,
         "length": 0,
-        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n"
+        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\nrequire_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
+      }
+    ],
+    "33826661466c738e71c240217be5a8d7fa8a1222cd26a68dbab84b710557b709": [
+      {
+        "offset": 253,
+        "length": 0,
+        "text": "$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
+      },
+      {
+        "offset": 169,
+        "length": 0,
+        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n"
       }
     ]
   }

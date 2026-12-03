@@ -1,0 +1,13 @@
+<section class="fourcms-account-agreement" aria-labelledby="fourcms-account-agreement">
+  <h2 id="fourcms-account-agreement">{lang_agreement}</h2>
+  <div class="fourcms-account-terms">{lang_agreement_terms}</div>
+  <div class="fourcms-account-actions fourcms-account-agreement-actions flex flex-wrap">
+    <form method="post" action="{url_register}">
+      <input type="hidden" name="action" value="register">
+      <button class="fourcms-account-button fourcms-account-primary" type="submit">{lang_agree}</button>
+    </form>
+    <form method="post" action="{url_home}">
+      <button class="fourcms-account-button" type="submit">{lang_agree_not}</button>
+    </form>
+  </div>
+</section>

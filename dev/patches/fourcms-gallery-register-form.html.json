@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/register_form.html",
+  "after": "48747ca30a4db5ec4ab7b508ecb69d7e1861e5cca95ac4932128f431805afb47",
+  "source": "fourcms-gallery-register-form.html",
+  "replaceInputs": [
+    "6196b1d409006a941774a223e2bf2dd9d9857d0fdfbddcd26ee55fd8918165e8"
+  ]
+}
