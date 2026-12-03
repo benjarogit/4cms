@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bildfreischaltung und Bearbeitung ausstehender Bilder
+
+2026-12-03 · `dbe2c11`
+
+- Warteschlange und Bearbeitung verwenden responsive Tabler-Formulare. Die Liste bietet weiterhin Kategoriefilter, Sortierung, Seitengröße und die Entscheidungen Zurückstellen, Freigeben und Ablehnen. Sie behält Filter beim Blättern und Absenden bei, verarbeitet bis zu 100 Entscheidungen pro Stapel und kennzeichnet fehlende Dateien und leere Trefferlisten. Die Bearbeitung erhält Dateiaustausch, Austauschen und Entfernen von Vorschaubildern, externe Referenzen, Titel, Beschreibung, Schlagwörter, Kategorie, Besitzer, Datum, Download-URL und konfigurierte Zusatzfelder.
+- Eingebettete Vorschauen verwenden nur lokale Rasterdateien mit erkanntem Bildformat. Externe Referenzen lassen sich gezielt öffnen. Liste und Formular rufen sie im Hintergrund nicht ab.
+- Beide Schreibwege verlangen POST und einen geprüften Sitzungsnachweis. Warteschlange und Bearbeitung nutzen dieselbe Datenbanksperre. Ausstehende Datensätze und ursprüngliche Dateinamen kommen aus der Datenbank. Formularwerte werden erfasst, bevor der Legacy-Bootstrap SQL-Maskierungen ergänzt. Vorbereitete Updates erhalten Anführungszeichen und Backslashes auch beim erneuten Speichern.
+- Beim Freigeben werden neue Kopien bereitgestellt und der neue Datensatz wird geprüft, bevor der ausstehende Eintrag und seine ungeteilten Quelldateien entfernt werden. Beim Ablehnen wird erst der Eintrag entfernt, dann werden Dateien bereinigt. Die Bearbeitung speichert neue Referenzen vor der Bereinigung alter Dateien. Ausgetauschte Uploads werden anhand des tatsächlichen MIME-Typs geprüft. Nach einem bestätigten Schreibfehler werden neue Dateien ohne verbleibende Referenzen entfernt. Ist der Zustand ungewiss, stoppt der Stapel und fordert einen Abgleich von Datenbank und Dateien. Suchindexfehler werden getrennt von der Freigabe gemeldet.
+- In diesem Ablauf werden ausstehende und veröffentlichte Dateien vor dem Überschreiben geschützt. Im Suffix-Modus wird ein unbenutzter Name gewählt. Die anderen Modi melden eine Kollision und lassen das Bild in der Warteschlange. Die bisherigen MyISAM-Tabellen erfordern bei einem abrupten Abbruch zwischen Dateisystem- und Datenbankoperationen weiterhin einen Abgleich.
+- Isolierte HTTP-Tests prüften leere und befüllte Datenbestände, Metadaten und Vorschaubildaustausch, Freigabe und Ablehnung, POST-Pflicht und CSRF-Prüfung, Wiederholungen, Kollisionen, gemeinsam referenzierte Dateien, den Suchindex und abgewiesene Datenbankschreibvorgänge. Die Prüfungen bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Unter PHP 8.5.13 blieb bei schreibgeschütztem Webverzeichnis ein Bild in der Warteschlange, wenn die Veröffentlichung im Medienordner scheiterte. Chromium prüfte die lokal leere Warteschlange und renderte befüllte Listen- und Formularseiten aus isolierten Testdaten bei 1440, 390 und 320 px. Ein gemeinsamer Design-Durchgang für die Verwaltung einschließlich Kategorien, Einstellungen und Dashboard steht noch aus.
+
 ### Responsives Dashboard für die Verwaltung
 
 2026-12-03 · `7b8b928`

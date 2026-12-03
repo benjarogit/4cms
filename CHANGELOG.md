@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Image review queue and pending-image editor
+
+2026-12-03 · `dbe2c11`
+
+- Replaced the review queue and editor with responsive Tabler forms. The queue retains category filtering, sorting, page size and pending, approved or rejected decisions. It preserves filters through pagination and submission, accepts up to 100 decisions per batch, and labels missing files and empty results. The editor retains media replacement, thumbnail replacement and removal, remote references, title, description, keywords, category, owner, date, download URL and configured additional fields.
+- Restricted in-page previews to local raster files with recognized image headers. Remote references can be opened explicitly. The queue and editor avoid background remote lookups.
+- Both write paths require POST and a verified session token. Moderation changes take a database lock shared by the queue and editor. Pending rows and original filenames come from the database, and form metadata is captured before the legacy bootstrap adds SQL escapes. Prepared updates preserve quotes and backslashes on repeated saves.
+- Approvals publish staged copies and check the new row before removing the pending row and its unshared sources. Rejection removes the pending row before cleaning files. The editor commits changed references before removing old files. Replacement uploads check the actual MIME type. Newly staged files are removed after a confirmed write failure when they have no surviving references. An uncertain result stops the batch and asks the administrator to reconcile the database and files. A search-index failure is reported separately from publication.
+- Pending and published files are protected from overwrite in this workflow. The suffix mode selects an unused name. The other modes report a collision and keep the pending item. The original MyISAM tables still require reconciliation after abrupt interruptions between filesystem and database operations.
+- Isolated HTTP fixtures covered empty and populated data, metadata and thumbnail replacement, approval and rejection, POST and CSRF enforcement, retries, collisions, shared files, the search index and rejected database writes. PHP 8.4.28, 8.5.13 and 8.6.0 passed. On PHP 8.5.13 the read-only installation also retained a pending item when it could not publish to the media directory. Chromium checked the live empty queue and rendered populated queue and editor HTML from isolated fixtures at 1440, 390 and 320 px. The administration still needs a site-wide visual pass, including the category pages, settings and dashboard.
+
 ### Responsive administration dashboard
 
 2026-12-03 · `7b8b928`
