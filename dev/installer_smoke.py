@@ -844,6 +844,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             "The gallery frame did not use local scoped assets, preserve credit or render the three preferences.")
     require("No categories found." in empty and 'class="fourcms-gallery-grid"' not in empty
             and 'class="fourcms-gallery-spotlight"' not in empty
+            and 'id="fourcms-gallery-popular"' not in empty
             and 'name="search_keywords"' in empty and 'search_new_images=1' in empty,
             "The empty start page lost its search, category or latest-image navigation.")
     header = re.search(r'<header class="fourcms-gallery-header">.*?</header>', empty, re.DOTALL)
@@ -868,15 +869,17 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
           "(1818,1814,'Outer bay','A third level in the public route',0,0,2,0,0,0,0,0);")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date) VALUES "
-          "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',1700000020);")
+          "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',1700000020);"
+          "UPDATE fixture_images SET image_hits=100 WHERE image_id=1812;")
     status, restricted, _ = request("/", jar="/tmp/modern-gallery.cookies")
     require(status == 200 and "Restricted studies" in restricted and "Restricted fixture image" not in restricted
-            and 'id="fourcms-gallery-random"' not in restricted,
-            "The gallery exposed a restricted image when it was the only random candidate.")
+            and 'id="fourcms-gallery-random"' not in restricted and 'id="fourcms-gallery-popular"' not in restricted,
+            "The gallery exposed a restricted image when it was the only spotlight and ranking candidate.")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date,image_allow_comments,image_comments) VALUES "
           "(1811,1811,'Harbour & light','Synthetic gallery fixture','coastal',1,'harbour.png','harbour.png',1700000010,1,1),"
           "(1813,1811,'Tidal flats','Adjacent image','',1,'harbour.png','harbour.png',1700000005,0,0);"
+          "UPDATE fixture_images SET image_hits=10 WHERE image_id=1813;"
           "INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
           "VALUES (1811,1811,-1,'Gallery guest','Harbour notes','Synthetic comment',1700000030);")
     png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==")
@@ -886,12 +889,21 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         (path / "harbour.png").write_bytes(png)
     status, home, _ = request("/", jar="/tmp/modern-gallery.cookies")
     spotlight = re.search(r'<section class="fourcms-gallery-random"[^>]*>.*?</section>', home, re.DOTALL)
+    discovery = re.search(r'<nav class="fourcms-gallery-discovery"[^>]*>.*?</nav>', home, re.DOTALL)
+    popular = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-popular">.*?</section>', home, re.DOTALL)
+    latest = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-latest">.*?</section>', home, re.DOTALL)
     require(status == 200 and 'class="fourcms-gallery-category-grid"' in home
             and 'class="fourcms-gallery-grid"' in home and "Coastal studies" in home
             and "Harbour &amp; light" in home and "Restricted fixture image" not in home
             and spotlight and 'class="fourcms-gallery-spotlight-media"' in spotlight[0]
             and re.search(r'href="[^"]*details\.php\?image_id=181[13]', spotlight[0])
-            and spotlight.end() < home.index('id="fourcms-gallery-latest"') < home.index('id="fourcms-gallery-account"')
+            and discovery and 'href="#fourcms-gallery-categories"' in discovery[0]
+            and popular and "Tidal flats" in popular[0] and "Harbour &amp; light" not in popular[0]
+            and "Restricted fixture image" not in popular[0] and "top.php" in popular[0]
+            and latest and all(name in latest[0] for name in ("Harbour &amp; light", "Tidal flats"))
+            and spotlight.end() < discovery.start() < popular.start()
+            < home.index('id="fourcms-gallery-latest"') < home.index('id="fourcms-gallery-categories"')
+            < home.index('id="fourcms-gallery-account"')
             and "thumbnails/1811/harbour.png" in home and "details.php?image_id=1811" in home,
             "The public spotlight, image grid, category grid or account area did not preserve the expected content and order.")
     for path in ("/categories.php?cat_id=1811", "/details.php?image_id=1811", "/search.php", "/top.php"):
@@ -1104,6 +1116,11 @@ def check_dashboard(request, query, site):
     require(navigation and all(f'../admin/{target}"' in navigation[1] for target in targets)
             and len(re.findall(r'<details\b[^>]*\bclass="fourcms-acp-group', navigation[1])) >= 5,
             "Grouped navigation lost a standard administration action.")
+    require(len(re.findall(r'<nav aria-label="Administration">', empty)) == 1
+            and "<span>Library</span>" in navigation[1]
+            and "<span>Moderation</span>" in navigation[1]
+            and not re.search(r'<details\b[^>]*\bclass="fourcms-acp-group[^"]*"[^>]*\bopen\b', navigation[1]),
+            "The ACP needs one task navigation with unobstructed content on entry.")
     require(request("/admin/fourcms-admin-dashboard.php")[0] == 404,
             "The dashboard module was served outside the shared administration entry.")
     status, signin, _ = request("/admin/home.php", jar="/tmp/dashboard-guest.cookies")

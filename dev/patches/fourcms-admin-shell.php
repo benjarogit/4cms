@@ -16,9 +16,9 @@ function fourcmsAdminLabels(): array
 {
     global $config;
     return match ($config['language_dir'] ?? '') {
-        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel', 'Systemwerkzeuge'],
-        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro', 'Herramientas del sistema'],
-        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark', 'System tools'],
+        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel', 'Systemwerkzeuge', 'Mediathek', 'Moderation'],
+        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro', 'Herramientas del sistema', 'Biblioteca', 'Moderación'],
+        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark', 'System tools', 'Library', 'Moderation'],
     };
 }
 
@@ -45,28 +45,33 @@ function fourcmsAdminGroups(): array
         $settings[] = [$label, fourcmsSettingsUrl($key === 'general' ? null : $key), $key,
             $setting_group[count($settings) + 1] ?? $label];
     }
+    $users = [
+        [$lang['nav_users_edit'], 'users.php?action=modifyusers'],
+        [$lang['nav_usergroups'], 'usergroups.php?action=modifygroups'],
+    ];
+    if (!defined('USER_INTEGRATION')) {
+        $users[] = [$lang['nav_users_add'], 'users.php?action=addusers'];
+        $users[] = [$lang['nav_users_email'], 'email.php?action=emailusers'];
+    }
+
+    $labels = fourcmsAdminLabels();
     $groups = [
-        [$lang['nav_categories_main'], [
+        [$labels[12], [
             [$lang['nav_categories_edit'], 'categories.php?action=modifycats'],
             [$lang['nav_categories_add'], 'categories.php?action=addcat'],
-        ], 'categories'],
-        [$lang['nav_images_main'], [
             [$lang['nav_images_edit'], 'images.php?action=modifyimages'],
             [$lang['nav_images_add'], 'images.php?action=addimages'],
-            [$lang['nav_images_validate'], 'validateimages.php?action=validateimages'],
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],
         ], 'images'],
-        [$lang['nav_comments_main'], [
+        [$labels[13], [
+            [$lang['nav_images_validate'], 'validateimages.php?action=validateimages'],
             [$lang['nav_comments_edit'], 'comments.php?action=modifycomments'],
         ], 'comments'],
-        [$lang['nav_users_main'], [
-            [$lang['nav_users_edit'], 'users.php?action=modifyusers'],
-            [$lang['nav_usergroups'], 'usergroups.php?action=modifygroups'],
-        ], 'users'],
+        [$lang['nav_users_main'], $users, 'users'],
         [$lang['nav_general_settings'], $settings, 'settings'],
-        [fourcmsAdminLabels()[11], [
+        [$labels[11], [
             [$lang['nav_general_templates'], 'templates.php?action=modifytemplates'],
             [$lang['nav_general_backup'], 'backup.php?action=modifybackups'],
             [$lang['nav_general_stats'], 'stats.php?action=resetstats'],
@@ -74,13 +79,9 @@ function fourcmsAdminGroups(): array
         ], 'system'],
     ];
 
-    if (!defined('USER_INTEGRATION')) {
-        $groups[3][1][] = [$lang['nav_users_add'], 'users.php?action=addusers'];
-        $groups[3][1][] = [$lang['nav_users_email'], 'email.php?action=emailusers'];
-    }
     $plugins = fourcmsAdminPlugins();
     if ($plugins !== []) {
-        $groups[] = [fourcmsAdminLabels()[5], $plugins, 'plugins'];
+        $groups[] = [$labels[5], $plugins, 'plugins'];
     }
     return $groups;
 }
@@ -147,7 +148,6 @@ function fourcmsAdminIcon(string $name): void
 {
     $paths = match ($name) {
         'overview' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M11 9v11"/>',
-        'categories' => '<path d="M3 8V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M4 10h16l-2 9H3z"/>',
         'images' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.25"/><path d="m4 17 5-4 3 2 4-5 5 5"/>',
         'comments' => '<path d="M21 5v11H10l-5 4v-4H3V5zM7 9h10M7 12h7"/>',
         'users' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>',
@@ -235,6 +235,7 @@ function fourcmsAdminOpen(): void
             <summary class="fourcms-acp-menu">
                 <?php fourcmsAdminIcon('menu'); ?>
                 <span><?= $escape($menu) ?></span>
+                <span class="fourcms-acp-menu-context"><?= $escape($currentGroup !== '' ? $currentGroup : $overview) ?></span>
             </summary>
             <nav aria-label="<?= $escape($admin) ?>">
                 <a class="fourcms-acp-link fourcms-acp-overview" href="<?= $home ?>"<?= $current === 'home.php' ? ' aria-current="page"' : '' ?>>
@@ -243,8 +244,8 @@ function fourcmsAdminOpen(): void
                 </a>
                 <?php foreach ($groups as [$group, $links, $section]): ?>
                     <?php $activeSection = $section === $currentSection; ?>
-                    <details name="fourcms-acp-navigation" class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>"<?= $activeSection ? ' open' : '' ?>>
-                        <summary>
+                    <details name="fourcms-acp-navigation" class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>">
+                        <summary<?= $activeSection ? ' aria-current="true"' : '' ?>>
                             <?php fourcmsAdminIcon($section); ?>
                             <span><?= $escape($group) ?></span>
                         </summary>

@@ -106,9 +106,49 @@
         const sidebar = document.querySelector(".fourcms-acp-sidebar");
         if (sidebar) {
             const compact = window.matchMedia("(max-width: 760px)");
-            const adapt = () => { sidebar.open = !compact.matches; };
+            const openGroup = () => sidebar.querySelector(".fourcms-acp-group[open]");
+            const adapt = () => {
+                const group = openGroup();
+                const hasFocus = sidebar.contains(document.activeElement);
+                if (group) {
+                    group.open = false;
+                }
+                sidebar.open = !compact.matches;
+                if (hasFocus) {
+                    const target = compact.matches
+                        ? sidebar.querySelector(".fourcms-acp-menu")
+                        : (group?.querySelector("summary") ?? sidebar.querySelector(".fourcms-acp-overview"));
+                    target?.focus();
+                }
+            };
             compact.addEventListener("change", adapt);
             adapt();
+
+            const closeOutside = event => {
+                const group = openGroup();
+                if (group && !group.contains(event.target)) {
+                    group.open = false;
+                }
+                if (compact.matches && sidebar.open && !sidebar.contains(event.target)) {
+                    sidebar.open = false;
+                }
+            };
+            document.addEventListener("pointerdown", closeOutside);
+            document.addEventListener("focusin", closeOutside);
+            sidebar.addEventListener("keydown", event => {
+                if (event.key !== "Escape") {
+                    return;
+                }
+                const group = openGroup();
+                const disclosure = group && group.contains(event.target)
+                    ? group
+                    : (compact.matches && sidebar.open ? sidebar : null);
+                if (disclosure) {
+                    disclosure.open = false;
+                    disclosure.querySelector("summary").focus();
+                    event.preventDefault();
+                }
+            });
         }
     });
 })();

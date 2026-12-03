@@ -39,9 +39,9 @@
 
 .fourcms-acp {
     display: grid;
-    grid-template-columns: minmax(13rem, 15.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     min-height: 100vh;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto;
     background: var(--fourcms-acp-canvas);
 }
 
@@ -157,7 +157,7 @@
     min-width: 0;
     background: var(--fourcms-nav-surface);
     color: var(--fourcms-nav-ink);
-    border-inline-end: 1px solid var(--fourcms-nav-rule);
+    border-block-end: 1px solid var(--fourcms-nav-rule);
 }
 
 .fourcms-acp-sidebar[open] > .fourcms-acp-menu {
@@ -181,6 +181,13 @@
 
 .fourcms-acp-menu {
     margin: .25rem .875rem;
+}
+
+.fourcms-acp-menu-context {
+    margin-inline-start: auto;
+    color: var(--fourcms-nav-muted);
+    font-weight: 500;
+    text-align: end;
 }
 
 .fourcms-acp-sidebar :is(.fourcms-acp-menu, .fourcms-acp-group > summary, .fourcms-acp-overview) {
@@ -219,6 +226,10 @@
 .fourcms-acp-group[open] > summary::after {
     rotate: 180deg;
     translate: 0 .125rem;
+}
+
+.fourcms-acp-sidebar .fourcms-acp-menu::after {
+    margin-inline-start: .125rem;
 }
 
 .fourcms-acp-sidebar :is(.fourcms-acp-menu, .fourcms-acp-group > summary):hover,
@@ -315,7 +326,7 @@
 }
 
 .fourcms-acp-guest {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
 }
 
 .fourcms-acp-login {
@@ -417,16 +428,52 @@
     text-align: center;
 }
 
+@media (min-width: 761px) {
+    .fourcms-acp-sidebar {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        isolation: isolate;
+    }
+
+    .fourcms-acp-sidebar nav {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .25rem .375rem;
+        padding: .375rem clamp(.875rem, 3vw, 2rem);
+    }
+
+    .fourcms-acp-group[open] > summary {
+        background: var(--fourcms-nav-branch);
+    }
+
+    .fourcms-acp-group-links {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline: clamp(.875rem, 3vw, 2rem);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        gap: .25rem;
+        max-height: 50vh;
+        overflow: auto;
+        margin: .25rem 0 0;
+        padding: .5rem;
+        border: 1px solid var(--fourcms-nav-rule);
+        border-radius: .5rem;
+        background: var(--fourcms-nav-surface);
+    }
+
+    .fourcms-acp-group-links .fourcms-acp-link:focus-visible {
+        outline-offset: -2px;
+    }
+
+    .fourcms-acp-main {
+        scroll-margin-block-start: 5.75rem;
+    }
+}
+
 @media (max-width: 760px) {
-    .fourcms-acp {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto 1fr auto;
-    }
-
-    .fourcms-acp-guest {
-        grid-template-rows: auto 1fr auto;
-    }
-
     .fourcms-acp-top {
         align-items: center;
         flex-wrap: wrap;
@@ -436,11 +483,6 @@
 
     .fourcms-acp-top .btn {
         padding-inline: .625rem;
-    }
-
-    .fourcms-acp-sidebar {
-        border-inline-end: 0;
-        border-block-end: 1px solid var(--fourcms-nav-rule);
     }
 
     .fourcms-acp-sidebar[open] > .fourcms-acp-menu {
