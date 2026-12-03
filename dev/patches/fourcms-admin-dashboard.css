@@ -40,73 +40,60 @@
 
 .fourcms-dashboard-start {
     display: grid;
-    grid-template-columns: minmax(0, .86fr) minmax(0, 1.54fr);
     gap: clamp(.75rem, 2vw, 1.25rem);
 }
 
-.fourcms-dashboard-review {
-    --fourcms-review-bg: #1d3352;
-    --fourcms-review-text: #f3f5fa;
-    --fourcms-review-muted: #c5d1e4;
-    --fourcms-review-action: #e8edfa;
-    background: var(--fourcms-review-bg);
-    border-color: var(--fourcms-review-bg);
-    color: var(--fourcms-review-text);
+.fourcms-dashboard-review[data-has-pending] {
+    border-block-start: 2px solid var(--fourcms-accent);
 }
 
 .fourcms-dashboard-review .card-body {
     display: grid;
-    align-content: space-between;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title action" "status action";
+    align-content: start;
     justify-items: start;
-    gap: .75rem;
-    padding: clamp(1rem, 3vw, 1.75rem);
+    gap: .5rem 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
 }
 
 .fourcms-dashboard-review h2 {
+    grid-area: title;
     display: flex;
-    flex-direction: column-reverse;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
     gap: .75rem;
-    font-size: 1.125rem;
-    color: inherit;
 }
 
 .fourcms-dashboard-review .badge {
-    min-width: 0;
-    padding: 0;
+    min-width: 1.75rem;
+    padding: .375rem .5rem;
     border: 0;
-    background: transparent;
-    color: #ffd58a;
-    font-size: clamp(2.5rem, 5vw, 4rem);
+    background: var(--fourcms-acp-hover);
+    color: var(--tblr-body-color);
+    font-size: .875rem;
     font-variant-numeric: tabular-nums;
     line-height: 1;
 }
 
+.fourcms-dashboard-review[data-has-pending] .badge {
+    background: var(--fourcms-acp-pending);
+    color: var(--fourcms-acp-pending-ink);
+}
+
 .fourcms-dashboard-review p {
-    max-width: 38ch;
+    grid-area: status;
     margin: 0;
-    color: var(--fourcms-review-muted);
+    color: var(--tblr-secondary-color);
 }
 
 .fourcms-dashboard-review .btn {
-    --tblr-btn-color: #1c304c;
-    --tblr-btn-bg: var(--fourcms-review-action);
-    --tblr-btn-border-color: var(--fourcms-review-action);
-    --tblr-btn-hover-color: #1c304c;
-    --tblr-btn-hover-bg: #d3ddf2;
-    --tblr-btn-hover-border-color: var(--tblr-btn-hover-bg);
-    --tblr-btn-active-color: #14243c;
-    --tblr-btn-active-bg: #c3d0eb;
-    --tblr-btn-active-border-color: var(--tblr-btn-active-bg);
+    grid-area: action;
+    align-self: center;
     gap: .75rem;
     max-width: 100%;
     min-height: 2.5rem;
-    margin-block-start: .25rem;
     white-space: normal;
-}
-
-.fourcms-dashboard-review .btn:focus-visible {
-    outline-color: #ffd58a;
 }
 
 .fourcms-dashboard-inventory,
@@ -117,7 +104,6 @@
 
 .fourcms-dashboard-inventory {
     display: grid;
-    align-content: space-between;
     gap: .875rem;
 }
 
@@ -236,9 +222,52 @@
     accent-color: var(--tblr-primary);
 }
 
-@media (max-width: 920px) {
-    .fourcms-dashboard-start {
+@media (min-width: 1120px) {
+    .fourcms-dashboard-inventory {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "stats storage" "counts volumes";
+        gap: .875rem 2rem;
+        align-items: start;
+    }
+
+    .fourcms-dashboard-inventory h2 { grid-area: stats; }
+    .fourcms-dashboard-counts { grid-area: counts; }
+    .fourcms-dashboard-storage { grid-area: volumes; }
+
+    .fourcms-dashboard-inventory h3 {
+        grid-area: storage;
+        padding-block-start: 0;
+        border-block-start: 0;
+        font-size: 1.125rem;
+    }
+
+    .fourcms-dashboard-sessions dl {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .fourcms-dashboard-sessions li + li dt {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 580px) {
+    .fourcms-dashboard-review .card-body {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "title" "status" "action";
+    }
+
+    .fourcms-dashboard-review .btn {
+        margin-block-start: .25rem;
+    }
+
+    .fourcms-dashboard-review h2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
     }
 }
 

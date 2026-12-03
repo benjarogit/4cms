@@ -122,7 +122,8 @@ def check_dashboard(request, query, site):
     status, empty, _ = request("/admin/home.php")
     require(status == 200 and empty.count("No entries found.") == 5,
             "The empty ACP dashboard did not render all ranking states.")
-    require("The review queue is empty." in empty and 'id="dashboard-review"' in empty,
+    require("The review queue is empty." in empty and 'id="dashboard-review"' in empty
+            and 'data-has-pending' not in empty,
             "The empty dashboard did not explain its review state.")
     theme = re.search(r'<select[^>]*data-acp-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
     initializer = re.search(r'<script src="[^"]*admin/fourcms-admin\.js"></script>', empty)
@@ -184,6 +185,7 @@ def check_dashboard(request, query, site):
     require(counts and re.findall(r"<dd>(\d+)</dd>", counts[1]) == ["1", "5", "2"],
             "The dashboard counted categories, active images or users incorrectly.")
     require('Pending image uploads <span class="badge">1</span>' in dashboard
+            and 'aria-labelledby="dashboard-review" data-has-pending' in dashboard
             and 'href="validateimages.php?action=validateimages"' in dashboard
             and "Review pending uploads before they appear in the gallery." in dashboard,
             "The dashboard did not count pending uploads separately or provide the review link.")

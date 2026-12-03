@@ -1,32 +1,40 @@
 :root {
-    --fourcms-night: #172e44;
-    --fourcms-accent: #ffd26b;
+    --fourcms-night: #172c41;
+    --fourcms-accent: #ffd478;
     --fourcms-paper: #f7f8fb;
-    --fourcms-acp-canvas: #f3f6f9;
-    --fourcms-acp-surface: #fafbfd;
-    --fourcms-acp-rule: #d3dee7;
-    --fourcms-nav-surface: #eaf0f5;
-    --fourcms-nav-ink: #263d52;
-    --fourcms-nav-muted: #526a80;
-    --fourcms-nav-hover: #dce7f0;
-    --fourcms-nav-branch: #e1ebf3;
-    --fourcms-nav-selected: #d4e5f3;
-    --fourcms-nav-selected-ink: #17456d;
-    --fourcms-nav-focus: #23689d;
+    --fourcms-acp-canvas: #f2f4f6;
+    --fourcms-acp-surface: #fdfdfc;
+    --fourcms-acp-rule: #d9e0e6;
+    --fourcms-acp-hover: #edf2f6;
+    --fourcms-acp-action: #234762;
+    --fourcms-acp-action-hover: #18374f;
+    --fourcms-acp-action-ink: #f5f8fb;
+    --fourcms-acp-pending: #fff0c8;
+    --fourcms-acp-pending-ink: #704b16;
+    --fourcms-nav-surface: var(--fourcms-night);
+    --fourcms-nav-rule: #3b5064;
+    --fourcms-nav-ink: #eaf0f5;
+    --fourcms-nav-muted: #a9bdcd;
+    --fourcms-nav-hover: #223b52;
+    --fourcms-nav-branch: #1d354a;
+    --fourcms-nav-selected: #2a4359;
 }
 
 [data-bs-theme="dark"] {
-    --fourcms-acp-canvas: #111b26;
-    --fourcms-acp-surface: #182534;
-    --fourcms-acp-rule: #33475b;
-    --fourcms-nav-surface: #192838;
-    --fourcms-nav-ink: #d9e6f0;
-    --fourcms-nav-muted: #a4bbc9;
-    --fourcms-nav-hover: #263c50;
-    --fourcms-nav-branch: #24394b;
-    --fourcms-nav-selected: #294762;
-    --fourcms-nav-selected-ink: #d9eeff;
-    --fourcms-nav-focus: #8ec5ef;
+    --fourcms-acp-canvas: #151d27;
+    --fourcms-acp-surface: #1d2834;
+    --fourcms-acp-rule: #354556;
+    --fourcms-acp-hover: #283747;
+    --fourcms-acp-action: #bad1e3;
+    --fourcms-acp-action-hover: #d3e2ef;
+    --fourcms-acp-action-ink: #152b3e;
+    --fourcms-acp-pending: #4a3820;
+    --fourcms-acp-pending-ink: #ffda8b;
+    --fourcms-nav-surface: #111f2d;
+    --fourcms-nav-rule: #35495c;
+    --fourcms-nav-hover: #213548;
+    --fourcms-nav-branch: #1a2e40;
+    --fourcms-nav-selected: #263e53;
 }
 
 .fourcms-acp {
@@ -67,7 +75,7 @@
 }
 
 .fourcms-acp-brand:hover {
-    color: var(--fourcms-nav-selected-ink);
+    color: var(--fourcms-acp-action);
     text-decoration: none;
 }
 
@@ -102,9 +110,22 @@
 
 .fourcms-acp-tools .btn {
     --tblr-btn-color: var(--tblr-body-color);
-    --tblr-btn-hover-color: var(--fourcms-nav-selected-ink);
-    --tblr-btn-hover-bg: var(--fourcms-nav-hover);
+    --tblr-btn-hover-color: var(--fourcms-acp-action);
+    --tblr-btn-hover-bg: var(--fourcms-acp-hover);
     min-height: 2.5rem;
+}
+
+.fourcms-acp :is(.btn-primary, .fourcms-dashboard-review .btn, .fourcms-settings-actions .btn, .fourcms-queue-apply .btn) {
+    --tblr-btn-color: var(--fourcms-acp-action-ink);
+    --tblr-btn-bg: var(--fourcms-acp-action);
+    --tblr-btn-border-color: var(--tblr-btn-bg);
+    --tblr-btn-hover-color: var(--fourcms-acp-action-ink);
+    --tblr-btn-hover-bg: var(--fourcms-acp-action-hover);
+    --tblr-btn-hover-border-color: var(--tblr-btn-hover-bg);
+    --tblr-btn-active-color: var(--fourcms-acp-action-ink);
+    --tblr-btn-active-bg: var(--fourcms-acp-action-hover);
+    --tblr-btn-active-border-color: var(--tblr-btn-active-bg);
+    transition: none;
 }
 
 .fourcms-acp-tools form {
@@ -136,7 +157,7 @@
     min-width: 0;
     background: var(--fourcms-nav-surface);
     color: var(--fourcms-nav-ink);
-    border-inline-end: 1px solid var(--fourcms-acp-rule);
+    border-inline-end: 1px solid var(--fourcms-nav-rule);
 }
 
 .fourcms-acp-sidebar[open] > .fourcms-acp-menu {
@@ -202,19 +223,19 @@
 
 .fourcms-acp-sidebar :is(.fourcms-acp-menu, .fourcms-acp-group > summary):hover,
 .fourcms-acp-link:hover {
-    color: var(--fourcms-nav-selected-ink);
+    color: var(--fourcms-nav-ink);
     background: var(--fourcms-nav-hover);
     text-decoration: none;
 }
 
 .fourcms-acp-sidebar .fourcms-acp-group-active > summary {
-    color: var(--fourcms-nav-selected-ink);
+    color: var(--fourcms-nav-ink);
     background: var(--fourcms-nav-branch);
 }
 
 .fourcms-acp-group-active > summary .fourcms-acp-icon,
 .fourcms-acp-overview[aria-current] .fourcms-acp-icon {
-    color: var(--fourcms-nav-focus);
+    color: var(--fourcms-accent);
 }
 
 .fourcms-acp-group-links {
@@ -222,7 +243,7 @@
     gap: .125rem;
     margin: .25rem 0 .25rem 1rem;
     padding-inline-start: .5rem;
-    border-inline-start: 1px solid var(--fourcms-acp-rule);
+    border-inline-start: 1px solid var(--fourcms-nav-rule);
 }
 
 .fourcms-acp-group-links .fourcms-acp-link {
@@ -239,23 +260,23 @@
 }
 
 .fourcms-acp-group-links .fourcms-acp-link:hover {
-    color: var(--fourcms-nav-selected-ink);
+    color: var(--fourcms-nav-ink);
 }
 
 .fourcms-acp-sidebar .fourcms-acp-link[aria-current] {
-    color: var(--fourcms-nav-selected-ink);
+    color: var(--fourcms-accent);
     background: var(--fourcms-nav-selected);
-    border-inline-start: 2px solid var(--fourcms-nav-focus);
+    border-inline-start: 2px solid var(--fourcms-accent);
     font-weight: 700;
 }
 
 .fourcms-acp :is(a, button, summary, input, select, textarea):focus-visible {
-    outline: 2px solid var(--tblr-primary);
+    outline: 2px solid var(--fourcms-acp-action);
     outline-offset: 3px;
 }
 
 .fourcms-acp-sidebar :is(a, summary):focus-visible {
-    outline-color: var(--fourcms-nav-focus);
+    outline-color: var(--fourcms-accent);
 }
 
 .fourcms-acp-main {
@@ -313,7 +334,7 @@
 
 .fourcms-acp-skip:focus {
     translate: none;
-    outline: 2px solid var(--fourcms-nav-focus);
+    outline: 2px solid var(--fourcms-acp-action);
     outline-offset: 3px;
 }
 
@@ -419,7 +440,7 @@
 
     .fourcms-acp-sidebar {
         border-inline-end: 0;
-        border-block-end: 1px solid var(--fourcms-acp-rule);
+        border-block-end: 1px solid var(--fourcms-nav-rule);
     }
 
     .fourcms-acp-sidebar[open] > .fourcms-acp-menu {

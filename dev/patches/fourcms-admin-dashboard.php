@@ -177,7 +177,7 @@ function fourcmsDashboardRender(): void
     ?>
 <div class="fourcms-dashboard">
     <div class="fourcms-dashboard-start">
-        <section class="card fourcms-dashboard-review" aria-labelledby="dashboard-review">
+        <section class="card fourcms-dashboard-review" aria-labelledby="dashboard-review"<?= $pending > 0 ? ' data-has-pending' : '' ?>>
             <div class="card-body">
                 <h2 id="dashboard-review"><?= $escape($pendingLabel) ?> <span class="badge"><?= $pending ?></span></h2>
                 <p><?= $escape($pending === 0 ? $emptyQueue : $reviewQueue) ?></p>

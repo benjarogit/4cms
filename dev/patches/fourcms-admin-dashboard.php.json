@@ -1,6 +1,6 @@
 {
   "path": "admin/fourcms-admin-dashboard.php",
-  "after": "dd9879cf706f89101dcedb94b03eda741f2a916d9a37c67f807cba6bcc4e1a20",
+  "after": "21e37d434e2716d06d5b671cb21f7a629fba91908931611bfd28f4748b9ae3ad",
   "source": "fourcms-admin-dashboard.php",
   "inputs": {
     "b2b62e7e1cec98d97ff8d38208a62f765465da69ffd45aece56859f07b6fc359": [
@@ -37,7 +37,7 @@
       {
         "offset": 7578,
         "length": 583,
-        "text": "    <div class=\"fourcms-dashboard-start\">\n        <section class=\"card fourcms-dashboard-review\" aria-labelledby=\"dashboard-review\">\n"
+        "text": "    <div class=\"fourcms-dashboard-start\">\n        <section class=\"card fourcms-dashboard-review\" aria-labelledby=\"dashboard-review\"<?= $pending > 0 ? ' data-has-pending' : '' ?>>\n"
       },
       {
         "offset": 6420,
@@ -58,6 +58,13 @@
         "offset": 380,
         "length": 0,
         "text": "            'Die Warteschlange ist leer.', 'Prüfe die ausstehenden Uploads, bevor sie in der Galerie erscheinen.', 'Speicher',\n"
+      }
+    ],
+    "dd9879cf706f89101dcedb94b03eda741f2a916d9a37c67f807cba6bcc4e1a20": [
+      {
+        "offset": 8031,
+        "length": 91,
+        "text": "        <section class=\"card fourcms-dashboard-review\" aria-labelledby=\"dashboard-review\"<?= $pending > 0 ? ' data-has-pending' : '' ?>>\n"
       }
     ]
   }
