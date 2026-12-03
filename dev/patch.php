@@ -30,7 +30,8 @@ function planLocalPatches(string $site): array
             $changes[$target] = null;
             continue;
         }
-        if ($digest !== $manifest['before']) {
+        $edits = $manifest['inputs'][$digest] ?? null;
+        if ($edits === null) {
             throw new RuntimeException('Unexpected local patch input. File preserved: ' . $relative);
         }
 
@@ -39,7 +40,18 @@ function planLocalPatches(string $site): array
         if ($replacement === false) {
             throw new RuntimeException('Could not read the local patch fragment: ' . $relative);
         }
-        $updated = substr_replace($original, rtrim($replacement, "\n"), $manifest['offset'], $manifest['length']);
+        // Edits are ordered from the end of the source so earlier byte offsets remain stable.
+        $updated = $original;
+        $limit = strlen($original);
+        foreach ($edits as $edit) {
+            $offset = $edit['offset'];
+            $length = $edit['length'];
+            if ($offset < 0 || $length < 0 || $offset + $length > $limit) {
+                throw new RuntimeException('Invalid patch range: ' . $relative);
+            }
+            $updated = substr_replace($updated, $edit['text'] ?? rtrim($replacement, "\n"), $offset, $length);
+            $limit = $offset;
+        }
         if (hash('sha256', $updated) !== $manifest['after']) {
             throw new RuntimeException('Patch output failed its integrity check: ' . $relative);
         }

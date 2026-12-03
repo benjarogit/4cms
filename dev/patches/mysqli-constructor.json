@@ -1,7 +1,20 @@
 {
   "path": "includes/db_mysqli.php",
-  "before": "29ef4a8b7478815a72b62f242eec47da5265a74846a1a8c7c22e539607e88ff1",
-  "after": "9c4f4dfd14a847c36e205e4471c5dfbc6e0b7fdfb5f815143786f3d5c6e18bc8",
-  "offset": 2736,
-  "length": 30
+  "after": "1c7f83fe2e5f78e2361891bb408084bd01a97ca744e7274aea2e07bd79036642",
+  "inputs": {
+    "29ef4a8b7478815a72b62f242eec47da5265a74846a1a8c7c22e539607e88ff1": [
+      {
+        "offset": 2677,
+        "length": 95,
+        "text": "        if (!mysqli_set_charset($this->connection, 'utf8mb4')) {\n            $this->error('Could not initialize the database connection charset.', 1);\n        }\n    }\n"
+      }
+    ],
+    "9c4f4dfd14a847c36e205e4471c5dfbc6e0b7fdfb5f815143786f3d5c6e18bc8": [
+      {
+        "offset": 2677,
+        "length": 65,
+        "text": "        if (!mysqli_set_charset($this->connection, 'utf8mb4')) {\n            $this->error('Could not initialize the database connection charset.', 1);\n        }\n    }\n"
+      }
+    ]
+  }
 }

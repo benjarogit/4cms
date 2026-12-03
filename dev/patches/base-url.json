@@ -1,7 +1,12 @@
 {
   "path": "global.php",
-  "before": "d8ca7395d1ec07e6faceea8dadf2656164ab9626d206b0fe2629f51391169474",
   "after": "203ad9b6870863f1b72185f3e64deca07372926b492dbab166d7125b6a6e2de9",
-  "offset": 14314,
-  "length": 435
+  "inputs": {
+    "d8ca7395d1ec07e6faceea8dadf2656164ab9626d206b0fe2629f51391169474": [
+      {
+        "offset": 14314,
+        "length": 435
+      }
+    ]
+  }
 }

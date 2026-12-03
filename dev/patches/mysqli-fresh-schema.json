@@ -1,0 +1,88 @@
+{
+  "path": "data/database/default/mysqli_default.sql",
+  "after": "a5d41faafa1567593268af499c70d4d8e7c671be26c5f38c3625af6b3228a74f",
+  "inputs": {
+    "5822b4314e67b6f1cc879726483a411db98050a04dd105307f1a8eb8dc509917": [
+      {
+        "offset": 13465,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 13039,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 12363,
+        "length": 6,
+        "text": "InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 7374,
+        "length": 6,
+        "text": "InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 7124,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 6878,
+        "length": 42,
+        "text": ""
+      },
+      {
+        "offset": 6820,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 6291,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 5420,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 5042,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 4351,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 3234,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 2928,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 2519,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 1774,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      },
+      {
+        "offset": 1145,
+        "length": 0,
+        "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      }
+    ]
+  }
+}

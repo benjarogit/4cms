@@ -1,7 +1,12 @@
 {
   "path": "includes/image_utils.php",
-  "before": "8ea72f59cbf6c7bae76ed94b86ada6f94e9012268fbd7520c8d9d331bd91e429",
   "after": "a3bebe6eeca8ba614645c1c95f97be5afc1939f3bc9bcdad3be814a7d49f3409",
-  "offset": 4103,
-  "length": 273
+  "inputs": {
+    "8ea72f59cbf6c7bae76ed94b86ada6f94e9012268fbd7520c8d9d331bd91e429": [
+      {
+        "offset": 4103,
+        "length": 273
+      }
+    ]
+  }
 }

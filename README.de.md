@@ -16,7 +16,7 @@ php dev/patch.php --apply
 docker compose up --build --wait
 ```
 
-Öffne [die lokale Baseline](http://4cms.localhost:8411/) auf Port 8411. Compose nutzt eine interne MariaDB mit eigenem Datenträger und dem Baseline-Zeichensatz `utf8mb3` und stellt die Originaldateien im Webcontainer schreibgeschützt bereit. Der Installer verwendet den Datenbankhost `database`, die Datenbank und den Benutzer `fourcms` sowie das erzeugte Anwendungspasswort in `.local/compose.env`. Der Container-Cache ist temporär und schreibbar. Tests für Uploads und Template-Bearbeitung stehen aus. Wegen des schreibgeschützten Verzeichnisses kann der Originalinstaller die Konfiguration als Download anbieten. Behandle heruntergeladene Konfigurationen als geheim. Der Projektstatus dokumentiert die geprüften Anwendungsabläufe.
+Öffne [die lokale Baseline](http://4cms.localhost:8411/) auf Port 8411. Compose nutzt eine interne MariaDB mit eigenem Datenträger und dem Serverstandard `utf8mb3` und stellt die Originaldateien im Webcontainer schreibgeschützt bereit. Der Installer verwendet den Datenbankhost `database`, die Datenbank und den Benutzer `fourcms` sowie das erzeugte Anwendungspasswort in `.local/compose.env`. Der Container-Cache ist temporär und schreibbar. Tests für Uploads und Template-Bearbeitung stehen aus. Wegen des schreibgeschützten Verzeichnisses kann der Originalinstaller die Konfiguration als Download anbieten. Behandle heruntergeladene Konfigurationen als geheim. Der Projektstatus dokumentiert die geprüften Anwendungsabläufe.
 
 `docker compose down` stoppt die 4cms-Dienste und erhält den projektspezifischen Datenbankdatenträger. Ein normaler Neustart verwendet dieselben erzeugten Zugangsdaten. `docker compose logs web` zeigt die Anwendungsdiagnosen.
 
@@ -27,6 +27,9 @@ Für einen vollständigen Baseline-Test mit leerer 4cms-Datenbank und Python 3 f
 ```sh
 python3 dev/tests/integration.py /path/to/4images1.11.zip
 docker compose exec -T -w /var/www/html web php -d error_reporting=-1 < dev/tests/media.php
+bash dev/tests/fresh-schema.sh
 ```
 
 Die Integrationsprüfung verwendet einen temporären Arbeitsbestand und die Original-ZIP. Die Medienprüfung nutzt synthetische Dateien im laufenden Entwicklungscontainer. Die Docker-Bridge trennt das Dienstnetz von anderen Compose-Projekten und lässt ausgehende Verbindungen zu.
+
+Die Schema-Prüfung benötigt OpenSSL und verwendet einen temporären MariaDB-Container ohne Netzwerkzugriff mit Daten im Arbeitsspeicher. Neue Tabellen erhalten ausdrücklich `utf8mb4`, unabhängig vom Datenbankstandard. Bestehende Tabellen behalten ihren Zeichensatz, bis eine getrennt geprüfte Bestandsmigration ausgeführt wird.
