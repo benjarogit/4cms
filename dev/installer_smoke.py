@@ -2253,10 +2253,10 @@ def check_categories(request, query, site, web, database, read_only):
     # These requests verify persistence and use only synthetic, isolated addresses.
     execute(["docker", "exec", "-u", "www-data", web, "php", "-r",
              '$p="/var/www/html/config.php"; $s=file_get_contents($p); '
-             '$tag=str_ends_with(rtrim($s),"?>") ? "<?php " : ""; '
-             'file_put_contents($p, "\n".$tag.'
+             'if (!is_string($s) || !str_ends_with($s, "?>")) {exit(1);} '
+             'file_put_contents($p, substr($s, 0, -2).'
              "'$captcha_enable_upload = $captcha_enable_comments = $captcha_enable_postcards = 0;'"
-             '."\n",FILE_APPEND);'])
+             '."\n?>");'])
     title = "Benny's \"albums\" \\ Nord"
     post("savecat", fields | {"cat_name": title, "auth_viewcat": "3",
                               "cat_description": '<p class="fixture">Grüße <strong>Nord</strong></p>'}, add)
