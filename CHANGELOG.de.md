@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kommentare suchen, bearbeiten und bestätigt löschen
+
+2026-12-03 · `957781f`
+
+- Die bisherige Route der Kommentarverwaltung öffnet eine responsive Tabler-Liste mit den neuesten Kommentaren zuerst. Häufig genutzte Filter sind direkt sichtbar. Bild-ID, Überschrift, Datumsbereich, Sortierung und Seitengröße stehen unter aufklappbaren Optionen. Die Textsuche findet wörtliche Teilstrings unabhängig von der Groß- und Kleinschreibung. Beim Blättern bleiben die Suchwerte erhalten. Das Formular erhält die vorübergehend gewählte Sprache und bei Bedarf die Sitzungskennung in der URL. Pro Seite erscheinen höchstens 100 Kommentare. Kommentare zu entfernten Bildern lassen sich weiterhin moderieren.
+- Die Treffer zeigen einen Textauszug, Autor, Bild und Datum. Administratoren können einen Kommentar bearbeiten, einzeln löschen oder eine Auswahl prüfen und löschen. JavaScript ergänzt eine Auswahl aller Treffer auf der aktuellen Seite. Einzelauswahl und Bestätigung funktionieren auch bei deaktiviertem JavaScript. Die Oberfläche unterstützt das helle und dunkle Design sowie Deutsch, Englisch und Spanisch.
+- Bearbeitbar bleiben Autorname, Überschrift, Inhalt, IP-Freitextfeld und Datum. Parametrisierte Abfragen erhalten die eingegebenen Satzzeichen und prüfen die gespeicherten Werte. Weicht das gespeicherte Ergebnis ab, versucht der Schreibweg unter derselben Sperre, die vorherigen Werte wiederherzustellen und zu prüfen. Änderungen verlangen POST, einen CSRF-Nachweis und eine auf die konkreten Zeilen und die jeweilige Aktion bezogene Revision. Bei geänderten oder fehlenden Kommentaren ist vor der Ausführung eine erneute Prüfung nötig.
+- Die Löschfunktion prüft jede entfernte Zeile und aktualisiert unter Tabellensperre die Zähler betroffener vorhandener Bilder und registrierter Konten. Benutzerzähler werden aktualisiert, wenn die Benutzerzuordnung das Zählerfeld definiert. Schlägt ein Schreibzugriff fehl, versucht sie, die vorherigen Kommentare und Zähler wiederherzustellen. Ein unklarer Ausgang wird gesondert angezeigt. Das Datenbankkonto braucht `LOCK TABLES`. Die gemeinsame Zählerfunktion zählt und schreibt jeden Wert in einer einzigen Datenbankabfrage. Dadurch kann eine parallele Galerieanfrage keinen vor dem Löschen gelesenen Zähler zurückschreiben.
+- Isolierte HTTP-Abläufe bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0, einschließlich eines schreibgeschützten Webverzeichnisses unter PHP 8.5.13. Die Tests prüften geschützte Navigation und Schreibzugriffe, wörtliche Suche und Seitennavigation, Eingabeprüfung, eine durch einen Datenbank-Trigger veränderte Bearbeitung, veraltete Formulare, Zähler und Wiederherstellung nach erzwungenen Fehlern beim Löschen und bei Bild- oder Benutzerzählern. Chromium prüfte Direktzugriff, Tastatur-Sprunglink, Suche und Filter-Reset ohne horizontalen Überlauf bei 1440, 390 und 320 px. Externe Benutzerzuordnung, abrupte Unterbrechungen und ein gleichzeitiger Galerie-Schreibzugriff auf die Zähler wurden dabei nicht geprüft.
+
 ### Kategoriehierarchie und abgesichertes Löschen
 
 2026-12-03 · `0a129bc`

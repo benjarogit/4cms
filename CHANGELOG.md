@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Comment search, editing and confirmed removal
+
+2026-12-03 · `957781f`
+
+- The original comment administration route now opens a responsive Tabler list, newest first. Frequent filters are visible up front. Image ID, headline, date range, sort order and page size sit under expandable controls. Text searches match literal substrings without regard to case. Search values carry across pages, and the form preserves the temporary language and URL session when in use. The list limits each page to 100 comments. Comments whose images have been removed can still be moderated.
+- Result cards show an excerpt, author, image and date. Administrators can open an edit form or review a single or multiple-comment removal. JavaScript adds one selection control for all results on the current page. Individual selection and confirmation also work with JavaScript disabled. The new interface follows the light and dark themes and supports English, German and Spanish.
+- Editing retains the author name, headline, body, free-text IP field and date. Prepared queries preserve the submitted punctuation and verify the saved fields. If the stored result differs, the writer attempts to restore and verify the previous values under the same lock. Writes require POST, a CSRF token and a revision tied to the exact rows and requested action. Changed or missing comments require a fresh review before the operation proceeds.
+- Removal verifies each deletion and refreshes counts for affected existing images and registered accounts while the tables are locked. Account counts apply when the user integration defines the field. If a database write fails, the operation attempts to reconstruct the prior comments and counts and labels unverified recovery separately. Database accounts need `LOCK TABLES`. The shared comment-count helper now counts and writes each total in a single database statement so a concurrent gallery request cannot reapply a count it read before deletion.
+- Isolated HTTP workflows passed on PHP 8.4.28, 8.5.13 and 8.6.0, including the read-only web-root path under PHP 8.5.13. Fixtures covered protected navigation and writes, literal search and pagination, edit validation, a database trigger that changed a submitted value, outdated forms, count updates and recovery after forced failures in comment deletion, image count changes and account count changes. Chromium verified direct access, keyboard skip, search and filter reset with no horizontal overflow at 1440, 390 and 320 px. External user integration, abrupt interruption and the public count path under a live race were outside this check.
+
 ### Category hierarchy and safer removal
 
 2026-12-03 · `0a129bc`
