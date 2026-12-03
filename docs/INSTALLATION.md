@@ -2,7 +2,7 @@
 
 [Deutsch](INSTALLATION.de.md)
 
-Use the browser installer after preparing and patching the verified 4images 1.11 archive as described in the [README](../README.md#local-baseline). The browser route configures a fresh gallery. The roadmap tracks installation over an existing gallery, updates, and repair. Keep any existing configuration, database and media backed up before working on an existing gallery.
+Use the browser installer after [integrating the verified 4images 1.11 archive](INTEGRATION.md). The [README](../README.md#local-baseline) also describes the original local Compose workflow. The browser route configures a fresh gallery. The roadmap tracks installation over an existing gallery, updates, and repair. Keep any existing configuration, database and media backed up before working on an existing gallery.
 
 ## Prepare the host
 

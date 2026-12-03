@@ -26,6 +26,8 @@ For a forensic check of the untouched upstream archive, use `python3 dev/baselin
 
 Use the [local demonstration catalogue](dev/demo-gallery/README.md) to populate the development gallery with sample categories and images.
 
+For a separate fresh file tree, use the [local integration command](docs/INTEGRATION.md).
+
 ## Development checks
 
 ```sh

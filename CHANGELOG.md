@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Reproducible file integration from the original archive
+
+2026-12-03 · `a21216c`
+
+- Added an independent PHP command that checks the pinned ZIP and its members, computes the complete patch result in private staging, verifies the files and publishes a new, named integration under `.local/integrations`. The output contains the runnable `site` and a sibling JSON receipt with the archive checksum, patch plan and final file inventory.
+- Planning leaves project storage untouched. A repeated apply verifies and reuses an equivalent result. Conflicting existing targets remain in place. The command serializes cooperating writers in the private integration directory. It leaves the running gallery, database and Compose credentials alone. Use the existing browser setup after staging the new site. [Integration guide](docs/INTEGRATION.md)
+- PHP 8.4.28, 8.5.13 and 8.6.0 produced identical receipts and passed verification. Regression coverage includes simultaneous same-target runs, a modified asset referenced by the manifest, modified outputs, an existing empty directory, a dangling symlink and preservation of the development baseline. The HTTP installer and the migration rehearsal used the new staging path on PHP 8.5.13. In-place modernization, updates and release packaging remain open.
+
 ### Gallery spotlight and reusable demo catalogue
 
 2026-12-03 · `46471ab` · Demo catalogue `fafe996`

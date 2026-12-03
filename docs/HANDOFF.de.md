@@ -2,6 +2,8 @@
 
 [English](HANDOFF.md)
 
+Der [lokale Integrationsbefehl](INTEGRATION.de.md) erzeugt unter `.local/integrations` einen frischen, separaten Dateibaum. Die HTTP-Testläufe für Einrichtung und Migration verwenden diesen Einstieg. Erhalte die aktive Demo und verwende für Einrichtung und Migration ein isoliertes Ziel.
+
 Die lokale Galerie enthält jetzt vier synthetische Demobilder in vier Kategorien, darunter eine leere Kategorie. Der [Demoimport](../dev/demo-gallery/README.md) lässt sich wiederholen. Nutze die isolierten HTTP-Tests für leere Galerien, Rechteänderungen und Fehlerfälle.
 
 Arbeite im lokalen Branch `suite` im 4images-Arbeitsverzeichnis. Lies [Projektregeln](../AGENTS.de.md), [Herkunft der Baseline](UPSTREAM-BASELINE.de.md), [Funktionsmatrix](INVENTORY.de.md), [Architektur](ARCHITECTURE.de.md) und [Status](PROJECT-STATUS.de.md). Die Remotes origin und upstream sind mit deaktivierten Push-URLs eingetragen.

@@ -2,7 +2,7 @@
 
 [English](INSTALLATION.md)
 
-Bereite das geprüfte 4images-1.11-Archiv nach der [README](../README.de.md#lokale-baseline) vor und spiele die Patches ein. Der Browserassistent richtet danach eine frische Galerie ein. Modernisierung einer vorhandenen Galerie, Aktualisierung und Reparatur stehen auf dem Projektfahrplan. Sichere bei Arbeiten an einer bestehenden Galerie die Konfiguration, Datenbank und Medien.
+Führe zuerst die [Integration aus dem geprüften 4images-1.11-Archiv](INTEGRATION.de.md) durch. Die [README](../README.de.md#lokale-baseline) beschreibt außerdem den bestehenden lokalen Compose-Ablauf. Der Browserassistent richtet danach eine frische Galerie ein. Modernisierung einer vorhandenen Galerie, Aktualisierung und Reparatur stehen auf dem Projektfahrplan. Sichere bei Arbeiten an einer bestehenden Galerie die Konfiguration, Datenbank und Medien.
 
 ## Hosting vorbereiten
 

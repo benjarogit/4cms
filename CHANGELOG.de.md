@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Reproduzierbare Dateiintegration aus dem Originalarchiv
+
+2026-12-03 · `a21216c`
+
+- Ein eigener PHP-Befehl prüft die fest hinterlegte ZIP und ihre Einträge, berechnet das vollständige Patch-Ergebnis in privater Vorbereitung, prüft die Dateien und stellt die Integration unter einem neuen Namen in `.local/integrations` bereit. Die Ausgabe enthält das ausführbare Verzeichnis `site` und daneben ein JSON-Protokoll mit Archiv-Prüfsumme, Patchplan und resultierendem Dateibestand.
+- Der Planungsmodus verändert den Projektbestand nicht. Ein erneuter Lauf prüft und verwendet ein gleiches Ergebnis wieder. Abweichende vorhandene Ziele bleiben erhalten. Die Integrationsbefehle führen Schreibzugriffe im privaten Integrationsverzeichnis nacheinander aus. Laufende Galerie, Datenbank und Compose-Zugangsdaten bleiben erhalten. Nach der Dateiintegration folgt die bestehende Einrichtung im Browser. [Integrationsanleitung](docs/INTEGRATION.de.md)
+- PHP 8.4.28, 8.5.13 und 8.6.0 erzeugten identische Integrationsprotokolle und bestanden die Verifikation. Die Regressionstests decken parallele Aufrufe für dasselbe Ziel, ein verändertes, im Manifest referenziertes Asset, geänderte Ausgaben, ein vorhandenes leeres Verzeichnis, einen ins Leere zeigenden Symlink und den Erhalt der Entwicklungs-Baseline ab. Browser-Installer und Migrationsprobe verwendeten unter PHP 8.5.13 den neuen Vorbereitungspfad. Modernisierung im laufenden Bestand, Aktualisierung und Release-Paketierung bleiben offen.
+
 ### Bildzentrierte Galerie und wiederverwendbare Beispieldaten
 
 2026-12-03 · `46471ab` · Demokatalog `fafe996`

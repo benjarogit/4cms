@@ -26,6 +26,8 @@ Für eine Prüfung des unveränderten Originals steht `python3 dev/baseline_smok
 
 Der [lokale Demokatalog](dev/demo-gallery/README.md) füllt die Entwicklungsgalerie mit Beispielkategorien und Bildern.
 
+Für einen separaten frischen Dateibaum steht der [lokale Integrationsbefehl](docs/INTEGRATION.de.md) bereit.
+
 ## Entwicklungsprüfungen
 
 ```sh
