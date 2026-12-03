@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Larger demonstration gallery and compact album grids
+
+- The local demo grows from six to 20 original geometric illustrations. The 14 additions include editable SVG sources and JPEG pairs for full views and previews. Square and panoramic images join portrait and landscape formats. The six earlier designs remain byte-identical.
+- Seven root categories and six descendants exercise the two-column desktop menu, nested albums, empty states and an administrator-only category. Architektur has its own image and a populated child, Bögen und Treppen. Form und Farbe spans two pages with ten works at the default page size.
+- At 320 pixels with default text sizing the album grid fits two complete previews side by side. Cards omit the repeated link to the current album. The new marker sits beside the author, leaving the full width for titles. Mixed listings retain their category links.
+- The normal update ships the gallery CSS without a schema change. Demo material remains optional and outside the release package. Run `python3 -B dev/demo_gallery.py` to extend an existing local demo through the ACP importer. A second run left 20 distinct image files and 13 categories.
+
+Chromium compared filenames and titles across both album pages against the catalogue at 320, 768 and 1440 pixels. Switching between 3, 12 and 9 images per page worked at four widths. All 40 JPEG checksums matched. Rendering the SVG sources reproduced the 28 new JPEGs byte for byte. The original archive rehearsal produced two identical ZIP files.
+
+`f32269f` · `.local/evidence/demo-expand-*` · Chromium `navigation.txt`, `size.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `http{84,85,86}.txt` · `distribution.txt`
+
 ### Compact gallery navigation and a new footer
 
 - Below 960 pixels, the menu, search and appearance controls share one row when JavaScript is enabled. On very narrow screens the gallery mark retains its accessible name. The expandable menu keeps the album hierarchy and existing account links in one scroll area. Without scripting the navigation stays usable in the document flow.

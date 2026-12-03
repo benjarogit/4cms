@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Größere Galeriedemo und kompaktere Albumansicht
+
+- Die lokale Demo wächst von sechs auf 20 eigene geometrische Illustrationen. Die 14 zusätzlichen Motive liegen als bearbeitbare SVG-Quellen und als JPEG-Paare für Originalansicht und Vorschau vor. Quadrate und Panoramen ergänzen Hoch- und Querformate. Die bisherigen sechs Motive bleiben bytegleich.
+- Sieben Hauptkategorien und sechs Unterkategorien zeigen das zweispaltige Desktopmenü, verschachtelte Alben, leere Zustände und eine nur für Administratoren sichtbare Kategorie. „Architektur“ enthält ein eigenes Bild und das gefüllte Unteralbum „Bögen und Treppen“. „Form und Farbe“ verteilt zehn Motive bei der Voreinstellung auf zwei Seiten.
+- Das Albumraster zeigt bei 320 Pixeln und Standardschrift zwei Bilder nebeneinander. Die Vorschauen bleiben vollständig sichtbar. Die Karten lassen den wiederholten Link zum gerade geöffneten Album weg. Der Neu-Hinweis steht neben dem Autor und lässt dem Titel die volle Breite. Gemischte Listen behalten ihre Kategorielinks.
+- Das normale Update liefert das geänderte Galerie-CSS ohne Schemaänderung. Die Demo bleibt optional und außerhalb des Veröffentlichungspakets. Bestehende lokale Demos ergänzt `python3 -B dev/demo_gallery.py` über den ACP-Import. Der zweite Lauf ergab unverändert 20 verschiedene Bilddateien und 13 Kategorien.
+
+Chromium verglich Dateinamen und Titel auf beiden Albumseiten bei 320, 768 und 1440 Pixeln mit dem Katalog. Der Wechsel zwischen 3, 12 und 9 Bildern pro Seite funktionierte bei vier Breiten. Alle 40 JPEG-Prüfsummen stimmten. Die 28 neuen JPEGs ließen sich aus den SVG-Quellen bytegleich erzeugen. Die Paketprobe mit dem Originalarchiv ergab zwei identische ZIP-Dateien.
+
+`f32269f` · `.local/evidence/demo-expand-*` · Chromium `navigation.txt`, `size.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `http{84,85,86}.txt` · `distribution.txt`
+
 ### Kompaktes Galeriemenü und neue Fußzeile
 
 - Unter 960 Pixeln stehen Menü, Suche und Darstellung mit aktiviertem JavaScript in einer Zeile. Auf sehr schmalen Geräten bleibt das Galeriesymbol mit zugänglichem Namen sichtbar. Das aufklappbare Menü enthält die Albumhierarchie und die bisherigen Kontolinks. Es hat eine gemeinsame Scrollfläche für tiefe Unterkategorien. Ohne JavaScript bleibt die Navigation direkt im Seitenfluss bedienbar.
