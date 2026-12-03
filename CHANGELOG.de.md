@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder direkt im ACP anlegen
+
+2026-12-03 · `0354ae0`
+
+- Das Tabler-Formular legt ein bis zehn Bilder pro Stapel an. Bilddaten, Sichtbarkeit, Quelle und Vorschaubild sind getrennt gruppiert. Die Auswahl des Eigentümers, konfigurierte Zusatzfelder und der optionale Downloadlink stehen weiterhin zur Verfügung. Administratoren können eine Datei hochladen oder auf eine unterstützte HTTP(S)-Adresse oder eine vorhandene verwaltete Mediendatei verweisen. Wenn noch keine Kategorie existiert, verlinkt das Formular direkt zur Kategorieanlage.
+- Das POST-Formular verwendet CSRF und ein einmalig verwendbares Token, das für bis zu 30 Minuten an Sitzung, Konto und Anzahl der Zeilen gebunden ist. Das System prüft den gesamten Stapel vor dem Schreiben. Bei Eingabefehlern bleiben die Werte erhalten. Die Oberfläche markiert die betroffenen Felder und stellt ein neues Token aus. Bei belegter Schreibsperre bleiben Entwurf und Token erhalten. Anschließend verarbeitet der Server die Zeilen einzeln. Eine einmalig angezeigte Rückmeldung verlinkt zum ACP-Editor für gespeicherte Bilder und bietet sicher abgelehnte Einträge zur Wiederholung an. Beim erneuten Anzeigen des Formulars verlangt der Browser eine neue Auswahl lokaler Dateien.
+- Der Schreibvorgang nutzt die gemeinsame Kategoriesperre und prüft Ziel, Eigentümer und Dateiverweise unter Datenbanksperren erneut. Jeder gespeicherte Datensatz wird vor der Aktualisierung des Suchindex bestätigt. Bei fehlgeschlagenem Einfügen stellt der Ablauf den vorherigen Stand wieder her, sofern er den neuen Datensatz eindeutig erkennen und die für diese Anfrage angelegten Dateien sicher entfernen kann. Bei unklarem Ausgang bittet die Rückmeldung um eine Prüfung von Bildliste und Dateispeicher.
+- Die direkte Anlage schützt vorhandene Dateien in jedem Uploadmodus, auch mit der bisherigen Einstellung zum Überschreiben. Der nummerierte Modus löst Namenskollisionen mit einem Suffix. Andere Modi weisen Kollisionen ab. Wenn beide Dateien hochgeladen werden, leitet sich der Name des Vorschaubildes vom Namensstamm des gespeicherten Bildes ab. Ein fehlgeschlagener Suchindex erhält eine eigene Meldung zum gespeicherten Bild.
+- HTTP-Tests mit PHP 8.4.28, 8.5.13 und 8.6.0 prüften Eingabevalidierung, CSRF, eine belegte Sperre, erneute Absendungen, Suchindex und Teilwiederherstellung nach einem abgelehnten Einfügen. Die beschreibbare Testinstallation prüfte zusätzlich die Zuordnung der Dateinamen, den Schutz vorhandener Dateien und die Bereinigung der Dateien eines abgelehnten Eintrags. Chromium prüfte gerenderte Formulare und Rückmeldungen von 320 bis 1440 px in Hell und Dunkel.
+
 ### Eigene Bilder bearbeiten und Kommentare dazu moderieren
 
 2026-12-03 · `3289f3c`

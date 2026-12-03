@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Direct image creation in the ACP
+
+2026-12-03 · `0354ae0`
+
+- The Tabler form creates batches of one to ten images with separate image details, visibility, source and thumbnail controls. It retains owner selection, configured extra fields and the optional download link. Administrators can upload a file or link to a supported HTTP(S) or existing managed media file. When no categories exist, the form links directly to category creation.
+- The POST form uses CSRF and a one-time ticket tied to the session, account and row count for up to 30 minutes. The system validates the entire batch before writing. Validation errors keep the entered values, mark the relevant fields and issue a new ticket. A busy writer preserves the draft and ticket. The server then processes rows individually. A one-time result page links to the ACP editor for saved images and lets the administrator retry safely rejected rows. Browsers require a fresh selection of local files after the form is redisplayed.
+- The writer shares the category lock and refreshes the destination, owners and media references under database locks. It confirms each saved database row before indexing it. It compensates for a failed insert when it can identify the new row and safely remove the files created by that request. An uncertain outcome prompts the administrator to inspect the image list and storage before retrying.
+- Direct creation protects existing files in every upload mode, including the legacy overwrite setting. The numbered mode resolves collisions with suffixes. Other modes reject collisions. When both files are uploaded, thumbnail naming starts from the published image's filename stem. An index failure has a separate result message for the saved image.
+- Disposable HTTP fixtures with PHP 8.4.28, 8.5.13 and 8.6.0 exercised validation, CSRF, a busy lock, repeat submissions, index creation and partial recovery after a rejected insert. The writable fixture also checked paired names, collision protection and removal of files for the rejected row. Chromium checked rendered forms and receipts from 320 to 1440 px in Light and Dark.
+
 ### Member image editing and comment moderation
 
 2026-12-03 · `3289f3c`
