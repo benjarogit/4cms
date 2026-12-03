@@ -95,8 +95,63 @@
 }
 
 .fourcms-gallery .fourcms-gallery-category-page .fourcms-gallery-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(10rem, 14vw, 13rem)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(7.5rem, 20vw, 13rem)), 1fr));
     gap: clamp(.75rem, 1.4vw, 1.125rem);
+}
+
+/* Every image in this listing belongs to the album named above the grid. */
+.fourcms-category-images .fourcms-gallery-image-catalog a,
+.fourcms-category-images .fourcms-gallery-image-catalog:not(:has(.fourcms-gallery-new)),
+.fourcms-category-images .fourcms-gallery-image-actions:empty {
+    display: none;
+}
+
+.fourcms-category-images .fourcms-gallery-image-caption {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .125rem .375rem;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-category-images .fourcms-gallery-image-caption h3 {
+    font-size: clamp(.9375rem, 1.4vw, 1.0625rem);
+}
+
+.fourcms-category-images .fourcms-gallery-image-caption :is(h3, p, .fourcms-gallery-image-actions) {
+    grid-column: 1 / -1;
+}
+
+.fourcms-category-images .fourcms-gallery-image-caption:has(.fourcms-gallery-new) .fourcms-gallery-image-author {
+    grid-area: 2 / 1;
+}
+
+.fourcms-category-images .fourcms-gallery-image-catalog {
+    grid-area: 2 / 2;
+}
+
+.fourcms-category-images .fourcms-gallery-image-actions,
+.fourcms-category-images .fourcms-gallery-image-actions button {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-category-images .fourcms-gallery-new {
+    padding: .0625rem .375rem;
+    border-radius: .25rem;
+    background: var(--gallery-mat);
+}
+
+.fourcms-category-images .fourcms-gallery-image-frame {
+    border-radius: .5rem;
+    overflow: hidden;
+}
+
+.fourcms-category-images .fourcms-gallery-image-frame > a:focus-visible {
+    outline-offset: -.25rem;
 }
 
 .fourcms-gallery .fourcms-category-children .fourcms-gallery-category-grid {

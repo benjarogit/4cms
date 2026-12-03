@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -93,6 +93,8 @@ try {
         } else {
             await evaluate("category.click()");
             await expect("albums.open");
+            await expect("tree.children.length >= 7 && getComputedStyle(tree).gridTemplateColumns.split(' ').length === 2");
+            await expect("!tree.textContent.includes('Interne Auswahl')");
             // Exercise both sides of the threshold without changing the demo database.
             await evaluate("tree.replaceChildren(...Array.from({length: 6}, () => document.createElement('li')))");
             await expect("getComputedStyle(tree).gridTemplateColumns === 'none'");
@@ -112,6 +114,33 @@ try {
     await page("Emulation.setDeviceMetricsOverride", { width: 960, height: 600, deviceScaleFactor: 1, mobile: false });
     await expect("menu.open && document.activeElement === category");
     console.log("Focus preserved across the mobile breakpoint");
+
+    // Follow the public link so this test also works with different local category IDs.
+    const album = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Form und Farbe')?.href");
+    assert.ok(album, "Import the expanded local demo before running this test.");
+    const catalogue = JSON.parse(await readFile(new URL("../demo-gallery/catalog.json", import.meta.url), "utf8"));
+    const expected = catalogue.find(item => item.name === "Form und Farbe").images;
+    const cards = ".fourcms-category-images .fourcms-gallery-image-frame";
+    const images = "Array.from(document.querySelectorAll('" + cards + " img'))";
+    for (const width of [320, 768, 1440]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
+        await page("Page.navigate", { url: album });
+        await expect(images + ".length === 9 && " + images + ".every(img => img.complete && img.naturalWidth > 0)");
+        await expect("document.documentElement.scrollWidth <= innerWidth && document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth");
+        await expect(images + ".every(img => getComputedStyle(img).objectFit === 'contain')");
+        await expect("getComputedStyle(document.querySelector('.fourcms-category-images .fourcms-gallery-grid')).gridTemplateColumns.split(' ').length >= 2");
+        const entries = images + ".map(img => [new URL(img.src).pathname.split('/').pop(), img.alt])";
+        const firstPage = await evaluate(entries);
+        await evaluate("document.querySelector('.fourcms-category-pagination [rel=next]').click()");
+        await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '2'");
+        await expect(images + ".length === 1 && " + images + "[0].naturalWidth > 0");
+        const bothPages = firstPage.concat(await evaluate(entries));
+        assert.equal(bothPages.length, Object.keys(expected).length);
+        assert.deepEqual(Object.fromEntries(bothPages), expected);
+        await evaluate("document.querySelector('.fourcms-category-pagination [rel=prev]').click()");
+        await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '1'");
+        console.log("Ten distinct album previews across two pages at", width);
+    }
 } finally {
     browser.kill();
     await closed;

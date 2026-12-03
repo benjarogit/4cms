@@ -60,5 +60,44 @@
     "description": "Beispiel für einen Zugriff nur durch Administratoren.",
     "visibility": "administrators",
     "images": {}
+  },
+  {
+    "name": "Form und Farbe",
+    "description": "Grafische Studien zu Rhythmus, Kontrast und Gleichgewicht.",
+    "images": {
+      "balance.jpg": "Balance in Zinnober",
+      "echo.jpg": "Echo in Ultramarin",
+      "fold.jpg": "Gefaltetes Papier",
+      "orbit.jpg": "Zwei Umlaufbahnen",
+      "tide.jpg": "Gezeiten in Petrol",
+      "signal.jpg": "Signal in Senfgelb",
+      "weave.jpg": "Gewebe aus Licht und Schatten",
+      "mobile.jpg": "Schwebende Formen",
+      "eclipse.jpg": "Finsternis",
+      "interval.jpg": "Intervalle in Blau und Koralle"
+    }
+  },
+  {
+    "name": "Architektur",
+    "description": "Häuser, Innenhöfe und das Spiel von Licht und Schatten.",
+    "images": {
+      "courtyard.jpg": "Innenhof am Mittag"
+    }
+  },
+  {
+    "name": "Bögen und Treppen",
+    "parent": "Architektur",
+    "description": "Durchgänge und Stufen im warmen Licht des Südens.",
+    "images": {
+      "arcade.jpg": "Die letzte Arkade"
+    }
+  },
+  {
+    "name": "Nachtlicht",
+    "description": "Klare Silhouetten unter dem Nachthimmel.",
+    "images": {
+      "observatory.jpg": "Sternwarte über dem See",
+      "moon-pines.jpg": "Mond über den Kiefern"
+    }
   }
 ]
