@@ -92,28 +92,32 @@
             mobile.addEventListener("change", adapt);
             adapt();
         }
-        const search = document.querySelector(".fourcms-gallery-header-search");
-        if (search) {
-            const toggle = search.querySelector("summary");
-            const input = search.querySelector('input[type="search"]');
-            search.addEventListener("toggle", () => {
-                if (search.open && document.activeElement === toggle) {
-                    input.focus();
+        const disclosures = [...document.querySelectorAll(".fourcms-gallery-header-search, .fourcms-gallery-category-nav")];
+        for (const disclosure of disclosures) {
+            const toggle = disclosure.querySelector("summary");
+            const input = disclosure.querySelector('input[type="search"]');
+            disclosure.addEventListener("toggle", () => {
+                if (!disclosure.open) return;
+                for (const other of disclosures) {
+                    if (other !== disclosure) other.open = false;
                 }
+                if (document.activeElement === toggle) input?.focus();
             });
-            search.addEventListener("keydown", event => {
-                if (event.key === "Escape" && search.open) {
+            disclosure.addEventListener("keydown", event => {
+                if (event.key === "Escape" && disclosure.open) {
                     event.preventDefault();
-                    search.open = false;
+                    disclosure.open = false;
                     toggle.focus();
                 }
             });
-            document.addEventListener("click", event => {
-                if (search.open && !search.contains(event.target)) {
-                    search.open = false;
-                }
-            });
         }
+        const closeDisclosuresOutside = event => {
+            for (const disclosure of disclosures) {
+                if (disclosure.open && !disclosure.contains(event.target)) disclosure.open = false;
+            }
+        };
+        document.addEventListener("click", closeDisclosuresOutside);
+        document.addEventListener("focusin", closeDisclosuresOutside);
         const refresh = document.querySelector("[data-gallery-captcha-refresh]");
         if (refresh) {
             refresh.hidden = false;

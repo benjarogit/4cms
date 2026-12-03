@@ -1,50 +1,13 @@
 {
   "path": "includes/fourcms-gallery-context.php",
-  "after": "0e5fda31ae1d070376b0fcf6d656fa480d2349e66c9aafea0d21f1f44ba7490f",
+  "after": "090d7c58e6ef68a788631bed7a18ab2cb67f3751f0357c7eb164969a197f9a50",
   "source": "fourcms-gallery-context.php",
-  "inputs": {
-    "02f6bee030cb250a4582e21b1d57602ee1e1b416fede337cfd0441297d20a75f": [
-      {
-        "offset": 726,
-        "length": 0,
-        "text": "\nfunction fourcmsGalleryDetailLabels(string $language): array\n{\n    $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download', 'zip'];\n    $labels = match ($language) {\n        'deutsch' => ['Bilddetails', 'Bildnavigation', 'Punkte', 'Neues Prüfzeichen', 'Gib die Zeichen aus dem Bild ein.', 'Zur Lightbox hinzufügen', 'Aus der Lightbox entfernen', 'E-Card senden', 'Herunterladen', 'ZIP herunterladen'],\n        'spanish' => ['Detalles de la imagen', 'Navegación de imágenes', 'Puntuación', 'Renovar la imagen de verificación', 'Escribe los caracteres de la imagen.', 'Añadir a la caja de luz', 'Quitar de la caja de luz', 'Enviar una postal', 'Descargar', 'Descargar ZIP'],\n        default => ['Image details', 'Image navigation', 'Score', 'Refresh verification image', 'Enter the characters shown in the image.', 'Add to lightbox', 'Remove from lightbox', 'Send an eCard', 'Download', 'Download ZIP'],\n    };\n    return array_combine($keys, $labels);\n}\n\nfunction fourcmsGalleryDetailAction(string $url, string $label, bool $newWindow = false): string\n{\n    $href = htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);\n    $text = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n    $target = $newWindow ? ' target=\"_blank\" rel=\"noopener\"' : '';\n    return '<a class=\"fourcms-gallery-detail-action\" href=\"' . $href . '\"' . $target . '>' . $text . '</a>';\n}\n\nforeach (fourcmsGalleryDetailLabels($config['language_dir'] ?? '') as $galleryKey => $galleryLabel) {\n    $site_template->register_vars('fourcms_gallery_detail_' . $galleryKey, $galleryLabel);\n}\nunset($galleryKey, $galleryLabel);\n\nfunction fourcmsGalleryCategoryLabels(string $language): array\n{\n    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary'];\n    $labels = match ($language) {\n        'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s'],\n        'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s'],\n        default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s'],\n    };\n    return array_combine($keys, $labels);\n}\n\n$galleryCategoryLabels = fourcmsGalleryCategoryLabels($config['language_dir'] ?? '');\nforeach ($galleryCategoryLabels as $galleryKey => $galleryLabel) {\n    $site_template->register_vars('fourcms_gallery_category_' . $galleryKey, $galleryLabel);\n}\n\n// GET forms replace the action's query, so keep the routing context in hidden inputs.\n$galleryQuery = '';\nif (!empty($l)) {\n    $galleryQuery .= '<input type=\"hidden\" name=\"l\" value=\"' . htmlspecialchars($l, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '\">';\n}\nif ($site_sess->mode === 'get') {\n    $galleryQuery .= '<input type=\"hidden\" name=\"' . SESSION_NAME . '\" value=\"'\n        . htmlspecialchars($site_sess->session_id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '\">';\n}\n$site_template->register_vars([\n    'fourcms_gallery_category_select' => $lang['select_category'],\n    'fourcms_gallery_category_query_fields' => $galleryQuery,\n]);\nunset($galleryCategoryLabels, $galleryKey, $galleryLabel, $galleryQuery);\n"
-      },
-      {
-        "offset": 103,
-        "length": 0,
-        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\nrequire_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
-      }
-    ],
-    "c73e044f853bcfe7b18020ff9332566dd1d0a35801825f146a1e8382176c19f9": [
-      {
-        "offset": 2412,
-        "length": 0,
-        "text": "\nfunction fourcmsGalleryCategoryLabels(string $language): array\n{\n    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary'];\n    $labels = match ($language) {\n        'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s'],\n        'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s'],\n        default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s'],\n    };\n    return array_combine($keys, $labels);\n}\n\n$galleryCategoryLabels = fourcmsGalleryCategoryLabels($config['language_dir'] ?? '');\nforeach ($galleryCategoryLabels as $galleryKey => $galleryLabel) {\n    $site_template->register_vars('fourcms_gallery_category_' . $galleryKey, $galleryLabel);\n}\n\n// GET forms replace the action's query, so keep the routing context in hidden inputs.\n$galleryQuery = '';\nif (!empty($l)) {\n    $galleryQuery .= '<input type=\"hidden\" name=\"l\" value=\"' . htmlspecialchars($l, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '\">';\n}\nif ($site_sess->mode === 'get') {\n    $galleryQuery .= '<input type=\"hidden\" name=\"' . SESSION_NAME . '\" value=\"'\n        . htmlspecialchars($site_sess->session_id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '\">';\n}\n$site_template->register_vars([\n    'fourcms_gallery_category_select' => $lang['select_category'],\n    'fourcms_gallery_category_query_fields' => $galleryQuery,\n]);\nunset($galleryCategoryLabels, $galleryKey, $galleryLabel, $galleryQuery);\n"
-      },
-      {
-        "offset": 103,
-        "length": 0,
-        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\nrequire_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
-      }
-    ],
-    "e2d876bd65992d465187ea4dc3471de6178473bd581c5f5bce86ca3f31309ff8": [
-      {
-        "offset": 103,
-        "length": 0,
-        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\nrequire_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);\n$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
-      }
-    ],
-    "33826661466c738e71c240217be5a8d7fa8a1222cd26a68dbab84b710557b709": [
-      {
-        "offset": 253,
-        "length": 0,
-        "text": "$site_template->register_vars([\n    'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n    'fourcms_gallery_login_destination' => htmlspecialchars(\n        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),\n        ENT_QUOTES | ENT_SUBSTITUTE,\n        'UTF-8',\n    ),\n]);\n"
-      },
-      {
-        "offset": 169,
-        "length": 0,
-        "text": "require_once ROOT_PATH . 'includes/fourcms-gallery-account.php';\n"
-      }
-    ]
-  }
+  "replaceInputs": [
+    "02f6bee030cb250a4582e21b1d57602ee1e1b416fede337cfd0441297d20a75f",
+    "c73e044f853bcfe7b18020ff9332566dd1d0a35801825f146a1e8382176c19f9",
+    "e2d876bd65992d465187ea4dc3471de6178473bd581c5f5bce86ca3f31309ff8",
+    "33826661466c738e71c240217be5a8d7fa8a1222cd26a68dbab84b710557b709",
+    "0e5fda31ae1d070376b0fcf6d656fa480d2349e66c9aafea0d21f1f44ba7490f"
+  ],
+  "createIfMissing": true
 }

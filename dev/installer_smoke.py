@@ -849,6 +849,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and empty.count('id="fourcms-gallery-search"') == 1
             and 'class="fourcms-gallery-search"' not in empty[header.end():],
             "The public quick search was missing from the header or duplicated in the page body.")
+    require('class="fourcms-gallery-category-nav"' not in header[0],
+            "The empty gallery offered a category menu without any links.")
     style_status, style, _ = request("/templates/default_960px/fourcms-gallery.css")
     require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
             "The compiled local Flowbite and Tailwind stylesheet did not load.")
@@ -858,7 +860,9 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
           "(1811,0,'Coastal studies','Fixture collection',0,0,2,0,0,0,0,0),"
           "(1812,0,'Restricted studies','',0,9,9,9,9,9,9,9),"
           "(1814,1811,'Empty inlet','An empty visible subcategory',0,0,2,0,0,0,0,0),"
-          "(1815,1811,'Hidden inlet','An invisible subcategory',9,9,9,9,9,9,9,9);")
+          "(1815,1811,'Hidden inlet','An invisible subcategory',9,9,9,9,9,9,9,9),"
+          "(1817,1815,'Behind closed inlet','Public setting beneath a restricted ancestor',0,0,2,0,0,0,0,0),"
+          "(1818,1814,'Outer bay','A third level in the public route',0,0,2,0,0,0,0,0);")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date) VALUES "
           "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',1700000020);")
@@ -900,10 +904,24 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and "Empty inlet" in category and "Hidden inlet" not in category
             and 'class="fourcms-category-upload"' not in category and '/rss.php?action=images&amp;cat_id=1811' in category,
             "The category page lost its description, image grid, subcategories or upload permissions.")
+    page_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', category, re.DOTALL)
+    require(page_menu and all(label in page_menu[0] for label in ('Coastal studies', 'Empty inlet', 'Outer bay'))
+            and all(label not in page_menu[0] for label in ('Hidden inlet', 'Behind closed inlet'))
+            and re.search(r'cat_id=1811[^"]*" aria-current="page"', page_menu[0]),
+            "The header category tree lost its active page, nesting or inherited visibility.")
+    _, nested_page, _ = request("/categories.php?cat_id=1818&l=spanish", jar=category_jar)
+    nested_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', nested_page, re.DOTALL)
+    require(nested_menu and nested_menu[0].count('class="fourcms-gallery-category-branch" open') == 2
+            and re.search(r'cat_id=1818[^"]*l=spanish[^"]*" aria-current="page">Outer bay', nested_menu[0])
+            and 'Abrir álbum' in nested_menu[0],
+            "The header category tree did not expand the active path or preserve its language.")
     status, admin_category, _ = request(category_route)
     require(status == 200 and 'class="fourcms-category-upload"' in admin_category
             and 'member.php?action=uploadform&amp;cat_id=1811' in admin_category,
             "The category page lost its authorized upload action.")
+    admin_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', admin_category, re.DOTALL)
+    require(admin_menu and 'Behind closed inlet' in admin_menu[0],
+            "The administrator did not see the restricted branch in the header category tree.")
     status, empty_category, _ = request("/categories.php?cat_id=1814", jar=category_jar)
     require(status == 200 and "There are no images in this category." in empty_category and 'class="fourcms-gallery-grid"' not in empty_category,
             "The empty visible category did not explain its state.")
@@ -1030,7 +1048,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     if cache_enabled:
         query("UPDATE fixture_categories SET auth_viewcat=9, auth_viewimage=9 WHERE cat_id=1811;")
         status, revoked, _ = request("/", jar="/tmp/modern-gallery.cookies")
-        require(status == 200 and "Coastal studies" not in revoked and "Harbour &amp; light" not in revoked,
+        require(status == 200 and all(label not in revoked for label in ('Coastal studies', 'Harbour &amp; light', 'Outer bay')),
                 "The gallery displayed stale categories or media after permissions changed with caching enabled.")
         status, revoked_feed, _ = request(feed_route, jar=category_jar)
         require(status == 200 and ElementTree.fromstring(revoked_feed).find(".//item") is None
@@ -1050,7 +1068,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     query("UPDATE fixture_settings SET setting_value='default_960px' WHERE setting_name='template_dir';"
           " DELETE FROM fixture_comments WHERE comment_id=1811;"
           " DELETE FROM fixture_images WHERE image_id IN (1811,1812,1813);"
-          " DELETE FROM fixture_categories WHERE cat_id IN (1811,1812,1814,1815);")
+          " DELETE FROM fixture_categories WHERE cat_id IN (1811,1812,1814,1815,1817,1818);")
     for base in ("media", "thumbnails"):
         path = site / "data" / base / "1811"
         (path / "harbour.png").unlink()

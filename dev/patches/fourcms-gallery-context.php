@@ -27,6 +27,61 @@ $site_template->register_vars(array_combine([
 ], $galleryLabels));
 unset($galleryLabels);
 
+function fourcmsGalleryCategoryNavigation(array $categories, array $children, int $current, callable $categoryUrl, string $openLabel): string
+{
+    $currentTrail = [];
+    for ($id = $current; isset($categories[$id]) && !isset($currentTrail[$id]); $id = (int) $categories[$id]['cat_parent_id']) {
+        $currentTrail[$id] = true;
+    }
+
+    $escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    $openLabel = $escape($openLabel);
+    $visited = [];
+    $branch = static function (int $parent) use (&$branch, &$visited, $children, $categories, $current, $currentTrail, $categoryUrl, $openLabel, $escape): string {
+        $items = '';
+        foreach ($children[$parent] ?? [] as $child) {
+            $id = (int) $child;
+            if ($id < 1 || isset($visited[$id]) || !isset($categories[$id]) || !check_permission('auth_viewcat', $id)) {
+                continue;
+            }
+            $visited[$id] = true;
+            $name = $escape($categories[$id]['cat_name']);
+            $href = $escape($categoryUrl($id));
+            $active = $id === $current ? ' aria-current="page"' : '';
+            $nested = $branch($id);
+            if ($nested === '') {
+                $items .= '<li><a href="' . $href . '"' . $active . '>' . $name . '</a></li>';
+                continue;
+            }
+
+            $open = isset($currentTrail[$id]) ? ' open' : '';
+            $items .= '<li><details class="fourcms-gallery-category-branch"' . $open . '>'
+                . '<summary>' . $name . '</summary><ul><li><a href="' . $href . '"' . $active
+                . ' aria-label="' . $name . ' · ' . $openLabel . '">' . $openLabel . '</a></li>'
+                . $nested . '</ul></details></li>';
+        }
+        return $items;
+    };
+
+    $items = $branch(0);
+    return $items === '' ? '' : '<ul class="fourcms-gallery-category-tree">' . $items . '</ul>';
+}
+
+$galleryOpenAlbum = match ($config['language_dir'] ?? '') {
+    'deutsch' => 'Album öffnen',
+    'spanish' => 'Abrir álbum',
+    default => 'Open album',
+};
+$galleryCurrentAlbum = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'categories.php' ? (int) ($cat_id ?? 0) : 0;
+$site_template->register_vars('fourcms_gallery_category_navigation', fourcmsGalleryCategoryNavigation(
+    $cat_cache ?? [],
+    $cat_parent_cache ?? [],
+    $galleryCurrentAlbum,
+    static fn (int $id): string => $site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id),
+    $galleryOpenAlbum,
+));
+unset($galleryOpenAlbum, $galleryCurrentAlbum);
+
 function fourcmsGalleryDetailLabels(string $language): array
 {
     $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download', 'zip'];

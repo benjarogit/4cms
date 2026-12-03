@@ -52,6 +52,14 @@
       <details class="fourcms-gallery-nav" open>
         <summary>{fourcms_gallery_menu}</summary>
         <nav class="fourcms-gallery-nav-links flex flex-wrap items-center" aria-label="{fourcms_gallery_menu}">
+          {if fourcms_gallery_category_navigation}
+          <details class="fourcms-gallery-category-nav">
+            <summary>{lang_categories}</summary>
+            <div class="fourcms-gallery-category-panel">
+              {fourcms_gallery_category_navigation}
+            </div>
+          </details>
+          {endif fourcms_gallery_category_navigation}
           <a href="{url_new_images}">{lang_new_images}</a>
           <a href="{url_top_images}">{lang_top_images}</a>
           {if user_loggedin}<a href="{url_lightbox}">{fourcms_gallery_lightbox_label}</a>{endif user_loggedin}
