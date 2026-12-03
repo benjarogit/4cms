@@ -360,6 +360,139 @@ def check_published_images(request, query, site):
     print("ACP published images: authorized list, safe thumbnail states, complete search controls, pagination and legacy actions passed.")
 
 
+def check_published_image_edit(request, query, site, web, read_only):
+    route = "/admin/images.php"
+    edit = route + "?action=editimage&image_id=1911"
+    update = route + "?action=updateimage"
+
+    def inputs(path=edit):
+        status, page, _ = request(path)
+        token = FormValue("__csrf", page).value
+        revision = FormValue("revision", page).value
+        require(status == 200 and revision and token and 'name="old_file_name"' not in page,
+                "The image editor did not use a protected revision form.")
+        return {"__csrf": token, "revision": revision, "image_id": path.rsplit("=", 1)[-1]}
+
+    form = inputs()
+    title = 'Mosaic "after" \\ Nord'
+    require(request(update + "&image_id=1911")[0] == 405 and request(update, {"image_id": "1911"})[0] == 403,
+            "Image edit accepted GET or a missing form token.")
+    require(request(update, form | {"image_date": "2025-02-31"})[0] == 422,
+            "Image edit accepted an invalid date.")
+    require(request(update, form | {"remote_file": "/fixtures/site-reference.png"})[0] == 422,
+            "Image edit accepted an absolute reference as a site-relative path.")
+    query("CREATE TRIGGER alter_published_image BEFORE UPDATE ON fixture_images FOR EACH ROW "
+          "SET NEW.image_name = IF(NEW.image_name='Requested title', 'Adjusted title', NEW.image_name);")
+    status, _, _ = request(update, form | {"image_name": "Requested title"})
+    query("DROP TRIGGER alter_published_image;")
+    require(status == 500 and query("SELECT HEX(image_name) FROM fixture_images WHERE image_id=1911;")
+            == "North's \\ Panorama".encode().hex().upper(), "Image metadata rollback did not verify the original title.")
+    query("UPDATE fixture_images SET image_hits=image_hits+1 WHERE image_id=1911;")
+    require(request(update, form | {"update_counters": "1", "image_hits": "48"})[0] == 409,
+            "An explicit counter change could overwrite a more recent count.")
+    require(request(update, form | {"update_counters": " 1 ", "image_hits": "48"})[0] == 422,
+            "An invalid counter option was normalized into an explicit change.")
+    require(request(update, form | {"image_description": "Updated while receiving views", "image_hits": "500"})[0] == 302
+            and query("SELECT image_hits FROM fixture_images WHERE image_id=1911;") == "41",
+            "A metadata-only edit was blocked by or overwrote a newer view count.")
+    form = inputs()
+    status, _, location = request(update, form | {"image_name": title, "update_counters": "1", "image_rating": "8.50", "image_downloads": "29",
+                                                "image_hits": "48", "image_active": "0", "image_allow_comments": "0",
+                                                "old_cat_id": "1", "old_file_name": "ignored.png"}, header="location")
+    require(status == 302 and location.endswith("images.php?action=editimage&image_id=1911")
+            and query("SELECT HEX(image_name),image_rating,image_downloads,image_hits,image_active,image_allow_comments,"
+                      "image_media_file FROM fixture_images WHERE image_id=1911;")
+            == title.encode().hex().upper() + "\t8.50\t29\t48\t0\t0\timage.png"
+            and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
+                      "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
+            "Image editing failed to preserve literal fields, ignore client paths or update the search index.")
+    require(request(update, form | {"image_name": "Old form"})[0] == 409,
+            "An outdated image form overwrote current values.")
+    form = inputs()
+    query("CREATE TRIGGER reject_published_index BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture';")
+    status, _, _ = request(update, form | {"image_description": "Index retry marker"})
+    query("DROP TRIGGER reject_published_index;")
+    editor = request(edit)[1]
+    require(status == 302 and "search index could not be fully updated" in editor
+            and query("SELECT image_description FROM fixture_images WHERE image_id=1911;") == "Index retry marker",
+            "A failed index refresh was not reported separately from the verified image save.")
+    require(request(update, inputs())[0] == 302
+            and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
+                      "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
+            "Retrying a saved image did not repair its search index.")
+    reference = inputs(route + "?action=editimage&image_id=1912")
+    require(request(update, reference | {"remote_file": "fixtures/reference.png"})[0] == 422,
+            "An unknown site-relative reference was accepted.")
+    require(request(update, reference | {"remote_file": "data/media/1992/image.png", "remote_thumb_file": ""})[0] == 302
+            and query("SELECT image_media_file FROM fixture_images WHERE image_id=1912;") == "data/media/1992/image.png",
+            "A site-relative image reference did not remain editable.")
+    if read_only:
+        print("ACP published image edit: metadata, reference, revision and protected writes passed with a read-only web root.")
+        return
+
+    source = site / "data/media/1992"
+    source.chmod(0o777)
+    thumbs = site / "data/thumbnails/1992"
+    thumbs.chmod(0o777)
+    for base in ("media", "thumbnails"):
+        directory = site / "data" / base / "1991"
+        directory.mkdir(mode=0o777)
+        directory.chmod(0o777)
+    query("UPDATE fixture_images SET image_media_file='https://gallery.example.invalid/remote.png' WHERE image_id=1912;")
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file) "
+          "VALUES (1999,1991,'Shared reference','','','data/media//1992/./image.png');")
+    form = inputs()
+    query("CREATE TRIGGER reject_published_move BEFORE UPDATE ON fixture_images FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture';")
+    status, _, _ = request(update, form | {"cat_id": "1991"})
+    query("DROP TRIGGER reject_published_move;")
+    require(status == 500 and (source / "image.png").is_file() and (thumbs / "preview.png").is_file()
+            and not list((site / "data/media/1991").iterdir()) and not list((site / "data/thumbnails/1991").iterdir()),
+            "A failed published move left copies or removed a source.")
+    require(request(update, form | {"cat_id": "1991", "delete_thumb_file": "1"})[0] == 302
+            and query("SELECT cat_id,image_media_file,image_thumb_file FROM fixture_images WHERE image_id=1911;") == "1991\timage.png"
+            and (source / "image.png").is_file() and not (thumbs / "preview.png").exists(),
+            "Moving a published image did not preserve its other reference or remove its unshared thumbnail.")
+    moved = site / "data/media/1991/image.png"
+    require(moved.read_bytes() == (source / "image.png").read_bytes(), "Published move changed media bytes.")
+
+    form = inputs()
+    valid = "/var/www/html/data/media/1992/image.png;filename=Replacement.png"
+    invalid = "/var/www/html/data/thumbnails/1992/invalid.png;filename=Invalid.png"
+    require(request(update, form, uploads={"file": valid, "thumb_file": invalid})[0] == 422
+            and moved.is_file() and len(list(moved.parent.iterdir())) == 1,
+            "A rejected thumbnail did not undo its staged image replacement.")
+    require(request(update, form, uploads={"file": valid, "thumb_file": valid})[0] == 302
+            and query("SELECT image_media_file,image_thumb_file FROM fixture_images WHERE image_id=1911;").lower()
+            == "replacement.png\treplacement.png" and not moved.exists() and (source / "image.png").is_file(),
+            "A verified replacement did not update both files or preserve the other reference.")
+
+    # Create an isolated JPEG with a synthetic IPTC title using the runtime's GD encoder.
+    execute(["docker", "exec", "-u", "www-data", web, "php", "-r",
+             '$p="/var/www/html/data/media/1991/iptc.jpg"; $im=imagecreatetruecolor(1,1); imagejpeg($im,$p); '
+             '$tag=""; foreach ([5=>"IPTC fixture title",120=>"IPTC fixture caption",25=>"fixture-keyword"] as $key=>$v) '
+             '{ $tag.="\\x1c\\x02".chr($key).pack("n",strlen($v)).$v; } '
+             'file_put_contents($p,iptcembed($tag,$p));'])
+    query("UPDATE fixture_images SET image_media_file='iptc.jpg' WHERE image_id=1911;")
+    form = inputs()
+    status, imported, _ = request(update, form | {"use_iptc": "image_name"})
+    require(status == 200 and FormValue("image_name", imported).value == "IPTC fixture title"
+            and query("SELECT HEX(image_name) FROM fixture_images WHERE image_id=1911;") == title.encode().hex().upper(),
+            "Copying IPTC metadata persisted the image or did not fill the form.")
+    status, imported, _ = request(update, form | {"use_iptc": "image_keywords", "image_keywords": "existing-keyword"})
+    require(status == 200 and "existing-keyword,fixture-keyword" in imported,
+            "IPTC keywords did not append to the existing draft.")
+    query("UPDATE fixture_images SET image_hits=image_hits+1 WHERE image_id=1911;")
+    require(request(update, form | {"use_iptc": "image_name", "update_counters": "1", "image_hits": "3"})[0] == 409,
+            "IPTC preview renewed a stale counter revision.")
+    status, imported, _ = request(update, form | {"use_iptc": "image_name", "image_hits": "3"})
+    require(status == 200 and FormValue("image_hits", imported).value
+            == query("SELECT image_hits FROM fixture_images WHERE image_id=1911;"),
+            "IPTC preview returned stale counters with a renewed revision.")
+    print("ACP published image edit: revision, metadata, index, rollback, move, safe replacement and local IPTC passed.")
+
+
 def check_comments(request, query):
     route = "/admin/comments.php"
     rows = "FROM fixture_comments WHERE comment_id IN (901,902,903)"
@@ -1032,6 +1165,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         check_categories(request, query, site, web, database, read_only)
         check_comments(request, query)
         check_published_images(request, query, site)
+        check_published_image_edit(request, query, site, web, read_only)
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")

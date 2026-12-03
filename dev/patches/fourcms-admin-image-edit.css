@@ -1,0 +1,159 @@
+.fourcms-image-edit {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+    max-width: 80rem;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-image-edit-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+}
+
+.fourcms-image-edit-heading h2 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.fourcms-image-edit :is(.card, fieldset) {
+    min-width: 0;
+    box-shadow: none;
+}
+
+.fourcms-image-edit :is(.card-header, .card-body) {
+    padding: .875rem clamp(.875rem, 3vw, 1.25rem);
+}
+
+.fourcms-image-edit-form,
+.fourcms-image-edit-stack {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    align-content: start;
+}
+
+.fourcms-image-edit-form {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+}
+
+.fourcms-image-edit .fourcms-image-edit-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .875rem 1rem;
+    align-items: start;
+}
+
+.fourcms-image-edit :is(.fourcms-image-edit-fields, .fourcms-image-edit-media) > * {
+    min-width: 0;
+}
+
+.fourcms-image-edit .fourcms-image-edit-wide {
+    grid-column: 1 / -1;
+}
+
+.fourcms-image-edit .form-label {
+    font-weight: 650;
+}
+
+.fourcms-image-edit :is(.form-control, .form-select) {
+    min-height: 2.5rem;
+    padding-inline-start: .75rem;
+}
+
+.fourcms-image-edit .form-select {
+    padding-inline-end: 2rem;
+}
+
+.fourcms-image-edit .fourcms-image-edit-media {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: .75rem 0 0;
+    border-block-start: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-image-edit .fourcms-image-edit-media legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding-inline-end: .5rem;
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.fourcms-image-edit .fourcms-image-edit-current {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+    margin: 0;
+}
+
+.fourcms-image-edit .fourcms-image-edit-current strong {
+    color: var(--tblr-secondary-color);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.fourcms-image-edit .fourcms-image-edit-preview {
+    display: block;
+    width: 100%;
+    max-width: 11rem;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.fourcms-image-edit .fourcms-image-edit-iptc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: .5rem;
+    min-width: 0;
+    margin-block-start: .5rem;
+    padding: .5rem .75rem;
+    border-inline-start: 2px solid var(--tblr-border-color);
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.fourcms-image-edit .fourcms-image-edit-iptc p {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+    max-width: min(100%, 64ch);
+    margin: 0;
+    white-space: pre-line;
+}
+
+.fourcms-image-edit :is(.fourcms-image-edit-current, .fourcms-image-edit-iptc) span {
+    overflow-wrap: anywhere;
+}
+
+.fourcms-image-edit .fourcms-image-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+    grid-column: 1 / -1;
+}
+
+.fourcms-image-edit .btn {
+    max-width: 100%;
+    min-height: 2.5rem;
+    white-space: normal;
+}
+
+.fourcms-image-edit :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 1020px) {
+    .fourcms-image-edit-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

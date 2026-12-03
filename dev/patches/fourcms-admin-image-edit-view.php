@@ -1,0 +1,258 @@
+<?php
+
+if (!defined('IN_CP')) {
+    http_response_code(404);
+    exit;
+}
+
+function fourcmsImageEditViewCopy(): array
+{
+    global $config;
+    return match ($config['language_dir'] ?? '') {
+        'deutsch' => [
+            'change_counters' => 'Zähler und Bewertung beim Speichern ändern',
+            'details' => 'Bilddaten', 'visibility' => 'Sichtbarkeit und Zähler', 'additional' => 'Zusätzliche Felder',
+            'files' => 'Dateien', 'current' => 'Aktuelle Datei', 'replacement' => 'Datei ersetzen',
+            'reference' => 'Dateiverweis', 'reference_hint' => 'Alternativ zum Hochladen einer Ersatzdatei.',
+            'keywords_hint' => 'Trenne Schlüsselwörter durch Kommas.',
+            'remove_thumb' => 'Aktuelles Vorschaubild entfernen', 'visible' => 'In der Galerie sichtbar',
+            'apply_iptc' => 'IPTC-Vorschlag übernehmen', 'iptc_suggestion' => 'Vorschlag aus IPTC-Metadaten',
+            'review' => 'Prüfe die markierten Felder.', 'cancel' => 'Abbrechen',
+        ],
+        'spanish' => [
+            'change_counters' => 'Cambiar los contadores y la valoración al guardar',
+            'details' => 'Datos de la imagen', 'visibility' => 'Visibilidad y contadores', 'additional' => 'Campos adicionales',
+            'files' => 'Archivos', 'current' => 'Archivo actual', 'replacement' => 'Reemplazar archivo',
+            'reference' => 'Referencia a archivo', 'reference_hint' => 'Alternativa a subir un archivo de reemplazo.',
+            'keywords_hint' => 'Separa las palabras clave con comas.',
+            'remove_thumb' => 'Eliminar la miniatura actual', 'visible' => 'Visible en la galería',
+            'apply_iptc' => 'Usar sugerencia IPTC', 'iptc_suggestion' => 'Sugerencia de los metadatos IPTC',
+            'review' => 'Revisa los campos marcados.', 'cancel' => 'Cancelar',
+        ],
+        default => [
+            'change_counters' => 'Change counters and rating when saving',
+            'details' => 'Image details', 'visibility' => 'Visibility and counters', 'additional' => 'Additional fields',
+            'files' => 'Files', 'current' => 'Current file', 'replacement' => 'Replace file',
+            'reference' => 'File reference', 'reference_hint' => 'An alternative to uploading a replacement file.',
+            'keywords_hint' => 'Separate keywords with commas.',
+            'remove_thumb' => 'Remove current thumbnail', 'visible' => 'Visible in the gallery',
+            'apply_iptc' => 'Use IPTC suggestion', 'iptc_suggestion' => 'Suggestion from IPTC metadata',
+            'review' => 'Review the marked fields.', 'cancel' => 'Cancel',
+        ],
+    };
+}
+
+function fourcmsImageEditField(
+    string $field,
+    string $label,
+    string $value,
+    array $errors,
+    string $type = 'text',
+    ?array $options = null,
+    string $hint = '',
+    ?string $suggestion = null,
+    bool $required = false,
+    ?int $maxLength = null,
+): void {
+    $escape = 'fourcmsAdminEscape';
+    $name = $escape($field);
+    $id = 'image-edit-' . $name;
+    $error = $errors[$field] ?? null;
+    $hasSuggestion = $suggestion !== null && $suggestion !== '';
+    $described = array_filter([
+        $hint !== '' ? $id . '-hint' : '',
+        $error !== null ? $id . '-error' : '',
+        $hasSuggestion ? $id . '-iptc' : '',
+    ]);
+    $attributes = $described === [] ? '' : ' aria-describedby="' . implode(' ', $described) . '"';
+    $attributes .= $error !== null ? ' aria-invalid="true"' : '';
+    $attributes .= $required ? ' required' : '';
+    $attributes .= $maxLength !== null ? ' maxlength="' . $maxLength . '"' : '';
+    $invalid = $error !== null ? ' is-invalid' : '';
+    ?>
+    <div<?= $type === 'textarea' ? ' class="fourcms-image-edit-wide"' : '' ?>>
+        <label class="form-label" for="<?= $id ?>"><?= $escape($label) ?></label>
+        <?php if ($options !== null): ?>
+            <select class="form-select<?= $invalid ?>" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
+                <?php foreach ($options as $key => $title): ?>
+                    <option value="<?= $escape((string) $key) ?>"<?= (string) $key === $value ? ' selected' : '' ?>><?= $escape($title) ?></option>
+                <?php endforeach; ?>
+            </select>
+        <?php elseif ($type === 'textarea'): ?>
+            <textarea class="form-control<?= $invalid ?>" id="<?= $id ?>" name="<?= $name ?>" rows="4"<?= $attributes ?>><?= $escape($value) ?></textarea>
+        <?php elseif ($type === 'file'): ?>
+            <input class="form-control<?= $invalid ?>" type="file" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
+        <?php else: ?>
+            <input class="form-control<?= $invalid ?>" type="text" id="<?= $id ?>" name="<?= $name ?>" value="<?= $escape($value) ?>"<?= $attributes ?>
+                <?= in_array($type, ['numeric', 'decimal'], true) ? 'inputmode="' . $type . '"' : '' ?>>
+        <?php endif; ?>
+        <?php if ($hint !== ''): ?>
+            <p class="form-hint mb-0" id="<?= $id ?>-hint"><?= $escape($hint) ?></p>
+        <?php endif; ?>
+        <?php if ($error !== null): ?>
+            <p class="invalid-feedback d-block mb-0" id="<?= $id ?>-error"><?= $escape($error) ?></p>
+        <?php endif; ?>
+        <?php if ($hasSuggestion): ?>
+            <?php $copy = fourcmsImageEditViewCopy(); ?>
+            <div class="fourcms-image-edit-iptc">
+                <p id="<?= $id ?>-iptc"><strong><?= $escape($copy['iptc_suggestion']) ?></strong><span><?= $escape($suggestion) ?></span></p>
+                <button class="btn btn-sm" type="submit" name="use_iptc" value="<?= $name ?>" formnovalidate
+                    aria-label="<?= $escape($copy['apply_iptc'] . ' · ' . $label) ?>"><?= $escape($copy['apply_iptc']) ?></button>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php
+}
+
+function fourcmsImageEditRender(
+    array $row,
+    array $values,
+    array $categories,
+    array $owners,
+    array $additional,
+    string $revision,
+    array $errors = [],
+    ?string $notice = null,
+    array $iptc = [],
+): never {
+    global $lang, $config;
+    $escape = 'fourcmsAdminEscape';
+    $copy = fourcmsImageEditViewCopy();
+    $id = (int) $row['image_id'];
+    $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
+    $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
+    $thumbError = $errors['delete_thumb_file'] ?? null;
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">');
+    ?>
+    <div class="fourcms-image-edit">
+        <div class="fourcms-image-edit-heading">
+            <h2><?= $escape((string) $row['image_name']) ?></h2>
+            <span class="text-secondary">ID <?= $id ?></span>
+        </div>
+        <?php if ($notice !== null && $notice !== ''): ?>
+            <p class="alert alert-info mb-0" role="status"><?= $escape($notice) ?></p>
+        <?php endif; ?>
+        <?php if ($errors !== []): ?>
+            <div class="alert alert-danger mb-0" role="alert">
+                <p class="fw-semibold mb-1"><?= $escape($copy['review']) ?></p>
+                <ul class="mb-0">
+                    <?php foreach (array_unique($errors) as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+        <form class="fourcms-image-edit-form" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref('images.php?action=updateimage') ?>">
+            <?php fourcmsImagesToken(); ?>
+            <input type="hidden" name="image_id" value="<?= $id ?>">
+            <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
+            <?php if ($iptc !== []): ?>
+                <?php // Keep Enter in a text field assigned to saving the form. ?>
+                <button type="submit" hidden><?= $escape($lang['save_changes']) ?></button>
+            <?php endif; ?>
+            <div class="fourcms-image-edit-stack">
+                <section class="card" aria-labelledby="image-edit-details">
+                    <div class="card-header">
+                        <h3 class="card-title" id="image-edit-details"><?= $escape($copy['details']) ?></h3>
+                    </div>
+                    <div class="card-body fourcms-image-edit-fields">
+                        <div class="fourcms-image-edit-wide">
+                            <?php fourcmsImageEditField('image_name', $lang['field_image_name'], $values['image_name'], $errors, suggestion: $iptc['image_name'] ?? null, required: true, maxLength: 255); ?>
+                        </div>
+                        <?php
+                        fourcmsImageEditField('cat_id', $lang['field_category'], $values['cat_id'], $errors, options: ['' => $lang['select_category']] + $categories, required: true);
+                        fourcmsImageEditField('user_id', $lang['user'], $values['user_id'], $errors, options: $owners);
+                        fourcmsImageEditField('image_description', $lang['field_description'], $values['image_description'], $errors, 'textarea', suggestion: $iptc['image_description'] ?? null);
+                        fourcmsImageEditField('image_keywords', $lang['field_keywords'], $values['image_keywords'], $errors, 'textarea', hint: $copy['keywords_hint'], suggestion: $iptc['image_keywords'] ?? null);
+                        fourcmsImageEditField('image_date', $lang['field_date'], $values['image_date'], $errors, hint: 'YYYY-MM-DD HH:MM:SS', suggestion: $iptc['image_date'] ?? null);
+                        ?>
+                    </div>
+                </section>
+                <section class="card" aria-labelledby="image-edit-visibility">
+                    <div class="card-header">
+                        <h3 class="card-title" id="image-edit-visibility"><?= $escape($copy['visibility']) ?></h3>
+                    </div>
+                    <div class="card-body fourcms-image-edit-fields">
+                        <?php
+                        fourcmsImageEditField('image_active', $copy['visible'], $values['image_active'], $errors, options: $yesNo);
+                        fourcmsImageEditField('image_allow_comments', $lang['field_allow_comments'], $values['image_allow_comments'], $errors, options: $yesNo);
+                        ?>
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="update_counters" value="1"<?= ($values['update_counters'] ?? '0') === '1' ? ' checked' : '' ?>>
+                            <span class="form-check-label"><?= $escape($copy['change_counters']) ?></span>
+                        </label>
+                        <?php
+                        foreach (['image_downloads' => 'field_downloads', 'image_votes' => 'field_votes', 'image_rating' => 'field_rating', 'image_hits' => 'field_hits'] as $field => $label) {
+                            fourcmsImageEditField($field, $lang[$label], $values[$field], $errors, $field === 'image_rating' ? 'decimal' : 'numeric');
+                        }
+                        ?>
+                    </div>
+                </section>
+                <?php if ($additional !== []): ?>
+                    <section class="card" aria-labelledby="image-edit-additional">
+                        <div class="card-header">
+                            <h3 class="card-title" id="image-edit-additional"><?= $escape($copy['additional']) ?></h3>
+                        </div>
+                        <div class="card-body fourcms-image-edit-fields">
+                            <?php foreach ($additional as $field => [$label, $type, $required]): ?>
+                                <?php
+                                $value = $values[$field] ?? '';
+                                $options = $type === 'radio' ? $yesNo : null;
+                                fourcmsImageEditField($field, strip_tags($label), $value, $errors, $type === 'textarea' ? 'textarea' : 'text', $options, required: (int) $required === 1);
+                                ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
+            </div>
+            <section class="card" aria-labelledby="image-edit-files">
+                <div class="card-header">
+                    <h3 class="card-title" id="image-edit-files"><?= $escape($copy['files']) ?></h3>
+                </div>
+                <div class="card-body fourcms-image-edit-stack">
+                    <fieldset class="fourcms-image-edit-media">
+                        <legend><?= $escape($lang['image_file']) ?></legend>
+                        <?php if ($row['image_media_file'] !== ''): ?>
+                            <p class="fourcms-image-edit-current"><strong><?= $escape($copy['current']) ?></strong><span><?= $escape($row['image_media_file']) ?></span></p>
+                        <?php endif; ?>
+                        <?php
+                        $formats = (string) ($config['allowed_mediatypes'] ?? '');
+                        fourcmsImageEditField('file', $copy['replacement'] . ' · ' . $lang['image_file'], '', $errors, 'file', hint: $formats !== '' ? $lang['allowed_mediatypes_desc'] . $formats : '');
+                        fourcmsImageEditField('remote_file', $copy['reference'] . ' · ' . $lang['image_file'], $values['remote_file'], $errors, hint: $copy['reference_hint']);
+                        ?>
+                    </fieldset>
+                    <fieldset class="fourcms-image-edit-media">
+                        <legend><?= $escape($lang['thumb']) ?></legend>
+                        <?php if ($preview !== null): ?>
+                            <img class="fourcms-image-edit-preview" src="<?= $escape($preview) ?>" alt="" decoding="async">
+                        <?php endif; ?>
+                        <?php if ($row['image_thumb_file'] !== ''): ?>
+                            <p class="fourcms-image-edit-current"><strong><?= $escape($copy['current']) ?></strong><span><?= $escape($row['image_thumb_file']) ?></span></p>
+                            <div>
+                                <label class="form-check">
+                                    <input class="form-check-input<?= $thumbError !== null ? ' is-invalid' : '' ?>" type="checkbox" name="delete_thumb_file" value="1"
+                                        <?= $values['delete_thumb_file'] === '1' ? 'checked' : '' ?><?= $thumbError !== null ? ' aria-invalid="true" aria-describedby="image-edit-thumb-error"' : '' ?>>
+                                    <span class="form-check-label"><?= $escape($copy['remove_thumb']) ?></span>
+                                </label>
+                                <?php if ($thumbError !== null): ?>
+                                    <p class="invalid-feedback d-block mb-0" id="image-edit-thumb-error"><?= $escape($thumbError) ?></p>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                        <?php
+                        fourcmsImageEditField('thumb_file', $copy['replacement'] . ' · ' . $lang['thumb'], '', $errors, 'file');
+                        fourcmsImageEditField('remote_thumb_file', $copy['reference'] . ' · ' . $lang['thumb'], $values['remote_thumb_file'], $errors, hint: $copy['reference_hint']);
+                        ?>
+                    </fieldset>
+                    <?php fourcmsImageEditField('image_download_url', $lang['field_download_url'], $values['image_download_url'], $errors); ?>
+                </div>
+            </section>
+            <div class="fourcms-image-edit-actions">
+                <a class="btn" href="<?= fourcmsImagesHref('images.php?action=modifyimages') ?>"><?= $escape($copy['cancel']) ?></a>
+                <button class="btn" type="reset"><?= $escape($lang['reset']) ?></button>
+                <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
+            </div>
+        </form>
+    </div>
+    <?php
+    show_admin_footer();
+    exit;
+}
