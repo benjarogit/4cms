@@ -29,6 +29,7 @@ python3 dev/tests/integration.py /path/to/4images1.11.zip
 docker compose exec -T -w /var/www/html web php -d error_reporting=-1 < dev/tests/media.php
 bash dev/tests/fresh-schema.sh
 python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
+python3 -B dev/media_snapshot_smoke.py
 python3 -B dev/migration_smoke.py /path/to/4images1.11.zip
 ```
 
@@ -38,4 +39,15 @@ Die Schema-Prüfung benötigt OpenSSL und verwendet einen temporären MariaDB-Co
 
 Die HTTP-Prüfung entpackt die verifizierte ZIP in ein temporäres Verzeichnis, startet isolierte Apache- und MariaDB-Container ohne freigegebenen Port und räumt sie anschließend auf. `--read-only` prüft den Konfigurationsdownload.
 
-Migration 001 wird mit einer wiederhergestellten 4images-Datenbank und einem leeren Staging-Ziel in derselben temporären MariaDB-Instanz geprüft. Das Migrationskonto hat auf der Quelle nur Leserechte. Der Test stellt die vollständigen SQL-Dumps vor und nach der Migration wieder her und vergleicht sie einschließlich der MEMORY-Sitzungszeilen. Medienverzeichnisse benötigen eine eigene Sicherung.
+Migration 001 wird mit einer wiederhergestellten 4images-Datenbank und einem leeren Staging-Ziel in derselben temporären MariaDB-Instanz geprüft. Das Migrationskonto hat auf der Quelle nur Leserechte. Der Test stellt die vollständigen SQL-Dumps vor und nach der Migration wieder her und vergleicht sie einschließlich der MEMORY-Sitzungszeilen. Der Test stellt auch die zugehörigen Medien wieder her und ruft die Galerie aus dem isolierten Testcontainer ab.
+
+## Mediensicherung im Staging
+
+Halte Schreibzugriffe während der Aufnahme des SQL-Dumps und der Mediensicherung an. Bewahre beide Dateien zusammen auf. Der Medien-SHA-256-Abgleich prüft die Zuordnung zum Dump. Der gemeinsame Aufnahmezeitpunkt hängt von der Schreibpause ab.
+
+```sh
+python3 -B dev/media_snapshot.py backup /path/to/4images /private/database.sql /private/media.zip
+python3 -B dev/media_snapshot.py restore /private/media.zip /private/database.sql /private/restored-media
+```
+
+Wähle einen neuen Zielordner außerhalb aller Webroots in einem übergeordneten Verzeichnis, das deinem Benutzer gehört und für andere Benutzer nicht schreibbar ist. Die Dateien werden als private Staging-Kopie wiederhergestellt. Der produktive Wechsel erfordert eine getrennte Freigabe und geprüfte Dateirechte.

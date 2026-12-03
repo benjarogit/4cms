@@ -8,7 +8,8 @@ INSERT INTO gallery_images (image_id, cat_id, user_id, image_name, image_descrip
                             image_media_file, image_thumb_file, image_votes, image_rating, image_hits)
     VALUES (15, 9, 0, 'Größe', 'Motive in Köln', 'reisen', 'koeln.png', 'koeln-thumb.png', 5, 4.20, 4294967295);
 ALTER TABLE gallery_images AUTO_INCREMENT = 1200;
-INSERT INTO gallery_images_temp (image_id, image_description, image_keywords) VALUES (36, 'Warteschlange', '');
+INSERT INTO gallery_images_temp (image_id, cat_id, image_description, image_keywords, image_media_file, image_thumb_file)
+    VALUES (36, 9, 'Warteschlange', '', 'pending.png', 'pending-thumb.png');
 INSERT INTO gallery_comments (comment_id, image_id, user_id, comment_text)
     VALUES (18, 15, -1, 'Schöne Grüße');
 INSERT INTO gallery_groups (group_id, group_name) VALUES (11, 'Redaktion');

@@ -29,6 +29,7 @@ python3 dev/tests/integration.py /path/to/4images1.11.zip
 docker compose exec -T -w /var/www/html web php -d error_reporting=-1 < dev/tests/media.php
 bash dev/tests/fresh-schema.sh
 python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
+python3 -B dev/media_snapshot_smoke.py
 python3 -B dev/migration_smoke.py /path/to/4images1.11.zip
 ```
 
@@ -38,4 +39,15 @@ The schema check requires OpenSSL and uses a disposable, network-isolated MariaD
 
 The HTTP check stages the verified ZIP in a temporary directory, starts an isolated Apache and MariaDB pair without a published port and removes the containers afterward. Use `--read-only` to verify the configuration download path.
 
-Migration 001 is exercised with a restored 4images database and an empty staging target in the same disposable MariaDB instance. The migration account can only read the source. The check restores and compares the complete SQL dumps before and after the migration, including MEMORY session rows. Environments with media files must back those up separately.
+Migration 001 is exercised with a restored 4images database and an empty staging target in the same disposable MariaDB instance. The migration account can only read the source. The check restores and compares the complete SQL dumps before and after the migration, including MEMORY session rows. The check restores the paired media and requests the recovered gallery through the isolated web container.
+
+## Staging media recovery
+
+Keep writes stopped while taking the SQL dump and capturing the media. Retain the two files together. The media archive binds to the dump by SHA-256. A shared point in time depends on keeping writes stopped.
+
+```sh
+python3 -B dev/media_snapshot.py backup /path/to/4images /private/database.sql /private/media.zip
+python3 -B dev/media_snapshot.py restore /private/media.zip /private/database.sql /private/restored-media
+```
+
+Choose a new directory outside all web roots in a parent owned by your user and protected from writes by other users. Restore creates private staging files. Live cutover requires separate approval and verified file permissions.

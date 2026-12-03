@@ -6,13 +6,100 @@ import hashlib
 import os
 from pathlib import Path
 import secrets
+import struct
 import subprocess
 import tempfile
 import zipfile
+import zlib
 
 from installer_smoke import ROOT, container, execute, stage, wait_for
 from baseline_smoke import require
+from media_snapshot import MEDIA_ROOTS, backup as backup_media, restore as restore_media
 
+
+
+def pixel(color):
+    def chunk(name, body):
+        return struct.pack(">I", len(body)) + name + body + struct.pack(">I", zlib.crc32(name + body))
+
+    header = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(b"\x00" + bytes(color))) + chunk(b"IEND", b""))
+
+
+def media_fixture(workspace, legacy, migrated):
+    source = workspace / "media-source"
+    for folder in MEDIA_ROOTS:
+        (source / "data" / folder).mkdir(parents=True)
+    (source / "data/media/9/big").mkdir(parents=True)
+    (source / "data/media/12").mkdir()
+    (source / "data/thumbnails/9").mkdir()
+    fixture = {
+        "data/media/9/koeln.png": pixel((22, 92, 176)),
+        "data/thumbnails/9/koeln-thumb.png": pixel((4, 50, 81)),
+        "data/media/9/big/koeln.png": pixel((0, 132, 130)),
+        "data/tmp_media/pending.png": pixel((76, 80, 122)),
+        "data/tmp_thumbnails/pending-thumb.png": pixel((41, 12, 72)),
+    }
+    for name, body in fixture.items():
+        (source / name).write_bytes(body)
+
+    for label, sql in (("legacy", legacy), ("migrated", migrated)):
+        dump = workspace / f"{label}.sql"
+        archive = workspace / f"{label}-media.zip"
+        output = workspace / f"restored-{label}-media"
+        dump.write_bytes(sql.encode())
+        original = backup_media(source, dump, archive)
+        restored = restore_media(archive, dump, output)
+        require(original == restored and (output / "data/media/12").is_dir(),
+                "The restored media inventory differs from the original.")
+        for name, body in fixture.items():
+            require((output / name).read_bytes() == (source / name).read_bytes() == body,
+                    f"The {label} restore changed media: {name}")
+    return output, fixture
+
+
+def gallery_probe(stack, database, site, php_image, sql, restored_media, fixture):
+    images = sql("SELECT cat_id, image_media_file, image_thumb_file FROM gallery_images WHERE image_id = 15;",
+                 "restored_candidate").split("\t")
+    pending = sql("SELECT image_media_file, image_thumb_file FROM gallery_images_temp WHERE image_id = 36;",
+                  "restored_candidate").split("\t")
+    require(images == ["9", "koeln.png", "koeln-thumb.png"] and pending == ["pending.png", "pending-thumb.png"],
+            "Restored database does not reference the expected published and pending media.")
+    published = (f"data/media/{images[0]}/{images[1]}", f"data/thumbnails/{images[0]}/{images[2]}")
+    for path in published:
+        destination = site / path
+        destination.parent.mkdir(exist_ok=True)
+        destination.write_bytes((restored_media / path).read_bytes())
+
+    password = secrets.token_hex(24)
+    sql(f"CREATE USER 'gallery_probe'@'%' IDENTIFIED BY '{password}'; "
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON restored_candidate.* TO 'gallery_probe'@'%';")
+    # These are isolated test credentials from the disposable instance above.
+    (site / "config.php").write_text(
+        "<?php\n"
+        "date_default_timezone_set('UTC');\n"
+        "$db_servertype = 'mysqli';\n$db_host = '127.0.0.1';\n"
+        "$db_name = 'restored_candidate';\n$db_user = 'gallery_probe';\n"
+        f"$db_password = '{password}';\n"
+        "$table_prefix = 'gallery_';\ndefine('4IMAGES_ACTIVE', 1);\n"
+    )
+    web = container(
+        stack, "--network", f"container:{database}", "--tmpfs", "/var/www/html/cache:mode=1777",
+        "--mount", f"type=bind,source={site},target=/var/www/html,readonly", php_image,
+    )
+    curl = ["docker", "exec", web, "curl", "--silent", "--show-error", "--fail", "--max-time", "5",
+            "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80"]
+    url = "http://4cms.localhost:8411"
+    wait_for(
+        lambda: subprocess.run([*curl, url + "/"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0,
+        "migrated gallery",
+    )
+    page = execute([*curl, url + "/details.php?image_id=15"])
+    require("koeln.png" in page and "Größe" in page, "The restored gallery did not render the migrated image.")
+    for path in published:
+        response = subprocess.check_output([*curl, f"{url}/{path}"])
+        require(response == fixture[path], "An HTTP media response differs from the recovered file.")
 
 def smoke(archive, php_image):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
@@ -121,6 +208,9 @@ def smoke(archive, php_image):
         require(backup("restored_candidate") == migrated,
                 "The full migrated snapshot did not restore to the same SQL dump.")
         print("Original and migrated SQL backups restored byte-for-byte, including session rows and next IDs.")
+        restored_media, fixture = media_fixture(workspace, legacy, migrated)
+        gallery_probe(stack, database, site, php_image, sql, restored_media, fixture)
+        print("Paired media restores preserved published and pending files. The restored image page and published media passed HTTP checks.")
 
 
 if __name__ == "__main__":
