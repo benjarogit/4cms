@@ -32,10 +32,12 @@ REQUIRED = {
 PACKAGE_DOCS = {"docs/PACKAGE.md", "docs/PACKAGE.de.md", "CHANGELOG.md", "CHANGELOG.de.md"}
 PROJECT_LINKS = {
     "CHANGELOG.md": {
-        "README.md", "docs/ARCHITECTURE.md", "docs/PROJECT-STATUS.md", "dev/demo-gallery/README.md",
+        "README.md", "docs/ARCHITECTURE.md", "docs/DISTRIBUTION.md", "docs/PROJECT-STATUS.md",
+        "dev/demo-gallery/README.md",
     },
     "CHANGELOG.de.md": {
-        "README.de.md", "docs/ARCHITECTURE.de.md", "docs/PROJECT-STATUS.de.md", "dev/demo-gallery/README.md",
+        "README.de.md", "docs/ARCHITECTURE.de.md", "docs/DISTRIBUTION.de.md", "docs/PROJECT-STATUS.de.md",
+        "dev/demo-gallery/README.md",
     },
 }
 

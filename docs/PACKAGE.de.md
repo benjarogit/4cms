@@ -6,4 +6,4 @@ Dieses ZIP dient der lokalen Integrationsprüfung. Die Veröffentlichungsrechte 
 
 1. Entpacke das Paket in ein privates Verzeichnis. Verwende PHP ab 8.4 mit der ZIP-Erweiterung. [Integrationsanleitung](INTEGRATION.de.md)
 2. Integriere das Originalarchiv und nutze anschließend den Browserassistenten in einer isolierten Hosting-Umgebung. [Installationsanleitung](INSTALLATION.de.md)
-3. Prüfe den Quell-Commit, die Dateiprüfsummen und den Stand der Rechteprüfung in `distribution.json`. Der Changelog enthält die Projekthistorie. Seine Links zur Projekt-README, Architektur, zum Status und zur Demo-Dokumentation beziehen sich auf den Quell-Checkout. [Changelog](../CHANGELOG.de.md)
+3. Prüfe den Quell-Commit, die Dateiprüfsummen und den Stand der Rechteprüfung in `distribution.json`. Der Changelog enthält die Projekthistorie. Seine Links zur Projekt-README, Architektur, zum Paketbau, zum Status und zur Demo-Dokumentation beziehen sich auf den Quell-Checkout. [Changelog](../CHANGELOG.de.md)
