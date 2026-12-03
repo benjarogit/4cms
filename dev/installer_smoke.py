@@ -1506,6 +1506,144 @@ def check_published_image_create(request, query, site, read_only, database=None)
             thumbs.rmdir()
 
 
+def check_published_image_delete(request, query, site, read_only):
+    route = "/admin/images.php"
+    prepare = route + "?action=removeimage"
+    remove = route + "?action=deleteimage"
+    results = route + "?action=findimages&image_name=Removal%20fixture"
+    media = site / "data/media/1857"
+    thumbs = site / "data/thumbnails/1857"
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
+    for directory in (media, thumbs):
+        directory.mkdir()
+        directory.chmod(0o777)
+    for path in (media / "shared.png", media / "linked.png", media / "remain.png", thumbs / "unique.png"):
+        path.write_bytes(png)
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1857,'Removal category','');"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_comments,user_level) "
+          "VALUES (1857,'removalfixture','removal@example.invalid',2,2);"
+          "INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,"
+          "image_active,image_comments,image_media_file,image_thumb_file) "
+          "VALUES (1857,1857,1,'Removal fixture & first','','',1,1,'shared.png','unique.png'),"
+          "(1858,1857,1,'Removal fixture second','','',1,1,'linked.png','https://fixture.invalid/external.png'),"
+          "(1859,1857,1,'Retained fixture','','',1,0,'shared.png',''),"
+          "(1860,1857,1,'Removal fixture preserve','','',1,0,'remain.png','');"
+          "INSERT INTO fixture_images_temp (image_id,cat_id,image_name,image_description,image_keywords,image_media_file) "
+          "VALUES (1857,1857,'Pending linked reference','','','data/media/1857/linked.png');"
+          "INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text) "
+          "VALUES (1857,1857,1857,'removalfixture','First comment','Fixture'),"
+          "(1858,1858,1857,'removalfixture','Second comment','Fixture');"
+          "INSERT INTO fixture_postcards (postcard_id,image_id,postcard_message) "
+          "VALUES (REPEAT('b',32),1857,'First card'),(REPEAT('c',32),1858,'Second card');"
+          "INSERT INTO fixture_wordlist (word_id,word_text) VALUES (1857,'removableword'),(1858,'sharedfixtureword');"
+          "INSERT INTO fixture_wordmatch (image_id,word_id,name_match) VALUES (1857,1857,1),(1858,1858,1),(1859,1858,1);"
+          "INSERT INTO fixture_lightboxes (lightbox_id,user_id,lightbox_lastaction,lightbox_image_ids) "
+          "VALUES ('removal-lightbox',1857,1700000000,'01857 1859 1858'),"
+          "('removal-lightbox',1857,1700000000,'01857 1859 1858'),"
+          "('removal-lightbox',1857,1700000000,'1860 01857'),"
+          "('removal-unrelated',1857,1700000000,'91857 1859');")
+
+    def tokens(page, ids=("1857", "1858"), mode="1"):
+        return {key: FormValue(key, page).value for key in ("__csrf", "revision")} | {
+            "deleteimages[]": ids, "delfromserver": mode,
+        }
+
+    def follow(location):
+        target = urlsplit(urljoin(remove, location))
+        require(target.path == route and "delete_receipt" in target.query,
+                "The deletion did not direct the administrator to its receipt.")
+        return target.path + "?" + target.query
+
+    try:
+        require(request(remove + "&image_id=1857")[0] == 405, "Direct removal accepted GET.")
+        status, page, _ = request(results)
+        token = FormValue("__csrf", page).value
+        require(status == 200 and token and "Removal fixture &amp; first" in page,
+                "The selected images were not reachable through the existing search.")
+        status, confirmation, _ = request(prepare, {"__csrf": token, "deleteimages[]": ["1857", "1858"]})
+        data = tokens(confirmation)
+        require(status == 200 and data["revision"] and data["__csrf"]
+                and "Removal fixture &amp; first" in confirmation and "Removal fixture second" in confirmation
+                and "data/thumbnails/1857/unique.png" in confirmation and "external.png" not in confirmation
+                and 'image_name=Removal%20fixture' in confirmation
+                and 'name="delfromserver"' in confirmation and "Keep all files" in confirmation,
+                "The batch did not produce an exact, local-preview-only confirmation with both file choices.")
+        require(request(remove, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
+                "Published-image deletion accepted missing CSRF.")
+        require(request(remove, data | {"deleteimages[]": ["1857", "1859"]})[0] == 400,
+                "A confirmation accepted a different set of image IDs.")
+        query("UPDATE fixture_comments SET comment_headline='Changed first comment' WHERE comment_id=1857;")
+        status, stale, _ = request(remove, data | {"delete_receipt[]": "unrelated-fixture"})
+        require(status == 409 and "selection changed" in stale
+                and query("SELECT COUNT(*) FROM fixture_images WHERE image_id IN (1857,1858);") == "2",
+                "The administrator could delete after the confirmed dependencies changed.")
+        data = tokens(stale)
+        (thumbs / "unique.png").write_bytes(png + b"refreshed")
+        status, stale_media, _ = request(remove, data)
+        require(status == 409 and "selection changed" in stale_media
+                and (thumbs / "unique.png").read_bytes() == png + b"refreshed",
+                "A later file replacement did not invalidate the confirmation.")
+        data = tokens(stale_media)
+        query("CREATE TRIGGER reject_batch_image_delete BEFORE DELETE ON fixture_postcards FOR EACH ROW "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'image deletion fixture';")
+        try:
+            status, failed, _ = request(remove, data)
+            require(status == 500 and "Deletion was rolled back" in failed
+                    and query("SELECT COUNT(*) FROM fixture_images WHERE image_id IN (1857,1858);") == "2"
+                    and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id IN (1857,1858);") == "2"
+                    and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id IN (1857,1858);") == "2"
+                    and (thumbs / "unique.png").exists() and (media / "shared.png").exists(),
+                    "A failed dependency deletion did not preserve the full batch and its media.")
+        finally:
+            query("DROP TRIGGER reject_batch_image_delete;")
+        data = tokens(failed)
+        status, _, location = request(remove, data, header="location")
+        require(status == 303, "The confirmed deletion did not redirect to its result.")
+        target = follow(location)
+        status, receipt, _ = request(target)
+        require(status == 200 and "The selected images were deleted" in receipt
+                and ("Some files require manual review" in receipt) == read_only
+                and ('class="alert alert-warning mb-0 text-break" role="status"' in receipt) == read_only
+                and request(target)[0] == 302 and request(remove, data)[0] == 409,
+                "The deletion receipt did not reflect the filesystem outcome or was reusable.")
+        for table in ("images", "comments", "postcards", "wordmatch"):
+            require(query(f"SELECT COUNT(*) FROM fixture_{table} WHERE image_id IN (1857,1858);") == "0",
+                    f"The deleted images retained rows in {table}.")
+        require(query("SELECT user_comments FROM fixture_users WHERE user_id=1857;") == "0"
+                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_id=1857;") == "0"
+                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_id=1858;") == "1"
+                and query("SELECT lightbox_image_ids FROM fixture_lightboxes WHERE lightbox_id='removal-lightbox' "
+                          "ORDER BY lightbox_image_ids;") == "1859\n1859\n1860"
+                and query("SELECT lightbox_image_ids FROM fixture_lightboxes WHERE lightbox_id='removal-unrelated';")
+                == "91857 1859",
+                "The operation left stale author counts, search words or Lightbox entries.")
+        require((media / "shared.png").read_bytes() == png and (media / "linked.png").read_bytes() == png
+                and (thumbs / "unique.png").exists() == read_only,
+                "The operation changed shared media or misreported cleanup of its dedicated thumbnail.")
+
+        status, keep, _ = request(prepare + "&image_id=1860")
+        require(status == 200 and "Removal fixture preserve" in keep, "Single-image confirmation was unavailable.")
+        status, _, location = request(remove, tokens(keep, ids=("1860",), mode="0"), header="location")
+        require(status == 303 and "The selected images were deleted" in request(follow(location))[1]
+                and (media / "remain.png").exists()
+                and query("SELECT COUNT(*) FROM fixture_images WHERE image_id=1860;") == "0",
+                "The keep-files option did not preserve the file after deleting its record.")
+    finally:
+        query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 1857 AND 1860;"
+              "DELETE FROM fixture_wordlist WHERE word_id IN (1857,1858);"
+              "DELETE FROM fixture_lightboxes WHERE user_id=1857;"
+              "DELETE FROM fixture_postcards WHERE image_id IN (1857,1858);"
+              "DELETE FROM fixture_comments WHERE comment_id IN (1857,1858);"
+              "DELETE FROM fixture_images_temp WHERE image_id=1857;"
+              "DELETE FROM fixture_images WHERE image_id BETWEEN 1857 AND 1860;"
+              "DELETE FROM fixture_categories WHERE cat_id=1857;"
+              "DELETE FROM fixture_users WHERE user_id=1857;")
+        for path in (media / "shared.png", media / "linked.png", media / "remain.png", thumbs / "unique.png"):
+            path.unlink(missing_ok=True)
+        media.rmdir()
+        thumbs.rmdir()
+
+
 def check_published_image_edit(request, query, site, web, read_only):
     route = "/admin/images.php"
     edit = route + "?action=editimage&image_id=1911"
@@ -2347,6 +2485,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         check_published_image_edit(request, query, site, web, read_only)
         check_published_image_create(request, query, site, read_only, database)
         print("ACP direct image creation: batch validation, duplicate prevention, confirmed inserts, indexing and partial recovery passed.")
+        check_published_image_delete(request, query, site, read_only)
+        print("ACP image deletion: exact confirmation, batch rollback, counters, Lightboxes and shared-media protection passed.")
         status, users, _ = request("/admin/users.php?action=modifyusers")
         require(status == 200 and 'id="acp-content"' in users and 'class="fourcms-acp-sidebar"' in users,
                 "The user route did not use the administration shell.")

@@ -1,22 +1,22 @@
 {
   "path": "admin/images.php",
-  "after": "555393f29261a9f1ba8e27ec32e72c0135f7b6e5b370805d2b14a3b0d287ed96",
+  "after": "5d6d2cbec98839ddf988c9feaac3bdc61fff09a19fa15cd9b28aa2221ba18efb",
   "inputs": {
     "0ea7b3853b622bcd016b9515c6ccb8d4f68a00e68f1d0596d56e00240d0a52a9": [
       {
-        "offset": 8052,
-        "length": 33195,
+        "offset": 5847,
+        "length": 35400,
         "text": ""
       },
       {
-        "offset": 1746,
-        "length": 496,
-        "text": ""
+        "offset": 1799,
+        "length": 4024,
+        "text": "if ($action === 'removeimage' || $action === 'deleteimage') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete.php';\n    fourcmsImageDeleteDispatch($action === 'deleteimage', $fourcmsImagesSearch);\n"
       },
       {
         "offset": 1609,
-        "length": 0,
-        "text": "if ($action === '' || $action === 'modifyimages' || $action === 'findimages') {\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images-view.php';\n    fourcmsImagesList($action === 'findimages' ? $fourcmsImagesSearch : []);\n}\nif ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n}\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n}\n"
+        "length": 187,
+        "text": "if ($action === '' || $action === 'modifyimages' || $action === 'findimages') {\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images-view.php';\n    fourcmsImagesList($action === 'findimages' ? $fourcmsImagesSearch : []);\n}\nif ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n}\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n"
       },
       {
         "offset": 1580,
@@ -26,26 +26,48 @@
     ],
     "0870afefcfb9f80aa4f29213382e8fd53ae4b59bb74bc8026339456a90785135": [
       {
-        "offset": 8005,
-        "length": 21440,
+        "offset": 5800,
+        "length": 23645,
         "text": ""
       },
       {
-        "offset": 2056,
+        "offset": 2059,
+        "length": 3717,
+        "text": "if ($action === 'removeimage' || $action === 'deleteimage') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete.php';\n    fourcmsImageDeleteDispatch($action === 'deleteimage', $fourcmsImagesSearch);\n"
+      },
+      {
+        "offset": 2058,
         "length": 0,
-        "text": "}\nif ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n}\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n"
+        "text": "if ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n}\nif ($action === 'editimage' || $action === 'updateimage') {\n    require_once ROOT_PATH . 'includes/search_utils.php';\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit-view.php';\n    fourcmsImageEditDispatch($action, $fourcmsImagesSearch);\n}\n"
       }
     ],
     "e3b2648e04b6bf0b6aaa21fe401fbb39008063bdad083d88ceb404b5a6e7db25": [
       {
-        "offset": 8451,
-        "length": 8904,
+        "offset": 6246,
+        "length": 11109,
         "text": ""
       },
       {
-        "offset": 2056,
+        "offset": 2505,
+        "length": 3717,
+        "text": "if ($action === 'removeimage' || $action === 'deleteimage') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete.php';\n    fourcmsImageDeleteDispatch($action === 'deleteimage', $fourcmsImagesSearch);\n"
+      },
+      {
+        "offset": 2058,
         "length": 0,
-        "text": "}\nif ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n"
+        "text": "if ($action === 'addimages' || $action === 'saveimages') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-create.php';\n    fourcmsImageCreateDispatch($action === 'saveimages', $fourcmsImagesSearch);\n}\n"
+      }
+    ],
+    "555393f29261a9f1ba8e27ec32e72c0135f7b6e5b370805d2b14a3b0d287ed96": [
+      {
+        "offset": 6723,
+        "length": 2205,
+        "text": ""
+      },
+      {
+        "offset": 2982,
+        "length": 3717,
+        "text": "if ($action === 'removeimage' || $action === 'deleteimage') {\n    require_once ROOT_PATH . 'admin/fourcms-image-review.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete-view.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-image-delete.php';\n    fourcmsImageDeleteDispatch($action === 'deleteimage', $fourcmsImagesSearch);\n"
       }
     ]
   }

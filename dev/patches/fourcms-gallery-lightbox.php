@@ -37,6 +37,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
 {
     global $site_db;
 
+    $available = '';
     if ($action === 'addtolightbox') {
         $image = $site_db->query_firstrow('SELECT cat_id FROM ' . IMAGES_TABLE
             . " WHERE image_active = 1 AND image_id = $imageId");
@@ -44,6 +45,11 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
             || !check_permission('auth_viewimage', $image['cat_id'])) {
             return false;
         }
+
+        // Recheck existence in the same statement as the list write. ACP deletion locks both tables.
+        $category = (int) $image['cat_id'];
+        $available = ' AND EXISTS (SELECT 1 FROM ' . IMAGES_TABLE
+            . " WHERE image_id = $imageId AND image_active = 1 AND cat_id = $category)";
     }
 
     // Keep an edit from another tab when both requests start with the same list.
@@ -71,7 +77,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
         $written = $site_db->query('UPDATE ' . LIGHTBOXES_TABLE
             . " SET lightbox_image_ids = '$serialized', lightbox_lastaction = $now"
             . " WHERE user_id = $userId AND lightbox_id = '$rowId'"
-            . " AND BINARY COALESCE(lightbox_image_ids, '') = BINARY '$previous' LIMIT 1");
+            . " AND BINARY COALESCE(lightbox_image_ids, '') = BINARY '$previous'" . $available . ' LIMIT 1');
         if (!$written) {
             return false;
         }

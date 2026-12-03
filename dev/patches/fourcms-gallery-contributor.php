@@ -7,7 +7,7 @@ if (!defined('ROOT_PATH')) {
 
 require_once ROOT_PATH . 'includes/fourcms-category-upload-guard.php';
 require_once ROOT_PATH . 'includes/fourcms-comment-storage.php';
-require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+require_once ROOT_PATH . 'includes/fourcms-image-deletion.php';
 require_once ROOT_PATH . 'includes/fourcms-gallery-upload.php';
 
 function fourcmsContributorCopy(): array
@@ -93,33 +93,6 @@ function fourcmsContributorImageFields(array $extra): array
     return ['image_name', 'image_description', 'image_keywords', 'image_allow_comments', ...array_keys($extra)];
 }
 
-function fourcmsContributorFiles(array $image): array
-{
-    $files = [];
-    foreach (['image_media_file' => MEDIA_PATH, 'image_thumb_file' => THUMB_PATH] as $column => $root) {
-        $name = $image[$column];
-        if ($name === '' || is_remote($name) || is_local_file($name)) {
-            continue;
-        }
-        // Older names can have aliases encoded as URL escapes or HTML entities.
-        // Leave those files for manual cleanup if we cannot establish their identity.
-        if (!fourcmsReviewLocalName($name) || strpbrk($name, "&<>\"'?#%") !== false) {
-            $files[$column] = null;
-            continue;
-        }
-        $root = rtrim($root, '/');
-        $directory = $root . '/' . (int)$image['cat_id'];
-        $stat = is_link($root) ? null : fourcmsReviewStat($directory, $name);
-        if ($stat !== null) {
-            $files[$column] = [$directory, $name, $stat];
-        } elseif (is_link($root) || is_link($directory) || is_link($directory . '/' . $name)
-            || file_exists($directory . '/' . $name)) {
-            $files[$column] = null;
-        }
-    }
-    return $files;
-}
-
 function fourcmsContributorRevision(array $item, bool $isComment, bool $delete, array $extra): string
 {
     $image = $item['image'];
@@ -131,7 +104,7 @@ function fourcmsContributorRevision(array $item, bool $isComment, bool $delete, 
         foreach ([COMMENTS_TABLE, POSTCARDS_TABLE] as $table) {
             $state[] = fourcmsCategoryCanonicalRows(fourcmsCategoryRowsFor($table, 'image_id', $ids));
         }
-        $state[] = fourcmsContributorFiles($image);
+        $state[] = fourcmsImageDeletionFiles($image);
     }
     if (!isset($_SESSION['fourcms_contributor_key'])) {
         $_SESSION['fourcms_contributor_key'] = bin2hex(random_bytes(32));
@@ -222,58 +195,6 @@ function fourcmsContributorUpdateImage(int $id, array $image, array $fields): st
     }
 }
 
-function fourcmsContributorDeleteImage(array $image): string
-{
-    global $user_table_fields;
-    $id = (int)$image['image_id'];
-    $files = fourcmsContributorFiles($image);
-    $comments = fourcmsCategoryRowsFor(COMMENTS_TABLE, 'image_id', [$id]);
-    $counters = array_values(array_filter(fourcmsCommentsCounters($comments, !empty($user_table_fields['user_comments'])),
-        static fn(array $counter): bool => $counter[3] === 'user_id'));
-    $matches = fourcmsCategoryRowsFor(WORDMATCH_TABLE, 'image_id', [$id]);
-    $words = array_fill_keys(array_column($matches, 'word_id'), true);
-    foreach (fourcmsCategoryRowsFor(WORDMATCH_TABLE, 'word_id', array_keys($words)) as $match) {
-        if ((int)$match['image_id'] !== $id) {
-            unset($words[$match['word_id']]);
-        }
-    }
-    $unused = array_keys($words);
-    $operations = [
-        [IMAGES_TABLE, 'image_id', [$id], [$image]],
-        [COMMENTS_TABLE, 'image_id', [$id], $comments],
-        [POSTCARDS_TABLE, 'image_id', [$id], fourcmsCategoryRowsFor(POSTCARDS_TABLE, 'image_id', [$id])],
-        [WORDMATCH_TABLE, 'image_id', [$id], $matches],
-        [WORDLIST_TABLE, 'word_id', $unused, fourcmsCategoryRowsFor(WORDLIST_TABLE, 'word_id', $unused)],
-    ];
-    $attempted = [];
-    try {
-        foreach ($operations as [$table, $key, $ids, $rows]) {
-            if (!$rows) {
-                continue;
-            }
-            $attempted[] = [$table, $key, $ids, $rows];
-            foreach (array_chunk($ids, 200) as $chunk) {
-                $markers = implode(', ', array_fill(0, count($chunk), '?'));
-                fourcmsContentQuery("DELETE FROM $table WHERE $key IN ($markers)", $chunk);
-            }
-            if (fourcmsCategoryRowsFor($table, $key, $ids) !== []) {
-                throw new RuntimeException('Image removal could not be verified.');
-            }
-        }
-        foreach ($counters as $counter) {
-            $remaining = fourcmsContentQuery('SELECT COUNT(*) FROM ' . COMMENTS_TABLE . ' WHERE user_id=?', [$counter[4]]);
-            fourcmsCommentsSetCounter($counter, (int)$remaining->fetch_row()[0]);
-        }
-    } catch (RuntimeException) {
-        $rowsRestored = fourcmsCategoryRestoreRows($attempted);
-        $countersRestored = fourcmsCommentsRestore([], $counters);
-        return $rowsRestored && $countersRestored ? 'restored' : 'attention';
-    }
-    $verified = array_filter($files);
-    $clean = fourcmsImageEditClean($verified, (int)$image['cat_id']);
-    return $clean && count($verified) === count($files) ? 'deleted' : 'media';
-}
-
 function fourcmsContributorWrite(int $id, bool $isComment, bool $delete, array $post, array $extra): array
 {
     global $user_table_fields;
@@ -304,7 +225,7 @@ function fourcmsContributorWrite(int $id, bool $isComment, bool $delete, array $
         }
 
         if ($delete) {
-            $result = $isComment ? fourcmsCommentsDelete([$item['comment']], !empty($user_table_fields['user_comments'])) : fourcmsContributorDeleteImage($item['image']);
+            $result = $isComment ? fourcmsCommentsDelete([$item['comment']], !empty($user_table_fields['user_comments'])) : fourcmsImageDeletionApply(fourcmsImageDeletionPlan([$item['image']]), true);
             return [$result === 'partial' ? 'attention' : $result, $item];
         }
 

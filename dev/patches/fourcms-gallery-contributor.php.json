@@ -1,5 +1,9 @@
 {
   "path": "includes/fourcms-gallery-contributor.php",
-  "after": "6ff2765781f1904d4fed6c6d0b370970c8fbd496f48bbe56991b1910958aca6b",
-  "source": "fourcms-gallery-contributor.php"
+  "after": "34355fe372e2d33552c899fd1b536097e4fafc0c37f368161045dc585e49cab8",
+  "source": "fourcms-gallery-contributor.php",
+  "replaceInputs": [
+    "6ff2765781f1904d4fed6c6d0b370970c8fbd496f48bbe56991b1910958aca6b"
+  ],
+  "createIfMissing": true
 }
