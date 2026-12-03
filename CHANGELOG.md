@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Unified ACP navigation and settings layout
+
+2026-12-03 · `c473ae7`
+
+- The seven settings sections now use the single administration navigation. It opens the current group, marks the active section and allows at most one open group at a time in browsers that support native accordion grouping. Template editing, database backup, statistics reset and PHP information are grouped under System tools.
+- Settings now use the full content column. On wide screens related form groups sit side by side, with a single column on narrow screens. The page heading identifies the current section. Dark mode uses blue-toned field backgrounds, and longer values such as the administration email have more room.
+- Existing direct links remain valid. Settings sections survive the ACP entry redirect and a fresh sign-in, including links that omit the default action. The existing per-section save flow and original field inventory passed the settings HTTP checks on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium exercised direct sign-in continuation, keyboard section links, the mobile menu and System, Light and Dark at 320, 390, 768, 1440 and 1920 px.
+
 ### Protected browser setup for a fresh gallery
 
 2026-12-03 · `617028c`

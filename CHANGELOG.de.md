@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eine ACP-Navigation und mehr Platz für Einstellungen
+
+2026-12-03 · `c473ae7`
+
+- Alle sieben Einstellungsbereiche liegen in der gemeinsamen Verwaltungsnavigation. Sie öffnet die aktuelle Gruppe, markiert den gewählten Bereich und erlaubt in Browsern mit entsprechender Funktion höchstens eine offene Gruppe gleichzeitig. Template-Bearbeitung, Datenbanksicherung, Statistik-Reset und PHP-Informationen sind unter Systemwerkzeuge gebündelt.
+- Die Einstellungen nutzen die gesamte Inhaltsspalte. Zusammengehörige Formulargruppen stehen auf großen Bildschirmen nebeneinander und auf schmalen untereinander. Die Seitenüberschrift nennt den geöffneten Bereich. Eingabefelder im Dunkelmodus greifen die blauen Töne des ACP auf. Längere Werte wie die Administrator-E-Mail haben mehr Platz.
+- Bestehende Direktlinks bleiben gültig. Der gewählte Einstellungsbereich bleibt beim ACP-Einstieg und bei einer erneuten Anmeldung erhalten, auch wenn der Link die Standardaktion weglässt. Der Speicherablauf pro Bereich und der ursprüngliche Feldbestand bestanden die HTTP-Prüfungen unter PHP 8.4.28, 8.5.13 und 8.6.0. Chromium prüfte den Rücksprung nach dem Login, Tastaturnavigation, das mobile Menü sowie System, Hell und Dunkel bei 320, 390, 768, 1440 und 1920 px.
+
 ### Geschützte Browser-Einrichtung für eine frische Galerie
 
 2026-12-03 · `617028c`

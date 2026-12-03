@@ -18,7 +18,7 @@ docker compose up --build --wait
 
 Open [the local baseline](http://4cms.localhost:8411/) at port 8411. Compose uses a private MariaDB with its own volume and keeps the web files read-only. The cache is writable and temporary. The [4cms installation guide](docs/INSTALLATION.md) covers fresh browser setup over HTTPS and the isolated HTTP test inside the web container.
 
-The [local administration](http://4cms.localhost:8411/admin/index.php) uses direct page navigation and a locally served Tabler stylesheet. Its menu collapses on narrow screens. The theme follows the browser preference until you choose a light or dark appearance for the current tab.
+The [local administration](http://4cms.localhost:8411/admin/index.php) uses direct page navigation and a locally served Tabler stylesheet. Its single menu includes all settings sections and collapses on narrow screens. Choose System, Light or Dark. The browser remembers the choice when local storage is available.
 
 `docker compose down` stops the 4cms services and retains the project data volume. A normal restart reuses the same generated credentials. Inspect application diagnostics with `docker compose logs web`.
 
