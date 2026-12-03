@@ -56,6 +56,22 @@ function fourcmsCategoryCurrentPermissions(int $id, array $fields): ?array
     $fields = array_values(array_intersect($supported, ['auth_viewcat', ...$fields]));
     $columns = implode(', ', $fields);
     $db = $site_db->connection;
+    if ((int) $user_info['user_id'] !== GUEST) {
+        $col = [];
+        foreach (['user_id', 'user_level', 'user_password'] as $name) {
+            $field = get_user_table_field('', $name);
+            if ($field === '') {
+                return null;
+            }
+            $col[] = '`' . str_replace('`', '``', $field) . '`';
+        }
+        [$userId, $level, $password] = $col;
+        $active = $db->execute_query("SELECT 1 FROM " . USERS_TABLE . " WHERE $userId = ? AND $level = ? AND BINARY $password = BINARY ?",
+            [(int) $user_info['user_id'], (int) $user_info['user_level'], (string) $user_info['user_password']]);
+        if ($active === false || $active->fetch_row() === null) {
+            return null;
+        }
+    }
     $view = AUTH_ALL;
     $permissions = [];
     $seen = [];

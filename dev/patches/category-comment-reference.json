@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "a24171d300dce73d3c61a55a1ae47e391ddbb975e7445f1256dac92e0b4a60b9",
+  "after": "ef94d7fd2e9aa63ed9b381094eabc0a48f37366c5e3f9e1ebdb20ba525e6b29e",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -11,7 +11,12 @@
       {
         "offset": 13622,
         "length": 539,
-        "text": "              SELECT image_id, \".$user_info['user_id'].\", '$user_name', '$comment_headline', '$comment_text', '\".$session_info['session_ip'].\"', \".time().\"\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_id = $id AND image_allow_comments = 1\";\n      if ($site_db->query($sql) && $site_db->affected_rows() === 1) {\n        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
+        "text": "        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
+      },
+      {
+        "offset": 13474,
+        "length": 148,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
         "offset": 11388,
@@ -106,6 +111,11 @@
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
+        "offset": 13474,
+        "length": 476,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+      },
+      {
         "offset": 11388,
         "length": 109,
         "text": "  if (($fourcms_detail && (int)$id !== (int)$image_id)\n      || !$row || $row['image_allow_comments'] == 0 || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
@@ -198,6 +208,11 @@
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
+        "offset": 14064,
+        "length": 476,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+      },
+      {
         "offset": 6682,
         "length": 367,
         "text": "    if (!empty($sql_where_query)) {\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1\n              $sql_where_query\n              $cat_id_sql\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n"
@@ -255,9 +270,21 @@
     ],
     "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2": [
       {
+        "offset": 14789,
+        "length": 476,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+      },
+      {
         "offset": 4520,
         "length": 134,
         "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+      }
+    ],
+    "a24171d300dce73d3c61a55a1ae47e391ddbb975e7445f1256dac92e0b4a60b9": [
+      {
+        "offset": 14994,
+        "length": 476,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       }
     ]
   }
