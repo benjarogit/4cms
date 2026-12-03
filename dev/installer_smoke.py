@@ -1453,9 +1453,11 @@ def check_categories(request, query, site, web, database, read_only):
     require(request("/postcards.php?image_id=801", postcard)[0] == 200 and
             query("SELECT postcard_message FROM fixture_postcards WHERE image_id=801;") == "Category fixture card",
             "The gallery postcard form did not write against an existing image.")
-    execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
-             'for message in /run/fourcms-recovery/mail-*; do '
-             'if [ -f "$message" ] && grep -q "^To: postcard@example[.]invalid" "$message"; then rm "$message"; fi; done'])
+    captured = execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+                        'for message in /run/fourcms-recovery/mail-*; do '
+                        'if [ -f "$message" ] && grep -q "^To: postcard@example[.]invalid" "$message"; '
+                        'then printf "%s\n" "$message"; rm "$message"; fi; done']).splitlines()
+    require(len(captured) == 1, "The postcard did not deliver exactly once to the isolated mail transport.")
     post("deletecat", {"cat_id": str(beta), "category_revision": stale}, confirm, 409)
     require((media / "held.png").is_file(), "A stale removal deleted a media file.")
 
@@ -1722,7 +1724,16 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
         mount = f"type=bind,source={site},target=/var/www/html"
         if read_only:
             mount += ",readonly"
-        extra = []
+        extra = ["--tmpfs", "/run/fourcms-recovery:uid=33,gid=33,mode=0700"]
+        mailer = workspace / "mail.sh"
+        mailer.write_text(
+            "#!/bin/sh\n"
+            "set -eu\n"
+            "test ! -e /run/fourcms-recovery/fail-mail\n"
+            "file=$(mktemp /run/fourcms-recovery/mail-XXXXXXXX)\n"
+            "cat > \"$file\"\n"
+        )
+        ini = 'sendmail_path = "/bin/sh /tmp/fourcms-recovery-mail.sh"\n'
         if recovery:
             settings = workspace / "recovery.php"
             recovery_key = secrets.token_hex(32)
@@ -1733,26 +1744,15 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False):
                 "define('FOURCMS_RECOVERY_STATE', '/run/fourcms-recovery');\n"
             )
             settings.chmod(0o644)
-            mailer = workspace / "mail.sh"
-            mailer.write_text(
-                "#!/bin/sh\n"
-                "set -eu\n"
-                "test ! -e /run/fourcms-recovery/fail-mail\n"
-                "file=$(mktemp /run/fourcms-recovery/mail-XXXXXXXX)\n"
-                "cat > \"$file\"\n"
-            )
-            override = workspace / "recovery.ini"
-            override.write_text(
-                'auto_prepend_file = "/tmp/fourcms-recovery-settings.php"\n'
-                'sendmail_path = "/bin/sh /tmp/fourcms-recovery-mail.sh"\n'
-            )
-            extra = ["--tmpfs", "/run/fourcms-recovery:uid=33,gid=33,mode=0700"]
-            for source, target in (
-                (settings, "/tmp/fourcms-recovery-settings.php"),
-                (mailer, "/tmp/fourcms-recovery-mail.sh"),
-                (override, "/usr/local/etc/php/conf.d/zz-fourcms-recovery.ini"),
-            ):
-                extra.extend(["--mount", f"type=bind,source={source},target={target},readonly"])
+            ini += 'auto_prepend_file = "/tmp/fourcms-recovery-settings.php"\n'
+            extra.extend(["--mount", f"type=bind,source={settings},target=/tmp/fourcms-recovery-settings.php,readonly"])
+        override = workspace / "fixture.ini"
+        override.write_text(ini)
+        for source, target in (
+            (mailer, "/tmp/fourcms-recovery-mail.sh"),
+            (override, "/usr/local/etc/php/conf.d/zz-fourcms-fixture.ini"),
+        ):
+            extra.extend(["--mount", f"type=bind,source={source},target={target},readonly"])
         web = container(
             stack, "--network", f"container:{database}", "--tmpfs", "/var/www/html/cache:mode=1777",
             "--mount", mount, "--mount",
