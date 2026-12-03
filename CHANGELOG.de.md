@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Kategorieseiten mit Unteralben vor dem Bildraster
+
+2026-12-03 · `c69a7ff`
+
+- Kategorieseiten in `default_960px` zeigen Unteralben oberhalb des Bildrasters und nutzen die verfügbare Galeriebreite für Bilder. Die Seitengröße lässt sich oberhalb des Rasters ändern, wenn Bilder angezeigt werden. Bei leeren Alben steht der bestehende Hinweis unter den eventuell vorhandenen Unterkategorien.
+- Kategorieseiten nutzen die gemeinsame Suche in der Kopfzeile. Die Kategorieauswahl und der aufklappbare Kontobereich stehen unter dem Galerieinhalt. Wenn ein Zufallsbild verfügbar ist, steht es unter dem Bildbereich. Für berechtigte Uploads, übersetzte Seitennavigation und Feeds gelten weiterhin ihre bisherigen Bedingungen.
+- Chromium prüfte Bildschirmbreiten von 320 bis 1440 px, Systemdarstellung in Hell und Dunkel, Tastaturzugang zu Suche und Konto sowie verschachtelte und leere Alben. Die HTTP-Tests deckten sichtbare und zugriffsbeschränkte Kategorien, Seitennavigation, Sprache, Sichtbarkeit der Upload-Aktion und Feeds unter PHP 8.4.28, 8.5.13 und 8.6.0 ab.
+
 ### Kategorieverwaltung im ACP
 
 2026-12-03 · `a3b29a4`

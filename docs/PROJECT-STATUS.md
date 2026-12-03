@@ -37,6 +37,8 @@
 
 - Category revision `a3b29a4` adds a compact row-action tree and filters editor position choices by parent when JavaScript is available. See `.local/evidence/category-workspace-http-php*.txt`, `.local/evidence/category-workspace-browser.txt` and `.local/evidence/acp-category-workspace-*.png`.
 
+- Public category revision `c69a7ff` for `default_960px` prioritizes subalbums and uses the gallery width for the image grid. Evidence is in `.local/evidence/public-category-redesign-*`.
+
 ## Evidence and limits
 
 - Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The complete accessibility and legacy-workflow matrix is open.

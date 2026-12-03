@@ -2,7 +2,9 @@
 
 [Deutsch](HANDOFF.de.md)
 
-Continue the WoltLab-inspired grouping through high-use ACP workflows after category management. Apply the CrozzTube visual direction to the shared surfaces and extend the AnkerGames-inspired content hierarchy through the gallery category and detail pages. The local demo includes revisions `58b0467`, `2f570f5` and `1f294d9`. Browser evidence is in `.local/evidence/home-discovery-*` and `.local/evidence/acp-structure-*`. HTTP evidence for PHP 8.4.28, 8.5.13 and 8.6.0 is in `.local/evidence/restructured-gallery-acp-final-php*.txt`.
+Continue the WoltLab-inspired grouping through high-use ACP workflows after category management. Apply the CrozzTube visual direction to the shared surfaces and continue the AnkerGames-inspired content hierarchy from the redesigned category pages into the image detail pages. The local demo includes revisions `58b0467`, `2f570f5` and `1f294d9`. Browser evidence is in `.local/evidence/home-discovery-*` and `.local/evidence/acp-structure-*`. HTTP evidence for PHP 8.4.28, 8.5.13 and 8.6.0 is in `.local/evidence/restructured-gallery-acp-final-php*.txt`.
+
+The public category layout in `default_960px` uses revision `c69a7ff`. Keep the page-size form above the image grid when images are listed. Category jumping and account access go below the content. The shared header handles search. The `.local/evidence/public-category-redesign-*` files record Chromium and the PHP matrix.
 
 The [local integration command](INTEGRATION.md) produces a fresh, separate site under `.local/integrations`. The installation and migration HTTP fixtures use that entry point. Preserve the active demo and use an isolated target for setup. Fresh integration starts with the original 4images 1.11 ZIP or the pinned official GitHub snapshot. The acquisition code uses revision `a75d737` and evidence is in `.local/evidence/github-baseline-*`. Revision `d7cf43b` adds a separate upgrade and paired restore rehearsal for an installed 1.11 gallery with stock test data. The same PHP 8.4.28, 8.5.13 and 8.6.0 logs also record the installed-gallery check. Review the real installation and its backups before any deployment.
 

@@ -37,6 +37,8 @@
 
 - Kategorie-Revision `a3b29a4` ergänzt einen kompakten Baum mit Zeilenaktionen und filtert die Positionsauswahl bei verfügbarem JavaScript nach übergeordneter Kategorie. Nachweise stehen in `.local/evidence/category-workspace-http-php*.txt`, `.local/evidence/category-workspace-browser.txt` und `.local/evidence/acp-category-workspace-*.png`.
 
+- Die Revision `c69a7ff` stellt auf öffentlichen Kategorieseiten in `default_960px` die Unteralben voran und nutzt die Galeriebreite für das Bildraster. Die Nachweise stehen in `.local/evidence/public-category-redesign-*`.
+
 ## Nachweise und Grenzen
 
 - Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.

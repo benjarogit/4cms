@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Album-first public category pages
+
+2026-12-03 · `c69a7ff`
+
+- The `default_960px` category page places nested albums above the image grid and uses the full gallery width for images. The page-size control sits above the grid when images are listed. Empty albums show their existing message below any subcategories.
+- Category pages use the shared header search. The category selector and expandable account panel are below the gallery content. When available, the random image appears below the image grid. Authorized uploads, localized pagination and feeds retain their existing conditions.
+- Chromium checked layouts from 320 to 1440 px, System light and dark, keyboard access to search and account controls, and nested and empty albums. The HTTP fixture covered visible and restricted categories, pagination, language, upload visibility and feeds on PHP 8.4.28, 8.5.13 and 8.6.0.
+
 ### Category workspace in the ACP
 
 2026-12-03 · `a3b29a4`
