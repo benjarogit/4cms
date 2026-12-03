@@ -3751,9 +3751,16 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                 "Profile password change did not replace the authenticator.")
 
         if recovery:
+            def captured_mail():
+                return set(execute(["docker", "exec", web, "find", "/run/fourcms-recovery",
+                                    "-maxdepth", "1", "-name", "mail-*"]).splitlines())
+
+            # Earlier account and moderation checks share this isolated mail sink.
+            earlier_mail = captured_mail()
+            print(f"Recovery fixture starts after {len(earlier_mail)} earlier messages.")
+
             def mails():
-                return execute(["docker", "exec", web, "find", "/run/fourcms-recovery",
-                                "-maxdepth", "1", "-name", "mail-*"]).splitlines()
+                return sorted(captured_mail() - earlier_mail)
 
             jar = "/tmp/recovery-test.cookies"
             route = "/member.php"
@@ -3762,7 +3769,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             require(status == 200 and csrf and 'class="fourcms-gallery-account-page"' in body
                     and 'autocomplete="email"' in body, "Recovery request form was missing.")
             form = {"action": "sendpassword", "user_email": "fixture@example.invalid"}
-            require(request(route, form, jar=jar)[0] == 403 and not mails(), "A request without CSRF sent mail.")
+            status = request(route, form, jar=jar)[0]
+            require(status == 403, f"Recovery without CSRF returned HTTP {status}, expected 403.")
+            require(not mails(), "A recovery request without CSRF sent mail.")
             form["__csrf"] = csrf
             status, body, cache = request(route, form | {"user_email": "other@example.invalid"}, jar=jar)
             generic = "If the address belongs to an active account, you will receive a link."
