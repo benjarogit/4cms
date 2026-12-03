@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Bilddetailseiten
+
+2026-12-03 · `2711861`
+
+- Die Detailseite im Template `default_960px` stellt das Originalmedium in den Mittelpunkt. Verfügbare vorherige und nächste Bilder, Metadaten, Kommentare und Konto bleiben auf der bestehenden Detailroute erreichbar. Vorhandene IPTC- und EXIF-Daten lassen sich aufklappen. Das Bild passt sich proportional der verfügbaren Breite an.
+- Download, ZIP, E-Card und Lightbox verwenden übersetzte Textlinks. Die Detailseite zeigt Aktionen gemäß den Rechten des Besuchers und verlinkt nur zugängliche Nachbarbilder. Bewertungs- und Kommentarformular haben eindeutige Feldbeschriftungen. Das Prüfzeichen für Kommentare lässt sich bei aktiviertem CAPTCHA und verfügbarem JavaScript per Tastatur erneuern. Bei fehlgeschlagener Prüfung bleibt der Entwurf im Formular erhalten.
+- Die gemeinsame Bewertungsaktion prüft, ob das Bild aktiv und sichtbar ist und ob der Besucher abstimmen darf. Sie berechnet den Durchschnitt und erhöht den Zähler in derselben Datenbankanweisung. Erst nach erfolgreichem Schreiben setzt sie die Markierungen für die abgegebene Stimme in der Sitzung und im Browser und zeigt eine Bestätigung. Das neue Kommentarformular ist an das angezeigte Bild gebunden.
+- Der lokale Patch erkennt die Originalvorlagen und bekannte Prüfsummen früherer Galerie-Assets. Das neue Detaillayout gilt für `default_960px`. Die gemeinsame Bewertungsaktion gilt für alle Themes.
+- HTTP-Testinstallationen im schreibgeschützten Betrieb bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Geprüft wurden die PNG-Detailseite und der Nachbarlink, berechtigungsabhängige Aktionslinks, deutsche und spanische Beschriftungen, erlaubte und abgewiesene Bewertungen sowie der erhaltene Kommentarentwurf nach einem CAPTCHA-Fehler. Chromium prüfte die gerenderte Testseite bei 1440, 390 und 320 px, einschließlich Dunkelmodus, beschriftetem Bewertungsfeld und CAPTCHA-Erneuerung per Tastatur.
+
+
 ### Farbgebung und Gliederung der Verwaltungsübersicht
 
 2026-12-03 · `dcfc036`

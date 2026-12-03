@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public image detail pages
+
+2026-12-03 · `2711861`
+
+- The `default_960px` detail page places the original media at the center of the layout. Links to available previous and next images, metadata, comments and account access remain in the existing route. IPTC and EXIF metadata can be expanded when present. The image scales within the viewport and keeps its proportions.
+- Download, ZIP, eCard and Lightbox actions use localized text links. The detail page shows actions for the current visitor's permissions and filters adjacent images by category and image visibility. The existing rating and comment forms have explicit labels, and the comment CAPTCHA can be refreshed from the keyboard when enabled and JavaScript is available. If validation fails, the form retains the comment draft.
+- The shared rating handler checks that an image is active, visible and eligible for a vote. It calculates the updated average and increments the count in one database statement. A successful write is required before updating the session, setting the browser vote marker and displaying confirmation. Comments submitted through the modern detail route are tied to the displayed image.
+- The local patch recognizes the original templates and previous gallery asset hashes. The detail layout applies to `default_960px`. The shared rating behavior applies across themes.
+- Read-only HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked the PNG detail page and adjacent link, permission-based action links, German and Spanish labels, accepted and denied votes, and retention of a comment draft after failed CAPTCHA validation. Chromium checked the rendered fixture at 1440, 390 and 320 px, including dark mode, the labeled rating control and keyboard CAPTCHA refresh.
+
+
 ### Administration palette and dashboard hierarchy
 
 2026-12-03 · `dcfc036`
