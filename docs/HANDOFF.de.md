@@ -37,3 +37,5 @@ Die öffentlichen Kategorieseiten in `default_960px` verwenden Code-Revision `f6
 Die öffentliche Suche in `default_960px` verwendet Code-Revision `847b298`. Nachweise liegen unter `.local/evidence/public-gallery-search-*`. Verwende dieselbe Sichtbarkeitsprüfung für Trefferzahlen und Bildnavigation. Prüfe bei POST zuerst den CSRF-Token. Unterscheide einen aktiven Filter ohne Treffer von einem ungesetzten Filter.
 
 Die öffentliche Lightbox in `default_960px` verwendet Code-Revision `c384748`. Nachweise liegen unter `.local/evidence/public-gallery-lightbox-*`. Behalte POST- und CSRF-Prüfungen vor Schreibzugriffen bei und verwende dieselben bereinigten IDs für Galerie, Detailnavigation und ZIP-Token.
+
+Öffentliche Anmeldung, Registrierung und Kontowiederherstellung verwenden Code-Revision `d300608`. Nachweise liegen unter `.local/evidence/public-gallery-account-*`. Behalte die Liste der erlaubten Anmeldeziele sowie das sitzungsgebundene Token, das Stylesheet vom selben Ursprung und die Referrer- und Cache-Regeln der Rücksetzseite bei. Der Seitenrahmen lässt sich für Profil und Upload wiederverwenden.

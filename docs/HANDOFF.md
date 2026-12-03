@@ -37,3 +37,5 @@ Public category browsing in the `default_960px` template uses code revision `f63
 Public search in `default_960px` uses code revision `847b298`. Evidence is in `.local/evidence/public-gallery-search-*`. Reuse the same visibility predicate for result counts and image navigation. Check CSRF before updating the search session from a POST. Preserve the difference between an active filter with zero matches and an unused filter.
 
 The public Lightbox in `default_960px` uses code revision `c384748`. Evidence is in `.local/evidence/public-gallery-lightbox-*`. Keep the POST and CSRF guards before list writes, and use the same normalized IDs for the gallery, detail navigation and ZIP token.
+
+Public sign-in, registration and account recovery use code revision `d300608`. Evidence is in `.local/evidence/public-gallery-account-*`. Keep the sign-in destination allowlist and the reset page's session-bound token, same-origin stylesheet, referrer policy and cache control. The account frame can be reused for future profile and upload screens.

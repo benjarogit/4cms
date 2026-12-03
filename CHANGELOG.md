@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Public sign-in, registration and account recovery
+
+2026-12-03 · `d300608`
+
+- The `default_960px` gallery has a dedicated sign-in page and a guest navigation link. The sign-in and registration forms use labeled fields and `autocomplete` attributes for password managers. An unsuccessful sign-in preserves the username and an allowed gallery destination. The home page is the fallback destination. When frontend CSRF protection is enabled, sign-in requests with a missing or invalid form token return HTTP 403.
+- Registration presents the agreement, account details and configured verification controls in the gallery layout. Validation errors preserve the username and email address. Configured text and yes/no registration fields remain available.
+- The recovery request uses the gallery layout. The isolated reset page follows the system colour scheme in `default_960px` and loads the stylesheet from the same origin. The reset form uses a session-bound confirmation token. The page suppresses referrers and caching and blocks scripts. When English, German or Spanish is explicitly selected, the mail link, reset form and return to sign-in carry that language forward.
+- Read-only HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked sign-in and return navigation, a rejected registration CAPTCHA, successful registration and email activation, and password recovery in Spanish. Chromium checked sign-in, the registration agreement, the recovery request and the isolated reset page at widths down to 320 px.
+
 ### Public Lightbox
 
 2026-12-03 · `c384748`

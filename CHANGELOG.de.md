@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Öffentliche Anmeldung, Registrierung und Kontowiederherstellung
+
+2026-12-03 · `d300608`
+
+- Die Galerie im Template `default_960px` hat eine eigene Anmeldeseite und einen Menülink für Gäste. Die Formulare für Anmeldung und Registrierung haben beschriftete Felder und `autocomplete`-Angaben für Passwortmanager. Nach einer fehlgeschlagenen Anmeldung bleiben Benutzername und erlaubtes Galerieziel erhalten. Als Ersatzziel dient die Startseite. Bei aktiviertem CSRF-Schutz im Frontend antwortet die Anmeldung auf ein fehlendes oder ungültiges Formular-Token mit HTTP 403.
+- Die Registrierung zeigt Nutzungsbedingungen, Kontodaten und konfigurierte Prüfungen im Galerielayout. Bei Validierungsfehlern bleiben Benutzername und E-Mail-Adresse erhalten. Konfigurierte Text- und Ja/Nein-Felder stehen weiterhin zur Verfügung.
+- Die Anforderung eines Rücksetzlinks nutzt das Galerielayout. Die separate Rücksetzseite folgt im Template `default_960px` der Systemdarstellung und lädt das Stylesheet vom selben Ursprung. Das Formular verwendet ein sitzungsgebundenes Bestätigungstoken. Die Seite unterdrückt Referrer und Zwischenspeicherung und blockiert Skripte. Wenn Deutsch, Englisch oder Spanisch ausdrücklich gewählt wurde, übernehmen der Mail-Link, das Rücksetzformular und der Rücklink zur Anmeldung diese Sprache.
+- HTTP-Tests mit schreibgeschütztem Webroot bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüften die Anmeldung mit Rücksprung, die Abweisung einer Registrierung ohne gültiges Prüfzeichen, die erfolgreiche Registrierung mit E-Mail-Aktivierung und die Passwort-Wiederherstellung auf Spanisch. Chromium prüfte Anmeldung, Nutzungsbedingungen, Anforderung eines Rücksetzlinks und die separate Rücksetzseite bis 320 px Breite.
+
 ### Öffentliche Lightbox
 
 2026-12-03 · `c384748`
