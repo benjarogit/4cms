@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Shared error pages and a wider Lightbox
+
+2026-12-03 · `e365571`
+
+- The suite error template now uses the shared gallery header, one search control and a localized browser title. Visitors can return to the gallery, open advanced search or sign in. Signed-in visitors retain account tools. Category and page-size controls remain available.
+- Saved images use the full content width. The page-size selector sits above populated results. Account tools and the optional random preview follow them. Guests see the sign-in form directly. ZIP downloads, removal and the confirmation for clearing the collection retain their existing permissions and actions.
+- Account, profile, contributor and Lightbox headings now follow the gallery typography. The fixed 960-pixel error table and duplicate header are gone from `default_960px`.
+- Apply the templates, shared context and built stylesheet together. Compare customized templates before updating. No schema change is required. Existing response codes remain unchanged, including HTTP 403 for the tested denied upload and HTTP 200 for the guest profile-edit notice.
+- The read-only installation and recovery fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium covered guest layouts from 320 to 1440 pixels, keyboard navigation and saved or hidden Lightbox entries. The local rehearsal reproduced the ZIP with 296 payload files plus its manifest and integrated it with the original 1.11 archive. Distribution review remains open.
+
 ### Rankings, album covers and account access
 
 2026-12-03 · `63a9002`, `5a7c40e`

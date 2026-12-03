@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Gemeinsame Fehleransicht und mehr Platz im Leuchtkasten
+
+2026-12-03 · `e365571`
+
+- Die Fehlervorlage der Suite verwendet die gemeinsame Kopfzeile, eine einzige Suche und einen übersetzten Browsertitel. Besucher können zur Galerie zurückkehren, die erweiterte Suche öffnen oder sich anmelden. Angemeldete Nutzer behalten ihre Kontofunktionen. Kategorieauswahl und Seitengröße bleiben erreichbar.
+- Gespeicherte Bilder nutzen die gesamte Inhaltsbreite. Bei gefülltem Leuchtkasten steht die Seitengröße über den Bildern. Kontofunktionen und die optionale Zufallsvorschau folgen darunter. Gäste sehen das Anmeldeformular direkt. ZIP-Download, Entfernen und die Bestätigung zum Leeren behalten ihre bisherigen Rechte und Funktionen.
+- Überschriften in Konto, Profil, Bildverwaltung der Mitglieder und Leuchtkasten folgen der Galerietypografie. Die starre 960-Pixel-Tabelle und die doppelte Kopfzeile entfallen in der Fehlervorlage von `default_960px`.
+- Vorlagen, gemeinsamen Galeriekontext und fertiges Stylesheet zusammen aktualisieren. Eigene Vorlagen vorher abgleichen. Das Datenbankschema bleibt unverändert. Die bisherigen Antwortcodes bleiben erhalten, darunter HTTP 403 beim geprüften gesperrten Upload und HTTP 200 beim Hinweis für Gäste in der Profilbearbeitung.
+- Die Tests für Installation mit schreibgeschütztem Webverzeichnis und Kontowiederherstellung bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Chromium prüfte Gastansichten von 320 bis 1440 Pixeln, Tastaturbedienung sowie gespeicherte und ausgeblendete Einträge im Leuchtkasten. Die lokale Paketprobe erzeugte identische ZIP-Dateien mit 296 Nutzdateien und Manifest und integrierte das Paket mit dem Originalarchiv 1.11. Die Prüfung der Vertriebsrechte steht aus.
+
 ### Ranglisten, Albumvorschauen und Kontozugang
 
 2026-12-03 · `63a9002`, `5a7c40e`

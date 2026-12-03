@@ -2,7 +2,9 @@
 
 [Deutsch](HANDOFF.de.md)
 
-Next, check the remaining public error and account flows against the shared gallery layout, including narrow screens and keyboard navigation. The installed error template still contains a fixed-width table. Verify which routes render it before changing it. The browser installer and redistribution review remain open.
+Continue the public gallery review with the remaining account and recovery flows. Check the separate recovery page against the gallery appearance settings while preserving its minimal layout and privacy protections. Integrating the original archive in the browser and reviewing distribution rights remain open.
+
+Shared error pages and full-width Lightbox · `e365571` · Chromium `.local/evidence/error-browser.txt`, `.local/evidence/error-lightbox-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/error-http-run2-*.txt` · ZIP `.local/evidence/error-distribution.txt`
 
 Rankings, nested covers and account shortcuts · `63a9002`, `5a7c40e` · Chromium `.local/evidence/rankings-browser.txt`, `.local/evidence/covers-browser.txt`, `.local/evidence/gallery-account-browser.txt`, `.local/evidence/gallery-noscript-run1.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/gallery-package-run4-*.txt` · ZIP `.local/evidence/gallery-release-package.txt`
 

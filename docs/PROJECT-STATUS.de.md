@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Gemeinsame Fehleransicht und Leuchtkasten mit voller Inhaltsbreite · `e365571` · Chromium `.local/evidence/error-browser.txt`, `.local/evidence/error-lightbox-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/error-http-run2-*.txt` · ZIP `.local/evidence/error-distribution.txt`
+
 - Ranglisten, verschachtelte Albumvorschauen und Kontozugang · `63a9002`, `5a7c40e` · Chromium `.local/evidence/rankings-browser.txt`, `.local/evidence/covers-browser.txt`, `.local/evidence/gallery-account-browser.txt`, `.local/evidence/gallery-noscript-run1.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/gallery-package-run4-*.txt` · ZIP `.local/evidence/gallery-release-package.txt`
 
 - Die Galerie bietet eine manuelle Bildauswahl und direkt bearbeitbare Suchfilter. Browsernachweise `.local/evidence/home-feature-*`, `.local/evidence/catalog-search-*` · PHP 8.4.28 / 8.5.13 / 8.6.0 + ZIP `.local/evidence/gallery-feature-*` · `4e7acab`

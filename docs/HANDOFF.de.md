@@ -2,7 +2,9 @@
 
 [English](HANDOFF.md)
 
-Prüfe als Nächstes die verbleibenden öffentlichen Fehler- und Kontoansichten im gemeinsamen Galerielayout, auch auf schmalen Bildschirmen und mit Tastatur. Die installierte Fehlervorlage enthält noch eine Tabelle mit fester Breite. Prüfe vor dem Umbau, welche Routen sie tatsächlich verwenden. Browser-Installer und Prüfung der Vertriebsrechte bleiben offen.
+Prüfe die verbleibenden Kontoansichten und die Kontowiederherstellung. Gleiche die separate Wiederherstellungsseite mit den Darstellungseinstellungen der Galerie ab. Erhalte dabei den reduzierten Aufbau und den Schutz privater Daten. Die Einbindung des Originalarchivs im Browser und die Prüfung der Vertriebsrechte stehen noch aus.
+
+Gemeinsame Fehleransicht und Leuchtkasten mit voller Inhaltsbreite · `e365571` · Chromium `.local/evidence/error-browser.txt`, `.local/evidence/error-lightbox-browser.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/error-http-run2-*.txt` · ZIP `.local/evidence/error-distribution.txt`
 
 Ranglisten, verschachtelte Albumvorschauen und Kontozugang · `63a9002`, `5a7c40e` · Chromium `.local/evidence/rankings-browser.txt`, `.local/evidence/covers-browser.txt`, `.local/evidence/gallery-account-browser.txt`, `.local/evidence/gallery-noscript-run1.txt` · PHP 8.4.28 / 8.5.13 / 8.6.0 `.local/evidence/gallery-package-run4-*.txt` · ZIP `.local/evidence/gallery-release-package.txt`
 
