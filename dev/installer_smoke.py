@@ -836,6 +836,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'href="http://www.4homepages.de"' in empty and 'Powered by <b>4images</b>' in empty,
             "The gallery frame did not use local scoped assets, preserve credit or render the three preferences.")
     require("No categories found." in empty and 'class="fourcms-gallery-grid"' not in empty
+            and 'class="fourcms-gallery-spotlight"' not in empty
             and 'name="search_keywords"' in empty and 'search_new_images=1' in empty,
             "The empty start page lost its search, category or latest-image navigation.")
     style_status, style, _ = request("/templates/default_960px/fourcms-gallery.css")
@@ -867,12 +868,15 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         path.mkdir()
         (path / "harbour.png").write_bytes(png)
     status, home, _ = request("/", jar="/tmp/modern-gallery.cookies")
+    spotlight = re.search(r'<section class="fourcms-gallery-random"[^>]*>.*?</section>', home, re.DOTALL)
     require(status == 200 and 'class="fourcms-gallery-category-grid"' in home
             and 'class="fourcms-gallery-grid"' in home and "Coastal studies" in home
             and "Harbour &amp; light" in home and "Restricted fixture image" not in home
-            and 'id="fourcms-gallery-random"' in home
+            and spotlight and 'class="fourcms-gallery-spotlight-media"' in spotlight[0]
+            and re.search(r'href="[^"]*details\.php\?image_id=181[13]', spotlight[0])
+            and spotlight.end() < home.index('id="fourcms-gallery-latest"') < home.index('id="fourcms-gallery-account"')
             and "thumbnails/1811/harbour.png" in home and "details.php?image_id=1811" in home,
-            "Home grids lost visible images or exposed a view-restricted image.")
+            "The public spotlight, image grid, category grid or account area did not preserve the expected content and order.")
     for path in ("/categories.php?cat_id=1811", "/details.php?image_id=1811", "/search.php", "/top.php"):
         status, page, _ = request(path, jar="/tmp/modern-gallery.cookies")
         require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', page) and 'id="copyright"' in page,

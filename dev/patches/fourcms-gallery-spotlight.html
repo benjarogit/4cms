@@ -1,0 +1,12 @@
+<div class="fourcms-gallery-spotlight">
+  <div class="fourcms-gallery-spotlight-media">{thumbnail}</div>
+  <div class="fourcms-gallery-spotlight-caption">
+    <h3>{if image_url}<a href="{image_url}">{endif image_url}{image_name}{if image_url}</a>{endif image_url}</h3>
+    <div class="fourcms-gallery-spotlight-meta">
+      {if cat_url}<a href="{cat_url}">{cat_name}</a>{endif cat_url}
+      <span>{user_name}</span>
+      {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
+      {if allow_comments}<span>{lang_comments} {image_comments}</span>{endif allow_comments}
+    </div>
+  </div>
+</div>
