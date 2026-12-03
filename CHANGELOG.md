@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Automatic image resizing in the ACP
+
+2026-12-03 · `1b529e2`
+
+- The Tabler resizer previews originals or thumbnails from the published-image records by category. It shows current and target dimensions, with options for proportional fit within both bounds, fixed width, fixed height and quality. Dimensions accept 1 to 8192 pixels and quality accepts 0 to 100. The resizer skips files that would stay the same size or grow. Operators select up to 50 eligible files per batch. Only local GIF, JPEG and PNG files are eligible. Shared files and external or path references are excluded.
+- POST, CSRF and a one-time administrator-session ticket bind the chosen files, their SHA-256 identities and the previewed dimensions. The server checks references and file state again under the shared category and database locks. Proportional resizing respects both bounds used in the review. The verified output atomically replaces the file at its existing path.
+- Before a replacement, the tool writes a byte-for-byte recovery copy and a private manifest with image and category IDs, file type, restore path, UTC creation time and the original and resized digests. Recovery requires an existing writable private directory outside the application and document roots and public aliases. Set the PHP constant `FOURCMS_RESIZE_BACKUP_DIR` to use an existing directory other than the default `fourcms-resize-backups` beside the document root. The result gives the local recovery path. Recovery copies remain on disk for operator-controlled retention.
+- The resizer and thumbnailer share private conversion and output checks, with bounds of 64 MiB per file, 64 million source pixels and 16 million output pixels. The resizer counts all frames of an animated GIF against these pixel limits. Configured ImageMagick can preserve animated GIFs within the converter limits. The resizer verifies the number of frames. GD and NetPBM skip animated GIFs in the resizer, while the thumbnailer continues to generate a single preview frame.
+- Disposable HTTP fixtures verified exact 3 × 2 output from 6 × 2 bounds, one-time confirmation, stale sources, newly shared aliases and unchanged database paths. PHP 8.5.13 exercised writable GD replacement of a PNG original and a PNG thumbnail, a blocked atomic rename, cleanup, backup digests and HTTP protection of recovery copies. PHP 8.4.28 and 8.6.0 exercised the read-only path. A separate ImageMagick host test preserved both GIF frames and their distinct delays. Chromium checked rendered review and result pages and System, Light and Dark at 320, 390 and 1440 px.
+
 ### Automatic thumbnails in the ACP
 
 2026-12-03 · `efa1913`

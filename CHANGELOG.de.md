@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Automatische Größenänderung im ACP
+
+2026-12-03 · `1b529e2`
+
+- Der Tabler-Resizer zeigt je Kategorie eine Vorschau für Originale oder Vorschaubilder aus den veröffentlichten Bilddatensätzen mit aktuellen Maßen und Zielmaßen. Zur Auswahl stehen proportionale Anpassung an beide Grenzen, feste Breite, feste Höhe und Qualität. Maße können 1 bis 8192 Pixel betragen, die Qualität 0 bis 100. Der Resizer überspringt Dateien, die gleich groß blieben oder vergrößert würden. Pro Stapel lassen sich bis zu 50 geeignete Dateien wählen. Der Ablauf verarbeitet lokale GIF-, JPEG- und PNG-Dateien. Gemeinsam verwendete Dateien, externe Quellen und Pfadverweise sind von der Auswahl ausgeschlossen.
+- POST, CSRF und ein Einmal-Ticket der Administratorsitzung binden die gewählten Dateien, ihre SHA-256-Prüfsummen und die bestätigten Zielmaße. Vor dem Ersetzen prüft der Server Dateizustand und Verweise unter der gemeinsamen Kategoriesperre und Tabellensperren erneut. Die proportionale Größenänderung berücksichtigt beide bestätigten Grenzen. Das geprüfte Ergebnis ersetzt die Datei atomar am selben Pfad.
+- Vor dem Ersetzen schreibt der Resizer eine bytegenaue Wiederherstellungskopie und ein privates Manifest mit Bild- und Kategorie-ID, Dateityp, Wiederherstellungspfad, UTC-Erstellungszeit und den Prüfsummen von Original und Ergebnis. Die Sicherung benötigt ein vorhandenes beschreibbares privates Verzeichnis außerhalb des Anwendungs- und Webroots sowie aller öffentlichen Aliase. Mit der PHP-Konstante `FOURCMS_RESIZE_BACKUP_DIR` lässt sich ein vorhandener Pfad anstelle von `fourcms-resize-backups` neben dem Dokumentenstamm angeben. Die Rückmeldung zeigt den lokalen Sicherungspfad. Der Betreiber entscheidet über die Aufbewahrung der Kopien.
+- Resizer und Thumbnailer nutzen gemeinsame private Konvertierung und Ausgabekontrollen. Die Grenzen liegen bei 64 MiB je Datei, 64 Millionen Quellpixeln und 16 Millionen Ausgabepixeln. Beim Resizer zählen alle Einzelbilder eines animierten GIFs zu diesen Pixelgrenzen. Ein konfiguriertes ImageMagick kann animierte GIFs innerhalb der Konvertergrenzen erhalten. Der Resizer prüft die Zahl der Einzelbilder. GD und NetPBM überspringen animierte GIFs im Resizer. Die Vorschaubilderstellung erzeugt weiterhin ein einzelnes Bild.
+- HTTP-Tests prüften eine Ausgabe von 3 × 2 Pixeln bei bestätigten Grenzen von 6 × 2 Pixeln, Einmalbestätigung, geänderte Quellen, später hinzugekommene Pfadverweise und unveränderte Datenbankpfade. PHP 8.5.13 prüfte mit beschreibbaren Medien den GD-Dateiaustausch für ein PNG-Original und ein PNG-Vorschaubild, einen blockierten atomaren Austausch, Bereinigung, Sicherungsprüfsummen und den HTTP-Schutz der Wiederherstellungskopien. PHP 8.4.28 und 8.6.0 prüften den schreibgeschützten Betrieb. Ein separater ImageMagick-Test auf dem Host bestätigte beide GIF-Einzelbilder und ihre unterschiedlichen Anzeigedauern. Chromium prüfte gerenderte Vorschauen und Rückmeldungen sowie System, Hell und Dunkel bei 320, 390 und 1440 px.
+
 ### Automatische Vorschaubilder im ACP
 
 2026-12-03 · `efa1913`
