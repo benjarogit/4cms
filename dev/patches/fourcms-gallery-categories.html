@@ -2,7 +2,7 @@
 <div class="fourcms-gallery-category-page">
   <header class="fourcms-category-intro">
     <div class="fourcms-gallery-trail">{clickstream}</div>
-    <div class="fourcms-category-title-row flex flex-wrap items-baseline">
+    <div class="fourcms-category-title-row">
       <h1>{cat_name}</h1>
       {if upload_url}<a class="fourcms-category-upload" href="{upload_url}">{fourcms_gallery_category_upload}</a>{endif upload_url}
     </div>
@@ -12,66 +12,54 @@
     </dl>
   </header>
 
-  <div class="fourcms-category-layout">
-    <div class="fourcms-category-content min-w-0">
-      <section class="fourcms-gallery-section fourcms-category-images" aria-labelledby="fourcms-category-images">
-        <div class="fourcms-gallery-section-heading flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="fourcms-category-images">{fourcms_gallery_category_images}</h2>
-          {ifnot fourcms_gallery_category_restricted}
-          {if paging_stats}<div class="fourcms-category-paging-stats">{paging_stats}</div>{endif paging_stats}
-          {endifnot fourcms_gallery_category_restricted}
-        </div>
-        {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
-        {if fourcms_gallery_category_restricted}
-        <p class="fourcms-gallery-message">{fourcms_gallery_category_restricted_message}</p>
-        {endif fourcms_gallery_category_restricted}
+  {if categories}
+  <section class="fourcms-gallery-section fourcms-category-children" aria-labelledby="fourcms-category-children">
+    <h2 id="fourcms-category-children">{lang_sub_categories}</h2>
+    {categories}
+  </section>
+  {endif categories}
+
+  <section class="fourcms-gallery-section fourcms-category-images" aria-labelledby="fourcms-category-images">
+    <div class="fourcms-category-image-heading">
+      <div>
+        <h2 id="fourcms-category-images">{fourcms_gallery_category_images}</h2>
         {ifnot fourcms_gallery_category_restricted}
-        {if thumbnails}{thumbnails}{endif thumbnails}
-        {if paging}
-        <nav class="fourcms-category-pagination" aria-label="{fourcms_gallery_category_pages}">
-          {paging}
-        </nav>
-        {endif paging}
+        {if paging_stats}<div class="fourcms-category-paging-stats">{paging_stats}</div>{endif paging_stats}
         {endifnot fourcms_gallery_category_restricted}
-      </section>
-
-      {if categories}
-      <section class="fourcms-gallery-section" aria-labelledby="fourcms-category-children">
-        <h2 id="fourcms-category-children">{lang_sub_categories}</h2>
-        {categories}
-      </section>
-      {endif categories}
-
-      <div class="fourcms-gallery-browse-tools fourcms-category-browse flex flex-wrap items-center">
-        {category_dropdown_form}
-        {setperpage_dropdown_form}
       </div>
-    </div>
-
-    <aside class="fourcms-category-sidebar min-w-0">
-      <form method="post" action="{url_search}" class="fourcms-gallery-search">
-        <label for="fourcms-category-search">{lang_search}</label>
-        <div class="fourcms-gallery-search-fields flex min-w-0 items-center gap-2">
-          <input id="fourcms-category-search" type="search" name="search_keywords">
-          <button type="submit" name="submit" value="{lang_search}">{lang_search}</button>
-        </div>
-        <a href="{url_search}">{lang_advanced_search}</a>
-      </form>
-
-      <section class="fourcms-gallery-account" aria-labelledby="fourcms-category-account">
-        <h2 id="fourcms-category-account">{lang_registered_user}</h2>
-        {user_box}
-      </section>
-
       {ifnot fourcms_gallery_category_restricted}
-      {if random_cat_image}
-      <section class="fourcms-gallery-random" aria-labelledby="fourcms-category-random">
-        <h2 id="fourcms-category-random">{lang_random_image}</h2>
-        <div class="fourcms-gallery-random-content">{random_cat_image}</div>
-      </section>
-      {endif random_cat_image}
+      {if thumbnails}{setperpage_dropdown_form}{endif thumbnails}
       {endifnot fourcms_gallery_category_restricted}
-    </aside>
+    </div>
+    {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
+    {if fourcms_gallery_category_restricted}
+    <p class="fourcms-gallery-message">{fourcms_gallery_category_restricted_message}</p>
+    {endif fourcms_gallery_category_restricted}
+    {ifnot fourcms_gallery_category_restricted}
+    {if thumbnails}{thumbnails}{endif thumbnails}
+    {if paging}
+    <nav class="fourcms-category-pagination" aria-label="{fourcms_gallery_category_pages}">
+      {paging}
+    </nav>
+    {endif paging}
+    {endifnot fourcms_gallery_category_restricted}
+  </section>
+
+  {ifnot fourcms_gallery_category_restricted}
+  {if random_cat_image}
+  <section class="fourcms-gallery-random fourcms-category-spotlight" aria-labelledby="fourcms-category-random">
+    <h2 id="fourcms-category-random">{lang_random_image}</h2>
+    <div class="fourcms-gallery-random-content">{random_cat_image}</div>
+  </section>
+  {endif random_cat_image}
+  {endifnot fourcms_gallery_category_restricted}
+
+  <div class="fourcms-category-tools">
+    {category_dropdown_form}
+    <details class="fourcms-category-account">
+      <summary>{lang_registered_user}</summary>
+      {user_box}
+    </details>
   </div>
 </div>
 {footer}

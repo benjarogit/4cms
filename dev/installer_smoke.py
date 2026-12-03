@@ -919,6 +919,16 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and "Empty inlet" in category and "Hidden inlet" not in category
             and 'class="fourcms-category-upload"' not in category and '/rss.php?action=images&amp;cat_id=1811' in category,
             "The category page lost its description, image grid, subcategories or upload permissions.")
+    category_body = category.split('<div class="fourcms-gallery-category-page">', 1)[1]
+    account_panel = re.search(r'<details class="fourcms-category-account">.*?</details>', category_body, re.DOTALL)
+    require(category_body.index('id="fourcms-category-children"') < category_body.index('id="fourcms-category-images"')
+            < category_body.index('name="perpagebox"') < category_body.index('class="fourcms-gallery-grid"')
+            < category_body.index('class="fourcms-category-tools"')
+            and category.count('name="search_keywords"') == 1
+            and 'name="search_keywords"' not in category_body
+            and account_panel and 'name="user_name"' in account_panel[0] and 'name="user_password"' in account_panel[0]
+            and 'name="jumpbox"' in category_body,
+            "The category lost the album-first order, image controls or supplementary navigation.")
     page_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', category, re.DOTALL)
     require(page_menu and all(label in page_menu[0] for label in ('Coastal studies', 'Empty inlet', 'Outer bay'))
             and all(label not in page_menu[0] for label in ('Hidden inlet', 'Behind closed inlet'))
@@ -938,12 +948,14 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(admin_menu and 'Behind closed inlet' in admin_menu[0],
             "The administrator did not see the restricted branch in the header category tree.")
     status, empty_category, _ = request("/categories.php?cat_id=1814", jar=category_jar)
-    require(status == 200 and "There are no images in this category." in empty_category and 'class="fourcms-gallery-grid"' not in empty_category,
+    require(status == 200 and "There are no images in this category." in empty_category
+            and 'class="fourcms-gallery-grid"' not in empty_category and 'name="perpagebox"' not in empty_category,
             "The empty visible category did not explain its state.")
     status, blocked_category, _ = request("/categories.php?cat_id=1812", jar=category_jar)
     require(status == 200 and "You do not have permission to view images in this category." in blocked_category
             and "Restricted fixture image" not in blocked_category and 'class="fourcms-gallery-grid"' not in blocked_category
-            and 'class="fourcms-category-paging-stats"' not in blocked_category,
+            and 'class="fourcms-category-paging-stats"' not in blocked_category
+            and 'name="perpagebox"' not in blocked_category and 'id="fourcms-category-random"' not in blocked_category,
             "The category page exposed images or pagination without image visibility.")
 
     original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")

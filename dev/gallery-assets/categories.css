@@ -1,14 +1,14 @@
 .fourcms-gallery-category-page {
     display: grid;
-    gap: clamp(1.5rem, 3.5vw, 2.5rem);
+    gap: clamp(1.5rem, 3vw, 2rem);
     min-width: 0;
 }
 
 .fourcms-category-intro {
     display: grid;
-    gap: .5rem;
+    gap: .75rem;
     min-width: 0;
-    padding-block-end: 1rem;
+    padding-block-end: 1.25rem;
     border-block-end: 1px solid var(--gallery-rule);
 }
 
@@ -24,7 +24,9 @@
 .fourcms-category-title-row h1 {
     margin: 0;
     color: var(--gallery-ink);
-    font: 500 clamp(2.125rem, 4.5vw, 3.875rem)/1.07 Georgia, Cambria, serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 720;
+    line-height: 1.08;
     letter-spacing: -.035em;
     overflow-wrap: anywhere;
 }
@@ -80,26 +82,43 @@
     text-decoration: underline;
 }
 
-.fourcms-category-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
-    align-items: start;
-    gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem);
+.fourcms-category-image-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: .75rem 1.25rem;
 }
 
-.fourcms-category-content,
-.fourcms-category-sidebar {
-    display: grid;
-    gap: 1.5rem;
+.fourcms-category-image-heading > * {
     min-width: 0;
 }
 
-.fourcms-category-sidebar {
-    gap: 1.25rem;
+.fourcms-gallery .fourcms-gallery-category-page .fourcms-gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(10rem, 14vw, 13rem)), 1fr));
+    gap: clamp(.75rem, 1.4vw, 1.125rem);
 }
 
-.fourcms-gallery .fourcms-gallery-category-page .fourcms-gallery-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+.fourcms-gallery .fourcms-category-children .fourcms-gallery-category-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.fourcms-category-children .fourcms-gallery-category {
+    height: 100%;
+    padding: .875rem 1rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .5rem;
+    background: var(--gallery-surface);
+}
+
+.fourcms-category-children .fourcms-gallery-category-heading h3 a {
+    color: var(--gallery-ink);
+    text-decoration: none;
+}
+
+.fourcms-category-children .fourcms-gallery-category-heading h3 a:hover {
+    color: var(--gallery-link);
+    text-decoration: underline;
 }
 
 .fourcms-category-paging-stats {
@@ -152,42 +171,57 @@
     font-weight: 700;
 }
 
-.fourcms-category-browse,
-.fourcms-category-sidebar > * {
+.fourcms-category-spotlight {
+    max-width: 52rem;
+}
+
+.fourcms-category-spotlight .fourcms-gallery-spotlight-caption {
+    padding: clamp(1rem, 2.75vw, 2rem);
+}
+
+.fourcms-category-spotlight .fourcms-gallery-spotlight-caption h3 {
+    font-size: clamp(1.25rem, 2.3vw, 1.875rem);
+}
+
+.fourcms-category-spotlight .fourcms-gallery-spotlight-media img:not([src*="/icons/"]) {
+    height: clamp(9rem, 21vw, 15rem);
+}
+
+.fourcms-category-spotlight :is(.fourcms-gallery-random-content, .fourcms-gallery-random-content > a) > img {
+    max-width: 100%;
+    height: auto;
+}
+
+.fourcms-category-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 1rem 2rem;
     min-width: 0;
-    padding-block-start: .75rem;
+    padding-block-start: 1.25rem;
     border-block-start: 1px solid var(--gallery-rule);
 }
 
-.fourcms-category-sidebar h2 {
-    margin: 0 0 .5rem;
-    font-size: 1rem;
-    font-weight: 680;
+.fourcms-category-account {
+    width: min(100%, 25rem);
+    min-width: 0;
 }
 
-.fourcms-category-sidebar :is(form, table, img) {
-    max-width: 100%;
+.fourcms-category-account > summary {
+    width: fit-content;
+    min-height: 2.75rem;
+    padding-block: .625rem;
+    color: var(--gallery-link);
+    font-weight: 650;
+    cursor: pointer;
 }
 
-.fourcms-category-sidebar .logininput {
-    width: 100%;
-    max-width: 17rem;
-    min-height: 2.5rem;
-    margin-block: .125rem .375rem;
-    padding: .375rem .5rem;
-    border: 1px solid var(--gallery-rule);
-    border-radius: .25rem;
-    background: var(--gallery-surface);
+.fourcms-category-account > summary:hover {
     color: var(--gallery-ink);
-    font: inherit;
+    text-decoration: underline;
 }
 
-@media (max-width: 880px) {
-    .fourcms-category-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .fourcms-category-sidebar {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    }
+.fourcms-category-account > summary:focus-visible {
+    outline: 2px solid var(--gallery-link);
+    outline-offset: 3px;
 }
