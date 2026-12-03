@@ -2258,6 +2258,12 @@ def check_categories(request, query, site, web, database, read_only):
     status, page, _ = request(route)
     require(status == 200 and '<div class="fourcms-categories">' in page and "Fixture &amp; albums" in page,
             "The category list did not show the existing fixture.")
+    require(re.search(r'<a class="fourcms-category-name" href="[^"]*action=editcat[^"]*">Fixture &amp; albums</a>', page)
+            and 'name="fourcms-category-actions"' in page and 'action=removecat' in page
+            and 'action=ordercat' in page and 'cat_parent_id=' in page,
+            "The category row lost its edit link or secondary actions.")
+    status, script, _ = request("/admin/fourcms-admin-categories.js")
+    require(status == 200 and 'syncPositions' in script, "The category workspace script did not load.")
     status, guest, _ = request(route, jar="/tmp/categories-guest.cookies")
     require(status == 200 and 'name="loginusername"' in guest and '<div class="fourcms-categories">' not in guest,
             "The category list was exposed before administrator sign-in.")
@@ -2329,6 +2335,10 @@ def check_categories(request, query, site, web, database, read_only):
     status, inherited, _ = request(child_form)
     require(status == 200 and re.search(r'name="auth_viewcat">\s*.*?<option value="3"\s+selected', inherited, re.DOTALL),
             "The subcategory form did not inherit the parent's visibility setting.")
+    require('id="category-details-heading"' in inherited and 'id="category-placement-heading"' in inherited
+            and 'id="category-permissions-heading"' in inherited
+            and 'data-category-parent="0"' in inherited and 'action=savecat' in inherited,
+            "The subcategory form lost its sections or unfiltered position choices for use without JavaScript.")
     post("savecat", fields | {"cat_name": "Category child", "cat_parent_id": str(alpha), "auth_viewcat": "3"}, child_form)
     child = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Category child';"))
     require(query(f"SELECT cat_parent_id,auth_viewcat FROM fixture_categories WHERE cat_id={child};") == f"{alpha}\t3",

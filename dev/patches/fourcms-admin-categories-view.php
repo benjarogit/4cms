@@ -17,10 +17,12 @@ function fourcmsCategoryViewLabels(): array
             'review' => 'Prüfe die markierten Felder.',
             'unlinked' => 'Kategorien außerhalb der Baumstruktur',
             'pending' => 'Bilder in der Freigabe',
-            'permission_defaults' => 'Die anfänglichen Berechtigungen für diese Unterkategorie stammen aus ihrer übergeordneten Kategorie.',
+            'permission_defaults' => 'Die Startwerte stammen aus der übergeordneten Kategorie. Gespeichert werden die hier ausgewählten Rechte.',
             'delete_warning' => 'Dieser Vorgang entfernt die Kategorie, ihre Unterkategorien und die zugehörigen Bilder, Kommentare und Postkarten.',
             'delete_pending' => 'Bearbeite die ausstehenden Bilder in der Bildfreischaltung, bevor du diese Kategorie löschst.',
             'cancel' => 'Abbrechen',
+            'actions' => 'Aktionen', 'gallery' => 'In der Galerie ansehen',
+            'details' => 'Name und Beschreibung', 'placement' => 'Platz im Kategoriebaum',
         ],
         'spanish' => [
             'empty' => 'Crea una categoría para organizar las imágenes de la galería.',
@@ -30,10 +32,12 @@ function fourcmsCategoryViewLabels(): array
             'review' => 'Revisa los campos marcados.',
             'unlinked' => 'Categorías fuera de la jerarquía',
             'pending' => 'Imágenes pendientes de aprobación',
-            'permission_defaults' => 'Los valores iniciales de los permisos de esta subcategoría proceden de su categoría superior.',
+            'permission_defaults' => 'Los valores iniciales proceden de la categoría superior. Se guardarán los permisos seleccionados aquí.',
             'delete_warning' => 'Esta acción elimina la categoría, sus subcategorías y las imágenes, los comentarios y las postales asociados.',
             'delete_pending' => 'Revisa las imágenes pendientes en la cola de aprobación antes de eliminar esta categoría.',
             'cancel' => 'Cancelar',
+            'actions' => 'Acciones', 'gallery' => 'Ver en la galería',
+            'details' => 'Nombre y descripción', 'placement' => 'Ubicación en la jerarquía',
         ],
         default => [
             'empty' => 'Create a category to organize images in the gallery.',
@@ -43,10 +47,12 @@ function fourcmsCategoryViewLabels(): array
             'review' => 'Review the marked fields.',
             'unlinked' => 'Categories outside the hierarchy',
             'pending' => 'Images awaiting approval',
-            'permission_defaults' => 'The initial permission settings for this subcategory come from its parent category.',
+            'permission_defaults' => 'Initial values come from the parent category. The permissions selected here are saved.',
             'delete_warning' => 'This action removes the category, its subcategories, and their images, comments, and postcards.',
             'delete_pending' => 'Review the pending images in the validation queue before deleting this category.',
             'cancel' => 'Cancel',
+            'actions' => 'Actions', 'gallery' => 'View in gallery',
+            'details' => 'Name and description', 'placement' => 'Placement in category tree',
         ],
     };
 }
@@ -129,38 +135,41 @@ function fourcmsCategoryRenderTree(
         $siblings = $children[$parent] ?? [];
         $index = array_search($id, $siblings, true);
         $branch = array_values(array_filter($children[$id] ?? [], static fn (int $child): bool => isset($rows[$child]) && !isset($seen[$child])));
-        $heading = $class === 'fourcms-category-tree' ? 'h2' : 'h3';
         ?>
         <li>
-            <div class="card fourcms-category-row">
+            <div class="fourcms-category-row">
                 <div class="fourcms-category-info">
-                    <<?= $heading ?>><a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($name) ?></a></<?= $heading ?>>
-                    <p>
-                        ID <?= $id ?>
-                        <?php if (isset($row['num_images'])): ?>
-                            · <?= $escape($lang['images']) ?> <?= (int) $row['num_images'] ?>
-                        <?php endif; ?>
-                    </p>
+                    <a class="fourcms-category-name" href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($name) ?></a>
+                    <?php if (isset($row['num_images'])): ?>
+                        <span class="fourcms-category-count"><?= $escape($lang['images']) ?> <?= (int) $row['num_images'] ?></span>
+                    <?php endif; ?>
                 </div>
-                <div class="fourcms-category-actions">
-                    <a class="btn btn-sm" aria-label="<?= $escape($lang['edit'] . ': ' . $name) ?>" href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($lang['edit']) ?></a>
-                    <a class="btn btn-sm" aria-label="<?= $escape($lang['add_subcategory'] . ': ' . $name) ?>" href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
-                    <a class="btn btn-sm btn-outline-danger" aria-label="<?= $escape($lang['delete'] . ': ' . $name) ?>" href="<?= fourcmsCategoryHref('categories.php?action=removecat' . $query) ?>"><?= $escape($lang['delete']) ?></a>
-                </div>
-                <div class="fourcms-category-order">
-                    <?php foreach (['up' => [$index === false || $index === 0, '↑'], 'down' => [$index === false || $index === count($siblings) - 1, '↓']] as $move => [$disabled, $arrow]): ?>
-                        <form method="post" action="<?= fourcmsCategoryHref('categories.php?action=ordercat') ?>">
-                            <?php fourcmsCategoryToken(); ?>
-                            <input type="hidden" name="cat_id" value="<?= $id ?>">
-                            <input type="hidden" name="move" value="<?= $move ?>">
-                            <button class="btn btn-sm" type="submit" aria-label="<?= $escape($labels[$move] . ': ' . $name) ?>"<?= $disabled ? ' disabled' : '' ?>><?= $arrow ?></button>
-                        </form>
-                    <?php endforeach; ?>
-                </div>
+                <details class="fourcms-category-menu" name="fourcms-category-actions">
+                    <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>"><?= $escape($labels['actions']) ?></summary>
+                    <div class="fourcms-category-actions">
+                        <a href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
+                        <a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
+                        <?php
+                        $disabledMoves = [
+                            'up' => $index === false || $index === 0,
+                            'down' => $index === false || $index === count($siblings) - 1,
+                        ];
+                        foreach ($disabledMoves as $move => $disabled):
+                        ?>
+                            <form method="post" action="<?= fourcmsCategoryHref('categories.php?action=ordercat') ?>">
+                                <?php fourcmsCategoryToken(); ?>
+                                <input type="hidden" name="cat_id" value="<?= $id ?>">
+                                <input type="hidden" name="move" value="<?= $move ?>">
+                                <button type="submit" aria-label="<?= $escape($labels[$move] . ': ' . $name) ?>"<?= $disabled ? ' disabled' : '' ?>><?= $escape($labels[$move]) ?></button>
+                            </form>
+                        <?php endforeach; ?>
+                        <a class="fourcms-category-delete-link" href="<?= fourcmsCategoryHref('categories.php?action=removecat' . $query) ?>"><?= $escape($lang['delete']) ?></a>
+                    </div>
+                </details>
             </div>
             <?php if ($branch !== []): ?>
                 <details class="fourcms-category-branch"<?= $openBranch($id) ? ' open' : '' ?>>
-                    <summary><?= $escape($lang['sub_categories']) ?> <span class="text-secondary">(<?= count($branch) ?>)</span></summary>
+                    <summary aria-label="<?= $escape($lang['sub_categories'] . ': ' . $name . ' (' . count($branch) . ')') ?>"><?= $escape($lang['sub_categories']) ?> <span class="text-secondary">(<?= count($branch) ?>)</span></summary>
                     <?php fourcmsCategoryRenderTree($branch, $rows, $children, $seen, $labels, 'fourcms-category-children', $openBranch); ?>
                 </details>
             <?php endif; ?>
@@ -186,8 +195,8 @@ function fourcmsCategoryField(string $name, string $type, string $label, string 
             <select class="form-select<?= $state ?>" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
                 <?php foreach ($options as $option => $text): ?>
                     <?php if (is_array($text)): ?>
-                        <optgroup label="<?= $escape((string) $option) ?>">
-                            <?php foreach ($text as $key => $title): ?>
+                        <optgroup label="<?= $escape($text['label']) ?>" data-category-parent="<?= (int) $option ?>">
+                            <?php foreach ($text['options'] as $key => $title): ?>
                                 <option value="<?= $escape((string) $key) ?>"<?= (string) $key === $value ? ' selected' : '' ?>><?= $escape($title) ?></option>
                             <?php endforeach; ?>
                         </optgroup>
@@ -251,7 +260,7 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
             }
         }
         if ($options !== []) {
-            $positions[$name] = $options;
+            $positions[$parent] = ['label' => $name, 'options' => $options];
         }
     }
     $access = [
@@ -272,19 +281,32 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
                 </ul>
             </div>
         <?php endif; ?>
-        <form class="fourcms-category-form" method="post" action="<?= fourcmsCategoryHref('categories.php?action=' . $action) ?>">
+        <form class="fourcms-category-form" method="post" action="<?= fourcmsCategoryHref('categories.php?action=' . $action) ?>"
+            <?php if ($editing): ?>data-category-original-parent="<?= (int) $rows[$id]['cat_parent_id'] ?>"<?php endif; ?>>
             <?php fourcmsCategoryToken(); ?>
             <?php if ($editing): ?><input type="hidden" name="cat_id" value="<?= $id ?>"><?php endif; ?>
-            <section class="card">
+            <section class="card" aria-labelledby="category-details-heading">
+                <div class="card-header">
+                    <h2 class="card-title" id="category-details-heading"><?= $escape($labels['details']) ?></h2>
+                </div>
                 <div class="card-body fourcms-category-fields">
                     <?php
                     fourcmsCategoryField('cat_name', 'text', $lang['field_category_name'], (string) $values['cat_name'], $errors);
-                    fourcmsCategoryField('cat_parent_id', 'select', $lang['field_parent'], (string) $values['cat_parent_id'], $errors, $parents);
-                    fourcmsCategoryField('cat_position', 'select', $lang['cat_order'], (string) $values['cat_position'], $errors, $positions, $labels['position']);
                     if ($editing) {
                         fourcmsCategoryField('cat_hits', 'number', $lang['field_hits'], (string) $values['cat_hits'], $errors);
                     }
                     fourcmsCategoryField('cat_description', 'textarea', $lang['field_description'], (string) $values['cat_description'], $errors);
+                    ?>
+                </div>
+            </section>
+            <section class="card" aria-labelledby="category-placement-heading">
+                <div class="card-header">
+                    <h2 class="card-title" id="category-placement-heading"><?= $escape($labels['placement']) ?></h2>
+                </div>
+                <div class="card-body fourcms-category-fields">
+                    <?php
+                    fourcmsCategoryField('cat_parent_id', 'select', $lang['field_parent'], (string) $values['cat_parent_id'], $errors, $parents);
+                    fourcmsCategoryField('cat_position', 'select', $lang['cat_order'], (string) $values['cat_position'], $errors, $positions, $labels['position']);
                     ?>
                 </div>
             </section>
@@ -293,7 +315,7 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
                     <h2 class="card-title" id="category-permissions-heading"><?= $escape($lang['permissions']) ?></h2>
                 </div>
                 <div class="card-body fourcms-category-permissions">
-                    <?php if (!$editing && isset($rows[$selectedParent])): ?>
+                    <?php if (!$editing && $errors === [] && isset($rows[$selectedParent])): ?>
                         <p class="form-hint fourcms-category-field-wide mb-0"><?= $escape($labels['permission_defaults']) ?></p>
                     <?php endif; ?>
                     <?php foreach (fourcmsCategoryPermissions() as $field => $default): ?>

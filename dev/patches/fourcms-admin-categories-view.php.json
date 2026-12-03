@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-categories-view.php",
-  "after": "9d7a8a82498e0bc6c7676dd6ab1e2692c47056e1d56d74a3d1d7fa70c0ec32b7",
-  "source": "fourcms-admin-categories-view.php"
+  "after": "bf41050a7c739bba05004664a5c9f73696588f2485da72af819b7a1588c96703",
+  "source": "fourcms-admin-categories-view.php",
+  "replaceInputs": [
+    "9d7a8a82498e0bc6c7676dd6ab1e2692c47056e1d56d74a3d1d7fa70c0ec32b7"
+  ],
+  "createIfMissing": true
 }

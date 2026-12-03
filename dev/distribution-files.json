@@ -29,6 +29,8 @@
     "dev/patches/fourcms-admin-categories-view.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-categories.css": "suite-component",
     "dev/patches/fourcms-admin-categories.css.json": "patch-manifest",
+    "dev/patches/fourcms-admin-categories.js": "suite-component",
+    "dev/patches/fourcms-admin-categories.js.json": "patch-manifest",
     "dev/patches/fourcms-admin-categories.php": "suite-component",
     "dev/patches/fourcms-admin-categories.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-category-delete.php": "suite-component",

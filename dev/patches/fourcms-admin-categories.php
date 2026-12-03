@@ -82,7 +82,8 @@ function fourcmsCategoryHref(string $route): string
 
 function fourcmsCategoryHeader(): void
 {
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css">');
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js"></script>');
 }
 
 function fourcmsCategoryToken(): void
