@@ -33,3 +33,18 @@ Der JSON-Bericht identifiziert die geprüfte Original-ZIP und den erwarteten Dat
 - `missing`, `modified`, `unsafe` und `unavailable` kennzeichnen Konflikte wie fehlende Originaldateien, lokale Änderungen, symbolische Links oder unlesbare Pfade. Ein unsicherer oder unlesbarer Konfigurationspfad zählt ebenfalls als Konflikt. Der Befehl endet bei gemeldeten Konflikten mit Status 1 und bei konfliktfreien geprüften Pfaden mit Status 0.
 
 Der Befehl schreibt nichts in die untersuchte Installation und meldet, ob die Konfigurationsdatei fehlt, lesbar ist oder einen unsicheren Pfad hat. Der Status für eine lesbare Datei bestätigt nur das Vorhandensein einer regulären lesbaren Datei. Unter `notInspected` nennt der Bericht die ausgelassenen Bereiche, darunter Medienverzeichnisse, zusätzliche Pfade, Datenbank und Konfigurationsinhalte. Ein konfliktfreier Bericht beschreibt die zum Prüfzeitpunkt untersuchten Dateien. Für ein Update sind weiterhin eine verifizierte Sicherung und ein Verfahren für Migration und Wiederherstellung erforderlich.
+
+## Dateiänderungen für eine bestehende Galerie vorbereiten und prüfen
+
+```sh
+php dev/integrate.php /path/to/4images1.11.zip --stage-existing /path/to/gallery modernization-run1
+php dev/integrate.php /path/to/4images1.11.zip --verify-existing /path/to/gallery modernization-run1
+```
+
+Die Vorbereitung erfordert eine reguläre lesbare `config.php`, einen während der Prüfung unveränderten Dateibaum und eine konfliktfreie Dateiprüfung. Verwende den tatsächlichen Quellpfad. Temporäres Verzeichnis und `.local/updates` müssen physisch von der Quelle getrennt sein, auch bei Bind-Mounts. Halte `.local` und `.local/updates` privat und unter Kontrolle des Eigentümers.
+
+Nach erfolgreicher Prüfung stellt der Befehl `.local/updates/modernization-run1` bereit. In `payload` stehen nur Dateien, die für diese Quelle hinzukommen oder ersetzt werden sollen. Bereits aktuelle Dateien und zuvor entfernte Setup-Dateien, die die Vorprüfung berücksichtigt, erfordern keinen Eingriff. Bei einer aktuellen Installation kann `payload` leer sein. Die daneben abgelegte `integration.json` bindet den Plan an das Quellverzeichnis, den geprüften Dateistand, das Originalarchiv und den erwarteten Dateibaum der Suite. Ein Ersatz verzeichnet die geprüfte Eingabe- und Zielprüfsumme. Eine Ergänzung hält fest, dass die Ausgangsdatei fehlt.
+
+Beim Verifizieren wiederholt der Befehl die Dateiprüfung und vergleicht Protokoll und Dateipaket mit dem neu berechneten Ergebnis. Ein erneuter Aufruf zur Vorbereitung mit demselben Namen prüft und verwendet ein gleiches Ergebnis wieder. Wenn sich der Quellstand oder das Dateipaket geändert hat, bleibt das vorhandene Ergebnis erhalten. Verwende einen neuen Namen für einen neuen Plan. Ein hart beendeter Prozess kann ein verstecktes Verzeichnis mit dem Namensmuster `.fourcms-stage-*` hinterlassen. Prüfe vor dem Entfernen, ob der zugehörige Prozess beendet wurde.
+
+Die Vorbereitung erzeugt ein privates Dateipaket. Die Quelle bleibt an ihrem Ort. Die produktive Aktivierung setzt separate verifizierte Sicherungen, Prüfungen von Datenbank und Konfiguration sowie Verfahren zur Wiederherstellung voraus. Halte die vorbereiteten Dateien außerhalb von Webroots und öffentlichen Alias-Pfaden.

@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Private staging for existing-gallery file changes
+
+2026-12-03 · `c9de4e1`
+
+- Added `--stage-existing SITE NAME` and `--verify-existing SITE NAME`. A conflict-free configured gallery can produce a private payload of files to add or replace. Each operation records the checked starting state and the expected target digest. Previously removed setup files covered by the preflight stay absent. Configuration contents, additional templates, media and the database are outside the payload. [Integration guide](docs/INTEGRATION.md#stage-and-verify-existing-site-file-changes)
+- The receipt binds the payload to the original archive, expected suite tree, source directory and inspected file state. Verification recomputes the plan and checks the entire payload. Equivalent concurrent requests reuse one result. Unrecognized or changed files within the preflight scope, a different source directory and a modified payload prevent reuse while preserving the previous result.
+- Regression tests on PHP 8.4.28, 8.5.13 and 8.6.0 covered a synthetic original with a readable placeholder configuration, an earlier file state listed in the fixture manifest, an already-current site, concurrent requests, stale state and payload changes. Copying the payload in the disposable test fixture preserved its configuration, custom template, media and missing setup files. The active demo produced a receipt and an empty payload directory. Live activation and automated recovery remain open.
+
 ### Read-only file preflight for existing galleries
 
 2026-12-03 · `4f4270d`

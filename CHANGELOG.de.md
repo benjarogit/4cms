@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Private Vorbereitung von Dateiänderungen für bestehende Galerien
+
+2026-12-03 · `c9de4e1`
+
+- `--stage-existing SITE NAME` erstellt für eine konfliktfreie Galerie mit regulärer lesbarer Konfigurationsdatei ein privates Paket mit zu ergänzenden oder zu ersetzenden Dateien. `--verify-existing SITE NAME` prüft das vorhandene Paket. Jede Aktion erfasst den geprüften Ausgangszustand und die erwartete Zielprüfsumme. Zuvor entfernte Setup-Dateien, die die Vorprüfung berücksichtigt, bleiben abwesend. Konfigurationsinhalte, zusätzliche Templates, Medien und Datenbank liegen außerhalb des Pakets. [Integrationsanleitung](docs/INTEGRATION.de.md#dateiänderungen-für-eine-bestehende-galerie-vorbereiten-und-prüfen)
+- Das Protokoll bindet das Dateipaket an das Originalarchiv, den erwarteten Dateibaum der Suite, das Quellverzeichnis und den geprüften Dateistand. Der Prüfbefehl berechnet den Plan erneut und kontrolliert das gesamte Paket. Gleichwertige parallele Aufrufe verwenden dasselbe Ergebnis. Unbekannte oder veränderte Dateien im Prüfumfang, ein anderes Quellverzeichnis und ein verändertes Paket verhindern die Wiederverwendung. Das vorherige Ergebnis bleibt erhalten.
+- Regressionstests unter PHP 8.4.28, 8.5.13 und 8.6.0 deckten eine synthetische Originalgalerie mit lesbarer Platzhalter-Konfiguration, einen früheren Dateistand aus dem Testmanifest, eine aktuelle Galerie, parallele Aufrufe sowie nachträglich veränderte Quell- und Paketdateien ab. Beim Kopieren des Pakets in der temporären Testinstallation blieben Konfiguration, eigenes Template und Medien erhalten. Fehlende Setup-Dateien blieben entfernt. Für die aktive Demo enthielt das Paket ein Protokoll und ein leeres `payload`-Verzeichnis. Produktive Aktivierung und automatisierte Wiederherstellung stehen noch aus.
+
 ### Lesende Dateiprüfung für bestehende Galerien
 
 2026-12-03 · `4f4270d`

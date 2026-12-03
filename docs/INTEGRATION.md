@@ -33,3 +33,18 @@ The JSON report identifies the verified original ZIP and the expected suite tree
 - `missing`, `modified`, `unsafe` and `unavailable` identify conflicts such as absent originals, local edits, symbolic links or unreadable paths. An unsafe or unreadable configuration path also counts as a conflict. The command exits with status 1 when it reports conflicts, and status 0 if the checked paths have none.
 
 The command writes nothing to the inspected site and reports whether its configuration file is absent, readable or unsafe. The readable state confirms only the presence of a regular readable file. The report lists the excluded scope in `notInspected`, including media directories, untracked paths, the database and configuration contents. A conflict-free report only describes the files checked at that moment. Applying an update still requires a verified backup and a migration and recovery procedure.
+
+## Stage and verify existing-site file changes
+
+```sh
+php dev/integrate.php /path/to/4images1.11.zip --stage-existing /path/to/gallery modernization-run1
+php dev/integrate.php /path/to/4images1.11.zip --verify-existing /path/to/gallery modernization-run1
+```
+
+Staging requires a readable regular `config.php`, a stable source tree and a conflict-free file preflight. Use the actual source path. Keep temporary storage and `.local/updates` physically separate from the source, including behind bind mounts. Keep `.local` and `.local/updates` private and under the owner's control.
+
+The command publishes `.local/updates/modernization-run1` after verification. Its `payload` contains only files to add or replace for this source. Files already current and previously removed setup files covered by the preflight require no operation. An up-to-date source can produce an empty payload. The sibling `integration.json` binds the plan to the source directory identity, inspected file state, original archive and expected suite tree. Each replacement records the verified starting and target hash. An addition records an absent starting file.
+
+Verification repeats the file preflight and compares both the receipt and payload against the newly derived result. Repeating staging with the same name verifies and reuses an equivalent result. If the source state or payload changes, the existing result stays in place. Choose a new name for a new plan. A killed process may leave a hidden `.fourcms-stage-*` directory. Determine whether its process has exited before removing it.
+
+Staging creates a private file payload. The source remains in place. Live activation requires separate verified backups, database and configuration checks, and recovery procedures. Keep the staging area outside web roots and deployment aliases.
