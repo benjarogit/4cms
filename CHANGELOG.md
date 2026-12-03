@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Automatic thumbnails in the ACP
+
+2026-12-03 · `efa1913`
+
+- The Tabler thumbnailer checks published-image records in all categories or a selected category. Each preview offers up to 50 eligible images and up to the same number of skipped rows. The default is ten of each. Each preview separates local GIF, JPEG and PNG images ready for generation from existing thumbnails, file references and unavailable sources. Administrators can select individual rows or all offered rows and choose proportional size, fixed width or fixed height from 1 to 8192 pixels and quality from 0 to 100. GD uses fixed PNG compression and GIF encoding without a quality argument. NetPBM applies quality to JPEG. Preview selection defaults to no rows selected.
+- Generation uses POST, CSRF and a one-time administrator-session ticket. Before processing, it rechecks the selected source's SHA-256 digest, category and thumbnail state. Source files use a private working copy. Limits cover 64 MiB and 64 million header-declared source pixels, 16 million output pixels and 64 MiB of output, plus a PHP memory estimate before conversion. Remote and site-relative source references are skipped.
+- GD checks the encoder result. The configured ImageMagick and NetPBM executables receive arguments without a command shell. External invocations have exit and output-size checks and a 15-second deadline per process. NetPBM uses a 256 MiB limit for its first intermediate and 64 MiB for subsequent stages. ImageMagick also receives pixel cache and thread limits. Animated input yields one thumbnail frame. The writer confirms the expected raster format and exact output dimensions before publishing.
+- Thumbnails publish to a collision-safe filename under the shared category lock. The database row is checked after writing. A verified rejection cleans up the generated file, while an uncertain result asks the administrator to reconcile the record and files. Published media, existing thumbnail files and remote or site-relative thumbnail references are preserved. A missing ordinary local thumbnail can be replaced.
+- Disposable HTTP fixtures exercised selection, CSRF, changed sources, invalid images, zero dimensions and oversized files. PHP 8.4.28 and 8.6.0 checked read-only handling. Writable PHP 8.5.13 verified GD generation of a 1-by-1 PNG and file cleanup after a blocked update. Separate host tests exercised ImageMagick and NetPBM on PNG, JPEG and animated GIF, checked single-frame output and rejected a converter that created a file before reporting failure. Chromium checked rendered pages, keyboard selection and System, Light and Dark at widths from 320 to 1440 px.
+
 ### Register server media in the ACP
 
 2026-12-03 · `a65766f`

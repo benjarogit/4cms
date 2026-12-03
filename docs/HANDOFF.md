@@ -34,6 +34,8 @@ Published image deletion in ACP uses code revision `5571977`. Evidence is in `.l
 
 Basic server media import in the ACP uses code revision `a65766f`. Evidence is in `.local/evidence/acp-image-import-*`. Keep `LOCK TABLES` and the shared category lock available. It reads the media and thumbnail directories and verifies the registered rows. Test classic resizing, file moves and original backups on an isolated copy before using them on an existing catalogue.
 
+The automatic thumbnailer uses code revision `efa1913`. Evidence is in `.local/evidence/acp-thumbnail-*`. It needs an operating-system temporary directory outside the web root, a writable thumbnail destination with hard-link support and the shared category and database locks. ImageMagick and NetPBM require `proc_open` and executable converter paths. For uncertain results, compare the image record and thumbnail files before retrying.
+
 The administration palette and dashboard hierarchy were refined at code revision `dcfc036`. Evidence is in `.local/evidence/acp-palette-*`. Use the shared navy, gold and neutral palette and the mode-specific action colors for further ACP screens.
 
 The public `default_960px` image detail page uses code revision `2711861`. Evidence is in `.local/evidence/public-gallery-details-*` and `.local/evidence/public-gallery-detail-*.png`. Keep the stock media template and authorization checks for each media type. Watch the existing duplicate-vote check in the session and browser cookie and the server-side update result when extending interactions.
