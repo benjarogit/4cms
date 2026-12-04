@@ -30,14 +30,15 @@ function fourcmsLightboxDetailQuery(int $page, int $size): string
 
 function fourcmsLightboxActionQuery(string $path): string
 {
-    global $mode, $fourcmsSearchQuery, $fourcmsLightboxQuery, $perpage;
+    global $mode, $fourcmsSearchQuery, $fourcmsLightboxQuery, $fourcmsRankingQuery, $perpage;
 
     if (str_starts_with($path, 'details.php?')) {
-        return match ($mode) {
+        $context = match ($mode) {
             'search' => 'mode=search' . ($fourcmsSearchQuery ?? ''),
             'lightbox' => 'mode=lightbox' . ($fourcmsLightboxQuery ?? ''),
             default => '',
         };
+        return ltrim($context . ($fourcmsRankingQuery ?? ''), '&');
     }
     if ($path === 'lightbox.php' || str_starts_with($path, 'lightbox.php?')) {
         return 'from_lightbox_size=' . (int)$perpage;

@@ -148,6 +148,19 @@ def check_public_rankings(request, query):
             require(destination.path.endswith('/top.php') and params.get('rank') == [metric]
                     and params.get('cat_id') == ['1814'] and params.get('l') == ['spanish'],
                     "The ranking return link lost its metric, album or locale.")
+            adjacent = re.findall(r'<a class="fourcms-detail-(?:previous|next)" href="([^"]+)"', detail)
+            require(adjacent, "The ranked detail did not provide adjacent media.")
+            for link in adjacent:
+                neighbor = urlsplit(html.unescape(link))
+                neighbor_params = parse_qs(neighbor.query)
+                require(neighbor_params.get('from_rank') == [metric]
+                        and neighbor_params.get('from_rank_category') == ['1814']
+                        and neighbor_params.get('l') == ['spanish'],
+                        "A neighboring detail link lost its active ranking.")
+                neighbor_status, neighbor_page, _ = request("/details.php?" + neighbor.query, jar=jar)
+                neighbor_back = re.search(r'class="fourcms-detail-ranking-return" href="([^"]+)"', neighbor_page)
+                require(neighbor_status == 200 and neighbor_back and neighbor_back[1] == back[1],
+                        "The neighboring detail did not provide the same ranking return.")
         query("UPDATE fixture_images SET image_rating=8,image_hits=20 WHERE image_id=1911;"
               "UPDATE fixture_images SET image_rating=-1,image_hits=21 WHERE image_id=1912;"
               "UPDATE fixture_images SET image_rating=4,image_votes=0,image_hits=22 WHERE image_id=1910;")
@@ -183,6 +196,9 @@ def check_public_rankings(request, query):
         global_return = re.search(r'class="fourcms-detail-ranking-return" href="([^"]+)"', global_detail)
         require(status == 200 and global_return and "rank=rating" in global_return[1] and "cat_id=" not in global_return[1],
                 "The global ranking return incorrectly selected an album.")
+        global_neighbor = re.search(r'<a class="fourcms-detail-(?:previous|next)" href="([^"]+)"', global_detail)
+        require(global_neighbor and "from_rank=rating" in global_neighbor[1] and "from_rank_category=" not in global_neighbor[1],
+                "The neighboring detail lost the global ranking or acquired an album scope.")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1814;")
         require(not cards(rankings("?rank=downloads&cat_id=1814&l=spanish"))
                 and 'Rank fixture' not in rankings(""),
@@ -1151,10 +1167,24 @@ def check_public_lightbox(request, query, password):
         require(query(stored) == "", "A rejected POST changed the saved list.")
         request(image_route, {"action": "addtolightbox", "id": "1812", "__csrf": token}, jar=jar)
         require(query(stored) == "", "The Lightbox accepted an image without visibility.")
+        ranked_route = image_route + "&from_rank=downloads&from_rank_category=1811"
+        status, ranked, _ = request(ranked_route, jar=jar)
+        form = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>', ranked, re.S)
+        require(status == 200 and form and "from_rank=downloads" in form[1] and "from_rank_category=1811" in form[1],
+                "Saving from a ranked detail did not carry its ranking selection.")
+        form_url = urlsplit(html.unescape(form[1]))
         for _ in range(2):
-            status, _, _ = request(image_route, {"action": "addtolightbox", "id": "1811", "__csrf": token}, jar=jar)
-            require(status in (302, 303) and query(stored) == "1811",
-                    "Saving or retrying a Lightbox action did not retain one copy of the image.")
+            status, _, location = request("/details.php?" + form_url.query, {
+                "action": "addtolightbox", "id": "1811", "__csrf": FormValue("__csrf", form[0]).value,
+            }, jar=jar, header="location")
+            return_query = urlsplit(location).query
+            return_params = parse_qs(return_query)
+            require(status in (302, 303) and query(stored) == "1811"
+                    and return_params.get("from_rank") == ["downloads"] and return_params.get("from_rank_category") == ["1811"],
+                    "Saving or retrying a Lightbox action lost its ranking or saved multiple copies.")
+            status, ranked, _ = request("/details.php?" + return_query, jar=jar)
+            require(status == 200 and 'class="fourcms-detail-ranking-return" href="./top.php?rank=downloads&amp;cat_id=1811"' in ranked,
+                    "The saved item lost its return link to the original ranking.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811\t 1812  1811 x' WHERE user_id=1816;")
         status, page, _ = request("/lightbox.php", jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' in page and "Harbour &amp; light" in page

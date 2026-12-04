@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Ranglistenauswahl auf der Mediendetailseite
+
+Die Detailseite baut die Links zu Nachbarmedien und die Leuchtkasten-Aktionen aus der bereits geprüften Ranglistenauswahl. Die Medienvorschauen folgen der Reihenfolge des Albums. Die gewählte Rangliste bleibt nach beiden Aktionen erreichbar. Direkte Rücklinks prüfen weiterhin die Kennzahl und die Sichtbarkeit des Albums. Bei einer manuell zusammengestellten URL prüft das den Zugriff auf die Rangliste. Der Navigationspfad verwendet eine Rangliste mit Albumfilter nur, wenn sie zum Album des Bildes gehört.
+
+Nachweise · `.local/evidence/ranking-journey-php{84,85,86}.log`, `ranking-journey-history.log` und `ranking-journey-browser-final.log`.
+
 Datumsprüfung für wartende Bilder
 
 Der Editor nutzt die konfigurierte PHP-Zeitzone. Bleibt das Datum unverändert, wird der ursprüngliche Zeitpunkt gespeichert. Der Server prüft geänderte Datumswerte vor jedem Schreibzugriff auf Dateien oder Metadaten. Bei ungültigen Werten wird der übersetzte Fehlerhinweis dem Datumsfeld zugeordnet. Andere Texteingaben bleiben im Formular. Ein leeres Datum verwendet weiterhin die aktuelle Zeit.

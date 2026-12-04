@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ranking selection through the media detail
+
+The detail builds adjacent URLs and Lightbox actions from the existing validated ranking query. The media previews keep their album order. The selected ranking remains available after either action. Direct return URLs still validate the metric and album visibility. On a manually assembled URL, that establishes access to the ranking, while the breadcrumb only uses a scoped ranking if it matches the image’s album.
+
+Evidence · `.local/evidence/ranking-journey-php{84,85,86}.log`, `ranking-journey-history.log` and `ranking-journey-browser-final.log`.
+
 Date validation for pending images
 
 The open editor uses the configured PHP time zone. Saving an unchanged local date keeps the stored instant. The server validates changed dates before writing any file or metadata. Invalid values get a localized message associated with the date field, and other text fields retain their drafts. A blank date continues to use the current time.

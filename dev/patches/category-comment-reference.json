@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "7e89b9197c159a1919ffa9a073741e5af83179f15b71d981c2623022c1314448",
+  "after": "73895404500b04dd85b0c9911d9faf10f1564b7003575a8a5b6197dc1d12e43a",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -76,7 +76,7 @@
       {
         "offset": 8053,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -233,7 +233,7 @@
       {
         "offset": 8053,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -385,7 +385,7 @@
       {
         "offset": 8499,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 6682,
@@ -512,7 +512,7 @@
       {
         "offset": 9224,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4520,
@@ -589,7 +589,7 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4741,
@@ -666,7 +666,7 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4741,
@@ -738,7 +738,7 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4741,
@@ -800,7 +800,7 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4741,
@@ -862,7 +862,7 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4859,
@@ -919,7 +919,7 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4859,
@@ -971,7 +971,7 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);\n}\n"
       },
       {
         "offset": 4859,
@@ -1023,7 +1023,7 @@
       {
         "offset": 9665,
         "length": 69,
-        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);"
+        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);"
       },
       {
         "offset": 4859,
@@ -1060,7 +1060,14 @@
       {
         "offset": 9696,
         "length": 93,
-        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);"
+        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);"
+      }
+    ],
+    "7e89b9197c159a1919ffa9a073741e5af83179f15b71d981c2623022c1314448": [
+      {
+        "offset": 9833,
+        "length": 45,
+        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);"
       }
     ]
   }

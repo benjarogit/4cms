@@ -106,6 +106,10 @@ AnkerGames collections link to individual media details. The game detail places 
 
 The supplied AnkerGames home screenshot places site credits after navigation. In 4cms, the public credit for the 4images base and the suite’s development label and copyright occupy separate blocks. The ACP uses the same translated label and shows the installed 4images version beside it. Direct verification of footer versions in CrozzTube and WoltLab administration remains open.
 
+**Ranked media · keep list context through detail actions**
+
+The public AnkerGames Subnautica page identifies the catalogue context immediately before the detail. PortWatch’s project documentation describes item-level information alongside a shared leaderboard. In 4cms, previous and next previews and the Lightbox action now keep the ranking selection available as the user browses album neighbors. The 4cms fixtures revoke image visibility for the album and verify that the gallery stops offering the inaccessible ranking. The category editor stores distinct audience choices for category and image access. The image editor keeps changing counters behind an explicit checkbox, and the gallery classifies which scores can be ranked. The AnkerGames tab and live PortWatch interaction were unavailable. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Gallery navigation · automatic breadcrumbs**
 
 The observed AnkerGames detail puts the catalogue path immediately above the content. The PortWatch project documentation puts the active context alongside the item it describes. In 4cms, the breadcrumb links visible ancestors and identifies the current page. Results, rankings and saved items keep their validated return paths, while category-scoped uploads keep the album links. The separator is part of the gallery style and the path wraps on narrow screens. Direct comparisons for signed-in account and error states remain open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)

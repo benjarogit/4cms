@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückweg zur Rangliste beim Blättern und Speichern
+
+Die Vorschauen für das vorherige und nächste Medium geben die geprüfte Ranglistenauswahl an die geöffnete Detailseite weiter. Wer dort einen Eintrag im Leuchtkasten speichert oder entfernt, kehrt mit derselben Auswahl zur Detailseite zurück. Über Rücklink und Navigationspfad lässt sich die gewählte Kennzahl mit oder ohne Albumfilter wieder öffnen. Die Detailintegration und der Leuchtkasten-Helfer werden zusammen aktualisiert.
+
 ### Datumsprüfung für wartende Bilder
 
 Beim Speichern der Metadaten bleibt der ursprüngliche Zeitstempel erhalten, wenn das angezeigte Datum und die Uhrzeit unverändert sind. Das gilt auch für die doppelte Stunde am Ende der Sommerzeit. Ein ungültiges Datum, eine übersprungene Ortszeit oder ein Datum außerhalb des Datenbankbereichs wird direkt am Feld markiert. Das Formular behält das eingegebene Datum und die übrigen Texteingaben. Der übersetzte Hinweis erklärt, dass ein leeres Datum die aktuelle Zeit verwendet. Editor und Speicherlogik werden zusammen aktualisiert. Die Datenbank braucht keine Änderung.
