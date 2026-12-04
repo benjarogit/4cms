@@ -146,6 +146,8 @@ The category tree uses one always-visible Actions control for subcategory creati
 
 The batch opens at the visible entry count. Tabs retain draft fields and files during switching. Individual validation and partial success remain visible. Review focus after both client and server errors and preserve the no-script entry links.
 
+**Joint review · batch result after saving.** Chromium and Firefox confirmed that opening a batch shows the entry count and active tab, keeps selected files when switching, and moves to the correct field on native validation errors. The current receipt names saved images by slot number only. When earlier slots succeed, remaining entries are renumbered to start at one, so a saved entry and an unrelated retry can both appear as “Image 1”. Discuss showing the entered title and original batch position beside each status and offering the next action in the receipt. Confirmed saves, recoverable errors and unconfirmed saves need distinct wording. The current check did not change media.
+
 **Category visibility and direct upload handoff**
 
 The category tree shows the effective visibility derived from the same rules as the gallery. It marks restrictions inherited from an ancestor and displays the image count as a link to the filtered image list. Pending review remains a separate count. Visibility labels apply to the category itself. Compact counts share a minimum width, and the category notes use a native disclosure with a recognizable information icon.

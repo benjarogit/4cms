@@ -146,6 +146,8 @@ Der Kategoriebaum bündelt Unterkategorie anlegen, Galerie öffnen, Reihenfolge 
 
 Die Stapelansicht öffnet bei der sichtbaren Eintragszahl. Registerkarten erhalten Eingaben und Dateien beim Wechsel. Fehler je Eintrag und Teilerfolg bleiben sichtbar. Den Fokus nach Browser- und Serverfehlern prüfen und die Sprunglinks ohne Skript erhalten.
 
+**Gemeinsame Durchsicht · Stapelergebnis nach dem Speichern.** Chromium und Firefox bestätigten beim Öffnen die sichtbare Anzahl und aktive Registerkarte, erhaltene Dateiauswahl beim Wechsel und den Sprung zum ersten ungültigen Feld. Der Beleg nennt gespeicherte Bilder derzeit nur nach Position. Wenn frühere Einträge gespeichert wurden, beginnt die Nummerierung der offenen Einträge wieder bei eins. So können ein gespeichertes und ein nachzubesserndes Bild gleichzeitig als „Bild 1“ erscheinen. Titel, ursprüngliche Stapelposition und passende Folgeaktion pro Status besprechen. Bestätigte Speicherung, korrigierbare Fehler und unbestätigte Speicherung eindeutig benennen. Die aktuelle Prüfung änderte keine Medien.
+
 **Sichtbarkeit von Kategorien und direkter Einstieg zum Upload**
 
 Der Kategoriebaum zeigt die wirksame Sichtbarkeit nach denselben Regeln wie die Galerie. Einschränkungen aus einer Oberkategorie sind gekennzeichnet. Die Bildzahl führt als Link zur gefilterten Bildliste. Offene Freigaben stehen separat. Die Angaben zur Sichtbarkeit beziehen sich auf die Kategorie selbst. Die Bildzähler haben eine gemeinsame Mindestbreite. Ein Info-Symbol kennzeichnet die aufklappbaren Kategoriehinweise.
