@@ -3,7 +3,7 @@
   <div class="fourcms-gallery-image-frame">
     {thumbnail}
     {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
-    {if image_votes}<span class="fourcms-gallery-preview-rating"><span aria-hidden="true">★</span> <span class="sr-only">{fourcms_gallery_rating_label} </span>{image_rating}<span class="sr-only"> / 5</span></span>{endif image_votes}
+    {if fourcms_gallery_rating_valid}<span class="fourcms-gallery-preview-rating"><span aria-hidden="true">★</span> <span class="sr-only">{fourcms_gallery_rating_label} </span>{image_rating}<span class="sr-only"> / {fourcms_gallery_rating_max}</span></span>{endif fourcms_gallery_rating_valid}
   </div>
   <div class="fourcms-gallery-image-caption">
     <h3>{image_name}</h3>

@@ -9,13 +9,13 @@ function fourcmsRankingLabels(string $language): array
 {
     $labels = match ($language) {
         'deutsch' => ['Alle Kategorien', 'Anzeigen', 'Rangfolge', 'Aufrufe', 'Bewertung', 'Stimmen', 'Downloads',
-            'Kategorie nicht verfügbar', 'Für diese Auswahl sind keine Bilder verfügbar.'],
+            'Kategorie nicht verfügbar', 'Für diese Auswahl sind keine Bilder verfügbar.', 'Keine vergleichbaren Bewertungen für diese Auswahl.'],
         'spanish' => ['Todas las categorías', 'Mostrar', 'Clasificación', 'Visitas', 'Puntuación', 'Votos', 'Descargas',
-            'Categoría no disponible', 'No hay imágenes disponibles para esta selección.'],
+            'Categoría no disponible', 'No hay imágenes disponibles para esta selección.', 'No hay valoraciones comparables para esta selección.'],
         default => ['All categories', 'Show', 'Rank by', 'Views', 'Rating', 'Votes', 'Downloads',
-            'Category unavailable', 'No images are available for this selection.'],
+            'Category unavailable', 'No images are available for this selection.', 'No comparable ratings are available for this selection.'],
     };
-    return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty'], $labels);
+    return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty', 'rating_empty'], $labels);
 }
 
 function fourcmsRankingEscape(string $value): string
@@ -98,12 +98,13 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
         'votes' => 'image_votes',
         'downloads' => 'image_downloads',
     };
+    $ratingFilter = $metric === 'rating' ? ' AND i.image_votes > 0 AND i.image_rating BETWEEN 0 AND ' . MAX_RATING : '';
     $result = $site_db->query('SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_thumb_file,
         i.image_media_file, i.image_date, i.image_hits, i.image_downloads, i.image_rating, i.image_votes, c.cat_name'
         . get_user_table_field(', u.', 'user_name')
         . ' FROM ' . IMAGES_TABLE . ' i JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
         . ' LEFT JOIN ' . USERS_TABLE . ' u ON ' . get_user_table_field('u.', 'user_id') . ' = i.user_id'
-        . " WHERE i.image_active = 1 AND i.cat_id IN ($categories)"
+        . " WHERE i.image_active = 1 AND i.cat_id IN ($categories)" . $ratingFilter
         . " ORDER BY i.$column DESC, i.image_name ASC, i.image_id ASC LIMIT 10");
 
     $cards = '';
@@ -118,6 +119,14 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
         $values = '';
         foreach ($metrics as $key) {
             $value = $image['image_' . $key];
+            if ($key === 'rating') {
+                $votes = (int) $image['image_votes'];
+                $value = match (true) {
+                    $votes === 0 => fourcmsGalleryDetailLabels($config['language_dir'])['unrated'],
+                    fourcmsGalleryValidRating($votes, (float) $value) => $value . ' / ' . MAX_RATING,
+                    default => fourcmsGalleryRatingUnavailableLabel($config['language_dir']),
+                };
+            }
             $values .= '<div><dt>' . $labels[$key] . '</dt><dd>' . fourcmsRankingEscape((string)$value) . '</dd></div>';
         }
         $site_template->register_vars([
@@ -176,7 +185,7 @@ function fourcmsRenderRankings(): void
         'ranking_category_key' => URL_CAT_ID,
         'ranking_all' => $labels['all'],
         'ranking_options' => $options,
-        'ranking_empty' => $labels['empty'],
+        'ranking_empty' => $labels[$metric === 'rating' && $allowed ? 'rating_empty' : 'empty'],
         'ranking_cards' => fourcmsRankingCards($allowed, $metric, $category, $labels),
     ]);
     $site_template->print_template($site_template->parse_template('top'));

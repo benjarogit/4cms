@@ -13,6 +13,8 @@ $site_template->register_vars([
     'lang_error' => '',
     'fourcms_profile_label' => $lang['profile'],
     'fourcms_gallery_rating_label' => rtrim($lang['rating'], ': '),
+    'fourcms_gallery_rating_max' => MAX_RATING,
+    'fourcms_gallery_rating_unavailable' => fourcmsGalleryRatingUnavailableLabel($config['language_dir']),
     'fourcms_mail_label' => rtrim($lang['email'], ': '),
     'fourcms_homepage_label' => rtrim($lang['homepage'], ': '),
     'fourcms_gallery_home_label' => fourcmsLightboxLabels($config['language_dir'])[1],
@@ -34,6 +36,20 @@ $site_template->register_vars(array_combine([
     'fourcms_gallery_system', 'fourcms_gallery_light', 'fourcms_gallery_dark',
 ], $galleryLabels));
 unset($galleryLabels);
+
+function fourcmsGalleryValidRating(int $votes, float $rating): bool
+{
+    return $votes > 0 && $rating >= 0 && $rating <= MAX_RATING;
+}
+
+function fourcmsGalleryRatingUnavailableLabel(string $language): string
+{
+    return match ($language) {
+        'deutsch' => 'Bewertung nicht verfügbar',
+        'spanish' => 'Valoración no disponible',
+        default => 'Rating unavailable',
+    };
+}
 
 function fourcmsGalleryRankingMetrics(): array
 {

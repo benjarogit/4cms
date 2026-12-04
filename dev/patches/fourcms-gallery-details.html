@@ -20,7 +20,7 @@
           {if rate_form}<a class="fourcms-score-jump" href="#fourcms-gallery-rating"><span class="sr-only">{fourcms_gallery_detail_your_rating} · </span>{endif rate_form}
           <span class="fourcms-detail-average">
             <span aria-hidden="true">★</span>
-            {if image_votes}<span class="sr-only">{lang_rating}</span><strong>{image_rating} / 5</strong> · {fourcms_gallery_detail_votes} {image_votes}{endif image_votes}
+            {if fourcms_gallery_rating_valid}<span class="sr-only">{lang_rating}</span><strong>{image_rating} / {fourcms_gallery_rating_max}</strong>{endif fourcms_gallery_rating_valid}{if fourcms_gallery_rating_invalid}{fourcms_gallery_rating_unavailable}{endif fourcms_gallery_rating_invalid}{if image_votes} · {fourcms_gallery_detail_votes} {image_votes}{endif image_votes}
             {ifnot image_votes}{fourcms_gallery_detail_unrated}{endifnot image_votes}
           </span>
           {if rate_form}</a>{endif rate_form}

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bewertungsskala der öffentlichen Galerie · Chromium und Firefox prüften Ranglisten, den Rückweg von der Detailseite und die Ansicht ohne Skript bei 320 bis 1440 Pixeln. HTTP-Prüfungen auf PHP 8.4.28, 8.5.13 und 8.6.0 deckten Werte außerhalb der Skala, die Ranglistengrenze, Stimmenzahlen und Kategorierechte ab. Nachweise unter `.local/evidence/gallery-rating-scale-*`.
+
 - Bewertungen in der Bildverwaltung · Liste und Raster zeigen den Bewertungszustand bei den Bildangaben. Chromium und Firefox prüften Breiten von 320 bis 1440 Pixeln und die schmalste Ansicht ohne JavaScript. Chromium prüfte zusätzlich die Touchsimulation. Die Bildverwaltung bestand ihre Prüfung unter PHP 8.4.28, 8.5.13 und 8.6.0. Lokale Nachweise unter `.local/evidence/acp-library-ratings-*`.
 
 - Bewertungen in der Verwaltungsübersicht · Die Prüfung auf PHP 8.4, 8.5 und 8.6 deckte Skala, Stimmenzahlen, Leerzustand, Gleichstände und Werte außerhalb der Skala ab. Chromium und Firefox prüften Bedienung per Tastatur und Darstellung bei 320 und 1440 Pixeln. Nachweise unter `.local/evidence/acp-rating-rank-*`.

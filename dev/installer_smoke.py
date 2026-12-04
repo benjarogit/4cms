@@ -144,6 +144,24 @@ def check_public_rankings(request, query):
             require(destination.path.endswith('/top.php') and params.get('rank') == [metric]
                     and params.get('cat_id') == ['1814'] and params.get('l') == ['spanish'],
                     "The ranking return link lost its metric, album or locale.")
+        query("UPDATE fixture_images SET image_rating=8 WHERE image_id=1911;"
+              "UPDATE fixture_images SET image_rating=-1 WHERE image_id=1912;"
+              "UPDATE fixture_images SET image_rating=4,image_votes=0 WHERE image_id=1910;")
+        comparable = cards(rankings("?rank=rating&cat_id=1814&l=spanish"))
+        require(len(comparable) == 8 and '<dd>1.00 / 5</dd>' in comparable[0]
+                and all(not any(f"image_id={image_id}" in card for image_id in (1910, 1911, 1912))
+                        for card in comparable),
+                "The rating ranking included a score outside the scale or without votes.")
+        vote_rows = cards(rankings("?rank=votes&cat_id=1814&l=spanish"))
+        require('image_id=1912' in vote_rows[0] and 'Valoración no disponible' in vote_rows[0]
+                and '<dd>20</dd>' in vote_rows[0],
+                "The votes ranking lost a real vote count or rendered an out-of-scale average.")
+        unavailable = rankings("?rank=rating&cat_id=1811&l=spanish")
+        require(cards(unavailable), "The album's known comparable ratings were no longer ranked.")
+        query("UPDATE fixture_images SET image_rating=8 WHERE cat_id=1814 AND image_votes > 0;")
+        unavailable = rankings("?rank=rating&cat_id=1814&l=spanish")
+        require(not cards(unavailable) and 'No hay valoraciones comparables para esta selección.' in unavailable,
+                "A visible ranking scope without comparable scores did not explain its empty state.")
         for invalid in ("from_rank=unknown", "from_rank=hits&from_rank_category%5B%5D=1814",
                         "from_rank=hits&from_rank_category=2147483647"):
             status, detail, _ = request("/details.php?image_id=1910&" + invalid, jar=jar)
@@ -174,7 +192,7 @@ def preview_rating(page, image_id):
     for card in cards:
         if re.search(rf'details\.php\?image_id={image_id}(?:[&"])', card):
             return re.search(r'class="fourcms-gallery-preview-rating">.*?</span>\s*'
-                             r'<span class="sr-only">[^<]+</span>([0-5](?:\.\d+)?)', card, re.S)
+                             r'<span class="sr-only">[^<]+</span>(-?\d+(?:\.\d+)?)', card, re.S)
     raise AssertionError(f"Expected a thumbnail card for fixture image {image_id}.")
 
 
@@ -1467,6 +1485,24 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         rated = preview_rating(catalogue, 1811)
         require(status == 200 and rated and float(rated[1]) == 5 and not preview_rating(catalogue, 1813),
                 "The gallery did not distinguish rated and unrated thumbnails.")
+    query("UPDATE fixture_images SET image_rating=8 WHERE image_id=1811;")
+    try:
+        for route in ("/", "/categories.php?cat_id=1811"):
+            status, catalogue, _ = request(route, jar=jar)
+            require(status == 200 and not preview_rating(catalogue, 1811),
+                    "The gallery showed an out-of-range rating on a thumbnail.")
+            if route == "/":
+                slides = [slide for slide in catalogue.split('<div class="fourcms-gallery-spotlight">')[1:]
+                          if re.search(r'details\.php\?image_id=1811(?:[&"])', slide.split("</template>", 1)[0].split("</section>", 1)[0])]
+                require(slides and all("fourcms-gallery-preview-rating" not in slide.split("</template>", 1)[0].split("</section>", 1)[0]
+                                       for slide in slides),
+                        "A featured preview lost the image or showed an out-of-range rating.")
+        status, legacy_detail, _ = request(detail_route, jar=jar)
+        require(status == 200 and 'Rating unavailable · Votes 1' in legacy_detail
+                and '8.00 / 5' not in legacy_detail and 'No ratings yet' not in legacy_detail,
+                "The detail page presented an incompatible score or treated it as unrated.")
+    finally:
+        query("UPDATE fixture_images SET image_rating=5 WHERE image_id=1811;")
     _, ranked_detail, _ = request(detail_route + "&from_rank=rating", jar=jar)
     ranked_form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*action="([^"]*)"[^>]*>.*?</form>',
                             ranked_detail, re.DOTALL)

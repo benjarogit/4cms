@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vergleichbare Bewertungen in der öffentlichen Galerie
+
+Bildkarten und hervorgehobene Vorschauen zeigen eine Bewertung, sobald Stimmen vorliegen und der Wert zur Galerieskala passt. Die Mediendetailseite erklärt, wenn eine Bewertung nicht verfügbar ist, und nennt weiterhin die Stimmenzahl. Die Bewertungsrangliste vergleicht gültige Durchschnitte. Die Rangliste nach Stimmen zählt weiterhin alle abgegebenen Stimmen. Eine Auswahl ohne vergleichbare Bewertungen hat einen eigenen Hinweis.
+
+Nach einer Sicherung Galeriekontext, gemeinsame Bildausgabe, Ranglisten und betroffene Vorlagen zusammen aktualisieren. Die Änderung liest vorhandene Daten. Die Galerieprüfung deckt bewertete und unbewertete Bilder, gespeicherte Werte außerhalb der Skala, die Ranglistengrenze, Kategorierechte und den vorhandenen Bewertungsablauf ab.
+
 ### Bewertungen in der Bildverwaltung
 
 Liste und Raster zeigen die Stimmenzahl in den Bildangaben. Bewertungen im gültigen Bereich erscheinen auf der Fünf-Punkte-Skala. Bilder ohne Stimmen haben einen eigenen Texthinweis. Ein gespeicherter Wert außerhalb der Skala bleibt sichtbar und ist gekennzeichnet. Die Liste richtet Bewertungen über mehrere Zeilen aus. So bleiben Einträge auch bei fehlender Vorschau vergleichbar.

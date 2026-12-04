@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "dd2fdd4834bc603300f2784c52262ab0431d08a3cda351c39ecffe11aff39af7",
+  "after": "0840a8b5fee68c92d9def6c834fd7603bd799a654c4b760079ea4686e8b6ff91",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -132,6 +132,11 @@
         "offset": 19027,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 15920,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
       },
       {
         "offset": 14581,
@@ -281,6 +286,11 @@
         "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
+        "offset": 15920,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
         "offset": 14581,
         "length": 250,
         "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
@@ -348,6 +358,11 @@
         "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
+        "offset": 15920,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
         "offset": 14581,
         "length": 250,
         "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
@@ -405,6 +420,11 @@
         "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
+        "offset": 17143,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
         "offset": 15169,
         "length": 208,
         "text": ""
@@ -445,6 +465,11 @@
         "offset": 20730,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 17623,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
       }
     ],
     "4c4a893e5a2b38265fe946c696019c2efbb6613d85fcadbc0a98124b42106f33": [
@@ -462,6 +487,11 @@
         "offset": 20730,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 17623,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
       }
     ],
     "d54c475f4ae3c786febe24e2f57ed4b19cede81b0e2bf7928afed674f6c5ac57": [
@@ -479,6 +509,18 @@
         "offset": 20730,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 17623,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      }
+    ],
+    "dd2fdd4834bc603300f2784c52262ab0431d08a3cda351c39ecffe11aff39af7": [
+      {
+        "offset": 17623,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
       }
     ]
   }

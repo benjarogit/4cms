@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Comparable ratings in the public gallery
+
+Public cards and featured previews show a rating only when a vote exists and the value fits the gallery scale. The media detail explains when a rating is unavailable and still gives the number of votes. The ratings ranking compares valid averages, and the votes ranking continues to count the votes already cast. A scope without comparable ratings has its own message.
+
+After backup, update the gallery context, shared image renderer, rankings and affected templates together. This update reads existing data. The gallery fixture covers rated and unrated images, out-of-range stored scores, the ranking limit, category permissions and the existing vote flow.
+
 ### Ratings in the administration image library
 
 List and grid show the vote count and the average out of five for scores within range beside the other image information. An unrated image has its own text state. A stored score outside the scale remains visible and is labelled. The list aligns the rating information across rows, so records are easier to compare even when the preview is missing.

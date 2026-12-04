@@ -740,13 +740,21 @@ try {
     }
     console.log("Identically named albums retain distinct paths and destinations");
 
+    await page("Page.navigate", { url: new URL("top.php?rank=rating&l=deutsch", home).href });
+    await expect(`(() => {
+        const values = [...document.querySelectorAll('.fourcms-ranking-card dl dd:first-of-type')]
+            .filter(value => value.previousElementSibling?.textContent === 'Bewertung');
+        return values.length > 0 && values.length <= 10
+            && values.every(value => /^[0-5](?:\\.\\d+)? \\/ 5$/.test(value.textContent));
+    })()`);
     for (const width of [320, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
-        await page("Page.navigate", { url: new URL("top.php?rank=rating&l=deutsch", home).href });
+        await page("Page.navigate", { url: new URL("top.php?rank=votes&l=deutsch", home).href });
         await expect(`(() => {
             const grid = document.querySelector('.fourcms-ranking-grid');
             const controls = document.querySelector('.fourcms-ranking-toolbar .fourcms-image-views');
             if (!grid || !controls) return false;
+            if (![...grid.querySelectorAll('dd')].some(value => value.textContent === 'Noch keine Bewertungen')) return false;
             const positions = () => [...grid.querySelectorAll('.fourcms-ranking-position')].map(rank => rank.textContent).join();
             const before = positions();
             for (const view of ['grid', 'list', 'full']) {
@@ -817,7 +825,7 @@ try {
     // by trimming this disposable document, leaving the demo database intact.
     for (const width of [320, 768, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
-        await page("Page.navigate", { url: new URL("top.php?rank=rating&l=deutsch", home).href });
+        await page("Page.navigate", { url: new URL("top.php?rank=votes&l=deutsch", home).href });
         await expect("document.querySelectorAll('.fourcms-ranking-card').length === 10 && document.readyState === 'complete'");
         for (const count of [10, 3, 2, 1]) {
             const layout = await evaluate(`(() => {
@@ -853,5 +861,5 @@ try {
 } finally {
     browser.kill();
     await closed;
-    await rm(profile, { recursive: true, force: true });
+    await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
 }

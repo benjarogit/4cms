@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Public gallery rating scale
+
+Previews show an average when a vote exists and the value fits the gallery scale. The detail page shows vote counts even when a score is unavailable. The rating ranking uses comparable values, while votes count independently of the average. The empty rating state gives a reason. Any stored outlier remains available to the administration. Update the shared renderer, context, ranking and templates together.
+
+The public gallery check passed on PHP 8.4.28 and 8.6.0 with a read-only application root, and on PHP 8.5.13 with a writable application root. Local evidence · `.local/evidence/gallery-rating-scale-*`. Screen readers and physical touch devices remain open.
+
 Ratings in the administration image library
 
 Both list and grid place the score and vote count next to the image metadata. The metadata remains available when the preview is missing. Zero votes show the unrated state, and out-of-scale values keep their original number and an explanatory label. Update the image list controller, view and stylesheet together after backup.
