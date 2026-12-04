@@ -37,7 +37,7 @@ function archiveUploadAdvice(array $check, string $lang, string $route, Closure 
     <p class="mb-0"><?= $t("The original ZIP is $size bytes. The request also includes form fields.",
         "Das Original-ZIP ist $size Byte groß. Die Anfrage enthält zusätzlich die Formularfelder.") ?></p>
     <?php if ($check['warning'] !== null): ?>
-    <div class="alert alert-warning d-block text-break" role="status">
+    <div class="alert alert-warning d-block text-break text-body" role="status">
         <strong><?= match ($check['warning']) {
             'off' => $t('PHP file uploads are disabled.', 'PHP-Dateiuploads sind deaktiviert.'),
             'file' => $t('The ZIP exceeds upload_max_filesize.', 'Das ZIP überschreitet upload_max_filesize.'),
@@ -47,7 +47,7 @@ function archiveUploadAdvice(array $check, string $lang, string $route, Closure 
         } ?></strong>
         <p class="mt-2"><?= $t('For uploads, allow at least 2M per file and 4M per request. Web server limits can be lower.',
             'Für Uploads empfehlen wir mindestens 2M je Datei und 4M je Anfrage. Der Webserver kann niedrigere Grenzen setzen.') ?></p>
-        <a class="alert-link" href="?lang=<?= $lang ?>&amp;route=<?= $route ?>&amp;source=server"><?= $t('Use the ZIP on the server', 'ZIP auf dem Server verwenden') ?></a>
+        <a class="alert-link text-body text-decoration-underline" href="?lang=<?= $lang ?>&amp;route=<?= $route ?>&amp;source=server"><?= $t('Use the ZIP on the server', 'ZIP auf dem Server verwenden') ?></a>
     </div>
     <?php endif;
 }
@@ -156,7 +156,7 @@ function archivePage(string $lang, string $route, string $state, int $status, ?a
         <p><?= $t('4cms combines the original 4images 1.11 files with the community upgrade in one gallery. You can start with the ZIP without installing 4images first.', '4cms verbindet die Originaldateien von 4images 1.11 und das Community-Upgrade in einer Galerie. Du kannst direkt mit dem ZIP beginnen.') ?></p>
         <?php endif; ?>
     </div>
-    <?php if ($message !== ''): ?><p role="alert" class="alert alert-warning"><?= $message ?></p><?php endif; ?>
+    <?php if ($message !== ''): ?><p role="alert" class="alert alert-warning text-body text-break"><?= $message ?></p><?php endif; ?>
     <?php if ($state === 'choose'): ?>
     <div class="row g-3">
         <div class="col-md-6">

@@ -326,8 +326,9 @@ def check_upload_limits(suite, workspace):
                             body = response.read().decode()
                         assert ('type="file"' in body) == enabled, setting
                         assert ('name="key"' in body) == enabled, setting
-                        link = 'class="alert-link" href="' + query.replace("&", "&amp;") + 'server"'
-                        assert (link in body) == warning, setting
+                        link = 'href="' + query.replace("&", "&amp;") + 'server"'
+                        advice = re.search(r'<div [^>]*role="status"[^>]*>(.*?)</div>', body, re.S)
+                        assert bool(advice and link in advice[1]) == warning, setting
                         with urllib.request.urlopen(url + query + "server") as response:
                             assert 'name="key"' in response.read().decode(), setting
 
