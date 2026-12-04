@@ -89,6 +89,9 @@ function fourcmsContributorImageReturn(array $image, array $input): string
     if ($origin['homeShelf'] !== null) {
         return fourcmsGalleryHomeShelfPath($origin['homeShelf']);
     }
+    if ($origin['spotlightOrigin'] !== null) {
+        return fourcmsGallerySpotlightPath($origin['spotlightOrigin']);
+    }
 
     $ranking = $origin['ranking'];
     if ($ranking !== null) {
@@ -125,6 +128,9 @@ function fourcmsContributorReturnLabel(string $destination): string
     global $config, $lang, $site_sess;
 
     $fragment = explode('#', $destination, 2)[1] ?? '';
+    if ($fragment === 'fourcms-spotlight-return') {
+        return fourcmsGallerySpotlightReturnLabel($config['language_dir']);
+    }
     foreach (['latest', 'popular'] as $shelf) {
         if ($destination === fourcmsGalleryHomeShelfPath($shelf)) {
             return fourcmsGalleryHomeShelfLabel($shelf, $config['language_dir']);

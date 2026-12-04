@@ -424,7 +424,7 @@
         // The visible clock is also the timer. Pausing preserves the remaining time.
         const clock = fill.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
             { duration: 8000, fill: "both" });
-        let enabled = !motion.matches && !region.contains(document.activeElement);
+        let enabled = !region.hasAttribute("data-feature-return") && !motion.matches && !region.contains(document.activeElement);
         let visible = false;
         let touching = false;
         let hovering = region.matches(":hover") && matchMedia("(hover: hover)").matches;

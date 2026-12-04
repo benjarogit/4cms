@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "b744a363e6c392e88f543188d775485a2fbd7702b9b347486a5e3a69242f3f25",
+  "after": "0811e6e32b8f286b96a11addd04fc73ae57d627691eb03339b9039d5e8600c09",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -82,6 +82,11 @@
         "offset": 27803,
         "length": 0,
         "text": "  $image_id = (int) $image_id;\n  $user_id = (int) $user_id;\n"
+      },
+      {
+        "offset": 26647,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
         "offset": 26465,
@@ -336,6 +341,11 @@
         "text": "  $image_id = (int)$image_id;\n  $rating = (int)$rating;\n  if ($rating < 1 || $rating > MAX_RATING) {\n    return false;\n"
       },
       {
+        "offset": 26647,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 26465,
         "length": 0,
         "text": "      if (!$random_image_cache) {\n        return;\n      }\n"
@@ -558,6 +568,11 @@
         "text": "  $image_id = (int)$image_id;\n  $rating = (int)$rating;\n  if ($rating < 1 || $rating > MAX_RATING) {\n    return false;\n"
       },
       {
+        "offset": 27122,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 23687,
         "length": 71,
         "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
@@ -720,6 +735,11 @@
         "text": "  $lightbox_array = function_exists('fourcmsLightboxIds')\n    ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? ''))\n    : explode(\" \", $user_info['lightbox_image_ids']);\n"
       },
       {
+        "offset": 28345,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 24910,
         "length": 71,
         "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
@@ -877,6 +897,11 @@
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
       },
       {
+        "offset": 28825,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 25390,
         "length": 71,
         "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
@@ -1024,6 +1049,11 @@
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
       },
       {
+        "offset": 28825,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 25390,
         "length": 71,
         "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
@@ -1169,6 +1199,11 @@
         "offset": 45143,
         "length": 0,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
+      },
+      {
+        "offset": 29737,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
         "offset": 26302,
@@ -1328,6 +1363,11 @@
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
       },
       {
+        "offset": 30011,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 26576,
         "length": 71,
         "text": "    $media = $site_template->parse_template($media_template);\n"
@@ -1478,6 +1518,11 @@
         "offset": 45763,
         "length": 0,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
+      },
+      {
+        "offset": 30357,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
         "offset": 26922,
@@ -1632,6 +1677,11 @@
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
       },
       {
+        "offset": 30382,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 26947,
         "length": 71,
         "text": "    $media = $site_template->parse_template($media_template);\n"
@@ -1757,6 +1807,11 @@
         "offset": 46154,
         "length": 0,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
+      },
+      {
+        "offset": 30748,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
         "offset": 27313,
@@ -1886,6 +1941,11 @@
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
       },
       {
+        "offset": 31794,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 28359,
         "length": 71,
         "text": "    $media = $site_template->parse_template($media_template);\n"
@@ -1963,6 +2023,11 @@
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
       },
       {
+        "offset": 31904,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 28469,
         "length": 71,
         "text": "    $media = $site_template->parse_template($media_template);\n"
@@ -2023,6 +2088,11 @@
         "offset": 47530,
         "length": 0,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
+      },
+      {
+        "offset": 32124,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
         "offset": 28689,
@@ -2087,6 +2157,11 @@
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryAlbumCardChildren')) {\n    return fourcmsGalleryAlbumCardChildren((int) $parent_id, $visible_cat_cache, (int) $config['num_subcats']);\n  }\n\n"
       },
       {
+        "offset": 32534,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 29099,
         "length": 71,
         "text": "    $media = $site_template->parse_template($media_template);\n"
@@ -2118,6 +2193,11 @@
       }
     ],
     "1d93a836597c98c21000ac47382c74bc58b66c3043c17695ff562699607f60d3": [
+      {
+        "offset": 32534,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
       {
         "offset": 29099,
         "length": 71,
@@ -2151,6 +2231,11 @@
     ],
     "cf7a78a6f9cdfe0c498da9deb5d12fc876848742691fdbaea14802ebd86a0673": [
       {
+        "offset": 33463,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 19140,
         "length": 0,
         "text": ", $description"
@@ -2167,6 +2252,11 @@
       }
     ],
     "7539c52fe143f6c8e13e5b1e6d97f4f8f7aaed1e8c3e44e5fb6b9b9cd56d49f1": [
+      {
+        "offset": 33497,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
       {
         "offset": 19174,
         "length": 0,
@@ -2185,6 +2275,11 @@
     ],
     "b12d67514ca15625a23cc0cf33f3f2db3d928a5a749af6a557c960342bd223e1": [
       {
+        "offset": 33511,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
         "offset": 13167,
         "length": 88,
         "text": "$saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name'], $homeShelf);"
@@ -2193,6 +2288,13 @@
         "offset": 11351,
         "length": 98,
         "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\", ?string $homeShelf = null)"
+      }
+    ],
+    "b744a363e6c392e88f543188d775485a2fbd7702b9b347486a5e3a69242f3f25": [
+      {
+        "offset": 33550,
+        "length": 68,
+        "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       }
     ]
   }

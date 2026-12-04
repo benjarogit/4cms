@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return to the featured image
+
+All three showcase links carry the same image ID. The common detail context retains that origin through album neighbors and detail actions that use the shared return query. The return reloads the gallery with that ID and focuses the showcase section. The home renderer uses the existing active-image query and current category and image read permissions. The same fragment works when all available images are gone. The unavailable notice is linked to the focus target, and rotation starts paused. Editing receipts also use this return when the edited image becomes unavailable. The gallery header references the revised script digest. Evidence is under `.local/evidence/spotlight-return-*`.
+
 Review and return for ACP image deletion
 
 The confirmation renders its totals from the existing deletion plan. Canceling a confirmation for one selected image uses the existing row target when available. Reviews for several images and completed deletions use the existing list or batch destination. Successful POST redirects and rejected confirmations use a shared focus fragment. HEAD can inspect the receipt without consuming it. The exact plan check and file handling retain their existing behavior. Evidence under `.local/evidence/acp-image-delete-review-*`.

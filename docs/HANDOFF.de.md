@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückweg zur Startseitenvorschau
+
+Alle drei Links der Vorschau tragen dieselbe Bild-ID. Der gemeinsame Detailkontext erhält den Ursprung bei Nachbarbildern und bei Detailaktionen, die dieselbe Rücksprungadresse verwenden. Der Rücklink lädt die Galerie mit dieser ID und fokussiert den Vorschauabschnitt. Die Startseite verwendet die vorhandene Abfrage für aktive Bilder mit den aktuellen Kategorie- und Bildleserechten. Der Sprunganker bleibt erreichbar, wenn alle Bilder ausgeblendet sind. Der Hinweis ist mit dem Fokusziel verknüpft. Die Diashow startet angehalten. Bearbeitungsbelege nutzen denselben Rückweg, wenn das bearbeitete Bild nicht mehr sichtbar ist. Die Galerie-Kopfvorlage lädt das Skript mit seiner aktualisierten Versionskennung. Nachweise unter `.local/evidence/spotlight-return-*`.
+
 Prüfung und Rückweg bei der ACP-Bildlöschung
 
 Die Löschprüfung berechnet ihre Summen aus dem vorhandenen Löschplan. Ist ein Bild ausgewählt, führt „Abbrechen“ zur ursprünglichen Zeile, sofern sie erreichbar ist. Bei mehreren Bildern und nach dem Löschen führt der Rückweg zur ursprünglichen Liste oder zum Stapel. Erfolgreiche Weiterleitungen und abgelehnte Bestätigungen verwenden dieselbe Sprungmarke. HEAD prüft den Beleg, ohne ihn zu verbrauchen. Die Überprüfung des konkreten Löschplans und der Umgang mit Dateien folgen den bestehenden Regeln. Nachweise unter `.local/evidence/acp-image-delete-review-*`.

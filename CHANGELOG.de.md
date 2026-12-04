@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zur Startseitenvorschau zurückkehren
+
+Die Detailansicht verlinkt auf genau das Bild, das in der großen Vorschau geöffnet wurde. Beim Wechsel zu einem Nachbarbild im Album bleibt das ursprüngliche Rücksprungziel erhalten. Die Startseite stellt die Auswahl auch ohne JavaScript wieder her. Die Diashow ist nach der Rückkehr angehalten. Ist das Bild nicht mehr verfügbar, erscheint ein Hinweis und die Galerie zeigt die aktuell sichtbaren Inhalte. Der Bearbeitungsbeleg nutzt denselben Rückweg, wenn das Bild nicht mehr sichtbar ist. Startseitenroute, gemeinsame 4images-Funktionen, Galerie- und Beitrags-PHP, Kopfvorlage, Startseitenvorlage und Skript zusammen aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Umfang und Ergebnis der ACP-Bildlöschung klar anzeigen
 
 Die Löschprüfung zeigt vor den einzelnen Einträgen die Gesamtzahl ausgewählter Bilder, Kommentare und Postkarten. Ist ein Bild ausgewählt, führt „Abbrechen“ zurück zu seiner Zeile. Bei mehreren Bildern führt der Rückweg zur gefilterten Liste. Nach dem Löschen erhält die Bestätigung den Fokus und bietet den Rückweg zur Liste oder zum Bilderstapel. Löschcontroller, Löschvorlage, Medienlistenvorlage und gemeinsames ACP-Stylesheet zusammen aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

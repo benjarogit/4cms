@@ -1,14 +1,15 @@
 {header}
 <div class="fourcms-gallery-home">
   {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
+  {if fourcms_feature_unavailable}<p class="fourcms-gallery-message" id="fourcms-feature-unavailable" role="status">{fourcms_feature_unavailable}</p>{endif fourcms_feature_unavailable}
 
   <div class="fourcms-gallery-home-intro">
-    <div class="fourcms-gallery-home-identity">
+    <div class="fourcms-gallery-home-identity"{ifnot random_image} id="fourcms-spotlight-return" tabindex="-1"{if fourcms_feature_unavailable} aria-describedby="fourcms-feature-unavailable"{endif fourcms_feature_unavailable}{endifnot random_image}>
       <h1>{site_name}</h1>
       <div class="fourcms-gallery-stats">{lang_site_stats}</div>
     </div>
     {if random_image}
-    <section class="fourcms-gallery-random" aria-labelledby="fourcms-gallery-random">
+    <section class="fourcms-gallery-random" id="fourcms-spotlight-return" tabindex="-1" aria-labelledby="fourcms-gallery-random"{if fourcms_feature_return} data-feature-return{endif fourcms_feature_return}{if fourcms_feature_unavailable} aria-describedby="fourcms-feature-unavailable"{endif fourcms_feature_unavailable}>
       <h2 id="fourcms-gallery-random">{lang_random_image}</h2>
       <div class="fourcms-feature-controls" hidden>
         <span role="status" aria-atomic="true"></span>

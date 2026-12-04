@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the featured image on the home page
+
+The detail view links back to the exact image opened from the showcase. Moving to a neighboring image in the album keeps the original return destination. The home page restores the selection without JavaScript and starts with rotation paused. If the image is unavailable, the page explains this and shows the gallery the visitor can currently see. An editing receipt uses the same return when the image is no longer visible. Apply the home route, shared 4images functions, gallery and contributor PHP, header, home template and script patches together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show the scope of ACP image deletion and focus the result
 
 Deletion review shows totals for selected images, comments and e-cards before the individual entries. Canceling a review of one selected image returns to its row. With several images selected, it returns to the filtered list. Successful deletion focuses its confirmation and provides a link to the original list or batch. Update the deletion controller, deletion view, media list view and shared administration stylesheet together. [Validation](docs/PROJECT-STATUS.md)

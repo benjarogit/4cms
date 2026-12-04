@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Featured media return.** The signed-in AnkerGames detail view offers distinct home, catalogue and genre destinations. PortWatch links to named positions in its long home page. 4cms combines those principles with a labeled return to the exact featured item and keeps album navigation available on the detail page. The comparison covered the public detail and in-page navigation surfaces. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch](https://portwatch-vi.xyz/#race)
+
 Work on one complete task at a time. Include related ACP settings and public screens when the same task uses both. Prioritize small changes that unblock a task or establish a reusable component. Schedule larger changes after those dependencies. Capture feedback on other tasks here and keep it available for their own review.
 
 Every action in the register below starts with its visual review open. Record separate findings for listing, creating, editing, confirming, cancelling and recovering from errors, even when they share a route. A shared layout change or a passing request leaves those reviews open. Include dialogs, menus, permission variants, plugins, setup and standalone notices.

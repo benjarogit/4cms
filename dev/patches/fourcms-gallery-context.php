@@ -287,8 +287,11 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
             default => null,
         };
     }
-    $homeQuery = $homeShelf === null ? '' : '&from_home=' . $homeShelf;
-    if ($homeShelf !== null) {
+    $spotlightOrigin = $mode === '' && ($input['mode'] ?? '') === '' && $ranking === null && $homeShelf === null
+        ? fourcmsGallerySpotlightId($input['from_spotlight'] ?? null) : null;
+    $homeQuery = $spotlightOrigin !== null ? '&from_spotlight=' . $spotlightOrigin
+        : ($homeShelf === null ? '' : '&from_home=' . $homeShelf);
+    if ($homeShelf !== null || $spotlightOrigin !== null) {
         $albumOriginSize = null;
         $albumQuery = '';
     }
@@ -299,7 +302,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     };
     $query = ($page > 1 ? '&' . URL_PAGE . '=' . $page : '') . $albumQuery . $modeQuery . $rankingQuery . $homeQuery;
 
-    return compact('mode', 'ranking', 'rankingQuery', 'homeShelf', 'homeQuery', 'albumOriginSize', 'albumQuery', 'searchQuery',
+    return compact('mode', 'ranking', 'rankingQuery', 'homeShelf', 'homeQuery', 'spotlightOrigin', 'albumOriginSize', 'albumQuery', 'searchQuery',
         'searchPage', 'searchOriginSize', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
 }
 
@@ -331,6 +334,27 @@ function fourcmsGalleryHomeShelfLabel(string $shelf, string $language): string
     };
 }
 
+function fourcmsGallerySpotlightId(mixed $value): ?int
+{
+    return filter_var($value, FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 4294967295],
+    ]) ?: null;
+}
+
+function fourcmsGallerySpotlightPath(int $id): string
+{
+    return 'index.php?feature=' . $id . '#fourcms-spotlight-return';
+}
+
+function fourcmsGallerySpotlightReturnLabel(string $language): string
+{
+    return match ($language) {
+        'deutsch' => 'Zurück zur Startseitenvorschau',
+        'spanish' => 'Volver a la selección de portada',
+        default => 'Back to featured media',
+    };
+}
+
 if (($main_template ?? '') === 'details') {
     [
         'mode' => $mode,
@@ -338,6 +362,7 @@ if (($main_template ?? '') === 'details') {
         'rankingQuery' => $fourcmsRankingQuery,
         'homeShelf' => $fourcmsHomeShelf,
         'homeQuery' => $fourcmsHomeQuery,
+        'spotlightOrigin' => $fourcmsSpotlightOrigin,
         'albumOriginSize' => $fourcmsAlbumOriginSize,
         'albumQuery' => $fourcmsAlbumQuery,
         'searchQuery' => $fourcmsSearchQuery,
@@ -353,6 +378,10 @@ if (($main_template ?? '') === 'details') {
         $site_sess->url(ROOT_PATH . fourcmsGalleryHomeShelfPath($fourcmsHomeShelf), '&'),
         ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
     );
+    $spotlightReturn = $fourcmsSpotlightOrigin === null ? '' : htmlspecialchars(
+        $site_sess->url(ROOT_PATH . fourcmsGallerySpotlightPath($fourcmsSpotlightOrigin), '&'),
+        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
+    );
     $rankingReturn = '';
     $fourcmsRankingTrail = null;
     if ($ranking !== null) {
@@ -362,9 +391,11 @@ if (($main_template ?? '') === 'details') {
     }
     $site_template->register_vars([
         'fourcms_gallery_ranking_return' => $rankingReturn,
-        'fourcms_gallery_list_return' => $fourcmsHomeShelf === 'latest' ? $fourcmsHomeReturn : '',
+        'fourcms_gallery_list_return' => $spotlightReturn ?: ($fourcmsHomeShelf === 'latest' ? $fourcmsHomeReturn : ''),
         'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',
-        'fourcms_gallery_list_return_label' => fourcmsGalleryHomeShelfLabel('latest', $config['language_dir']),
+        'fourcms_gallery_list_return_label' => $spotlightReturn
+            ? fourcmsGallerySpotlightReturnLabel($config['language_dir'])
+            : fourcmsGalleryHomeShelfLabel('latest', $config['language_dir']),
         'fourcms_gallery_detail_action' => htmlspecialchars($site_sess->url(ROOT_PATH . 'details.php' . $detailQuery, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'fourcms_gallery_postcard_action' => fourcmsGalleryDetailAction(
             $site_sess->url(ROOT_PATH . 'postcards.php' . $detailQuery, '&'),
@@ -392,6 +423,8 @@ $fourcmsPageSizeCopy = match ($config['language_dir'] ?? '') {
 };
 $site_template->register_vars([
     'fourcms_gallery_size_label' => $fourcmsHomePageSize ? $fourcmsPageSizeCopy[0] : $lang['images_per_page'],
+    'fourcms_feature_return' => false,
+    'fourcms_feature_unavailable' => '',
     'fourcms_gallery_size_return' => $fourcmsHomePageSize ? '#fourcms-home-page-size' : '',
     'fourcms_gallery_home_size_panel' => '',
     'fourcms_gallery_home_size_status' => '',

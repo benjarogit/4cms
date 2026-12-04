@@ -1,12 +1,12 @@
 {
   "path": "index.php",
-  "after": "2b6aa23df3c6676f29f642edd8c22205a5f04ead82b6f509c0bc72abe7996fdf",
+  "after": "7389343a612adb0acce96fff8d4a7b442ea579d22e3c0362b45b98cb97aa9655",
   "inputs": {
     "2951048f32312499e1d965a576495d7c269875362c2a9519f47eb8c5691863f6": [
       {
         "offset": 5133,
         "length": 19,
-        "text": "if ($fourcmsHome) {\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    return $items === '' ? '' : '<ul class=\"fourcms-gallery-grid\" role=\"list\">' . $items . '</ul>';\n  };\n  $new_images = $renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: '<p class=\"fourcms-gallery-empty\">' . $lang['no_new_images'] . '</p>';\n  [, $rankedCategories] = fourcmsRankingScope(0, '');\n  $popular = $site_db->query($sql . ' AND i.cat_id IN (' . implode(',', $rankedCategories ?: [0])\n    . ') AND i.image_hits > 0 ORDER BY i.image_hits DESC, i.image_name ASC, i.image_id ASC LIMIT 8');\n  $labels = match ($config['language_dir']) {\n    'deutsch' => ['Galerie entdecken', 'Zur Rangliste', 'Alle neuen Bilder'],\n    'spanish' => ['Explorar la galer\u00eda', 'Ver clasificaci\u00f3n', 'Ver todas las novedades'],\n    default => ['Explore gallery', 'View ranking', 'View all new images'],\n  };\n  $popularImages = $renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),\n    'fourcms_gallery_discovery_label' => $labels[0],\n    'fourcms_gallery_popular_link' => $labels[1],\n    'fourcms_gallery_latest_link' => $labels[2],\n  ]);\n} elseif (!$num_rows)  {\n"
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    return $items === '' ? '' : '<ul class=\"fourcms-gallery-grid\" role=\"list\">' . $items . '</ul>';\n  };\n  $new_images = $renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: '<p class=\"fourcms-gallery-empty\">' . $lang['no_new_images'] . '</p>';\n  [, $rankedCategories] = fourcmsRankingScope(0, '');\n  $popular = $site_db->query($sql . ' AND i.cat_id IN (' . implode(',', $rankedCategories ?: [0])\n    . ') AND i.image_hits > 0 ORDER BY i.image_hits DESC, i.image_name ASC, i.image_id ASC LIMIT 8');\n  $labels = match ($config['language_dir']) {\n    'deutsch' => ['Galerie entdecken', 'Zur Rangliste', 'Alle neuen Bilder'],\n    'spanish' => ['Explorar la galer\u00eda', 'Ver clasificaci\u00f3n', 'Ver todas las novedades'],\n    default => ['Explore gallery', 'View ranking', 'View all new images'],\n  };\n  $popularImages = $renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),\n    'fourcms_gallery_discovery_label' => $labels[0],\n    'fourcms_gallery_popular_link' => $labels[1],\n    'fourcms_gallery_latest_link' => $labels[2],\n  ]);\n} elseif (!$num_rows)  {\n"
       },
       {
         "offset": 4863,
@@ -28,7 +28,7 @@
       {
         "offset": 5278,
         "length": 435,
-        "text": "if ($fourcmsHome) {\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
       },
       {
         "offset": 4989,
@@ -65,12 +65,12 @@
       {
         "offset": 5618,
         "length": 48,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
-        "offset": 5467,
-        "length": 79,
-        "text": "  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+        "offset": 5447,
+        "length": 99,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
         "offset": 5289,
@@ -107,12 +107,12 @@
       {
         "offset": 5626,
         "length": 48,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
-        "offset": 5475,
-        "length": 79,
-        "text": "  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+        "offset": 5455,
+        "length": 99,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
         "offset": 5297,
@@ -159,12 +159,17 @@
       {
         "offset": 5656,
         "length": 100,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);"
       },
       {
         "offset": 5521,
         "length": 63,
         "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+      },
+      {
+        "offset": 5455,
+        "length": 37,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];"
       },
       {
         "offset": 5297,
@@ -211,12 +216,17 @@
       {
         "offset": 5656,
         "length": 100,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);"
       },
       {
         "offset": 5521,
         "length": 63,
         "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+      },
+      {
+        "offset": 5455,
+        "length": 37,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];"
       },
       {
         "offset": 5297,
@@ -253,12 +263,17 @@
       {
         "offset": 5656,
         "length": 100,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);"
       },
       {
         "offset": 5521,
         "length": 63,
         "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+      },
+      {
+        "offset": 5455,
+        "length": 37,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];"
       },
       {
         "offset": 5297,
@@ -295,12 +310,17 @@
       {
         "offset": 5677,
         "length": 100,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);"
       },
       {
         "offset": 5521,
         "length": 39,
         "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null)"
+      },
+      {
+        "offset": 5455,
+        "length": 37,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];"
       },
       {
         "offset": 5297,
@@ -337,12 +357,17 @@
       {
         "offset": 5679,
         "length": 100,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);"
       },
       {
         "offset": 5523,
         "length": 39,
         "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null)"
+      },
+      {
+        "offset": 5457,
+        "length": 37,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];"
       },
       {
         "offset": 4388,
@@ -367,9 +392,31 @@
         "text": "show_image($image, '', 1, 0, $detailArgs, $shelf);"
       },
       {
+        "offset": 5722,
+        "length": 27,
+        "text": "        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);"
+      },
+      {
         "offset": 5471,
         "length": 59,
         "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null)"
+      },
+      {
+        "offset": 5405,
+        "length": 37,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];"
+      }
+    ],
+    "2b6aa23df3c6676f29f642edd8c22205a5f04ead82b6f509c0bc72abe7996fdf": [
+      {
+        "offset": 5737,
+        "length": 27,
+        "text": "        show_image($image, '', 1, 0, '&amp;from_spotlight=' . (int) $image['image_id']);"
+      },
+      {
+        "offset": 5405,
+        "length": 37,
+        "text": "if ($fourcmsHome) {\n  $featureId = fourcmsGallerySpotlightId($_GET['feature'] ?? null);\n  if ($featureId !== null) {\n    $feature = defined('SHOW_RANDOM_IMAGE') && SHOW_RANDOM_IMAGE == 0 ? null\n      : $site_db->query_firstrow($sql . ' AND i.image_id = ' . $featureId);\n    if ($feature) {\n      show_image($feature, '', 1, 0, '&amp;from_spotlight=' . $featureId);\n      $site_template->register_vars('random_image', $site_template->parse_template('random_image'));\n    } else {\n      $site_template->register_vars('fourcms_feature_unavailable', match ($config['language_dir']) {\n        'deutsch' => 'Dieses Medium ist in der Startseitenvorschau nicht mehr verf\u00fcgbar.',\n        'spanish' => 'Este contenido ya no est\u00e1 disponible en la selecci\u00f3n de portada.',\n        default => 'This item is no longer available in the featured media.',\n      });\n    }\n    $site_template->register_vars('fourcms_feature_return', true);\n  }\n  $previews = [];"
       }
     ]
   }

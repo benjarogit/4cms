@@ -1189,6 +1189,8 @@ def check_public_contributor(request, query, site, password, read_only):
                 label = "Back to comment"
             elif expected == "/index.php#fourcms-gallery-latest":
                 label = "Back to new images"
+            elif expected.endswith("#fourcms-spotlight-return"):
+                label = "Back to featured media"
             else:
                 label = "Back to image" if expected.startswith("/details.php") else "Back to album"
             back = re.search(r'class="fourcms-account-button" href="([^"]+)">([^<]+)</a>', body)
@@ -1411,6 +1413,18 @@ def check_public_contributor(request, query, site, password, read_only):
             receipt(image | {"image_name": "Western harbour"}, "Image edited", submit=home_edit,
                     expected="/index.php#fourcms-gallery-latest",
                     before_open=lambda: query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;"))
+        finally:
+            query("UPDATE fixture_images SET image_active=1 WHERE image_id=1841;")
+        featured_edit = route + "?from_spotlight=1841"
+        image |= get_form("editimage", "image_id", path=featured_edit + "&action=editimage&image_id=1841")
+        try:
+            receipt(image | {"image_name": "Western harbour"}, "Image edited", submit=featured_edit,
+                    expected="/index.php?feature=1841#fourcms-spotlight-return",
+                    before_open=lambda: query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;"))
+            status, unavailable, _ = request("/index.php?feature=1841", jar=owner)
+            require(status == 200 and 'id="fourcms-feature-unavailable"' in unavailable
+                    and 'Western harbour' not in unavailable,
+                    "The editing receipt returned to a spotlight that still showed unpublished media.")
         finally:
             query("UPDATE fixture_images SET image_active=1 WHERE image_id=1841;")
         album_path = "/categories.php?cat_id=1841&page=2&from_album_size=1"
@@ -2626,6 +2640,29 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'class="fourcms-gallery-grid"' not in latest[0]
             and 'id="fourcms-gallery-popular"' in home and 'id="fourcms-gallery-random"' in home,
             "Older images must remain discoverable without appearing in the home shelf for new images.")
+    spotlight_jar = "/tmp/home-spotlight.cookies"
+    status, featured, _ = request("/index.php?feature=1811&l=deutsch", jar=spotlight_jar)
+    first_slide = featured.split('<div class="fourcms-feature-stage">', 1)[-1].split('<template', 1)[0]
+    feature_links = re.findall(r'href="([^"]*details\.php\?image_id=1811[^"]*from_spotlight=1811[^"]*)"', first_slide)
+    require(status == 200 and 'data-feature-return' in featured and len(feature_links) == 3
+            and 'Harbour &amp; light' in first_slide,
+            "The selected spotlight must render the requested image and give its three links the same origin.")
+    status, detail, _ = request(urljoin("/", html.unescape(feature_links[0])), jar=spotlight_jar)
+    return_link = re.search(r'class="fourcms-detail-search-return" href="([^"]*#fourcms-spotlight-return)"', detail)
+    adjacent = re.search(r'class="fourcms-detail-(?:next|previous)" href="([^"]*image_id=1813[^"]*)"', detail)
+    require(status == 200 and return_link and 'feature=1811' in return_link[1] and 'l=deutsch' in return_link[1]
+            and adjacent and 'from_spotlight=1811' in adjacent[1],
+            "Spotlight details must retain the selected image through the album's neighbor link.")
+    status, neighbor, _ = request(urljoin("/", html.unescape(adjacent[1])), jar=spotlight_jar)
+    require(status == 200 and 'feature=1811' in neighbor and '#fourcms-spotlight-return' in neighbor,
+            "An album neighbor replaced the spotlight return selection.")
+    status, unavailable, _ = request("/index.php?feature=1812", jar=spotlight_jar)
+    require(status == 200 and 'id="fourcms-feature-unavailable"' in unavailable
+            and 'Restricted fixture image' not in unavailable,
+            "A spotlight return exposed an active image without view permission.")
+    status, invalid_feature, _ = request("/index.php?feature%5B%5D=1811", jar=spotlight_jar)
+    require(status == 200 and 'data-feature-return' not in invalid_feature,
+            "An array parameter was accepted as a spotlight selection.")
     settings_status, settings, _ = request("/admin/settings.php?action=modifysettings&section=categories")
     require(settings_status == 200 and "Subcategories per preview" in settings
             and "Use 0 to hide those links" in settings and 'id="settings-num_subcats"' in settings,
@@ -3336,6 +3373,11 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         status, revoked, _ = request("/", jar="/tmp/modern-gallery.cookies")
         require(status == 200 and all(label not in revoked for label in ('Coastal studies', 'Harbour &amp; light', 'Outer bay')),
                 "The gallery displayed stale categories or media after permissions changed with caching enabled.")
+        status, revoked_feature, _ = request("/index.php?feature=1811&l=deutsch", jar=spotlight_jar)
+        require(status == 200 and 'id="fourcms-feature-unavailable"' in revoked_feature
+                and 'id="fourcms-spotlight-return" tabindex="-1"' in revoked_feature
+                and 'Harbour &amp; light' not in revoked_feature,
+                "The saved spotlight route rendered stale media after permission revocation.")
         status, revoked_feed, _ = request(feed_route, jar=category_jar)
         require(status == 200 and ElementTree.fromstring(revoked_feed).find(".//item") is None
                 and "Coastal studies" not in revoked_feed,

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Featured media return · Chromium and Firefox verify the chosen slide, return focus and unavailable notice at 1280 pixels with JavaScript and 360 pixels without it. Both engines verify that the restored slide stays put through a rotation interval. PHP 8.4.28, 8.5.13 and 8.6.0 verify the three entry links, album neighbors, locale, restricted media, invalid input and the editing receipt after unpublishing. PHP 8.5.13 also checks revocation with global caching enabled. Evidence under `.local/evidence/spotlight-return-*`.
+
 - ACP image deletion review · The isolated browser fixture verifies totals, single-row cancellation, receipt focus and return to the filtered list without JavaScript in Chromium and Firefox at 320 and 1280 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verify stale selections, HEAD and one-time notices, scoped return links, rollback and existing file handling. PHP 8.5.13 also checks the warning with a read-only web root. Evidence under `.local/evidence/acp-image-delete-review-*`.
 
 - ACP image editor error navigation · Chromium and Firefox verify focus after HTTP 422, distinct links to two invalid controls, retained draft values and a corrected save without JavaScript at 320 and 1280 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verify field links, visible statistics errors, upload feedback, stale-state notices and existing save and batch behavior. Evidence under `.local/evidence/acp-image-error-navigation-*`.
