@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Lightbox page-size changes
+
+After the shared page header validates the form, the gallery Lightbox clamps the requested page against the visible item count. A successful size update returns HTTP 303 with the selected size and page, and the page controls receive focus when visible. The URL also supplies the starting size for subsequent requests. Evidence under `.local/evidence/lightbox-size-*`.
+
 Neighbors in the selected public ranking
 
 The ranking cards and details share the ranking scope, sort order and ten-result query. Ranking navigation uses the current query when the detail opens. A changed score or visibility can reorder the results between requests. Search and Lightbox retain their own neighbor ordering. Evidence under `.local/evidence/ranking-neighbor-*`.

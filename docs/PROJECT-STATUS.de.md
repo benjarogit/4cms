@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Seitengröße im Leuchtkasten · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Weiterleitung zur neuen Größe, letzter verfügbarer Seite, Sprache, anschließender Entfernung und ursprünglichem Detailrückweg. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, Neuladen und Entfernen auf der neu eingestellten Seite. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/lightbox-size-*`.
+
 - Blättern aus der Galerierangliste · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die öffentliche Galerie. Die Ranglistenprüfung umfasst alle vier Rangfolgen, den ersten und letzten von zehn Treffern aus elf geeigneten Medien und die Gesamtliste mit Nachbarn in verschiedenen Alben. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Blättern und Rückweg per Tastatur. Firefox läuft mit deaktiviertem JavaScript. Die Positionen der Änderungen im Detailpatch wurden für alle 21 bisherigen Varianten mit synthetischen Ersatzdaten geprüft. Nachweise unter `.local/evidence/ranking-neighbor-*`.
 
 - Eingabefehler in den Galerieformularen · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Pflichttitel, zu lange Titel und Kommentartexte, den erhaltenen Entwurf und die Rückwege in die Galerie. Chromium bei 1200 Pixeln prüft den Hinweis in der erweiterten Tag-Eingabe. Firefox bei 360 Pixeln prüft dieselben Entwürfe und Hinweise ohne JavaScript. Ein Test der Feldausgabe prüft auf allen drei PHP-Versionen die Maskierung und Zuordnung der Hinweise für ein zusätzliches Textfeld und eine Radio-Gruppe. Nachweise unter `.local/evidence/contributor-errors-*`.

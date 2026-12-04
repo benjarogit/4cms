@@ -1,6 +1,6 @@
 {
   "path": "lightbox.php",
-  "after": "3ab26b93cfe24deba2c0e8084b8cd7d32a80b5ee24b06fb6a88404f2b3d4402a",
+  "after": "f2257771dfcb2c540c51e2530acdccb0c3fdd867dd1a6f955fc0fafeec161348",
   "inputs": {
     "d400c6d7debfb267d37f6b1b66cb6c2d21e212277fe466c32ff4dc9a1b54c58a": [
       {
@@ -46,7 +46,7 @@
       {
         "offset": 2909,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n}\n"
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
       },
       {
         "offset": 2812,
@@ -128,7 +128,7 @@
       {
         "offset": 3220,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n}\n"
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
       },
       {
         "offset": 3123,
@@ -185,7 +185,7 @@
       {
         "offset": 3220,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n}\n"
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
       },
       {
         "offset": 3123,
@@ -230,6 +230,11 @@
         "text": "  $download_scope = $modern_lightbox\n    ? 'cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ')'\n    : \"cat_id NOT IN ($download_denied)\";\n"
       },
       {
+        "offset": 3551,
+        "length": 0,
+        "text": "  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n"
+      },
+      {
         "offset": 3063,
         "length": 126,
         "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n"
@@ -238,6 +243,13 @@
         "offset": 2716,
         "length": 89,
         "text": "$viewable_scope = $modern_lightbox ? 'IN (' . fourcmsLightboxCategoryIds() . ')' : \"NOT IN ($viewable_categories)\";\n"
+      }
+    ],
+    "3ab26b93cfe24deba2c0e8084b8cd7d32a80b5ee24b06fb6a88404f2b3d4402a": [
+      {
+        "offset": 3546,
+        "length": 0,
+        "text": "  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n"
       }
     ]
   }

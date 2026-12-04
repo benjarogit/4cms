@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Seitengröße im Leuchtkasten ändern
+
+Nach der gemeinsamen Formularprüfung begrenzt der Leuchtkasten die Seitennummer anhand der sichtbaren Medien. Nach einer gültigen Größenänderung führt HTTP 303 zur gewählten Größe und ermittelten Seite. Sichtbare Seitensteuerungen erhalten den Fokus. Die Adresse liefert die Größe auch für die folgenden Anfragen. Nachweise unter `.local/evidence/lightbox-size-*`.
+
 Nachbarmedien aus der gewählten Galerierangliste
 
 Ranglistenkarten und Mediendetails nutzen dieselbe Albumauswahl, Sortierung und Abfrage für bis zu zehn Treffer. Beim Öffnen der Detailseite gilt die aktuelle Reihenfolge der Liste. Veränderte Werte oder Berechtigungen können die Reihenfolge zwischen zwei Aufrufen ändern. Suche und Leuchtkasten behalten ihre eigene Navigation. Nachweise unter `.local/evidence/ranking-neighbor-*`.

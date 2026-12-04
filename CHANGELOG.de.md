@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Gewählte Seitengröße im Leuchtkasten beibehalten
+
+Nach einer Änderung der Seitengröße öffnet die Galerie die aktualisierte Adresse und setzt den Fokus auf die Seitensteuerung. Beim Neuladen bleibt die Auswahl erhalten. Auch beim Entfernen eines Mediums gilt dieselbe Seitengröße. Entfallen dadurch Seiten, öffnet sich die letzte verfügbare Seite. Lightbox-Patch, Template und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medien aus „Top-Bilder“ in ihrer Rangfolge durchblättern
 
 Nach dem Einstieg über „Top-Bilder“ folgen die Blätterlinks auf der Mediendetailseite der gewählten Rangliste. Sie verwenden dieselbe Rangfolge, Albumauswahl, Sichtbarkeitsprüfung und Grenze von zehn Treffern wie die Ranglistenkarten. In der Gesamtliste kann der nächste Treffer in einem anderen Album liegen. Fällt ein Medium aus der Rangliste, bleibt der Rücklink zur Liste erreichbar. Detailpatch, Galeriekontext und Ranglistenansicht zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

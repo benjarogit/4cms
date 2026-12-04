@@ -278,6 +278,8 @@ Der öffentliche WoltLab Plugin-Store hält die Auswahl beim Katalog. 4cms zeigt
 
 Der Rücklink zu den gespeicherten Medien steht an derselben Stelle wie der Rücklink zu Listen oder Ranglisten. Der Rücklink behält die ursprüngliche Seite und Seitengröße bei. Fällt diese Seite nach dem Entfernen weg, öffnet er die letzte verfügbare Seite. Sind keine Medien mehr gespeichert, öffnet er den Leerzustand. Ein direkter Vergleich mit einer entsprechenden Detailseite der Referenzangebote steht noch aus.
 
+Der zuvor betrachtete AnkerGames-Katalog hält die Bedienelemente bei der Liste. Bei PortWatch stehen sie bei der Rangliste, auf die sie wirken. Im Leuchtkasten führt die Änderung der Seitengröße zur Seitensteuerung zurück. Die neue Größe steht in der Adresse und bleibt beim Neuladen oder Entfernen eines Mediums erhalten. Eine vergleichbare Größenänderung in einer persönlichen Liste der Referenzen steht noch zur Prüfung aus.
+
 **Alben · zur ursprünglichen Seite zurückkehren**
 
 Der zuvor betrachtete AnkerGames-Katalog hält die Bedienelemente bei der Medienliste und nennt den Eintrag auf der Detailseite. Die PortWatch-Projektdokumentation ordnet Änderungen dem jeweiligen Eintrag zu. In 4cms führt der Navigationspfad zum Album zurück. Die Seite und Seitengröße bleiben beim Wechsel zwischen Medien und bei Leuchtkasten-Aktionen erhalten. Der offene AnkerGames-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich des Rückwegs nach einer geänderten Seitengröße steht aus.

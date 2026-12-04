@@ -75,6 +75,12 @@
 
 .fourcms-lightbox-toolbar {
     align-items: center;
+    scroll-margin-block-start: 1rem;
+}
+
+.fourcms-lightbox-toolbar:focus-visible {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: 3px;
 }
 
 .fourcms-lightbox-paging-stats {

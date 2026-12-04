@@ -2019,7 +2019,31 @@ def check_public_lightbox(request, query, site, password):
         detail_params = parse_qs(detail_url.query)
         require(detail_params.get("mode") == ["lightbox"] and detail_params.get("from_lightbox_page") == ["3"]
                 and detail_params.get("from_lightbox_size") == ["1"], "The Lightbox link lost its page or size.")
-        request("/lightbox.php", {"setperpage": "2", "__csrf": token}, jar=jar)
+        resize_path = "/lightbox.php?from_lightbox_size=1&page=3&l=deutsch"
+        status, _, location = request(resize_path, {"setperpage": "2", "__csrf": token},
+                                      jar=jar, header="location")
+        resized = urlsplit(location)
+        require(status == 303 and resized.path == "/lightbox.php"
+                and parse_qs(resized.query) == {"from_lightbox_size": ["2"], "page": ["2"], "l": ["deutsch"]}
+                and resized.fragment == "fourcms-lightbox-options",
+                "Changing the Lightbox page size did not redirect to the new size and last valid page.")
+        canonical_path = resized.path + "?" + resized.query
+        status, resized_page, _ = request(canonical_path, jar=jar)
+        resized_form = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>',
+                                 resized_page, re.S)
+        require(status == 200 and 'id="fourcms-lightbox-options" tabindex="-1"' in resized_page
+                and 'aria-current="page">2' in resized_page and 'value="2" selected="selected"' in resized_page
+                and resized_form and FormValue("id", resized_form[0]).value == "1813",
+                "Opening the resized page lost its controls or clamped result.")
+        remove_path = urlsplit(html.unescape(resized_form[1]))
+        resized_inputs = {"action": "removefromlightbox", "id": "1813",
+                          "__csrf": FormValue("__csrf", resized_form[0]).value}
+        status, _, location = request("/lightbox.php?" + remove_path.query, resized_inputs, jar=jar, header="location")
+        removal = urlsplit(location)
+        require(status == 302 and parse_qs(removal.query).get("from_lightbox_size") == ["2"]
+                and query(stored) == "1811 1812 1819",
+                "Removing from the resized list reverted its page size or removed the wrong item.")
+        query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")
         status, from_lightbox, _ = request("/details.php?" + detail_url.query, jar=jar)
         back = re.search(r'class="fourcms-detail-lightbox-return" href="([^"]+)"', from_lightbox)
         previous = re.search(r'class="fourcms-detail-previous" href="([^"]+)"', from_lightbox)

@@ -350,6 +350,8 @@ The rating ranking keeps the existing disclosure. Each row shows the average and
 
 The detail page provides a named return to saved media. It uses the same placement as the existing links to lists and rankings. The return retains the original page and size. If removal eliminates that page, the return opens the last available page. When no saved media remain, the return leads to the empty state. A direct comparison with a saved-items detail in the reference sites remains open.
 
+The previously reviewed AnkerGames catalogue keeps controls with the list. PortWatch uses controls at the ranking, where their effect is visible. The Lightbox now returns to the page controls after a size change. The new size is in the address, so reloading and removing a card keep the same list view. A directly comparable size change on a personal list in the references remains unverified.
+
 **Albums · keep the originating page**
 
 The previously viewed AnkerGames catalogue keeps browse controls by its media list and identifies the entry on the detail page. PortWatch’s project documentation locates changes alongside the corresponding item. 4cms uses the album breadcrumb for the return and keeps the originating page and size through media navigation and Lightbox actions. The open AnkerGames tab was unavailable for this check. Direct comparison of return after changing list size remains open.

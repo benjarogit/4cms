@@ -1,12 +1,13 @@
 {
   "path": "templates/default_960px/lightbox.html",
-  "after": "b46e7a0da18c86494aceb87186f0ec16d3f9323a133cc46ee8066a7bc5bc97a9",
+  "after": "a690ff73c9f7ddc2ff1a9eec4c1239ee509db3b85199e87dcf7108f2e86206e5",
   "source": "fourcms-gallery-lightbox.html",
   "replaceInputs": [
     "7dee8cee5362e0ef74c829504cc73e4197a8ca48046cbd6a36fdc052ba94c339",
     "98e46fa61dc1eb89c4ac805215b8bc772054df5bed84d6e7262180e87b253e4a",
     "71510f8d891e343d1e8be38c95e2e836869c079e979a2a2f16d4ecf9a4141a53",
     "33ff0ee675cd8df0c8924d48bdf976c3bab0a96f86fd5b71c06fceaccf8ca38a",
-    "dbd42b1db1a34321df24d320a8ff2c9caf75eb8ab6a1228feba47319cbc2df5a"
+    "dbd42b1db1a34321df24d320a8ff2c9caf75eb8ab6a1228feba47319cbc2df5a",
+    "b46e7a0da18c86494aceb87186f0ec16d3f9323a133cc46ee8066a7bc5bc97a9"
   ]
 }

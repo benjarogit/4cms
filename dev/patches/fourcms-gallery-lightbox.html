@@ -28,7 +28,8 @@
   </header>
 
   {if thumbnails}
-  <div class="fourcms-lightbox-toolbar flex flex-wrap">
+  <div id="fourcms-lightbox-options" tabindex="-1" role="group" aria-label="{fourcms_gallery_lightbox_pages}"
+       class="fourcms-lightbox-toolbar flex flex-wrap">
     {if paging_stats}<div class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
     {setperpage_dropdown_form}
   </div>
