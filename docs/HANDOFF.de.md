@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Verwaltungsseiten direkt in der Kopfzeile finden · `0702d3e` · `.local/evidence/acp-find-{chromium-4,firefox-4,plan}.txt`
+
+Die bestehende lokale Instanz mit PHP 8.5.13 diente dem Browsertest. Für diese reine CSS- und JavaScript-Änderung gab es keinen neuen PHP-8.4- oder PHP-8.6-Lauf. Für die Wiederholung benötigt `node dev/tests/acp-page-search.cjs` ein lokal auflösbares `playwright-core`, das Entwicklungskonto sowie `BROWSER` und `BROWSER_BIN` für Browser und ausführbare Datei. Der Test meldet seine eigenen Kontositzungen wieder ab.
+
 Mediendetails und Vorschaubilder vor der Wiedergabe · `f8729c3` · `e60a9fd` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · `.local/evidence/poster-{run1-84,run1-85,run1-86,nav,cross,key,cli,upgrade}.txt`
 
 Die Detailseite verwendet vorhandene lokale Vorschaubilder. Keine neuen Uploadtypen. Vor einer Veröffentlichung weiterhin Geräte, Bildschirmleser, Codecs und Rechte prüfen. Die übergreifende Gestaltung von Galerie und Verwaltung bleibt offen.

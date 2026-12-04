@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Verwaltungsseiten direkt in der Kopfzeile finden
+
+`0702d3e`
+
+- Die Suche durchsucht die für das angemeldete Konto ausgegebenen Menüpunkte samt Gruppen, Untergruppen, Einstellungsbereichen und Plugins. Sie zeigt den Pfad zum Treffer und bevorzugt exakte Namen. Die Eingabe bleibt im Browser. Personen, Medieninhalte und einzelne Einstellungswerte werden dabei nicht durchsucht.
+- Ab 980 Pixeln steht das Suchfeld direkt in der Kopfzeile. Darunter öffnet die Lupe die Suche am selben Platz. Pfeiltasten wechseln zwischen Treffern. Enter im Feld fokussiert den ersten Treffer, Enter auf einem Link öffnet ihn. Escape schließt die Liste. Beim Breitenwechsel bleibt der ausgewählte Treffer erhalten.
+- Die Beschriftungen sind auf Deutsch, Englisch und Spanisch verfügbar. Ohne JavaScript bleibt das bestehende Menü bedienbar. Am Anmeldebildschirm erscheint keine Verwaltungssuche.
+- Vor dem Update sichern und lokale Änderungen prüfen. `admin/fourcms-admin.css` und `admin/fourcms-admin.js` gemeinsam aktualisieren und den Browser-Cache erneuern. Keine Änderung an PHP, Datenbank, Berechtigungen oder Suchindex.
+- Chromium und Firefox bestanden die Prüfung in drei Sprachen, Hell und Dunkel und sechs Breiten von 320 bis 1440 Pixeln. Geprüft wurden Menüziele, leere Trefferlisten, Tastatur, Fokus beim Größenwechsel und der Aufruf der Kategorieverwaltung. Ohne Skript wurde der deutsche Menüweg separat geprüft. Bildschirmleser, reale Mobilgeräte und die Freigabe zur Veröffentlichung bleiben offen.
+
 ### Lokale Testumgebungen aufräumen
 
 Die Projektregeln erfassen jetzt auch abgebrochene Prüfläufe und reproduzierbare Testarchive. Nach dem bytegenauen Vergleich mit den jeweiligen Revisionen wurden 28 lokale Testarchive entfernt. Ein unveränderter Integrationsbaum entsprach dem Original und den Änderungen aus `a21216c`. Sein Prüfprotokoll bleibt erhalten. Beide Entwicklungsdienste waren danach gesund und die Galerie antwortete mit HTTP 200. Keine Änderung an Installation, Datenbank oder Freigabestatus.

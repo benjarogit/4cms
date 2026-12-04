@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find administration pages from the header
+
+`0702d3e`
+
+- Search matches the menu destinations rendered for the signed-in account, including groups, subgroups, settings sections and plugins. Results show their menu path and prioritize exact names. Queries stay in the browser. People, media content and individual setting values are outside this search.
+- At 980 pixels and above the search field sits in the header. On narrower screens the magnifier opens search in the same space. Arrow keys move between matches. Enter in the field focuses the first result, and Enter on a link opens it. Escape dismisses results. The selected link keeps focus across layout changes.
+- Labels cover English, German and Spanish. The existing menu remains usable without JavaScript. Sign-in pages omit administration search.
+- Back up and preview local edits before updating. Deploy `admin/fourcms-admin.css` and `admin/fourcms-admin.js` together and refresh browser caches. PHP, database, permissions and search index are unchanged.
+- Chromium and Firefox passed in three languages, light and dark modes and six widths from 320 to 1440 pixels. Checks covered menu destinations, empty results, keyboard use, focus across resizing and opening category management. A separate German check followed the menu without scripts. Screen readers, physical devices and release approval remain open.
+
 ### Clean up local test environments
 
 Project instructions now explicitly cover interrupted checks and reproducible rehearsal archives. We removed 28 local test archives after matching each byte for byte against its revision. One unchanged integration tree matched the original and the changes in `a21216c`. Its inventory was retained. Both development services remained healthy and the gallery returned HTTP 200. Installation, database and release status are unchanged.

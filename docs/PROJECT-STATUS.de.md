@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Verwaltungsseiten direkt in der Kopfzeile finden · `0702d3e` · `.local/evidence/acp-find-{chromium-4,firefox-4,plan}.txt`
+
 - Mediendetails und Vorschaubilder vor der Wiedergabe · `f8729c3` · `e60a9fd` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · `.local/evidence/poster-{run1-84,run1-85,run1-86,nav,cross,key,cli,upgrade}.txt`
 
 - Alben und Unterkategorien direkt öffnen · `d072571` · `.local/evidence/tiles-{cross2,nav,skip,cli,upgrade}.txt`

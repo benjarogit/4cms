@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Find administration pages from the header · `0702d3e` · `.local/evidence/acp-find-{chromium-4,firefox-4,plan}.txt`
+
+Browser tests used the existing local PHP 8.5.13 instance. No new PHP 8.4 or PHP 8.6 run for this CSS and JavaScript change. To repeat, `node dev/tests/acp-page-search.cjs` needs a locally resolvable `playwright-core`, the development account and `BROWSER` and `BROWSER_BIN` for the engine and executable. The test signs out its own account sessions.
+
 Media details and artwork before playback · `f8729c3` · `e60a9fd` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · `.local/evidence/poster-{run1-84,run1-85,run1-86,nav,cross,key,cli,upgrade}.txt`
 
 Details reuse existing local previews. No new upload types. Check devices, screen readers, codecs and rights before release. The wider gallery and administration redesign remains open.
