@@ -2,9 +2,13 @@
 
 [Deutsch](HANDOFF.de.md)
 
+eCard return to the originating gallery view
+
+The modern media detail sends its validated navigation parameters to the eCard form under the existing category permission. The form and return link share the detail page’s album, search, ranking and Lightbox validation. Correcting a preview, sending and viewing the confirmation use the originating parameters stored with the draft. The receipt revalidates the origin and image visibility before offering a link. Older active drafts and receipts without an origin return to the image. Recipient links and mail stay independent of sender navigation. Evidence uses the `postcard-origin-` prefix under `.local/evidence/`.
+
 eCard preview and confirmations
 
-The draft reference also identifies the single-use confirmation after mail handoff. The sender's session keeps up to twelve confirmations, each valid for thirty minutes. Only a GET consumes the requested confirmation. A header-only request leaves it available. A pending receipt created before the update can still be opened once through the old URL. The receipt checks current image visibility before offering a return. A preview returns directly to the image detail. Forwarding the source album, search or ranking through the eCard workflow remains open. Evidence uses the `postcard-receipts-` prefix under `.local/evidence/`.
+The draft reference also identifies the single-use confirmation after mail handoff. The sender's session keeps up to twelve confirmations, each valid for thirty minutes. Only a GET consumes the requested confirmation. A header-only request leaves it available. A pending receipt created before the update can still be opened once through the old URL. The receipt checks current image visibility before offering a return. A preview returns directly to the image detail. Evidence uses the `postcard-receipts-` prefix under `.local/evidence/`.
 
 Ranking card actions in the Lightbox
 

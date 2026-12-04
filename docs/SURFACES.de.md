@@ -156,7 +156,7 @@ Der bereitgestellte Screenshot von AnkerGames zeigt die Angaben zur Website nach
 
 **E-Cards · Vorschau, Rückweg und Versandbestätigung**
 
-Die betrachtete AnkerGames-Detailseite zeigt Titel und Herkunft beim Eintrag. Die PortWatch-Projektdokumentation beschreibt Statusinformationen am einzelnen Eintrag. In 4cms bietet die E-Card-Vorschau neben Bearbeiten und Senden einen beschrifteten Rücklink zum Bild. Die Bestätigung gehört zum einzelnen Entwurf und prüft vor Ausgabe eines Rücklinks die aktuelle Bildsichtbarkeit. Bildansicht und E-Card-Versand sind im ACP getrennte Kategorierechte. Der direkte Vergleich mit den Abläufen zum Teilen von Medien in angemeldeten Referenzansichten bleibt offen. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
+Die betrachtete AnkerGames-Detailseite zeigt Titel und Herkunft beim Eintrag. Die PortWatch-Projektdokumentation beschreibt Statusinformationen am einzelnen Eintrag. In 4cms bietet die E-Card-Vorschau neben Bearbeiten und Senden einen beschrifteten Rücklink zum Bild. Die Bestätigung gehört zum einzelnen Entwurf und prüft vor Ausgabe eines Rücklinks die aktuelle Bildsichtbarkeit. Der Bildlink behält die aktive Albumseite, die Suche, den Ranglistenfilter oder die Leuchtkastenseite bei. Für Empfänger führt er direkt zum Bild. Bildansicht und E-Card-Versand sind im ACP getrennte Kategorierechte. Der direkte Vergleich mit den Abläufen zum Teilen von Medien in angemeldeten Referenzansichten bleibt offen. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
 
 **Ranglistenkarten · Bilder beim Stöbern speichern**
 

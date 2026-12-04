@@ -2,9 +2,13 @@
 
 [English](HANDOFF.md)
 
+Rückkehr zur ursprünglichen Galerieansicht aus einer E-Card
+
+Die moderne Bilddetailseite gibt ihre geprüften Navigationsparameter bei bestehender Versandberechtigung an das E-Card-Formular weiter. Formular und Rücklink verwenden die Prüfungen der Detailseite für Album, Suche, Rangliste und Leuchtkasten. Bearbeiten, Versand und Bestätigung übernehmen den mit dem Entwurf hinterlegten Einstieg. Die Bestätigung prüft Einstieg und Bildsichtbarkeit vor Ausgabe des Rücklinks erneut. Ältere offene Entwürfe und Bestätigungen ohne Einstieg führen direkt zum Bild. Die Links für Empfänger und E-Mails bleiben von der Navigation des Absenders unabhängig. Die Nachweise beginnen mit `postcard-origin-` unter `.local/evidence/`.
+
 E-Card-Vorschau und Versandbestätigungen
 
-Der Verweis auf den Entwurf kennzeichnet nach der Mailübergabe auch die einmalig abrufbare Bestätigung. Die Sitzung des Absenders hält bis zu zwölf Bestätigungen, jeweils bis zu dreißig Minuten. Nur ein GET verbraucht die angeforderte Bestätigung. Beim Abruf der HTTP-Kopfzeilen bleibt sie verfügbar. Eine vor dem Update ausgestellte Bestätigung lässt sich über den bisherigen Link noch einmal öffnen. Vor Ausgabe des Bildlinks prüft der Rückweg die aktuelle Sichtbarkeit des Bildes. Die Vorschau führt direkt zur Bilddetailseite. Die Weitergabe des ursprünglichen Albums, der Suche oder Rangliste durch den E-Card-Ablauf bleibt offen. Die Nachweise beginnen mit `postcard-receipts-` unter `.local/evidence/`.
+Der Verweis auf den Entwurf kennzeichnet nach der Mailübergabe auch die einmalig abrufbare Bestätigung. Die Sitzung des Absenders hält bis zu zwölf Bestätigungen, jeweils bis zu dreißig Minuten. Nur ein GET verbraucht die angeforderte Bestätigung. Beim Abruf der HTTP-Kopfzeilen bleibt sie verfügbar. Eine vor dem Update ausgestellte Bestätigung lässt sich über den bisherigen Link noch einmal öffnen. Vor Ausgabe des Bildlinks prüft der Rückweg die aktuelle Sichtbarkeit des Bildes. Die Vorschau führt direkt zur Bilddetailseite. Die Nachweise beginnen mit `postcard-receipts-` unter `.local/evidence/`.
 
 Leuchtkasten-Aktionen auf Ranglistenkarten
 

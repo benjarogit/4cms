@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- eCard return to the gallery · The HTTP checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover the ranking action, invalid and corrected forms, the draft’s own origin, the receipt, album pagination, active and replaced search results, a signed-in Lightbox and the recipient’s plain image link. Chromium and Firefox checked the keyboard return from the preview to the detail and verified its album, rankings and New Images links at 320, 918 and 1440 pixels. Evidence under `.local/evidence/postcard-origin-*`.
+
 - eCard preview and confirmations · The HTTP fixture delivers two drafts, opens each confirmation independently, denies access from another session and checks that an inactive image has no return link. It also checks header-only and repeated requests and the existing retry after a mail failure. The HTTP checks ran on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox tested the keyboard return at 320, 918 and 1440 pixels in light and dark modes, including at 320 pixels without scripts. Evidence under `.local/evidence/postcard-receipts-*`.
 
 - Lightbox actions on rankings · HTTP checks cover adding and removing in the downloads ranking, keeping its album filter, hiding the action for guests and rejecting an old form after access is withdrawn, including a conflicting POST category. Chromium and Firefox checked keyboard focus, the named 44-pixel target and the scoped action at 320, 918 and 1440 pixels in light and dark modes, including the narrow layout without scripts. Evidence under `.local/evidence/ranking-actions-*`. The final gallery checks passed on PHP 8.4.28, 8.5.13 and 8.6.0. Upgrade checks cover the preceding commit and older files recoverable from Git. Eleven accepted historical inputs were unavailable for replay.

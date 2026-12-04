@@ -148,6 +148,20 @@ function fourcmsPostcardImage(mysqli $db, int $imageId): ?array
     return $result instanceof mysqli_result ? $result->fetch_assoc() : null;
 }
 
+function fourcmsPostcardOriginQuery(array $input): string
+{
+    $mode = match ($input['mode'] ?? '') {
+        'search' => isset($input['from_search_ref']) ? 'search' : '',
+        'lightbox' => isset($input['from_lightbox_page']) ? 'lightbox' : '',
+        default => '',
+    };
+    $page = filter_var($input[URL_PAGE] ?? null, FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 2147483647],
+    ]);
+
+    return fourcmsGalleryDetailOrigin($input, $mode, $page ?: 1)['query'];
+}
+
 function fourcmsPostcardImageMarkup(array $image): string
 {
     $category = (int)$image['cat_id'];

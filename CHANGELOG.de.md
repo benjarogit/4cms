@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Nach einer E-Card zur ursprünglichen Galerieansicht zurückkehren
+
+Der Rücklink in Formular, Vorschau und Versandbestätigung öffnet die Bilddetailseite mit ihrem bisherigen Einstieg. Von dort bleiben Albumseite und Seitengröße, Suchergebnisse, Ranglistenfilter oder Leuchtkastenseite erreichbar. Ist die Suche abgelaufen, öffnet sich die Bilddetailseite ohne Suchbezug. Die E-Card und E-Mail für den Empfänger behalten ihre bisherigen Links. Galeriekontext, Detailvorlage und E-Card-Module gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Versandbestätigungen für E-Cards getrennt halten
 
 Für jede erfolgreich versendete E-Card gibt es eine eigene Bestätigung in der Sitzung des Absenders. Eine zweite Karte in einem anderen Tab überschreibt die erste Bestätigung nicht mehr. Die Vorschau bietet einen beschrifteten Rückweg zum Bild und mindestens 44 Pixel hohe Schaltflächen. Ist das Bild inzwischen nicht mehr sichtbar, zeigt die Bestätigung weiterhin den erfolgreichen Versand und blendet den Bildlink aus. E-Card-Route, Hilfsfunktionen, Eingabe- und Vorschauvorlagen sowie Galerie-Stylesheet gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. Die Prüfnachweise stehen im [Projektstatus](docs/PROJECT-STATUS.de.md).

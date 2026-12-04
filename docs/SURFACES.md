@@ -140,7 +140,7 @@ The supplied AnkerGames home screenshot places site credits after navigation. In
 
 **eCards · preview, back link and confirmation**
 
-The observed AnkerGames details keep the item's title and origin nearby. PortWatch's project documentation describes item-level status. In 4cms, the eCard preview provides a text link back to its media, separate from editing or sending. The confirmation belongs to the individual draft and checks the current visibility of the media before showing a return link. The ACP has separate category permissions for viewing images and sending eCards. Direct comparison with the authenticated reference flows for sharing media is open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+The observed AnkerGames details keep the item's title and origin nearby. PortWatch's project documentation describes item-level status. In 4cms, the eCard preview provides a text link back to its media, separate from editing or sending. The confirmation belongs to the individual draft and checks current media visibility before showing a return link. The image link keeps the active album page, search, ranking filter or Lightbox page. The recipient starts at the image. The ACP has separate category permissions for viewing images and sending eCards. Direct comparison with the authenticated reference flows for sharing media is open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
 
 **Ranking cards · save an image while browsing**
 

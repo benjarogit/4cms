@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the same gallery view after composing an eCard
+
+The image link in the eCard form, preview and send confirmation keeps the originating album page and page size, search, ranking filter or Lightbox page. An expired search returns to the image without linking to a different search. The recipient’s card and email continue to use their existing links. Update the gallery context, detail template and eCard modules together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep eCard confirmations separate
 
 Each successfully sent eCard has its own confirmation in the sender's session. Sending a second card in another tab no longer replaces the first confirmation. The preview has a labelled return to the image, and its actions have a 44-pixel minimum height. A confirmation still records the completed send if the image has since become unavailable. In that case it omits the image link. Update the eCard route, helper, compose and preview templates and gallery stylesheet together. No schema change is required. Verification is recorded in the [project status](docs/PROJECT-STATUS.md).

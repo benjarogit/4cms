@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
-from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlsplit
 from xml.etree import ElementTree
 
 from baseline_smoke import FormValue, ROOT, require
@@ -1058,8 +1058,42 @@ def check_public_postcard(request, query, web, site):
     def find_mail():
         return execute(["docker", "exec", web, "find", mail_root, "-maxdepth", "1", "-name", "mail-*"]).splitlines()
 
+    def destination(body, script, image_id, *, attribute="href"):
+        link = re.search(rf'{attribute}="([^"]*{script}\.php\?image_id={image_id}(?:&[^"]*)?)"', body)
+        require(link, f"The E-Card flow did not render a {script} destination for image {image_id}.")
+        params = parse_qsl(urlsplit(html.unescape(link[1])).query)
+        return f"/{script}.php?" + urlencode([(key, value) for key, value in params if key != "sessionid"])
+
     before_mail = set(find_mail())
     try:
+        status, ranking, _ = request("/top.php?rank=downloads&cat_id=1838", jar=jar)
+        require(status == 200, "The fixture ranking did not open.")
+        ranked_detail = destination(ranking, "details", 1838)
+        status, detail, _ = request(ranked_detail, jar=jar)
+        ranked_route = destination(detail, "postcards", 1838)
+        require(status == 200 and parse_qs(urlsplit(ranked_route).query)
+                == {"image_id": ["1838"], "from_rank": ["downloads"], "from_rank_category": ["1838"]},
+                "The detail did not identify its ranking in the E-Card action.")
+
+        album_detail = "/details.php?image_id=1839&page=2&from_album_size=1"
+        status, detail, _ = request(album_detail, jar=jar)
+        require(status == 200 and destination(detail, "postcards", 1839)
+                == "/postcards.php?image_id=1839&page=2&from_album_size=1",
+                "The detail did not keep its album page in the E-Card action.")
+
+        query("UPDATE fixture_images SET image_date=UNIX_TIMESTAMP() WHERE image_id IN (1838,1839);")
+        request("/search.php?search_new_images=1", jar=jar)
+        status, results, _ = request("/search.php?show_result=1", jar=jar)
+        require(status == 200, "The New Images results did not open.")
+        search_detail = destination(results, "details", 1838)
+        status, detail, _ = request(search_detail, jar=jar)
+        search_route = destination(detail, "postcards", 1838)
+        status, search_compose, _ = request(search_route, jar=jar)
+        params = parse_qs(urlsplit(search_detail).query)
+        require(status == 200 and params.get("from_search_ref") and params.get("mode") == ["search"]
+                and destination(search_compose, "details", 1838) == search_detail,
+                "The E-Card compose screen lost its active search.")
+
         status, compose, cache = request(route, jar=jar)
         csrf = FormValue("__csrf", compose).value
         require(status == 200 and csrf and cache == "no-store" and 'class="fourcms-account-form fourcms-postcard-compose"' in compose
@@ -1071,8 +1105,19 @@ def check_public_postcard(request, query, web, site):
                   "sender_email": "sender@example.invalid", "recipient_name": "Anne",
                   "recipient_email": "postcard-review@example.invalid", "headline": "Grüße aus der Galerie",
                   "message": "A literal <em>word</em>, [b]text[/b] and {header}.\nA path \\ \"north\".", "__csrf": csrf}
-        require(request(route, fields | {"recipient_email": "wrong"}, jar=jar)[0] == 422,
-                "The E-Card preview accepted a malformed address.")
+        status, search_preview, _ = request(search_route, fields, jar=jar)
+        require(status == 200 and destination(search_preview, "details", 1838) == search_detail,
+                "The E-Card preview lost its active search.")
+        request("/search.php?search_new_images=1", jar=jar)
+        status, expired_search, _ = request(search_route, jar=jar)
+        require(status == 200 and destination(expired_search, "details", 1838) == "/details.php?image_id=1838",
+                "An old E-Card return picked up an unrelated search.")
+
+        route = ranked_route
+        status, invalid, _ = request(route, fields | {"recipient_email": "wrong"}, jar=jar)
+        require(status == 422, "The E-Card preview accepted a malformed address.")
+        require(destination(invalid, "details", 1838) == ranked_detail,
+                "The invalid E-Card form lost its ranking context.")
         require(request(route, fields | {"font_color": "#ffffff"}, jar=jar)[0] == 422,
                 "The E-Card preview accepted an unreadable colour combination.")
         status, preview, _ = request(route, fields, jar=jar)
@@ -1081,13 +1126,16 @@ def check_public_postcard(request, query, web, site):
         require(status == 200 and draft and token and '<em>word</em>' not in preview and '&lt;em&gt;word&lt;/em&gt;' in preview
                 and "&#123;header&#125;" in preview
                 and 'postcard-review@example.invalid' not in preview and "Grüße aus der Galerie" in preview
-                and re.search(r'href="[^"]*details\.php\?image_id=1838[^"]*">Back to image</a>', preview),
+                and re.search(r'href="[^"]*details\.php\?image_id=1838[^"]*">Back to image</a>', preview)
+                and destination(preview, "details", 1838) == ranked_detail,
                 "The preview lost the draft or showed markup or addresses.")
         send = {"action": "sendcard", "image_id": "1838", "postcard_draft": draft, "__csrf": token}
         require(request(route, {key: value for key, value in send.items() if key != "__csrf"}, jar=jar)[0] == 403,
                 "The E-Card sender accepted missing CSRF.")
-        status, edited, _ = request(route, send | {"modifycard": "1"}, jar=jar)
-        require(status == 200 and fields["recipient_email"] in edited and fields["sender_name"] in edited,
+        status, edited, _ = request("/postcards.php?image_id=1838&page=5&from_album_size=1",
+                                    send | {"modifycard": "1"}, jar=jar)
+        require(status == 200 and fields["recipient_email"] in edited and fields["sender_name"] in edited
+                and destination(edited, "postcards", 1838, attribute="action") == ranked_route,
                 "Editing the E-Card preview lost its literal sender values.")
         require(request(route, send, jar=jar)[0] == 409, "The edit left its previous draft usable for sending.")
         status, preview, _ = request(route, fields, jar=jar)
@@ -1133,16 +1181,17 @@ def check_public_postcard(request, query, web, site):
         message = execute(["docker", "exec", web, "cat", delivered])
         require("To: postcard-review@example.invalid" in message and "Reply-To: sender@example.invalid" in message
                 and "postcards.php?postcard_id=" + initial in message and "sessionid=" not in message
-                and fields["sender_name"] in message and "A literal" not in message,
+                and fields["sender_name"] in message and "A literal" not in message and "from_rank" not in message,
                 "The E-Card email did not contain the intended link and reply address.")
         require(request(route, send, jar=jar)[0] == 409, "The E-Card draft could be sent twice.")
         require(set(find_mail()) == before_mail | {delivered}, "Replaying an E-Card draft sent another email.")
         execute(["docker", "exec", web, "rm", "-f", delivered])
         target = urlsplit(location)
         first_receipt = target.path + "?" + target.query
-        second_route = "/postcards.php?image_id=1839"
+        second_route = "/postcards.php?image_id=1839&page=2&from_album_size=1"
         status, second_preview, _ = request(second_route, fields | {"image_id": "1839"}, jar=jar)
-        require(status == 200 and FormValue("postcard_draft", second_preview).value,
+        require(status == 200 and FormValue("postcard_draft", second_preview).value
+                and destination(second_preview, "details", 1839) == album_detail,
                 "The second E-Card draft did not open.")
         require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The second E-Card CAPTCHA failed.")
         before_second_send = set(find_mail())
@@ -1157,7 +1206,7 @@ def check_public_postcard(request, query, web, site):
         require(request(first_receipt, jar=jar, head=True)[0] == 200,
                 "The E-Card receipt did not accept a header-only request.")
         status, receipt, _ = request(first_receipt, jar=jar)
-        require(status == 200 and "Your eCard has been sent" in receipt and "details.php?image_id=1838" in receipt
+        require(status == 200 and "Your eCard has been sent" in receipt and destination(receipt, "details", 1838) == ranked_detail
                 and "details.php?image_id=1839" not in receipt and request(first_receipt, jar=jar)[0] == 302,
                 "The first E-Card receipt had the wrong image or could be reused.")
         query("UPDATE fixture_images SET image_active=0 WHERE image_id=1839;")
@@ -1178,7 +1227,8 @@ def check_public_postcard(request, query, web, site):
         require(status == 200 and referrer == "no-referrer" and "Card image" in card
                 and "A literal &lt;em&gt;word&lt;/em&gt;" in card and "&#123;header&#125;" in card
                 and "postcard-review@example.invalid" not in card
-                and "sender@example.invalid" not in card, "The public E-Card did not protect its private fields.")
+                and "sender@example.invalid" not in card and destination(card, "details", 1838) == "/details.php?image_id=1838",
+                "The recipient view exposed private fields or the sender's browsing context.")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1838;")
         status, blocked, _ = request(card_route, jar=viewer)
         require(status == 404 and "Card image" not in blocked and "Grüße aus der Galerie" not in blocked,
@@ -1186,6 +1236,9 @@ def check_public_postcard(request, query, web, site):
         query("UPDATE fixture_categories SET auth_viewimage=0,auth_sendpostcard=9 WHERE cat_id=1838;")
         require(request(route, jar=viewer)[0] == 404 and request(card_route, jar=viewer)[0] == 200,
                 "The E-Card route did not distinguish sending from reading.")
+        status, denied_detail, _ = request(ranked_detail, jar=viewer)
+        require(status == 200 and 'postcards.php?image_id=1838' not in denied_detail,
+                "The detail still offered an E-Card action after sending permission was withdrawn.")
         query("UPDATE fixture_images SET image_active=0 WHERE image_id=1838;")
         require(request(card_route, jar=viewer)[0] == 404, "An inactive image stayed available through its E-Card.")
         query("UPDATE fixture_images SET image_active=1 WHERE image_id=1838;"
@@ -1459,6 +1512,13 @@ def check_public_lightbox(request, query, password):
         trail_links, trail_current = gallery_trail(from_lightbox)
         require(trail_current == "Tidal flats" and trail_links[-1] == ("Lightbox", html.unescape(back[1])),
                 "The detail breadcrumb did not preserve the original Lightbox page.")
+        postcard = re.search(r'href="([^"]*postcards\.php\?image_id=1813[^"]*)"', from_lightbox)
+        require(postcard, "A permitted Lightbox detail did not provide an E-Card action.")
+        postcard_url = urlsplit(html.unescape(postcard[1]))
+        status, compose, _ = request("/postcards.php?" + postcard_url.query, jar=jar)
+        postcard_return = re.search(r'href="([^"]*details\.php\?image_id=1813[^"]*)">Back to image</a>', compose)
+        require(status == 200 and postcard_return and parse_qs(urlsplit(html.unescape(postcard_return[1])).query) == detail_params,
+                "The E-Card form did not return to the same Lightbox detail.")
         vote_url = urlsplit(html.unescape(vote[1]))
         status, voted, _ = request("/details.php?" + vote_url.query, {
             "action": "rateimage", "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote[0]).value,

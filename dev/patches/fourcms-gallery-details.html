@@ -48,7 +48,7 @@
           {if download_button}<span class="fourcms-detail-download">{download_button}</span>{endif download_button}
           {download_zip_button}
           {lightbox_button}
-          {postcard_button}
+          {if postcard_button}{fourcms_gallery_postcard_action}{endif postcard_button}
         </div>
         {endif fourcms_gallery_detail_has_actions}
         {if fourcms_gallery_detail_has_neighbors}
