@@ -1556,7 +1556,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
 
 def check_dashboard(request, query, site):
     status, empty, _ = request("/admin/home.php")
-    require(status == 200 and empty.count("No entries found.") == 5,
+    require(status == 200 and empty.count("No entries found.") == 4 and "No ratings yet." in empty,
             "The empty ACP dashboard did not render all ranking states.")
     require("The review queue is empty." in empty and 'id="dashboard-review"' in empty
             and 'data-has-pending' not in empty,
@@ -1614,12 +1614,20 @@ def check_dashboard(request, query, site):
         SET NAMES utf8mb4;
         INSERT INTO fixture_categories (cat_id, cat_name, cat_description, cat_hits) VALUES (9, 'Fixture & albums', '', 24);
         INSERT INTO fixture_images (image_id, cat_id, image_name, image_description, image_keywords,
+            image_active, image_votes, image_rating) VALUES (907, 9, 'Unrated fixture', '', '', 0, 0, 5);
+    """)
+    status, unrated, _ = request("/admin/home.php")
+    require(status == 200 and "No ratings yet." in unrated and "Highest 5" not in unrated,
+            "The dashboard treated a stored score without votes as a rating.")
+    query("""
+        SET NAMES utf8mb4;
+        INSERT INTO fixture_images (image_id, cat_id, image_name, image_description, image_keywords,
             image_active, image_hits, image_votes, image_rating, image_downloads) VALUES
             (901, 9, 'Motiv-1 <B> & Grüße', '', '', 1, 60, 6, 0.90, 16),
-            (902, 9, 'Motiv-2', '', '', 0, 50, 5, 0.75, 15),
-            (903, 9, 'Motiv-3', '', '', 1, 40, 4, 0.60, 14),
+            (902, 9, 'Motiv-2', '', '', 0, 50, 5, 0.25, 15),
+            (903, 9, 'Motiv-3', '', '', 1, 40, 4, 0.90, 14),
             (904, 9, 'Motiv-4', '', '', 1, 30, 3, 0.40, 13),
-            (905, 9, 'Motiv-5', '', '', 1, 20, 2, 0.25, 12),
+            (905, 9, 'Motiv-5', '', '', 1, 20, 2, 0.60, 12),
             (906, 9, 'Motiv-6', '', '', 1, 10, 1, 0.10, 11);
         INSERT INTO fixture_images_temp (cat_id, image_name, image_description, image_keywords)
             VALUES (9, 'Pending fixture', '', '');
@@ -1655,7 +1663,17 @@ def check_dashboard(request, query, site):
             "The rankings lost their order or an inactive or lower-ranked image was excluded from the totals.")
     require("Motiv-1 &lt;B&gt; &amp; Grüße" in rankings[1] and "details.php?image_id=901" in rankings[1],
             "Ranked names were not escaped or lost their gallery links.")
-    require('max="0.9" value="0.9"' in rankings[2], "The rating bars were not scaled to the best rating.")
+    require('max="5" value="0.9"' in rankings[2] and re.search(r'>0\.90? / 5</data>', rankings[2])
+            and 'Votes 6</small>' in rankings[2] and re.search(r'Highest 0\.90? / 5', dashboard)
+            and re.findall(r'details\.php\?image_id=(\d+)', rankings[2]) == ["901", "903", "905", "904", "902"],
+            "The rating ranking lost the shared scale, vote count or descending score order with stable ties.")
+    query("UPDATE fixture_images SET image_votes=1,image_rating=8 WHERE image_id=907;")
+    status, legacy_score, _ = request("/admin/home.php")
+    outlier = re.search(r'<li>\s*<div>\s*<a href="[^"]*details\.php\?image_id=907"[^>]*>.*?</li>',
+                        legacy_score, re.DOTALL)
+    require(status == 200 and outlier and 'Outside the rating scale' in outlier[0] and '<meter' not in outlier[0],
+            "The dashboard presented an out-of-range stored score as a valid rating.")
+    query("DELETE FROM fixture_images WHERE image_id=907;")
     online = dashboard.split('id="dashboard-online"', 1)[1].split("</section>", 1)[0]
     require(online.count("Hidden fixture") == 1 and "Invisible" in online and "Administrator" in online,
             "Online activity lost user roles or showed a duplicate registered session.")

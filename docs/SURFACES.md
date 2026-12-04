@@ -94,7 +94,11 @@ AnkerGames uses a title and action over the home artwork. PortWatch’s project 
 
 **Ratings in shared media previews**
 
-AnkerGames shows the average and review count beside the title on the Subnautica detail. PortWatch’s project documentation pairs its headline measure with supporting context at the item level. The 4cms home, album, search and Lightbox use one thumbnail rating badge in all three views where offered. The standalone preview and featured slider show the same average beside the title. Rankings retain the selected ranking measure and related figures, and the media detail gives the count and voting controls. The badge appears only when a vote exists. ACP rating statistics and administrative lists are separate review items. [AnkerGames · Subnautica](https://ankergames.net/game/subnautica) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
+AnkerGames shows the average and review count beside the title on the Subnautica detail. PortWatch’s project documentation pairs its headline measure with supporting context at the item level. The 4cms home, album, search and Lightbox use one thumbnail rating badge in all three views where offered. The standalone preview and featured slider show the same average beside the title. Rankings retain the selected ranking measure and related figures, and the media detail gives the count and voting controls. The badge appears only when a vote exists. The ACP overview rating ranking is documented below. Administrative lists remain a separate review item. [AnkerGames · Subnautica](https://ankergames.net/game/subnautica) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
+
+**Administration overview · rating ranking**
+
+The rating ranking keeps the existing disclosure. Each row shows the average and vote count next to the media detail link. Scores within the gallery scale include the denominator. A gallery with media and no votes has its own empty state. Older stored scores outside the scale have a written label. Review rating information in the administrative media list separately. The chat could not access the CrozzTube ACP tab. A direct WoltLab comparison of this ranking is still open.
 
 **Gallery home · slider and direct selection**
 

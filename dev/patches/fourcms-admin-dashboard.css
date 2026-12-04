@@ -295,6 +295,7 @@
 
 .fourcms-dashboard-ranked data {
     font-weight: 650;
+    white-space: nowrap;
 }
 
 .fourcms-dashboard-ranked meter {

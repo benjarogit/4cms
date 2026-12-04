@@ -12,19 +12,19 @@ function fourcmsDashboardLabels(): array
             'Ranglisten', 'Seite', 'Nicht verfügbar', 'Administrator', 'Unsichtbar',
             'Keine aktuellen Sitzungen.', 'Bilder zur Freischaltung', 'Online %d · Registriert %d · Gäste %d',
             'Die Warteschlange ist leer.', 'Prüfe die ausstehenden Uploads, bevor sie in der Galerie erscheinen.', 'Speicher',
-            'Höchstwert', 'Benutzer',
+            'Höchstwert', 'Benutzer', 'Noch keine Bewertungen.', 'Außerhalb der Skala',
         ],
         'es' => [
             'Clasificaciones', 'Página', 'No disponible', 'Administrador', 'Invisible',
             'No hay sesiones recientes.', 'Imágenes pendientes', 'En línea %d · Registrados %d · Invitados %d',
             'La cola está vacía.', 'Revisa las subidas pendientes antes de que aparezcan en la galería.', 'Almacenamiento',
-            'Máximo', 'Usuarios',
+            'Máximo', 'Usuarios', 'Todavía no hay valoraciones.', 'Fuera de la escala',
         ],
         default => [
             'Rankings', 'Page', 'Unavailable', 'Administrator', 'Invisible',
             'No recent sessions.', 'Pending image uploads', 'Online %d · Registered %d · Guests %d',
             'The review queue is empty.', 'Review pending uploads before they appear in the gallery.', 'Storage',
-            'Highest', 'Users',
+            'Highest', 'Users', 'No ratings yet.', 'Outside the rating scale',
         ],
     };
 }
@@ -143,14 +143,17 @@ function fourcmsDashboardRankings(): array
     $rankings = [];
     foreach ($definitions as [$title, $table, $id, $name, $value, $route, $parameter, $totals]) {
         $rows = [];
-        $result = $site_db->query("SELECT $id AS id, $name AS name, $value AS score FROM $table
+        $isRating = $value === 'image_rating';
+        $fields = $isRating ? ', image_votes AS votes' : '';
+        $filter = $isRating ? 'WHERE image_votes > 0' : '';
+        $result = $site_db->query("SELECT $id AS id, $name AS name, $value AS score $fields FROM $table $filter
             ORDER BY $value DESC, $id ASC LIMIT 5");
         while ($row = $site_db->fetch_array($result, 1)) {
             $row['route'] = $route . '?' . http_build_query([$parameter => (int) $row['id']]);
             $rows[] = $row;
         }
         $site_db->free_result($result);
-        $rankings[] = [$lang[$title], $totals === [] ? null : ($totals[$value] ?? 0), $rows];
+        $rankings[] = [$lang[$title], $totals === [] ? null : ($totals[$value] ?? 0), $rows, $isRating];
     }
     return $rankings;
 }
@@ -160,7 +163,7 @@ function fourcmsDashboardRender(): void
     global $site_db, $cat_cache, $lang, $config, $user_profile_link;
 
     [$rankingsLabel, $pageLabel, $unavailable, $administrator, $invisible, $noSessions, $pendingLabel, $onlineFormat,
-        $emptyQueue, $reviewQueue, $storageLabel, $highestLabel, $usersLabel] = fourcmsDashboardLabels();
+        $emptyQueue, $reviewQueue, $storageLabel, $highestLabel, $usersLabel, $noRatings, $outsideScale] = fourcmsDashboardLabels();
     $escape = 'fourcmsAdminEscape';
     $images = array_sum(array_column($cat_cache, 'num_images'));
     $pending = (int) $site_db->query_firstrow('SELECT COUNT(*) AS quantity FROM ' . IMAGES_TEMP_TABLE)['quantity'];
@@ -310,18 +313,22 @@ function fourcmsDashboardRender(): void
             <?php foreach ([$comparisons, $otherRankings] as $group): ?>
                 <?php if ($group === []) continue; ?>
                 <div class="fourcms-dashboard-rankings">
-                    <?php foreach ($group as [$title, $total, $rows]): ?>
+                    <?php foreach ($group as [$title, $total, $rows, $isRating]): ?>
                         <?php if ($rows === []): ?>
                             <div class="fourcms-dashboard-ranking">
                                 <h3><?= $escape($title) ?></h3>
                                 <?php if ($total !== null): ?><p class="fourcms-dashboard-muted"><?= $escape($lang['homestats_total'] . ' ' . $total) ?></p><?php endif; ?>
-                                <p class="fourcms-dashboard-muted mb-0"><?= $escape($lang['no_search_results']) ?></p>
+                                <p class="fourcms-dashboard-muted mb-0"><?= $escape($isRating ? $noRatings : $lang['no_search_results']) ?></p>
                             </div>
                             <?php continue; ?>
                         <?php endif; ?>
                         <?php
                         $best = (float) $rows[0]['score'];
-                        $summary = $total === null ? $highestLabel . ' ' . $rows[0]['score'] : $lang['homestats_total'] . ' ' . $total;
+                        $scale = $isRating ? MAX_RATING : $best;
+                        $unit = $isRating ? ' / ' . MAX_RATING : '';
+                        $summary = $isRating
+                            ? $highestLabel . ' ' . $rows[0]['score'] . ($best > $scale || $best < 0 ? ' · ' . $outsideScale : $unit)
+                            : $lang['homestats_total'] . ' ' . $total;
                         ?>
                         <details class="fourcms-dashboard-ranking"<?= $best > 0 ? ' open' : '' ?>>
                             <summary>
@@ -329,13 +336,21 @@ function fourcmsDashboardRender(): void
                             </summary>
                             <ol class="fourcms-dashboard-ranked">
                                 <?php foreach ($rows as $row): ?>
+                                    <?php
+                                    $score = (float) $row['score'];
+                                    $outlier = $isRating && ($score < 0 || $score > $scale);
+                                    ?>
                                     <li>
                                         <div>
                                             <a href="<?= fourcmsDashboardHref($row['route'], true) ?>"><?= format_text($row['name'], 2) ?></a>
-                                            <data value="<?= $escape((string) $row['score']) ?>"><?= $escape((string) $row['score']) ?></data>
+                                            <data value="<?= $escape((string) $row['score']) ?>"><?= $escape($row['score'] . ($outlier ? '' : $unit)) ?></data>
                                         </div>
-                                        <?php if ($best > 0): ?>
-                                            <meter aria-hidden="true" min="0" max="<?= $best ?>" value="<?= max(0.0, (float) $row['score']) ?>"></meter>
+                                        <?php if ($isRating): ?>
+                                            <small class="fourcms-dashboard-muted"><?= $escape($lang['field_votes']) ?> <?= (int) $row['votes'] ?></small>
+                                            <?php if ($outlier): ?><small class="fourcms-dashboard-muted"> · <?= $escape($outsideScale) ?></small><?php endif; ?>
+                                        <?php endif; ?>
+                                        <?php if ($scale > 0 && !$outlier): ?>
+                                            <meter aria-hidden="true" min="0" max="<?= $scale ?>" value="<?= max(0.0, $score) ?>"></meter>
                                         <?php endif; ?>
                                     </li>
                                 <?php endforeach; ?>

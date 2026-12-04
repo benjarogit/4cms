@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Comparable ratings in the administration overview
+
+The rating ranking shows scores on the same five-point scale as the gallery and displays the vote count beside each entry. A stored score without votes no longer creates a ranking entry. Stored values outside the scale remain visible with a label and no bar. The distinction makes it easier to compare scores and identify records that need review.
+
+Update the dashboard PHP and stylesheet together after backup. No database changes are needed. The dashboard fixture covers unrated records, a populated ranking, ties, legacy scores and unchanged totals for the other metrics.
+
 ### Ratings in shared media previews
 
 Rated media display their average on the thumbnail in home shelves, albums, search results and Lightbox. The compact view uses a smaller badge beside the existing New indicator. Spotlight previews show the average in the caption. The star is decorative and the rating has a localized accessible label. An average is shown once at least one vote exists. The detail page provides the vote count, and rankings use their selected metric.

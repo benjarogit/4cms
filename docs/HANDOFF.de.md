@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Bewertungen in der Verwaltungsübersicht
+
+Die Bewertungsrangliste nutzt die Skala der Galerie und gibt für jeden Eintrag die Zahl der Stimmen an. Werte ohne Stimmen fehlen in der Rangliste. Ein gespeicherter Wert außerhalb der Skala bleibt mit Hinweis und ohne Vergleichsbalken sichtbar. Andere Kennzahlen behalten ihre Summen und relativen Balken. Die PHP-Datei und das Stylesheet der Übersicht gemeinsam aktualisieren.
+
+Die Prüfung der Übersicht bestand unter PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Anwendungsverzeichnis und unter PHP 8.5.13 mit schreibbarem Anwendungsverzeichnis. Lokale Nachweise · `.local/evidence/acp-rating-rank-*`. Screenreader und echte Touchgeräte bleiben offen.
+
 Bewertungen in gemeinsamen Medienvorschauen
 
 Bewertete Medien zeigen ihren Durchschnitt direkt auf dem Thumbnail in Startseitenlisten, Alben, Suchergebnissen und der Lightbox. In der kompakten Liste passt das kleinere Badge neben die vorhandene Neu-Markierung. Zufallsbilder und Slider zeigen den Durchschnitt bei den Bildangaben. Der Stern dient der visuellen Orientierung. Die Bewertung hat eine lokalisierte Beschriftung für Hilfstechniken. Der Durchschnitt erscheint ab der ersten Stimme. Auf der Detailseite steht die Stimmenzahl. Die Ranglisten nutzen weiterhin die gewählte Kennzahl.

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bewertungen in der Verwaltungsübersicht · Die Prüfung auf PHP 8.4, 8.5 und 8.6 deckte Skala, Stimmenzahlen, Leerzustand, Gleichstände und Werte außerhalb der Skala ab. Chromium und Firefox prüften Bedienung per Tastatur und Darstellung bei 320 und 1440 Pixeln. Nachweise unter `.local/evidence/acp-rating-rank-*`.
+
 - Bewertungen in der Galerie · Chromium und Firefox prüften die Position auf Startseite und Album. HTTP-Prüfungen bestätigen die Zuordnung zum richtigen Medium auf Startseite, im Album, in Suchergebnissen und in der Lightbox. Lokale Nachweise unter `.local/evidence/gallery-preview-rating-*`.
 
 - Kompakte Zufallsbilder · Chromium und Firefox prüften die Textfläche auf Startseite, Rangliste, Suche, Lightbox, Album und Detailseite. Lokale Nachweise unter `.local/evidence/compact-random-card-*`.

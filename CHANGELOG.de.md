@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vergleichbare Bewertungen in der Verwaltungsübersicht
+
+Die Rangliste nutzt die gleiche Fünferskala wie die Galerie und zeigt bei jedem Eintrag die Anzahl der Stimmen. Ein gespeicherter Wert ohne Stimmen erzeugt keinen Ranglisteneintrag mehr. Werte außerhalb der Skala bleiben mit einem Hinweis sichtbar und haben keinen Balken. So lassen sich Bewertungen vergleichen und auffällige Werte erkennen.
+
+Nach einer Sicherung die PHP-Datei und das Stylesheet der Übersicht gemeinsam aktualisieren. Eine Datenbankänderung ist entbehrlich. Der Test für die Übersicht deckt unbewertete Einträge, eine gefüllte Rangliste, Gleichstände, ältere Werte und unveränderte Summen der anderen Kennzahlen ab.
+
 ### Bewertungen in gemeinsamen Medienvorschauen
 
 Bewertete Medien zeigen ihren Durchschnitt direkt auf dem Thumbnail in Startseitenlisten, Alben, Suchergebnissen und der Lightbox. In der kompakten Liste passt das kleinere Badge neben die vorhandene Neu-Markierung. Zufallsbilder und Slider zeigen den Durchschnitt bei den Bildangaben. Der Stern dient der visuellen Orientierung. Die Bewertung hat eine lokalisierte Beschriftung für Hilfstechniken. Der Durchschnitt erscheint ab der ersten Stimme. Auf der Detailseite steht die Stimmenzahl. Die Ranglisten nutzen weiterhin die gewählte Kennzahl.

@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Administration overview ratings
+
+The rating ranking uses the gallery scale and gives the vote count for each row. Scores with zero votes are omitted. An out-of-range stored score keeps its raw value and is labelled, with no comparison bar. Other ranking metrics retain their totals and relative bars. Update the dashboard template and stylesheet together.
+
+The dashboard checks passed on PHP 8.4.28 and 8.6.0 with a read-only application root and on PHP 8.5.13 with a writable application root. Local evidence · `.local/evidence/acp-rating-rank-*`. Screen readers and physical touch devices remain open.
+
 Ratings in shared media previews
 
 Rated media display their average on the thumbnail in home shelves, albums, search results and Lightbox. The compact view uses a smaller badge beside the existing New indicator. Spotlight previews show the average in the caption. The star is decorative and the rating has a localized accessible label. An average is shown once at least one vote exists. The detail page provides the vote count, and rankings use their selected metric.

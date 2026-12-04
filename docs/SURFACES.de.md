@@ -94,7 +94,11 @@ AnkerGames zeigt den Titel und eine Aktion auf dem Startseitenmotiv. Die PortWat
 
 **Bewertungen in gemeinsamen Medienvorschauen**
 
-AnkerGames zeigt den Durchschnitt und die Zahl der Rezensionen beim Titel auf der Subnautica-Detailseite. Die PortWatch-Projektdokumentation ordnet ergänzende Informationen direkt der Kennzahl des jeweiligen Eintrags zu. In 4cms verwenden Startseite, Alben, Suche und Lightbox dasselbe Thumbnail-Badge in den jeweils angebotenen Ansichten. Zufallsbilder und Startseiten-Slider zeigen den Durchschnitt bei den Bildangaben. Die Rangliste behält ihre gewählte Kennzahl samt ergänzender Angaben. Die Detailseite zeigt Stimmenzahl und Bewertungsauswahl. Das Badge erscheint ab der ersten Stimme. Bewertungsstatistiken und Verwaltungslisten im ACP werden als eigene Abläufe geprüft. [AnkerGames · Subnautica](https://ankergames.net/game/subnautica) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
+AnkerGames zeigt den Durchschnitt und die Zahl der Rezensionen beim Titel auf der Subnautica-Detailseite. Die PortWatch-Projektdokumentation ordnet ergänzende Informationen direkt der Kennzahl des jeweiligen Eintrags zu. In 4cms verwenden Startseite, Alben, Suche und Lightbox dasselbe Thumbnail-Badge in den jeweils angebotenen Ansichten. Zufallsbilder und Startseiten-Slider zeigen den Durchschnitt bei den Bildangaben. Die Rangliste behält ihre gewählte Kennzahl samt ergänzender Angaben. Die Detailseite zeigt Stimmenzahl und Bewertungsauswahl. Das Badge erscheint ab der ersten Stimme. Verwaltungslisten im ACP werden als eigene Abläufe geprüft. [AnkerGames · Subnautica](https://ankergames.net/game/subnautica) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
+
+**Verwaltungsübersicht · Bewertungsrangliste**
+
+Die Bewertungsrangliste bleibt aufklappbar. Jede Zeile zeigt die Bewertung und die Stimmenzahl beim Link zur Mediendetailseite. Werte auf der Galerieskala zeigen den Höchstwert als Nenner. Eine Galerie mit Medien und ohne Stimmen hat einen eigenen Leerzustand. Ältere Werte außerhalb der Skala erhalten einen Texthinweis. Die Bewertungsangaben in der Bildverwaltung werden separat geprüft. Der CrozzTube-ACP-Tab war aus diesem Chat nicht erreichbar. Ein direkter Vergleich dieser Rangliste mit WoltLab steht noch aus.
 
 **Startseite · Slider und Direktwahl**
 
