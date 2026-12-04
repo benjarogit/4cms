@@ -16,6 +16,18 @@ File rollback leaves database writes intact. For example, a login after activati
 
 ## 2. Preview without changing the gallery
 
+### Optional browser comparison
+
+The temporary wizard shows the same paths and counts as `--plan-existing`. Go straight to the command line if you cannot configure the web server for this step.
+
+1. Use a stable isolated restore. Give the PHP account read-only access there. Keep the package, temporary space, upload directory, PHP sessions, logs and key outside the gallery and public directories.
+2. Configure HTTPS, PHP 8.4 or newer, ZIP, sessions and the private setup key as described in the [integration guide](INTEGRATION.md). Temporarily serve only `dev/browser`. Never switch the document root to the restore for this check.
+3. Set **FOURCMS_EXISTING_SITE** in the PHP process environment to the absolute restore directory without symbolic links. For example, use `env[FOURCMS_EXISTING_SITE] = /srv/test-gallery` in a dedicated PHP-FPM pool and reload the pool configuration. Form fields and URL parameters cannot set the target.
+4. Choose **Review an existing gallery**. Upload the unchanged original ZIP or place it privately at `.local/4images1.11.zip`. Enter the setup key, confirm the tested backup and select **Compare files**. The wizard reconstructs the reference temporarily. It never executes the gallery configuration or creates an update or checkpoint.
+5. Resolve all listed conflicts. Even with zero proposed changes, review configuration values, database, media and extra files separately. Close temporary access and remove the associated environment settings after inspection. Use the CLI report below for digests and subsequent steps. Skip fresh setup.
+
+### Command-line comparison before staging
+
 Run from the incoming suite directory with PHP 8.4 or newer and ZIP support. Substitute the real paths below. Keep the suite, archive and temporary storage outside the gallery and public aliases. Use a stable restored site.
 
 ```sh

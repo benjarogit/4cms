@@ -20,7 +20,7 @@ Bei Fehlern die Einrichtung abbrechen und das Paket erneut prüfen. Die Liste er
 
 ## Bestehende Galerie
 
-Sichere Datenbank, Medien, Konfiguration und Dateien und teste die Wiederherstellung. Arbeite zuerst an einer isolierten Wiederherstellung. Behalte die Konfiguration und überspringe die Neuinstallation. [Prüfe mit dem Originalarchiv die geplanten Änderungen, kläre lokale Anpassungen und erprobe Aktivierung und Rücknahme](UPDATING.de.md).
+Sichere Datenbank, Medien, Konfiguration und Dateien und teste die Wiederherstellung. Arbeite zuerst an einer isolierten Wiederherstellung. Behalte die Konfiguration und überspringe die Neuinstallation. Der Browserassistent kann eine serverseitig ausgewählte Kopie ohne Änderungen vergleichen. Aktivierung und Rücknahme erfolgen auf der Kommandozeile. [Prüfe mit dem Originalarchiv die geplanten Änderungen, kläre lokale Anpassungen und erprobe Aktivierung und Rücknahme](UPDATING.de.md).
 
 ## Paketstand
 

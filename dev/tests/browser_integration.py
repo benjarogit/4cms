@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import hashlib
 from html.parser import HTMLParser
 from http.cookiejar import CookieJar
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -15,12 +16,14 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import zipfile
 
 
 class Form(HTMLParser):
     def __init__(self, body):
         super().__init__()
         self.language = self.csrf = self.source = None
+        self.body = body
         self.multipart = False
         self.inputs = set()
         self.feed(body)
@@ -59,13 +62,16 @@ def multipart(fields, archive):
 
 
 @contextmanager
-def serve(root, key_file, document_root=None):
+def serve(root, key_file, document_root=None, existing=None):
     # Let PHP reserve an ephemeral loopback port. Keep uploads, sessions and logs private.
     runtime = root / ("installer-runtime" if document_root else "runtime")
     runtime.mkdir(mode=0o700)
     log = runtime / "server.log"
     env = dict(os.environ, FOURCMS_SETUP_ALLOW_HTTP="1", FOURCMS_SETUP_KEY_FILE=str(key_file))
     env.pop("PHP_CLI_SERVER_WORKERS", None)
+    env.pop("FOURCMS_EXISTING_SITE", None)
+    if existing:
+        env["FOURCMS_EXISTING_SITE"] = str(existing)
     command = [
         "php", "-d", "error_reporting=-1", "-d", "display_errors=0", "-d", "log_errors=1",
         "-d", "error_log=/dev/stderr", "-d", "upload_max_filesize=2M", "-d", "post_max_size=4M",
@@ -116,10 +122,11 @@ def exercise(suite, root, original, source):
     client = urllib.request.build_opener(
         urllib.request.ProxyHandler({}), NoRedirect(), urllib.request.HTTPCookieProcessor(CookieJar())
     )
-    with serve(root, key_file) as url:
-        def request(expected, fields=None, archive=None, language="en", selected=source):
+    restored = root / "4images" if source == "server" else site
+    with serve(root, key_file, existing=restored) as url:
+        def request(expected, fields=None, archive=None, language="en", selected=source, route="fresh"):
             body, headers = multipart(fields, archive) if fields is not None else (None, {})
-            req = urllib.request.Request(f"{url}?lang={language}&source={selected}", body, headers)
+            req = urllib.request.Request(f"{url}?lang={language}&route={route}&source={selected}", body, headers)
             try:
                 response = client.open(req, timeout=60)
             except urllib.error.HTTPError as error:
@@ -134,6 +141,10 @@ def exercise(suite, root, original, source):
                     assert "install.php" not in html
                 return Form(html)
 
+        with client.open(url) as response:
+            welcome = Form(response.read().decode())
+            assert not welcome.multipart and "route=fresh" in welcome.body and "route=existing" in welcome.body
+        assert "4cms einrichten" in request(200, language="de", route="choose").body
         request(503)
         key_file.write_text(key + "\n")
         key_file.chmod(0o600)
@@ -144,7 +155,7 @@ def exercise(suite, root, original, source):
             assert form.language == language and form.csrf, f"Missing {language} bootstrap form or CSRF field."
             assert form.multipart and form.source == source and {"key", "confirm"} <= form.inputs
             assert ("archive" in form.inputs) == (source == "upload")
-        fields = dict(csrf=form.csrf, key=key, source=source, confirm="1")
+        fields = dict(csrf=form.csrf, key=key, source=source, confirm="1", route="fresh")
         upload = data if source == "upload" else None
         if source == "upload":
             request(403, fields | {"csrf": "invalid"}, upload)
@@ -164,6 +175,7 @@ def exercise(suite, root, original, source):
             request(422, fields)
             (local / "4images1.11.zip").write_bytes(data)
 
+        assert "Nothing ran" in request(400, fields | {"route": "existing"}, upload).body
         assert not target.exists(), "A rejected request published an integration."
         assert not list(integrations.glob(".fourcms-integrate-*")), "An unsuccessful submission left staging files."
         language = "de" if source == "server" else "en"
@@ -197,9 +209,63 @@ def exercise(suite, root, original, source):
         request(409, fields, upload)
         assert marker.read_text() == "fixture only" and (target / "integration.json").read_bytes() == receipt
         assert set(integrations.iterdir()) == {target}
+        if source != "github":
+            if source == "server":
+                with zipfile.ZipFile(BytesIO(data)) as original_zip:
+                    original_zip.extractall(root)
+                (restored / "install.php").unlink()
+                (restored / "config.php").write_text("<?php throw new RuntimeException('Never load this');")
+            check_preview(request, root, restored, original, fields, upload)
         if source == "server":
             assert (local / "4images1.11.zip").read_bytes() == data
     print(f"{source}: validation, retry, verified CLI parity and occupied destination passed.")
+
+
+def check_preview(request, root, site, original, fields, upload):
+    def inventory():
+        return {p.relative_to(site): (p.stat().st_mode, p.stat().st_mtime_ns,
+                                      hashlib.sha256(p.read_bytes()).digest() if p.is_file() else None)
+                for p in site.rglob("*")}
+
+    form = request(200, route="existing")
+    assert form.csrf and "route=existing" in form.body and "source=github" not in form.body
+    fields = fields | {"route": "existing", "csrf": form.csrf}
+    request(403, fields | {"key": "incorrect"}, upload, route="existing")
+    request(403, fields | {"csrf": "invalid"}, upload, route="existing")
+    request(422, fields | {"confirm": ""}, upload, route="existing")
+    request(422, fields | {"source": "github"}, route="existing")
+
+    def compare(language):
+        before = inventory()
+        cli = subprocess.run(["php", str(root / "dev/integrate.php"), str(original), "--plan-existing", str(site)],
+                             cwd=root, capture_output=True, text=True)
+        plan = json.loads(cli.stdout)
+        assert cli.returncode == int(bool(plan["blockers"]))
+        result = request(200, fields, upload, language=language, route="existing")
+        assert not result.multipart and str(site) not in result.body and "Never load this" not in result.body
+        assert "route=fresh" not in result.body and "FOURCMS_SETUP_KEY_FILE" not in result.body
+        for operation in ("blocked", "add", "replace"):
+            expected = set(plan["blockers"]) if operation == "blocked" else {
+                name for name, change in plan["changes"].items() if change["operation"] == operation
+            }
+            group = re.search(r'<details data-operation="' + operation + r'"[^>]*>(.*?)</details>', result.body, re.S)
+            assert bool(group) == bool(expected)
+            if group:
+                assert f'>{len(expected)}</span>' in group[1].split("</summary>", 1)[0]
+                assert set(re.findall(r'<code [^>]*>([^<]+)</code>', group[1].replace("<wbr>", ""))) == expected
+        assert inventory() == before and not (root / ".local/updates").exists()
+        return result.body
+
+    initial = compare("en")
+    if upload is None:
+        assert "Proposed file changes" in initial
+    else:
+        assert "No managed files need changing" in initial
+    (site / "templates/default_960px/details.html").write_text("Local customization")
+    assert "Lokal geändert" in compare("de")
+    (site / "config.php").unlink()
+    assert "Configuration missing" in compare("en")
+    print("Read-only browser preview matched the CLI, including conflicts and missing configuration.")
 
 
 def main():
@@ -215,6 +281,14 @@ def main():
     workspace = suite / ".local"
     if not workspace.is_dir():
         workspace = suite.parent if suite.parent.stat().st_dev == suite.stat().st_dev else suite
+    with tempfile.TemporaryDirectory(prefix=".browser-test-", dir=workspace) as directory:
+        root = Path(directory)
+        stage(suite, root)
+        with serve(root, root / "unused") as url:
+            with urllib.request.urlopen(url + "?route=existing&lang=de") as response:
+                guide = Form(response.read().decode())
+                assert not guide.multipart and "FOURCMS_EXISTING_SITE" in guide.body
+                assert "docs/UPDATING.de.md" in guide.body and not (root / ".local").exists()
     sources = ["upload", "server"]
     if args.github:
         sources.append("github")

@@ -433,10 +433,10 @@ function existingUpdatePlan(
     return [$blockers, $changes];
 }
 
-function printExistingUpdatePlan(array $report, array $blockers, array $changes): void
+function existingUpdateSummary(array $report, array $blockers, array $changes): array
 {
     $counts = array_count_values(array_column($changes, 'operation'));
-    $json = integrationJson([
+    return [
         'format' => 1,
         'operation' => 'existing-site-file-plan',
         'original' => $report['original'],
@@ -446,7 +446,12 @@ function printExistingUpdatePlan(array $report, array $blockers, array $changes)
         'counts' => ['blocked' => count($blockers), 'add' => $counts['add'] ?? 0, 'replace' => $counts['replace'] ?? 0],
         'blockers' => (object) $blockers,
         'changes' => (object) $changes,
-    ]);
+    ];
+}
+
+function printExistingUpdatePlan(array $summary): void
+{
+    $json = integrationJson($summary);
     if (fwrite(STDOUT, $json) !== strlen($json) || !fflush(STDOUT)) {
         throw new RuntimeException('Could not write the complete update preview.');
     }
@@ -849,7 +854,7 @@ function processUpdateRecovery(
 final class IntegrationSourceFailure extends RuntimeException {}
 final class IntegrationTargetExists extends RuntimeException {}
 
-function integrate(string $archivePath, string $mode, ?string $name, ?string $sitePath, bool $newOnly = false): bool
+function integrate(string $archivePath, string $mode, ?string $name, ?string $sitePath, bool $newOnly = false): bool|array
 {
     if (!class_exists(ZipArchive::class)) {
         throw new RuntimeException('Enable the PHP zip extension for staging.');
@@ -925,8 +930,7 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
             }
             [$blockers, $changes] = existingUpdatePlan($existing, $report, $verifiedDigests, array_keys($patches), $expected);
             if ($mode === '--plan-existing') {
-                printExistingUpdatePlan($report, $blockers, $changes);
-                return !$blockers;
+                return existingUpdateSummary($report, $blockers, $changes);
             }
             if ($report['conflicts'] || $blockers) {
                 throw new RuntimeException('An update artifact requires a readable regular configuration file and a conflict-free existing-site preflight. See --plan-existing for blocked paths.');
@@ -1010,7 +1014,12 @@ if ((($argv[1] ?? null) === '--from-github' && $sitePath !== null)
 }
 
 try {
-    exit(integrate($argv[1], $mode, $name, $sitePath) ? 0 : 1);
+    $result = integrate($argv[1], $mode, $name, $sitePath);
+    if (is_array($result)) {
+        printExistingUpdatePlan($result);
+        exit($result['counts']['blocked'] ? 1 : 0);
+    }
+    exit($result ? 0 : 1);
 } catch (RuntimeException | JsonException $exception) {
     fwrite(STDERR, $exception->getMessage() . "\n");
     exit(1);

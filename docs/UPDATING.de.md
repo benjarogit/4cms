@@ -16,6 +16,18 @@ Die Dateirücknahme lässt Datenbankänderungen bestehen. Beispielsweise kann ei
 
 ## 2. Änderungen vorab ansehen
 
+### Optionaler Dateivergleich im Browser
+
+Der temporäre Assistent zeigt dieselben Pfade und Anzahlen wie `--plan-existing`. Du kannst direkt die Kommandozeile verwenden, falls du den Webserver nicht entsprechend konfigurieren kannst.
+
+1. Verwende eine isolierte, ruhende Wiederherstellung. Erlaube dem PHP-Konto dort ausschließlich Lesezugriff. Halte das Paket, temporäre Dateien, Upload-Verzeichnis, PHP-Sitzungen, Protokolle und Schlüssel außerhalb der Galerie und öffentlicher Verzeichnisse.
+2. Richte HTTPS, PHP ab 8.4, ZIP, Sitzungen und den privaten Einrichtungsschlüssel wie in der [Integrationsanleitung](INTEGRATION.de.md) ein. Gib vorübergehend nur `dev/browser` als Webverzeichnis frei. Stelle das Webverzeichnis für diese Prüfung niemals auf die Kopie um.
+3. Setze **FOURCMS_EXISTING_SITE** in der Prozessumgebung von PHP auf den absoluten Pfad der Kopie ohne symbolische Links. Beispiel für einen eigenen PHP-FPM-Pool ist `env[FOURCMS_EXISTING_SITE] = /srv/testgalerie`. Lade die Pool-Konfiguration neu. Ein Formularfeld oder URL-Parameter kann das Ziel nicht festlegen.
+4. Wähle **Bestehende Galerie prüfen**. Lade das unveränderte Original-ZIP hoch oder lege es privat unter `.local/4images1.11.zip` ab. Gib den Einrichtungsschlüssel ein und bestätige die geprüfte Sicherung. Wähle **Dateien vergleichen**. Der Assistent rekonstruiert den Referenzstand temporär. Er führt die Konfiguration der Galerie nicht aus und legt weder ein Update noch einen Sicherungspunkt an.
+5. Kläre alle aufgeführten Konflikte. Auch bei null geplanten Änderungen bleiben Konfigurationswerte, Datenbank, Medien und zusätzliche Dateien separat zu prüfen. Schließe den temporären Zugang und entferne dessen Umgebungsvariablen nach der Prüfung. Verwende für die weiteren Schritte den folgenden CLI-Bericht mit Prüfsummen. Führe keine Neuinstallation aus.
+
+### Vergleich auf der Kommandozeile vor der Bereitstellung
+
 Starte im neuen 4cms-Paket mit PHP ab 8.4 und ZIP-Unterstützung. Ersetze die Beispielpfade durch die tatsächlichen Pfade. Halte Paket, Archiv und temporären Speicher außerhalb der Galerie und öffentlicher Aliase. Die wiederhergestellte Galerie muss während der Prüfung unverändert bleiben.
 
 ```sh

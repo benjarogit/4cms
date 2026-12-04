@@ -20,7 +20,7 @@ Stop on any error and recheck the package. The list detects missing or changed e
 
 ## Installed gallery
 
-Back up the database, media, configuration and files and test restoration. Work on an isolated restore first. Keep the configuration and skip fresh setup. [Use the original archive to preview changes, resolve local differences and rehearse activation and rollback](UPDATING.md).
+Back up the database, media, configuration and files and test restoration. Work on an isolated restore first. Keep the configuration and skip fresh setup. The browser wizard offers a read-only file comparison against a server-selected restore. Activation and rollback use the command line. [Use the original archive to preview changes, resolve local differences and rehearse activation and rollback](UPDATING.md).
 
 ## Package details
 

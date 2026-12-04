@@ -10,11 +10,11 @@ Already have a gallery? [Preview file changes and rehearse recovery](UPDATING.md
 
 ## Prepare a fresh gallery in the browser
 
-Use this route if you can change the web server document root. For an installed gallery use the separate staging workflow below. Back up files, media and the database and check that you can restore them before switching.
+Use this route if you can change the web server document root. For an installed gallery choose **Review an existing gallery** instead and follow the [update guide](UPDATING.md). Back up files, media and the database and check that you can restore them before switching.
 
 1. Extract the suite privately. Keep the code read-only. Create `.local` with mode `0700` for the dedicated PHP account. Enable PHP sessions and ZIP. For uploads enable `file_uploads` and allow at least `2M` for uploads and `4M` for POST.
 2. Generate a key with `openssl rand -hex 32`. Store the 64 hex characters in a private file outside both web roots and the integration directory. Allow PHP to read it with mode `0600` or a dedicated group and `0640`. Set **FOURCMS_SETUP_KEY_FILE** to its absolute path for both steps.
-3. Temporarily serve only `dev/browser` over HTTPS. Keep the package and private directories inaccessible through other hosts and aliases. Open `/index.php`. Upload the unchanged ZIP, place it privately at `.local/4images1.11.zip`, or use PHP cURL to fetch the pinned official GitHub revision. Arbitrary URLs are unsupported. Enter the key and confirm the backup notice.
+3. Temporarily serve only `dev/browser` over HTTPS. Keep the package and private directories inaccessible through other hosts and aliases. Open `/index.php` and choose **New gallery**. Upload the unchanged ZIP, place it privately at `.local/4images1.11.zip`, or use PHP cURL to fetch the pinned official GitHub revision. Arbitrary URLs are unsupported. Enter the key and confirm the backup notice.
 4. Check the result in `.local/integrations/browser/integration.json`. After a timeout inspect the destination first. HTTP 409 means occupied, with no verification or replacement. Check configuration status. For a pristine result you can rerun `php dev/integrate.php /path/to/4images1.11.zip --verify browser` as the same account. For GitHub replace the ZIP argument with `--from-github`. Preserve uncertain results for inspection.
 5. Disable the temporary endpoint. Serve or mount only `.local/integrations/browser/site`, keeping its parents private. Check static file access and the permissions in the [installation guide](INSTALLATION.md). Open `/install.php` with the same key to set up the database and administrator. Remove the key after setup.
 
