@@ -22,7 +22,9 @@
       <button type="submit">{ranking_apply}</button>
     </form>
   </div>
-  <nav class="fourcms-ranking-metrics" aria-label="{ranking_order}">{ranking_links}</nav>
+  <div class="fourcms-ranking-toolbar">
+    <nav class="fourcms-ranking-metrics" aria-label="{ranking_order}">{ranking_links}</nav>
+  </div>
   {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
   {if ranking_cards}<ol class="fourcms-ranking-grid" role="list">{ranking_cards}</ol>{endif ranking_cards}
   {ifnot ranking_cards}<p class="fourcms-gallery-message">{ranking_empty}</p>{endifnot ranking_cards}

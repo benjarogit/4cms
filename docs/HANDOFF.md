@@ -2,6 +2,18 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Category placement and gallery views
+
+Drag the category row or its handle to an edge to place it beside a category, or to the center to place it inside. The picked-up row and destination each get a visible marker. Colour transitions follow the reduced motion setting. Activating the handle opens the same dialog with the current parent, destination and position. Top level is a destination. Descendants stay with the moved category. Source and destination placement are verified before saving. Saving reports the result and returns focus to the moved row. Existing row actions and the parent field in the editor keep the task available without JavaScript.
+
+The gallery offers a grid, a compact list and large previews with details. On Top Images the third view retains the ranking overview, and the same metric, category scope and rank carry across all views. The browser remembers the choice within the tab session. The New label sits on the thumbnail in the gallery and uses the configured new-image window in Top Images. Wide imported detail values scroll within their field. Back up first, update the category and gallery files together and refresh the browser cache.
+
+Chromium and Firefox verified nested placement from the handle and the free row area, keyboard placement at 320 pixels, and all three gallery views at 320 and 1440 pixels. PHP 8.4.28 and 8.6.0 passed read-only integration and account recovery. PHP 8.5.13 passed writable integration, category moves, conflict handling and rollback, and account recovery.
+
+The placement test includes a nested destination, elevating a category to top level, stale source and target revisions, a blocked cycle, and rollback after the order update is refused. The controls remain available by keyboard. Physical touch devices and screen readers still require verification. Distribution rights and release sign-off remain open.
+
+Local evidence · `.local/evidence/acp-category-nesting-*`, `.local/evidence/gallery-image-views-*`.
+
 ACP category inventory and controls · `255dd8a`
 
 The category list groups the inventory totals and Add categories at the top. Search, filters and tree controls sit below. Assigned image totals include inactive records. The review count links to the global queue and includes uploads without a valid category. Overall totals stay visible during filtering. The match count shows the filtered scope. Review items remain reachable when the category list is empty. Back up first, update the category module, view and stylesheet together, and refresh browser caches.

@@ -188,7 +188,7 @@ try {
             if (shelfLabels.length !== 2 || shelfLabels.some(label => bounds(label).width <= 12
                 || getComputedStyle(label).clipPath !== 'none')) return false;
             if (grids.length !== 2 || switches.length !== 2) return false;
-            for (const view of ['grid', 'full', 'grid']) {
+            for (const view of ['grid', 'list', 'full', 'grid']) {
                 const button = switches[1].querySelector('[data-view="' + view + '"]');
                 button.scrollIntoView({block:'center'});
                 const before = bounds(button).top;
@@ -199,7 +199,8 @@ try {
                     const image = grid.querySelector('.fourcms-gallery-image-frame img');
                     const author = grid.querySelector('.fourcms-gallery-image-author');
                     if (getComputedStyle(image).objectFit !== (view === 'grid' ? 'cover' : 'contain')) return false;
-                    if (Boolean(bounds(author).width) !== (view === 'full')) return false;
+                    if (Boolean(bounds(author).width) !== (view !== 'grid')) return false;
+                    if (view === 'list' && bounds(grid.children[1]).top <= bounds(grid.firstElementChild).top) return false;
                     if (view === 'grid' && bounds(grid.children[1]).top !== bounds(grid.firstElementChild).top) return false;
                     if (view === 'grid' && innerWidth === 1440 && bounds(grid.lastElementChild).top !== bounds(grid.firstElementChild).top) return false;
                 }
@@ -660,7 +661,7 @@ try {
             const box = document.querySelector('.fourcms-gallery-lightbox-page');
             const action = box.querySelector('.fourcms-gallery-image-actions button');
             const buttons = box.querySelectorAll('.fourcms-image-views button');
-            if (buttons.length !== 2) return false;
+            if (buttons.length !== 3) return false;
             for (const button of buttons) {
                 button.click();
                 const rect = action.getBoundingClientRect();
@@ -670,6 +671,32 @@ try {
         })()`);
     }
     console.log("Identically named albums retain distinct paths and destinations");
+
+    for (const width of [320, 1440]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        await page("Page.navigate", { url: new URL("top.php?rank=rating&l=deutsch", home).href });
+        await expect(`(() => {
+            const grid = document.querySelector('.fourcms-ranking-grid');
+            const controls = document.querySelector('.fourcms-ranking-toolbar .fourcms-image-views');
+            if (!grid || !controls) return false;
+            const positions = () => [...grid.querySelectorAll('.fourcms-ranking-position')].map(rank => rank.textContent).join();
+            const before = positions();
+            for (const view of ['grid', 'list', 'full']) {
+                const button = controls.querySelector('[data-view=' + view + ']');
+                button.click();
+                if (button.getAttribute('aria-pressed') !== 'true' || grid.dataset.view !== view
+                    || positions() !== before || document.documentElement.scrollWidth > innerWidth) return false;
+                const frames = [...grid.querySelectorAll('.fourcms-gallery-image-frame')];
+                if (view === 'grid' && frames.some(frame => Math.abs(frame.offsetWidth - frame.offsetHeight) > 1)) return false;
+                if (!frames.some(frame => {
+                    const badge = frame.querySelector('.fourcms-gallery-new');
+                    return badge?.offsetParent === frame && badge.textContent.trim();
+                })) return false;
+            }
+            return before.split(',').length === 10;
+        })()`);
+    }
+    console.log("Ranking view controls, square thumbnails and positioned new badges passed");
 
     await page("Network.enable");
     await page("Network.setBlockedURLs", { urls: ["*fourcms-gallery.js*"] });

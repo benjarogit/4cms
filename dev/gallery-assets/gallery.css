@@ -1015,12 +1015,6 @@ html:has(.fourcms-search-dialog[open]) {
     text-decoration: underline;
 }
 
-.fourcms-gallery-grid[data-view="grid"] .fourcms-gallery-new {
-    padding: .0625rem .375rem;
-    border-radius: .25rem;
-    background: var(--gallery-mat);
-}
-
 .fourcms-gallery-grid .fourcms-gallery-image-caption,
 .fourcms-gallery-grid .fourcms-gallery-image-actions,
 .fourcms-gallery-grid .fourcms-gallery-image-actions button {
@@ -1043,6 +1037,25 @@ html:has(.fourcms-search-dialog[open]) {
 }
 
 /* Full previews keep the entire composition alongside attribution and actions. */
+.fourcms-gallery .fourcms-gallery-main .fourcms-gallery-grid[data-view="list"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+.fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-card {
+    grid-template-columns: clamp(4.5rem, 19vw, 8rem) minmax(0, 1fr);
+    align-items: center;
+    gap: .875rem;
+    max-width: none;
+    padding-block: .75rem;
+    border-block-end: 1px solid var(--gallery-rule);
+}
+
+.fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-caption {
+    padding: 0;
+    border: 0;
+}
+
 .fourcms-gallery .fourcms-gallery-main .fourcms-gallery-grid[data-view="full"] {
     display: flex;
     flex-wrap: wrap;
@@ -1141,6 +1154,7 @@ html:has(.fourcms-search-dialog[open]) {
 }
 
 .fourcms-gallery-image-frame {
+    position: relative;
     display: grid;
     aspect-ratio: 4 / 3;
     place-items: center;
@@ -1212,6 +1226,18 @@ html:has(.fourcms-search-dialog[open]) {
     font-size: .75rem;
     font-weight: 650;
     color: var(--gallery-link);
+}
+
+.fourcms-gallery-image-frame > .fourcms-gallery-new {
+    position: absolute;
+    inset-block-start: .25rem;
+    inset-inline-start: .25rem;
+    max-inline-size: calc(100% - .5rem);
+    padding: .125rem .375rem;
+    border-radius: .25rem;
+    background: var(--gallery-accent);
+    color: #172a3d;
+    pointer-events: none;
 }
 
 .fourcms-gallery-image-actions:not(:empty) {
@@ -2267,12 +2293,20 @@ html:has(.fourcms-search-dialog[open]) {
     text-underline-offset: .2em;
 }
 
+.fourcms-ranking-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding-block-end: .75rem;
+    border-block-end: 1px solid var(--gallery-rule);
+}
+
 .fourcms-ranking-metrics {
     display: flex;
     flex-wrap: wrap;
     gap: .375rem;
-    padding-block-end: .75rem;
-    border-block-end: 1px solid var(--gallery-rule);
 }
 
 .fourcms-gallery .fourcms-ranking-metrics a {
@@ -2395,14 +2429,55 @@ html:has(.fourcms-search-dialog[open]) {
     text-underline-offset: .18em;
 }
 
+.fourcms-ranking-grid[data-view="grid"] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(8rem, 20vw, 12rem)), 1fr));
+}
+
+.fourcms-ranking-grid[data-view="grid"] .fourcms-ranking-card {
+    grid-column: auto;
+}
+
+.fourcms-ranking-grid[data-view="grid"] .fourcms-gallery-image-frame {
+    aspect-ratio: 1;
+    overflow: hidden;
+}
+
+.fourcms-ranking-grid[data-view="grid"] img:not([src*="/icons/"]) {
+    object-fit: cover;
+}
+
+.fourcms-ranking-grid[data-view="list"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+.fourcms-ranking-grid[data-view="list"] .fourcms-ranking-card {
+    --preview-width: clamp(4.5rem, 19vw, 8rem);
+    position: relative;
+    grid-column: auto;
+    align-content: center;
+    min-block-size: calc(1.5rem + var(--preview-width) * .75);
+    padding-block: .75rem;
+    padding-inline-start: calc(var(--preview-width) + .875rem);
+    border-block-end: 1px solid var(--gallery-rule);
+}
+
+.fourcms-ranking-grid[data-view="list"] .fourcms-gallery-image-frame {
+    grid-column: auto;
+    position: absolute;
+    inset-block-start: .75rem;
+    inset-inline-start: 0;
+    width: var(--preview-width);
+}
+
 /* The first three share the lead row on wide screens. Narrow lists lead
    with one artwork. Keep the same reading and keyboard order throughout. */
 @container rankings (min-width: 48rem) {
-    .fourcms-ranking-card {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]) .fourcms-ranking-card {
         grid-column: span 3;
     }
 
-    .fourcms-ranking-grid:has(> :nth-child(3)) .fourcms-ranking-card:nth-child(-n+3) {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]):has(> :nth-child(3)) .fourcms-ranking-card:nth-child(-n+3) {
         grid-column: span 2;
     }
 }
@@ -2411,7 +2486,7 @@ html:has(.fourcms-search-dialog[open]) {
    remain separate links. An absolute grid child needs auto placement so
    its inset is measured from the card edge, outside the text column. */
 @container rankings (min-width: 0rem) {
-    .fourcms-ranking-card:nth-child(n+2) {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]) .fourcms-ranking-card:nth-child(n+2) {
         --preview-width: min(30cqi, clamp(6rem, 15cqi, 11rem));
         position: relative;
         border-block-start: 1px solid var(--gallery-rule);
@@ -2420,7 +2495,7 @@ html:has(.fourcms-search-dialog[open]) {
         min-block-size: calc(1.125rem + var(--preview-width) * .75);
     }
 
-    .fourcms-ranking-card:nth-child(n+2) .fourcms-gallery-image-frame {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]) .fourcms-ranking-card:nth-child(n+2) .fourcms-gallery-image-frame {
         grid-column: auto;
         position: absolute;
         inset-block-start: 1rem;
@@ -2430,20 +2505,21 @@ html:has(.fourcms-search-dialog[open]) {
 }
 
 @container rankings (min-width: 48rem) {
-    .fourcms-ranking-card:is(:nth-child(2), :nth-child(3)) {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]) .fourcms-ranking-card:is(:nth-child(2), :nth-child(3)) {
         position: static;
         border: 0;
         padding: 0;
         min-block-size: 0;
     }
 
-    .fourcms-ranking-card:is(:nth-child(2), :nth-child(3)) .fourcms-gallery-image-frame {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]) .fourcms-ranking-card:is(:nth-child(2), :nth-child(3)) .fourcms-gallery-image-frame {
         grid-column: 1 / -1;
-        position: static;
+        position: relative;
+        inset: auto;
         width: 100%;
     }
 
-    .fourcms-ranking-card:only-child {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]) .fourcms-ranking-card:only-child {
         grid-column: 1 / -1;
         position: relative;
         align-content: center;
@@ -2451,7 +2527,7 @@ html:has(.fourcms-search-dialog[open]) {
         padding-inline-start: calc(32cqi + 1.5rem);
     }
 
-    .fourcms-ranking-card:only-child .fourcms-gallery-image-frame {
+    .fourcms-ranking-grid:is(:not([data-view]), [data-view="full"]) .fourcms-ranking-card:only-child .fourcms-gallery-image-frame {
         grid-column: auto;
         position: absolute;
         inset-block-start: 0;

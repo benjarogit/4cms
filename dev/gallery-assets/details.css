@@ -451,7 +451,7 @@
 }
 
 /* Imported descriptions can contain fixed-width tables or preformatted text. */
-.fourcms-detail-description > div {
+:is(.fourcms-detail-description > div, .fourcms-detail-fact-wide > dd) {
     overflow-x: auto;
 }
 

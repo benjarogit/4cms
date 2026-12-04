@@ -86,7 +86,7 @@ function fourcmsRankingScope(int $category, string $unavailable): array
 
 function fourcmsRankingCards(array $allowed, string $metric, array $labels): string
 {
-    global $site_db, $site_template, $site_sess;
+    global $config, $lang, $site_db, $site_template, $site_sess;
 
     if (!$allowed) {
         return '';
@@ -99,7 +99,7 @@ function fourcmsRankingCards(array $allowed, string $metric, array $labels): str
         'downloads' => 'image_downloads',
     };
     $result = $site_db->query('SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_thumb_file,
-        i.image_media_file, i.image_hits, i.image_downloads, i.image_rating, i.image_votes, c.cat_name'
+        i.image_media_file, i.image_date, i.image_hits, i.image_downloads, i.image_rating, i.image_votes, c.cat_name'
         . get_user_table_field(', u.', 'user_name')
         . ' FROM ' . IMAGES_TABLE . ' i JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
         . ' LEFT JOIN ' . USERS_TABLE . ' u ON ' . get_user_table_field('u.', 'user_id') . ' = i.user_id'
@@ -108,6 +108,7 @@ function fourcmsRankingCards(array $allowed, string $metric, array $labels): str
 
     $cards = '';
     $rank = 0;
+    $cutoff = time() - 86400 * $config['new_cutoff'];
     while ($image = $site_db->fetch_array($result)) {
         $metrics = [$metric];
         if ($metric === 'rating' || $metric === 'votes') {
@@ -122,6 +123,8 @@ function fourcmsRankingCards(array $allowed, string $metric, array $labels): str
             'ranking_position' => ++$rank,
             'ranking_image' => fourcmsRankingEscape($image['image_name']),
             'ranking_preview' => fourcmsRankingEscape(fourcmsRankingPreview($image)),
+            'ranking_new' => (int) $image['image_date'] >= $cutoff,
+            'ranking_new_label' => fourcmsRankingEscape($lang['new']),
             'ranking_detail' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'])),
             'ranking_category' => fourcmsRankingEscape($image['cat_name']),
             'ranking_album' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'])),

@@ -3114,6 +3114,49 @@ def check_categories(request, query, site, web, database, read_only):
     require(ordered().splitlines() == before[1:] + before[:1], "Position or conflict handling changed sibling order.")
     post("ordercat", move | {"position": "1"})
     require(ordered().splitlines() == before, "Restoring the first position failed.")
+
+    def destination_revision(page, category):
+        match = re.search(rf'<li data-category-id="{category}"[^>]+data-target-revision="([a-f0-9]{{64}})"', page)
+        require(match, f"Missing placement revision for category {category}.")
+        return match[1]
+
+    # Move a root category below a second-level entry, and move it back.
+    # Existing gallery permissions and the IDs associated with media are not rewritten.
+    page = request(route)[1]
+    root_revision = re.search(r'data-root-revision="([a-f0-9]{64})"', page)
+    require(root_revision, "Missing top-level placement revision.")
+    nest = {"cat_id": str(beta), "move": "position", "order_revision": revision(),
+            "source_parent_revision": root_revision[1],
+            "destination_parent": str(child), "target_revision": destination_revision(page, child), "position": "1"}
+    post("ordercat", nest | {"cat_id": str(alpha)}, expected=422)
+    post("ordercat", nest | {"destination_parent": str(beta)}, expected=422)
+    post("ordercat", nest | {"target_revision": "a" * 64}, expected=409)
+    post("ordercat", nest | {"source_parent_revision": "a" * 64}, expected=409)
+    post("ordercat", nest | {"position": "2"}, expected=422)
+    require(ordered().splitlines() == before, "Rejected nesting changed the tree.")
+    query("DELIMITER //\n"
+          "CREATE TRIGGER reject_nested_rank BEFORE UPDATE ON fixture_categories FOR EACH ROW "
+          f"BEGIN IF OLD.cat_id={beta} AND OLD.cat_order<>NEW.cat_order THEN "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture'; END IF; END//\n"
+          "DELIMITER ;")
+    try:
+        post("ordercat", nest, expected=500)
+        require(ordered().splitlines() == before, "A rank failure left the category in its new parent.")
+    finally:
+        query("DROP TRIGGER reject_nested_rank;")
+    post("ordercat", nest)
+    require(query(f"SELECT cat_parent_id,cat_name FROM fixture_categories WHERE cat_id={beta};") == f"{child}\tCategory beta",
+            "Moving a category below a child lost its parent or name.")
+    saved = request(route)[1]
+    require(f'data-sorted="{beta}"' in saved and "Category moved." in saved, "Missing saved move feedback.")
+    root_revision = re.search(r'data-root-revision="([a-f0-9]{64})"', saved)
+    require(root_revision, "Missing top-level placement revision.")
+    source_revision = hashlib.sha256(f"{child}/{beta}".encode()).hexdigest()
+    post("ordercat", nest | {"destination_parent": "0", "target_revision": root_revision[1],
+                             "source_parent_revision": destination_revision(saved, child),
+                             "order_revision": source_revision, "position": str(len(before))})
+    require(ordered().splitlines() == before, "Moving to the main level lost the selected position.")
+
     post("ordercat", {"cat_id": str(alpha), "move": "up"})
     require(ordered().splitlines() == before, "Moving the first sibling up changed the order.")
     post("ordercat", {"cat_id": str(beta), "move": "up"})

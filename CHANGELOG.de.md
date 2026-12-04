@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorien verschachteln und Galerieansichten wählen
+
+Ziehe die Kategoriezeile oder ihren Griff an den Rand einer Zeile, um die Kategorie daneben einzuordnen. In der Mitte wird sie zur Unterkategorie. Die aufgenommene Zeile und das Ziel sind gleichzeitig markiert. Der Farbübergang berücksichtigt reduzierte Bewegung. Ein Klick auf den Griff öffnet denselben Dialog mit aktueller Oberkategorie, Ziel und Position. Die Hauptebene steht als Ziel zur Wahl. Unterkategorien ziehen mit. Beim Speichern werden Ausgangs- und Zielposition geprüft. Die Oberfläche meldet das Ergebnis und setzt den Fokus auf den verschobenen Eintrag. Zeilenaktionen und Oberkategorie im Bearbeitungsformular bleiben ohne JavaScript erreichbar.
+
+Die Galerie bietet Raster, kompakte Liste und große Vorschauen mit Angaben. Bei den Top-Bildern erhält die dritte Ansicht die Ranglistenübersicht. Kennzahl, Kategorieauswahl und Rangfolge gelten in jeder Ansicht. Die Auswahl bleibt in der Sitzung des Browser-Tabs erhalten. Die Neu-Markierung sitzt auf dem Vorschaubild und verwendet bei den Top-Bildern die konfigurierte Zeitspanne. Breite importierte Detailwerte lassen sich im Feld scrollen. Nach einer Sicherung die Kategorie- und Galeriedateien gemeinsam aktualisieren und den Browsercache erneuern.
+
+Chromium und Firefox prüften das Verschachteln am Griff und an der freien Zeilenfläche, die Tastaturbedienung bei 320 Pixeln und alle drei Galerieansichten bei 320 und 1440 Pixeln. Unter PHP 8.4.28 und 8.6.0 bestanden die schreibgeschützte Integration und Kontowiederherstellung. Unter PHP 8.5.13 bestanden die schreibbare Integration, Kategorieverschiebungen, Konfliktbehandlung und Wiederherstellung sowie die Kontowiederherstellung.
+
+Die Platzierungsprüfung deckt die Verschachtelung, das Hochstufen zur Hauptebene, veraltete Ausgangs- und Zielpositionen, einen abgewehrten Zyklus und die Wiederherstellung nach einer verweigerten Reihenfolgeänderung ab. Die Bedienung per Tastatur ist verfügbar. Echte Touchgeräte und Screenreader bleiben zu prüfen. Vertriebsrechte und Freigabe zur Veröffentlichung stehen aus.
+
 ### Kategorienbestand und Werkzeuge im ACP · `255dd8a`
 
 Die Kategorienliste bündelt den Gesamtbestand und „Kategorien hinzufügen“ oben. Darunter stehen Suche, Filter und Baumsteuerung. Die Übersicht zeigt zugeordnete Bilder einschließlich inaktiver Motive. Der Zähler für offene Freigaben führt zum globalen Postfach und umfasst auch Uploads ohne gültige Kategorie. Der Gesamtbestand bleibt beim Filtern sichtbar. Die Trefferzahl bezieht sich auf den Filter. Ohne Kategorien bleibt ein vorhandener Freigabebedarf erreichbar. Nach einer Sicherung Kategoriemodul, Ansicht und Stylesheet gemeinsam aktualisieren und Browsercaches erneuern.

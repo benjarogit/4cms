@@ -1,11 +1,13 @@
 <article class="fourcms-gallery-image-card">
   <!-- Optional popup thumbnail slot: {thumbnail_openwindow} -->
-  <div class="fourcms-gallery-image-frame">{thumbnail}</div>
+  <div class="fourcms-gallery-image-frame">
+    {thumbnail}
+    {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
+  </div>
   <div class="fourcms-gallery-image-caption">
     <h3>{image_name}</h3>
     <div class="fourcms-gallery-image-catalog flex flex-wrap items-baseline gap-2">
       <a href="{cat_url}">{cat_name}</a>
-      {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
     </div>
     <p class="fourcms-gallery-image-author">{user_name_link}</p>
     {if allow_comments}<p>{lang_comments} {image_comments}</p>{endif allow_comments}

@@ -25,8 +25,10 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inaktiv',
             'awaiting' => 'Zur Freigabe',
             'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
-            'move_to' => 'Position ändern',
-            'move_hint' => 'Zum Sortieren am Griff ziehen oder den Griff anklicken und eine Position wählen. Unterkategorien bleiben beim Eintrag.',
+            'move_to' => 'Kategorie verschieben',
+            'move_hint' => 'An den Rand einer Zeile ziehen, um zu sortieren. Auf die Mitte ziehen, um die Kategorie darunter einzuordnen. Über den Griff kannst du das Ziel auch auswählen.',
+            'move_parent' => 'Oberkategorie am Ziel', 'move_root' => 'Hauptebene',
+            'move_current' => 'Aktuelle Oberkategorie', 'move_branch' => 'Vorhandene Unterkategorien ziehen mit.',
             'new_position' => 'Neue Position',
             'start' => 'An den Anfang',
             'after_item' => 'Nach',
@@ -66,8 +68,10 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inactivas',
             'awaiting' => 'Por revisar',
             'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
-            'move_to' => 'Cambiar posición',
-            'move_hint' => 'Arrastra el control para ordenar o selecciónalo para elegir una posición. Las subcategorías se mueven con la categoría.',
+            'move_to' => 'Mover categoría',
+            'move_hint' => 'Arrastra hacia el borde de una fila para ordenar o hacia el centro para anidar. También puedes pulsar el control para elegir el destino.',
+            'move_parent' => 'Categoría superior de destino', 'move_root' => 'Nivel principal',
+            'move_current' => 'Categoría superior actual', 'move_branch' => 'Las subcategorías se moverán con la categoría.',
             'new_position' => 'Nueva posición',
             'start' => 'Al principio',
             'after_item' => 'Después de',
@@ -107,8 +111,10 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inactive',
             'awaiting' => 'Awaiting review',
             'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
-            'move_to' => 'Change position',
-            'move_hint' => 'Drag a handle to reorder or activate it to choose a position. Subcategories move with their parent.',
+            'move_to' => 'Move category',
+            'move_hint' => 'Drag to the edge of a row to reorder or to its center to nest. You can also activate the handle to choose a destination.',
+            'move_parent' => 'Destination parent', 'move_root' => 'Top level',
+            'move_current' => 'Current parent', 'move_branch' => 'Existing subcategories will move with this category.',
             'new_position' => 'New position',
             'start' => 'At the start',
             'after_item' => 'After',
@@ -241,15 +247,22 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
             <p class="fourcms-sort-hint mb-0" hidden><?= $escape($labels['move_hint']) ?></p>
             <dialog class="fourcms-sort-dialog" aria-labelledby="sort-title"
                 data-move="<?= $escape($labels['move_to']) ?>" data-start="<?= $escape($labels['start']) ?>"
-                data-after="<?= $escape($labels['after_item']) ?>">
+                data-after="<?= $escape($labels['after_item']) ?>" data-root="<?= $escape($labels['move_root']) ?>"
+                data-root-revision="<?= fourcmsCategoryTargetRevision($rows, $children, 0) ?>">
                 <form method="post" action="<?= fourcmsCategoryHref('categories.php?action=ordercat') ?>">
                     <?php fourcmsCategoryToken(); ?>
                     <input type="hidden" name="cat_id">
                     <input type="hidden" name="move" value="position">
                     <input type="hidden" name="order_revision">
+                    <input type="hidden" name="source_parent_revision">
+                    <input type="hidden" name="target_revision">
                     <h2 id="sort-title" class="h3"></h2>
+                    <p class="mb-2"><strong><?= $escape($labels['move_current']) ?></strong> <span data-current-parent></span></p>
+                    <p class="text-secondary mb-3" data-move-branch><?= $escape($labels['move_branch']) ?></p>
+                    <label class="form-label" for="sort-parent"><?= $escape($labels['move_parent']) ?></label>
+                    <select class="form-select mb-3" name="destination_parent" id="sort-parent" required autofocus></select>
                     <label class="form-label" for="sort-position"><?= $escape($labels['new_position']) ?></label>
-                    <select class="form-select" name="position" id="sort-position" required autofocus></select>
+                    <select class="form-select" name="position" id="sort-position" required></select>
                     <div class="fourcms-category-footer mt-3">
                         <button class="btn" type="button"><?= $escape($labels['cancel']) ?></button>
                         <button class="btn btn-primary" type="submit"><?= $escape($labels['save_order']) ?></button>
@@ -262,7 +275,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
             <?php fourcmsCategoryRenderTree($children[0] ?? [], $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch); ?>
             <?php if (count($seen) < count($rows)): ?>
                 <h2 class="fourcms-category-unlinked h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>
-                <?php fourcmsCategoryRenderTree(array_keys(array_diff_key($rows, $seen)), $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch); ?>
+                <?php fourcmsCategoryRenderTree(array_keys(array_diff_key($rows, $seen)), $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, false); ?>
             <?php endif; ?>
             <details class="fourcms-category-help">
                 <summary><?= $escape($labels['list_help']) ?></summary>
@@ -280,6 +293,18 @@ function fourcmsCategoryOrderRevision(int $parent, array $siblings): string
     return hash('sha256', $parent . '/' . implode(',', $siblings));
 }
 
+function fourcmsCategoryTargetRevision(array $rows, array $children, int $parent): ?string
+{
+    $path = [];
+    for ($id = $parent; $id !== 0; $id = (int) $rows[$id]['cat_parent_id']) {
+        if (!isset($rows[$id]) || isset($path[$id])) {
+            return null;
+        }
+        $path[$id] = true;
+    }
+    return hash('sha256', implode(',', array_keys($path)) . '/' . implode(',', $children[$parent] ?? []));
+}
+
 function fourcmsCategoryRenderTree(
     array $ids,
     array $rows,
@@ -288,6 +313,7 @@ function fourcmsCategoryRenderTree(
     array $labels,
     string $class,
     Closure $openBranch,
+    bool $linked = true,
 ): void {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -298,7 +324,7 @@ function fourcmsCategoryRenderTree(
     }
 
     $parent = (int) $rows[$pending[0]]['cat_parent_id'];
-    $sortable = count($pending) > 1 && $pending === ($children[$parent] ?? []);
+    $sortable = $linked && $pending === ($children[$parent] ?? []);
     $revision = $sortable ? ' data-order-revision="' . fourcmsCategoryOrderRevision($parent, $pending) . '"' : '';
     echo '<ul class="', $class, '" role="list"', $revision, '>';
     foreach ($pending as $id) {
@@ -323,7 +349,8 @@ function fourcmsCategoryRenderTree(
             'restricted' => (int) $row['auth_viewcat'] !== AUTH_ALL,
         ]));
         ?>
-        <li data-category-id="<?= $id ?>" data-category-states="<?= implode(' ', $states) ?>">
+        <li data-category-id="<?= $id ?>" data-category-states="<?= implode(' ', $states) ?>"<?php if ($linked): ?>
+            data-target-revision="<?= fourcmsCategoryTargetRevision($rows, $children, $id) ?>"<?php endif; ?>>
             <div class="fourcms-category-row">
                 <svg class="fourcms-category-folder" width="19" height="19" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
@@ -397,7 +424,7 @@ function fourcmsCategoryRenderTree(
                         <span><?= $escape($lang['sub_categories']) ?></span>
                         <span><?= count($branch) ?></span>
                     </summary>
-                    <?php fourcmsCategoryRenderTree($branch, $rows, $children, $seen, $labels, 'fourcms-category-children', $openBranch); ?>
+                    <?php fourcmsCategoryRenderTree($branch, $rows, $children, $seen, $labels, 'fourcms-category-children', $openBranch, $linked); ?>
                 </details>
             <?php endif; ?>
         </li>

@@ -14,6 +14,10 @@ Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP 
 
 Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktueller Umfang, Ergebnis oder Zustand sowie die wichtigste nächste Aktion müssen auf den ersten Blick erkennbar sein. Lege Vergleichsinformationen an einheitliche Stellen. Ordne Nebenaktionen dem betroffenen Eintrag zu und halte sie bei Tastaturbedienung und auf schmalen Bildschirmen erreichbar. Prüfe die tatsächliche Darstellung vor und nach Änderungen in befüllten, leeren und eingeschränkten Zuständen.
 
+**Kategorien verschachteln und Galerieansichten wählen**
+
+Die Kategorienliste ergänzt das Ziehen an der Zeile und einen Zieldialog neben dem sichtbaren Griff. Zeilenlinks und Nebenaktionen bleiben einzeln erreichbar. Die Galerie verwendet dieselben Inhalte für Raster, kompakte Liste und große Vorschauen mit Angaben. Die Neu-Markierung sitzt auf dem Vorschaubild. Die Ranglistenansichten verwenden denselben Umfang und dieselbe Rangfolge.
+
 **ACP · Bestand und Baumsteuerung**
 
 Bestand und Hauptaktion der ACP-Kategorien sind nun vom Filtern und Aufklappen des Baums abgesetzt. Das folgt der beobachteten Trennung von Seitenaktionen und Eintragsaktionen im CrozzTube-ACP. WoltLabs eigenständige Listensteuerung bleibt Referenz für Filter und manuelle Reihenfolge. Die Bestandszahlen verwenden bereits vorhandene Daten.

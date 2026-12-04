@@ -87,9 +87,9 @@ const dialog = document.querySelector('.fourcms-sort-dialog');
 const grip = document.querySelector('[data-category-id="10"] .fourcms-sort-handle');
 const first = document.querySelector('[data-category-id="1"]');
 const transfer = new DataTransfer();
-function drag(element, type) {
+function drag(element, type, clientY = 0) {
     return element.dispatchEvent(new DragEvent(type, {
-        bubbles:true, cancelable:true, dataTransfer:transfer, clientY:0
+        bubbles:true, cancelable:true, dataTransfer:transfer, clientY
     }));
 }
 check(grip.checkVisibility() && input.checkVisibility(), 'Visible tree lacks search or ordering handles');
@@ -97,7 +97,7 @@ grip.click();
 check(dialog.open && dialog.querySelector('[type=submit]').disabled, 'Unchanged order should not submit');
 dialog.querySelector('[type=button]').click();
 drag(grip, 'dragstart');
-check(drag(first.querySelector('[data-category-id="2"] .fourcms-category-row'), 'dragover'), 'Accepted another parent');
+check(grip.closest('li').hasAttribute('data-dragging'), 'No pickup feedback');
 const target = first.querySelector('.fourcms-category-row');
 check(!drag(target, 'dragover') && first.dataset.insert === 'before', 'Wrong branch marker');
 drag(target, 'drop');
@@ -105,7 +105,25 @@ const order = new FormData(dialog.querySelector('form'));
 check(dialog.open && order.get('position') === '1' && order.get('cat_id') === '10' &&
     order.get('order_revision') === first.parentElement.dataset.orderRevision, 'Wrong proposed order');
 dialog.querySelector('[type=button]').click();
-check(!dialog.open && !first.dataset.insert && first === first.parentElement.firstElementChild, 'Cancel changed tree');
+check(!dialog.open && !first.dataset.insert && !grip.closest('li').hasAttribute('data-dragging')
+    && first === first.parentElement.firstElementChild, 'Cancel changed tree');
+const nested = document.querySelector('[data-category-id="2"] > .fourcms-category-row');
+const middle = nested.getBoundingClientRect().top + nested.getBoundingClientRect().height / 2;
+drag(grip, 'dragstart');
+check(!drag(nested, 'dragover', middle) && nested.parentElement.dataset.insert === 'inside', 'Missing nesting marker');
+drag(nested, 'drop', middle);
+const placement = new FormData(dialog.querySelector('form'));
+check(dialog.open && placement.get('destination_parent') === '2'
+    && placement.get('target_revision') === nested.parentElement.dataset.targetRevision
+    && !dialog.querySelector('[type=submit]').disabled, 'Wrong nested destination');
+dialog.close();
+const parentGrip = first.querySelector(':scope > .fourcms-category-row .fourcms-sort-handle');
+drag(parentGrip, 'dragstart');
+check(drag(nested, 'dragover', middle), 'Accepted own descendant as a drop target');
+drag(parentGrip, 'dragend');
+parentGrip.click();
+check(!dialog.querySelector('#sort-parent option[value="2"]'), 'Offered own descendant as a destination');
+dialog.close();
 const initialCount = toggle.textContent;
 check(toggle.getAttribute('aria-label').includes('Stadt'), 'Branch lacks its category name');
 check(branches[0].querySelector('summary').hidden, 'Duplicate branch controls');

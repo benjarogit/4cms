@@ -310,11 +310,27 @@ function enableCategoryOrdering(container) {
     if (!dialog?.showModal || !lists.length) return;
     const hint = container.querySelector(".fourcms-sort-hint");
     const form = dialog.querySelector("form");
+    const parent = form.elements.namedItem("destination_parent");
     const position = form.elements.namedItem("position");
     const save = form.querySelector('[type="submit"]');
-    const name = item => item.querySelector(".fourcms-category-name").textContent + " (#" + item.dataset.categoryId + ")";
+    const items = [...container.querySelectorAll("[data-target-revision]")];
+    const parents = new Map(items.map(item => [item.dataset.categoryId, item]));
+    const root = lists[0];
+    const parentOf = item => item.parentElement.parentElement.closest("[data-category-id]");
+    const name = item => item.querySelector(".fourcms-category-name").textContent;
+    const identity = item => name(item) + " (#" + item.dataset.categoryId + ")";
+    const path = item => {
+        const names = [];
+        for (let ancestor = item; ancestor; ancestor = parentOf(ancestor)) names.unshift(name(ancestor));
+        return names.length ? names.join(" / ") + " (#" + item.dataset.categoryId + ")" : dialog.dataset.root;
+    };
+    const childrenOf = item => item
+        ? Array.from(item.querySelector(":scope > details.fourcms-category-branch > ul")?.children ?? [])
+        : [...root.children];
     let dragged = null;
     let marker = null;
+    let active = null;
+    let originalParent = "0";
     let original = 0;
 
     function clearMarker() {
@@ -323,57 +339,82 @@ function enableCategoryOrdering(container) {
     }
     function finishDrag() {
         clearMarker();
+        dragged?.removeAttribute("data-dragging");
         dragged = null;
     }
     function updateSave() {
-        save.disabled = Number(position.value) === original;
+        save.disabled = parent.value === originalParent && Number(position.value) === original;
     }
-    function choose(item, proposed) {
-        const list = item.parentElement;
-        const siblings = [...list.children];
-        original = siblings.indexOf(item) + 1;
-        const others = siblings.filter(row => row !== item);
-        dialog.querySelector("h2").textContent = dialog.dataset.move + " · " + name(item);
-        form.elements.namedItem("cat_id").value = item.dataset.categoryId;
-        form.elements.namedItem("order_revision").value = list.dataset.orderRevision;
+    function choosePosition(proposed) {
+        const target = parents.get(parent.value);
+        const others = childrenOf(target).filter(row => row !== active);
+        form.elements.namedItem("target_revision").value = target?.dataset.targetRevision ?? dialog.dataset.rootRevision;
         position.replaceChildren(new Option("1 · " + dialog.dataset.start, "1"));
         others.forEach((row, index) => {
             const number = index + 2;
-            position.add(new Option(number + " · " + dialog.dataset.after + " " + name(row), String(number)));
+            position.add(new Option(number + " · " + dialog.dataset.after + " " + identity(row), String(number)));
         });
-        position.value = String(proposed ?? original);
+        position.value = String(proposed ?? (parent.value === originalParent ? original : others.length + 1));
         updateSave();
+    }
+    function choose(item, target = parentOf(item), proposed) {
+        active = item;
+        const list = item.parentElement;
+        const current = parentOf(item);
+        originalParent = current?.dataset.categoryId ?? "0";
+        original = [...list.children].indexOf(item) + 1;
+        dialog.querySelector("h2").textContent = dialog.dataset.move + " · " + identity(item);
+        dialog.querySelector("[data-current-parent]").textContent = path(current);
+        dialog.querySelector("[data-move-branch]").hidden = !childrenOf(item).length;
+        form.elements.namedItem("cat_id").value = item.dataset.categoryId;
+        form.elements.namedItem("order_revision").value = list.dataset.orderRevision;
+        form.elements.namedItem("source_parent_revision").value = current?.dataset.targetRevision ?? dialog.dataset.rootRevision;
+        parent.replaceChildren(new Option(dialog.dataset.root, "0"));
+        items.forEach(option => {
+            if (!item.contains(option)) parent.add(new Option(path(option), option.dataset.categoryId));
+        });
+        parent.value = target?.dataset.categoryId ?? "0";
+        choosePosition(proposed);
         item.querySelector(".fourcms-sort-handle").focus({ preventScroll: true });
         dialog.showModal();
     }
     for (const list of lists) {
         for (const item of list.children) {
+            const row = item.querySelector(".fourcms-category-row");
             const grip = document.createElement("button");
             grip.type = "button";
             grip.className = "btn fourcms-sort-handle";
             grip.draggable = true;
-            grip.title = dialog.dataset.move + " · " + name(item);
+            grip.title = dialog.dataset.move + " · " + identity(item);
             grip.setAttribute("aria-label", grip.title);
             grip.setAttribute("aria-haspopup", "dialog");
             grip.innerHTML = '<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 6h0m6 0h0M7 12h0m6 0h0M7 18h0m6 0h0"/></svg>';
             grip.addEventListener("click", () => choose(item));
-            grip.addEventListener("dragstart", event => {
+            row.draggable = true;
+            row.addEventListener("dragstart", event => {
+                if (event.target !== row && event.target !== grip) return;
+                if (container.classList.contains("fourcms-category-filtering")) {
+                    event.preventDefault();
+                    return;
+                }
                 dragged = item;
+                item.dataset.dragging = "";
                 event.dataTransfer.effectAllowed = "move";
                 event.dataTransfer.setData("application/x-fourcms-category", item.dataset.categoryId);
             });
-            grip.addEventListener("dragend", finishDrag);
-            item.querySelector(".fourcms-category-row").append(grip);
+            row.addEventListener("dragend", finishDrag);
+            row.append(grip);
         }
     }
     function destination(event) {
         const row = event.target.closest(".fourcms-category-row");
         const item = row?.parentElement;
-        if (container.classList.contains("fourcms-category-filtering") || !dragged || !item
-            || item === dragged || item.parentElement !== dragged.parentElement) return null;
+        if (container.classList.contains("fourcms-category-filtering") || !dragged
+            || !item?.dataset.targetRevision || dragged.contains(item)) return null;
         const box = row.getBoundingClientRect();
-        const after = event.clientY >= box.top + box.height / 2;
-        return { item, after };
+        const fraction = (event.clientY - box.top) / box.height;
+        if (fraction >= .25 && fraction <= .75) return { item, placement: "inside" };
+        return { item, placement: fraction > .75 ? "after" : "before" };
     }
     container.addEventListener("dragover", event => {
         const target = destination(event);
@@ -382,7 +423,7 @@ function enableCategoryOrdering(container) {
         event.dataTransfer.dropEffect = "move";
         if (marker !== target.item) clearMarker();
         marker = target.item;
-        marker.dataset.insert = target.after ? "after" : "before";
+        marker.dataset.insert = target.placement;
     });
     container.addEventListener("dragleave", event => {
         if (!container.contains(event.relatedTarget)) clearMarker();
@@ -393,9 +434,16 @@ function enableCategoryOrdering(container) {
         finishDrag();
         if (!target) return;
         event.preventDefault();
-        const others = [...item.parentElement.children].filter(other => other !== item);
-        choose(item, others.indexOf(target.item) + (target.after ? 2 : 1));
+        if (target.placement === "inside") {
+            const last = childrenOf(target.item).filter(other => other !== item).length + 1;
+            choose(item, target.item, last);
+            return;
+        }
+        const targetParent = parentOf(target.item);
+        const others = childrenOf(targetParent).filter(other => other !== item);
+        choose(item, targetParent, others.indexOf(target.item) + (target.placement === "after" ? 2 : 1));
     });
+    parent.addEventListener("change", () => choosePosition());
     position.addEventListener("change", updateSave);
     form.querySelector('[type="button"]').addEventListener("click", () => dialog.close());
     hint.hidden = false;
