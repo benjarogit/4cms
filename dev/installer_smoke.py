@@ -3009,10 +3009,17 @@ def check_categories(request, query, site, web, database, read_only):
     status, page, _ = request(route)
     require(status == 200 and '<div class="fourcms-categories">' in page and "Fixture &amp; albums" in page,
             "The category list did not show the existing fixture.")
-    require(re.search(r'<a class="fourcms-category-name" href="[^"]*action=editcat[^"]*">Fixture &amp; albums</a>', page)
+    edit_link = re.search(r'<a class="fourcms-category-name" href="([^"]*action=editcat[^"]*)">Fixture &amp; albums</a>', page)
+    require(edit_link
             and 'name="fourcms-category-actions"' in page and 'action=removecat' in page
             and 'action=ordercat' in page and 'cat_parent_id=' in page,
             "The category row lost its edit link or secondary actions.")
+    status, editor, _ = request("/admin/" + html.unescape(edit_link[1]).split("/")[-1])
+    heading = re.search(r'<header class="fourcms-acp-pagehead">(.*?)</header>', editor, re.S)
+    require(status == 200 and heading and '<h1 class="fourcms-acp-title">Fixture &amp; albums</h1>' in heading[1]
+            and re.search(r'<a href="[^"]*categories\.php\?action=modifycats[^"]*">Edit categories</a>', heading[1])
+            and 'id="category-details-heading">Name and description</h2>' in editor,
+            "The category editor lost its escaped record heading, overview breadcrumb or form section heading.")
     status, script, _ = request("/admin/fourcms-admin-categories.js")
     require(status == 200 and 'syncPositions' in script, "The category workspace script did not load.")
     status, guest, _ = request(route, jar="/tmp/categories-guest.cookies")
@@ -3203,8 +3210,12 @@ def check_categories(request, query, site, web, database, read_only):
             "Renaming changed the stored custom permission.")
 
     query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (9,{child},1);")
-    post("updatecat", fields | {"cat_id": str(alpha), "cat_name": title, "cat_parent_id": str(child), "cat_hits": "0"},
-         route + f"?action=editcat&cat_id={alpha}", 422)
+    draft = "Unsaved name after validation"
+    invalid = post("updatecat", fields | {"cat_id": str(alpha), "cat_name": draft, "cat_parent_id": str(child), "cat_hits": "0"},
+                   route + f"?action=editcat&cat_id={alpha}", 422)
+    saved_heading = re.search(r'<h1 class="fourcms-acp-title">([^<]+)</h1>', invalid)
+    require(saved_heading and html.unescape(saved_heading[1]) == title and FormValue("cat_name", invalid).value == draft,
+            "An invalid edit lost its saved record heading or the submitted draft.")
     require(query(f"SELECT cat_parent_id FROM fixture_categories WHERE cat_id={alpha};") == "0",
             "The category write introduced a parent cycle.")
     post("updatecat", fields | {"cat_id": str(child), "cat_name": "Category child", "cat_parent_id": str(beta),

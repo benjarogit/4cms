@@ -88,10 +88,16 @@ function fourcmsCategoryHref(string $route): string
     return fourcmsAdminEscape($site_sess->url($route, '&'));
 }
 
-function fourcmsCategoryHeader(): void
+function fourcmsCategoryHeader(?string $categoryName = null): void
 {
+    global $lang;
+    $page = $categoryName === null ? null : [
+        'title' => $categoryName,
+        'parentLabel' => $lang['nav_categories_edit'],
+        'parentRoute' => 'categories.php?action=modifycats',
+    ];
     show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js"></script>');
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void

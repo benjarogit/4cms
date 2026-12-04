@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Category editor heading and return link
+
+The category editor names the saved category in the page heading. The breadcrumb links to the category list. The form labels its first section Name and description and retains the category ID, upload shortcut and Cancel action. Validation redisplays unsaved values with the saved name in the heading, so the record remains identifiable.
+
+Chromium and Firefox checked the heading and keyboard return at 320 and 1440 pixels in light and dark modes, including the narrow page without JavaScript. The HTTP check covers a category name containing an ampersand. Both earlier integration revisions of the shared administration header transform to the current version. After backup, update the shared header and category editor together. Physical devices and screen readers remain open.
+
+Local evidence · `.local/evidence/category-heading-*`.
+
 Administration navigation stays reachable while scrolling
 
 The shared desktop navigation stays below the header while the page scrolls. In short windows the sidebar scrolls independently. Opening Moderation keeps the work area at its current position and the links reachable. On narrow screens the menu button stays at the top and opens the existing drawer. With scripts disabled, the narrow inline menu stays in the page flow so that it cannot obscure the main content.

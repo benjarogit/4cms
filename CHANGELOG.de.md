@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorie im Seitenkopf und Rückweg zur Übersicht
+
+Beim Bearbeiten steht der gespeicherte Kategoriename im Seitenkopf. Der Navigationspfad führt zur Kategorieübersicht zurück. Der erste Formularabschnitt heißt „Name und Beschreibung“. Kategorie-ID, Upload-Einstieg und „Abbrechen“ bleiben verfügbar. Bei Eingabefehlern zeigt das Formular die Entwurfswerte und der Seitenkopf nennt weiterhin den geöffneten Datensatz.
+
+Chromium und Firefox prüften Überschrift und Tastaturrückweg bei 320 und 1440 Pixeln im hellen und dunklen Design, einschließlich der schmalen Ansicht ohne JavaScript. Die HTTP-Prüfung deckt einen Kategorienamen mit kaufmännischem Und ab. Beide früheren Fassungen des gemeinsamen ACP-Seitenkopfs lassen sich aktualisieren. Nach einer Sicherung Seitenkopf und Kategorieeditor gemeinsam aktualisieren. Echte Geräte und Screenreader bleiben offen.
+
 ### ACP-Menü bleibt beim Scrollen erreichbar
 
 Die gemeinsame Desktop-Navigation bleibt beim Scrollen unter der Kopfzeile. In niedrigen Fenstern lässt sich die Seitenleiste unabhängig vom Inhalt scrollen. Beim Öffnen von „Moderation“ bleibt der Arbeitsbereich an seiner Position und die Links sind erreichbar. Auf schmalen Bildschirmen bleibt der Menüschalter oben sichtbar und öffnet das vorhandene Seitenmenü. Ohne Skript bleibt das aufgeklappte Menü auf schmalen Bildschirmen im Seitenfluss, damit es den Hauptinhalt nicht verdeckt.

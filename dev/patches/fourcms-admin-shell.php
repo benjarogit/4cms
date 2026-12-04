@@ -159,7 +159,8 @@ function fourcmsAdminIcon(string $name): void
     echo '<svg class="fourcms-acp-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">', $paths, '</svg>';
 }
 
-function fourcmsAdminOpen(): void
+/** @param array{title: string, parentLabel: string, parentRoute: string}|null $page */
+function fourcmsAdminOpen(?array $page = null): void
 {
     global $action, $lang, $site_sess, $user_info, $fourcmsSettingsPost;
 
@@ -273,9 +274,14 @@ function fourcmsAdminOpen(): void
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="<?= $home ?>"><?= $escape($overview) ?></a></li>
                         <li class="breadcrumb-item active"><?= $escape($currentGroup) ?></li>
+                        <?php if ($page !== null): ?>
+                            <li class="breadcrumb-item">
+                                <a href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $page['parentRoute'], '&')) ?>"><?= $escape($page['parentLabel']) ?></a>
+                            </li>
+                        <?php endif; ?>
                     </ol>
                 <?php endif; ?>
-                <h1 class="fourcms-acp-title"><?= $escape($currentLabel) ?></h1>
+                <h1 class="fourcms-acp-title"><?= $escape($page['title'] ?? $currentLabel) ?></h1>
             </header>
         <?php endif; ?>
 <?php

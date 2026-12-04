@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Kategorie im Seitenkopf und Rückweg zur Übersicht · Chromium und Firefox prüften den gespeicherten Namen, den Tastaturrückweg und die schmale Ansicht ohne JavaScript. Das Originalarchiv und beide früheren Integrationsstände ergeben dieselbe Fassung des gemeinsamen Seitenkopfs. Lokale Nachweise unter `.local/evidence/category-heading-*`.
+
 - Erreichbares ACP-Menü beim Scrollen · Chromium und Firefox prüfen die Moderationslinks nach dem Scrollen, die unabhängig scrollbare Seitenleiste im niedrigen Desktopfenster und den Menüschalter auf schmalen Bildschirmen. Dort bleiben Inline-Navigation und Sprunglink auch ohne Skript bedienbar. Lokale Nachweise unter `.local/evidence/acp-navigation-scroll-*`.
 
 - Sichtbarkeitsvorschau und Kategoriehinweise · Chromium und Firefox prüften Tastaturlinks, erhaltene ungespeicherte Eingaben und die Hinweise. Die DOM-Prüfung ohne Skript deckt gespeicherte Sichtbarkeit und ungültige Eingaben bei einer Neuanlage ab. Unter PHP 8.4.28 und 8.6.0 bestanden die schreibgeschützte Installation und Kontowiederherstellung. Unter PHP 8.5.13 bestanden die schreibbare Installation und Kontowiederherstellung. Nachweise unter `.local/evidence/category-permission-editor-*`.

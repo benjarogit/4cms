@@ -1,6 +1,6 @@
 {
   "path": "admin/admin_functions.php",
-  "after": "afbe3627b6735dbfff02eaee882fc48f81f687adfeb72a0040cf1473b6af6725",
+  "after": "27d9ebfd823ea2b787c7aaafb6aed191cf8422d272f37c7e3f77a6bc02b32eda",
   "inputs": {
     "0f00d64932795a50a81e093caf393e21ba34550261c326f81fea75b9304f5048": [
       {
@@ -16,7 +16,7 @@
       {
         "offset": 10254,
         "length": 182,
-        "text": "  <body<?= $onload ?>>\n<?php fourcmsAdminOpen();"
+        "text": "  <body<?= $onload ?>>\n<?php fourcmsAdminOpen($fourcmsPage);"
       },
       {
         "offset": 8529,
@@ -31,10 +31,15 @@
       {
         "offset": 6526,
         "length": 46,
-        "text": "require_once ROOT_PATH . 'admin/fourcms-admin-shell.php';\n\nfunction show_admin_header($headinsert = \"\") {"
+        "text": "require_once ROOT_PATH . 'admin/fourcms-admin-shell.php';\n\nfunction show_admin_header($headinsert = \"\", ?array $fourcmsPage = null) {"
       }
     ],
     "d86440500f94ae053bdb2c24bfe443086d834cb64d9dc9dd465b22523e33376c": [
+      {
+        "offset": 10577,
+        "length": 19,
+        "text": "fourcmsAdminOpen($fourcmsPage);"
+      },
       {
         "offset": 8826,
         "length": 73,
@@ -44,6 +49,23 @@
         "offset": 8672,
         "length": 0,
         "text": "    <script src=\"<?= ROOT_PATH ?>admin/fourcms-admin.js\"></script>\n"
+      },
+      {
+        "offset": 6585,
+        "length": 46,
+        "text": "function show_admin_header($headinsert = \"\", ?array $fourcmsPage = null) {"
+      }
+    ],
+    "afbe3627b6735dbfff02eaee882fc48f81f687adfeb72a0040cf1473b6af6725": [
+      {
+        "offset": 10571,
+        "length": 19,
+        "text": "fourcmsAdminOpen($fourcmsPage);"
+      },
+      {
+        "offset": 6585,
+        "length": 46,
+        "text": "function show_admin_header($headinsert = \"\", ?array $fourcmsPage = null) {"
       }
     ]
   }

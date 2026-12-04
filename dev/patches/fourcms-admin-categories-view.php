@@ -639,7 +639,7 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
     ];
     $groups[] = array_diff(array_keys($permissions), ...$groups);
     $action = $editing ? 'updatecat' : 'savecat';
-    fourcmsCategoryHeader();
+    fourcmsCategoryHeader($editing ? $rows[$id]['cat_name'] : null);
     ?>
     <div class="fourcms-categories">
         <?php if ($errors !== []): ?>
@@ -656,7 +656,7 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
             <?php if ($editing): ?><input type="hidden" name="cat_id" value="<?= $id ?>"><?php endif; ?>
             <section class="card" aria-labelledby="category-details-heading">
                 <div class="card-header">
-                    <h2 class="card-title" id="category-details-heading"><?= $escape($editing ? $rows[$id]['cat_name'] : $labels['details']) ?></h2>
+                    <h2 class="card-title" id="category-details-heading"><?= $escape($labels['details']) ?></h2>
                     <?php if ($editing): ?>
                         <span class="fourcms-category-id ms-auto">#<?= $id ?></span>
                         <a class="btn" href="<?= fourcmsCategoryHref('images.php?action=addimages&cat_id=' . $id) ?>#image-create-batch">
