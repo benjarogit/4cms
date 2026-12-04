@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show home-card Lightbox feedback beside the originating shelf
+
+Saving or removing a media item on **Top images** or **New images** returns to a status message beside that shelf and focuses it. Confirmation remains associated with the submitted action and appears once, including when multiple actions are pending. The add confirmation can open the Lightbox directly. Update the home and media-rendering patches, the home template and the Lightbox handler together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the home shelf after opening a media card
 
 A direct link from **New images** or **Top images** keeps that shelf's sequence on the detail page. The return link leads to the shelf heading on the home page. Lightbox actions keep the same context. If a media edit makes the item unavailable, the receipt leads back to the shelf. Update the home and detail patches, home template and shared gallery handlers together. [Validation](docs/PROJECT-STATUS.md)

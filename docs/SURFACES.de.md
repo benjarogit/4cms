@@ -306,6 +306,8 @@ Die Vorschau **Neue Bilder** und ihre vollständige Trefferliste verwenden diese
 
 Direkte Medienlinks von der Startseite behalten ihre Rubrikreihenfolge und bieten einen Rückweg zur Überschrift der Rubrik. Das gilt auch beim Blättern in ein anderes Album und bei Aktionen auf der Detailseite. Die vorhandenen Links zu vollständigen Listen öffnen weiterhin ihre Kataloge. Die Aufteilung knüpft an hervorgehobene Inhalte, Rubriken und Kataloge bei AnkerGames an. PortWatch ordnet Navigation und Status dem jeweiligen Abschnitt zu. [AnkerGames-Startseite](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
 
+Leuchtkasten-Aktionen auf der Startseite führen zu einer fokussierbaren Bestätigung an der Rubrik der Karte. Der einmalige Beleg bindet die Rückmeldung an diese Rubrik. AnkerGames ordnet Aktionen dem jeweiligen Eintrag zu. PortWatch zeigt kurze Statusmeldungen beim zugehörigen Inhalt. Eine direkt vergleichbare Speicheraktion auf den Referenz-Startseiten bleibt ungeprüft. [AnkerGames-Startseite](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
+
 **Galeriedetail · Aktionen und Beschreibung**
 
 Die zuvor betrachtete Detailseite von AnkerGames bündelt die Hauptaktion beim Inhalt, die Statusansicht von PortWatch gruppiert entscheidende Informationen vor den ergänzenden Daten. Die 4cms-Detailseite setzt das mit Aktionen am Medium, einem eigenständigen Beschreibungsabschnitt und nachgeordneten Metadaten um. Für Medien ohne Beschreibung oder ohne erlaubte Aktionen entfallen die betreffenden Bereiche.

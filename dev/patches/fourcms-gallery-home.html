@@ -34,6 +34,13 @@
     <a href="{url_search}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 6 6M7 10h6m-3-3v6"/></svg>{lang_advanced_search}</a>
   </nav>
 
+  {if fourcms_lightbox_popular_message}
+  <div class="fourcms-gallery-message fourcms-lightbox-feedback" id="fourcms-lightbox-feedback" tabindex="-1">
+    <span role="status">{fourcms_lightbox_popular_message}</span>
+    {if fourcms_lightbox_open}<a href="{url_lightbox}">{fourcms_lightbox_open}</a>{endif fourcms_lightbox_open}
+  </div>
+  {endif fourcms_lightbox_popular_message}
+
   {if fourcms_gallery_popular_images}
   <section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-popular">
     <div class="fourcms-gallery-section-heading">
@@ -43,6 +50,13 @@
     {fourcms_gallery_popular_images}
   </section>
   {endif fourcms_gallery_popular_images}
+
+  {if fourcms_lightbox_latest_message}
+  <div class="fourcms-gallery-message fourcms-lightbox-feedback" id="fourcms-lightbox-feedback" tabindex="-1">
+    <span role="status">{fourcms_lightbox_latest_message}</span>
+    {if fourcms_lightbox_open}<a href="{url_lightbox}">{fourcms_lightbox_open}</a>{endif fourcms_lightbox_open}
+  </div>
+  {endif fourcms_lightbox_latest_message}
 
   <section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-latest">
     <div class="fourcms-gallery-section-heading">

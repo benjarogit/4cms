@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Leuchtkasten-Rückmeldung an der Startseitenrubrik
+
+Nur die Startseite berücksichtigt die beiden Rubriken aus dem Kartenformular. Die Berechtigungsprüfung und CSRF-Validierung gelten für den POST. Sein Beleg ist an Zieladresse und Konto gebunden. Ein passender Beleg zeigt die Rückmeldung an der Rubrik statt im Kopfbereich. Ist die Top-Rubrik inzwischen leer, erscheint ihre Rückmeldung bei der Startseitennavigation. Der Sprunganker setzt den Fokus auch ohne JavaScript auf die Meldung. Nachweise unter `.local/evidence/home-card-lightbox-*`.
+
 Direktlinks aus Startseitenrubriken
 
 Die Galerie akzeptiert die beiden bekannten Rubrikenkennungen. Top-Bilder setzt die globale Aufrufrangliste voraus. Die Abfragen für die Blätterlinks wenden dieselben Grenzen und Sichtbarkeitsregeln wie die Rubriken an. Der Rücklink führt zum passenden festen Anker. Ist die Top-Rubrik inzwischen leer, sitzt ihr Anker bei der Startseitennavigation. Weiterleitungen im Leuchtkasten und Bearbeitungsbelege verwenden denselben geprüften Ursprung. Spotlight-Links öffnen die Mediendetails weiterhin im normalen Albumkontext. Nachweise unter `.local/evidence/home-card-origin-*`.

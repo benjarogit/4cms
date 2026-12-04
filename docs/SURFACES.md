@@ -284,6 +284,8 @@ The **New images** preview and its complete gallery list share the recency perio
 
 Direct home shelf cards retain the sequence and provide an explicit return to the shelf heading. This applies when a neighbor belongs to a different album and after a detail action. The existing links to complete lists still open their catalogues. The arrangement follows the division between featured entries, shelves and complete lists on AnkerGames. PortWatch groups navigation and status with the section they refer to. [AnkerGames home](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
 
+Home Lightbox actions return to a focusable confirmation alongside the shelf that supplied the card. The one-time receipt prevents another shelf from displaying its confirmation. AnkerGames keeps actions associated with their entries. PortWatch groups short status messages with the relevant content. A directly comparable save action on the reference home pages remains unverified. [AnkerGames home](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
+
 **Gallery detail · actions and description**
 
 The previously reviewed AnkerGames detail page groups the primary action with the content. PortWatch places the information needed first before supporting data. The 4cms detail page puts actions alongside the media and gives the description a separate section before metadata. Each section appears only when the corresponding content or action is available.

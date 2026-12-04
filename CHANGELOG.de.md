@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Leuchtkasten-Aktionen an der Startseitenrubrik bestätigen
+
+Beim Speichern oder Entfernen eines Mediums unter **Top-Bilder** oder **Neue Bilder** erscheint die Rückmeldung an der jeweiligen Rubrik und erhält den Tastaturfokus. Jede Bestätigung gehört zur ausgelösten Aktion und erscheint einmal, auch wenn mehrere Rückmeldungen offen sind. Nach dem Hinzufügen lässt sich der Leuchtkasten direkt öffnen. Startseitenpatch, Medienrenderer, Startseitenvorlage und Leuchtkasten gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Von der Detailansicht zur passenden Startseitenrubrik zurückkehren
 
 Ein Direktlink aus **Neue Bilder** oder **Top-Bilder** übernimmt die Reihenfolge der Rubrik in die Detailansicht. Der Rücklink führt zur passenden Überschrift auf der Startseite. Aktionen im Leuchtkasten erhalten diesen Kontext. Ist ein Medium nach einer Bearbeitung nicht mehr sichtbar, führt der Beleg zurück zur Rubrik. Startseiten- und Detailpatch, Startseitenvorlage und gemeinsame Galeriehandler zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

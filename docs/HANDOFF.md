@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Lightbox feedback on home shelves
+
+Only the home route accepts the two shelf values from the card form. The POST uses the existing permissions and CSRF validation. Its receipt remains keyed to the exact destination and account. A matched receipt sends the status to the home template and suppresses the generic header message. The popular shelf status stays near the discovery navigation if the shelf has emptied. The fragment focuses the status without JavaScript. Evidence under `.local/evidence/home-card-lightbox-*`.
+
 Direct links from home shelves
 
 Only the two known home shelf identifiers are accepted, with the popular shelf requiring the global view ranking. Neighbor queries use the shelf limits and visibility rules. The home return resolves to the corresponding fixed fragment. If the popular shelf has become empty, its anchor moves to the discovery navigation. Lightbox redirects and contributor receipts reuse the validated origin. Spotlight links continue to open the media detail in its normal album context. Evidence under `.local/evidence/home-card-origin-*`.

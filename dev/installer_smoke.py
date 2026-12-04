@@ -2717,6 +2717,38 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 and 'class="fourcms-detail-previous"' not in first_detail
                 and 'class="fourcms-detail-search-return"' in first_detail,
                 "The detail must follow the order of the new-images list and retain its return link.")
+        notices = []
+        for shelf, action, message in (
+            ("latest", "addtolightbox", "Added to your lightbox."),
+            ("popular", "removefromlightbox", "Removed from your lightbox."),
+        ):
+            status, signed_home, _ = request("/")
+            area = re.search(rf'<section[^>]*aria-labelledby="fourcms-gallery-{shelf}">.*?</section>', signed_home, re.S)
+            form = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]*)"[^>]*>'
+                             r'(?:(?!</form>).)*?name="id" value="1813"(?:(?!</form>).)*?</form>', area[0], re.S) if area else None
+            require(status == 200 and form and FormValue("action", form[0]).value == action
+                    and FormValue("lightbox_shelf", form[0]).value == shelf,
+                    "The home card did not offer the correct action with its shelf identifier.")
+            status, _, location = request(urljoin("/", html.unescape(form[1])), {
+                "id": "1813", "action": action, "lightbox_shelf": shelf, "__csrf": FormValue("__csrf", form[0]).value,
+            }, header="location")
+            returned = urlsplit(location)
+            args = parse_qs(returned.query)
+            require(status == 302 and returned.path == "/index.php" and returned.fragment == "fourcms-lightbox-feedback"
+                    and args.get("lightbox_shelf") == [shelf] and re.fullmatch(r"[a-f0-9]{24}", args.get("lightbox_receipt", [""])[0]),
+                    "The home action redirected away from its shelf.")
+            notices.append((shelf, message, returned.path + "?" + returned.query))
+        for shelf, message, returned in reversed(notices):
+            other_shelf = "latest" if shelf == "popular" else "popular"
+            different = returned.replace(f"lightbox_shelf={shelf}", f"lightbox_shelf={other_shelf}")
+            require('id="fourcms-lightbox-feedback"' not in request(different)[1],
+                    "A receipt should not appear in a different shelf.")
+            status, receipt_home, _ = request(returned)
+            require(status == 200 and receipt_home.count('id="fourcms-lightbox-feedback"') == 1
+                    and re.search(rf'id="fourcms-lightbox-feedback" tabindex="-1">\s*<span role="status">{re.escape(message)}</span>'
+                                  rf'.*?</div>\s*<section[^>]*aria-labelledby="fourcms-gallery-{shelf}"', receipt_home, re.S)
+                    and 'id="fourcms-lightbox-feedback"' not in request(returned)[1],
+                    "The correct home receipt should appear once, just before the originating shelf.")
     finally:
         query("UPDATE fixture_images SET image_date=CASE image_id WHEN 1811 THEN 1700000010 ELSE 1700000005 END "
               "WHERE image_id IN (1811,1813);")

@@ -1,12 +1,12 @@
 {
   "path": "index.php",
-  "after": "eeea355fb0e0d2ad0336ce1030aadc01421613f0149234955503ab56cd3b11f7",
+  "after": "2b6aa23df3c6676f29f642edd8c22205a5f04ead82b6f509c0bc72abe7996fdf",
   "inputs": {
     "2951048f32312499e1d965a576495d7c269875362c2a9519f47eb8c5691863f6": [
       {
         "offset": 5133,
         "length": 19,
-        "text": "if ($fourcmsHome) {\n  $previews = [];\n  $renderImageGrid = static function ($images, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    return $items === '' ? '' : '<ul class=\"fourcms-gallery-grid\" role=\"list\">' . $items . '</ul>';\n  };\n  $new_images = $renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: '<p class=\"fourcms-gallery-empty\">' . $lang['no_new_images'] . '</p>';\n  [, $rankedCategories] = fourcmsRankingScope(0, '');\n  $popular = $site_db->query($sql . ' AND i.cat_id IN (' . implode(',', $rankedCategories ?: [0])\n    . ') AND i.image_hits > 0 ORDER BY i.image_hits DESC, i.image_name ASC, i.image_id ASC LIMIT 8');\n  $labels = match ($config['language_dir']) {\n    'deutsch' => ['Galerie entdecken', 'Zur Rangliste', 'Alle neuen Bilder'],\n    'spanish' => ['Explorar la galer\u00eda', 'Ver clasificaci\u00f3n', 'Ver todas las novedades'],\n    default => ['Explore gallery', 'View ranking', 'View all new images'],\n  };\n  $popularImages = $renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),\n    'fourcms_gallery_discovery_label' => $labels[0],\n    'fourcms_gallery_popular_link' => $labels[1],\n    'fourcms_gallery_latest_link' => $labels[2],\n  ]);\n} elseif (!$num_rows)  {\n"
+        "text": "if ($fourcmsHome) {\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    return $items === '' ? '' : '<ul class=\"fourcms-gallery-grid\" role=\"list\">' . $items . '</ul>';\n  };\n  $new_images = $renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: '<p class=\"fourcms-gallery-empty\">' . $lang['no_new_images'] . '</p>';\n  [, $rankedCategories] = fourcmsRankingScope(0, '');\n  $popular = $site_db->query($sql . ' AND i.cat_id IN (' . implode(',', $rankedCategories ?: [0])\n    . ') AND i.image_hits > 0 ORDER BY i.image_hits DESC, i.image_name ASC, i.image_id ASC LIMIT 8');\n  $labels = match ($config['language_dir']) {\n    'deutsch' => ['Galerie entdecken', 'Zur Rangliste', 'Alle neuen Bilder'],\n    'spanish' => ['Explorar la galer\u00eda', 'Ver clasificaci\u00f3n', 'Ver todas las novedades'],\n    default => ['Explore gallery', 'View ranking', 'View all new images'],\n  };\n  $popularImages = $renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),\n    'fourcms_gallery_discovery_label' => $labels[0],\n    'fourcms_gallery_popular_link' => $labels[1],\n    'fourcms_gallery_latest_link' => $labels[2],\n  ]);\n} elseif (!$num_rows)  {\n"
       },
       {
         "offset": 4863,
@@ -23,12 +23,12 @@
       {
         "offset": 5719,
         "length": 32,
-        "text": "    return $items === '' ? '' : '<ul class=\"fourcms-gallery-grid\" role=\"list\">' . $items . '</ul>';\n  };\n  $new_images = $renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: '<p class=\"fourcms-gallery-empty\">' . $lang['no_new_images'] . '</p>';\n  [, $rankedCategories] = fourcmsRankingScope(0, '');\n  $popular = $site_db->query($sql . ' AND i.cat_id IN (' . implode(',', $rankedCategories ?: [0])\n    . ') AND i.image_hits > 0 ORDER BY i.image_hits DESC, i.image_name ASC, i.image_id ASC LIMIT 8');\n  $labels = match ($config['language_dir']) {\n    'deutsch' => ['Galerie entdecken', 'Zur Rangliste', 'Alle neuen Bilder'],\n    'spanish' => ['Explorar la galer\u00eda', 'Ver clasificaci\u00f3n', 'Ver todas las novedades'],\n    default => ['Explore gallery', 'View ranking', 'View all new images'],\n  };\n  $popularImages = $renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),\n    'fourcms_gallery_discovery_label' => $labels[0],\n    'fourcms_gallery_popular_link' => $labels[1],\n    'fourcms_gallery_latest_link' => $labels[2],\n  ]);\n"
+        "text": "    return $items === '' ? '' : '<ul class=\"fourcms-gallery-grid\" role=\"list\">' . $items . '</ul>';\n  };\n  $new_images = $renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: '<p class=\"fourcms-gallery-empty\">' . $lang['no_new_images'] . '</p>';\n  [, $rankedCategories] = fourcmsRankingScope(0, '');\n  $popular = $site_db->query($sql . ' AND i.cat_id IN (' . implode(',', $rankedCategories ?: [0])\n    . ') AND i.image_hits > 0 ORDER BY i.image_hits DESC, i.image_name ASC, i.image_id ASC LIMIT 8');\n  $labels = match ($config['language_dir']) {\n    'deutsch' => ['Galerie entdecken', 'Zur Rangliste', 'Alle neuen Bilder'],\n    'spanish' => ['Explorar la galer\u00eda', 'Ver clasificaci\u00f3n', 'Ver todas las novedades'],\n    default => ['Explore gallery', 'View ranking', 'View all new images'],\n  };\n  $popularImages = $renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),\n    'fourcms_gallery_discovery_label' => $labels[0],\n    'fourcms_gallery_popular_link' => $labels[1],\n    'fourcms_gallery_latest_link' => $labels[2],\n  ]);\n"
       },
       {
         "offset": 5278,
         "length": 435,
-        "text": "if ($fourcmsHome) {\n  $previews = [];\n  $renderImageGrid = static function ($images, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+        "text": "if ($fourcmsHome) {\n  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {\n    $items = '';\n    while ($image = $site_db->fetch_array($images)) {\n      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
       },
       {
         "offset": 4989,
@@ -45,7 +45,7 @@
       {
         "offset": 6384,
         "length": 101,
-        "text": "  $popularImages = $renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),"
+        "text": "  $popularImages = $renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),"
       },
       {
         "offset": 6134,
@@ -60,17 +60,17 @@
       {
         "offset": 5855,
         "length": 48,
-        "text": "$renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
       },
       {
         "offset": 5618,
         "length": 48,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>'"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
         "offset": 5467,
         "length": 79,
-        "text": "  $previews = [];\n  $renderImageGrid = static function ($images, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+        "text": "  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
         "offset": 5289,
@@ -87,7 +87,7 @@
       {
         "offset": 6392,
         "length": 101,
-        "text": "  $popularImages = $renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),"
+        "text": "  $popularImages = $renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular');\n  $site_template->register_vars([\n    'fourcms_gallery_popular_images' => $popularImages,\n    'fourcms_gallery_previews' => implode('', $previews),\n    'fourcms_gallery_previous' => rtrim($lang['prev_image'], ': '),\n    'fourcms_gallery_next' => rtrim($lang['next_image'], ': '),"
       },
       {
         "offset": 6142,
@@ -102,17 +102,17 @@
       {
         "offset": 5863,
         "length": 48,
-        "text": "$renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
       },
       {
         "offset": 5626,
         "length": 48,
-        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>'"
+        "text": "      if (count($previews) < 6 && !isset($previews[$image['image_id']])) {\n        show_image($image);\n        $previews[$image['image_id']] = $site_template->parse_template('random_image');\n      }\n      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
         "offset": 5475,
         "length": 79,
-        "text": "  $previews = [];\n  $renderImageGrid = static function ($images, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+        "text": "  $previews = [];\n  $renderImageGrid = static function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
         "offset": 5297,
@@ -134,7 +134,7 @@
       {
         "offset": 6656,
         "length": 26,
-        "text": "$renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular')"
+        "text": "$renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular')"
       },
       {
         "offset": 6343,
@@ -149,12 +149,12 @@
       {
         "offset": 6064,
         "length": 48,
-        "text": "$renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
       },
       {
         "offset": 5853,
         "length": 22,
-        "text": "      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>'"
+        "text": "      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
         "offset": 5656,
@@ -164,7 +164,7 @@
       {
         "offset": 5521,
         "length": 63,
-        "text": "function ($images, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+        "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
         "offset": 5297,
@@ -186,7 +186,7 @@
       {
         "offset": 6673,
         "length": 26,
-        "text": "$renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular')"
+        "text": "$renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular')"
       },
       {
         "offset": 6360,
@@ -201,12 +201,12 @@
       {
         "offset": 6064,
         "length": 48,
-        "text": "$renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
       },
       {
         "offset": 5853,
         "length": 22,
-        "text": "      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>'"
+        "text": "      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
         "offset": 5656,
@@ -216,7 +216,7 @@
       {
         "offset": 5521,
         "length": 63,
-        "text": "function ($images, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+        "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
         "offset": 5297,
@@ -233,7 +233,7 @@
       {
         "offset": 6629,
         "length": 26,
-        "text": "$renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular')"
+        "text": "$renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular')"
       },
       {
         "offset": 6183,
@@ -243,12 +243,12 @@
       {
         "offset": 6064,
         "length": 48,
-        "text": "$renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())\n    ?: "
       },
       {
         "offset": 5853,
         "length": 22,
-        "text": "      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>'"
+        "text": "      if ($cutoff !== null && (int) $image['image_date'] < $cutoff) {\n        continue;\n      }\n      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
         "offset": 5656,
@@ -258,7 +258,7 @@
       {
         "offset": 5521,
         "length": 63,
-        "text": "function ($images, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+        "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
         "offset": 5297,
@@ -275,7 +275,7 @@
       {
         "offset": 6763,
         "length": 26,
-        "text": "$renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular')"
+        "text": "$renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular')"
       },
       {
         "offset": 6317,
@@ -285,12 +285,12 @@
       {
         "offset": 6181,
         "length": 57,
-        "text": "$renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())"
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())"
       },
       {
         "offset": 5970,
         "length": 22,
-        "text": "      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>'"
+        "text": "      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
         "offset": 5677,
@@ -300,7 +300,7 @@
       {
         "offset": 5521,
         "length": 39,
-        "text": "function ($images, string $detailArgs, ?int $cutoff = null)"
+        "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null)"
       },
       {
         "offset": 5297,
@@ -317,7 +317,7 @@
       {
         "offset": 6765,
         "length": 26,
-        "text": "$renderImageGrid($popular, '&amp;from_rank=hits&amp;from_home=popular')"
+        "text": "$renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular')"
       },
       {
         "offset": 6319,
@@ -327,12 +327,12 @@
       {
         "offset": 6183,
         "length": 57,
-        "text": "$renderImageGrid($result, '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())"
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest', fourcmsGalleryNewMediaCutoff())"
       },
       {
         "offset": 5972,
         "length": 22,
-        "text": "      show_image($image, '', 1, 0, $detailArgs);\n      $items .= '<li>'"
+        "text": "      show_image($image, '', 1, 0, $detailArgs, $shelf);\n      $items .= '<li>'"
       },
       {
         "offset": 5679,
@@ -342,12 +342,34 @@
       {
         "offset": 5523,
         "length": 39,
-        "text": "function ($images, string $detailArgs, ?int $cutoff = null)"
+        "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null)"
       },
       {
         "offset": 4388,
         "length": 83,
         "text": "fourcmsGalleryHomeLatestLimit()"
+      }
+    ],
+    "eeea355fb0e0d2ad0336ce1030aadc01421613f0149234955503ab56cd3b11f7": [
+      {
+        "offset": 6932,
+        "length": 71,
+        "text": "$renderImageGrid($popular, 'popular', '&amp;from_rank=hits&amp;from_home=popular')"
+      },
+      {
+        "offset": 6202,
+        "length": 50,
+        "text": "$renderImageGrid($result, 'latest', '&amp;from_home=latest',"
+      },
+      {
+        "offset": 5948,
+        "length": 42,
+        "text": "show_image($image, '', 1, 0, $detailArgs, $shelf);"
+      },
+      {
+        "offset": 5471,
+        "length": 59,
+        "text": "function ($images, string $shelf, string $detailArgs, ?int $cutoff = null)"
       }
     ]
   }
