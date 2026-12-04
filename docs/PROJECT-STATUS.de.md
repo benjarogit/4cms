@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Tastaturbedienung der Einstellungssuche · Chromium und Firefox prüfen bei 320 und 1080 Pixeln die Pfeiltasten, das Leeren der Suche, den Fokus auf die gewählte Option im selben Abschnitt und den Sprung zum Feld im anderen Abschnitt in derselben Sprache. Der synthetische Suchtest prüft ungespeicherte Eingaben bei 320 und 1100 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 liefern die Einstellungsseiten und das geprüfte Skript aus. Nachweise unter `.local/evidence/settings-keyboard-*`.
+
 - Aktiver Menüpunkt in niedrigen ACP-Fenstern · Chromium und Firefox reproduzieren den zuvor verdeckten Eintrag „Konten und Sitzungen“ bei 1080 × 360 Pixeln. Sie prüfen seine Sichtbarkeit bei unveränderter Dokumentposition und ohne Fokuswechsel. Derselbe Test prüft die exakt erhaltene Dokumentposition in beiden Richtungen des Layoutwechsels nach dem Scrollen im Arbeitsbereich. Die bestehende Prüfreihe deckt die gemerkte Position im kompakten Menü und die native Navigation ohne Skript ab. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die gemeinsamen ACP-Einstiege. Nachweise unter `.local/evidence/acp-nav-current-*`.
 
 - Fokus auf Ranglistenergebnisse · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Eintragszahlen, Filterlinks, nicht verfügbare Kategorien und die Detailnavigation. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Tastaturfokus nach Kennzahlwechsel, Kategorieauswahl und Rückkehr zu allen Kategorien, einschließlich leerer Ergebnisse und erhaltener Sprache. Firefox läuft ohne JavaScript. Chromium prüft außerdem die berechnete Beschreibung des Leerzustands. Nachweise unter `.local/evidence/ranking-results-navigation-*`.

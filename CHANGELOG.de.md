@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Treffer der Einstellungssuche mit der Tastatur durchgehen
+
+Mit Pfeil nach unten gelangt man aus dem Suchfeld zum ersten Treffer. Die Pfeiltasten wechseln zwischen sichtbaren Treffern. Pfeil nach oben führt vom ersten Treffer zurück ins Suchfeld. Enter öffnet das gewählte Feld auch in einem anderen Abschnitt. Escape leert die Suche und setzt den Fokus zurück. Damit lässt sich die Einstellungssuche wie die ACP-Seitensuche bedienen. Das versionierte Integrationsmanifest aktualisiert das 4cms-Einstellungsskript. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Aktuellen ACP-Menüpunkt in niedrigen Desktopfenstern anzeigen
 
 Beim Öffnen einer ACP-Seite bewegt sich die Desktop-Seitenleiste bei Bedarf zum aktiven Eintrag. Der Arbeitsbereich und der Tastaturfokus bleiben an ihrer Stelle. Das kompakte Menü merkt sich seine Scrollposition beim erneuten Öffnen. Auch beim Layoutwechsel bleibt der Arbeitsbereich an seiner Scrollposition. Gemeinsames ACP-Skript und Stylesheet aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Settings search keyboard navigation · Chromium and Firefox at 320 and 1080 pixels exercise the arrow keys, clearing the search, focusing the selected radio in the same section and opening the exact field in another section with the locale retained. The synthetic finder checks unsaved input at 320 and 1100 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 serve the settings routes and verified asset. Evidence under `.local/evidence/settings-keyboard-*`.
+
 - Active desktop ACP navigation · Chromium and Firefox reproduce the previously offscreen Accounts and sessions link at 1080 × 360 pixels and verify its visibility without moving page scroll or focus. The same test verifies unchanged document scroll offsets in both directions of the compact breakpoint after scrolling the work area. The existing navigation suite checks compact drawer restoration and native navigation without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 check the shared administration entry points. Evidence under `.local/evidence/acp-nav-current-*`.
 
 - Ranking result focus · PHP 8.4.28, 8.5.13 and 8.6.0 check result counts, filter links, unavailable scopes and ranking detail navigation. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard focus after metric, category and reset actions, including empty results and retained locale. Firefox runs with scripts disabled. Chromium also checks the computed empty-state description. Evidence under `.local/evidence/ranking-results-navigation-*`.

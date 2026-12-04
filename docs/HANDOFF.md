@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Keyboard navigation in the settings finder
+
+The finder moves focus between native links for visible results and the search input. Native link activation retains same-section fragment handling, selected radio focus and cross-section navigation. Browser coverage exercises both destinations and the existing synthetic finder test covers unsaved changes. The manifest creates the original 4cms asset on fresh installations and recognizes the previous installed digest. Evidence under `.local/evidence/settings-keyboard-*`.
+
 Active ACP navigation in short windows
 
 The shared script finds the current link or active group heading and adjusts only the navigation scroll container. Desktop initialization reveals an offscreen active entry without focusing it. Breakpoint focus transfers prevent page scroll, and the enhanced navigation stays out of normal document flow while moving into the drawer. The initial compact drawer opening centers the active entry. Reopening retains the drawer's recorded position. The native disclosure remains usable with scripts disabled. Evidence under `.local/evidence/acp-nav-current-*`.

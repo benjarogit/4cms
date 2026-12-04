@@ -48,13 +48,28 @@
     input.addEventListener("input", search);
     clear.addEventListener("click", reset);
     finder.addEventListener("keydown", event => {
-        if (event.isComposing) return;
+        if (event.isComposing || event.defaultPrevented ||
+            event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         if (event.key === "Escape" && input.value) {
             event.preventDefault();
             reset();
-        } else if (event.target === input && event.key === "Enter") {
+            return;
+        }
+
+        const fromInput = event.target === input && ["ArrowDown", "Enter"].includes(event.key);
+        const fromResult = list.contains(event.target) && ["ArrowDown", "ArrowUp"].includes(event.key);
+        if (!fromInput && !fromResult) return;
+
+        const matches = [...list.querySelectorAll("li:not([hidden]) a")];
+        if (fromInput) {
+            if (!matches.length) return;
             event.preventDefault();
-            list.querySelector("li:not([hidden]) a")?.focus();
+            matches[0].focus();
+        } else {
+            event.preventDefault();
+            const position = matches.indexOf(event.target);
+            if (event.key === "ArrowDown") matches[position + 1]?.focus();
+            else (matches[position - 1] || input).focus();
         }
     });
     list.addEventListener("click", event => {

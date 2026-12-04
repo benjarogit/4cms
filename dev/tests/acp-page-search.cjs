@@ -3,6 +3,57 @@ const assert = require("node:assert/strict");
 const playwright = require("playwright-core");
 const { base, signIn, closeAccountPage } = require("./acp-session.cjs");
 
+async function checkSettingsKeyboard(browser, width) {
+    const page = await browser.newPage({ viewport: { width, height: 720 } });
+    page.setDefaultTimeout(5000);
+    try {
+        await signIn(page, "deutsch");
+        await page.goto(base + "settings.php?action=modifysettings&l=deutsch");
+        const query = page.locator("#settings-query");
+        const matches = page.locator("#settings-matches li:not([hidden]) a");
+        const focused = () => page.evaluate(() => document.activeElement?.getAttribute("href") ??
+            document.activeElement?.id);
+
+        await query.fill("smtp");
+        assert(await matches.count() > 2);
+        const first = await matches.nth(0).getAttribute("href");
+        const second = await matches.nth(1).getAttribute("href");
+        await query.press("ArrowDown");
+        assert.equal(await focused(), first);
+        await page.keyboard.press("ArrowDown");
+        assert.equal(await focused(), second);
+        await page.keyboard.press("ArrowUp");
+        assert.equal(await focused(), first);
+        await page.keyboard.press("ArrowUp");
+        assert.equal(await focused(), "settings-query");
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Escape");
+        assert.equal(await focused(), "settings-query");
+        assert.equal(await query.inputValue(), "");
+        assert(!await page.locator("#settings-matches").isVisible());
+
+        await query.fill("smtp");
+        await query.press("ArrowDown");
+        assert.equal(await focused(), "#settings-use_smtp");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => document.activeElement.matches("#settings-use_smtp input:checked"));
+
+        await query.fill("auto thumbnail quality");
+        assert.equal(await matches.count(), 1);
+        await query.press("ArrowDown");
+        const remote = await matches.first().getAttribute("href");
+        await page.keyboard.press("ArrowDown");
+        assert.equal(await focused(), remote);
+        await page.keyboard.press("Enter");
+        await page.waitForURL(url => url.searchParams.get("section") === "uploads" &&
+            url.searchParams.get("l") === "deutsch" && url.hash === "#settings-auto_thumbnail_quality");
+        await page.waitForFunction(() => document.activeElement.id === "settings-auto_thumbnail_quality");
+        console.log(width, "settings finder skips filtered entries and focuses local and remote controls");
+    } finally {
+        await closeAccountPage(page);
+    }
+}
+
 async function checkDesktopCurrentNavigation(browser) {
     const page = await browser.newPage({ viewport: { width: 1080, height: 360 } });
     page.setDefaultTimeout(5000);
@@ -366,6 +417,8 @@ async function check(browser, lang, label, scheme) {
             for (const scheme of ["light", "dark"]) await check(browser, lang, label, scheme);
         }
         await checkDesktopCurrentNavigation(browser);
+        await checkSettingsKeyboard(browser, 1080);
+        await checkSettingsKeyboard(browser, 320);
         await checkScrolledNavigation(browser, { width: 1440, height: 768 }, true);
         await checkScrolledNavigation(browser, { width: 980, height: 480 }, false);
         await checkScrolledNavigation(browser, { width: 390, height: 720 }, true);

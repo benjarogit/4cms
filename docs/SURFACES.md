@@ -20,6 +20,8 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**ACP settings search.** CrozzTube ACP’s Website Configuration groups fields under visible headings such as Branding and Typography and shows the global search separately. Its visible configuration screen has no matching field finder. The WoltLab ACP URL opened its login screen. The authenticated settings comparison remains open. For keyboard navigation within field results, 4cms follows its existing ACP page search. The result retains its section name and opens the actual setting in either section. Browser evidence covers 320 and 1080 pixels. [CrozzTube ACP](https://crozztube.local:8443/admin/website-configuration) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/)
+
 **Joint review · image tags**
 
 1. **Entry and removal · keep as implemented.** The owner confirmed the removable chips and current entry behaviour on 4 December 2026 after trying the input. Enter or a comma completes a keyword. Spaces preserve phrases such as “blue hour”. Chromium verified published and pending ACP edits, batch creation, gallery upload and contributor edits at 320, 918 and 1440 pixels. The gallery upload also passed the comma-separated fallback check with JavaScript disabled. These browser checks submitted no media changes.

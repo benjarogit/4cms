@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Tastaturbedienung der Einstellungssuche
+
+Die Suche verschiebt den Fokus zwischen den sichtbaren Trefferlinks und dem Suchfeld. Die normalen Links behalten den Sprung zum Feld im selben oder in einem anderen Abschnitt bei. Bei einer Optionsgruppe erhält die ausgewählte Option den Fokus. Die Browsertests prüfen beide Wege. Der synthetische Suchtest prüft außerdem ungespeicherte Eingaben. Das Manifest legt die von 4cms stammende Datei bei einer frischen Installation an und erkennt den Hash der vorherigen Fassung. Nachweise unter `.local/evidence/settings-keyboard-*`.
+
 Aktiver ACP-Menüpunkt in niedrigen Fenstern
 
 Das gemeinsame Skript ermittelt den aktiven Link oder die aktuelle Gruppenüberschrift und bewegt ausschließlich den Scrollbereich der Navigation. Beim Desktop-Einstieg wird ein Eintrag außerhalb des Sichtfelds sichtbar, ohne den Fokus zu verschieben. Beim Layoutwechsel bleibt die erweiterte Navigation bis zum Wechsel in den Drawer außerhalb des Seitenflusses. Die Fokusübergabe verschiebt den Arbeitsbereich nicht. Beim ersten Öffnen richtet das kompakte Menü die aktuelle Seite mittig aus. Beim erneuten Öffnen verwendet es die gemerkte Position. Ohne Skript bleibt das native Menü bedienbar. Nachweise unter `.local/evidence/acp-nav-current-*`.
