@@ -507,10 +507,20 @@ try {
                 const image = document.querySelector('.fourcms-detail-media img');
                 const preview = document.querySelector('.fourcms-gallery-related-preview .fourcms-gallery-spotlight');
                 if (preview) {
-                    const links = [...preview.querySelectorAll('a[href]')];
-                    const media = preview.querySelector('.fourcms-gallery-spotlight-media a[href]');
-                    if (media && links[0] !== media &&
-                        media.getBoundingClientRect().top < links[0].getBoundingClientRect().top) return false;
+                    const media = preview.querySelector('.fourcms-gallery-spotlight-media');
+                    const caption = preview.querySelector('.fourcms-gallery-spotlight-caption');
+                    const m = media.getBoundingClientRect();
+                    const c = caption.getBoundingClientRect();
+                    if (c.top < m.top || c.bottom > m.bottom || c.left < m.left || c.right > m.right
+                        || caption.querySelector('h3 a').href !== media.querySelector('a').href) return false;
+                    const thumb = media.querySelector('img');
+                    const original = thumb.getAttribute('src');
+                    try {
+                        thumb.src = './templates/default_960px/icons/404.gif';
+                        if (thumb.getBoundingClientRect().bottom >= c.top) return false;
+                    } finally {
+                        thumb.setAttribute('src', original);
+                    }
                 }
                 const title = document.querySelector('.fourcms-detail-title').getBoundingClientRect();
                 return (innerWidth >= 928 ? facts.left >= viewer.right && title.left === facts.left

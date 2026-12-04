@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Compact random previews · Chromium and Firefox checked the overlay on home, rankings, search, Lightbox, album and detail pages. Local evidence under `.local/evidence/compact-random-card-*`.
+
 - Media detail preview divider and actions · Chromium and Firefox checked neighbor counts, keyboard order and player exceptions. Chromium also checked a wide simulated touch layout. Local evidence under `.local/evidence/detail-preview-divider-*`.
 
 - Ranking return after commenting · Chromium and Firefox checked comment form targets, including the form without scripts. HTTP fixtures cover both validation and saving. Local evidence under `.local/evidence/ranking-comment-*`.

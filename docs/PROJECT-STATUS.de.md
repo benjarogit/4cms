@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Kompakte Zufallsbilder · Chromium und Firefox prüften die Textfläche auf Startseite, Rangliste, Suche, Lightbox, Album und Detailseite. Lokale Nachweise unter `.local/evidence/compact-random-card-*`.
+
 - Trenner und Aktionen auf der Mediendetailseite · Chromium und Firefox prüften die Anzahl der Vorschauen, die Reihenfolge per Tastatur und die Anordnung bei Playern. Chromium prüfte zusätzlich eine simulierte breite Touchansicht. Lokale Nachweise unter `.local/evidence/detail-preview-divider-*`.
 
 - Rückweg zur Rangliste nach dem Kommentieren · Chromium und Firefox prüften die Formularziele einschließlich der Ansicht ohne Skript. Die HTTP-Prüfungen decken Eingabefehler und erfolgreiches Speichern ab. Lokale Nachweise unter `.local/evidence/ranking-comment-*`.

@@ -148,6 +148,7 @@
     "dev/patches/fourcms-gallery-categories.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-category-jump.html": "suite-component",
     "dev/patches/fourcms-gallery-category-jump.html.json": "patch-manifest",
+    "dev/patches/fourcms-gallery-category-spotlight.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-category.html": "suite-component",
     "dev/patches/fourcms-gallery-category.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-comment.html": "suite-component",

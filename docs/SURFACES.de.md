@@ -88,6 +88,10 @@ Die Spielseite bei AnkerGames beschriftet die Aktionen direkt beim Inhalt. Die P
 
 Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den Katalogpfad über dem Titel. Laut PortWatch-Projektdokumentation steht der wichtigste Status auf den Ranglistenkarten zuerst. Die Live-Seite von PortWatch und die geöffneten Browser-Tabs waren bei dieser Prüfung nicht erreichbar. In 4cms steht der Rücklink zur konkreten Rangliste über dem Albumpfad. Beim direkten Weg über die Rangliste bleiben Rangfolge und Filter erhalten. Nach dem Speichern eines Kommentars bleiben die geprüfte Rangfolge und das Album im Rücklink erhalten. Die angemeldeten Abläufe zum Speichern eines Kommentars bei den Referenzen bleiben ungeprüft. [AnkerGames-Sammlung](https://ankergames.net/collection/subnautica-series) · [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
 
+**Kompakte Zufallsbild-Vorschauen mit Text auf dem Motiv**
+
+AnkerGames zeigt den Titel und eine Aktion auf dem Startseitenmotiv. Die PortWatch-Projektdokumentation beschreibt knappe Statusangaben nahe beim Hauptinhalt. In 4cms sitzt der Text auf schmalen Startseiten und eigenständigen Zufallskarten auf einer deckenden Fläche im Motiv. Der Titel führt zur Detailseite. Das Badge „Neu“ nutzt den vorhandenen Status. Audio und Video verwenden ihre Vorschaubilder. Die breite Startseite behält die Anordnung von Motiv und Direktwahl. Angemeldete Referenzansichten und echte Geräte bleiben offen. [AnkerGames](https://ankergames.net/) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
+
 **Startseite · Slider und Direktwahl**
 
 Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl, Fortschritt und Pfeile unter dem großen Motiv. PortWatch stellt den laufenden Status und die numerische Orientierung unmittelbar beim Inhalt dar. 4cms belässt die Steuerung direkt unter dem Motiv und zeigt auf breiten Ansichten das jeweilige Bild als Auswahlhilfe. Die Mobilansicht verwendet Punkte mit Positionsangabe. Hochformate und Querformate werden in der Direktwahl vollständig gezeigt.

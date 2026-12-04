@@ -88,6 +88,10 @@ The AnkerGames game detail provides nearby content actions with distinct labels.
 
 AnkerGames collections link to individual media details. The game detail places its catalogue path above the title. PortWatch’s project documentation puts the most important status first on its leaderboard cards. The PortWatch live page and the open browser tabs were unavailable for this check. In 4cms the detail page adds the requested ranking return above the existing album path. It restores the metric and filter on the direct list-to-detail route. The direct return after saving a comment now retains the validated ranking metric and album. The authenticated reference submission paths remain unverified. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
 
+**Compact artwork and captions for random previews**
+
+AnkerGames uses a title and action over the home artwork. PortWatch’s project documentation describes concise status next to its lead content. For 4cms, the narrow home view and standalone random card use an opaque caption panel on the artwork. The title points to the detail page and the New badge uses the existing media status. Audio and video use their own thumbnails. The wide home layout retains the main artwork and selector structure. The authenticated reference screens and physical devices still need review. [AnkerGames](https://ankergames.net/) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
+
 **Gallery home · slider and direct selection**
 
 In the supplied screenshot of AnkerGames’ home page, slide selection, progress and arrows sit below the main artwork. PortWatch places its current status and numeric context next to the content. The 4cms controls sit directly below the artwork and show each slide’s preview on wider screens. The narrow layout uses dots with a position counter. The direct selectors retain the full portrait and landscape artwork.

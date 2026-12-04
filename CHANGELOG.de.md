@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kompakte Zufallsbild-Vorschauen mit Text auf dem Motiv
+
+Die eigenständige Zufallsbild-Karte und der Startseiten-Slider auf schmalen Bildschirmen zeigen Titel und Metadaten auf einer kontrastreichen Fläche im Motiv. Über längeren Bildunterschriften bleibt ein Teil des Motivs frei. „Neu“ bleibt als Badge auf dem Bild. Ersatzsymbole für fehlende Vorschaubilder haben über dem Text ihren eigenen Platz. Der breite Startseiten-Slider behält die Anordnung mit Text und Motiv. Kategoriebezogene Zufallsbilder nutzen dieselbe Darstellung, wenn sie aktiviert sind.
+
+Chromium und Firefox prüften Startseite, Rangliste, Suche, Lightbox, Album und Detailseite bei 320, 390 und 1440 Pixeln einschließlich der schmalen Ansicht ohne JavaScript. Die Browserprüfungen decken lange Namen sowie Audio- und Videovorschauen ab. Der Diskussionstest im Browser prüft das Ersatzsymbol oberhalb des Textes. Nach einer Sicherung das kompilierte Stylesheet und die Integration der Kategorie-Zufallsvorschau gemeinsam aktualisieren. Echte Geräte und Screenreader bleiben offen.
+
 ### Trenner und Aktionen auf der Mediendetailseite
 
 Sind beide Nachbarvorschauen vorhanden, trennt sie eine kurze Linie. Sie steht nebeneinander senkrecht und untereinander waagerecht. Die Kommentarzahl steht als Badge am Diskussionslink. „Bearbeiten“ und „Löschen“ haben lesbare Beschriftungen ohne Klammern. Bei breiten Ansichten mit Maus liegen berechtigte Aktionen im Bildbereich. Bei Touch, schmalen Ansichten und eingebetteten Playern stehen sie unter dem Medium. Die Tab-Reihenfolge folgt der sichtbaren Anordnung.

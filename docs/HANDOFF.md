@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Compact artwork and captions for random previews
+
+The standalone random preview and the narrow home feature place the title and metadata on a contrasting panel within the image. Artwork keeps a visible area above long captions, and the New badge stays on the image. Missing-thumbnail icons have their own space above the panel. The wide home slider retains its split composition. Category-specific random previews use the same presentation when enabled.
+
+Chromium and Firefox checked home, rankings, search, Lightbox, album and detail pages at 320, 390 and 1440 pixels, including the narrow page without JavaScript. The browser checks cover long names and audio and video previews. The discussion browser test checks the missing-thumbnail icon above its caption. After backup, update the compiled stylesheet and category random-preview manifest together. Physical devices and screen readers remain open.
+
+Local evidence · `.local/evidence/compact-random-card-*`.
+
 Clear neighbours and actions on media details
 
 When both neighbouring previews are available, a short divider separates them. It is vertical in the two-column row and horizontal when the previews stack. The discussion link shows its count in a badge. Edit and Delete retain readable labels without brackets. On wide pointer-equipped screens, authorized actions sit in the image viewer. They stay below the media for touch, narrow layouts and embedded players. Keyboard order follows the visible groups.
