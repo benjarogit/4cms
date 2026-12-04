@@ -311,7 +311,8 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                     <div class="fourcms-sort-fields">
                         <div>
                             <label class="form-label" for="sort-parent"><?= $escape($labels['move_parent']) ?></label>
-                            <select class="form-select" name="destination_parent" id="sort-parent" required autofocus></select>
+                            <select class="form-select" name="destination_parent" id="sort-parent" required></select>
+                            <?php fourcmsCategoryRenderParentPicker($labels, 'sort-parent', attributes: ' autofocus'); ?>
                         </div>
                         <div>
                             <label class="form-label" for="sort-position"><?= $escape($labels['new_position']) ?></label>
@@ -324,7 +325,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                         </div>
                     </div>
                     <div class="fourcms-category-footer">
-                        <button class="btn" type="button"><?= $escape($labels['cancel']) ?></button>
+                        <button class="btn" type="button" data-cancel-move><?= $escape($labels['cancel']) ?></button>
                         <button class="btn btn-primary" type="submit"><?= $escape($labels['save_order']) ?></button>
                     </div>
                 </form>
@@ -558,21 +559,8 @@ function fourcmsCategoryField(string $name, string $type, string $label, string 
                     <?php endif; ?>
                 <?php endforeach; ?>
             </select>
-            <?php if ($name === 'cat_parent_id' && count($options) > 1):
-                $labels = fourcmsCategoryViewLabels();
-                ?>
-                <div class="fourcms-parent-picker" hidden>
-                    <button type="button" class="form-select<?= $state ?>" id="category-parent-toggle"
-                        aria-expanded="false" aria-controls="category-parent-panel"<?= $attributes ?>></button>
-                    <div id="category-parent-panel" hidden>
-                        <label for="category-parent-query" class="form-label"><?= $escape($labels['filter']) ?></label>
-                        <input type="search" class="form-control" id="category-parent-query" autocomplete="off">
-                        <p class="form-hint" role="status" data-count="<?= $escape($labels['matches']) ?>"
-                            data-empty="<?= $escape($labels['no_matches']) ?>"></p>
-                        <div class="fourcms-parent-results"></div>
-                        <button type="button" class="btn btn-sm" hidden><?= $escape($labels['more']) ?></button>
-                    </div>
-                </div>
+            <?php if ($name === 'cat_parent_id' && count($options) > 1): ?>
+                <?php fourcmsCategoryRenderParentPicker(fourcmsCategoryViewLabels(), 'category-parent', $state, $attributes); ?>
             <?php endif; ?>
         <?php elseif ($type === 'textarea'): ?>
             <textarea class="form-control<?= $state ?>" id="<?= $id ?>" name="<?= $name ?>" rows="4"<?= $attributes ?>><?= $escape($value) ?></textarea>
@@ -586,6 +574,25 @@ function fourcmsCategoryField(string $name, string $type, string $label, string 
         <?php if ($error !== null): ?>
             <p class="invalid-feedback d-block mb-0" id="<?= $id ?>-error"><?= $escape($error) ?></p>
         <?php endif; ?>
+    </div>
+    <?php
+}
+
+function fourcmsCategoryRenderParentPicker(array $labels, string $id, string $state = '', string $attributes = ''): void
+{
+    $escape = 'fourcmsAdminEscape';
+    ?>
+    <div class="fourcms-parent-picker" hidden>
+        <button type="button" class="form-select<?= $state ?>" id="<?= $id ?>-toggle"
+            aria-expanded="false" aria-controls="<?= $id ?>-panel"<?= $attributes ?>></button>
+        <div class="fourcms-parent-panel" id="<?= $id ?>-panel" hidden>
+            <label for="<?= $id ?>-query" class="form-label"><?= $escape($labels['filter']) ?></label>
+            <input type="search" class="form-control" id="<?= $id ?>-query" autocomplete="off">
+            <p class="form-hint" role="status" data-count="<?= $escape($labels['matches']) ?>"
+                data-empty="<?= $escape($labels['no_matches']) ?>"></p>
+            <div class="fourcms-parent-results"></div>
+            <button type="button" class="btn btn-sm" hidden><?= $escape($labels['more']) ?></button>
+        </div>
     </div>
     <?php
 }

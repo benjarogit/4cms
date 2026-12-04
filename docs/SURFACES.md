@@ -88,6 +88,10 @@ Use category selection for scope, independent checkboxes for optional checks, an
 
 Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.
 
+**Find the parent when moving a category**
+
+Earlier inspection of WoltLab ACP showed ordering handles, and CrozzTube ACP kept row actions distinct from page actions. In 4cms the category editor and move dialog share the destination search. It allows name, path and ID, shows the selected branch, and keeps sibling position separate. The result appears in the public gallery breadcrumb after saving. Direct comparison with the two current ACP reference tabs remains open because the chat could not reopen them for this pass.
+
 **Compact gallery shelves and streamlined category rows**
 
 The gallery uses the compact media-list principle of presenting a small thumbnail beside scannable information. The two home shelves provide two compact columns when space permits. Grid equalizes complete cards. Featured slides use the existing New status. [Adobe Experience Manager Assets](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/manage/search-assets)

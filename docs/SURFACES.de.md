@@ -88,6 +88,10 @@ Eine Kategorieauswahl grenzt den Umfang ein, Checkboxen steuern unabhängige Pr�
 
 Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.
 
+**Oberkategorie beim Verschieben finden**
+
+Im zuvor betrachteten WoltLab-ACP gab es Griffe zum Sortieren. Das CrozzTube-ACP unterschied Aktionen der Zeile von Aktionen der Seite. In 4cms teilen sich Kategorie-Bearbeitung und Verschieben-Dialog die Zielsuche. Sie findet Name, Pfad und ID, zeigt den ausgewählten Zweig und bietet eine eigene Auswahl für die Position. Nach dem Speichern erscheint die neue Hierarchie im Galerienavigationspfad. Der direkte Vergleich mit den beiden aktuellen ACP-Referenztabs bleibt offen, weil dieser Chat sie für diesen Durchgang nicht öffnen konnte.
+
 **Kompaktere Galerielisten und aufgeräumte Kategoriezeilen**
 
 Das Firmenverzeichnis von AnkerGames bündelt eine kleine Bildmarke mit Name und Anzahl. Der WoltLab Plugin Store zeigt Zahlen beim zugehörigen Eintrag, und die PortWatch-Dokumentation ordnet den Status ebenfalls einzelnen Einträgen zu. In 4cms stehen Titel und Metadaten im kompakten Album neben der Lightbox-Aktion. Kompakte Listen zeigen die Kommentaranzahl am Symbol. Größere Vorschauen behalten den Kommentartext. Die offenen Referenztabs und vergleichbaren angemeldeten Ansichten stehen für die direkte Prüfung noch aus. [AnkerGames-Firmenverzeichnis](https://ankergames.net/companies) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)

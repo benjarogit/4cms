@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Category move destination
+
+The placement dialog and editor share a searchable parent picker. The dialog rebuilds its choices for each source and retains the parent and position proposed by dragging. Choosing a destination refreshes the form’s target revision and permitted sibling positions. Escape first closes the picker and returns focus to its button. The move continues to use the existing server checks for stale or invalid destinations. The gallery breadcrumb follows the saved hierarchy. The two ACP reference tabs were unavailable to this chat. Evidence under `.local/evidence/category-move-picker-*`.
+
 Compact album rows and named Lightbox actions
 
 The album’s full-width metadata rules skip the compact list, which gives the title and metadata one track and the Lightbox button its own track. In compact gallery lists the comment label is available to screen readers while the icon and count are visible. The view and post permission checks still determine which actions are rendered. The common Lightbox action uses the saved media title in its accessible name. Evidence under `.local/evidence/compact-album-actions-*`.

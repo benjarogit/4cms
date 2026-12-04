@@ -9,6 +9,7 @@ import tempfile
 PATCHES = Path(__file__).resolve().parents[1] / "patches"
 VIEW = r"""<?php
 const IN_CP = true, AUTH_ALL = 0, AUTH_USER = 2, AUTH_ACL = 3, AUTH_ADMIN = 9;
+const URL_CAT_ID = 'cat_id';
 const ROOT_PATH = './';
 require 'fourcms-category-policy.php';
 require 'fourcms-admin-categories-view.php';
@@ -87,6 +88,10 @@ function search(value, expected) {
 }
 const toggle = branches[0].parentElement.querySelector('.fourcms-branch-toggle');
 const dialog = document.querySelector('.fourcms-sort-dialog');
+const cancelMove = dialog.querySelector('[data-cancel-move]');
+const parentToggle = dialog.querySelector('#sort-parent-toggle');
+const parentQuery = dialog.querySelector('#sort-parent-query');
+const moveChoices = dialog.querySelector('.fourcms-parent-results');
 const grip = document.querySelector('[data-category-id="10"] .fourcms-sort-handle');
 const first = document.querySelector('[data-category-id="1"]');
 const transfer = new DataTransfer();
@@ -98,7 +103,8 @@ function drag(element, type, clientY = 0) {
 check(grip.checkVisibility() && input.checkVisibility(), 'Visible tree lacks search or ordering handles');
 grip.click();
 check(dialog.open && dialog.querySelector('[type=submit]').disabled, 'Unchanged order should not submit');
-dialog.querySelector('[type=button]').click();
+check(document.activeElement === parentToggle, 'The placement dialogue did not focus the destination');
+cancelMove.click();
 drag(grip, 'dragstart');
 check(grip.closest('li').hasAttribute('data-dragging'), 'No pickup feedback');
 const target = first.querySelector('.fourcms-category-row');
@@ -107,7 +113,7 @@ drag(target, 'drop');
 const order = new FormData(dialog.querySelector('form'));
 check(dialog.open && order.get('position') === '1' && order.get('cat_id') === '10' &&
     order.get('order_revision') === first.parentElement.dataset.orderRevision, 'Wrong proposed order');
-dialog.querySelector('[type=button]').click();
+cancelMove.click();
 check(!dialog.open && !first.dataset.insert && !grip.closest('li').hasAttribute('data-dragging')
     && first === first.parentElement.firstElementChild, 'Cancel changed tree');
 const rowMenu = grip.closest('.fourcms-category-row').querySelector('.fourcms-category-menu');
@@ -134,23 +140,41 @@ const preview = dialog.querySelector('[data-move-preview]');
 const name = item => item.querySelector('.fourcms-category-name').textContent;
 check(preview.value.includes(name(nested.parentElement)) && preview.value.endsWith(name(grip.closest('li'))),
     'Wrong path preview');
-const parentSelect = dialog.querySelector('#sort-parent');
-const selectedOption = parentSelect.selectedOptions[0];
-const originalText = selectedOption.text;
-selectedOption.text = originalText + ' / ' + 'Long unbroken album name '.repeat(20);
+parentToggle.textContent += ' / ' + 'LongUnbrokenAlbumName'.repeat(20);
 check(dialog.scrollWidth <= dialog.clientWidth, 'Long path widened the placement dialog');
-selectedOption.text = originalText;
-parentSelect.value = '0';
-parentSelect.dispatchEvent(new Event('change'));
+parentToggle.click();
+check(dialog.open && document.activeElement === parentQuery, 'Destination search closed the dialog or lost focus');
+function findMove(value) {
+    parentQuery.value = value;
+    parentQuery.dispatchEvent(new Event('input'));
+    return [...moveChoices.children].map(choice => choice.dataset.id).join(',');
+}
+check(findMove('wege') === '2', 'The name search offered the moving branch or missed a valid match');
+check(findMove('stadt / wege / passstrassen') === '3', 'The full path search missed a nested destination');
+check(findMove('#3') === '3', 'The destination search by ID found the wrong category');
+moveChoices.firstElementChild.click();
+const revisedPlacement = new FormData(dialog.querySelector('form'));
+check(revisedPlacement.get('destination_parent') === '3'
+    && revisedPlacement.get('target_revision') === document.querySelector('[data-category-id="3"]').dataset.targetRevision
+    && revisedPlacement.get('position') === '1' && document.activeElement === parentToggle,
+    'Choosing a destination did not update the form and focus');
+parentToggle.click();
+check(findMove('#0') === '0', 'The destination search lost the top-level option');
+moveChoices.firstElementChild.click();
 check(preview.value === dialog.dataset.root + ' / ' + name(grip.closest('li')), 'Wrong top-level preview');
-dialog.close();
+cancelMove.click();
 const parentGrip = first.querySelector(':scope > .fourcms-category-row .fourcms-sort-handle');
 drag(parentGrip, 'dragstart');
 check(drag(nested, 'dragover', middle), 'Accepted own descendant as a drop target');
 drag(parentGrip, 'dragend');
 parentGrip.click();
 check(!dialog.querySelector('#sort-parent option[value="2"]'), 'Offered own descendant as a destination');
-dialog.close();
+parentToggle.click();
+check(findMove('wege') === '12' && findMove('#2') === '', 'The picker retained choices from the previous source');
+const escapeSearch = new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true});
+check(!parentQuery.dispatchEvent(escapeSearch) && dialog.open && document.activeElement === parentToggle,
+    'Escape did not close the picker and keep the move dialog open');
+cancelMove.click();
 const initialCount = toggle.textContent;
 check(toggle.getAttribute('aria-label').includes('Stadt'), 'Branch lacks its category name');
 check(branches[0].querySelector('summary').hidden, 'Duplicate branch controls');

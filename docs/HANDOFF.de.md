@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Ziel beim Verschieben einer Kategorie
+
+Der Verschieben-Dialog und die Bearbeitung teilen sich die durchsuchbare Auswahl der Oberkategorie. Für jede zu verschiebende Kategorie baut der Dialog seine Auswahl neu auf. Er übernimmt die beim Ziehen vorgeschlagene Oberkategorie und Position. Bei einer neuen Auswahl aktualisiert das Formular den Zielstand und die zulässigen Positionen. Escape schließt zuerst die Auswahl und setzt den Fokus zurück auf ihre Schaltfläche. Der Server prüft weiterhin ungültige oder veraltete Ziele. Der Galerienavigationspfad folgt der gespeicherten Hierarchie. Die beiden ACP-Referenztabs waren in diesem Chat nicht erreichbar. Nachweise unter `.local/evidence/category-move-picker-*`.
+
 Kompakte Albumzeilen und benannte Lightbox-Aktionen
 
 Die formatfüllenden Metadaten-Regeln des Albums gelten außerhalb der kompakten Liste. Die kompakte Zeile verwendet eine gemeinsame Spalte für Titel und Metadaten und eine eigene für die Lightbox-Schaltfläche. In kompakten Galerielisten sehen Besucher das Kommentarsymbol und die Anzahl. Screenreader erhalten die Textbeschriftung. Die Rechte zum Ansehen und die bestehenden Prüfungen für Formularaktionen bestimmen weiterhin, welche Aktionen angeboten werden. Die Lightbox-Schaltfläche nennt für Screenreader den gespeicherten Medientitel. Nachweise unter `.local/evidence/compact-album-actions-*`.

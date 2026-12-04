@@ -813,7 +813,7 @@
     overflow-wrap: anywhere;
 }
 
-.fourcms-parent-picker #category-parent-panel {
+.fourcms-parent-panel {
     margin-top: .375rem;
     padding: .75rem;
     border: 1px solid var(--tblr-border-color);
@@ -984,6 +984,10 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: .875rem;
+}
+
+.fourcms-sort-fields .fourcms-parent-results {
+    max-block-size: min(14rem, 34dvh);
 }
 
 .fourcms-sort-preview {

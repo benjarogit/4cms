@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Category move destination · Chromium and Firefox checked keyboard selection, focus return and cancellation on the local ACP at 320, 918 and 1440 pixels in light and dark themes. Rendered fixtures checked name, path and ID search, descendant exclusion, drag proposals and the editor’s native fallback. PHP 8.4.28, 8.5.13 and 8.6.0 verified rejection of stale and cyclic moves and the public breadcrumb after nesting and returning to the top level. Evidence under `.local/evidence/category-move-picker-*`.
+
 - Compact album rows · Chromium and Firefox checked title and metadata alignment, comment icons, the named Lightbox action and equal grid-card heights for signed-in accounts at 320, 768 and 1440 pixels. The general Chromium suite also checked gallery layouts and navigation for guests and without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 verified the gallery and named add/remove actions with the existing Lightbox permission and persistence tests. Evidence under `.local/evidence/compact-album-actions-*`.
 
 - Compact ACP menu position · Chromium and Firefox verified current-page visibility, restoring the internal offset, keyboard dismissal and an unchanged work-area position at 320 × 395. The broader suite also covered opening the compact menu and desktop rail after scrolling, resizing, search and the native fallback. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the integrated dashboard and protected ACP routes. Evidence under `.local/evidence/acp-drawer-position-*`.

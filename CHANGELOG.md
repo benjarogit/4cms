@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find a destination when moving a category
+
+The move dialog uses the same destination picker as the category editor. Search by name, path or ID, then review the selected parent and position before saving. The picker excludes the category being moved and its descendants. The destination selected by dragging remains available for review. The public gallery uses the saved hierarchy. Update the category view, controller and versioned assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep compact album rows aligned beside the Lightbox action
 
 The compact album view keeps the title, author and comment count together beside the Lightbox button. Compact lists use a comment icon and number, with a text label for screen readers. Larger views retain the text label. Lightbox actions in media cards and details include the item title in their accessible name. Update the shared media renderer, card template, compiled gallery stylesheet and header together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

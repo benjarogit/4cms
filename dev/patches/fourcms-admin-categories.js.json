@@ -1,6 +1,6 @@
 {
   "path": "admin/fourcms-admin-categories.js",
-  "after": "126e61c46c63d67be544a2e417df2772bda656d73199c8d336a9589cd1bfac92",
+  "after": "2ffbf96c0416d936e249cc243c60a8554e4563bc32561aaf04f715f73c2f917e",
   "source": "fourcms-admin-categories.js",
   "replaceInputs": [
     "6143e07526dbdec9b9337f8bf1ff402f6677d039a92ecdd6353a3c3742e6722e",
@@ -12,7 +12,8 @@
     "79f8afeab45a79027e5a64b927c66f4072c441863a6ba5b333f2ee8f7fd57a52",
     "30d7572bfea6bfadbde2432d70e6c76de530f32867d1536810e815bc4dfd0873",
     "45f5ffc5031d72580bcdce6cf5ddcde6ad9d15c99cef3db6d3d867f66cd7fdd4",
-    "4b9f1f68377d495c6d58eed06df0431c5311936b90b7c85a2b1c487e46e5f76f"
+    "4b9f1f68377d495c6d58eed06df0431c5311936b90b7c85a2b1c487e46e5f76f",
+    "126e61c46c63d67be544a2e417df2772bda656d73199c8d336a9589cd1bfac92"
   ],
   "createIfMissing": true
 }

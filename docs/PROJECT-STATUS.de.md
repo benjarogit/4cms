@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Ziel beim Verschieben einer Kategorie · Chromium und Firefox prüften im lokalen ACP Tastaturauswahl, Fokusrückgabe und Abbruch bei 320, 918 und 1440 Pixeln im hellen und dunklen Design. Gerenderte Testdaten prüften die Suche nach Name, Pfad und ID, den Ausschluss eigener Unterkategorien, das vorgeschlagene Ziel beim Ziehen und die native Auswahl in der Bearbeitung. PHP 8.4.28, 8.5.13 und 8.6.0 prüften ungültige und veraltete Ziele sowie den Galerienavigationspfad nach dem Verschachteln und nach der Rückkehr zur Hauptebene. Nachweise unter `.local/evidence/category-move-picker-*`.
+
 - Kompakte Albumzeilen · Chromium und Firefox prüften bei 320, 768 und 1440 Pixeln Titel, Metadaten, Kommentarsymbole, benannte Lightbox-Aktionen und gleich hohe Rasterkarten für angemeldete Konten. Der allgemeine Chromium-Lauf prüfte auch Galerieansichten und Navigation für Gäste und ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Galerie und die benannten Aktionen zum Hinzufügen und Entfernen mit den bestehenden Lightbox-Tests für Rechte und Speicherung. Nachweise unter `.local/evidence/compact-album-actions-*`.
 
 - Position im kompakten ACP-Menü · Chromium und Firefox prüften bei 320 × 395 Pixeln, dass der aktuelle Eintrag sichtbar ist, die innere Scrollposition beim erneuten Öffnen zurückkehrt und der Arbeitsbereich beim Schließen per Tastatur an seiner Stelle bleibt. Die breitere Prüfung deckte das Öffnen des kompakten Menüs und der Desktop-Navigation nach dem Scrollen, Größenwechsel, Suche und die native Navigation ab. PHP 8.4.28, 8.5.13 und 8.6.0 prüften das Dashboard und geschützte ACP-Seiten. Nachweise unter `.local/evidence/acp-drawer-position-*`.

@@ -115,7 +115,7 @@ function enableParentPicker(select) {
     const picker = select.parentElement.querySelector(".fourcms-parent-picker");
     if (!picker) return;
     const toggle = picker.querySelector("button");
-    const panel = picker.querySelector("#category-parent-panel");
+    const panel = picker.querySelector(".fourcms-parent-panel, #category-parent-panel");
     const input = panel.querySelector("input");
     const status = panel.querySelector('[role="status"]');
     const results = panel.querySelector(".fourcms-parent-results");
@@ -123,12 +123,15 @@ function enableParentPicker(select) {
     const entries = new Map();
     // Options arrive in tree order. Keep one reference per branch and build
     // paths only for visible choices, even in deeply nested galleries.
-    for (const option of select.options) {
-        const title = option.dataset.name ?? option.textContent;
-        entries.set(option.value, {
-            id: option.value, title, name: normalize(title),
-            parent: entries.get(option.dataset.parent),
-        });
+    function indexOptions() {
+        entries.clear();
+        for (const option of select.options) {
+            const title = option.dataset.name ?? option.textContent;
+            entries.set(option.value, {
+                id: option.value, title, name: normalize(title),
+                parent: entries.get(option.dataset.parent),
+            });
+        }
     }
     function path(entry) {
         const titles = [];
@@ -136,7 +139,8 @@ function enableParentPicker(select) {
         return titles.length ? titles.reverse().join(" › ") + " · #" + entry.id : entry.title;
     }
     function current() {
-        toggle.textContent = path(entries.get(select.value));
+        const entry = entries.get(select.value);
+        toggle.textContent = entry ? path(entry) : "";
     }
 
     let matches = [];
@@ -197,18 +201,23 @@ function enableParentPicker(select) {
         }
         expand(false);
     });
+    indexOptions();
     current();
     select.addEventListener("change", current);
 
     const label = select.labels[0];
-    label.id = "category-parent-label";
+    label.id = toggle.id.replace(/-toggle$/, "-label");
     label.htmlFor = toggle.id;
     toggle.setAttribute("aria-labelledby", label.id + " " + toggle.id);
     select.hidden = true;
     picker.hidden = false;
-    return () => {
+    return ({ reset = false } = {}) => {
+        indexOptions();
         current();
-        if (!panel.hidden) search();
+        if (reset) {
+            toggle.setAttribute("aria-expanded", "false");
+            panel.hidden = true;
+        } else if (!panel.hidden) search();
     };
 }
 
@@ -356,6 +365,7 @@ function enableCategoryOrdering(container) {
     const hint = container.querySelector(".fourcms-sort-hint");
     const form = dialog.querySelector("form");
     const parent = form.elements.namedItem("destination_parent");
+    const refreshPicker = enableParentPicker(parent);
     const position = form.elements.namedItem("position");
     const save = form.querySelector('[type="submit"]');
     const preview = form.querySelector("[data-move-preview]");
@@ -420,10 +430,15 @@ function enableCategoryOrdering(container) {
         items.forEach(option => {
             if (!item.contains(option)) {
                 const id = option.dataset.categoryId;
-                parent.add(new Option(path(option) + " (#" + id + ")", id));
+                const title = name(option);
+                const choice = new Option(refreshPicker ? title : path(option) + " (#" + id + ")", id);
+                choice.dataset.name = title;
+                choice.dataset.parent = parentOf(option)?.dataset.categoryId ?? "0";
+                parent.add(choice);
             }
         });
         parent.value = target?.dataset.categoryId ?? "0";
+        refreshPicker?.({ reset: true });
         choosePosition(proposed);
         opener.focus({ preventScroll: true });
         dialog.showModal();
@@ -503,7 +518,7 @@ function enableCategoryOrdering(container) {
     });
     parent.addEventListener("change", () => choosePosition());
     position.addEventListener("change", updateSave);
-    form.querySelector('[type="button"]').addEventListener("click", () => dialog.close());
+    form.querySelector("[data-cancel-move]").addEventListener("click", () => dialog.close());
     hint.hidden = false;
     const sorted = container.dataset.sorted;
     if (sorted && !container.classList.contains("fourcms-category-filtering")) {

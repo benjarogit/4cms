@@ -5727,6 +5727,11 @@ def check_categories(request, query, site, web, database, read_only):
     post("ordercat", nest)
     require(query(f"SELECT cat_parent_id,cat_name FROM fixture_categories WHERE cat_id={beta};") == f"{child}\tCategory beta",
             "Moving a category below a child lost its parent or name.")
+    gallery_status, moved_album, _ = request(f"/categories.php?cat_id={beta}")
+    links, current = gallery_trail(moved_album)
+    require(gallery_status == 200 and current == "Category beta"
+            and [label for label, _ in links[1:]] == [title, "Category child"],
+            "The public breadcrumb did not follow the saved nested placement.")
     saved = request(route)[1]
     require(f'data-sorted="{beta}"' in saved and "Category moved." in saved, "Missing saved move feedback.")
     root_revision = re.search(r'data-root-revision="([a-f0-9]{64})"', saved)
@@ -5736,6 +5741,10 @@ def check_categories(request, query, site, web, database, read_only):
                              "source_parent_revision": destination_revision(saved, child),
                              "order_revision": source_revision, "position": str(len(before))})
     require(ordered().splitlines() == before, "Moving to the main level lost the selected position.")
+    gallery_status, root_album, _ = request(f"/categories.php?cat_id={beta}", jar="/tmp/category-placement-guest.cookies")
+    links, current = gallery_trail(root_album)
+    require(gallery_status == 200 and current == "Category beta" and len(links) == 1,
+            "The public breadcrumb retained the former parent after returning to the main level.")
 
     post("ordercat", {"cat_id": str(alpha), "move": "up"})
     require(ordered().splitlines() == before, "Moving the first sibling up changed the order.")
