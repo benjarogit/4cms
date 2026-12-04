@@ -6,6 +6,8 @@
 
 For fresh setup, [prepare the original in the browser or on the command line](docs/INTEGRATION.md). The browser route requires a manual document root switch before database setup.
 
+Already have a gallery? [Preview file changes and rehearse recovery](docs/UPDATING.md).
+
 ## Local baseline
 
 Use PHP 8.4 or newer with the zip extension and Docker Compose. The web runtime needs Argon2id support for password writes. Supply the original 1.11 ZIP identified in [the baseline record](docs/UPSTREAM-BASELINE.md).

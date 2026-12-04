@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Preview file changes before an update
+
+`8d76d44`
+
+For configured galleries, `--plan-existing` lists blocking paths, additions and replacements with digests. Operators can identify local edits before creating an update directory. Preview and staging share file selection. Any conflict blocks the entire operation. Incomplete report output also fails.
+
+The package includes the new [update guide](docs/UPDATING.md). Existing inspection and checkpoint receipt formats remain unchanged. Preview requires the original local 4images 1.11 ZIP and temporary space. It leaves the gallery untouched. Back up and check the database, media, extra files and configuration contents separately. Production updates remain unsupported.
+
+Preview matched staged changes in fixtures on PHP 8.4.28, 8.5.13 and 8.6.0. Tests also covered unchanged installations, conflicts, activation and rollback. The package test exercises preview from the extracted ZIP and failed output on Linux.
+
 ### View artwork alongside its details and jump to the discussion
 
 `0773145`

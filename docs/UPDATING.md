@@ -1,0 +1,46 @@
+# Rehearse an update to an installed gallery
+
+[Deutsch](UPDATING.de.md) · [Integration commands](INTEGRATION.md) · [Changes](../CHANGELOG.md)
+
+**Development status.** Use an isolated test installation. The tools cover managed files. Production upgrades, automatic merging of customizations and database conversion for arbitrary modified galleries remain unsupported.
+
+For a new gallery, follow [fresh integration](INTEGRATION.md) and run setup once. For an installed 4images 1.11 or 4cms gallery, keep the existing configuration. Never run fresh setup against its database. Both routes require the original application. The existing-site tools use the [verified local 1.11 ZIP](UPSTREAM-BASELINE.md) to reconstruct expected files privately. Only additions and replacements enter the update payload. The gallery needs no second running installation.
+
+## 1. Establish a restore point
+
+Record the installed revision, PHP version, active templates and extensions. Stop writes while taking a consistent backup of the database, original media, thumbnails, pending uploads, configuration, code and deployment settings. Keep it private. Restore it in isolation and verify login, nested categories, restricted images and downloads. Disconnect outgoing mail and scheduled jobs from production. Stop if restoration fails.
+
+## 2. Preview without changing the gallery
+
+Run from the incoming suite directory with PHP 8.4 or newer and ZIP support. Substitute the real paths below. Keep the suite, archive and temporary storage outside the gallery and public aliases. Use a stable restored site.
+
+```sh
+php dev/integrate.php /private/4images1.11.zip --plan-existing /srv/test-gallery
+```
+
+The command needs temporary space to reconstruct the reference tree. It creates no update directory. Check the exit status and the complete JSON together.
+
+- **0** means no blocked paths. Compare the counts for additions and replacements. With both at zero, no managed file change is proposed.
+- **1** means stop. A complete report lists blocking paths. Any remaining changes are provisional. An archive, filesystem or output error can leave no usable report. Check stderr and repeat after correction.
+- **2** means the arguments need correction.
+
+Each proposed change has an operation and SHA-256 digests. An addition has a null starting digest. The report excludes configuration contents, untracked files, database and media as listed in `notInspected`. It does not establish database compatibility, available disk space or activation permissions. Use `--inspect-existing` for the full inventory of checked paths.
+
+## 3. Resolve differences
+
+- If `config.php` is absent or inaccessible, check the selected directory and the restored installation. Never fabricate a configuration to pass the check.
+- For `missing`, `unsafe`, `unavailable` or `invalid-parent`, inspect the restored file, directory and permissions. Check the backup before repairing anything.
+- For `modified`, preserve the local file. Compare it with the previous base and the incoming version. For example, a locally edited `templates/default_960px/details.html` can block an update that also replaces the gallery stylesheet. Rehearse with the recognized base in isolation and port the customization separately. Record it for future updates. Keep the deployment on hold if the merge is unresolved.
+
+Repeat the preview. Never whitelist an unknown digest just to clear a conflict.
+
+## 4. Rehearse activation and recovery
+
+Follow the [integration procedure](INTEGRATION.md) for exact commands and filesystem requirements. Keep requests and other writers stopped during changes.
+
+1. Stage under a new name and verify. Compare the receipt's changes with the preview. Staging repeats inspection and checks private artifact placement. A changed source needs a fresh review.
+2. Create and verify the file checkpoint. Keep the same CLI revision, archive, site path and artifact pair. The checkpoint covers managed changes only.
+3. Activate in isolation. Inspect recovery state. Defer local edits until after the rollback rehearsal. Check the gallery and ACP, guest and member access, uploads, comments, themes and custom templates. Record any separate data or configuration work.
+4. Rehearse rollback on the unmodified activation result. Verify the starting state, repeat activation and test the merged customizations. After interruption, inspect recovery first. Mixed starting and target files can be resumed or rolled back if recognized. Stop on unknown content or metadata. Later custom edits may also block file rollback. Restore the full consistent backup when file rollback cannot recover the complete site.
+
+Keep test results and the restore point. A successful file rehearsal alone cannot authorize production deployment.

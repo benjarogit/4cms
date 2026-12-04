@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Dateiänderungen vor einem Update prüfen · `8d76d44` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/update-{84,85,86,distribution}.txt`, `update-demo.json`
+
+Die Demo meldete beim Prüflauf keine ausstehenden Dateiänderungen. Die unabhängige Prüfung führte zur Fehlerbehandlung für unvollständige Ausgaben. Vor einer Freigabe bleibt die vollständige Wiederherstellung mit Konfiguration, Datenbank und Medien nachzuweisen. Siehe [Updateanleitung](UPDATING.de.md).
+
 Bild, Bilddaten und Diskussion auf der Detailseite · `0773145` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/detail-run2-{84,85,86}.txt`, `detail-{live,tab,nav,cli,distribution}.txt`
 
 Mit `node dev/tests/gallery-navigation.mjs --discussion` die erweiterte lokale Demo prüfen. Bild 13 enthält zwei Kommentare. Bild 20 zeigt das Hochformat. Die unabhängige Prüfung fand einen Rücksprung beim Tabben in der Empfehlung. Nach der Korrektur bestanden Chromium und Firefox den Tastaturtest. Safari und Screenreader bleiben offen.

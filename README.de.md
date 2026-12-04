@@ -6,6 +6,8 @@
 
 Für eine Neuinstallation kannst du [das Original im Browser oder auf der Kommandozeile vorbereiten](docs/INTEGRATION.de.md). Beim Browserweg stellst du vor der Datenbankeinrichtung das Webverzeichnis manuell um.
 
+Galerie bereits eingerichtet? [Dateiänderungen vorab prüfen und Wiederherstellung erproben](docs/UPDATING.de.md).
+
 ## Lokale Baseline
 
 Verwende PHP 8.4 oder neuer mit der zip-Erweiterung sowie Docker Compose. Die Web-Laufzeit benötigt Argon2id-Unterstützung für Passwort-Schreibvorgänge. Benötigt wird die Original-ZIP von 4images 1.11, die im [Baseline-Nachweis](docs/UPSTREAM-BASELINE.de.md) beschrieben ist.

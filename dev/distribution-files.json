@@ -311,6 +311,8 @@
     "docs/PACKAGE.md": "documentation",
     "docs/THIRD-PARTY-LICENSES.de.md": "documentation",
     "docs/THIRD-PARTY-LICENSES.md": "documentation",
+    "docs/UPDATING.de.md": "documentation",
+    "docs/UPDATING.md": "documentation",
     "docs/UPSTREAM-BASELINE.de.md": "documentation",
     "docs/UPSTREAM-BASELINE.md": "documentation"
   }

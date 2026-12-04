@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Dateiänderungen vor einem Update prüfen
+
+`8d76d44`
+
+Mit `--plan-existing` zeigt die CLI für eine eingerichtete Galerie blockierende Pfade, Ergänzungen und Ersetzungen samt Prüfsummen. So fallen eigene Änderungen auf, bevor ein Updateverzeichnis entsteht. Die Vorschau verwendet dieselbe Dateiauswahl wie die Vorbereitung. Bei Konflikten bleibt der gesamte Vorgang blockiert. Eine unvollständige Berichtsausgabe führt ebenfalls zum Fehler.
+
+Die neue [Updateanleitung](docs/UPDATING.de.md) gehört zum Paket. Bestehende Prüfberichte und Sicherungsbelege behalten ihr Format. Die Vorschau benötigt die originale lokale 4images-1.11-ZIP und temporären Speicher. Sie verändert die Galerie nicht. Datenbank, Medien, eigene Zusatzdateien und Konfigurationsinhalte benötigen eine separate Sicherung und Prüfung. Produktive Updates bleiben offen.
+
+Unter PHP 8.4.28, 8.5.13 und 8.6.0 stimmten Vorschau und vorbereitete Änderungen in den Testfällen überein. Geprüft wurden auch unveränderte Installationen, Konflikte, Aktivierung und Rücknahme. Der Pakettest prüft die Vorschau aus dem entpackten ZIP und unter Linux einen fehlgeschlagenen Schreibvorgang.
+
 ### Bild, Bilddaten und Diskussion auf der Detailseite
 
 `0773145`

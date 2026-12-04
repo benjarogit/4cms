@@ -6,6 +6,8 @@ Use PHP 8.4 or newer with the zip extension and the [verified 4images 1.11 archi
 
 The verified archive is the input, without a prior installation step. Integration extracts it into one private staging tree, replaces or adds files at their intended paths and publishes that same tree as the single gallery. The archive and the 4cms package stay outside the web root.
 
+Already have a gallery? [Preview file changes and rehearse recovery](UPDATING.md).
+
 ## Prepare a fresh gallery in the browser
 
 Use this route if you can change the web server document root. For an installed gallery use the separate staging workflow below. Back up files, media and the database and check that you can restore them before switching.

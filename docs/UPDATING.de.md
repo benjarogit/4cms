@@ -1,0 +1,46 @@
+# Update einer installierten Galerie erproben
+
+[English](UPDATING.md) · [Integrationsbefehle](INTEGRATION.de.md) · [Änderungen](../CHANGELOG.de.md)
+
+**Entwicklungsstand.** Verwende eine isolierte Testinstallation. Die Werkzeuge bearbeiten verwaltete Dateien. Produktive Updates, das automatische Zusammenführen eigener Anpassungen und die Datenbankumstellung beliebig modifizierter Galerien sind noch nicht unterstützt.
+
+Für eine neue Galerie folgst du der [Neuinstallation](INTEGRATION.de.md) und führst die Einrichtung einmal aus. Bei installiertem 4images 1.11 oder 4cms bleibt die Konfiguration erhalten. Führe die Neueinrichtung niemals gegen die bestehende Datenbank aus. Beide Wege benötigen die Originalanwendung. Bei einer bestehenden Galerie erzeugt das Werkzeug aus der [geprüften lokalen ZIP von 1.11](UPSTREAM-BASELINE.de.md) privat den erwarteten Dateistand. Nur Ergänzungen und Ersetzungen gelangen ins Update. Die Galerie benötigt keine zweite laufende Installation.
+
+## 1. Wiederherstellung absichern
+
+Notiere installierten Stand, PHP-Version, aktive Vorlagen und Erweiterungen. Stoppe Schreibzugriffe für eine zusammengehörige Sicherung von Datenbank, Originalmedien, Vorschaubildern, ausstehenden Uploads, Konfiguration, Code und Betriebsumgebung. Verwahre sie geschützt. Stelle sie isoliert wieder her und prüfe Anmeldung, Unterkategorien, geschützte Bilder und Downloads. Trenne Mailversand und geplante Aufgaben vom Produktivbetrieb. Brich ab, wenn die Wiederherstellung scheitert.
+
+## 2. Änderungen vorab ansehen
+
+Starte im neuen 4cms-Paket mit PHP ab 8.4 und ZIP-Unterstützung. Ersetze die Beispielpfade durch die tatsächlichen Pfade. Halte Paket, Archiv und temporären Speicher außerhalb der Galerie und öffentlicher Aliase. Die wiederhergestellte Galerie muss während der Prüfung unverändert bleiben.
+
+```sh
+php dev/integrate.php /privat/4images1.11.zip --plan-existing /srv/testgalerie
+```
+
+Der Befehl braucht vorübergehend Platz für den Referenzstand. Er legt kein Updateverzeichnis an. Prüfe Rückgabewert und vollständigen JSON-Bericht gemeinsam.
+
+- **0** bedeutet, dass kein geprüfter Pfad blockiert. Prüfe die Anzahl der Ergänzungen und Ersetzungen. Stehen beide auf null, ist keine Änderung an verwalteten Dateien vorgesehen.
+- **1** bedeutet Abbruch. Ein vollständiger Bericht benennt blockierende Pfade. Andere aufgeführte Änderungen sind vorläufig. Bei Archiv-, Dateisystem- oder Ausgabefehlern kann ein verwertbarer Bericht fehlen. Prüfe die Fehlerausgabe und wiederhole den Lauf nach der Korrektur.
+- **2** weist auf fehlerhafte Argumente hin.
+
+Jede geplante Änderung enthält die Aktion und SHA-256-Prüfsummen. Bei Ergänzungen ist der Ausgangswert `null`. Konfigurationsinhalte, nicht erfasste Dateien, Datenbank und Medien liegen außerhalb der Prüfung. Die Ausnahmen stehen unter `notInspected`. Datenbankkompatibilität, freier Speicher und Rechte für die Aktivierung sind damit noch offen. Mit `--inspect-existing` erhältst du die vollständige Liste der geprüften Pfade.
+
+## 3. Abweichungen klären
+
+- Fehlt `config.php` oder ist die Datei unzugänglich, prüfe das gewählte Verzeichnis und die Wiederherstellung. Erzeuge keine Scheinkonfiguration, um die Prüfung zu bestehen.
+- Prüfe bei `missing`, `unsafe`, `unavailable` oder `invalid-parent` die wiederhergestellte Datei, das Verzeichnis und die Rechte. Vergleiche vor Reparaturen die Sicherung.
+- Sichere bei `modified` die lokale Datei. Vergleiche sie mit dem früheren Ausgangsstand und der neuen Fassung. Eine eigene Änderung an `templates/default_960px/details.html` kann beispielsweise ein Update blockieren, das auch das Galerie-Stylesheet ersetzt. Erprobe den Ablauf isoliert mit dem erkannten Ausgangsstand und übertrage die Anpassung separat. Dokumentiere sie für spätere Updates. Solange Konflikte offen sind, bleibt die Umstellung ausgesetzt.
+
+Wiederhole die Vorschau. Trage unbekannte Prüfsummen niemals nur deshalb als zulässig ein, um einen Konflikt zu umgehen.
+
+## 4. Aktivierung und Rücknahme erproben
+
+Die [Integrationsanleitung](INTEGRATION.de.md) enthält die genauen Befehle und Dateisystemvoraussetzungen. Unterbinde während der Änderungen Anfragen und andere Schreibzugriffe.
+
+1. Bereite das Update unter einem neuen Namen vor und verifiziere es. Vergleiche die Änderungen im Beleg mit der Vorschau. Die Vorbereitung wiederholt die Prüfung und kontrolliert den privaten Ablageort. Hat sich die Quelle geändert, prüfe den Plan erneut.
+2. Erstelle und verifiziere die Dateisicherung des Werkzeugs. Behalte CLI-Version, Archiv, Galeriepfad und beide zusammengehörigen Verzeichnisse bei. Diese Sicherung umfasst nur die verwalteten Änderungen.
+3. Aktiviere isoliert. Prüfe den Wiederherstellungsstatus. Warte mit eigenen Anpassungen bis nach der Rücknahmeprobe. Teste Galerie und ACP, Gast- und Mitgliederrechte, Uploads, Kommentare, Darstellung und eigene Vorlagen. Dokumentiere separate Daten- oder Konfigurationsarbeiten.
+4. Erprobe die Rücknahme am unveränderten Ergebnis der Aktivierung. Prüfe den Ausgangsstand, aktiviere erneut und teste dann die zusammengeführten Anpassungen. Prüfe nach einer Unterbrechung zuerst den Wiederherstellungsstatus. Bei einer erkannten Mischung aus Ausgangs- und Zielstand kannst du fortsetzen oder zurückrollen. Stoppe bei unbekannten Inhalten oder Metadaten. Auch nachträgliche Anpassungen können die Rücknahme blockieren. Stelle bei Bedarf die vollständige zusammengehörige Sicherung wieder her.
+
+Bewahre Prüfergebnisse und Sicherung auf. Eine erfolgreiche Dateiprobe allein reicht für den Produktivbetrieb nicht aus.

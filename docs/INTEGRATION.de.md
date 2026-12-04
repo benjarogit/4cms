@@ -6,6 +6,8 @@ Verwende PHP ab 8.4 mit der ZIP-Erweiterung und das [geprüfte 4images-1.11-Arch
 
 Die Einrichtung beginnt mit dem geprüften Archiv. Die Integration entpackt sie in ein privates Verzeichnis, ersetzt oder ergänzt Dateien an den vorgesehenen Pfaden und stellt denselben Dateibaum als einzige Galerie bereit. Das Archiv und das 4cms-Paket bleiben außerhalb des Webroots.
 
+Galerie bereits eingerichtet? [Dateiänderungen vorab prüfen und Wiederherstellung erproben](UPDATING.de.md).
+
 ## Neue Galerie im Browser vorbereiten
 
 Dieser Weg setzt voraus, dass du das Webverzeichnis umstellen kannst. Für bereits installierte Galerien gibt es weiter unten einen separaten Ablauf mit Testkopie. Sichere vor einem Wechsel Dateien, Medien und Datenbank und prüfe die Wiederherstellung.
