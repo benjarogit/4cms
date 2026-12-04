@@ -1378,7 +1378,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             "The image detail lost viewer order, shared search or account access.")
     status, owner_detail, _ = request(detail_route)
     require(status == 200 and "Add to lightbox" in owner_detail and 'name="action" value="addtolightbox"' in owner_detail
-            and 'class="fourcms-detail-admin"' in owner_detail,
+            and re.search(r'<div class="fourcms-detail-admin">\s*<a[^>]+>Edit</a><a[^>]+>Delete</a>', owner_detail)
+            and 'class="fourcms-detail-comment-count">1</span>' in owner_detail,
             "The authenticated detail page lost Lightbox or moderation links.")
 
     def discussion(page):

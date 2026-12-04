@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Trenner und Aktionen auf der Mediendetailseite
+
+Sind beide Nachbarvorschauen vorhanden, trennt sie eine kurze Linie. Sie steht nebeneinander senkrecht und untereinander waagerecht. Die Kommentarzahl steht als Badge am Diskussionslink. „Bearbeiten“ und „Löschen“ haben lesbare Beschriftungen ohne Klammern. Bei breiten Ansichten mit Maus liegen berechtigte Aktionen im Bildbereich. Bei Touch, schmalen Ansichten und eingebetteten Playern stehen sie unter dem Medium. Die Tab-Reihenfolge folgt der sichtbaren Anordnung.
+
+Chromium und Firefox prüften null, eine und zwei Nachbarvorschauen sowie die Aktionen für Bilder und Player, die Tab-Reihenfolge, die schmale Ansicht und die Bedienung ohne Skripte. Chromium prüfte zusätzlich eine simulierte breite Touchansicht. Die vorhandene Beispieldiskussion deckt das Badge und die Kommentar-Direktlinks ab. Nach einer Sicherung die Integration der Detailseite, die Detailvorlage und das kompilierte Galeriestylesheet gemeinsam aktualisieren. Echte Geräte und Screenreader bleiben offen.
+
+Lokale Nachweise · `.local/evidence/detail-preview-divider-*`.
+
 Rückweg zur Rangliste bleibt beim Kommentieren erhalten
 
 Das Kommentarformular übermittelt die geprüfte Ranglistenauswahl an die Detailseite des Mediums. Der Rücklink führt nach dem Speichern und nach Eingabefehlern zur gewählten Rangfolge und zum gewählten Album. Bei Eingabefehlern bleibt der Entwurf im Formular.

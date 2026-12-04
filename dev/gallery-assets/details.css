@@ -314,7 +314,27 @@
     flex-wrap: wrap;
     gap: .375rem;
     min-width: 0;
-    margin-inline-start: auto;
+}
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+    /* Keep controls beside audio and video players and within reach on touch. */
+    .fourcms-detail-viewer:has(.fourcms-detail-admin):has(.fourcms-detail-media img):not(:has(.fourcms-detail-media :is(audio, video, iframe, object, embed))) {
+        position: relative;
+        isolation: isolate;
+
+        & .fourcms-detail-admin {
+            position: absolute;
+            inset-block-start: .75rem;
+            inset-inline-end: .75rem;
+            z-index: 1;
+            max-inline-size: calc(100% - 1.5rem);
+        }
+
+        & .fourcms-detail-actions:has(> .fourcms-detail-admin:only-child) {
+            padding: 0;
+            border: 0;
+        }
+    }
 }
 
 .fourcms-detail-adjacent {
@@ -361,14 +381,46 @@
     grid-column: 2;
 }
 
+@media (width > 36rem) {
+    .fourcms-detail-adjacent:has(.fourcms-detail-previous + .fourcms-detail-next) {
+        position: relative;
+    }
+
+    .fourcms-detail-adjacent:has(.fourcms-detail-previous + .fourcms-detail-next)::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 50%;
+        margin-block: auto;
+        block-size: 2rem;
+        border-inline-start: 1px solid var(--gallery-rule);
+        content: "";
+        pointer-events: none;
+    }
+}
+
 @media (max-width: 36rem) {
     .fourcms-detail-adjacent {
         grid-template-columns: minmax(0, 1fr);
-        gap: .25rem;
+        gap: .5rem;
     }
 
     .fourcms-detail-adjacent .fourcms-detail-next {
         grid-column: 1;
+    }
+
+    .fourcms-detail-adjacent .fourcms-detail-previous + .fourcms-detail-next {
+        position: relative;
+    }
+
+    .fourcms-detail-adjacent .fourcms-detail-previous + .fourcms-detail-next::before {
+        position: absolute;
+        inset-block-start: -.25rem;
+        inset-inline: 0;
+        margin-inline: auto;
+        inline-size: 2rem;
+        border-block-start: 1px solid var(--gallery-rule);
+        content: "";
+        pointer-events: none;
     }
 }
 
@@ -548,7 +600,8 @@
     margin: 0;
 }
 
-.fourcms-discussion-heading h2 span {
+.fourcms-discussion-heading h2 span,
+.fourcms-detail-comment-count {
     display: inline-block;
     padding: .125rem .5rem;
     vertical-align: middle;
@@ -556,6 +609,7 @@
     background: var(--gallery-mat);
     color: var(--gallery-ink);
     font-size: .875rem;
+    font-variant-numeric: tabular-nums;
     letter-spacing: normal;
 }
 

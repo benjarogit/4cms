@@ -385,6 +385,13 @@ try {
         // Verify the actual second-page return destination without casting a demo vote.
         await evaluate(images + "[0].closest('a').click()");
         await expect("document.querySelector('.fourcms-score-jump')");
+        await expect(`(() => {
+            const nav = document.querySelector('.fourcms-detail-adjacent');
+            const next = nav?.querySelector('[rel=next]');
+            return nav?.querySelectorAll('a').length === 1
+                && getComputedStyle(nav, '::before').content === 'none'
+                && (!next || getComputedStyle(next, '::before').content === 'none');
+        })()`);
         await evaluate("document.querySelector('.fourcms-score-jump').click()");
         await expect("document.activeElement.id === 'fourcms-gallery-rating'");
         await expect(`(() => {
@@ -411,6 +418,12 @@ try {
         await evaluate(images + "[4].closest('a').click()");
         const nav = "document.querySelector('.fourcms-detail-adjacent')";
         await expect(nav + "?.querySelectorAll('a img').length === 2");
+        await expect(`(() => {
+            const nav = ${nav};
+            const divider = getComputedStyle(innerWidth > 576 ? nav : nav.querySelector('[rel=next]'), '::before');
+            return divider.content === '""' && divider.pointerEvents === 'none'
+                && (innerWidth > 576 ? divider.borderInlineStartWidth : divider.borderBlockStartWidth) === '1px';
+        })()`);
         await evaluate(nav + ".scrollIntoView({block:'center'})");
         await expect("[..." + nav + ".querySelectorAll('img')].every(i => i.alt === '' && i.naturalWidth > 0)");
         await expect("document.documentElement.scrollWidth <= innerWidth");
@@ -476,7 +489,7 @@ try {
         const posts = "Array.from(document.querySelectorAll('#comments .fourcms-comment'))";
         await expect(posts + ".length === 2");
         await expect("document.querySelector('#fourcms-detail-comments span').textContent === '2'");
-        await expect("document.querySelector('.fourcms-detail-discussion-link')?.textContent.includes('(2)')");
+        await expect("document.querySelector('.fourcms-detail-discussion-link .fourcms-detail-comment-count')?.textContent.trim() === '2'");
         await evaluate("document.querySelector('.fourcms-detail-discussion-link').click()");
         await expect("location.hash === '#comments' && document.activeElement === document.getElementById('comments')");
         await expect(posts + ".every(p => p.querySelector('time[datetime]') && p.querySelector('.fourcms-comment-date').hash === '#' + p.id)");

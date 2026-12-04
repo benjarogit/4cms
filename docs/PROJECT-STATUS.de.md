@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Trenner und Aktionen auf der Mediendetailseite · Chromium und Firefox prüften die Anzahl der Vorschauen, die Reihenfolge per Tastatur und die Anordnung bei Playern. Chromium prüfte zusätzlich eine simulierte breite Touchansicht. Lokale Nachweise unter `.local/evidence/detail-preview-divider-*`.
+
 - Rückweg zur Rangliste nach dem Kommentieren · Chromium und Firefox prüften die Formularziele einschließlich der Ansicht ohne Skript. Die HTTP-Prüfungen decken Eingabefehler und erfolgreiches Speichern ab. Lokale Nachweise unter `.local/evidence/ranking-comment-*`.
 
 - Rückweg zur Galerie-Rangliste · Chromium und Firefox prüften globale Ranglisten, Albumfilter und den Tastaturrückweg einschließlich der schmalen Ansicht ohne Skript. Die HTTP-Prüfungen decken alle Rangfolgen und nicht verfügbare Albumpfade ab. Lokale Nachweise unter `.local/evidence/gallery-ranking-return-*`.

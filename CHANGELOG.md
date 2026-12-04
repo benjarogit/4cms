@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Clear neighbours and actions on media details
+
+When both neighbouring previews are available, a short divider separates them. It is vertical in the two-column row and horizontal when the previews stack. The discussion link shows its count in a badge. Edit and Delete retain readable labels without brackets. On wide pointer-equipped screens, authorized actions sit in the image viewer. They stay below the media for touch, narrow layouts and embedded players. Keyboard order follows the visible groups.
+
+Chromium and Firefox checked zero, one and two neighbours, image and player actions, keyboard order, narrow layout and operation without scripts. Chromium also checked a wide simulated touch layout. The existing discussion fixture covers the count badge and direct comment links. After backup, update the detail integration, detail template and compiled gallery stylesheet together. Physical devices and screen readers remain open.
+
 ### Ranking return survives posting a comment
 
 The comment form submits to its own media detail with the validated ranking selection. The link still points to the selected metric and album after a comment is saved or the form returns validation errors. The submitted draft remains available when validation fails.
