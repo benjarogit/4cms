@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Gewählte Ansicht auf Albumseiten mit einem Medium
+
+Die Galerie erkennt an der serverseitig erzeugten Seitennavigation, ob ein Album insgesamt ein Medium hat oder auf der aktuellen Seite lediglich eines übrig ist. Eine mehrseitige Liste behält die Ansichtsauswahl und verwendet im Raster eine reguläre Spalte. Die Auswahl gilt für den aktuellen Tab und steht auch nach dem Rückweg von der Detailseite wieder bereit. Ohne JavaScript funktionieren Seitennavigation und Medienlink weiterhin. Die Albumstile übernehmen für die Neu-Markierung wieder Vorder- und Hintergrundfarbe der gemeinsamen Galerievorschau. Nachweise unter `.local/evidence/album-page-view-*`.
+
 Ziel beim Verschieben einer Kategorie
 
 Der Verschieben-Dialog und die Bearbeitung teilen sich die durchsuchbare Auswahl der Oberkategorie. Für jede zu verschiebende Kategorie baut der Dialog seine Auswahl neu auf. Er übernimmt die beim Ziehen vorgeschlagene Oberkategorie und Position. Bei einer neuen Auswahl aktualisiert das Formular den Zielstand und die zulässigen Positionen. Escape schließt zuerst die Auswahl und setzt den Fokus zurück auf ihre Schaltfläche. Der Server prüft weiterhin ungültige oder veraltete Ziele. Der Galerienavigationspfad folgt der gespeicherten Hierarchie. Die beiden ACP-Referenztabs waren in diesem Chat nicht erreichbar. Nachweise unter `.local/evidence/category-move-picker-*`.

@@ -5,6 +5,54 @@ const { base, signIn, closeAccountPage } = require("./acp-session.cjs");
 
 const engine = process.env.BROWSER || "chromium";
 
+async function checkPaginatedView(page) {
+    const url = new URL(page.url());
+    url.searchParams.set("from_album_size", "1");
+    await page.goto(url.href);
+    const album = page.locator(".fourcms-category-images");
+    const grid = album.locator(".fourcms-gallery-grid");
+    const list = album.locator(".fourcms-image-views [data-view=list]");
+    await list.press("Enter");
+    const lastPage = album.locator(".fourcms-category-pagination a:not([rel])").last();
+    const lastNumber = new URL(await lastPage.getAttribute("href"), url).searchParams.get("page");
+    const onLastPage = location => location.pathname.endsWith("/categories.php") && location.searchParams.get("page") === lastNumber;
+    await Promise.all([page.waitForURL(onLastPage), lastPage.press("Enter")]);
+    assert.equal(await album.locator(".fourcms-gallery-image-card").count(), 1);
+    assert.equal(await list.getAttribute("aria-pressed", { timeout: 2000 }), "true");
+    assert.equal(await grid.getAttribute("data-view"), "list");
+    assert(await grid.evaluate(element =>
+        element.firstElementChild.getBoundingClientRect().width >= element.clientWidth - 1));
+    const badge = grid.locator(".fourcms-gallery-new");
+    if (await badge.count()) {
+        assert(await badge.isVisible());
+        const colors = element => {
+            const { backgroundColor, color } = getComputedStyle(element);
+            return [backgroundColor, color];
+        };
+        assert.deepEqual(await badge.evaluate(colors), await list.evaluate(colors));
+    }
+    const detail = grid.locator(".fourcms-gallery-image-frame a");
+    await Promise.all([page.waitForURL("**/details.php?*"), detail.press("Enter")]);
+    const albumReturn = page.locator('.fourcms-gallery-trail a[href*="from_album_size=1"]');
+    await Promise.all([page.waitForURL(onLastPage), albumReturn.press("Enter")]);
+    assert.equal(await list.getAttribute("aria-pressed"), "true");
+
+    await album.locator(".fourcms-image-views [data-view=grid]").press("Enter");
+    assert.equal(await grid.getAttribute("data-view"), "grid");
+    assert(await grid.evaluate(element => innerWidth < 480 ||
+        element.firstElementChild.getBoundingClientRect().width < element.clientWidth * 0.6));
+    await album.locator(".fourcms-image-views [data-view=full]").press("Enter");
+    assert.equal(await grid.getAttribute("data-view"), "full");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+    const single = new URL(url);
+    single.searchParams.set("cat_id", "1");
+    await page.goto(single.href);
+    assert.equal(await album.locator(".fourcms-gallery-image-card").count(), 1);
+    assert.equal(await album.locator(".fourcms-category-pagination, .fourcms-image-views").count(), 0);
+    assert.equal(await grid.getAttribute("data-view"), null);
+}
+
 async function check(browser, width, colorScheme) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
     page.setDefaultTimeout(7500);
@@ -59,7 +107,8 @@ async function check(browser, width, colorScheme) {
         assert(await card.locator(".fourcms-gallery-comment-label").isVisible());
         assert(await card.locator(".fourcms-lightbox-label").isVisible());
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        console.log(engine, width, colorScheme, "compact alignment, Lightbox labels and grid heights passed");
+        await checkPaginatedView(page);
+        console.log(engine, width, colorScheme, "compact alignment, Lightbox labels, grid heights and album page view passed");
     } finally {
         await closeAccountPage(page);
     }

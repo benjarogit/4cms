@@ -143,12 +143,6 @@
     overflow-wrap: anywhere;
 }
 
-.fourcms-category-images .fourcms-gallery-new {
-    padding: .0625rem .375rem;
-    border-radius: .25rem;
-    background: var(--gallery-mat);
-}
-
 .fourcms-category-images .fourcms-gallery-image-frame {
     border-radius: .5rem;
     overflow: hidden;
@@ -223,6 +217,11 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(9rem, 22vw, 16rem)), 1fr));
 }
 
+/* Keep a normal card width when only the last item is left on a page. */
+.fourcms-gallery .fourcms-category-images:has(.fourcms-category-pagination) .fourcms-gallery-grid:where(:not([data-view]), [data-view="grid"]):has(> li:only-child) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(9rem, 22vw, 16rem)), 1fr));
+}
+
 .fourcms-category-images .fourcms-gallery-image-card {
     max-width: none;
 }
@@ -234,7 +233,7 @@
     }
 }
 
-.fourcms-category-images li:only-child .fourcms-gallery-image-card {
+.fourcms-category-images:where(:not(:has(.fourcms-category-pagination))) li:only-child .fourcms-gallery-image-card {
     align-items: center;
     gap: 0;
     border-radius: .75rem;
@@ -242,20 +241,20 @@
     box-shadow: inset 0 0 0 1px var(--gallery-rule);
 }
 
-.fourcms-category-images li:only-child .fourcms-gallery-image-frame {
+.fourcms-category-images:where(:not(:has(.fourcms-category-pagination))) li:only-child .fourcms-gallery-image-frame {
     width: 100%;
     aspect-ratio: 3 / 2;
     border-radius: .75rem .75rem 0 0;
 }
 
-.fourcms-category-images li:only-child .fourcms-gallery-image-caption {
+.fourcms-category-images:where(:not(:has(.fourcms-category-pagination))) li:only-child .fourcms-gallery-image-caption {
     grid-template-columns: minmax(0, 1fr);
     gap: .5rem;
     padding: clamp(1rem, 3vw, 3rem);
     font-size: .9375rem;
 }
 
-.fourcms-category-images li:only-child .fourcms-gallery-image-caption h3 {
+.fourcms-category-images:where(:not(:has(.fourcms-category-pagination))) li:only-child .fourcms-gallery-image-caption h3 {
     max-width: 26ch;
     font-size: clamp(1.375rem, 2.4vw, 2.375rem);
     line-height: 1.12;
@@ -263,16 +262,16 @@
     text-wrap: balance;
 }
 
-.fourcms-category-images li:only-child .fourcms-gallery-image-caption .fourcms-gallery-image-author {
+.fourcms-category-images:where(:not(:has(.fourcms-category-pagination))) li:only-child .fourcms-gallery-image-caption .fourcms-gallery-image-author {
     grid-area: auto;
 }
 
 @media (min-width: 42rem) {
-    .fourcms-category-images li:only-child .fourcms-gallery-image-card {
+    .fourcms-category-images:where(:not(:has(.fourcms-category-pagination))) li:only-child .fourcms-gallery-image-card {
         grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     }
 
-    .fourcms-category-images li:only-child .fourcms-gallery-image-frame {
+    .fourcms-category-images:where(:not(:has(.fourcms-category-pagination))) li:only-child .fourcms-gallery-image-frame {
         aspect-ratio: auto;
         height: clamp(16rem, 31vw, 28rem);
         border-radius: .75rem 0 0 .75rem;

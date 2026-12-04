@@ -88,6 +88,10 @@ Eine Kategorieauswahl grenzt den Umfang ein, Checkboxen steuern unabhängige Pr�
 
 Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.
 
+**Albumansichten · Darstellung auf der letzten Seite beibehalten**
+
+Der öffentliche AnkerGames-Katalog platziert die Bedienelemente vor seinen Ergebnissen. In 4cms bleibt die gewählte Ansicht über die serverseitig erzeugten Seiten hinweg verfügbar, auch nach der Rückkehr von einem Medium. Die Karten behalten ihre Proportionen auf einer kurzen letzten Seite. Der öffentliche Katalog war abrufbar. Die offenen Tabs von AnkerGames und PortWatch waren bei diesem Durchgang nicht erreichbar. [AnkerGames-Katalog](https://ankergames.net/games-list)
+
 **Oberkategorie beim Verschieben finden**
 
 Im zuvor betrachteten WoltLab-ACP gab es Griffe zum Sortieren. Das CrozzTube-ACP unterschied Aktionen der Zeile von Aktionen der Seite. In 4cms teilen sich Kategorie-Bearbeitung und Verschieben-Dialog die Zielsuche. Sie findet Name, Pfad und ID, zeigt den ausgewählten Zweig und bietet eine eigene Auswahl für die Position. Nach dem Speichern erscheint die neue Hierarchie im Galerienavigationspfad. Der direkte Vergleich mit den beiden aktuellen ACP-Referenztabs bleibt offen, weil dieser Chat sie für diesen Durchgang nicht öffnen konnte.

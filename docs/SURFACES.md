@@ -88,6 +88,10 @@ Use category selection for scope, independent checkboxes for optional checks, an
 
 Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.
 
+**Album views · keep the last page consistent**
+
+The public AnkerGames catalogue places browsing options at the top of its results. In 4cms the selected view stays available across the server-generated pages, including after a return from media detail. A short last page keeps the chosen card proportions. The public catalogue markup was accessible, while the open AnkerGames and PortWatch tabs could not be inspected in this pass. [AnkerGames catalogue](https://ankergames.net/games-list)
+
 **Find the parent when moving a category**
 
 Earlier inspection of WoltLab ACP showed ordering handles, and CrozzTube ACP kept row actions distinct from page actions. In 4cms the category editor and move dialog share the destination search. It allows name, path and ID, shows the selected branch, and keeps sibling position separate. The result appears in the public gallery breadcrumb after saving. Direct comparison with the two current ACP reference tabs remains open because the chat could not reopen them for this pass.

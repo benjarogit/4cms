@@ -327,8 +327,9 @@
         const views = ["grid", "list", "full"];
         for (const grid of document.querySelectorAll(".fourcms-gallery-grid, .fourcms-ranking-grid")) {
             if (!grid.querySelector(".fourcms-gallery-image-card, .fourcms-ranking-card")) continue;
-            // A lone album image already has a dedicated, uncropped presentation.
-            if (grid.closest(".fourcms-category-images") && grid.children.length === 1) continue;
+            // A one-item album already has a dedicated, uncropped presentation.
+            const album = grid.closest(".fourcms-category-images");
+            if (album && grid.children.length === 1 && !album.querySelector(".fourcms-category-pagination")) continue;
             const section = grid.closest(".fourcms-gallery-section, .fourcms-gallery-search-page, .fourcms-gallery-lightbox-page, .fourcms-rankings");
             const heading = section?.querySelector(".fourcms-gallery-section-heading, .fourcms-category-image-heading, .fourcms-search-title, .fourcms-lightbox-toolbar, .fourcms-ranking-toolbar");
             if (!heading) continue;

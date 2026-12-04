@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Die gewählte Ansicht bis zur letzten Albumseite beibehalten
+
+Ein mehrseitiges Album behält Raster, kompakte Liste oder große Vorschau auch dann bei, wenn gerade nur ein Medium sichtbar ist. Im Raster bleibt die letzte Karte in einer regulären Spalte. Ein Album mit insgesamt einem Medium erhält weiterhin eine eigene große Darstellung. Die Neu-Markierung auf Albumvorschauen verwendet die einheitlichen Farben der Galerie und bleibt auf dunklem Hintergrund gut lesbar. Galeriedateien und Kopfvorlage gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Beim Verschieben einer Kategorie das Ziel finden
 
 Der Verschieben-Dialog nutzt dieselbe Zielauswahl wie die Kategorie-Bearbeitung. Nach Name, Pfad oder ID suchen und die gewählte Oberkategorie samt Position vor dem Speichern prüfen. Die zu verschiebende Kategorie und ihre Unterkategorien sind von der Auswahl ausgeschlossen. Ein per Ziehen gewähltes Ziel lässt sich im Dialog prüfen. Die Galerie verwendet die gespeicherte Hierarchie. Kategorieansicht, Steuerung und versionierte Dateien gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

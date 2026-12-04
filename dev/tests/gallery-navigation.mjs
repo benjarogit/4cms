@@ -449,7 +449,7 @@ try {
         await evaluate("document.querySelector('.fourcms-category-pagination [rel=next]').click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '2'");
         await expect(images + ".length === 1 && " + images + "[0].naturalWidth > 0");
-        await expect("!document.querySelector('.fourcms-image-views') && getComputedStyle(" + images + "[0]).objectFit === 'contain'");
+        await expect("document.querySelector('.fourcms-image-views [data-view=full]')?.getAttribute('aria-pressed') === 'true' && getComputedStyle(" + images + "[0]).objectFit === 'contain'");
         const bothPages = firstPage.concat(await evaluate(entries));
         assert.equal(bothPages.length, Object.keys(expected).length);
         assert.deepEqual(Object.fromEntries(bothPages), expected);
@@ -479,6 +479,7 @@ try {
         await expect("new FormData(document.querySelector('.fourcms-gallery-vote')).get('rating') === '2'");
         await evaluate("[...document.querySelectorAll('.fourcms-gallery-trail a')].at(-1).click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '2'");
+        await expect("document.querySelector('.fourcms-image-views [data-view=full]')?.getAttribute('aria-pressed') === 'true'");
         await evaluate("document.querySelector('.fourcms-category-pagination [rel=prev]').click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '1'");
         await expect("document.querySelector('.fourcms-image-views [data-view=full]')?.getAttribute('aria-pressed') === 'true'");
@@ -901,6 +902,18 @@ try {
         })()`);
     }
     console.log("Album artwork, empty folders, long titles and separate child links passed without gallery scripts");
+
+    await page("Page.navigate", { url: album });
+    await expect("document.querySelector('.fourcms-category-pagination [rel=next]')");
+    await evaluate("document.querySelector('.fourcms-category-pagination [rel=next]').click()");
+    await expect(`(() => {
+        const grid = document.querySelector('.fourcms-category-images .fourcms-gallery-grid');
+        return grid?.children.length === 1 && grid.firstElementChild.offsetWidth < grid.clientWidth
+            && grid.querySelector('.fourcms-gallery-image-frame a[href*="page=2"]')
+            && document.querySelector('.fourcms-category-pagination [rel=prev]')
+            && !document.querySelector('.fourcms-image-views');
+    })()`);
+    console.log("Native pagination and card width passed on the short last album page");
 
     // The chart must work with just the server markup. Exercise sparse albums
     // by trimming this disposable document, leaving the demo database intact.

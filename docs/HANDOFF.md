@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Selected view on sparse album pages
+
+The gallery uses the server-rendered pagination to distinguish a short page in a browsable album from an album with one item. The former keeps the common view selector and a regular column in grid mode. The choice remains local to the tab and survives a detail-page return. The native pagination and media link remain available with scripts disabled. The album stylesheet drops its thumbnail badge background override so the shared foreground and background colours apply together. Evidence under `.local/evidence/album-page-view-*`.
+
 Category move destination
 
 The placement dialog and editor share a searchable parent picker. The dialog rebuilds its choices for each source and retains the parent and position proposed by dragging. Choosing a destination refreshes the form’s target revision and permitted sibling positions. Escape first closes the picker and returns focus to its button. The move continues to use the existing server checks for stale or invalid destinations. The gallery breadcrumb follows the saved hierarchy. The two ACP reference tabs were unavailable to this chat. Evidence under `.local/evidence/category-move-picker-*`.

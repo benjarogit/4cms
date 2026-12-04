@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Album view on the last page · Chromium and Firefox checked keyboard view switching, return from media detail, card widths and shared New badge colours at 320, 768 and 1440 pixels. Chromium also checked a ten-item album across two pages, single-item layout and navigation without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 verified the server-rendered catalogue, pagination, permissions and detail returns. Evidence under `.local/evidence/album-page-view-*`.
+
 - Category move destination · Chromium and Firefox checked keyboard selection, focus return and cancellation on the local ACP at 320, 918 and 1440 pixels in light and dark themes. Rendered fixtures checked name, path and ID search, descendant exclusion, drag proposals and the editor’s native fallback. PHP 8.4.28, 8.5.13 and 8.6.0 verified rejection of stale and cyclic moves and the public breadcrumb after nesting and returning to the top level. Evidence under `.local/evidence/category-move-picker-*`.
 
 - Compact album rows · Chromium and Firefox checked title and metadata alignment, comment icons, the named Lightbox action and equal grid-card heights for signed-in accounts at 320, 768 and 1440 pixels. The general Chromium suite also checked gallery layouts and navigation for guests and without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 verified the gallery and named add/remove actions with the existing Lightbox permission and persistence tests. Evidence under `.local/evidence/compact-album-actions-*`.
