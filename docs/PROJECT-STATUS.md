@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Image batch navigation and gallery label proportions · Chromium and Firefox checked batch focus, keyboard selection, retained files and script-free links. Gallery variants covered short, long and unbroken names. PHP 8.4.28 and 8.6.0 passed read-only installation and recovery. PHP 8.5.13 passed writable installation and recovery. Local evidence under `.local/evidence/acp-image-batch-*` and `.local/evidence/long-gallery-names-*`.
+
 - Compact gallery shelves and streamlined category rows · Chromium and Firefox checked uniform card heights, smaller thumbnails, the active New badge and the category menu at 320 and 1440 pixels. PHP 8.4.28 and 8.6.0 passed read-only integration and recovery. PHP 8.5.13 passed writable integration and recovery. `.local/evidence/compact-media-refine-*`.
 
 - Image actions and category placement feedback · The browser checks covered the two image layouts, hover, keyboard focus, a wide touch simulation and the category placement dialog. The image controls measure at least 44 pixels, including on the thumbnail. The placement label measured 5.2:1 in light mode and 6.3:1 in dark mode. Integration and account recovery passed with a read-only web root under PHP 8.4.28 and 8.6.0. Under PHP 8.5.13 the writable integration and account recovery passed. Evidence under `.local/evidence/acp-row-icons-*` and `.local/evidence/acp-placement-polish-*`.

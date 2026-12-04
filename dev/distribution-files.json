@@ -59,6 +59,8 @@
     "dev/patches/fourcms-admin-groups.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-image-create-view.php": "suite-component",
     "dev/patches/fourcms-admin-image-create-view.php.json": "patch-manifest",
+    "dev/patches/fourcms-admin-image-create.js": "suite-component",
+    "dev/patches/fourcms-admin-image-create.js.json": "patch-manifest",
     "dev/patches/fourcms-admin-image-create.php": "suite-component",
     "dev/patches/fourcms-admin-image-create.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-image-delete-view.php": "suite-component",
