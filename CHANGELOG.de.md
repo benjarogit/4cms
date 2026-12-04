@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zähler in der Größenänderungsvorschau erklären und Ergebnis öffnen
+
+Die Vorschau unterscheidet auswählbare Dateien, Dateien mit fehlender Sicherungsvoraussetzung und übersprungene Dateien. Die Zähler beziehen sich auf die angezeigten Dateien. Ein Hinweis erklärt die getrennten Grenzen für geeignete und übrige Einträge. Nach dem Absenden erhält die Vorschau, der Beleg oder die Meldung des Resizers den Fokus, auch ohne JavaScript. Resizer-Patches und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Einstellungen beim Verkleinern gezielt korrigieren
 
 Der Auto-Image-Resizer markiert ungültige Felder für die Vorschau und erhält gültige Einstellungen. Bei fester Breite genügt die Breite, bei fester Höhe die Höhe. Die proportionale Anpassung braucht beide Maße. Das Formular erklärt, welche Maße für den jeweiligen Modus gelten. Beide Resizer-Patches gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

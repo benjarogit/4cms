@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Zähler und Fokus in der Größenänderungsvorschau
+
+Der Scan kennzeichnet die Vorschau, wenn er bei der gewählten Anzahl geeigneter Dateien stoppt oder übersprungene Dateien auslässt. Die Kennzeichnung aus dem Vorschau-Ticket bleibt bei Eingabefehlern und vorübergehenden Fehlern sichtbar. Scheitert die Prüfung des privaten Sicherungsverzeichnisses, werden die ansonsten geeigneten Dateien ihrem gesperrten Status zugeordnet. Eine vorhandene Bestätigung erhält die Auswahl für einen erneuten Versuch. Formulare und Weiterleitung zum Beleg springen zur ersten Meldung oder zum Ergebnis. Die gemeinsame Anfrageprüfung behandelt unzulässige Methoden und ungültige CSRF-Tokens vor der Resizer-Ansicht. Nachweise unter `.local/evidence/resizer-preview-response-*`.
+
 Einstellungen für die Größenänderungsvorschau korrigieren
 
 Das GET-Formular markiert ungültige Angaben zu Kategorie, Dateityp, Größenanpassung und Zahlenfeldern und erhält gültige Werte einschließlich Qualität null. Der Server verlangt die Maße, die der gewählte Modus verwendet, und gibt die Bestätigung nach erfolgreicher Prüfung aus. Beim Schreiben stammen die bestätigten Einstellungen weiterhin aus dem serverseitigen Ticket. Nachweise unter `.local/evidence/resizer-settings-*`.

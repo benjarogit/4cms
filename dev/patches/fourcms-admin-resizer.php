@@ -230,6 +230,7 @@ function fourcmsResizerReplace(array $earlier, array $options, string $output, s
 function fourcmsResizerScan(array $categories, int $category, int $limit, array $options): array
 {
     $ready = $skipped = [];
+    $limited = false;
     $lastId = 0;
     do {
         $filter = $category === 0 ? '' : ' AND cat_id=?';
@@ -245,15 +246,18 @@ function fourcmsResizerScan(array $categories, int $category, int $limit, array 
             if ($item['state'] === 'ready') {
                 $ready[] = $item;
                 if (count($ready) === $limit) {
+                    $limited = true;
                     break 2;
                 }
             } elseif (count($skipped) < $limit) {
                 $skipped[] = $item;
+            } else {
+                $limited = true;
             }
         }
     } while (count($records) === 100);
 
-    return [...$ready, ...$skipped];
+    return [[...$ready, ...$skipped], $limited];
 }
 
 function fourcmsResizerDispatch(bool $writing, array $input): never
@@ -332,22 +336,22 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
                 notice: $copy['invalid_options'], isError: true, invalidOptions: $invalidOptions);
         }
 
-        $rows = fourcmsResizerScan($categories, $category, $limit, $options);
+        [$rows, $limited] = fourcmsResizerScan($categories, $category, $limit, $options);
         $ready = array_filter($rows, static fn (array $row): bool => $row['state'] === 'ready');
         $ticket = null;
         if ($ready !== [] && fourcmsResizerRecoveryRoot() === null) {
             http_response_code(503);
             fourcmsResizerRender($categories, $category, $limit, $options, $rows,
-                notice: $copy['recovery'], isError: true, recoveryBlocked: true);
+                notice: $copy['recovery'], isError: true, recoveryBlocked: true, limited: $limited);
         }
         if ($ready !== []) {
             $ticket = bin2hex(random_bytes(24));
             $state[$ticket] = ['rows' => $rows, 'owner' => $owner, 'category' => $category, 'limit' => $limit,
-                'options' => $options, 'expires' => time() + 1800];
+                'options' => $options, 'limited' => $limited, 'expires' => time() + 1800];
             $site_sess->set_session_var('fourcms_resizer', array_slice($state, -6, null, true));
         }
         fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket,
-            notice: $ticket === null ? $copy['empty'] : null);
+            notice: $ticket === null ? $copy['empty'] : null, limited: $limited);
     }
 
     $ticket = $input['resize_ticket'] ?? null;
@@ -360,6 +364,7 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
     $limit = $entry['limit'];
     $rows = $entry['rows'];
     $options = $entry['options'];
+    $limited = $entry['limited'] ?? false;
     $available = array_column(array_filter($rows, static fn (array $row): bool => $row['state'] === 'ready'), null, 'image_id');
     $list = $input['image_list'] ?? null;
     $selectedIds = [];
@@ -373,20 +378,20 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
     if ($selectedIds === [] || count($selectedIds) !== count($list) || count($selectedIds) > $limit) {
         http_response_code(422);
         fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket,
-            notice: $copy['select'], isError: true, selectedIds: $selectedIds);
+            notice: $copy['select'], isError: true, selectedIds: $selectedIds, limited: $limited);
     }
 
     $recoveryRoot = fourcmsResizerRecoveryRoot();
     if ($recoveryRoot === null) {
         http_response_code(503);
         fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket,
-            notice: $copy['recovery'], isError: true, selectedIds: $selectedIds);
+            notice: $copy['recovery'], isError: true, selectedIds: $selectedIds, recoveryBlocked: true, limited: $limited);
     }
     $lock = fourcmsCategoryWriteLock();
     if ($lock === null) {
         http_response_code(503);
         fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket,
-            notice: $copy['busy'], isError: true, selectedIds: $selectedIds);
+            notice: $copy['busy'], isError: true, selectedIds: $selectedIds, limited: $limited);
     }
     unset($state[$ticket]);
     $site_sess->set_session_var('fourcms_resizer', $state);
@@ -420,6 +425,6 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
     $state[$receipt] = ['category' => $category, 'limit' => $limit, 'options' => $options,
         'results' => $results, 'owner' => $owner, 'expires' => time() + 1800];
     $site_sess->set_session_var('fourcms_resizer', array_slice($state, -6, null, true));
-    header('Location: ' . $site_sess->url('resizer.php?action=selectoptions&resize_receipt=' . $receipt, '&'), true, 303);
+    header('Location: ' . $site_sess->url('resizer.php?action=selectoptions&resize_receipt=' . $receipt . '#resizer-response', '&'), true, 303);
     exit;
 }

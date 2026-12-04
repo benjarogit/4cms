@@ -5407,7 +5407,8 @@ def check_resizer(request, query, site, web, read_only):
         status, body, _ = request(scan + kind)
         fields = {name: FormValue(name, body).value for name in ("__csrf", "resize_ticket")}
         require(status == 200 and all(fields.values()) and 'data-fourcms-media-pending=' in body
-                and 'name="image_list[1891]"' in body
+                and 'name="image_list[1891]"' in body and 'id="image-resizer-preview-limit"' not in body
+                and body.count('id="resizer-response"') == 1 and 'action=resizeimages#resizer-response' in body
                 and all(f'name="image_list[{ident}]"' not in body for ident in (1892, 1893, 1894, 1895)),
                 f"The resize preview for {kind} did not restrict the selected rows.")
         return fields | {"image_list[1891]": "1"}
@@ -5416,10 +5417,12 @@ def check_resizer(request, query, site, web, read_only):
         status, _, location = request(save, data, header="location")
         require(status == 303, f"The resizer returned HTTP {status} instead of a receipt.")
         target = urlsplit(urljoin(save, location))
-        require(target.path == route and "resize_receipt=" in target.query, "Resizer receipt redirected outside the ACP.")
+        require(target.path == route and "resize_receipt=" in target.query
+                and target.fragment == "resizer-response", "The redirect did not point to the result.")
         destination = target.path + "?" + target.query
         status, body, _ = request(destination)
-        require(status == 200 and request(destination)[0] == 409, "A resize receipt could be reused.")
+        require(status == 200 and body.count('id="resizer-response"') == 1 and request(destination)[0] == 409,
+                "The resize receipt lacked a unique jump target or could be reused.")
         return body
 
     def check_replacement(body, file, expected, target):
@@ -5464,6 +5467,23 @@ def check_resizer(request, query, site, web, read_only):
             require(status == 200 and FormValue("resize_ticket", scoped).value
                     and "6 × 4 px" in scoped and "3 × 2 px" in scoped and source.read_bytes() == png,
                     "Fixed-width or fixed-height review did not use only its relevant bound.")
+        small_scan = scan.replace("num_newimages=10", "num_newimages=1")
+        status, limited, _ = request(small_scan + "media")
+        require(status == 200 and limited.count('name="image_list[') == 1
+                and 'id="image-resizer-preview-limit"' in limited
+                and '<dt>Ready to resize</dt><dd class="mb-0">1</dd>' in limited,
+                "The resizer did not describe the eligible-file limit or show the visible counts.")
+        limit_form = {key: FormValue(key, limited).value for key in ("__csrf", "resize_ticket")}
+        status, correction, _ = request(save, limit_form)
+        require(status == 422 and 'id="image-resizer-preview-limit"' in correction
+                and 'role="alert" id="resizer-response" tabindex="-1"' in correction,
+                "Validation lost the preview limit or jump target.")
+        unchanged_scan = small_scan.replace("dimension=6&height=2", "dimension=8192&height=8192")
+        status, omitted, _ = request(unchanged_scan + "media")
+        require(status == 200 and 'name="resize_ticket"' not in omitted
+                and 'id="image-resizer-preview-limit"' in omitted
+                and '<dt>Already within dimensions</dt><dd class="mb-0">1</dd>' in omitted,
+                "The resizer did not describe the limit when only skipped files were displayed.")
         data = get_form("media")
         require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
                 "A resize accepted a missing CSRF token.")
@@ -5478,10 +5498,15 @@ def check_resizer(request, query, site, web, read_only):
             require(status == 503 and "Recovery copy required" in unavailable
                     and "Configure a private recovery directory" in unavailable
                     and "6 × 4 px" in unavailable and "3 × 2 px" in unavailable
+                    and '<dt>Recovery copy required</dt><dd class="mb-0">1</dd>' in unavailable
+                    and '<dt>Ready to resize</dt>' not in unavailable
+                    and unavailable.count('id="resizer-response"') == 1
                     and 'name="resize_ticket"' not in unavailable and 'name="image_list[1891]"' not in unavailable,
                     "The resizer handed out a write ticket without a private recovery destination or hid the dimensions.")
             status, retry, _ = request(save, data)
             require(status == 503 and "Configure a private recovery directory" in retry
+                    and '<dt>Recovery copy required</dt><dd class="mb-0">1</dd>' in retry
+                    and '<dt>Ready to resize</dt>' not in retry
                     and FormValue("resize_ticket", retry).value == data["resize_ticket"]
                     and re.search(r'<input[^>]*id="image-resizer-select-1891"[^>]* checked>', retry)
                     and source.read_bytes() == png

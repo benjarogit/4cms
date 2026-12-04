@@ -12,7 +12,8 @@ function fourcmsResizerViewCopy(): array
         'deutsch' => [
             'intro' => 'Lege fest, welche lokalen Dateien du prüfen möchtest und auf welche Größe sie verkleinert werden sollen.',
             'all' => 'Alle Kategorien',
-            'limit' => 'Bilder pro Prüfung',
+            'limit' => 'Maximal zu verkleinernde Dateien',
+            'limited' => 'Das Limit von %d gilt jeweils für geeignete und für übrige Dateien. Die Zahlen beziehen sich auf die angezeigten Dateien.',
             'type' => 'Dateityp',
             'width' => 'Maximale Breite (px)',
             'height' => 'Maximale Höhe (px)',
@@ -45,7 +46,8 @@ function fourcmsResizerViewCopy(): array
         'spanish' => [
             'intro' => 'Elige los archivos locales que quieres revisar y el tamaño al que quieres reducirlos.',
             'all' => 'Todas las categorías',
-            'limit' => 'Imágenes por revisión',
+            'limit' => 'Máximo de archivos para reducir',
+            'limited' => 'El límite de %d se aplica por separado a los archivos aptos y a los demás. Los recuentos se refieren a los archivos mostrados.',
             'type' => 'Tipo de archivo',
             'width' => 'Ancho máximo (px)',
             'height' => 'Alto máximo (px)',
@@ -78,7 +80,8 @@ function fourcmsResizerViewCopy(): array
         default => [
             'intro' => 'Choose the local files to check and the size you want to reduce them to.',
             'all' => 'All categories',
-            'limit' => 'Images to check',
+            'limit' => 'Maximum files to resize',
+            'limited' => 'A limit of %d applies separately to eligible files and other files. The counts apply to the files shown.',
             'type' => 'File type',
             'width' => 'Maximum width (px)',
             'height' => 'Maximum height (px)',
@@ -124,11 +127,19 @@ function fourcmsResizerRender(
     array $selectedIds = [],
     bool $recoveryBlocked = false,
     array $invalidOptions = [],
+    bool $limited = false,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsResizerViewCopy();
-    $canResize = $ticket !== null && in_array('ready', array_column($rows, 'state'), true);
+    $counts = array_count_values(array_column($rows, 'state'));
+    $canResize = $ticket !== null && ($counts['ready'] ?? 0) > 0;
+    if ($recoveryBlocked && isset($counts['ready'])) {
+        $counts['recovery_blocked'] = $counts['ready'];
+        unset($counts['ready']);
+    }
+    $hasNotice = $notice !== null && $notice !== '';
+    $responseTarget = ' id="resizer-response" tabindex="-1"';
     $statuses = [
         'ready' => 'bg-green-lt',
         'recovery_blocked' => 'bg-warning-lt',
@@ -154,7 +165,7 @@ function fourcmsResizerRender(
     show_admin_header('');
     ?>
     <div class="d-grid gap-3">
-        <form class="card" method="get" action="<?= fourcmsImagesHref('resizer.php') ?>" aria-labelledby="image-resizer-scan">
+        <form class="card" method="get" action="<?= fourcmsImagesHref('resizer.php#resizer-response') ?>" aria-labelledby="image-resizer-scan">
             <input type="hidden" name="action" value="selectoptions">
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
@@ -232,12 +243,12 @@ function fourcmsResizerRender(
             </div>
         </form>
 
-        <?php if ($notice !== null && $notice !== ''): ?>
-            <p class="alert <?= $isError ? 'alert-danger' : 'alert-info' ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>"><?= $escape($notice) ?></p>
+        <?php if ($hasNotice): ?>
+            <p class="alert <?= $isError ? 'alert-danger' : 'alert-info' ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>"<?= $responseTarget ?>><?= $escape($notice) ?></p>
         <?php endif; ?>
 
         <?php if ($results !== []): ?>
-            <section class="card" aria-labelledby="image-resizer-results">
+            <section class="card" aria-labelledby="image-resizer-results"<?= !$hasNotice ? $responseTarget : '' ?>>
                 <div class="card-header">
                     <h2 class="card-title" id="image-resizer-results"><?= $escape($copy['results']) ?></h2>
                 </div>
@@ -265,7 +276,7 @@ function fourcmsResizerRender(
         <?php endif; ?>
 
         <?php if ($rows !== [] || $ticket !== null): ?>
-            <section class="card" aria-labelledby="image-resizer-review">
+            <section class="card" aria-labelledby="image-resizer-review"<?= !$hasNotice && $results === [] ? $responseTarget : '' ?>>
                 <div class="card-header">
                     <h2 class="card-title" id="image-resizer-review"><?= $escape($copy['review']) ?></h2>
                 </div>
@@ -280,12 +291,22 @@ function fourcmsResizerRender(
                             <?php if ($resizeType !== 2): ?><div><dt><?= $escape($copy['height']) ?></dt><dd class="mb-0"><?= $height ?></dd></div><?php endif; ?>
                             <div><dt><?= $escape($lang['resize_new_quality']) ?></dt><dd class="mb-0"><?= $quality ?></dd></div>
                         </dl>
+                        <?php if ($limited): ?>
+                            <p class="alert alert-info mb-0" id="image-resizer-preview-limit"><?= $escape(sprintf($copy['limited'], $limit)) ?></p>
+                        <?php endif; ?>
+                        <dl class="d-flex flex-wrap gap-3 mb-0">
+                            <?php foreach (array_keys($statuses) as $state): ?>
+                                <?php if (isset($counts[$state])): ?>
+                                    <div><dt><?= $escape($copy[$state]) ?></dt><dd class="mb-0"><?= $counts[$state] ?></dd></div>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </dl>
                         <?php if ($canResize): ?>
                             <p class="alert alert-warning text-body mb-0" id="image-resizer-replacement"><?= $escape($copy['replace']) ?></p>
                         <?php endif; ?>
                     </div>
                     <?php if ($canResize): ?>
-                        <form method="post" action="<?= fourcmsImagesHref('resizer.php?action=resizeimages') ?>" aria-labelledby="image-resizer-review"
+                        <form method="post" action="<?= fourcmsImagesHref('resizer.php?action=resizeimages#resizer-response') ?>" aria-labelledby="image-resizer-review"
                             aria-describedby="image-resizer-replacement" data-fourcms-bulk>
                             <?php fourcmsImagesToken(); ?>
                             <input type="hidden" name="resize_ticket" value="<?= $escape($ticket) ?>">
@@ -317,7 +338,7 @@ function fourcmsResizerRender(
                                         <div><dt><?= $escape($lang['resize_new_size']) ?></dt><dd class="mb-0"><?= (int) $row['target_width'] ?> × <?= (int) $row['target_height'] ?> px</dd></div>
                                     <?php endif; ?>
                                 </dl>
-                                <?php if ($canResize && $state === 'ready'): ?>
+                                <?php if ($canResize && $row['state'] === 'ready'): ?>
                                     <div class="form-check mb-0">
                                         <input class="form-check-input" type="checkbox" name="image_list[<?= $id ?>]" value="1" id="image-resizer-select-<?= $id ?>"
                                             aria-labelledby="image-resizer-label-<?= $id ?> image-resizer-image-<?= $id ?>" data-fourcms-select-row<?= isset($selectedIds[$id]) ? ' checked' : '' ?>>

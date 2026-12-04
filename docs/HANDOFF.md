@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Resize preview counts and response focus
+
+The scan flags a preview that stops at the selected number of eligible files or omits skipped files. The ticket keeps that flag through validation and recoverable errors. If the private recovery check fails, otherwise eligible rows are counted with their blocked status. An existing confirmation keeps its selections for a retry. Form actions and the receipt redirect target the first resizer notice or result. The shared request guard handles rejected methods and invalid CSRF tokens before the resizer view. Evidence under `.local/evidence/resizer-preview-response-*`.
+
 Correcting settings for the resize preview
 
 The GET form identifies invalid category, file type, mode and numeric fields and preserves valid values, including quality zero. The server requires only the dimensions used by the selected mode and issues a confirmation ticket after validation. The confirmed settings still come from the server-side ticket at write time. Evidence under `.local/evidence/resizer-settings-*`.
