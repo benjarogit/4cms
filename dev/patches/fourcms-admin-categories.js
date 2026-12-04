@@ -256,9 +256,6 @@ function enableCategoryFilter(container) {
             if (heading?.matches(".fourcms-category-unlinked")) heading.hidden = tree.hidden;
         }
         filtering = active;
-        if (active && container.classList.contains("fourcms-sorting")) {
-            container.querySelector(".fourcms-sort-mode").click();
-        }
         container.classList.toggle("fourcms-category-filtering", active);
         clear.hidden = !active;
         hint.hidden = active && matches > 0;
@@ -308,10 +305,9 @@ if (categoryWorkspace) enableCategoryFilter(categoryWorkspace);
 // Dragging and choosing a position both prepare the same server-validated
 // move. Keep the tree unchanged until the editor confirms and the write succeeds.
 function enableCategoryOrdering(container) {
-    const mode = container.querySelector(".fourcms-sort-mode");
     const dialog = container.querySelector(".fourcms-sort-dialog");
     const lists = container.querySelectorAll("[data-order-revision]");
-    if (!mode || !dialog?.showModal || !lists.length) return;
+    if (!dialog?.showModal || !lists.length) return;
     const hint = container.querySelector(".fourcms-sort-hint");
     const form = dialog.querySelector("form");
     const position = form.elements.namedItem("position");
@@ -328,12 +324,6 @@ function enableCategoryOrdering(container) {
     function finishDrag() {
         clearMarker();
         dragged = null;
-    }
-    function setMode(active) {
-        finishDrag();
-        container.classList.toggle("fourcms-sorting", active);
-        mode.setAttribute("aria-pressed", String(active));
-        hint.hidden = !active;
     }
     function updateSave() {
         save.disabled = Number(position.value) === original;
@@ -379,7 +369,8 @@ function enableCategoryOrdering(container) {
     function destination(event) {
         const row = event.target.closest(".fourcms-category-row");
         const item = row?.parentElement;
-        if (!dragged || !item || item === dragged || item.parentElement !== dragged.parentElement) return null;
+        if (container.classList.contains("fourcms-category-filtering") || !dragged || !item
+            || item === dragged || item.parentElement !== dragged.parentElement) return null;
         const box = row.getBoundingClientRect();
         const after = event.clientY >= box.top + box.height / 2;
         return { item, after };
@@ -407,15 +398,11 @@ function enableCategoryOrdering(container) {
     });
     position.addEventListener("change", updateSave);
     form.querySelector('[type="button"]').addEventListener("click", () => dialog.close());
-    mode.addEventListener("click", () => setMode(mode.getAttribute("aria-pressed") !== "true"));
-    mode.hidden = false;
+    hint.hidden = false;
     const sorted = container.dataset.sorted;
     if (sorted && !container.classList.contains("fourcms-category-filtering")) {
         const grip = container.querySelector('[data-category-id="' + sorted + '"] > .fourcms-category-row .fourcms-sort-handle');
-        if (grip) {
-            setMode(true);
-            grip.focus();
-        }
+        grip?.focus();
     }
 }
 

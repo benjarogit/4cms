@@ -24,9 +24,8 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inaktiv',
             'awaiting' => 'Zur Freigabe',
             'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
-            'sort' => 'Sortieren',
             'move_to' => 'Position ändern',
-            'move_hint' => 'Am Griff ziehen oder eine Position wählen. Unterkategorien bleiben beim Eintrag. Erst Speichern übernimmt die Reihenfolge.',
+            'move_hint' => 'Zum Sortieren am Griff ziehen oder den Griff anklicken und eine Position wählen. Unterkategorien bleiben beim Eintrag.',
             'new_position' => 'Neue Position',
             'start' => 'An den Anfang',
             'after_item' => 'Nach',
@@ -65,9 +64,8 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inactivas',
             'awaiting' => 'Por revisar',
             'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
-            'sort' => 'Ordenar',
             'move_to' => 'Cambiar posición',
-            'move_hint' => 'Arrastra el control o elige una posición. Las subcategorías se mueven con la categoría. Guarda para aplicar el orden.',
+            'move_hint' => 'Arrastra el control para ordenar o selecciónalo para elegir una posición. Las subcategorías se mueven con la categoría.',
             'new_position' => 'Nueva posición',
             'start' => 'Al principio',
             'after_item' => 'Después de',
@@ -106,9 +104,8 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inactive',
             'awaiting' => 'Awaiting review',
             'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
-            'sort' => 'Reorder',
             'move_to' => 'Change position',
-            'move_hint' => 'Drag a handle or choose a position. Subcategories move with their parent. Save to apply the order.',
+            'move_hint' => 'Drag a handle to reorder or activate it to choose a position. Subcategories move with their parent.',
             'new_position' => 'New position',
             'start' => 'At the start',
             'after_item' => 'After',
@@ -178,7 +175,6 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
         <?php else: ?>
             <div class="fourcms-categories-toolbar">
                 <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
-                <button type="button" class="btn fourcms-sort-mode" aria-pressed="false" hidden><?= $escape($labels['sort']) ?></button>
                 <div class="fourcms-category-expand d-flex flex-wrap gap-2">
                     <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&openall=1') ?>" title="<?= $escape($labels['open_all']) ?>">
                         <span><?= $escape($labels['open_all']) ?></span>
@@ -341,6 +337,7 @@ function fourcmsCategoryRenderTree(
                         </svg>
                     </summary>
                     <div class="fourcms-category-actions">
+                        <a class="fourcms-category-menu-add-child" href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
                         <a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
                         <?php
                         $disabledMoves = [

@@ -22,7 +22,7 @@ function fourcmsImagesViewCopy(): array
             'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
             'date_format' => 'YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS',
             'range' => 'Bilder %d–%d von %d', 'page' => 'Seite %d von %d', 'previous' => 'Vorherige Seite',
-            'select' => 'Bild auswählen', 'select_all' => 'Alle auf dieser Seite auswählen', 'delete_selected' => 'Auswahl löschen',
+            'select' => 'Bild auswählen', 'select_all' => 'Alle auf dieser Seite auswählen', 'delete_selected' => 'Ausgewählte Bilder löschen …', 'clear_selected' => 'Auswahl aufheben',
             'published' => 'Sichtbar', 'hidden' => 'Ausgeblendet', 'owner' => 'Hochgeladen von',
             'available' => 'Datei verfügbar', 'missing' => 'Datei fehlt', 'reference' => 'Dateiverweis',
             'media_file' => 'Mediendatei',
@@ -40,7 +40,7 @@ function fourcmsImagesViewCopy(): array
             'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
             'date_format' => 'YYYY-MM-DD o YYYY-MM-DD HH:MM:SS',
             'range' => 'Imágenes %d–%d de %d', 'page' => 'Página %d de %d', 'previous' => 'Página anterior',
-            'select' => 'Seleccionar imagen', 'select_all' => 'Seleccionar todas en esta página', 'delete_selected' => 'Eliminar selección',
+            'select' => 'Seleccionar imagen', 'select_all' => 'Seleccionar todas en esta página', 'delete_selected' => 'Eliminar imágenes seleccionadas …', 'clear_selected' => 'Quitar selección',
             'published' => 'Visible', 'hidden' => 'Oculta', 'owner' => 'Subida por',
             'available' => 'Archivo disponible', 'missing' => 'Archivo ausente', 'reference' => 'Referencia a archivo',
             'media_file' => 'Archivo multimedia',
@@ -58,7 +58,7 @@ function fourcmsImagesViewCopy(): array
             'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
             'date_format' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM:SS',
             'range' => 'Images %d–%d of %d', 'page' => 'Page %d of %d', 'previous' => 'Previous page',
-            'select' => 'Select image', 'select_all' => 'Select all on this page', 'delete_selected' => 'Delete selected',
+            'select' => 'Select image', 'select_all' => 'Select all on this page', 'delete_selected' => 'Delete selected images …', 'clear_selected' => 'Clear selection',
             'published' => 'Visible', 'hidden' => 'Hidden', 'owner' => 'Uploaded by',
             'available' => 'File available', 'missing' => 'File missing', 'reference' => 'File reference',
             'media_file' => 'Media file',
@@ -317,6 +317,7 @@ function fourcmsImagesRender(array $filters, array $labels, array $categories, a
                             <span><?= $escape($copy['select_all']) ?></span>
                         </label>
                         <span role="status" aria-atomic="true" data-fourcms-selected="<?= $escape($copy['selected']) ?>"></span>
+                        <button class="btn" type="button" data-fourcms-clear-selection hidden><?= $escape($copy['clear_selected']) ?></button>
                         <button class="btn btn-outline-danger" type="submit"><?= $escape($copy['delete_selected']) ?></button>
                     </div>
                 </div>

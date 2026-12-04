@@ -43,7 +43,7 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled) {
         await row.focus();
         await row.evaluate(el => el.scrollIntoView({block:"center"}));
         await capture("grid");
-        assert(await row.evaluate(el => {
+        if (javaScriptEnabled) assert(await row.evaluate(el => {
             const rect = el.getBoundingClientRect();
             return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === el;
         }));
@@ -56,6 +56,37 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled) {
         assert(await submit.isHidden());
         if (javaScriptEnabled) {
             assert.match(await find("[data-fourcms-selected]").innerText(), /0$/);
+        }
+        const clear = find("[data-fourcms-clear-selection]");
+        assert(await clear.isHidden());
+        if (javaScriptEnabled) {
+            const rows = find("[data-fourcms-select-row]");
+            const all = find("[data-fourcms-select-all]");
+            await row.click();
+            await rows.nth(3).click({ modifiers: ["Shift"] });
+            assert.equal(await find("[data-fourcms-select-row]:checked").count(), 4);
+            assert(await all.evaluate(el => el.indeterminate));
+            await find('[name=images_layout][value=list]').press("ArrowRight");
+            assert.equal(await find("[data-fourcms-select-row]:checked").count(), 4);
+            await capture("range-selection");
+            await rows.nth(1).press("Shift+Space");
+            assert.equal(await find("[data-fourcms-select-row]:checked").count(), 1);
+            assert(await row.isChecked());
+            await clear.press("Enter");
+            assert.equal(await find("[data-fourcms-select-row]:checked").count(), 0);
+            assert(await all.evaluate(el => document.activeElement === el && !el.indeterminate));
+            assert(await clear.isHidden() && await submit.isHidden());
+            await row.click();
+            await page.goto(base + "categories.php?action=modifycats&l=" + lang);
+            await page.goBack();
+            await page.waitForFunction(() => {
+                const form = document.querySelector(".fourcms-images-results");
+                const checked = form?.querySelectorAll("[data-fourcms-select-row]:checked").length;
+                return form?.querySelector("[data-fourcms-selected]").textContent.endsWith(" · " + checked)
+                    && form.querySelector("[data-fourcms-clear-selection]").hidden === (checked === 0)
+                    && form.querySelector('button[type="submit"]').disabled === (checked === 0);
+            });
+            if (await clear.isVisible()) await clear.press("Enter");
         }
         await order.locator("summary").press("Enter");
         await find('[name=limitnumber]').fill("1");

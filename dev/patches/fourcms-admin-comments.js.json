@@ -1,10 +1,11 @@
 {
   "path": "admin/fourcms-admin-comments.js",
-  "after": "04c20821734b9c75967fd70dcbd466e536862a3e9380b231260f76fa3c683e95",
+  "after": "180b0902ddcf25e19a4131107c7c2a2240cbf0d63a45e42c03bf15c860da8c8f",
   "source": "fourcms-admin-comments.js",
   "replaceInputs": [
     "df112bbbbc8129df14107584a6a76f5c1e6b2b76e844b1f709199997fb6c3faa",
-    "2794d1048f02ef79fc33b1a4607a143c332cd1c573176339d4d23b143b59fde8"
+    "2794d1048f02ef79fc33b1a4607a143c332cd1c573176339d4d23b143b59fde8",
+    "04c20821734b9c75967fd70dcbd466e536862a3e9380b231260f76fa3c683e95"
   ],
   "createIfMissing": true
 }

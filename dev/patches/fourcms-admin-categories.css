@@ -636,25 +636,13 @@
     outline-offset: -3px;
 }
 
-.fourcms-categories .fourcms-sort-handle,
-.fourcms-categories .fourcms-sort-mode[hidden],
-.fourcms-category-filtering .fourcms-sort-mode,
-.fourcms-sorting :is(.fourcms-category-menu, .fourcms-category-add-child),
-.fourcms-categories.fourcms-sorting .fourcms-category-filter:not([hidden]) {
+.fourcms-categories .fourcms-category-actions .fourcms-category-menu-add-child,
+.fourcms-categories.fourcms-category-filtering :is(.fourcms-sort-handle, .fourcms-sort-hint) {
     display: none;
 }
 
-.fourcms-categories.fourcms-sorting .btn.fourcms-sort-mode {
-    border-color: var(--fourcms-nav-indicator);
-    background: var(--fourcms-acp-surface);
-    color: var(--fourcms-nav-indicator);
-}
-
-.fourcms-sorting .fourcms-sort-mode::before {
-    content: "✓" / "";
-}
-
-.fourcms-sorting .fourcms-sort-handle {
+.fourcms-categories .fourcms-sort-handle {
+    flex: none;
     display: inline-flex;
     width: 2.75rem;
     min-height: 2.75rem;
@@ -695,7 +683,16 @@ li[data-category-id][data-insert="after"] {
 }
 
 @media (max-width: 480px) {
-    .fourcms-sorting .fourcms-category-row {
-        grid-template-columns: minmax(0, 1fr) auto;
+    .fourcms-categories:not(.fourcms-category-filtering) .fourcms-category-row:has(> .fourcms-sort-handle) > .fourcms-category-add-child {
+        display: none;
+    }
+
+    .fourcms-categories:not(.fourcms-category-filtering) .fourcms-category-row:has(> .fourcms-sort-handle) .fourcms-category-menu-add-child {
+        display: block;
+    }
+
+    .fourcms-categories .fourcms-sort-handle {
+        grid-column: 2;
+        grid-row: 1;
     }
 }
