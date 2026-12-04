@@ -24,6 +24,10 @@ Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich 
 
 Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium, zur Galerie oder zum Leuchtkasten an. Der Hinweis nutzt das gemeinsame Kontolayout der Galerie. Für nicht sichtbare Medien werden keine medienspezifischen Daten ausgegeben. PHP- und Browserprüfungen decken lokale Downloads und Rückwege ab. Der Vergleich mit den entsprechenden Abläufen der öffentlichen Referenzen steht aus.
 
+**Spotlight und Katalog · Medientyp und Aktion**
+
+Die öffentliche AnkerGames-Startseite platziert Plattformdaten und Aktionen am hervorgehobenen Eintrag. Der WoltLab Plugin Store hält die Bezugsaktion und Dateiinformationen am zugehörigen Eintrag. Die PortWatch-Dokumentation ordnet den Status der jeweiligen Karte zu. Die gemeinsamen Galeriekarten, Ranglisten und das Spotlight von 4cms zeigen den Typ, wo er in einer gemischten Liste bei der Orientierung hilft. Die Startseitenaktion führt zur erlaubten Detailseite, auch bei einer einzelnen Vorschau und ohne Skripte. Die Live-Ansicht von PortWatch war nicht erreichbar. [AnkerGames-Startseite](https://ankergames.net/) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
+
 **Öffentliches Profil · Medienkatalog und Rückweg**
 
 Das Firmenprofil bei AnkerGames nennt den zugeordneten Anbieter und zeigt darunter dessen Einträge im Spielekatalog. Im WoltLab Plugin Store ist der Anbieter neben dem Dateinamen verlinkt. Die PortWatch-Dokumentation ordnet den erfassten Status dem jeweiligen Eintrag zu. In 4cms öffnet der bestehende Medienlink die Treffer des betreffenden Kontos mit Autorentitel und einem direkten Rückweg zum Profil. Dieselbe Auswahl gilt für Filter und Detailnavigation. Die Live-Seite von PortWatch und das verlinkte WoltLab-Anbieterprofil waren für diese Prüfung nicht erreichbar. [AnkerGames-Firmenprofil](https://ankergames.net/companies/11-bit-studios) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)

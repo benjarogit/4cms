@@ -142,6 +142,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
         $site_template->register_vars([
             'ranking_position' => ++$rank,
             'ranking_image' => fourcmsRankingEscape($image['image_name']),
+            'ranking_media_kind' => fourcmsGalleryMediaPresentation((string)$image['image_media_file'])['fourcms_gallery_media_kind'],
             'ranking_preview' => fourcmsRankingEscape(fourcmsRankingPreview($image)),
             'ranking_new' => (int) $image['image_date'] >= $cutoff,
             'ranking_new_label' => fourcmsRankingEscape($lang['new']),

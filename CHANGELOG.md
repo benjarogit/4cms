@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Identify media types in gallery previews
+
+Audio, video and known file formats now have compact labels on catalogue cards, in rankings and in the spotlight on home and album pages. The home spotlight links to the item's details with a media-specific action. The action is available on an individual spotlight and without scripts. The labels describe the stored type. Playback, downloads and visibility continue to follow the current media and category settings. Update the shared renderer, home entry, templates, script and compiled style together. The gallery header uses the new asset checksums to select the matching script and stylesheet. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Browse media by an exact profile
 
 The media link on a public profile uses its account ID. The resulting catalogue names the author and links back to the profile. Keyword, album and new-media filters retain the author scope, as does the return from a media detail. ID-based links keep working after an author rename. Unavailable profiles yield an empty result, and the scoped catalogue leaves out the gallery-wide random preview. The general username search keeps its wildcard behavior. The result count uses the same category membership as the grid. Apply the profile and search routes, shared filter and gallery templates together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

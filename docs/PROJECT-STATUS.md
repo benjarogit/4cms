@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Mixed media previews · HTTP fixtures verify image, audio, video, PDF, ZIP, unknown types, allowed and missing originals, restricted categories and a single server-rendered spotlight. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the mixed fixture and existing gallery workflows. Chromium and Firefox checked keyboard selection, typed action names and long ranking titles at 320, 918 and 1440 pixels. The 320-pixel checks used no scripts and verified the native link. Evidence under `.local/evidence/gallery-media-kind-*`.
+
 - Public profile media · HTTP fixtures verify exact account scope for similar names, hidden categories, inactive media, orphaned categories, account rename and deletion, refinement and the detail return. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the author workflow and general gallery search. Chromium and Firefox checked profile navigation and the return by keyboard in three languages at 320, 918 and 1440 pixels. The 320-pixel checks used no scripts. Evidence under `.local/evidence/gallery-profile-media-*`.
 
 - ACP media request feedback · HTTP fixtures verified the protected progress entry and the existing import, thumbnail and resize flows on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked the fallback page in three languages at 320, 918 and 1440 pixels. An isolated browser form verified that the waiting cue preserves submitted values, ignores repeat submission and resets after history restoration. The 320-pixel checks used no scripts. Both browser engines also opened the legacy 350 × 150 popup and followed its library link by keyboard. Direct workflow comparison with the CrozzTube and WoltLab ACPs remains open. Evidence under `.local/evidence/acp-media-pending-*`.

@@ -486,11 +486,6 @@
             const url = new URL(title.getAttribute("href"), document.baseURI);
             const id = url.searchParams.get("image_id") || url.href;
             if (slides.has(id)) continue;
-            const action = document.createElement("a");
-            action.className = "fourcms-feature-view";
-            action.href = url.href;
-            action.textContent = stage.dataset.viewLabel;
-            caption.append(action);
             slides.set(id, item);
             if (slides.size === 6) break;
         }

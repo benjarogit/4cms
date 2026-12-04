@@ -513,6 +513,36 @@ function fourcmsGalleryLocalPreview(?array $row): string
     return $path ? htmlspecialchars(dirname($path) . '/' . rawurlencode($file), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
 }
 
+function fourcmsGalleryMediaPresentation(string $filename): array
+{
+    global $config;
+
+    $extension = get_file_extension($filename);
+    $kind = match ($extension) {
+        'gif', 'jpg', 'jpeg', 'png' => 'image',
+        'aif', 'au', 'mp3', 'wav' => 'audio',
+        'avi', 'mov', 'mpg' => 'video',
+        'mid', 'pdf', 'ppt', 'ra', 'rm', 'swf', 'zip' => 'file',
+        default => 'other',
+    };
+    [$audio, $video, $actions] = match ($config['language_dir']) {
+        'deutsch' => ['Audio', 'Video', ['image' => 'Bilddetails', 'audio' => 'Audiodetails', 'video' => 'Videodetails', 'file' => 'Dateidetails', 'other' => 'Details ansehen']],
+        'spanish' => ['Audio', 'Vídeo', ['image' => 'Detalles de la imagen', 'audio' => 'Detalles del audio', 'video' => 'Detalles del vídeo', 'file' => 'Detalles del archivo', 'other' => 'Ver detalles']],
+        default => ['Audio', 'Video', ['image' => 'Image details', 'audio' => 'Audio details', 'video' => 'Video details', 'file' => 'File details', 'other' => 'View details']],
+    };
+    $badge = match ($kind) {
+        'audio' => $audio,
+        'video' => $video,
+        'file' => strtoupper($extension),
+        default => '',
+    };
+    return [
+        'fourcms_gallery_media_kind' => $badge,
+        'fourcms_gallery_feature_action' => defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'index.php'
+            ? $actions[$kind] : '',
+    ];
+}
+
 function fourcmsGalleryMissingLocalOriginal(string $filename, int $category): bool
 {
     if ($filename === '') {

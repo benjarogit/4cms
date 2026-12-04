@@ -1365,6 +1365,35 @@ html:has(.fourcms-search-dialog[open]) {
     font-weight: 600;
 }
 
+.fourcms-gallery-image-title {
+    display: flex;
+    align-items: baseline;
+    gap: .375rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.fourcms-gallery-image-title > :is(h3, .fourcms-ranking-name) {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.fourcms-gallery-media-kind {
+    display: inline-flex;
+    align-self: start;
+    justify-self: start;
+    flex: none;
+    padding: .125rem .375rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .25rem;
+    background: var(--gallery-paper);
+    color: var(--gallery-ink);
+    font-size: .75rem;
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
 .fourcms-gallery-new {
     font-size: .75rem;
     font-weight: 650;
@@ -2269,7 +2298,7 @@ html:has(.fourcms-search-dialog[open]) {
     text-decoration: none;
 }
 
-.fourcms-gallery .fourcms-feature-view::after { content: "→"; }
+.fourcms-gallery .fourcms-feature-view:dir(rtl) > span { transform: scaleX(-1); }
 
 .fourcms-gallery .fourcms-feature-view:hover {
     background: var(--gallery-action-hover);
@@ -2622,6 +2651,7 @@ html:has(.fourcms-search-dialog[open]) {
 
 .fourcms-ranking-name {
     hyphens: auto;
+    overflow-wrap: anywhere;
     font-size: 1.125rem;
     font-weight: 680;
     line-height: 1.3;

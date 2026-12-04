@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Featured and catalogue items · media type and action**
+
+The public AnkerGames home puts platform metadata and actions beside the featured entry. The WoltLab file detail keeps acquisition and file facts near the item. PortWatch's project documentation associates relevant status with each card. The 4cms shared gallery tiles, rankings and spotlight show the type when it distinguishes an item in a mixed catalogue. The home action points to the permitted detail, including on a single preview and without scripts. PortWatch's live view remained unavailable. [AnkerGames home](https://ankergames.net/) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Public profile · author's catalogue and return path**
 
 The AnkerGames company page names the credited company and groups its catalogued games below it. The public WoltLab file page links the publisher next to the file identity. PortWatch's project documentation groups the recorded status with its corresponding entry. In 4cms, the existing media link opens the exact account's gallery results with an author heading and a direct return to the profile. The same scope applies to filters and detail navigation. The PortWatch live page and the linked WoltLab publisher profile were unavailable for inspection. [AnkerGames company page](https://ankergames.net/companies/11-bit-studios) · [WoltLab Plugin Store detail](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)

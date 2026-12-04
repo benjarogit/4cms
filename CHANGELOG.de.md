@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medientyp in Galerievorschauen erkennen
+
+Audio, Video und bekannte Dateiformate erhalten eine kompakte Kennzeichnung auf Medienkarten, in Ranglisten und im Spotlight auf Startseite und Albumseiten. Die Hauptaktion im Spotlight führt mit einer zum Medientyp passenden Beschriftung zur Detailseite. Sie ist auch bei einem einzelnen Beitrag und ohne Skripte verfügbar. Die Kennzeichnung beschreibt den gespeicherten Typ. Wiedergabe, Download und Sichtbarkeit richten sich weiterhin nach Medium und Kategorierechten. Den gemeinsamen Renderer, Startseiteneinstieg, Vorlagen, Skript und gebauten Stil gemeinsam aktualisieren. Der Galeriekopf verwendet die neuen Prüfsummen, um das passende Skript und Stylesheet zu laden. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medien eines bestimmten Profils ansehen
 
 Der Medienlink im öffentlichen Profil verwendet die Konto-ID. Die Ergebnisliste nennt den Autor und führt zurück zum Profil. Filter für Stichwörter, Alben und neue Medien behalten den Profilbezug ebenso wie der Rückweg aus einer Mediendetailseite. Links mit Konto-ID funktionieren nach einer Umbenennung weiter. Bei nicht verfügbaren Profilen bleibt die Liste leer. Im Autorenkatalog entfällt die galerieweite Zufallsvorschau. Die allgemeine Namenssuche unterstützt weiterhin Platzhalter. Trefferzahl und Raster berücksichtigen dieselbe Kategoriezuordnung. Profil- und Suchroute, gemeinsame Filterung und Galerievorlagen zusammen aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

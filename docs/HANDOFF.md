@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Media types in the featured area and catalogue
+
+The common media renderer derives a short label from recognized stored extensions. Rankings use the same presentation helper. Still images have no redundant type label. The home spotlight uses the existing permitted detail URL for its server-rendered action. The slider reuses that action as it changes slots. It does not construct an additional link after load. The labels do not imply that a preview, download or playable original exists. Evidence under `.local/evidence/gallery-media-kind-*`.
+
 Media linked from a public profile
 
 The modern profile sends a numeric author ID to the existing search route. The accepted search remembers the author together with its other filters. Refinement keeps the ID in a hidden field and presents filters within that scope. Submitting a new general search clears the author scope. The shared filter verifies that the profile still exists and applies the same author and category permissions to counts, cards and media detail navigation. The visible author name is looked up again. Existing session-based search references still govern pagination and detail return. Evidence under `.local/evidence/gallery-profile-media-*`.

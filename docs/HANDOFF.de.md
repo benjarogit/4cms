@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Medientypen im Spotlight und Katalog
+
+Der gemeinsame Medienrenderer leitet eine kurze Kennzeichnung aus bekannten gespeicherten Dateiendungen ab. Die Ranglisten nutzen dieselbe Funktion. Standbilder benötigen keine zusätzliche Typkennzeichnung. Die serverseitige Spotlight-Aktion der Startseite verwendet die vorhandene freigegebene Detailadresse. Der Slider übernimmt diese Aktion beim Wechsel des Eintrags. Nach dem Laden erzeugt er keinen zusätzlichen Link. Die Kennzeichnung bezieht sich auf den Medientyp. Ob Vorschau, Download oder Wiedergabe verfügbar sind, zeigt die Detailseite. Nachweise unter `.local/evidence/gallery-media-kind-*`.
+
 Medienlinks im öffentlichen Profil
 
 Das moderne Profil übergibt eine numerische Konto-ID an die vorhandene Suchroute. Die Suche speichert den Autor zusammen mit den anderen Filtern. Beim Verfeinern bleibt die ID in einem verborgenen Feld erhalten. Die angebotenen Filter wirken innerhalb dieses Profils. Beim Absenden einer neuen allgemeinen Suche entfällt der Profilbezug. Die gemeinsame Filterung prüft, ob das Profil noch existiert, und wendet dieselbe Autorenauswahl und dieselben Kategorierechte auf Trefferzahl, Karten und Detailnavigation an. Der sichtbare Name wird erneut abgefragt. Für Seitenwechsel und den Rückweg aus einem Detail gelten weiterhin die Suchreferenzen der Sitzung. Nachweise unter `.local/evidence/gallery-profile-media-*`.

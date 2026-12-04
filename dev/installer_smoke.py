@@ -1934,6 +1934,67 @@ def check_upload_limit_notices(web):
     return limit
 
 
+def check_gallery_media_labels(request, query, site):
+    jar = "/tmp/gallery-media-labels.cookies"
+    category = "41511"
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage) VALUES "
+          "(41511,'Media label fixture','',0,0),(41512,'Hidden label fixture','',9,9);")
+    fixtures = [
+        ("picture.png", "Still label fixture", "", "Image details"),
+        ("song.wav", "Audio label fixture", "Audio", "Audio details"),
+        ("movie.mov", "Video label fixture", "Video", "Video details"),
+        ("guide.pdf", "PDF label fixture", "PDF", "File details"),
+        ("bundle.zip", "ZIP label fixture", "ZIP", "File details"),
+        ("untyped", "Unknown label fixture", "", "View details"),
+    ]
+    media = site / "data/media" / category
+    media.mkdir()
+    (media / "picture.png").write_bytes(base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg=="
+    ))
+    try:
+        for index, (filename, name, badge, action) in enumerate(fixtures, 41511):
+            query(f"INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+                  f"image_media_file,image_hits,image_date) VALUES "
+                  f"({index},{category},'{name}','','',1,'{filename}',10,UNIX_TIMESTAMP());")
+            status, home, _ = request("/", jar=jar)
+            stage = home.split('class="fourcms-feature-stage"', 1)[-1].split('<template id="fourcms-feature-options">', 1)[0]
+            link = re.search(r'class="fourcms-feature-view" href="([^"]+)">([^<]+)<span aria-hidden="true">→</span></a>', stage)
+            require(status == 200 and link and f'details.php?image_id={index}' in link[1] and link[2] == action,
+                    f"The single {filename} spotlight did not render its direct media action.")
+            require((f'class="fourcms-gallery-media-kind">{badge}</span>' in stage if badge
+                     else 'class="fourcms-gallery-media-kind"' not in stage),
+                    f"The single {filename} spotlight mislabeled its media type.")
+            if filename in ("picture.png", "song.wav"):
+                status, detail, _ = request(f"/details.php?image_id={index}", jar=jar)
+                require(status == 200 and ("Preview unavailable" in detail) == (filename == "song.wav"),
+                        "The spotlight detail did not distinguish an available original from a missing file.")
+            query(f"UPDATE fixture_images SET image_active=0 WHERE image_id={index};")
+        query("UPDATE fixture_images SET image_active=1 WHERE cat_id=41511;"
+              "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+              "image_media_file,image_hits,image_date) VALUES "
+              "(41519,41512,'Restricted media marker','','',1,'private.zip',99,UNIX_TIMESTAMP());")
+        status, home, _ = request("/?l=deutsch", jar=jar)
+        options = home.split('<template id="fourcms-feature-options">', 1)[-1].split("</template>", 1)[0]
+        require(status == 200 and all(label in options for label in ('Bilddetails', 'Audiodetails', 'Videodetails', 'Dateidetails'))
+                and "Restricted media marker" not in home, "The mixed spotlight lost its typed actions or permission scope.")
+        for path, wrapper in ((f"/categories.php?cat_id={category}", "fourcms-gallery-image-card"),
+                              (f"/top.php?cat_id={category}", "fourcms-ranking-card")):
+            status, listing, _ = request(path, jar=jar)
+            cards = re.findall(r'<(?:article|li) class="' + wrapper + r'">.*?</(?:article|li)>', listing, re.S)
+            require(status == 200 and len(cards) >= len(fixtures) and "Restricted media marker" not in listing,
+                    f"The media list did not show the expected public results at {path}.")
+            for _, name, badge, _ in fixtures:
+                selected = next((card for card in cards if name in card), "")
+                require(selected and (f'class="fourcms-gallery-media-kind">{badge}</span>' in selected if badge
+                        else 'class="fourcms-gallery-media-kind"' not in selected), f"Incorrect media badge for {name} at {path}.")
+    finally:
+        (media / "picture.png").unlink()
+        media.rmdir()
+        query("DELETE FROM fixture_images WHERE cat_id IN (41511,41512);"
+              "DELETE FROM fixture_categories WHERE cat_id IN (41511,41512);")
+
+
 def check_media_players(request, query, site):
     # Use a separate album so playback never relies on a download grant.
     samples = Path(__file__).parent / 'demo-gallery/playback'
@@ -6716,6 +6777,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_public_account(request, admin_password)
         check_profile_media_search(request, query)
+        check_gallery_media_labels(request, query, site)
         upload_limit = check_upload_limit_notices(web)
         require(execute(["docker", "exec", web, "php", "-r",
                         "echo ini_parse_quantity(ini_get('upload_max_filesize'));"]).strip() == "2097152"

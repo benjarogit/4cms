@@ -6,7 +6,10 @@
     {if fourcms_gallery_rating_valid}<span class="fourcms-gallery-preview-rating"><span aria-hidden="true">★</span> <span class="sr-only">{fourcms_gallery_rating_label} </span>{image_rating}<span class="sr-only"> / {fourcms_gallery_rating_max}</span></span>{endif fourcms_gallery_rating_valid}
   </div>
   <div class="fourcms-gallery-image-caption">
-    <h3>{image_name}</h3>
+    <div class="fourcms-gallery-image-title">
+      <h3>{image_name}</h3>
+      {if fourcms_gallery_media_kind}<span class="fourcms-gallery-media-kind">{fourcms_gallery_media_kind}</span>{endif fourcms_gallery_media_kind}
+    </div>
     <div class="fourcms-gallery-image-meta">
       <a class="fourcms-gallery-image-album" href="{cat_url}">{cat_name}</a>
       <p class="fourcms-gallery-image-author">{user_name_link}</p>

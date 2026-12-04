@@ -5,7 +5,10 @@
       {if ranking_new}<span class="fourcms-gallery-new">{ranking_new_label}</span>{endif ranking_new}
     </span>
     <span class="fourcms-ranking-position">{ranking_position}</span>
-    <span class="fourcms-ranking-name">{ranking_image}</span>
+    <span class="fourcms-gallery-image-title">
+      <span class="fourcms-ranking-name">{ranking_image}</span>
+      {if ranking_media_kind}<span class="fourcms-gallery-media-kind">{ranking_media_kind}</span>{endif ranking_media_kind}
+    </span>
   </a>
   <dl>{ranking_values}</dl>
   <div class="fourcms-ranking-attribution">
