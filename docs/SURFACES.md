@@ -344,6 +344,7 @@ In the supplied screenshot of AnkerGames’ home page, slide selection, progress
 
 **Image administration · list, grid and filters**
 
+- **Tag status · owner proposal.** Add a filter for all images, images with tags and images without tags. The existing text filter finds a known term. Show the tag count with each image in both list and grid, including a clear zero state. Use the same definition of an assigned tag for the count and the filter. Review the matching WoltLab and CrozzTube ACP filters before deciding where to place the control.
 - CrozzTube ACP, Content (`/admin/content`). The populated list groups selection, preview, title and visibility. Each row has its own action control. More Filters keeps uncommon criteria out of the main search. Reports (`/admin/reports`) was the entry point.
 - WoltLab ACP, Content → Media (`/acp/index.php?media-list/`). Upload is a page action. Filter opens a dialog with paired bounds. The local list was empty, so populated WoltLab rows and their actions remain unverified.
 - 4cms ACP, Edit images (`/admin/images.php?action=modifyimages`). Edit and deletion review use individual icons beside the record in list view and on the thumbnail in grid view. Hover or focus reveals the controls on wide fine-pointer screens. On touch and narrow layouts they are visible directly. File names expand under the metadata. Pair related bounds while preserving strict greater/less semantics. The native disclosure retains context without scripts.
