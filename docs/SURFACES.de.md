@@ -20,11 +20,15 @@ Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktuel
 
 Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich für freie Beschreibungen, beschriftete Auswahlen für klar unterscheidbare Werte und Schieberegler für begrenzte Bereiche, in denen eine ungefähre Wahl genügt. Wenn Genauigkeit wichtig ist, ein direktes Eingabefeld anbieten. Statustexte sichtbar halten, wenn Farben oder Symbole eine Bedeutung tragen.
 
-**Gemeinsame Durchsicht · Stichwörter bei Bildern**
+**Gemeinsame Durchsicht · Tags bei Bildern**
 
 1. **Eingeben und entfernen · bestehende Umsetzung beibehalten.** Der Eigentümer hat die Eingabe ausprobiert und am 4. Dezember 2026 bestätigt. Die Chips bleiben einzeln entfernbar. Enter oder Komma schließt ein Stichwort ab. Leerzeichen erhalten Begriffe wie „Blaue Stunde“. Chromium bestätigte die Eingabe bei veröffentlichten und wartenden Bildern im ACP, bei der Stapelanlage, beim Galerie-Upload und beim Bearbeiten eigener Bilder bei 320, 918 und 1440 Pixeln. Beim Galerie-Upload funktionierte auch das Kommafeld mit deaktiviertem JavaScript. Die Browserprüfungen speicherten keine Medienänderungen.
 2. **Darstellung auf der Detailseite · Besprechung offen.** Aktuell zeigt die Seite eine kommaseparierte Linkliste. Platzierung und Darstellung einzeln bewerten.
 3. **Suche von der Detailseite · Besprechung offen.** Die Links öffnen derzeit die allgemeine Galeriesuche. Die erweiterte Suche bietet zusätzlich einen Suchbereich für Stichwörter. Gemeinsam entscheiden, ob ein Klick auf ein Stichwort gezielt Medien mit diesem zugewiesenen Stichwort finden soll.
+
+**Bezeichnung · entschieden.** In der Galerie und im ACP heißen zugewiesene Medien-Stichwörter „Tags“. Die sichtbare Bezeichnung betrifft Upload, Bearbeitung, Moderation, Filter und Suche. Eingebettete IPTC-Schlüsselwörter sind Metadaten der Quelldatei. Für die Textänderung ist keine Datenmigration nötig.
+
+**WoltLab-Vergleich.** Das 6.3-Core-Template zeigt eine eigene Liste für getaggte Inhalte und bietet einen Wechsel zwischen Inhaltstypen mit Trefferzahlen. Das Datenbank-Handbuch dokumentiert getrennte Optionen für die Vergabe und Anzeige von Tags. Für 4cms den direkten Weg vom Tag auf der Detailseite zu Medien mit diesem Tag besprechen. Den Wechsel zwischen Inhaltstypen prüfen, sobald mehrere Typen gemeinsam durchsuchbar sind. Der geöffnete WoltLab-Tab war für diesen Chat nicht erreichbar. Die genaue Position auf der WoltLab-Detailseite ist daher noch ungeprüft. [Template für getaggte Inhalte](https://github.com/WoltLab/WCF/blob/6.3/com.woltlab.wcf/templates/taggedListView.tpl) · [WoltLab-Handbuch zu Datenbanken](https://manual.woltlab.com/de/wsdb-databases/)
 
 Der Vorschlag zur Eingabe stammt aus der [Ideenliste](IDEEN.md). Vor der Planung einer Umsetzung je Punkt die Entscheidung des Eigentümers und den Grund festhalten.
 

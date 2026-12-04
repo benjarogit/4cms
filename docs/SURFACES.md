@@ -20,11 +20,15 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
-**Joint review · image keywords**
+**Joint review · image tags**
 
 1. **Entry and removal · keep as implemented.** The owner confirmed the removable chips and current entry behaviour on 4 December 2026 after trying the input. Enter or a comma completes a keyword. Spaces preserve phrases such as “blue hour”. Chromium verified published and pending ACP edits, batch creation, gallery upload and contributor edits at 320, 918 and 1440 pixels. The gallery upload also passed the comma-separated fallback check with JavaScript disabled. These browser checks submitted no media changes.
 2. **Detail page presentation · discussion pending.** The current page shows a comma-separated list of links. Review its placement and presentation as their own decision.
 3. **Search from the detail page · discussion pending.** The current links open the general gallery search. Advanced search also offers a keyword scope. Decide whether selecting a displayed keyword should find media assigned that keyword.
+
+**Naming · approved.** Use “Tags” for media tags in the gallery and ACP. The visible terminology covers upload, editing, moderation, filters and search. Treat the embedded IPTC keyword field as source metadata. A wording change needs no storage migration.
+
+**WoltLab comparison.** The 6.3 Core template shows a dedicated list for tagged content and allows visitors to switch content types with result counts. The Database manual documents separate controls for assigning and displaying tags. For 4cms, discuss a direct route from the detail-page tag to media assigned that tag. Consider content-type switching when multiple types can be browsed. The opened WoltLab tab was inaccessible in this chat, so the exact visual placement on its detail page remains unverified. [Tagged content template](https://github.com/WoltLab/WCF/blob/6.3/com.woltlab.wcf/templates/taggedListView.tpl) · [WoltLab Database manual](https://manual.woltlab.com/en/wsdb-databases/)
 
 The entry proposal comes from the owner's [ideas list](IDEEN.md). Record the owner's decision and rationale per item before scheduling any resulting implementation.
 
