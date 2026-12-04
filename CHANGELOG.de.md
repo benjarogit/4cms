@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Aktualisierte Rangliste nach einem Filterwechsel fokussieren
+
+Über den Ergebnissen stehen die gewählte Kennzahl, die Kategorie und die Anzahl der angezeigten Einträge. Beim Wechsel der Kennzahl, nach Auswahl einer Kategorie und bei der Rückkehr zu allen Kategorien erhält die Ergebnisüberschrift den Fokus. Das funktioniert auch bei leeren Ergebnissen und ohne JavaScript. Die gewählte Sprache bleibt erhalten. Ranglistenrenderer, Vorlage und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Rang und gewählte Kennzahl auf Ranglistenkarten hervorheben
 
 Jede Ranglistenkarte zeigt den Rang als Badge und die gewählte Kennzahl in einer eigenen Zeile. Screenreader lesen den lokalisierten Rang mit dem Detail-Link vor. Im Raster sind die Metadaten unter den Kennzahlen ausgerichtet. Dort sitzt der Medientyp auf der Vorschau und lässt Platz für den Titel. Ranglistenvorlage, Renderer und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -2691,6 +2691,36 @@ html:has(.fourcms-search-dialog[open]) {
     color: var(--gallery-action-ink);
 }
 
+.fourcms-ranking-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .875rem;
+}
+
+.fourcms-ranking-results-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+}
+
+.fourcms-ranking-results-heading > :is(h2, p) {
+    margin: 0;
+}
+
+.fourcms-ranking-results-heading h2 {
+    scroll-margin-block-start: 1rem;
+    color: var(--gallery-ink);
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-weight: 700;
+}
+
+.fourcms-ranking-results-heading p {
+    color: var(--gallery-muted);
+    font-size: .875rem;
+}
+
 .fourcms-ranking-grid {
     container: rankings / inline-size;
     display: grid;

@@ -9,7 +9,7 @@
         {if ranking_reset}<a href="{ranking_reset}">{ranking_all} <span aria-hidden="true">→</span></a>{endif ranking_reset}
       </p>
     </div>
-    <form class="fourcms-gallery-browse-form" action="{url_top_images}" method="get">
+    <form class="fourcms-gallery-browse-form" action="{url_top_images}#fourcms-ranking-results" method="get">
       {fourcms_gallery_category_query_fields}
       <input type="hidden" name="rank" value="{ranking_metric}">
       <label>
@@ -26,8 +26,14 @@
     <nav class="fourcms-ranking-metrics" aria-label="{ranking_order}">{ranking_links}</nav>
   </div>
   {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
-  {if ranking_cards}<ol class="fourcms-ranking-grid" role="list">{ranking_cards}</ol>{endif ranking_cards}
-  {ifnot ranking_cards}<p class="fourcms-gallery-message">{ranking_empty}</p>{endifnot ranking_cards}
+  <section class="fourcms-ranking-results" aria-labelledby="fourcms-ranking-results">
+    <div class="fourcms-ranking-results-heading">
+      <h2 id="fourcms-ranking-results" tabindex="-1" aria-describedby="fourcms-ranking-result-context{ifnot ranking_cards} fourcms-ranking-empty{endifnot ranking_cards}">{ranking_metric_label}</h2>
+      <p id="fourcms-ranking-result-context">{ranking_scope}{if ranking_count} <span aria-hidden="true">·</span> {ranking_count}{endif ranking_count}</p>
+    </div>
+    {if ranking_cards}<ol class="fourcms-ranking-grid" role="list">{ranking_cards}</ol>{endif ranking_cards}
+    {ifnot ranking_cards}<p class="fourcms-gallery-message" id="fourcms-ranking-empty">{ranking_empty}</p>{endifnot ranking_cards}
+  </section>
   {if ranking_global}
   {if random_image}
   <section class="fourcms-gallery-random fourcms-gallery-related-preview" aria-labelledby="fourcms-ranking-random">

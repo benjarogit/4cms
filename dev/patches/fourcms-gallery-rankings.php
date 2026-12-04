@@ -9,13 +9,17 @@ function fourcmsRankingLabels(string $language): array
 {
     $labels = match ($language) {
         'deutsch' => ['Alle Kategorien', 'Anzeigen', 'Rangfolge', 'Aufrufe', 'Bewertung', 'Stimmen', 'Downloads',
-            'Kategorie nicht verfügbar', 'Für diese Auswahl sind keine Bilder verfügbar.', 'Keine vergleichbaren Bewertungen für diese Auswahl.', 'Rang'],
+            'Kategorie nicht verfügbar', 'Für diese Auswahl sind keine Bilder verfügbar.', 'Keine vergleichbaren Bewertungen für diese Auswahl.',
+            'Rang', 'Eintrag', 'Einträge'],
         'spanish' => ['Todas las categorías', 'Mostrar', 'Clasificación', 'Visitas', 'Puntuación', 'Votos', 'Descargas',
-            'Categoría no disponible', 'No hay imágenes disponibles para esta selección.', 'No hay valoraciones comparables para esta selección.', 'Puesto'],
+            'Categoría no disponible', 'No hay imágenes disponibles para esta selección.', 'No hay valoraciones comparables para esta selección.',
+            'Puesto', 'resultado', 'resultados'],
         default => ['All categories', 'Show', 'Rank by', 'Views', 'Rating', 'Votes', 'Downloads',
-            'Category unavailable', 'No images are available for this selection.', 'No comparable ratings are available for this selection.', 'Rank'],
+            'Category unavailable', 'No images are available for this selection.', 'No comparable ratings are available for this selection.',
+            'Rank', 'entry', 'entries'],
     };
-    return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty', 'rating_empty', 'position'], $labels);
+    return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty', 'rating_empty',
+        'position', 'entry', 'entries'], $labels);
 }
 
 function fourcmsRankingAuthor(array $image): string
@@ -43,12 +47,13 @@ function fourcmsRankingPreview(array $image): string
     return get_file_path($image['image_thumb_file'], 'thumb', (int)$image['cat_id'], 0, 0, false) ?: '';
 }
 
-function fourcmsRankingCards(array $allowed, string $metric, int $category, array $labels): string
+/** @return array{string, int} */
+function fourcmsRankingCards(array $allowed, string $metric, int $category, array $labels): array
 {
     global $config, $lang, $site_db, $site_template, $site_sess, $user_info;
 
     if (!$allowed) {
-        return '';
+        return ['', 0];
     }
     $result = $site_db->query(fourcmsGalleryRankingQuery($allowed, $metric));
 
@@ -104,7 +109,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
         $cards .= $site_template->parse_template('fourcms_ranking_card');
     }
     $site_db->free_result($result);
-    return $cards;
+    return [$cards, $rank];
 }
 
 function fourcmsRenderRankings(): void
@@ -119,28 +124,32 @@ function fourcmsRenderRankings(): void
     foreach ($metrics as $key) {
         $path = ROOT_PATH . fourcmsGalleryRankingPath($key, $category);
         $current = $metric === $key ? ' aria-current="page"' : '';
-        $links .= '<a href="' . fourcmsRankingEscape($site_sess->url($path, '&')) . '"' . $current . '>' . $labels[$key] . '</a>';
+        $links .= '<a href="' . fourcmsRankingEscape($site_sess->url($path, '&') . '#fourcms-ranking-results')
+            . '"' . $current . '>' . $labels[$key] . '</a>';
     }
 
     [$options, $allowed, $visible] = fourcmsRankingScope($category, $labels['unavailable']);
+    [$cards, $count] = fourcmsRankingCards($allowed, $metric, $category, $labels);
     $site_template->register_vars([
         'ranking_global' => !$category,
         'ranking_scope' => !$category ? $labels['all']
             : ($visible ? fourcmsRankingEscape($cat_cache[$category]['cat_name']) : $labels['unavailable']),
         'ranking_reset' => $category
-            ? fourcmsRankingEscape($site_sess->url(ROOT_PATH . fourcmsGalleryRankingPath($metric, 0))) : '',
+            ? fourcmsRankingEscape($site_sess->url(ROOT_PATH . fourcmsGalleryRankingPath($metric, 0), '&') . '#fourcms-ranking-results') : '',
         'msg' => $msg ?? '',
         'prepend_head_title' => $lang['top_images'] . ' · ' . $labels[$metric] . ' - ',
         'fourcms_gallery_trail' => fourcmsGalleryTrail($lang['top_images'], $visible ? fourcmsGalleryTrailAlbums($category) : []),
         'ranking_apply' => $labels['apply'],
         'ranking_order' => $labels['order'],
         'ranking_metric' => $metric,
+        'ranking_metric_label' => $labels[$metric],
         'ranking_links' => $links,
         'ranking_category_key' => URL_CAT_ID,
         'ranking_all' => $labels['all'],
         'ranking_options' => $options,
         'ranking_empty' => $labels[$metric === 'rating' && $allowed ? 'rating_empty' : 'empty'],
-        'ranking_cards' => fourcmsRankingCards($allowed, $metric, $category, $labels),
+        'ranking_cards' => $cards,
+        'ranking_count' => $count ? $count . ' ' . $labels[$count === 1 ? 'entry' : 'entries'] : '',
     ]);
     $site_template->print_template($site_template->parse_template('top'));
 }

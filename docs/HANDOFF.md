@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ranking result focus
+
+The native GET category form, metric links and category reset target the focusable heading above the ranking. The heading identifies the measure and describes its current scope, with a count of the displayed cards where available. The renderer obtains that count while rendering the existing limited and permission-filtered result set. The visible empty-state message is part of the focus target’s accessible description. Evidence under `.local/evidence/ranking-results-navigation-*`.
+
 Ranking card hierarchy
 
 The renderer keeps the selected metric first in the definition list. The gallery styles give that row and the rank badge fixed visual positions. The grid aligns attribution below the metrics and overlays the media type on the preview. The rank includes a localized prefix in the detail link's accessible name. The existing list, grid and large preview use the same markup. Evidence under `.local/evidence/ranking-card-metrics-*`.

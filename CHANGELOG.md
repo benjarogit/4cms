@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Focus the updated ranking after a metric or category change
+
+The ranking shows its selected metric, scope and number of displayed entries above the results. Choosing a metric, applying a category or returning to all categories focuses that heading, including when there are no results. The transition works without JavaScript and keeps the selected language. Update the ranking renderer, template and compiled gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Highlight the rank and selected metric on ranking cards
 
 Each ranking card gives the rank a consistent badge and the selected measure its own row. Screen readers hear the localized rank with the detail link. Grid cards align the metadata below the metrics, and media type badges sit on the preview to leave room for the title. Update the ranking template, ranking renderer and compiled gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fokus auf Ranglistenergebnisse
+
+Das native GET-Kategorieformular, die Links zur Kennzahl und der Rücklink zu allen Kategorien zielen auf die fokussierbare Ergebnisüberschrift. Dort steht die Kennzahl mit der aktuellen Kategorie und, falls vorhanden, der Zahl angezeigter Karten. Der Renderer zählt beim Aufbau die bereits begrenzten und nach Berechtigung gefilterten Einträge. Der sichtbare Leerhinweis gehört bei leeren Ergebnissen zur zugänglichen Beschreibung des Fokusziels. Nachweise unter `.local/evidence/ranking-results-navigation-*`.
+
 Informationshierarchie auf Ranglistenkarten
 
 Im Renderer bleibt die gewählte Kennzahl der erste Eintrag der Definitionsliste. Das Galerie-Stylesheet gibt dieser Zeile und dem Rang-Badge feste Positionen. Im Raster richtet es die Herkunftsangaben unter den Kennzahlen aus und zeigt den Medientyp auf der Vorschau. Der zugängliche Name des Detail-Links enthält den lokalisierten Rang. Liste, Raster und große Vorschau verwenden dieselbe Vorlage. Nachweise unter `.local/evidence/ranking-card-metrics-*`.

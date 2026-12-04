@@ -101,6 +101,11 @@ def check_public_rankings(request, query):
 
     page = rankings("")
     rows = cards(page)
+    require('<h2 id="fourcms-ranking-results" tabindex="-1" aria-describedby="fourcms-ranking-result-context">Views</h2>' in page
+            and '<p id="fourcms-ranking-result-context">All categories <span aria-hidden="true">·</span> 2 entries</p>' in page
+            and re.search(r'<form class="fourcms-gallery-browse-form" action="[^"]*top\.php[^"]*#fourcms-ranking-results"', page)
+            and re.search(r'href="[^"]*top\.php\?rank=rating[^"]*#fourcms-ranking-results"', page),
+            "The ranking should report its displayed count and send metric and category changes to the result heading.")
     require(len(rows) == 2 and "Tidal flats" in rows[0] and "Harbour &amp; light" in rows[1]
             and 'thumbnails/1811/harbour.png' in rows[0] and 'categories.php?cat_id=1811' in rows[0]
             and 'details.php?image_id=1813' in rows[0] and 'Restricted fixture image' not in page
@@ -112,8 +117,10 @@ def check_public_rankings(request, query):
         reset = re.search(r'href="([^"]+)"', scope[0]) if scope else None
         reset_params = parse_qs(urlsplit(html.unescape(reset[1])).query) if reset else {}
         require(not cards(empty) and "No images are available for this selection." in empty
+                and 'aria-describedby="fourcms-ranking-result-context fourcms-ranking-empty"' in empty
                 and f'value="{category}" selected' in empty
                 and reset_params.get("rank") == ["hits"] and "cat_id" not in reset_params
+                and urlsplit(html.unescape(reset[1])).fragment == "fourcms-ranking-results"
                 and 'Hidden inlet' not in empty
                 and 'Behind closed inlet' not in empty and 'Restricted fixture image' not in empty,
                 "An empty or unavailable ranking scope widened to all images or disclosed a hidden category.")
@@ -137,7 +144,8 @@ def check_public_rankings(request, query):
                     and 'member.php?action=showprofile&amp;user_id=1' in rows[0]
                     and 'fixtureadmin' in rows[0] and 'Empty inlet' in rows[0] and 'Tidal flats' not in page
                     and f'name="rank" value="{metric}"' in page and 'name="l" value="spanish"' in page
-                    and re.search(rf'rank={metric}&amp;cat_id=1814[^"]*l=spanish" aria-current="page"', page),
+                    and re.search(rf'rank={metric}&amp;cat_id=1814[^"]*l=spanish#fourcms-ranking-results" aria-current="page"', page)
+                    and '<p id="fourcms-ranking-result-context">Empty inlet <span aria-hidden="true">·</span> 10 resultados</p>' in page,
                     f"The {metric} ranking lost scope, locale, attribution, order, active status or its ten-item limit.")
             if metric in ("rating", "votes"):
                 require('image_id=1910' in rows[1] and '<dt>Votos</dt>' in rows[0] and '<dt>Puntuación</dt>' in rows[0],
