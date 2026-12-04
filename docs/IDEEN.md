@@ -1,0 +1,104 @@
+# Ideen für 4cms
+
+## Deine neuen Ideen
+
+Schreib hier jederzeit frei weiter. Ein Stichpunkt genügt. Du kannst einen Eintrag direkt unter dieser Zeile ergänzen.
+
+<!-- Neue Ideen hier als Stichpunkte ergänzen. -->
+
+Bei der nächsten gemeinsamen Durchsicht lese ich diesen Abschnitt zuerst. Ich ordne neue Einträge ein, vergebe ihre Kennungen und berücksichtige sie beim Sortieren der übrigen Liste. Wenn ähnliche Ideen zusammengehören, vermerke ich den Zusammenhang. Die Sortierung erfolgt bei der Bearbeitung im Projekt.
+
+## Sortierte Ideen
+
+Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Einträge in der ursprünglichen Datei. „Später“ übernimmt die zeitliche Einordnung aus der Quelle. Die übrigen Gruppen sind ein Vorschlag für die Besprechung.
+
+### Nahe an der laufenden Modernisierung · offene Besprechung
+
+- **I-22** · **Kategorie-Sortierung im ACP.** Drag-and-drop ist im lokalen Stand vorhanden und öffnet eine Positionsbestätigung. Eine direktere Speicherung per Ajax oder ähnlichem sowie weitere manuell sortierbare Listen bleiben Gesprächspunkte.
+- **I-18** · **Erweiterte Suche.** Die Galeriesuche ist bereits überarbeitet. Offen sind zusätzliche Filter, flexiblere Suche, Performance und optional ein Dropdown mit Vorschlägen oder Autovervollständigung.
+- **I-24** · **Statistik umfassend überarbeiten.** CrozzTube-ACP und WoltLab-ACP als Referenzen für Datenauswahl und Darstellung. Vorab festlegen, welche Entscheidungen die Kennzahlen unterstützen sollen.
+- **I-01** · **Rechtsklick-Sperren vollständig entfernen.** Zuerst prüfen, auf welchen Ansichten solche Sperren noch vorhanden sind.
+- **I-16** · **RSS modernisieren.** WoltLab als mögliche Referenz für Darstellung und Bedienung prüfen.
+- **I-23** · **ZIP-Download diskutieren.** Einzelne ZIP-Downloads infrage stellen und den Sammeldownload aus der Lightbox oder künftigen Favoriten berücksichtigen. Eine Entfernung bleibt eine ausdrückliche Entscheidung.
+
+### Betrieb, Installation und Updates · Konzept klären
+
+- **I-02** · **Cache überarbeiten.** OPcache und WoltLab als Anstoß. PHP-Bytecode und Anwendungsdaten getrennt prüfen, bevor über eine Umstellung entschieden wird.
+- **I-04** · **Webserver-Kompatibilität ausbauen.** Apache, nginx, lighttpd und Microsoft IIS als genannte Kandidaten. Unterstützung jeweils anhand realer Installation und Tests entscheiden.
+- **I-07** · **MySQL und MariaDB mit InnoDB.** Unterstützte Konfigurationen, Neuinstallation und Betriebsverhalten festlegen.
+- **I-08** · **HTTPS und Proxy.** Ausgehende HTTPS-Verbindungen und Unterstützung von Proxy-Servern bei den Systemvoraussetzungen berücksichtigen. Abhängigkeit einzelner Funktionen klären.
+- **I-06** · **Version und Updates.** Abgleich über GitHub und automatischer Update-Ablauf mit Prüfung und Rollback.
+- **I-12** · **Geplante Aufgaben.** Cronjob-System nach WoltLab-Inspiration für bisher manuelle Arbeiten. Klären, welche Aufgaben automatisch laufen sollen.
+- **I-09** · **Bildverarbeitung und WebP.** GD oder Imagick mit WebP-Unterstützung abhängig vom Server nutzen. Automatische WebP-Ableitungen und die Behandlung der Originaldateien vorab besprechen. [WoltLab-Dokumentation 6.3](https://github.com/WoltLab/docs.woltlab.com/tree/6.3)
+
+### Schutz, Einwilligung und Erweiterbarkeit · Konzept klären
+
+- **I-03** · **CAPTCHA modernisieren.** Bestehendes Verfahren und Fragen, reCAPTCHA, hCaptcha, kostenlos nutzbare Alternativen und Cloudflare Turnstile prüfen. Genannte selbst gehostete Kandidaten sind [mosparo](https://github.com/mosparo/mosparo), [Cap](https://github.com/tiagozip/cap) und [ALTCHA](https://github.com/altcha-org/altcha).
+- **I-10** · **Consent-Manager im ACP.** Anbieter über den Plugin-Bereich konfigurierbar machen und den aktivierten Anbieter laden. Ein ähnliches Modell für CAPTCHA prüfen. Genannte Kandidaten sind [CookieConsent](https://github.com/orestbida/cookieconsent), [tarteaucitron.js](https://github.com/AmauriC/tarteaucitron.js), [c15t](https://github.com/c15t/c15t) und [Klaro](https://github.com/kiprotect/klaro).
+- **I-11** · **Gestaltung von CAPTCHA und Consent.** Anbieter-Elemente sollen dem aktiven Stil folgen oder sich daran anpassen lassen.
+- **I-05** · **Schnittstellen für Drittentwickler.** Template- und Event-Listener sowie Erweiterungspunkte prüfen.
+- **I-13** · **Templates im ACP.** Die vorhandene Template-Bearbeitung prüfen und mit dem WoltLab-Ablauf vergleichen. Offen ist, welche Erweiterung des Templatesystems sinnvoll ist.
+- **I-14** · **Styleeditor.** Einen auf 4cms zugeschnittenen Editor mit WoltLab als Inspiration prüfen.
+
+### Galerie und Community · offene Ideen
+
+- **I-17** · **BBCode und Editor überarbeiten.** Einen zeitgemäßen Editor mit BBCode-Unterstützung prüfen. Die Wahl des Editors ist offen.
+- **I-19** · **Labels.** Anwendungsfälle für ein an WoltLab angelehntes Labelsystem bestimmen.
+- **I-20** · **Medien empfehlen.** Festlegen, wer Empfehlungen abgeben kann und wo sie erscheinen.
+- **I-21** · **Badges.** Ein an WoltLab angelehntes System für Abzeichen prüfen.
+
+### Entwicklung und Projektpflege
+
+- **I-15** · **Funktionen und System modernisieren.** Übergreifende Richtung des 4cms-Ziels.
+- **I-27** · **Funktionen einzeln besprechen.** Veraltete Abläufe erkennen und gemeinsam entscheiden, welche davon grundlegend überarbeitet werden.
+- **I-25** · **Upstream und Korrekturen dokumentieren.** Die Herkunft von Änderungen festhalten, damit Übernahmen und spätere Cherry-picks nachvollziehbar sind.
+- **I-26** · **Credits pflegen.** Eingesetzte Dienste, übernommene Modifikationen und Gestaltungsreferenzen mit ihrer jeweiligen Rolle aufführen.
+- **I-28** · **WoltLab-Bridge.** Eine mögliche Anbindung eines WoltLab-Forums klären.
+
+### Später · Galerie und Inhaltsstruktur
+
+- **I-32** · Slideshow grundlegend überarbeiten und im ACP flexibel konfigurieren.
+- **I-33** · Ein an WoltLab angelehntes Boxensystem mit vorkonfigurierten Boxen liefern.
+- **I-34** · Artikelsystem oder Blog nach WoltLab-Inspiration.
+- **I-35** · Favoriten so erweitern, dass sie auch als flexible Playlisten nutzbar sind.
+- **I-47** · Bewertungssystem grundlegend überarbeiten.
+- **I-48** · Seitennavigation nach WoltLab-Inspiration überarbeiten.
+- **I-49** · Kommentare einschließlich Editor überarbeiten.
+- **I-50** · Zitatfunktion ähnlich der in WoltLab.
+- **I-51** · Spoilerfunktion ähnlich der in WoltLab.
+- **I-53** · Seitensystem ähnlich dem in WoltLab.
+
+### Später · Kommunikation und Community
+
+- **I-29** · Ticketsystem.
+- **I-30** · Shoutbox.
+- **I-31** · Konversationen überarbeiten.
+- **I-37** · Einladungs-Plugin prüfen.
+- **I-38** · Newsletter-System prüfen.
+- **I-42** · Moderatorensystem.
+- **I-44** · Umfragesystem.
+
+### Später · Betrieb und Erweiterungen
+
+- **I-36** · Quiz-Plugin prüfen.
+- **I-39** · Adventskalender-Plugin prüfen.
+- **I-40** · Progressive Web App prüfen.
+- **I-41** · Dialog beim Öffnen externer Links mit Weiterleitung.
+- **I-43** · Werbesystem ähnlich dem in WoltLab.
+- **I-45** · Bereich für Impressum und Datenschutz ähnlich dem in WoltLab.
+- **I-46** · Partnerlinks und „Link us“-Bereich.
+- **I-52** · Feiertagslogo nach Zeitplan als Plugin.
+- **I-54** · Ostereiersuche als Plugin.
+
+### Später · bestehende Entscheidung klären
+
+- **I-55** · **Migration von bestehenden 4images-Installationen.** Die Ideenliste nennt eine umfassende Migration. Die bisherige Entscheidung sieht ein Community-Upgrade mit 4images 1.11 als Voraussetzung und frischem Start vor. Gemeinsam klären, ob sich die Entscheidung ändern soll und welche Daten eine mögliche Migration umfassen würde.
+
+## Entscheidungen und Gesprächsvorschläge
+
+- **Jetzt naheliegend · ACP-Kategorien.** Sichtbarkeit der Griffe und Verständlichkeit der Positionswahl gehören zur laufenden Gestaltung. Eine Änderung am Speicherablauf wie Ajax wäre ein eigener Vorschlag. Sie spart nur dann spürbar Schritte, wenn mehrere Sortierungen hintereinander häufig sind. Dabei müssen Konflikte, Erfolg und Fehler weiterhin klar sein.
+- **Anschließend naheliegend · Suche.** Mehr Filter oder Vorschläge lohnen sich, wenn sie einen konkreten Suchweg verkürzen. Vor einer Umsetzung festhalten, wie oft Begriffe, Autoren, Kategorien oder andere Kriterien tatsächlich gebraucht werden.
+- **Separat entscheiden · Statistik.** Zuerst bestimmen, welche Aufgaben ein Dashboard beantworten soll. Erst daraus ergeben sich Kennzahlen, Zeiträume und Gruppierungen.
+- **Separat entscheiden · Migration.** Der neue Vorschlag und die bisherige Neuinstallationsentscheidung stehen bei I-55. Das Dateiformat und die Kosten einer Migration hängen davon ab, welche Installationen und Daten überhaupt unterstützt werden sollen.
+
+Hier kommen nach unseren Gesprächen die Entscheidung, der Grund und bei Bedarf der vereinbarte nächste Schritt hinzu. Eine neue Idee wird erst nach Rücksprache Teil der Umsetzung.
