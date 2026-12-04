@@ -82,7 +82,7 @@ The public [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) compleme
 
 **Return from a media detail to the selected ranking**
 
-AnkerGames collections link to individual media details. The game detail places its catalogue path above the title. PortWatch’s project documentation puts the most important status first on its leaderboard cards. The PortWatch live page and the open browser tabs were unavailable for this check. In 4cms the detail page adds the requested ranking return above the existing album path. It restores the metric and filter on the direct list-to-detail route. Keeping that context after posting a comment remains open. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+AnkerGames collections link to individual media details. The game detail places its catalogue path above the title. PortWatch’s project documentation puts the most important status first on its leaderboard cards. The PortWatch live page and the open browser tabs were unavailable for this check. In 4cms the detail page adds the requested ranking return above the existing album path. It restores the metric and filter on the direct list-to-detail route. The direct return after saving a comment now retains the validated ranking metric and album. The authenticated reference submission paths remain unverified. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
 
 **Gallery home · slider and direct selection**
 

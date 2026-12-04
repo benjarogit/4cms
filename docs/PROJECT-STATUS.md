@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Ranking return after commenting · Chromium and Firefox checked comment form targets, including the form without scripts. HTTP fixtures cover both validation and saving. Local evidence under `.local/evidence/ranking-comment-*`.
+
 - Gallery ranking return · Chromium and Firefox checked global and album rankings and keyboard return, including the narrow view without scripts. HTTP fixtures cover all metrics and unavailable album paths. Local evidence under `.local/evidence/gallery-ranking-return-*`.
 
 - Category editor heading and return link · Chromium and Firefox checked the saved category title, keyboard return and the narrow page without JavaScript. The original archive and both earlier integration revisions produce the same shared header. Local evidence under `.local/evidence/category-heading-*`.

@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Ranking return survives posting a comment
+
+The comment form submits to its own media detail with the validated ranking selection. The link still points to the selected metric and album after a comment is saved or the form returns validation errors. The submitted draft remains available when validation fails.
+
+Chromium and Firefox checked the action URLs, including a narrow view and the form without scripts. HTTP fixtures exercise a declined CAPTCHA with a retained draft and a successful comment in an isolated album. All nine versioned detail inputs produce the same result. After backup, update the detail integration, comment form and shared gallery context together. Physical devices and screen readers remain open.
+
 ### Return from a media detail to the selected ranking
 
 Opening an item from Top images adds a return link above the album path. It restores the metric, optional album filter and active language. 4cms validates the metric and checks the requested album and its ancestors again before rendering the link. The existing album path still leads to the media’s collection.

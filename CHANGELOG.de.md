@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückweg zur Rangliste bleibt beim Kommentieren erhalten
+
+Das Kommentarformular übermittelt die geprüfte Ranglistenauswahl an die Detailseite des Mediums. Der Rücklink führt nach dem Speichern und nach Eingabefehlern zur gewählten Rangfolge und zum gewählten Album. Bei Eingabefehlern bleibt der Entwurf im Formular.
+
+Chromium und Firefox prüften die Formularziele einschließlich einer schmalen Ansicht und ohne Skripte. Die HTTP-Prüfungen decken den Fehler bei fehlender CAPTCHA-Eingabe mit erhaltenem Entwurf und einen erfolgreich gespeicherten Kommentar in einem isolierten Album ab. Alle neun bekannten Ausgangsstände der Detailseite ergeben dieselbe Zieldatei. Nach einer Sicherung die Integration der Detailseite, die Kommentarvorlage und den gemeinsamen Galeriekontext zusammen aktualisieren. Echte Geräte und Screenreader bleiben offen.
+
 ### Von einem Medium zurück zur gewählten Rangliste
 
 Beim Öffnen eines Mediums aus „Top-Bilder“ erscheint über dem Albumpfad ein Rücklink. Er öffnet dieselbe Rangfolge mit dem gewählten Albumfilter und der aktiven Sprache. Vor der Anzeige prüft 4cms die Rangfolge, das gewählte Album und seine Oberalben erneut. Über den Albumpfad bleibt die Sammlung des Mediums erreichbar.

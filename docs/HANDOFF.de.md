@@ -2,11 +2,19 @@
 
 [English](HANDOFF.md)
 
+Rückweg zur Rangliste bleibt beim Kommentieren erhalten
+
+Das Kommentarformular übermittelt die geprüfte Ranglistenauswahl an die Detailseite des Mediums. Der Rücklink führt nach dem Speichern und nach Eingabefehlern zur gewählten Rangfolge und zum gewählten Album. Bei Eingabefehlern bleibt der Entwurf im Formular.
+
+Chromium und Firefox prüften die Formularziele einschließlich einer schmalen Ansicht und ohne Skripte. Die HTTP-Prüfungen decken den Fehler bei fehlender CAPTCHA-Eingabe mit erhaltenem Entwurf und einen erfolgreich gespeicherten Kommentar in einem isolierten Album ab. Alle neun bekannten Ausgangsstände der Detailseite ergeben dieselbe Zieldatei. Nach einer Sicherung die Integration der Detailseite, die Kommentarvorlage und den gemeinsamen Galeriekontext zusammen aktualisieren. Echte Geräte und Screenreader bleiben offen.
+
+Lokale Nachweise · `.local/evidence/ranking-comment-*`.
+
 Von einem Medium zurück zur gewählten Rangliste
 
 Beim Öffnen eines Mediums aus „Top-Bilder“ erscheint über dem Albumpfad ein Rücklink. Er öffnet dieselbe Rangfolge mit dem gewählten Albumfilter und der aktiven Sprache. Vor der Anzeige prüft 4cms die Rangfolge, das gewählte Album und seine Oberalben erneut. Über den Albumpfad bleibt die Sammlung des Mediums erreichbar.
 
-Chromium und Firefox prüften den Tastaturrückweg bei 320 und 1440 Pixeln, einschließlich der schmalen Ansicht ohne JavaScript. Die HTTP-Prüfungen decken alle vier Rangfolgen, die globale Rangliste sowie ungültige und nicht verfügbare Albumfilter ab. Nach einer Sicherung Rangliste, Galeriekontext, Detailvorlage und kompiliertes Stylesheet gemeinsam aktualisieren. Die Weiterleitung nach dem Speichern eines Kommentars verliert derzeit den Ranglistenkontext. Echte Geräte und Screenreader bleiben offen.
+Chromium und Firefox prüften den Tastaturrückweg bei 320 und 1440 Pixeln, einschließlich der schmalen Ansicht ohne JavaScript. Die HTTP-Prüfungen decken alle vier Rangfolgen, die globale Rangliste sowie ungültige und nicht verfügbare Albumfilter ab. Nach einer Sicherung Rangliste, Galeriekontext, Detailvorlage und kompiliertes Stylesheet gemeinsam aktualisieren. Echte Geräte und Screenreader bleiben offen.
 
 Lokale Nachweise · `.local/evidence/gallery-ranking-return-*`.
 

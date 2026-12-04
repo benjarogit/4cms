@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zur Rangliste nach dem Kommentieren · Chromium und Firefox prüften die Formularziele einschließlich der Ansicht ohne Skript. Die HTTP-Prüfungen decken Eingabefehler und erfolgreiches Speichern ab. Lokale Nachweise unter `.local/evidence/ranking-comment-*`.
+
 - Rückweg zur Galerie-Rangliste · Chromium und Firefox prüften globale Ranglisten, Albumfilter und den Tastaturrückweg einschließlich der schmalen Ansicht ohne Skript. Die HTTP-Prüfungen decken alle Rangfolgen und nicht verfügbare Albumpfade ab. Lokale Nachweise unter `.local/evidence/gallery-ranking-return-*`.
 
 - Kategorie im Seitenkopf und Rückweg zur Übersicht · Chromium und Firefox prüften den gespeicherten Namen, den Tastaturrückweg und die schmale Ansicht ohne JavaScript. Das Originalarchiv und beide früheren Integrationsstände ergeben dieselbe Fassung des gemeinsamen Seitenkopfs. Lokale Nachweise unter `.local/evidence/category-heading-*`.

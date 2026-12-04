@@ -39,42 +39,59 @@ function fourcmsGalleryRankingMetrics(): array
     return ['hits', 'rating', 'votes', 'downloads'];
 }
 
-function fourcmsGalleryRankingReturnUrl(mixed $metric, mixed $scope): string
+/** @return array{rank: string, category: int}|null */
+function fourcmsGalleryRankingContext(mixed $metric, mixed $scope): ?array
 {
-    global $cat_cache, $site_sess;
+    global $cat_cache;
 
     $category = filter_var($scope, FILTER_VALIDATE_INT, [
         'options' => ['min_range' => 0],
     ]);
     if (!in_array($metric, fourcmsGalleryRankingMetrics(), true) || $category === false) {
-        return '';
+        return null;
     }
 
     // Rankings traverse from visible roots and never enter a hidden or detached branch.
     $seen = [];
     for ($id = $category; $id !== 0; $id = (int)$cat_cache[$id]['cat_parent_id']) {
         if (isset($seen[$id]) || !isset($cat_cache[$id]['cat_parent_id']) || !check_permission('auth_viewcat', $id)) {
-            return '';
+            return null;
         }
         $seen[$id] = true;
     }
     if ($category && !check_permission('auth_viewimage', $category)) {
-        return '';
+        return null;
     }
 
-    $route = ROOT_PATH . 'top.php?rank=' . $metric . ($category ? '&' . URL_CAT_ID . '=' . $category : '');
-    return htmlspecialchars($site_sess->url($route, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return ['rank' => $metric, 'category' => $category];
 }
 
 if (($main_template ?? '') === 'details') {
+    $ranking = fourcmsGalleryRankingContext($_GET['from_rank'] ?? '', $_GET['from_rank_category'] ?? '0');
+    $fourcmsRankingQuery = '';
+    $rankingReturn = '';
+    $commentAction = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image_id
+        . ($page > 1 ? '&' . URL_PAGE . '=' . (int)$page : '');
+    if ($ranking !== null) {
+        $fourcmsRankingQuery = '&from_rank=' . $ranking['rank'];
+        $rankingPath = ROOT_PATH . 'top.php?rank=' . $ranking['rank'];
+        if ($ranking['category'] > 0) {
+            $fourcmsRankingQuery .= '&from_rank_category=' . $ranking['category'];
+            $rankingPath .= '&' . URL_CAT_ID . '=' . $ranking['category'];
+        }
+        $rankingReturn = htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $commentAction .= $fourcmsRankingQuery;
+    }
     $site_template->register_vars([
-        'fourcms_gallery_ranking_return' => fourcmsGalleryRankingReturnUrl($_GET['from_rank'] ?? '', $_GET['from_rank_category'] ?? '0'),
+        'fourcms_gallery_ranking_return' => $rankingReturn,
+        'fourcms_gallery_comment_action' => htmlspecialchars($site_sess->url($commentAction, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'fourcms_gallery_ranking_return_label' => match ($config['language_dir']) {
             'deutsch' => 'Zurück zu den Top-Bildern',
             'spanish' => 'Volver a la clasificación',
             default => 'Back to rankings',
         },
     ]);
+    unset($ranking, $rankingReturn, $rankingPath, $commentAction);
 }
 
 $site_template->register_vars(match ($config['language_dir'] ?? '') {

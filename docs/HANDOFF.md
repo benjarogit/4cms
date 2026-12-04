@@ -2,11 +2,19 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ranking return survives posting a comment
+
+The comment form submits to its own media detail with the validated ranking selection. The link still points to the selected metric and album after a comment is saved or the form returns validation errors. The submitted draft remains available when validation fails.
+
+Chromium and Firefox checked the action URLs, including a narrow view and the form without scripts. HTTP fixtures exercise a declined CAPTCHA with a retained draft and a successful comment in an isolated album. All nine versioned detail inputs produce the same result. After backup, update the detail integration, comment form and shared gallery context together. Physical devices and screen readers remain open.
+
+Local evidence · `.local/evidence/ranking-comment-*`.
+
 Return from a media detail to the selected ranking
 
 Opening an item from Top images adds a return link above the album path. It restores the metric, optional album filter and active language. 4cms validates the metric and checks the requested album and its ancestors again before rendering the link. The existing album path still leads to the media’s collection.
 
-Chromium and Firefox followed the return link by keyboard at 320 and 1440 pixels, including the narrow page without JavaScript. HTTP fixtures cover all four metrics, the global ranking and unavailable or malformed scopes. After backup, update the ranking renderer, gallery context, detail template and compiled stylesheet together. The comment submission redirect currently drops the ranking context. Physical devices and screen readers remain open.
+Chromium and Firefox followed the return link by keyboard at 320 and 1440 pixels, including the narrow page without JavaScript. HTTP fixtures cover all four metrics, the global ranking and unavailable or malformed scopes. After backup, update the ranking renderer, gallery context, detail template and compiled stylesheet together. Physical devices and screen readers remain open.
 
 Local evidence · `.local/evidence/gallery-ranking-return-*`.
 
