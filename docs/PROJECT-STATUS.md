@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Batch receipt return-path check · An isolated browser test on PHP 8.5.13 and revision `d0c1fab` found different Back behaviour in Chromium and Firefox after opening the editor. Reload opens a fresh batch in both browsers. The result order and explicit return path remain open for joint review. Evidence under `.local/evidence/batch-return-browser-run3.log`.
+
 - Batch receipt edit links · The integration check follows the named Edit links after partial success and after a retry on PHP 8.4.28, 8.5.13 and 8.6.0. It compares both the accessible link name and the exact loaded title to the expected batch entry. Evidence under `.local/evidence/batch-receipt-link-*`.
 
 - Batch retry numbers · The integration check covers partial success, a validation error on the remaining row, a successful retry and preservation of the owner and visibility settings. It passed separately on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox on the PHP 8.5.13 development instance cover batch navigation, retained file selections, keyboard and validation focus, and the script-free fallback. Independent source review checked the association between original positions and form fields. Evidence under `.local/evidence/batch-positions-*`.

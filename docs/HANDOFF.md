@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Browser history after visiting a saved batch image
+
+On revision `d0c1fab` an isolated PHP 8.5.13 fixture saved the first image, forced a recoverable failure on the second and then opened the first in the ACP editor. Chromium restored the second image and its locally edited title through Back. Firefox opened a fresh batch. Reloading opened a fresh batch in both browsers. The editor’s Cancel link points to the image list. The local browser probe used a loopback HTTP relay with the original cache headers. This establishes where a dependable return path is needed. The comparison and open workflow decision are in the surface register. Evidence under `.local/evidence/batch-return-browser-run3.log`.
+
 Edit links in the ACP batch receipt
 
 The result link takes its accessible name from the original batch position and its destination from the persisted image ID. The integration check follows links after both a partial save and a retry. It verifies the title loaded in the editor and that the pending entry can still be saved after visiting the first editor. Evidence under `.local/evidence/batch-receipt-link-*`.

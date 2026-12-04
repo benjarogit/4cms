@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zum Stapelbeleg geprüft · Ein isolierter Browsertest auf PHP 8.5.13 und Revision `d0c1fab` zeigte nach dem Besuch des Editors unterschiedliches Verhalten von „Zurück“ in Chromium und Firefox. Nach Neuladen zeigten beide Browser einen neuen Stapel. Reihenfolge der Ergebnisse und ausdrücklicher Rückweg bleiben Gegenstand der gemeinsamen Durchsicht. Nachweis unter `.local/evidence/batch-return-browser-run3.log`.
+
 - Bearbeiten-Links im Stapelbeleg · Die Integrationsprüfung öffnet die benannten Bearbeiten-Links nach einem Teilerfolg und nach dem erneuten Speichern auf PHP 8.4.28, 8.5.13 und 8.6.0. Sie gleicht den zugänglichen Linknamen und den genauen geladenen Titel mit dem jeweiligen Stapeleintrag ab. Nachweise unter `.local/evidence/batch-receipt-link-*`.
 
 - Bildnummern beim erneuten Speichern eines Stapels · Die Integrationsprüfung deckt Teilerfolg, einen Eingabefehler im offenen Eintrag, erfolgreiches erneutes Speichern und den Erhalt der Angaben zu Eigentümer und Sichtbarkeit ab. Sie war auf PHP 8.4.28, 8.5.13 und 8.6.0 jeweils erfolgreich. Chromium und Firefox prüfen auf der Entwicklungsinstanz mit PHP 8.5.13 die Navigation im Stapel, erhaltene Dateiauswahl, Bedienung per Tastatur, den Fokus bei Eingabefehlern und den Ablauf ohne JavaScript. Das unabhängige Quellreview prüfte die Zuordnung zwischen ursprünglichen Positionen und Formularfeldern. Nachweise unter `.local/evidence/batch-positions-*`.

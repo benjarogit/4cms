@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Browserverlauf nach dem Öffnen eines gespeicherten Stapelbildes
+
+Eine isolierte Testinstanz mit PHP 8.5.13 auf Revision `d0c1fab` speicherte das erste Bild, löste beim zweiten einen korrigierbaren Fehler aus und öffnete das erste im ACP-Editor. Chromium stellte über „Zurück“ das zweite Bild und seinen im Browser geänderten Titel wieder her. Firefox öffnete einen neuen Stapel. Nach Neuladen zeigten beide Browser einen neuen Stapel. „Abbrechen“ im Editor führt zur Bildliste. Die lokale Browserprobe nutzte einen lokalen HTTP-Proxy über Loopback, der die Cache-Header weitergab. Das zeigt, wo ein verlässlicher Rückweg nötig ist. Vergleich und offene Ablaufentscheidung stehen im Funktionsverzeichnis. Nachweis unter `.local/evidence/batch-return-browser-run3.log`.
+
 Bearbeiten-Links im ACP-Stapelbeleg
 
 Der zugängliche Name des Links verwendet die ursprüngliche Stapelposition. Das Linkziel verwendet die ID des gespeicherten Bildes. Die Integrationsprüfung öffnet die Links nach einem Teilerfolg und nach dem erneuten Speichern. Sie prüft den geladenen Titel im Editor und ob der offene Eintrag nach dem Besuch des ersten Editors noch gespeichert werden kann. Nachweise unter `.local/evidence/batch-receipt-link-*`.
