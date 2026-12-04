@@ -97,6 +97,42 @@ try {
     `);
     await expect("choices.length === 6 && selected(0) && !controls.hidden");
     await expect("[...feature.children].every(slide => slide.querySelector('canvas[aria-hidden=true]'))");
+    await evaluate(`
+        const play = controls.querySelector('.fourcms-feature-play');
+        const clock = controls.querySelector('.fourcms-feature-time span').getAnimations()[0];
+        const touch = (type, x, y) => {
+            const point = new Touch({identifier: 1, target: feature, clientX: x, clientY: y});
+            return feature.dispatchEvent(new TouchEvent(type, {
+                bubbles: true, cancelable: true, changedTouches: [point],
+                touches: type === 'touchstart' ? [point] : []
+            }));
+        };
+    `);
+    await expect("clock.playState === 'running' && play.title === 'Diashow anhalten'");
+    // Replacing the button text during pointer entry loses the tap in Firefox.
+    await expect(`(() => {
+        const target = play.firstChild;
+        play.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+        touch('touchstart', 180, 80);
+        return play.firstChild === target && clock.playState === 'paused';
+    })()`);
+    await evaluate("touch('touchcancel', 180, 80)");
+    await expect("clock.playState === 'running'");
+    await evaluate("clock.finish()");
+    await expect("selected(1) && clock.playState === 'running'");
+    await evaluate("activeSlide().querySelector('h3 a').focus()");
+    await expect("clock.playState === 'paused' && play.title === 'Diashow starten'");
+    await evaluate("touch('touchstart', 180, 80)");
+    await expect("touch('touchend', 100, 180) && selected(1)");
+    await evaluate("touch('touchstart', 180, 80)");
+    await expect("!touch('touchend', 60, 85) && selected(2) && document.activeElement === choices[2]");
+    await evaluate("play.click()");
+    await expect("clock.playState === 'running'");
+    await page("Emulation.setEmulatedMedia", { features: [{name: "prefers-reduced-motion", value: "reduce"}] });
+    await expect("clock.playState === 'paused'");
+    await page("Emulation.setEmulatedMedia", { features: [] });
+    await evaluate("choices[0].click()");
+    console.log("Rotation, touch cancellation, vertical scroll, swipe focus and reduced motion passed");
     await evaluate("choices[0].focus()");
     for (const [key, index] of [["ArrowLeft", 5], ["ArrowRight", 0], ["End", 5], ["Home", 0]]) {
         await page("Input.dispatchKeyEvent", { type: "keyDown", key, code: key });

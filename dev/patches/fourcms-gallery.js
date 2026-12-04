@@ -169,6 +169,7 @@
         if (!image) return;
         function paint() {
             if (!image.naturalWidth || !image.naturalHeight) return;
+            media.classList.toggle("is-wide", image.naturalWidth / image.naturalHeight >= 1.2);
             const canvas = document.createElement("canvas");
             canvas.width = 96;
             canvas.height = 64;
@@ -236,6 +237,104 @@
         });
     }
 
+    function enableRotation(stage, controls, status, advance) {
+        const region = stage.closest("section");
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        const labels = {
+            de: ["Diashow starten", "Diashow anhalten"],
+            es: ["Iniciar presentación", "Pausar presentación"],
+        }[root.lang.split("-")[0]] || ["Start slideshow", "Pause slideshow"];
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "fourcms-feature-play";
+        const track = document.createElement("span");
+        track.className = "fourcms-feature-time";
+        track.setAttribute("aria-hidden", "true");
+        const fill = document.createElement("span");
+        track.append(fill);
+        controls.prepend(toggle, track);
+
+        // The visible clock is also the timer. Pausing preserves the remaining time.
+        const clock = fill.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+            { duration: 8000, fill: "both" });
+        let enabled = !motion.matches && !region.contains(document.activeElement);
+        let visible = false;
+        let touching = false;
+        let hovering = region.matches(":hover") && matchMedia("(hover: hover)").matches;
+        const running = () => enabled && visible && !hovering && !touching && !document.hidden;
+        function sync() {
+            const title = labels[Number(enabled)];
+            // Keep the original touch target alive between pointerenter and click.
+            if (toggle.title !== title) {
+                toggle.title = title;
+                toggle.setAttribute("aria-label", title);
+                toggle.textContent = enabled ? "Ⅱ" : "▶";
+                status.setAttribute("aria-live", enabled ? "off" : "polite");
+            }
+            if (running()) clock.play();
+            else clock.pause();
+        }
+        function stop() {
+            enabled = false;
+            clock.currentTime = 0;
+            sync();
+        }
+        clock.onfinish = () => {
+            if (clock.playState !== "finished") return;
+            if (running()) advance(1);
+            clock.currentTime = 0;
+            sync();
+        };
+        toggle.addEventListener("click", () => {
+            enabled = !enabled;
+            hovering = false;
+            sync();
+        });
+        region.addEventListener("focusin", event => {
+            if (event.target !== toggle || toggle.matches(":focus-visible")) stop();
+        });
+        // Freeze the timer from first touch until the last finger leaves, even
+        // when a vertical scroll or a pinch cancels slide selection.
+        for (const type of ["touchstart", "touchend", "touchcancel"]) {
+            region.addEventListener(type, event => {
+                touching = event.touches.length > 0;
+                sync();
+            }, { passive: true });
+        }
+        region.addEventListener("pointerenter", event => {
+            hovering = event.pointerType === "mouse";
+            sync();
+        });
+        region.addEventListener("pointerleave", () => { hovering = false; sync(); });
+        document.addEventListener("visibilitychange", sync);
+        motion.addEventListener("change", stop);
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            sync();
+        }).observe(region);
+        sync();
+        return stop;
+    }
+
+    function enableSwipe(stage, advance) {
+        let start;
+        stage.addEventListener("touchstart", event => {
+            start = event.touches.length === 1 ? event.touches[0] : null;
+        }, { passive: true });
+        stage.addEventListener("touchcancel", () => { start = null; });
+        stage.addEventListener("touchend", event => {
+            if (!start || event.touches.length) return;
+            const end = event.changedTouches[0];
+            const dx = end.clientX - start.clientX;
+            const dy = end.clientY - start.clientY;
+            start = null;
+            if (Math.abs(dx) < 48 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+            // Suppress the synthetic link click only for a deliberate horizontal swipe.
+            if (event.cancelable) event.preventDefault();
+            advance(dx < 0 ? 1 : -1);
+        }, { passive: false });
+    }
+
     function enablePreview() {
         const stage = document.querySelector(".fourcms-feature-stage");
         const options = document.querySelector("#fourcms-feature-options");
@@ -285,6 +384,7 @@
             picker.append(button);
             return button;
         });
+        let stopRotation = () => {};
         status.after(picker);
         picker.addEventListener("keydown", event => {
             if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -303,13 +403,16 @@
             choices[current].focus();
         });
         let current = 0;
-        function show(index) {
+        function show(index, manual = true) {
+            if (manual) stopRotation();
             current = (index + items.length) % items.length;
             const item = items[current];
+            const moveFocus = stage.contains(document.activeElement) && !item.contains(document.activeElement);
             items.forEach((slide, position) => {
                 slide.inert = slide !== item;
                 choices[position].setAttribute("aria-current", String(position === current));
             });
+            if (moveFocus) choices[current].focus({ preventScroll: true });
             status.textContent = (current + 1) + " / " + items.length;
             const name = document.createElement("span");
             name.className = "sr-only";
@@ -319,8 +422,12 @@
         for (const button of controls.querySelectorAll("button[data-step]")) {
             button.addEventListener("click", () => show(current + Number(button.dataset.step)));
         }
-        show(0);
+        show(0, false);
         controls.hidden = false;
+        enableSwipe(stage, delta => show(current + delta));
+        if (typeof Element.prototype.animate === "function" && "IntersectionObserver" in window) {
+            stopRotation = enableRotation(stage, controls, status, delta => show(current + delta, false));
+        }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
