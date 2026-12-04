@@ -3,6 +3,7 @@
 import argparse
 import base64
 import fcntl
+import gzip
 import html
 from io import BytesIO
 import re
@@ -3205,6 +3206,129 @@ def check_admin_mail(request, query, web):
               f"UPDATE fixture_settings SET setting_value='{int(original_smtp)}' WHERE setting_name='use_smtp';")
 
 
+def check_admin_backup(request, query, web):
+    route = "/admin/backup.php"
+    storage = "/var/www/fourcms-database-backups"
+    fixture = "41003"
+    query("INSERT INTO fixture_groups (group_id,group_name,group_type) VALUES (41003,'Archive group',1);")
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) "
+          "VALUES (41003,'Archive '' & <entry>','First line\\nSecond line');")
+
+    def link(action, name):
+        return route + "?" + urlencode({"action": action, "file": name})
+
+    def redirect(path, fields):
+        status, response, location = request(path, fields, header="location")
+        target = urlsplit(urljoin(path, location))
+        alert = re.search(r'<p class="alert alert-warning" role="alert">([^<]+)</p>', response)
+        require(status == 303 and target.path == route and "receipt=" in target.query,
+                f"Backup action {fields['action']} returned HTTP {status} without a receipt. "
+                + (alert[1] if alert else ""))
+        return request(target.path + "?" + target.query)[1]
+
+    status, page, cache = request(route)
+    token = FormValue("__csrf", page).value
+    require(status == 200 and token and "no-store" in cache and "Database backups" in page and "fixture_categories" in page,
+            "The integrated backup screen did not show an authenticated gallery table selection.")
+    require(request(route, {"action": "makebackup", "db_tables[]": "fixture_categories"})[0] == 403
+            and request(route, {"__csrf": token, "action": "makebackup", "db_tables[]": "mysql.user"})[0] == 422
+            and request(route + "?action=restorebackup")[0] == 405,
+            "An unprotected or out-of-scope backup request reached a write.")
+    create = {"__csrf": token, "action": "makebackup", "db_tables[]": "fixture_categories"}
+    body = redirect(route, create)
+    entries = re.findall(r'backup-\d{8}-\d{6}-[a-f0-9]{12}\.sql', body)
+    require(entries and "The database backup was created." in body, "The backup receipt did not name the new file.")
+    plain = entries[0]
+    packed = re.search(r'backup-\d{8}-\d{6}-[a-f0-9]{12}\.sql\.gz', redirect(route, create | {"gzip": "1", "db_tables[]": ["fixture_categories", "fixture_groups"]}))[0]
+    require(request("/data/database/" + plain)[0] == 403, "The web server exposed a stored backup directly.")
+    status, data, header = request(link("downloadbackup", packed), header="content-disposition", binary=True)
+    require(status == 200 and packed in header and b"CREATE TABLE `fixture_categories`" in gzip.decompress(data),
+            "The file download lost its name or Gzip data.")
+    status, page, _ = request(link("showbackup", packed))
+    require(status == 200 and "Archive \\&#039; &amp; &lt;entry&gt;" in page,
+            "An escaped SQL excerpt did not safely preserve the stored values.")
+    execute(["docker", "exec", web, "ln", "-s", plain, storage + "/fixture-link.sql"])
+    require(request(link("showbackup", "fixture-link.sql"))[0] == 404,
+            "A symbolic link was accepted as a backup.")
+
+    def review(action, file):
+        status, page, _ = request(link(action, file))
+        ticket = FormValue("ticket", page).value
+        require(status == 200 and ticket and file in page, "The protected action did not identify its file.")
+        return {"__csrf": token, "ticket": ticket, "file": file}
+
+    current = f"SELECT cat_name FROM fixture_categories WHERE cat_id={fixture};"
+    status, original, _ = request(link("downloadbackup", plain), binary=True)
+    require(status == 200 and b"# 4cms end sha256 " in original, "A plaintext export lacked its completion checksum.")
+    execute(["docker", "exec", "-u", "33", web, "cp", storage + "/" + plain, storage + "/truncated.sql"])
+    truncate_at = original.index(b"# 4cms end sha256 ")
+    execute(["docker", "exec", web, "truncate", "-s", str(truncate_at), storage + "/truncated.sql"])
+    require(request(link("showbackup", "truncated.sql"))[0] == 200
+            and request(link("reviewrestore", "truncated.sql"))[0] == 422
+            and query(current) == "Archive ' & <entry>",
+            "An incomplete export reached the restore confirmation.")
+    execute(["docker", "exec", "-u", "33", web, "cp", storage + "/" + plain, storage + "/tampered.sql"])
+    changed_at = original.index(b"Archive")
+    execute(["docker", "exec", "-i", web, "dd", "of=" + storage + "/tampered.sql",
+             "bs=1", "seek=" + str(changed_at), "conv=notrunc", "status=none"], "X")
+    require(request(link("reviewrestore", "tampered.sql"))[0] == 422
+            and query(current) == "Archive ' & <entry>",
+            "A payload checksum mismatch reached the restore confirmation.")
+    restore = review("reviewrestore", packed) | {"action": "restorebackup"}
+    require(request(route, restore)[0] == 422 and query(current) == "Archive ' & <entry>",
+            "Restore without confirmed maintenance changed gallery data.")
+    stale = review("reviewdelete", plain) | {"action": "deletebackup"}
+    execute(["docker", "exec", "-i", web, "tee", "-a", storage + "/" + plain], "\n# updated fixture\n")
+    require(request(route, stale)[0] == 409 and request(link("downloadbackup", plain))[0] == 200,
+            "A stale deletion confirmation removed a different revision.")
+
+    query("CREATE TRIGGER fourcms_backup_fixture BEFORE INSERT ON fixture_categories "
+          "FOR EACH ROW SET NEW.cat_name = NEW.cat_name;")
+    restore = review("reviewrestore", packed) | {"action": "restorebackup", "maintenance": "1"}
+    status, rejected, _ = request(route, restore)
+    require(status == 422 and "These tables use triggers" in rejected
+            and query(current) == "Archive ' & <entry>",
+            "Restore with a dependent trigger modified the active table.")
+    query("DROP TRIGGER fourcms_backup_fixture;")
+
+    query(f"UPDATE fixture_categories SET cat_name='Before fixture recovery' WHERE cat_id={fixture};"
+          f"UPDATE fixture_groups SET group_name='Before group restore' WHERE group_id={fixture};")
+    restore = review("reviewrestore", packed) | {"action": "restorebackup", "maintenance": "1"}
+    body = redirect(route, restore)
+    previous = re.search(r'before-restore-\d{8}-\d{6}-[a-f0-9]{24}\.sql', body)
+    require("The selected tables were restored." in body and query(current) == "Archive ' & <entry>" and previous
+            and query(f"SELECT group_name FROM fixture_groups WHERE group_id={fixture};") == "Archive group",
+            "The staged restore failed or did not publish the prior data.")
+    status, gallery, _ = request("/categories.php?cat_id=" + fixture, jar="/tmp/setup-backup-visitor.cookies")
+    require(status == 200 and "Archive ' & <entry>" in html.unescape(gallery)
+            and "Before fixture recovery" not in gallery,
+            "The public category did not reflect the restored title.")
+    _, recovered, _ = request(link("downloadbackup", previous[0]), binary=True)
+    require(b"Before fixture recovery" in recovered and request(route, restore)[0] == 409
+            and query("SHOW TABLES LIKE 'fourcms_previous_%';") == ""
+            and query("SHOW TABLES LIKE 'fourcms_restore_%';") == ""
+            and ".fourcms-restore-" not in execute(["docker", "exec", web, "ls", "-A", storage]),
+            "The prior state was lost, a confirmation was reusable, or temporary tables remained.")
+
+    delete = review("reviewdelete", plain) | {"action": "deletebackup"}
+    require("The backup file was deleted." in redirect(route, delete)
+            and request(link("downloadbackup", plain))[0] == 404 and request(link("downloadbackup", packed), binary=True)[0] == 200,
+            "Deletion did not affect exactly the confirmed file.")
+    selected = re.findall(r'name="db_tables\[\]" value="([^"]+)" checked', request(route)[1])
+    require(len(selected) == 15, "The default backup did not include every gallery table.")
+    complete = re.search(r'backup-\d{8}-\d{6}-[a-f0-9]{12}\.sql', redirect(
+        route, create | {"db_tables[]": selected}
+    ))
+    require(complete is not None, "A database-wide archive was not published.")
+    restore = review("reviewrestore", complete[0]) | {"action": "restorebackup", "maintenance": "1"}
+    require("The selected tables were restored." in redirect(route, restore) and query(current) == "Archive ' & <entry>",
+            "The complete database restore did not retain the fixture or the administrator session.")
+
+    query(f"DELETE FROM fixture_categories WHERE cat_id={fixture};"
+          f"DELETE FROM fixture_groups WHERE group_id={fixture};")
+    print("ACP backup export, integrity and dependencies, partial and full restores, public category and protected deletion passed.")
+
+
 def check_admin_runtime(request, query, web, password):
     route = "/admin/phpinfo.php"
     version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
@@ -6245,7 +6369,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                  "--tmpfs", "/run/fourcms-setup:uid=33,gid=33,mode=0700",
                  "--env", "FOURCMS_SETUP_KEY_FILE=/run/fourcms-setup/key", "--env", "FOURCMS_SETUP_ALLOW_HTTP=1",
                  "--env", "FOURCMS_SETUP_CONFIG_STAGE=/var/www/setup-private",
-                 "--tmpfs", "/var/www/fourcms-resize-backups:uid=33,gid=33,mode=0700"]
+                 "--tmpfs", "/var/www/fourcms-resize-backups:uid=33,gid=33,mode=0700",
+                 "--tmpfs", "/var/www/fourcms-database-backups:uid=33,gid=33,mode=0700",
+                 "--env", "FOURCMS_DATABASE_BACKUP_DIR=/var/www/fourcms-database-backups"]
         mailer = workspace / "mail.sh"
         mailer.write_text(
             "#!/bin/sh\n"
@@ -6521,6 +6647,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             check_public_postcard(request, query, web, site)
         check_dashboard(request, query, site)
         check_admin_runtime(request, query, web, admin_password)
+        if not read_only:
+            check_admin_backup(request, query, web)
         check_admin_mail(request, query, web)
         check_admin_cache(request, web)
         check_admin_stats(request, query)

@@ -19,6 +19,7 @@ END = '<!-- /surface-inventory -->'
 # another controller as actions on the referring page.
 HANDLERS = {
     'admin/index.php': ['admin/admin_global.php'],
+    'admin/backup.php': ['admin/fourcms-admin-backup.php', 'admin/fourcms-admin-backup-view.php'],
     'admin/email.php': ['admin/fourcms-admin-mail.php', 'admin/fourcms-admin-mail-view.php'],
     'admin/plugins/clear_cache.php': ['admin/fourcms-admin-cache.php'],
     'admin/plugins/migrate_keywords.php': ['admin/fourcms-admin-keyword-migration.php', 'admin/fourcms-admin-keyword-migration-view.php'],
@@ -96,9 +97,12 @@ def actions(page, code):
     found = set(COMPARED.findall(source))
     for block in LIST.findall(source):
         found.update(re.findall(LITERAL, block))
-    if page in {'admin/index.php', 'admin/email.php', 'admin/plugins/clear_cache.php', 'admin/plugins/migrate_keywords.php',
+    if page in {'admin/index.php', 'admin/backup.php', 'admin/email.php', 'admin/plugins/clear_cache.php', 'admin/plugins/migrate_keywords.php',
                 'admin/plugins/rebuild_searchindex.php', 'admin/plugins/files_check.php'}:
         found.update(re.findall(r'name="action" value="([a-z]+)"', source))
+    if page == 'admin/backup.php':
+        writes = source.split('$writeActions = [', 1)[1].split('];', 1)[0]
+        found.update(re.findall(LITERAL, writes))
     if page == 'admin/plugins/files_check.php':
         found.update(re.findall(r'\?action=([a-z]+)', source))
     if page in {'rss.php', 'install.php'}:

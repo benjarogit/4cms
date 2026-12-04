@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Datenbanksicherungen im ACP erstellen und prüfen
+
+Galerietabellen und bei Bedarf Gzip-Komprimierung auswählen. Die Übersicht zeigt Datum und Größe jeder Sicherung sowie Aktionen zum Herunterladen und zur SQL-Vorschau. Wiederherstellung und Löschen haben eigene Bestätigungen, die an den geprüften Dateistand gebunden sind. Beim Export werden die ausgewählten Tabellen gemeinsam gegen Schreibzugriffe gesperrt. Die Wiederherstellung prüft die Vollständigkeit des Archivs, lädt die Datensätze in vorbereitete Tabellen mit dem installierten Schema und sichert den vorherigen Stand separat. Beim Upgrade einen privaten Speicherordner außerhalb des Webroots einrichten. Vorhandene SQL-Dateien lassen sich dorthin verschieben und dann ansehen oder herunterladen. Das ACP stellt vollständige 4cms-Exporte mit Abschlussprüfsumme wieder her. Bei aktivem Galerie-Cache führt die Rückmeldung zur bestehenden Cache-Verwaltung. Medien und Konfiguration separat sichern. Eine bestehende Datenbank benötigt keine Schemaänderung. [Prüfung und Einrichtung](docs/PROJECT-STATUS.de.md)
+
 ### Nach einem fehlgeschlagenen Download weiterkommen
 
 Die moderne Galerie erklärt gesperrte, fehlende oder fehlgeschlagene Downloads und führt zur sichtbaren Medienseite oder zur passenden Leuchtkasten-Seite zurück. Lokale Downloads von Nicht-Administratoren zählen, sobald die Dateien zur Übergabe bereitstehen. HEAD-Abfragen lassen den lokalen Zähler unverändert. Leuchtkasten-ZIPs verwenden dieselben Berechtigungen wie die Sammlung, erhalten Unicode-Dateinamen und unterscheiden doppelte Namen. Überschreitet eine Datei das Limit für das Erstellen eines ZIPs, kann sie mit entsprechender Berechtigung weiterhin einzeln heruntergeladen werden. Download-Einstieg, ZIP-Schreiber, Hinweise und Leuchtkasten gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

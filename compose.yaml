@@ -4,6 +4,7 @@ services:
   web:
     environment:
       FOURCMS_SETUP_ALLOW_HTTP: "1"
+      FOURCMS_DATABASE_BACKUP_DIR: /var/www/fourcms-database-backups
     build:
       context: dev
       args:
@@ -17,6 +18,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - backups:/var/www/fourcms-database-backups
     tmpfs:
       - /var/www/html/cache:mode=1777
     healthcheck:
@@ -53,3 +55,4 @@ networks:
 
 volumes:
   database: {}
+  backups: {}

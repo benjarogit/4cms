@@ -1,0 +1,13 @@
+{
+  "path": "admin/backup.php",
+  "after": "24755290256d5f68cadda33370548cd6eabb3e81d03ecd546a4d4b1c947d7bc2",
+  "inputs": {
+    "acf38a81fe03cf1a8bd8098ae11dcb5b17c6501899ba436b6bb1dd848c434f06": [
+      {
+        "offset": 1619,
+        "length": 8218,
+        "text": "require ROOT_PATH . 'admin/fourcms-admin-backup.php';\n"
+      }
+    ]
+  }
+}

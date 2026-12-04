@@ -9,5 +9,7 @@ RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.l
     && apt-get clean \
     && find /var/lib/apt/lists -mindepth 1 -delete
 
+RUN install -d -o www-data -g www-data -m 0700 /var/www/fourcms-database-backups
+
 COPY php.ini /usr/local/etc/php/conf.d/zz-fourcms-dev.ini
 COPY apache.conf /etc/apache2/conf-enabled/fourcms-dev.conf

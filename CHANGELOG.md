@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Create and review database backups in the ACP
+
+Select gallery tables and optional Gzip compression. The inventory shows each archive with its date, size, download and SQL preview. Restore and deletion use separate confirmations bound to the exact file revision. Database rows are read under locks across the selected tables. Restore checks the completed archive, stages its rows in the installed schema and saves the previous tables in a separate recovery archive. Configure private storage outside the web root during an upgrade. Existing SQL archives can be moved there for preview and download. The ACP restores 4cms exports with a completion checksum. When gallery caching is enabled, the restore receipt links to the existing cache maintenance page. Media and configuration require separate backups. An existing database needs no schema update. [Verification and deployment](docs/PROJECT-STATUS.md)
+
 ### Recover from failed gallery downloads
 
 The modern gallery explains denied, unavailable or failed downloads and links back to a visible media page or the relevant Lightbox page. Local downloads by non-administrators count when ready for delivery. HEAD requests leave the local counter unchanged. Lightbox ZIPs use the same permission scope as the collection, keep Unicode filenames and distinguish duplicate names. A file that exceeds the ZIP preparation budget can still be downloaded individually when access allows it. Update the download entry, archive writer, notices and Lightbox together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

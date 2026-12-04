@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-backup.php",
+  "after": "5652df3095c9cab4e1ec2ccad46ab459900b16750c31b016e3d799b455494e52",
+  "source": "fourcms-admin-backup.php",
+  "createIfMissing": true
+}

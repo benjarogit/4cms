@@ -24,6 +24,10 @@ Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich 
 
 Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium, zur Galerie oder zum Leuchtkasten an. Der Hinweis nutzt das gemeinsame Kontolayout der Galerie. Für nicht sichtbare Medien werden keine medienspezifischen Daten ausgegeben. PHP- und Browserprüfungen decken lokale Downloads und Rückwege ab. Der Vergleich mit den entsprechenden Abläufen der öffentlichen Referenzen steht aus.
 
+**Datenbanksicherungen im ACP**
+
+Sicherungsübersicht und Formular zum Erstellen teilen sich eine Seite. Alle Tabellen sind vorausgewählt. Ein aufklappbarer Bereich zeigt die verständlichen Bezeichnungen und technischen Namen der Tabellen. Die Auswahl und die optionale Gzip-Komprimierung verwenden beschriftete Kontrollkästchen. Die Wiederherstellung zeigt betroffene Tabellen und die Anzahl der Datensätze und erfordert eine Bestätigung der Wartungsvorbereitung. Beim Löschen wird die konkrete Datei geprüft. Für einen fehlenden privaten Ordner erscheint ein eigener Hinweis. Der direkte Vergleich mit den entsprechenden Ansichten im CrozzTube- und WoltLab-ACP steht aus.
+
 **E-Mail-Versand im ACP**
 
 Auf breiten Bildschirmen stehen Nachricht und Empfängerauswahl nebeneinander. Der Filter erhält Auswahl und Texteingaben. In der Vorschau stehen endgültiger Nachrichtentext, Kontoliste und Versandaktion zusammen. Die Rückmeldung zeigt den Status des Maildienstes. Der Vergleich mit den entsprechenden Abläufen im CrozzTube- und WoltLab-ACP steht aus.
@@ -313,7 +317,9 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ```text
 + dev/browser/index.php  access choose configure confirm download failed form invalid occupied preview ready requirements size
 
-= admin/backup.php  deletebackup downloadbackup makebackup modifybackups restorebackup showbackup
+~ admin/backup.php  deletebackup downloadbackup makebackup modifybackups restorebackup reviewdelete
+    reviewrestore showbackup
+    ↳ admin/fourcms-admin-backup.php, admin/fourcms-admin-backup-view.php
 ~ admin/categories.php  addcat deletecat editcat modifycats ordercat removecat savecat updatecat
     ↳ admin/fourcms-admin-categories.php
 ~ admin/checkimages.php  checkimages importfiles savenewimages
@@ -446,25 +452,27 @@ admin/settings.php
   global.php
 
 + admin/
-  fourcms-admin-account-view.php fourcms-admin-account.php fourcms-admin-cache.php
-  fourcms-admin-categories-view.php fourcms-admin-categories.css fourcms-admin-categories.js
-  fourcms-admin-categories.php fourcms-admin-category-delete.php fourcms-admin-comments-view.php
-  fourcms-admin-comments.css fourcms-admin-comments.js fourcms-admin-comments.php
-  fourcms-admin-dashboard.css fourcms-admin-dashboard.php fourcms-admin-file-audit-view.php
-  fourcms-admin-file-audit.php fourcms-admin-groups-store.php fourcms-admin-groups-view.php
-  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.js
-  fourcms-admin-image-create.php fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
-  fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
-  fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
-  fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-keyword-migration-view.php
-  fourcms-admin-keyword-migration.php fourcms-admin-mail-view.php fourcms-admin-mail.php
-  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
-  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
-  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
-  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
-  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
-  fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
-  fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
+  fourcms-admin-account-view.php fourcms-admin-account.php fourcms-admin-backup-restore.php
+  fourcms-admin-backup-storage.php fourcms-admin-backup-view.php fourcms-admin-backup.php
+  fourcms-admin-cache.php fourcms-admin-categories-view.php fourcms-admin-categories.css
+  fourcms-admin-categories.js fourcms-admin-categories.php fourcms-admin-category-delete.php
+  fourcms-admin-comments-view.php fourcms-admin-comments.css fourcms-admin-comments.js
+  fourcms-admin-comments.php fourcms-admin-dashboard.css fourcms-admin-dashboard.php
+  fourcms-admin-file-audit-view.php fourcms-admin-file-audit.php fourcms-admin-groups-store.php
+  fourcms-admin-groups-view.php fourcms-admin-groups.php fourcms-admin-image-create-view.php
+  fourcms-admin-image-create.js fourcms-admin-image-create.php fourcms-admin-image-delete-view.php
+  fourcms-admin-image-delete.php fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css
+  fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
+  fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
+  fourcms-admin-keyword-migration-view.php fourcms-admin-keyword-migration.php
+  fourcms-admin-mail-view.php fourcms-admin-mail.php fourcms-admin-raster.php
+  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-runtime.php
+  fourcms-admin-search-index-view.php fourcms-admin-search-index.js fourcms-admin-search-index.php
+  fourcms-admin-settings-view.php fourcms-admin-settings.css fourcms-admin-settings.js
+  fourcms-admin-settings.php fourcms-admin-shell.php fourcms-admin-stats-view.php
+  fourcms-admin-stats.php fourcms-admin-templates-view.php fourcms-admin-templates.js
+  fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
+  fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
   fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
   fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
   fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css
