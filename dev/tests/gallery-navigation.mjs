@@ -338,6 +338,25 @@ try {
         const bothPages = firstPage.concat(await evaluate(entries));
         assert.equal(bothPages.length, Object.keys(expected).length);
         assert.deepEqual(Object.fromEntries(bothPages), expected);
+        // Verify the actual second-page return destination without casting a demo vote.
+        await evaluate(images + "[0].closest('a').click()");
+        await expect("document.querySelector('.fourcms-score-jump')");
+        await evaluate("document.querySelector('.fourcms-score-jump').click()");
+        await expect("document.activeElement.id === 'fourcms-gallery-rating'");
+        await expect(`(() => {
+            const form = document.querySelector('.fourcms-gallery-vote');
+            const choices = [...form.querySelectorAll('input[type=radio]')];
+            return !form.checkValidity() && choices.length === 5 && choices.every((choice, index) =>
+                choice.value === String(index + 1) && choice.labels.length && choice.required &&
+                choice.getBoundingClientRect().width >= 44 && choice.getBoundingClientRect().height >= 44);
+        })()`);
+        await evaluate("document.querySelector('.fourcms-score-options input').focus()");
+        for (const type of ["keyDown", "keyUp"]) {
+            await page("Input.dispatchKeyEvent", { type, key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+        }
+        await expect("new FormData(document.querySelector('.fourcms-gallery-vote')).get('rating') === '2'");
+        await evaluate("[...document.querySelectorAll('.fourcms-gallery-trail a')].at(-1).click()");
+        await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '2'");
         await evaluate("document.querySelector('.fourcms-category-pagination [rel=prev]').click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '1'");
         await expect("document.querySelector('.fourcms-image-views [data-view=full]')?.getAttribute('aria-pressed') === 'true'");

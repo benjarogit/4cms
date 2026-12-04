@@ -1350,7 +1350,9 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 f"The detail interface did not render in {locale}.")
     voting = re.search(r'<form class="fourcms-gallery-vote"[^>]*>.*?</form>', detail, re.DOTALL)
     comment = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', detail, re.DOTALL)
-    require(voting and comment and 'for="fourcms-gallery-rating"' in voting[0]
+    require(voting and comment and '<legend>Your rating</legend>' in voting[0]
+            and re.findall(r'type="radio" name="rating" value="([1-5])" required', voting[0]) == list("12345")
+            and 'href="#fourcms-gallery-rating"' in detail
             and 'for="fourcms-gallery-comment-text"' in comment[0] and 'data-gallery-captcha-refresh' in comment[0],
             "The detail page did not render its labeled vote and CAPTCHA-enabled comment forms.")
     token = FormValue("__csrf", voting[0]).value
@@ -1358,6 +1360,10 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     vote_status, _, _ = request(detail_route, {"action": "rateimage", "id": "1811", "rating": "5", "__csrf": token}, jar=jar)
     require(vote_status in (200, 302) and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "1",
             "The detail page rating form did not submit to the existing action.")
+    _, scored, _ = request(detail_route, jar=jar)
+    require(re.search(r'<strong>5(?:[.,]00)? / 5</strong> · Votes 1', scored)
+            and 'No ratings yet' not in scored and 'class="fourcms-gallery-vote"' not in scored
+            and 'href="#fourcms-gallery-rating"' not in scored, "The first vote did not replace the empty rating summary.")
     token = FormValue("__csrf", comment[0]).value
     require(token, "The detail comment form did not have a CSRF token.")
     comment_status, rejected, _ = request(detail_route, {
@@ -1374,7 +1380,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     query("UPDATE fixture_categories SET auth_vote=9 WHERE cat_id=1811;")
     _, unvotable, _ = request("/details.php?image_id=1813", jar=jar)
     token = FormValue("__csrf", unvotable).value
-    require(token and 'class="fourcms-gallery-vote"' not in unvotable,
+    require(token and 'class="fourcms-gallery-vote"' not in unvotable
+            and 'href="#fourcms-gallery-rating"' not in unvotable and 'No ratings yet' in unvotable,
             "The gallery showed a rating form without vote permission.")
     denied_status, denied, _ = request("/details.php?image_id=1813", {
         "action": "rateimage", "id": "1813", "rating": "5", "__csrf": token,

@@ -184,7 +184,25 @@ function fourcmsGalleryDetailLabels(string $language): array
         'spanish' => ['Detalles de la imagen', 'Navegación de imágenes', 'Puntuación', 'Renovar la imagen de verificación', 'Escribe los caracteres de la imagen.', 'Añadir a la caja de luz', 'Quitar de la caja de luz', 'Enviar una postal', 'Descargar', 'Descargar ZIP'],
         default => ['Image details', 'Image navigation', 'Score', 'Refresh verification image', 'Enter the characters shown in the image.', 'Add to lightbox', 'Remove from lightbox', 'Send an eCard', 'Download', 'Download ZIP'],
     };
-    return array_combine($keys, $labels);
+    [$yourRating, $unrated, $votes] = match ($language) {
+        'deutsch' => ['Deine Bewertung', 'Noch keine Bewertungen', 'Stimmen'],
+        'spanish' => ['Tu valoración', 'Sin valoraciones', 'Votos'],
+        default => ['Your rating', 'No ratings yet', 'Votes'],
+    };
+    return array_combine($keys, $labels) + [
+        'your_rating' => $yourRating, 'unrated' => $unrated, 'votes' => $votes,
+    ];
+}
+
+// Mirror the existing vote handler, including a vote just accepted on this request.
+function fourcmsGalleryHasRated(int $imageId): bool
+{
+    global $site_sess, $session_info, $HTTP_COOKIE_VARS;
+    $prefix = defined('COOKIE_NAME') ? COOKIE_NAME : '4images_';
+    $recent = $HTTP_COOKIE_VARS[$prefix . 'rated'] ?? '';
+    $current = $session_info['rated_imgs'] ?? $site_sess->get_session_var('rated_imgs');
+    return in_array($imageId, explode(' ', (string) $current))
+        || (is_string($recent) && in_array($imageId, explode(' ', stripslashes($recent))));
 }
 
 function fourcmsGalleryDetailAction(string $url, string $label, bool $newWindow = false): string

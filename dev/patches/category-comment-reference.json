@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "5e9f9f470251c0989a0b6702664ee7f56f8e1e1248f9a442b941ada5f26384e4",
+  "after": "12542ff5fe929a82f049f4bf0e8d672879a5588a16d999f82aa8e194ea229573",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -102,6 +102,11 @@
         "offset": 4313,
         "length": 134,
         "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+      },
+      {
+        "offset": 3639,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
       },
       {
         "offset": 3603,
@@ -211,6 +216,11 @@
         "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
+        "offset": 3639,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+      },
+      {
         "offset": 3603,
         "length": 0,
         "text": "if ($fourcms_detail) {\n  $site_template->register_vars(['exif_info' => '', 'iptc_info' => '']);\n}\n"
@@ -301,6 +311,11 @@
         "offset": 4520,
         "length": 134,
         "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+      },
+      {
+        "offset": 3846,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
       }
     ],
     "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2": [
@@ -328,6 +343,11 @@
         "offset": 4520,
         "length": 134,
         "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+      },
+      {
+        "offset": 3846,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
       }
     ],
     "a24171d300dce73d3c61a55a1ae47e391ddbb975e7445f1256dac92e0b4a60b9": [
@@ -350,6 +370,11 @@
         "offset": 11897,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
+        "offset": 3846,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
       }
     ],
     "ef94d7fd2e9aa63ed9b381094eabc0a48f37366c5e3f9e1ebdb20ba525e6b29e": [
@@ -367,6 +392,11 @@
         "offset": 11897,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
+        "offset": 3846,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
       }
     ],
     "08566a2fe24ada3e309cbd574c8957de6e442f7767e8b3e4541545783966f2f7": [
@@ -379,6 +409,18 @@
         "offset": 25828,
         "length": 0,
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+      },
+      {
+        "offset": 3846,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+      }
+    ],
+    "5e9f9f470251c0989a0b6702664ee7f56f8e1e1248f9a442b941ada5f26384e4": [
+      {
+        "offset": 3846,
+        "length": 0,
+        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
       }
     ]
   }

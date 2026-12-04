@@ -11,6 +11,118 @@
     gap: 1rem clamp(1.5rem, 3vw, 3rem);
 }
 
+.fourcms-detail-response {
+    display: flex;
+    flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1rem;
+    color: var(--gallery-muted);
+    font-size: .9375rem;
+}
+
+.fourcms-detail-average > [aria-hidden] {
+    color: var(--gallery-action);
+    font-size: 1.25rem;
+}
+
+.fourcms-detail-average strong {
+    color: var(--gallery-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.fourcms-gallery-detail .fourcms-score-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-underline-offset: .2em;
+}
+
+.fourcms-gallery-vote fieldset {
+    scroll-margin-block-start: 6rem;
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+.fourcms-gallery-vote legend {
+    margin-bottom: .5rem;
+    font-weight: 650;
+}
+
+.fourcms-score-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .125rem;
+}
+
+.fourcms-score-options label {
+    position: relative;
+    cursor: pointer;
+}
+
+/* The radio occupies the whole target and keeps native arrow keys and
+   required-field validation. Only its visual appearance is replaced. */
+.fourcms-score-options label > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.fourcms-score-options label > span {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 3.25rem;
+    padding: .25rem;
+    border: 2px solid transparent;
+    border-radius: .375rem;
+    color: var(--gallery-muted);
+    font-size: .8125rem;
+    line-height: 1.15;
+}
+
+.fourcms-score-options label:has(~ label input:checked) svg,
+.fourcms-score-options input:checked + span svg {
+    color: var(--gallery-action);
+    fill: currentColor;
+}
+
+.fourcms-score-options label:hover > span,
+.fourcms-score-options input:checked + span {
+    color: var(--gallery-ink);
+    background: var(--gallery-mat);
+}
+
+.fourcms-score-options input:checked + span {
+    border-color: currentColor;
+}
+
+.fourcms-score-options input:focus-visible + span {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+    .fourcms-score-options input:not(:checked) + span {
+        border-color: Canvas;
+    }
+
+    .fourcms-score-options input:checked + span {
+        border-color: CanvasText;
+    }
+
+    .fourcms-score-options input:focus-visible + span {
+        outline-color: Highlight;
+    }
+}
+
 .fourcms-detail-information {
     min-width: 0;
 }
