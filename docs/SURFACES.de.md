@@ -284,6 +284,8 @@ Der zuvor betrachtete AnkerGames-Katalog hält die Bedienelemente bei der Liste.
 
 Der zuvor betrachtete AnkerGames-Katalog hält die Bedienelemente bei der Medienliste und nennt den Eintrag auf der Detailseite. Die PortWatch-Projektdokumentation ordnet Änderungen dem jeweiligen Eintrag zu. In 4cms führt der Navigationspfad zum Album zurück. Die Seite und Seitengröße bleiben beim Wechsel zwischen Medien und bei Leuchtkasten-Aktionen erhalten. Der offene AnkerGames-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich des Rückwegs nach einer geänderten Seitengröße steht aus.
 
+Nach einer Größenänderung führt die Galerie zur Mediensteuerung des Albums zurück. Die gewählte Größe steht in der Adresse. Neuladen und der Rücksprung von der Mediendetailseite verwenden dieselbe Albumseite und Größe. Der entsprechende Rückweg nach einer Größenänderung bleibt in den Referenzen ungeprüft.
+
 **Leuchtkasten-Aktionen aus den Suchtreffern**
 
 Im zuvor betrachteten AnkerGames-Katalog standen die Aktionen beim jeweiligen Eintrag. Die PortWatch-Projektdokumentation ordnet den aktuellen Kontext dem zugehörigen Eintrag zu. In 4cms steht die Leuchtkasten-Aktion auf der Suchkarte und führt zur selben Trefferseite zurück. Ein abgelaufenes Formular führt zum vorhandenen Suchhinweis. Der offene AnkerGames-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich der Aktion in einer Referenzsuche mit mehreren Seiten steht aus.

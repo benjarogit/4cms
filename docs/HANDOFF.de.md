@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Seitengröße in Alben ändern
+
+Das Album verwendet die vorhandene Formularprüfung und prüft vor der Weiterleitung die Kategoriesichtbarkeit. Eine gültige Größenänderung führt per HTTP 303 zur neuen Größe und einer Seite innerhalb der sichtbaren Treffer. Bei sichtbaren Medien erhält die Mediensteuerung den Fokus. Normale GET-Seitenaufrufe verwenden weiterhin ihre bestehende Seitennavigation. Nachweise unter `.local/evidence/album-size-*`.
+
 Seitengröße im Leuchtkasten ändern
 
 Nach der gemeinsamen Formularprüfung begrenzt der Leuchtkasten die Seitennummer anhand der sichtbaren Medien. Nach einer gültigen Größenänderung führt HTTP 303 zur gewählten Größe und ermittelten Seite. Sichtbare Seitensteuerungen erhalten den Fokus. Die Adresse liefert die Größe auch für die folgenden Anfragen. Nachweise unter `.local/evidence/lightbox-size-*`.

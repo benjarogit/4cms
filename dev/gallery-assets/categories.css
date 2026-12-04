@@ -92,11 +92,17 @@
 }
 
 .fourcms-category-image-heading {
+    scroll-margin-block-start: 1rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: end;
     gap: .75rem 1.25rem;
+}
+
+.fourcms-category-image-heading:focus-visible {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: 3px;
 }
 
 .fourcms-category-image-heading > * {

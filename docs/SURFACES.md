@@ -356,6 +356,8 @@ The previously reviewed AnkerGames catalogue keeps controls with the list. PortW
 
 The previously viewed AnkerGames catalogue keeps browse controls by its media list and identifies the entry on the detail page. PortWatch’s project documentation locates changes alongside the corresponding item. 4cms uses the album breadcrumb for the return and keeps the originating page and size through media navigation and Lightbox actions. The open AnkerGames tab was unavailable for this check. Direct comparison of return after changing list size remains open.
 
+Applying a size now returns to the album controls at an address containing the selected size. Reloading and returning from a media detail use that same album page and size. The equivalent size-change return has yet to be verified in the references.
+
 **Lightbox actions from search results**
 
 The earlier AnkerGames catalogue showed item actions beside the corresponding entry. PortWatch’s project documentation keeps the current context with the relevant entry. 4cms places the Lightbox action on the search card and returns to the same results page. An expired form goes to the existing search notice. The open AnkerGames tab was unavailable for this check. Direct comparison of a saved-item action in a paginated reference search remains open.

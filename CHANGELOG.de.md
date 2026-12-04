@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Neue Seitengröße in der Albumadresse halten
+
+Nach einer Änderung der Seitengröße öffnet die Galerie das Album unter der aktualisierten Adresse und setzt den Fokus auf die Mediensteuerung. Existiert die bisherige Seite mit der neuen Größe nicht mehr, öffnet sich die letzte verfügbare Seite. Von dort geöffnete Medien behalten dieselbe Seite und Größe im Rücklink. Albumpatch, Template und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Gewählte Seitengröße im Leuchtkasten beibehalten
 
 Nach einer Änderung der Seitengröße öffnet die Galerie die aktualisierte Adresse und setzt den Fokus auf die Seitensteuerung. Beim Neuladen bleibt die Auswahl erhalten. Auch beim Entfernen eines Mediums gilt dieselbe Seitengröße. Entfallen dadurch Seiten, öffnet sich die letzte verfügbare Seite. Lightbox-Patch, Template und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

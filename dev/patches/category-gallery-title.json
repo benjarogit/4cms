@@ -1,6 +1,6 @@
 {
   "path": "categories.php",
-  "after": "5cc03d5534caf0c7c73c305fc8010bfa39f5c57d6aadfcdfa06d1c53f76c9165",
+  "after": "a4bbd8be168b461a187d75431e06ce7eb12c49a74fdbadd6f4b8a57dd3e3ffcf",
   "inputs": {
     "82b74120e3cc3ac38eb5bc2bcfb001d0fa1b5651492a7f67a9f981d5e0723e54": [
       {
@@ -56,7 +56,7 @@
       {
         "offset": 1985,
         "length": 0,
-        "text": "$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n\n"
+        "text": "$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n\n"
       },
       {
         "offset": 1783,
@@ -113,7 +113,7 @@
       {
         "offset": 1984,
         "length": 0,
-        "text": "\n$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n"
+        "text": "\n$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n"
       },
       {
         "offset": 1783,
@@ -138,6 +138,11 @@
         "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
       },
       {
+        "offset": 2145,
+        "length": 0,
+        "text": "\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n"
+      },
+      {
         "offset": 1783,
         "length": 79,
         "text": "$user_access = get_permission();\nif ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_album_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
@@ -155,9 +160,21 @@
         "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
       },
       {
+        "offset": 2145,
+        "length": 0,
+        "text": "\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n"
+      },
+      {
         "offset": 1783,
         "length": 79,
         "text": "$user_access = get_permission();\nif ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_album_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
+      }
+    ],
+    "5cc03d5534caf0c7c73c305fc8010bfa39f5c57d6aadfcdfa06d1c53f76c9165": [
+      {
+        "offset": 2292,
+        "length": 0,
+        "text": "\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n"
       }
     ]
   }

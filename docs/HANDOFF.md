@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Album page-size changes
+
+The album uses the existing form validation and checks album visibility before redirecting. A valid size update returns HTTP 303 with the new size and a page within the visible results. The controls receive focus when the album contains visible media. Ordinary GET pagination keeps its existing behavior. Evidence under `.local/evidence/album-size-*`.
+
 Lightbox page-size changes
 
 After the shared page header validates the form, the gallery Lightbox clamps the requested page against the visible item count. A successful size update returns HTTP 303 with the selected size and page, and the page controls receive focus when visible. The URL also supplies the starting size for subsequent requests. Evidence under `.local/evidence/lightbox-size-*`.

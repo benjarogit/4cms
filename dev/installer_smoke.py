@@ -2767,8 +2767,15 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             "The category navigation forms lost their labels, locale or page-size choice.")
     token = FormValue("__csrf", page_size[0]).value
     require(token, "The category page-size form did not have a CSRF token.")
-    status, first, _ = request(category_route + "&l=spanish", {"cat_id": "1811", "setperpage": "1", "__csrf": token},
-                               jar=category_jar)
+    status, _, location = request(category_route + "&l=spanish", {
+        "cat_id": "1811", "setperpage": "1", "__csrf": token,
+    }, jar=category_jar, header="location")
+    resized = urlsplit(location)
+    require(status == 303 and resized.path == "/categories.php"
+            and parse_qs(resized.query) == {"cat_id": ["1811"], "from_album_size": ["1"], "l": ["spanish"]}
+            and resized.fragment == "fourcms-category-options",
+            "Applying a page size did not open the corresponding album address.")
+    status, first, _ = request(resized.path + "?" + resized.query, jar=category_jar)
     require(status == 200 and 'aria-current="page">1' in first and 'amp;l=spanish&amp;page=2" rel="next"' in first,
             "The category page did not preserve the page size or language in the next-page link.")
     status, second, _ = request(category_route + "&l=spanish&page=2", jar=category_jar)
@@ -2784,6 +2791,23 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         require(status == 200 and 'aria-current="page">2' in retained
                 and re.search(r'<option value="1" selected=', retained),
                 "An unsupported page size changed the existing gallery pagination.")
+    status, _, location = request(category_route + "&from_album_size=1&page=2&l=spanish", {
+        "cat_id": "1811", "setperpage": "2", "__csrf": token,
+    }, jar=category_jar, header="location")
+    resized = urlsplit(location)
+    require(status == 303 and parse_qs(resized.query) == {
+        "cat_id": ["1811"], "from_album_size": ["2"], "l": ["spanish"],
+    }, "Increasing the page size retained a page that no longer exists.")
+    status, resized_album, _ = request(resized.path + "?" + resized.query, jar=category_jar)
+    resized_links = re.findall(r'class="fourcms-gallery-image-frame">\s*<a href="([^"]+)"', resized_album)
+    require(status == 200 and 'id="fourcms-category-options" tabindex="-1"' in resized_album
+            and len(resized_links) == 2 and all("from_album_size=2" in link for link in resized_links),
+            "The resized album did not propagate its controls or new page size to the media.")
+    target = urlsplit(html.unescape(resized_links[-1]))
+    status, resized_detail, _ = request("/details.php?" + target.query, jar=category_jar)
+    trail, _ = gallery_trail(resized_detail)
+    require(status == 200 and parse_qs(urlsplit(trail[-1][1]).query) == parse_qs(resized.query),
+            "The resized album's media detail lost the album's return address.")
     query(f"UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 
     settings_path = "/admin/settings.php?action=modifysettings&section=images"

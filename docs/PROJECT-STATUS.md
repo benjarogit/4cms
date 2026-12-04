@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Album page-size changes · PHP 8.4.28, 8.5.13 and 8.6.0 run the gallery suite and verify size, language, the last available page and the detail breadcrumb. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard focus, reload and return after moving to an adjacent medium. Firefox runs with scripts disabled. The regression check failed on the previous build. Evidence under `.local/evidence/album-size-*`.
+
 - Lightbox page-size changes · PHP 8.4.28, 8.5.13 and 8.6.0 run the gallery suite and verify the size redirect, last available page, language, subsequent removal and return to the original detail context. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard focus, reload and removal on the resized page. Firefox runs with scripts disabled. The regression check failed on the previous build. Evidence under `.local/evidence/lightbox-size-*`.
 
 - Ranking detail navigation · PHP 8.4.28, 8.5.13 and 8.6.0 run the public gallery suite. The ranking fixture checks all four metrics, first and last of ten results from eleven eligible media, and a global ranking with neighbors in separate albums. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard navigation and return to the selected ranking. Firefox runs with scripts disabled. The detail patch composition was checked against all 21 previous edit sets using synthetic replacement bytes. Evidence under `.local/evidence/ranking-neighbor-*`.

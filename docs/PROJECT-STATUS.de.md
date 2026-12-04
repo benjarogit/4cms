@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Seitengröße in Alben · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Seitengröße, Sprache, letzter verfügbarer Seite und Detail-Navigationspfad. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, Neuladen und Rückweg nach dem Wechsel zum Nachbarmedium. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/album-size-*`.
+
 - Seitengröße im Leuchtkasten · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Weiterleitung zur neuen Größe, letzter verfügbarer Seite, Sprache, anschließender Entfernung und ursprünglichem Detailrückweg. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, Neuladen und Entfernen auf der neu eingestellten Seite. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/lightbox-size-*`.
 
 - Blättern aus der Galerierangliste · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die öffentliche Galerie. Die Ranglistenprüfung umfasst alle vier Rangfolgen, den ersten und letzten von zehn Treffern aus elf geeigneten Medien und die Gesamtliste mit Nachbarn in verschiedenen Alben. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Blättern und Rückweg per Tastatur. Firefox läuft mit deaktiviertem JavaScript. Die Positionen der Änderungen im Detailpatch wurden für alle 21 bisherigen Varianten mit synthetischen Ersatzdaten geprüft. Nachweise unter `.local/evidence/ranking-neighbor-*`.
