@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Die vorderen Plätze der Bilderrangliste auf einen Blick
+
+`a75c952`
+
+Auf breiten Seiten stehen die ersten drei Bilder nebeneinander. Darunter folgen kompakte Einträge in zwei Spalten. Auf schmalen Seiten bekommt Platz eins die große Vorschau. Auch Kategorien mit nur einem oder zwei Treffern nutzen die verfügbare Breite. Platznummern stehen neben dem Titel und lassen das gesamte Motiv sichtbar. Beim Navigieren mit der Tastatur werden Vorschau und Titel gemeinsam hervorgehoben. Album und Profil bleiben separat erreichbar.
+
+Die Darstellung funktioniert ohne JavaScript. Browser ohne CSS-Containerabfragen zeigen eine einspaltige Liste. Sortierung, Sichtbarkeit, Verweise und Datenbank bleiben unverändert. Beim Update das mitgelieferte Galerie-Stylesheet erneuern und gegebenenfalls dessen Cache leeren.
+
+Chromium und Firefox wurden bei 320 bis 1440 CSS-Pixeln in Hell und Dunkel geprüft, Firefox zusätzlich bei 320 Pixeln mit 32 Pixel großer Standardschrift. Der wiederholbare Browsertest prüft 1, 2, 3 und 10 Einträge auf überdeckte Texte, Reihenfolge und beide Bewertungsangaben. Die HTTP-Tests prüfen unter anderem die vier Sortierungen und nicht sichtbare Kategorien.
+
 ### Oberkategorie beim Anlegen und Verschieben gezielt auswählen
 
 `a42a40b`

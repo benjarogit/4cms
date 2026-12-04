@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Die vorderen Plätze der Bilderrangliste auf einen Blick · `a75c952` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/ranks-run1-{84,85,86}.txt`, `ranks-{nav,cross,cli,distribution}.txt`
+
+Auf der befüllten Demo `node dev/tests/gallery-navigation.mjs --discussion` ausführen. Die Prüfung verkürzt die Liste nur im Browser. Vor Veröffentlichung auf echten Touchgeräten prüfen.
+
 Oberkategorie beim Anlegen und Verschieben gezielt auswählen · `a42a40b` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/placement-run1-{84,85,86}.txt`, `placement-{browser,cross,cli,distribution}.txt`
 
 Mit `python3 -B dev/tests/category_filter.py` Baum und Auswahl prüfen. Vor Veröffentlichung die Ansagen bei der Zielwahl und die Bedienung auf Touchgeräten prüfen.

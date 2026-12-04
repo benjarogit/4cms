@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### See the leading images at a glance
+
+`a75c952`
+
+Wide pages show the first three images side by side, followed by compact entries in two columns. Narrow pages lead with one large preview. Albums with just one or two matches also use the available width. Rank numbers sit beside titles so the whole artwork stays visible. Keyboard focus highlights the preview and title together. Album and profile links remain separate.
+
+The layout works without JavaScript. Browsers without CSS container queries show a single column. Ordering, visibility, links and database storage are unchanged. Update the bundled gallery stylesheet and clear its cache if necessary.
+
+Chromium and Firefox checks covered light and dark layouts from 320 to 1440 CSS pixels, including Firefox at 320 pixels with a 32px default font. The repeatable browser test checks for overlap, rank order and both rating statistics with 1, 2, 3 and 10 entries. HTTP tests include all four sort orders and hidden categories.
+
 ### Find the right parent when adding or moving categories
 
 `a42a40b`
