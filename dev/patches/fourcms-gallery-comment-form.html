@@ -1,5 +1,6 @@
-<form class="fourcms-gallery-comment-form" name="commentform" action="{fourcms_gallery_detail_action}" method="post">
+<form class="fourcms-gallery-comment-form" name="commentform" action="{fourcms_gallery_detail_action}#fourcms-write-comment" method="post">
   <h3>{lang_post_comment}</h3>
+  {if fourcms_comment_feedback}<div class="fourcms-gallery-message" role="alert">{fourcms_comment_feedback}</div>{endif fourcms_comment_feedback}
   <div class="fourcms-gallery-comment-fields">
     <label for="fourcms-gallery-comment-name">
       {lang_name}

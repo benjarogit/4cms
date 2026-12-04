@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "0c9be3dce013f8ab05142e87912a24ba574fce096cbef1d03cd8e0e8cbc00fd7",
+  "after": "684ebae1a578b0905b1a23e83c3447d25947198310807862145b19475474dd31",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -9,14 +9,9 @@
         "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
-        "offset": 27293,
-        "length": 78,
-        "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
-      },
-      {
         "offset": 27252,
-        "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $trailParents[] = [$new_gallery ? $lang['new_images'] : fourcmsPublicSearchLabels($config['language_dir'])[0], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "length": 119,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $trailParents[] = [$new_gallery ? $lang['new_images'] : fourcmsPublicSearchLabels($config['language_dir'])[0], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
         "offset": 26867,
@@ -34,6 +29,16 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 25343,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 25183,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
         "offset": 23520,
         "length": 0,
         "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
@@ -41,22 +46,57 @@
       {
         "offset": 23087,
         "length": 0,
-        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
       },
       {
-        "offset": 13622,
-        "length": 539,
-        "text": "        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
+        "offset": 14564,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
       },
       {
         "offset": 13474,
-        "length": 148,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "length": 711,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));\n      }\n      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
+        "offset": 13363,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 13199,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 13070,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 12941,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 12807,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 12408,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
       },
       {
         "offset": 11388,
-        "length": 109,
-        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
+        "length": 178,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
+        "offset": 11116,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10521,
@@ -191,6 +231,16 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 25466,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 25306,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
         "offset": 23643,
         "length": 0,
         "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
@@ -198,12 +248,27 @@
       {
         "offset": 23210,
         "length": 0,
-        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 14687,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 14240,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
       },
       {
         "offset": 14194,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 13950,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 13474,
@@ -211,9 +276,49 @@
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
+        "offset": 13363,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 13199,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 13070,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 12941,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 12807,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 12408,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 11497,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 11388,
         "length": 109,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
+      },
+      {
+        "offset": 11116,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10521,
@@ -348,6 +453,16 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 26056,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 25896,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
         "offset": 24233,
         "length": 0,
         "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
@@ -355,12 +470,27 @@
       {
         "offset": 23800,
         "length": 0,
-        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 15277,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 14830,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
       },
       {
         "offset": 14784,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 14540,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 14064,
@@ -368,9 +498,49 @@
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
+        "offset": 13953,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 13789,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 13660,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 13531,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 13397,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 12998,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 12087,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 11920,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 11648,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10967,
@@ -480,6 +650,16 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 26781,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 26621,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
         "offset": 24958,
         "length": 0,
         "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
@@ -487,12 +667,27 @@
       {
         "offset": 24525,
         "length": 0,
-        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 16002,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 15555,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
       },
       {
         "offset": 15509,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 15265,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 14789,
@@ -500,9 +695,49 @@
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
+        "offset": 14678,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 14514,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14385,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14256,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14122,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 13723,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 12812,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 12645,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12373,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 11692,
@@ -562,6 +797,16 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 26986,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 26826,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
         "offset": 25163,
         "length": 0,
         "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
@@ -569,12 +814,27 @@
       {
         "offset": 24730,
         "length": 0,
-        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 16207,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 15760,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
       },
       {
         "offset": 15714,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 15470,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 14994,
@@ -582,9 +842,49 @@
         "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
+        "offset": 14883,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 14719,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14590,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14461,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14327,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 13928,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13017,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 12850,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12578,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 11897,
@@ -649,6 +949,16 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 27842,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 27682,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
         "offset": 26019,
         "length": 0,
         "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
@@ -656,12 +966,27 @@
       {
         "offset": 25586,
         "length": 0,
-        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 17063,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 16616,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
       },
       {
         "offset": 16570,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16326,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 16184,
@@ -674,9 +999,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 14883,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 14719,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14590,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14461,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14327,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 13928,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13017,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 12850,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12578,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 11897,
@@ -741,6 +1106,16 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 28084,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 27924,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
         "offset": 26261,
         "length": 0,
         "text": "  if ($fourcms_detail) {\n    $site_template->register_vars(fourcmsGalleryDiscussion($num_comments, $allow_posting));\n  }\n"
@@ -748,12 +1123,27 @@
       {
         "offset": 25828,
         "length": 0,
-        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n        ]);\n      }\n"
+        "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 17305,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 16858,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
       },
       {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16568,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 16426,
@@ -766,9 +1156,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15125,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 14961,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14832,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14703,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14569,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14170,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13259,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13092,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12820,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10871,
@@ -828,9 +1258,39 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 28598,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28438,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26123,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17305,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 16858,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16568,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 16426,
@@ -843,9 +1303,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15125,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 14961,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14832,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14703,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14569,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14170,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13259,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13092,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12820,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10871,
@@ -905,9 +1405,39 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 28716,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28556,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26241,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17423,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 16976,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
         "offset": 16930,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16686,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 16544,
@@ -920,9 +1450,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15243,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15079,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14950,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14821,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14687,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14288,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13377,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13210,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12938,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10989,
@@ -977,9 +1547,39 @@
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
+        "offset": 28745,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28585,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26270,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17452,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 17005,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
         "offset": 16966,
         "length": 30,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16686,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 16544,
@@ -992,9 +1592,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15243,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15079,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14950,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14821,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14687,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14288,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13377,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13210,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12938,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10989,
@@ -1044,9 +1684,39 @@
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
       },
       {
+        "offset": 28745,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28585,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26270,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17452,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 17005,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
         "offset": 16966,
         "length": 30,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16686,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 16544,
@@ -1059,9 +1729,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15243,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15079,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 14950,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14821,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14687,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14288,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13377,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13210,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 12938,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 10989,
@@ -1121,9 +1831,39 @@
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
       },
       {
-        "offset": 17104,
-        "length": 29,
-        "text": "($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+        "offset": 28882,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28722,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26407,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17589,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 17142,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
+        "offset": 17075,
+        "length": 58,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16795,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 16653,
@@ -1136,9 +1876,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15352,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15188,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15059,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14930,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14796,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14397,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13486,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13319,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 13047,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 9665,
@@ -1178,6 +1958,41 @@
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
       },
       {
+        "offset": 28967,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28807,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26492,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17674,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 17227,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
+        "offset": 17130,
+        "length": 88,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16850,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
+      },
+      {
         "offset": 16708,
         "length": 42,
         "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
@@ -1188,9 +2003,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15407,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15243,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15114,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 14985,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14851,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14452,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13541,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13374,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 13102,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 9696,
@@ -1199,6 +2054,41 @@
       }
     ],
     "7e89b9197c159a1919ffa9a073741e5af83179f15b71d981c2623022c1314448": [
+      {
+        "offset": 29056,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28896,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26581,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17763,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 17316,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
+        "offset": 17219,
+        "length": 88,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16939,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
+      },
       {
         "offset": 16797,
         "length": 42,
@@ -1210,9 +2100,49 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15496,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15332,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15203,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15074,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14940,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14541,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13630,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13463,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 13191,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
         "offset": 9833,
@@ -1221,6 +2151,41 @@
       }
     ],
     "73895404500b04dd85b0c9911d9faf10f1564b7003575a8a5b6197dc1d12e43a": [
+      {
+        "offset": 29079,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 28919,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26604,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 17786,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 17339,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
+        "offset": 17242,
+        "length": 88,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 16962,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
+      },
       {
         "offset": 16820,
         "length": 42,
@@ -1232,9 +2197,126 @@
         "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
       },
       {
+        "offset": 15519,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15355,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15226,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15097,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 14963,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14564,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13653,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
         "offset": 13486,
         "length": 166,
         "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
+        "offset": 13214,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
+      }
+    ],
+    "0c9be3dce013f8ab05142e87912a24ba574fce096cbef1d03cd8e0e8cbc00fd7": [
+      {
+        "offset": 29361,
+        "length": 26,
+        "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
+      },
+      {
+        "offset": 29201,
+        "length": 67,
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26886,
+        "length": 77,
+        "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 18068,
+        "length": 72,
+        "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
+      },
+      {
+        "offset": 17621,
+        "length": 68,
+        "text": "      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+      },
+      {
+        "offset": 17524,
+        "length": 88,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+      },
+      {
+        "offset": 17244,
+        "length": 134,
+        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
+      },
+      {
+        "offset": 15597,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15433,
+        "length": 65,
+        "text": "$commentFeedback[] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15304,
+        "length": 66,
+        "text": "$commentFeedback[] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15175,
+        "length": 62,
+        "text": "$commentFeedback[] = $lang['name_required'];"
+      },
+      {
+        "offset": 15041,
+        "length": 64,
+        "text": "$commentFeedback[] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14642,
+        "length": 57,
+        "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13731,
+        "length": 69,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
+        "offset": 13214,
+        "length": 40,
+        "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       }
     ]
   }

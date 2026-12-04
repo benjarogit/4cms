@@ -1806,7 +1806,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                             ranked_detail, re.DOTALL)
     require(ranked_form, "A detail opened from rankings lost its comment form.")
     ranked_action = urlsplit(html.unescape(ranked_form[1]))
-    require(parse_qs(ranked_action.query).get("from_rank") == ["rating"], "The comment action lost the global ranking.")
+    require(parse_qs(ranked_action.query).get("from_rank") == ["rating"] and ranked_action.fragment == "fourcms-write-comment",
+            "The comment action lost the global ranking or its form return target.")
     token = FormValue("__csrf", ranked_form[0]).value
     require(token, "The detail comment form did not have a CSRF token.")
     comment_status, rejected, _ = request("/details.php?" + ranked_action.query, {
@@ -1814,7 +1815,9 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         "comment_headline": "Draft detail comment", "comment_text": "The filter should retain this draft.",
         "captcha": "", "__csrf": token,
     }, jar=jar)
-    require(comment_status == 200 and "Please enter the verification code." in rejected
+    rejected_form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', rejected, re.S)
+    require(comment_status == 200 and rejected_form
+            and '<div class="fourcms-gallery-message" role="alert">Please enter the verification code.</div>' in rejected_form[0]
             and 'value="Draft detail comment"' in rejected
             and re.search(r'class="fourcms-detail-ranking-return" href="[^"]*top\.php\?rank=rating', rejected)
             and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=1811;") == "1",
@@ -3843,17 +3846,44 @@ def check_categories(request, query, site, web, database, read_only):
     require(gallery_token, "The gallery did not expose a comment form token.")
     comment = {"action": "postcomment", "id": "801", "image_id": "801", "user_name": "fixtureadmin",
                "comment_headline": "Before deletion", "comment_text": "Category fixture comment", "__csrf": gallery_token}
+    query("CREATE TRIGGER reject_gallery_comment BEFORE INSERT ON fixture_comments FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture comment write failed';")
+    try:
+        status, refused, _ = request("/details.php?" + target.query, comment)
+        refused_form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', refused, re.S)
+        require(status == 200 and refused_form and 'role="alert">The comment could not be saved.' in refused_form[0]
+                and 'value="Before deletion"' in refused_form[0] and 'Category fixture comment</textarea>' in refused_form[0]
+                and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=801;") == "0",
+                "A failed comment write did not retain the draft and report the failure at the form.")
+    finally:
+        query("DROP TRIGGER reject_gallery_comment;")
     status, _, location = request("/details.php?" + target.query, comment, header="location")
     destination = urlsplit(location)
     params = parse_qs(destination.query)
+    comment_id = query("SELECT comment_id FROM fixture_comments WHERE image_id=801;")
     require(status == 302 and destination.path.endswith("/details.php") and params.get("image_id") == ["801"]
             and params.get("from_rank") == ["downloads"] and params.get("from_rank_category") == [str(child)]
+            and comment_id.isdecimal() and params.get("posted_comment") == [comment_id]
+            and destination.fragment == f"comment{comment_id}"
             and query("SELECT comment_text FROM fixture_comments WHERE image_id=801;") == "Category fixture comment",
             "The saved comment lost its image or ranking context.")
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,"
+          f"image_active,image_allow_comments) VALUES (803,{parent},'Another discussion','','',1,1);")
+    try:
+        status, another_image, _ = request(f"/details.php?image_id=803&posted_comment={comment_id}")
+        require(status == 200 and 'class="fourcms-detail-comments"' in another_image
+                and "Your comment has been saved" not in another_image,
+                "A different image consumed or showed the comment receipt.")
+    finally:
+        query("DELETE FROM fixture_images WHERE image_id=803;")
     status, after_comment, _ = request("/details.php?" + destination.query)
     require(status == 200 and "Before deletion" in after_comment
             and f'class="fourcms-detail-ranking-return" href="./top.php?rank=downloads&amp;cat_id={child}' in after_comment,
             "The detail after posting did not show the saved comment and its ranking return link.")
+    require(re.search(rf'<article class="fourcms-comment" id="comment{comment_id}" tabindex="-1"[^>]*>\s*'
+                      r'<p class="fourcms-gallery-message" role="status">Your comment has been saved</p>', after_comment)
+            and "Your comment has been saved" not in request("/details.php?" + destination.query)[1],
+            "The saved comment did not show its one-time receipt next to the returned comment.")
     postcard = {"action": "previewcard", "image_id": "801", "bg_color": "ffffff", "border_color": "000000",
                 "font_color": "000000", "font_face": "sans-serif", "sender_name": "Fixture sender",
                 "sender_email": "sender@example.invalid", "recipient_name": "Fixture recipient",

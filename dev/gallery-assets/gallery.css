@@ -880,6 +880,10 @@ html:has(.fourcms-search-dialog[open]) {
     background: var(--gallery-mat);
 }
 
+.fourcms-gallery-comment-form .fourcms-gallery-message[role="alert"] {
+    border-inline-start-color: var(--gallery-alert);
+}
+
 .fourcms-gallery-section {
     min-width: 0;
 }

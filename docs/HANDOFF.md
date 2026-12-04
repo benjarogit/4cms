@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery comment feedback
+
+Validation and write failures display an escaped, localized message above the existing form fields when the form remains available. The form’s fragment brings the response back to the draft without scripts. On success, the redirect keeps the active gallery context and targets the new comment. The session keeps up to eight pending confirmations keyed by comment ID and bound to the corresponding image. The matching GET consumes its confirmation. Classic templates use the existing page message.
+
+Evidence · `.local/evidence/comment-feedback-php{84,85,86}-verified.log`, `comment-feedback-browser-final.log` and `comment-feedback-history.log`. Automated browser checks cover the rejected form. The HTTP fixture covers both rejection by the database and a successful, one-time confirmation.
+
 Gallery comment permissions
 
 The `default_960px` detail checks the read permission that controls discussion rendering before saving a comment. The write checks the target image’s active flag and album in the same statement. Category and group permissions come from the request’s permission snapshot. The ACP posting field explains the requirement for the modern gallery. The comment feed continues to follow the saved discussion and read access.

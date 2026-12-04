@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Feedback at the comment form and saved comment
+
+The modern gallery returns to the comment form after validation or a database write fails and shows the reason alongside the retained draft. A successful submission opens the new comment and shows a one-time confirmation there. The image and its original search, ranking or Lightbox links are retained. Update the detail patch, both comment templates and the gallery context and stylesheet together.
+
 ### Consistent comment access in the gallery and ACP
 
 In the modern gallery, posting requires permission both to read and to post comments. The ACP explains this beside the category’s posting setting. The gallery rejects a submission if reading permission was revoked after the form was opened. The save also checks that the image is still active and belongs to the album used for the permission check. Update the detail controller patch and category view together.

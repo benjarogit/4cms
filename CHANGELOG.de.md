@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückmeldung am Kommentarformular und am gespeicherten Beitrag
+
+Bei Eingabe- und Speicherfehlern führt die modernisierte Galerie zurück zum Kommentarformular. Die Meldung steht direkt am erhaltenen Entwurf. Nach erfolgreichem Speichern öffnet die Galerie den neuen Kommentar und zeigt dort einmalig die Bestätigung. Das Bild und der Rückweg zu Suche, Rangliste oder Leuchtkasten bleiben erhalten. Die Detailintegration, beide Kommentarvorlagen sowie Galeriekontext und Stylesheet werden zusammen aktualisiert.
+
 ### Kommentarrechte in Galerie und ACP
 
 In der modernisierten Galerie werden zum Schreiben sowohl das Lese- als auch das Schreibrecht für Kommentare benötigt. Im ACP steht diese Abhängigkeit direkt am Schreibrecht der Kategorie. Wird das Leserecht zwischen Öffnen und Absenden entzogen, weist die Galerie das Formular zurück. Beim Speichern wird außerdem geprüft, ob das Bild noch aktiv ist und zu dem Album gehört, dessen Rechte geprüft wurden. Detailintegration und Kategorieansicht werden zusammen aktualisiert.

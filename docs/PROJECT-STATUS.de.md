@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückmeldung zu Galeriekommentaren · Chromium und Firefox prüften von 320 bis 1440 Pixeln, dass abgelehnte Eingaben zum Formular mit erhaltenem Entwurf zurückführen. PHP 8.4.28, 8.5.13 und 8.6.0 prüften ungültige Eingaben, einen fehlgeschlagenen Schreibzugriff und die erfolgreiche Weiterleitung zum gespeicherten Kommentar. Die Bestätigung erscheint im geprüften Ablauf nur beim zugehörigen Bild und nur einmal. Aus Originalarchiv und Git-Historie führen 16 erkannte Stände des Detailcontrollers zum selben Ergebnis. Nachweise in `.local/evidence/comment-feedback-*`.
+
 - Diskussionsrechte · PHP 8.4.28, 8.5.13 und 8.6.0 prüften das Absenden nach dem Entzug des Leserechts und den Kommentar-Feed nach Ausblenden der Diskussion durch den Eigentümer. Chromium und Firefox prüften den zugeordneten Rechtehinweis beim Anlegen und Bearbeiten von Kategorien in drei Sprachen. Aus Originalarchiv und Git-Historie führen 15 erkannte Stände des Detailcontrollers zum selben Ergebnis. Nachweise in `.local/evidence/comment-access-*`.
 
 - Bildsichtbarkeit und Kommentaroption · Chromium und Firefox prüften Tastaturbedienung, Beschriftungen und beide übermittelten Werte von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Wirkung der ACP-Sichtbarkeit auf die öffentliche Detailseite und das Aus- und Einblenden der Diskussion beim Bearbeiten eigener Bilder. Nachweise in `.local/evidence/image-checkboxes-*`.

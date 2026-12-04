@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Rückmeldung zu Galeriekommentaren
+
+Bei Eingabe- und Speicherfehlern steht die übersetzte, als Text ausgegebene Meldung oberhalb der vorhandenen Felder, sofern das Formular verfügbar bleibt. Der Formularanker führt auch ohne Skripte zum Entwurf. Nach dem Speichern erhält die Weiterleitung den Galeriekontext und führt zum neuen Kommentar. Die Sitzung hält bis zu acht ausstehende Bestätigungen nach Kommentar-ID und zugehörigem Bild vor. Der passende Aufruf verbraucht seine Bestätigung. Klassische Vorlagen verwenden die bisherige Seitenmeldung.
+
+Nachweise · `.local/evidence/comment-feedback-php{84,85,86}-verified.log`, `comment-feedback-browser-final.log` und `comment-feedback-history.log`. Im Browser wurde das abgelehnte Formular geprüft. Der HTTP-Test deckt die Ablehnung durch die Datenbank und die einmalige Bestätigung nach erfolgreichem Speichern ab.
+
 Kommentarrechte der Galerie
 
 Die Detailseite in `default_960px` prüft vor dem Speichern das Leserecht, das auch die Anzeige der Diskussion steuert. Der Schreibvorgang prüft im selben Datenbankbefehl, ob das Bild aktiv ist und zum geprüften Album gehört. Kategorie- und Gruppenrechte stammen aus dem Berechtigungsstand der laufenden Anfrage. Im ACP erklärt das Feld für das Schreibrecht die Voraussetzung für die modernisierte Galerie. Der Kommentar-Feed berücksichtigt weiterhin die gespeicherte Diskussionseinstellung und das Leserecht.

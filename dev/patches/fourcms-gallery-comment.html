@@ -1,4 +1,5 @@
-<article class="fourcms-comment" id="comment{comment_id}" aria-labelledby="fourcms-subject-{comment_id}">
+<article class="fourcms-comment" id="comment{comment_id}" tabindex="-1" aria-labelledby="fourcms-subject-{comment_id}">
+  {if fourcms_comment_receipt}<p class="fourcms-gallery-message" role="status">{fourcms_comment_receipt}</p>{endif fourcms_comment_receipt}
   <div class="fourcms-comment-byline">
     {if fourcms_author_profile}
     <details class="fourcms-comment-author">

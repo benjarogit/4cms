@@ -380,6 +380,11 @@ function fourcmsGalleryDetailLabels(string $language): array
     };
     return array_combine($keys, $labels) + [
         'your_rating' => $yourRating, 'unrated' => $unrated, 'votes' => $votes,
+        'comment_save_error' => match ($language) {
+            'deutsch' => 'Der Kommentar konnte nicht gespeichert werden. Deine Eingaben sind noch im Formular.',
+            'spanish' => 'No se pudo guardar el comentario. El formulario conserva lo que escribiste.',
+            default => 'The comment could not be saved. Your draft is still in the form.',
+        },
     ];
 }
 

@@ -84,6 +84,10 @@ The date keeps its typed format and shows validation beside the affected field. 
 
 The previously reviewed WoltLab ACP category form groups access choices separately. The previously reviewed CrozzTube ACP keeps actions and status attached to the record. In 4cms, the posting and reading fields remain adjacent, with the read requirement described on the posting field. The modern gallery applies the same condition to the editor and save path. The check covers the image-level discussion flag and the public comment feed. A live comparison of these permission controls remains open.
 
+**Gallery comments · feedback and return position**
+
+The public AnkerGames detail links readers directly to the reviews for the current item. The PortWatch project documentation groups updates with their corresponding item. 4cms keeps validation and save feedback at the comment form and opens the new comment after success. Both use server-rendered feedback where the reader lands. The admin comment editor remains available for moderation. A direct reference comparison of the post-and-return interaction remains open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Editing and deleting gallery contributions**
 
 The public WoltLab Plugin Store gives the title and file information distinct places. The gallery applies this hierarchy to contributor actions where people need to verify the targeted image. The preview and identifying text sit together. Record details and consequences precede the deletion confirmation.
