@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Albumtreffer mit den Pfeiltasten durchgehen
+
+Im Kategoriemenü und in der Schnellsuche führt Pfeil nach unten vom Suchfeld zum ersten Albumtreffer. Die Pfeiltasten wechseln zwischen Treffern. Pfeil nach oben führt vom ersten Treffer zurück ins Suchfeld. Der übergeordnete Pfad macht gleichnamige Alben unterscheidbar. Enter öffnet das gewählte Album. Enter im Eingabefeld der Schnellsuche führt weiterhin zur vollständigen Suche. Das gemeinsame Galerieskript aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Von den Kommentaren zurück zum Medientitel springen
 
 Im Kommentarbereich führt **Zurück zum Medium** direkt zum Titel des geöffneten Mediums. Der Sprung setzt den Tastaturfokus auf den Titel und erhält die Herkunft aus der Galerie sowie die gewählte Sprache. Der Link erscheint in leeren und befüllten Diskussionen, die für den Besucher sichtbar sind. Detailvorlage, Galeriekontext und kompiliertes Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

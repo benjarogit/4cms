@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Keyboard navigation in album matches
+
+Both gallery result lists move focus between the input and existing native links. The matcher and displayed ancestor paths continue to use entries from the permission-filtered category tree. The menu clears its filter on Escape. The quick search dialog closes on Escape and retains its full-search submit path. Evidence under `.local/evidence/album-result-keys-*`.
+
 Return from a discussion to the media
 
 The comments header links to the focusable heading within the same document. Only the fragment changes. The comment anchor, composer link and direct links to comment articles keep their targets. The template renders the return when the media item allows comments and category permissions let the visitor read them. Evidence under `.local/evidence/discussion-return-*`.

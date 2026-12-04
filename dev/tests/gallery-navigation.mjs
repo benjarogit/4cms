@@ -811,6 +811,16 @@ try {
             && dialog.querySelector('li a').textContent === 'Suchprobe'
             && dialog.querySelector('[role=status]').textContent.includes('5 / 6');
     })()`);
+    const arrow = async (direction, keyCode) => {
+        const key = "Arrow" + direction;
+        for (const type of ["keyDown", "keyUp"]) {
+            await page("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: keyCode });
+        }
+    };
+    await arrow("Down", 40);
+    await expect("document.activeElement === document.querySelector('.fourcms-search-dialog li:first-child a')");
+    await arrow("Up", 38);
+    await expect("document.activeElement === document.querySelector('.fourcms-search-dialog input[type=search]')");
     await escape();
     await expect(`(() => {
         const filter = document.querySelector('.fourcms-album-filter');
@@ -821,6 +831,19 @@ try {
         return links.length === 2 && links[0].href !== links[1].href
             && links.map(a => a.querySelector('small').textContent).join('|') === 'Stadt und Wege|Stadt und Wege › Fernwege';
     })()`);
+    await evaluate(`
+        document.querySelector('.fourcms-gallery-nav').open = true;
+        document.querySelector('.fourcms-gallery-category-nav').open = true;
+        document.querySelector('.fourcms-album-filter input').focus();
+    `);
+    await arrow("Down", 40);
+    await arrow("Down", 40);
+    await expect("document.activeElement === document.querySelector('.fourcms-album-filter li:nth-child(2) a')");
+    await arrow("Up", 38);
+    await arrow("Up", 38);
+    await expect("document.activeElement === document.querySelector('.fourcms-album-filter input')");
+    await escape();
+    await expect("document.querySelector('.fourcms-album-filter input').value === ''");
     for (const width of [320, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
         await expect(`(() => {

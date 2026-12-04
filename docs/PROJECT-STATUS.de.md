@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Tastaturbedienung der Albumtreffer · Chromium und Firefox prüfen bei 320 und 1280 Pixeln gleichnamige Alben, den Fokuswechsel zwischen Treffern und Eingabefeld, das Öffnen des verschachtelten Albums, den Fokus nach Schließen der Schnellsuche und den Aufruf der vollständigen Suche. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galeriesuche und die Sichtbarkeit von Kategorien. Nachweise unter `.local/evidence/album-result-keys-*`.
+
 - Rückweg von den Kommentaren zum Medium · Chromium und Firefox prüfen den Hin- und Rückweg, den Fokus auf den Titel und den Browserverlauf ohne JavaScript bei 320 Pixeln in dunkler deutscher Ansicht und bei 1280 Pixeln in heller englischer Ansicht. Beide prüfen den spanischen Rücklink nach direktem Aufruf des Kommentarbereichs. Die Galerie-Testinstallation auf PHP 8.4.28, 8.5.13 und 8.6.0 prüft die sichtbare Diskussion, die Sprungziele und die ausgeblendete Diskussion nach Änderung der Berechtigungen. Nachweise unter `.local/evidence/discussion-return-*`.
 
 - Bewertungsaktion auf Mediendetailseiten · Chromium und Firefox prüfen den beschrifteten Link, die Reihenfolge, den Fokus und die native Auswahl bei 320 Pixeln in dunkler deutscher Ansicht und bei 1280 Pixeln in heller englischer Ansicht ohne JavaScript. Die Galerie-Testinstallation auf PHP 8.4.28, 8.5.13 und 8.6.0 prüft Stimmabgabe, zugeordnete Rückmeldung, fehlende Berechtigung und sichtbare Aktion. Nachweise unter `.local/evidence/detail-rating-position-*`.

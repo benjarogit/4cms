@@ -53,6 +53,27 @@
         return matches.length;
     }
 
+    function enableAlbumResultKeys(input, results) {
+        const plainKey = event => !event.isComposing && !event.defaultPrevented &&
+            !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+
+        input.addEventListener("keydown", event => {
+            if (event.key !== "ArrowDown" || !plainKey(event) || results.hidden) return;
+            const first = results.querySelector("a");
+            if (!first) return;
+            event.preventDefault();
+            first.focus();
+        });
+        results.addEventListener("keydown", event => {
+            if (!["ArrowDown", "ArrowUp"].includes(event.key) || !plainKey(event)) return;
+            const row = event.target.closest("li");
+            if (!row) return;
+            event.preventDefault();
+            if (event.key === "ArrowDown") row.nextElementSibling?.querySelector("a").focus();
+            else (row.previousElementSibling?.querySelector("a") || input).focus();
+        });
+    }
+
     function enableSearchDialog(entries) {
         const disclosure = document.querySelector(".fourcms-gallery-header-search");
         const form = disclosure?.querySelector("form");
@@ -99,6 +120,7 @@
             status.textContent = count ? categories + " · " + shown : "";
         }
         input.addEventListener("input", update);
+        enableAlbumResultKeys(input, results);
         trigger.addEventListener("click", () => {
             update();
             dialog.showModal();
@@ -181,6 +203,7 @@
             input.focus();
         }
         input.addEventListener("input", update);
+        enableAlbumResultKeys(input, results);
         clear.addEventListener("click", reset);
         panel.addEventListener("keydown", event => {
             if (event.isComposing) return;

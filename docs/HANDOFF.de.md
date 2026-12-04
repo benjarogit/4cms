@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Tastaturbedienung der Albumtreffer
+
+Beide Trefferlisten setzen den Fokus zwischen dem Eingabefeld und den vorhandenen Links. Die Suche und die angezeigten Elternpfade nutzen weiterhin die Einträge aus dem nach Berechtigungen gefilterten Kategoriebaum. Escape leert den Filter im Menü. In der Schnellsuche schließt Escape den Dialog. Die vollständige Suche bleibt über das Eingabefeld erreichbar. Nachweise unter `.local/evidence/album-result-keys-*`.
+
 Rückweg von den Kommentaren zum Medium
 
 Der Kopf des Kommentarbereichs verlinkt auf den fokussierbaren Titel im selben Dokument. Nur die Sprungmarke ändert sich. Die Sprungziele der Diskussion, des Formulars und einzelner Kommentare bleiben erreichbar. Die Vorlage zeigt den Rücklink, wenn Kommentare am Medium aktiviert sind und der Besucher sie laut Kategorieberechtigung lesen darf. Nachweise unter `.local/evidence/discussion-return-*`.

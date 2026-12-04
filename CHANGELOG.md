@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Move through album matches with the keyboard
+
+In the catalogue menu and quick search, Down moves from the search field to the first album match. Up and Down move between results, and Up from the first returns to the field. Each match retains its parent path, so albums with the same name can be told apart. Enter on a result opens that album. Enter in the quick-search field still runs a full search. Update the shared gallery script. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the media title from its discussion
 
 The discussion header offers **Back to media**. The link focuses the current media title and keeps the originating gallery list and selected language in the address. It appears for empty and populated discussions that the visitor can read. The page works with keyboard navigation and without JavaScript. Apply the detail template, gallery context and compiled stylesheet together. [Validation](docs/PROJECT-STATUS.md)
