@@ -150,7 +150,7 @@ function fourcmsImageEditRender(
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImageEditViewCopy();
     $id = (int) $row['image_id'];
-    $back = fourcmsImagesBack($source);
+    $back = fourcmsImagesBack($source, $id);
     $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
     $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
     $thumbError = $errors['delete_thumb_file'] ?? null;

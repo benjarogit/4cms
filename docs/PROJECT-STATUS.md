@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP image editor return · PHP 8.4.28, 8.5.13 and 8.6.0 verified return to the original page after an intervening search, validation, saving and the hint for a result that leaves the search. The gallery and published-image editor checks ran on all three versions. Chromium and Firefox checked keyboard return in list and grid, including the native target at 320 pixels. In narrow Chromium with scripts disabled, the next Tab brings the selected result into view. Evidence under `.local/evidence/image-return-*`.
+
 - Keyword entry controls · Chromium and Firefox checked Add, duplicate and removal feedback, pasted values, composed text, removal during composition, reset and the plain textarea at 320, 918 and 1440 pixels. Checks span published image editing, batch entry, pending media, public uploads and contributor editing. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the gallery, keyword persistence and contributor search index. Evidence under `.local/evidence/keyword-actions-*`.
 
 - Lightbox feedback · PHP 8.4.28, 8.5.13 and 8.6.0 verified separate pending responses, one-time consumption on the correct GET, no consumption by HEAD or another ranking, current permissions, rejected writes and the preserved detail, ranking and search context. Chromium and Firefox checked the return target and keyboard link to saved media on rendered fixtures at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/lightbox-feedback-*`.

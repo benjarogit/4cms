@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the edited image in the ACP
+
+The editor’s breadcrumb and Cancel return to the image on its originating results page, including after saving. An outline marks the result, and the next Tab reaches its selection control. When an edit changes the match, the original filters stay in place and the results explain why the image is absent from the returned page. Both list and grid use the same return target. Update the image list, editor view and list stylesheet together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Add and remove media keywords with clearer feedback
 
 The shared keyword editor now has an explicit Add button alongside Enter and comma. Screen readers can receive confirmation when a keyword is added, already present or removed. The editor keeps multiword keywords together and waits until composed text is confirmed. Touch controls and button focus remain usable on narrow forms. The existing comma-separated storage and plain textarea fallback stay in use. Update both keyword assets and their ACP and gallery includes together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

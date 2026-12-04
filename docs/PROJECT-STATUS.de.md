@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg aus der ACP-Bildbearbeitung · PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Rückkehr zur ursprünglichen Ergebnisseite nach einer anderen Suche, nach Formularprüfung, nach dem Speichern sowie den Hinweis, wenn das Bild aus dem Filter fällt. Galerie und Bildbearbeitung wurden auf allen drei Versionen geprüft. Chromium und Firefox prüften den Rückweg per Tastatur in Liste und Raster sowie das native Sprungziel bei 320 Pixeln. Im schmalen Chromium ohne JavaScript bringt der nächste Tab-Schritt den Eintrag ins Sichtfeld. Nachweise unter `.local/evidence/image-return-*`.
+
 - Stichwort-Eingabe · Chromium und Firefox prüften Hinzufügen, Rückmeldungen zu bereits vorhandenen und entfernten Begriffen, eingefügte Werte, Texteingabemethoden, Entfernen während laufender Eingabe, Zurücksetzen und das einfache Textfeld bei 320, 918 und 1440 Pixeln. Geprüft wurden Bildbearbeitung, Stapel, Freischaltung, öffentlicher Upload und die Bearbeitung eigener Medien. PHP 8.4.28, 8.5.13 und 8.6.0 prüften Galerie, Speicherung und Suchindex. Nachweise unter `.local/evidence/keyword-actions-*`.
 
 - Lightbox-Rückmeldungen · PHP 8.4.28, 8.5.13 und 8.6.0 prüften unabhängige Rückmeldungen, das einmalige Lesen beim passenden GET-Aufruf, andere Ranglisten und HEAD ohne vorzeitiges Lesen, aktuelle Berechtigungen, abgewiesene Schreibvorgänge sowie Detail-, Ranglisten- und Suchkontext. Chromium und Firefox prüften das Sprungziel und den Link zu den gespeicherten Medien per Tastatur an gerenderten Testseiten bei 320, 918 und 1440 Pixeln. Die schmale Ansicht lief ohne Skripte. Nachweise unter `.local/evidence/lightbox-feedback-*`.

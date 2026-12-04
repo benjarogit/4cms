@@ -17,6 +17,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Raster',
             'selected' => 'Ausgewählt',
             'no_preview' => 'Keine Vorschau',
+            'returned_image_missing' => 'Das bearbeitete Bild steht auf dieser Ergebnisseite nicht mehr.',
             'ordering' => 'Sortierung und Seitenlänge', 'applied' => 'Angewendet',
             'advanced' => 'Erweiterte Filter', 'clear' => 'Filter zurücksetzen',
             'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
@@ -36,6 +37,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Cuadrícula',
             'selected' => 'Selección',
             'no_preview' => 'Sin vista previa',
+            'returned_image_missing' => 'La imagen editada ya no aparece en esta página de resultados.',
             'ordering' => 'Orden y tamaño de página', 'applied' => 'Aplicado',
             'advanced' => 'Filtros avanzados', 'clear' => 'Restablecer filtros',
             'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
@@ -55,6 +57,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Grid',
             'selected' => 'Selected',
             'no_preview' => 'No preview',
+            'returned_image_missing' => 'The edited image is no longer on this results page.',
             'ordering' => 'Sort and page size', 'applied' => 'Applied',
             'advanced' => 'Advanced filters', 'clear' => 'Clear filters',
             'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
@@ -108,7 +111,7 @@ function fourcmsImagesFilterField(
     <?php
 }
 
-function fourcmsImagesResult(array $row, array $copy, ?string $source): void
+function fourcmsImagesResult(array $row, array $copy, ?string $source, bool $isReturnTarget): void
 {
     global $lang, $config, $url_show_profile;
     $escape = 'fourcmsAdminEscape';
@@ -124,7 +127,7 @@ function fourcmsImagesResult(array $row, array $copy, ?string $source): void
     $rating = (float) $row['image_rating'];
     $onScale = $rating >= 0 && $rating <= MAX_RATING;
     ?>
-    <li class="card fourcms-images-result<?= $preview !== null ? ' fourcms-images-result-with-preview' : '' ?>">
+    <li class="card fourcms-images-result<?= $preview !== null ? ' fourcms-images-result-with-preview' : '' ?>"<?= $isReturnTarget ? ' id="image-search-return" tabindex="-1"' : '' ?>>
         <input class="form-check-input" type="checkbox" name="deleteimages[]" value="<?= $id ?>" data-fourcms-select-row
             aria-label="<?= $escape($copy['select'] . ' · ' . $name . ' · ' . $id) ?>">
         <?php if ($preview !== null): ?>
@@ -219,6 +222,7 @@ function fourcmsImagesRender(
     int $page,
     array $errors = [],
     ?string $source = null,
+    ?int $returnImage = null,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -242,6 +246,7 @@ function fourcmsImagesRender(
         $limit,
     ]);
     $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number));
+    $showReturnHint = $returnImage !== null && !in_array($returnImage, array_map('intval', array_column($rows, 'image_id')), true);
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css') . '">');
     ?>
     <div class="fourcms-images">
@@ -318,6 +323,9 @@ function fourcmsImagesRender(
             </div>
             <button class="btn btn-primary fourcms-images-apply" type="submit"><?= $escape($lang['search']) ?></button>
         </form>
+        <?php if ($showReturnHint): ?>
+            <p class="alert alert-info mb-0" id="image-search-return" tabindex="-1"><?= $escape($copy['returned_image_missing']) ?></p>
+        <?php endif; ?>
         <?php if ($rows === [] && $errors === []): ?>
             <section class="card card-body fourcms-images-empty">
                 <h2><?= $escape($lang['no_search_results']) ?></h2>
@@ -354,7 +362,7 @@ function fourcmsImagesRender(
                 </div>
                 <ul class="fourcms-images-list" role="list">
                     <?php foreach ($rows as $row): ?>
-                        <?php fourcmsImagesResult($row, $copy, $source); ?>
+                        <?php fourcmsImagesResult($row, $copy, $source, (int) $row['image_id'] === $returnImage); ?>
                     <?php endforeach; ?>
                 </ul>
             </form>

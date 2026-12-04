@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zum bearbeiteten Bild im ACP zurückkehren
+
+Der Navigationspfad und „Abbrechen“ führen zum Bild auf der ursprünglichen Ergebnisseite zurück, auch nach dem Speichern. Der Eintrag ist umrandet und Tab führt direkt zu seiner Auswahl. Wenn das Bild nach der Bearbeitung aus den Ergebnissen fällt, bleiben die Filter erhalten. Ein Hinweis erklärt, warum das Bild auf der aufgerufenen Seite fehlt. Liste und Raster nutzen dasselbe Sprungziel. Bildliste, Bearbeitungsansicht und Stylesheet gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Stichwörter direkt hinzufügen und Änderungen nachvollziehen
 
 Der gemeinsame Stichwort-Editor bietet eine sichtbare Aktion zum Hinzufügen neben Enter und Komma. Screenreader können Rückmeldungen zu hinzugefügten, bereits vorhandenen und entfernten Stichwörtern ausgeben. Mehrteilige Begriffe bleiben zusammen. Der Editor wartet bei Eingabemethoden auf bestätigten Text. Schaltflächen bleiben auf kleinen Bildschirmen per Touch und Tastatur erreichbar. Die kommaseparierte Speicherung und das Textfeld ohne JavaScript bleiben erhalten. Stichwort-Dateien und Einbindungen in ACP und Galerie gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

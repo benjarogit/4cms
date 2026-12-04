@@ -5071,6 +5071,44 @@ def check_published_image_edit(request, query, site, web, read_only):
     rejected = request(linked_update, inputs(linked_editor) | {"image_date": "2025-02-31"})
     require(rejected[0] == 422 and html.unescape(save_action[1]) in html.unescape(rejected[1]),
             "Validation lost the edit form's source.")
+    second_search = request(route + "?action=findimages&image_name=Panorama&limitnumber=1&page=2")[1]
+    second_link = re.search(r'href="([^"]*action=editimage&amp;image_id=1912&amp;source=[a-f0-9]{32})"', second_search)
+    require(second_link, "The second page did not expose its image edit link.")
+    second_editor = urljoin(route, html.unescape(second_link[1]))
+    request(route + "?action=findimages&image_name=Broken")
+    _, second_page, _ = request(second_editor)
+    second_trail, _ = acp_trail(second_page)
+    returned = urlsplit(urljoin(route, second_trail[-1][1]))
+    cancel = re.search(r'<div class="fourcms-image-edit-actions">\s*<a class="btn" href="([^"]+)"', second_page)
+    require(returned.fragment == "image-search-return"
+            and all(parse_qs(returned.query).get(key) == [value] for key, value in
+                    {"image_name": "Panorama", "page": "2", "return_image": "1912"}.items())
+            and cancel and urlsplit(urljoin(route, html.unescape(cancel[1]))) == returned,
+            "The breadcrumb and Cancel did not return to the same image on the original search page.")
+    return_path = returned._replace(fragment="").geturl()
+    _, result, _ = request(return_path)
+    require(result.count('id="image-search-return"') == 1
+            and re.search(r'<li[^>]*id="image-search-return" tabindex="-1">\s*<input[^>]*value="1912"', result)
+            and "no longer on this results page" not in result, "The return target was not the selected result.")
+    second_action = re.search(r'<form class="fourcms-image-edit-form"[^>]+action="([^"]+)"', second_page)
+    require(second_action, "The second editor did not expose its save action.")
+    original_name = query("SELECT HEX(image_name) FROM fixture_images WHERE image_id=1912;")
+    try:
+        status, _, receipt = request(urljoin(route, html.unescape(second_action[1])),
+                                     inputs(second_editor) | {"image_name": "Outside the original search"}, header="location")
+        require(status == 302, "The edited image was not saved.")
+        destination = urlsplit(urljoin(route, receipt))
+        _, saved, _ = request(destination.path + "?" + destination.query)
+        saved_trail, _ = acp_trail(saved)
+        require(saved_trail[-1][1] == second_trail[-1][1],
+                "The success screen did not retain the same return target.")
+        _, fallback, _ = request(return_path)
+        require(fallback.count('id="image-search-return"') == 1
+                and 'tabindex="-1">The edited image is no longer on this results page.' in fallback
+                and 'action=editimage&amp;image_id=1911' in fallback,
+                "A result that left the search did not return to the remaining results and a clear hint.")
+    finally:
+        query(f"UPDATE fixture_images SET image_name=UNHEX('{original_name}') WHERE image_id=1912;")
     status, missing, _ = request(linked_editor.replace("image_id=1911", "image_id=4294967295"))
     require(status == 404 and "image_name=Panorama" in missing,
             "The unavailable image screen lost the link back to its source.")

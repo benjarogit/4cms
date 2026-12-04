@@ -70,6 +70,27 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         const edit = actions.locator('a[href*="action=editimage"]');
         const deletion = actions.locator('a[href*="action=removeimage"]');
         const files = result.locator(".fourcms-images-files");
+        const checkEditorReturn = async layout => {
+            const imageId = await row.getAttribute("value");
+            await edit.press("Enter");
+            await find(".fourcms-image-edit-actions a").press("Enter");
+            await page.waitForURL(/#image-search-return$/);
+            const returned = find("li#image-search-return");
+            assert.equal(await returned.locator("[data-fourcms-select-row]").getAttribute("value"), imageId);
+            assert(await returned.evaluate(el => el.matches(":target") && getComputedStyle(el).outlineWidth === "2px"));
+            if (javaScriptEnabled) {
+                await page.waitForFunction(() => {
+                    const target = document.querySelector("#image-search-return").getBoundingClientRect();
+                    const header = document.querySelector(".fourcms-acp-top").getBoundingClientRect();
+                    return target.top >= Math.max(0, header.bottom) && target.top < innerHeight;
+                });
+            }
+            await page.keyboard.press("Tab");
+            assert(await row.evaluate(el => el === document.activeElement));
+            if (layout === "grid") {
+                assert(await find('[name=images_layout][value=grid]').isChecked());
+            }
+        };
         const opacity = () => actions.evaluate(el => getComputedStyle(el).opacity);
         assert.equal(await actions.locator("a svg[aria-hidden=true]").count(), 2);
         for (const action of [edit, deletion]) {
@@ -81,6 +102,7 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         assert.equal(await opacity(), width > 760 && !hasTouch ? "0" : "1");
         await checkRating();
         await capture("list");
+        if (javaScriptEnabled) await checkEditorReturn("list");
         await result.locator("h3").hover();
         assert.equal(await opacity(), "1");
         await page.mouse.move(0, 0);
@@ -100,6 +122,7 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         await row.evaluate(el => el.scrollIntoView({block:"center"}));
         await capture("grid");
         await checkRating();
+        if (javaScriptEnabled) await checkEditorReturn("grid");
         assert.equal(await opacity(), "1");
         assert(await result.evaluate(el => {
             const preview = el.querySelector(".fourcms-images-preview, .fourcms-images-no-preview").getBoundingClientRect();
@@ -164,6 +187,10 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         await find(".fourcms-images-apply").press("Enter");
         assert(await find('[name=image_id][aria-invalid=true]').isVisible());
         await capture("invalid");
+        if (!javaScriptEnabled) {
+            await page.goto(url);
+            await checkEditorReturn("list");
+        }
         if (engine === "chromium" && javaScriptEnabled) {
             await page.emulateMedia({ forcedColors: "active" });
             await page.goto(url);
@@ -181,8 +208,9 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         const state = statistics.locator(".fourcms-image-edit-counters-state");
         const rawRating = statistics.locator('[name="image_rating"]');
         const visibility = find('[aria-labelledby="image-edit-visibility"]');
-        assert(await visibility.locator('[name="image_active"]').isVisible());
-        assert(await visibility.locator('[name="image_allow_comments"]').isVisible());
+        await visibility.waitFor({ state: "visible" });
+        assert(await visibility.locator('#image-edit-image_active').isVisible());
+        assert(await visibility.locator('#image-edit-image_allow_comments').isVisible());
         assert(await rawRating.isHidden());
         assert(await state.isHidden());
         await summary.press("Enter");

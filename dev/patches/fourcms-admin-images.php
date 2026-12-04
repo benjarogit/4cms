@@ -40,11 +40,15 @@ function fourcmsImagesSource(mixed $source): ?string
         && is_array($sources) && isset($sources[$source]) ? $source : null;
 }
 
-function fourcmsImagesBack(?string $source): string
+function fourcmsImagesBack(?string $source, ?int $imageId = null): string
 {
     global $site_sess;
     $sources = $site_sess->get_session_var('fourcms_image_list_sources');
-    return $source !== null ? $sources[$source] : 'images.php?action=modifyimages';
+    $route = $sources[$source ?? ''] ?? null;
+    if ($route === null) {
+        return 'images.php?action=modifyimages';
+    }
+    return $imageId === null ? $route : $route . '&return_image=' . $imageId . '#image-search-return';
 }
 
 function fourcmsImagesActionRoute(string $action, ?string $source, ?int $imageId = null): string
@@ -283,5 +287,8 @@ function fourcmsImagesList(array $input): never
     $route = fourcmsImagesRoute($filters, $page);
     $site_sess->set_session_var('back_url', $route);
     $source = $rows !== [] ? fourcmsImagesRememberSource($route) : null;
-    fourcmsImagesRender($filters, $labels, $categories, $rows, $total, $page, source: $source);
+    $returnImage = $input['return_image'] ?? null;
+    $returnImage = is_string($returnImage) && preg_match('/\A[1-9][0-9]{0,9}\z/', $returnImage)
+        ? (int) $returnImage : null;
+    fourcmsImagesRender($filters, $labels, $categories, $rows, $total, $page, source: $source, returnImage: $returnImage);
 }

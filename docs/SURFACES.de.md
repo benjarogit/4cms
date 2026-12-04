@@ -294,6 +294,8 @@ Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl
 
 **Bildverwaltung · Liste, Raster und Filter**
 
+- Der Navigationspfad und „Abbrechen“ führen von der Bildbearbeitung zur ursprünglichen Ergebnisseite zurück und heben den Eintrag in beiden Ansichten hervor. Fehlt er, führt der Rückweg zu einem kurzen Hinweis oberhalb der Ergebnisse. Die Umsetzung knüpft an die bereits beobachteten Eintragsaktionen im CrozzTube-ACP und den Rückweg per Navigationspfad in WoltLab an. Die direkte Prüfung der aktuellen Referenztabs und des entsprechenden Rückwegs nach dem Speichern eines Mediums steht aus.
+
 - CrozzTube-ACP, Content (`/admin/content`). Die befüllte Liste bündelt Auswahl, Vorschau, Titel und Sichtbarkeit. Jede Zeile hat eigene Aktionen. „More Filters“ hält selten benötigte Kriterien aus der Hauptsuche heraus. Der Einstieg erfolgte über Reports (`/admin/reports`).
 - WoltLab-ACP, Inhalt → Medien (`/acp/index.php?media-list/`). Hochladen ist eine Seitenaktion. Der Filter öffnet einen Dialog mit paarweise angeordneten Grenzwerten. Die lokale Liste war leer. Befüllte WoltLab-Zeilen und ihre Aktionen bleiben ungeprüft.
 - 4cms-ACP, Bilder bearbeiten (`/admin/images.php?action=modifyimages`). Stift und Papierkorb führen direkt zu Bearbeitung und Löschprüfung. In der Rasteransicht liegen beide am Vorschaubild. Auf breiten Ansichten mit genauem Zeiger erscheinen die Aktionen bei Maus oder Tastaturfokus. Auf schmalen Ansichten und Touchgeräten sind sie direkt sichtbar. Dateinamen lassen sich unter den Bildangaben aufklappen. Zusammengehörige Grenzwerte stehen paarweise und behalten die strikte Größer- und Kleiner-Bedingung. Die native Aufklappfunktion erhält den Kontext auch ohne Skripte.

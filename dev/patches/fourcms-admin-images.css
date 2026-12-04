@@ -12,6 +12,15 @@
     box-shadow: none;
 }
 
+.fourcms-images #image-search-return {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
+}
+
+.fourcms-images #image-search-return:target {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: 2px;
+}
+
 .fourcms-images :is(.card-header, .card-body, .card-footer) {
     padding: .875rem clamp(.875rem, 3vw, 1.25rem);
 }

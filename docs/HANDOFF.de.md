@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückweg aus der ACP-Bildbearbeitung
+
+Der Bildeditor ergänzt den Rückweg zur bestehenden Suche um die aktuelle Bild-ID und ein Sprungziel. Die Bildliste nutzt die ID für die Anzeige und markiert einen Eintrag nur, wenn er auf der erlaubten Ergebnisseite bereits enthalten ist. Fehlt er, führt das Sprungziel zu einem übersetzten Hinweis zwischen den Filtern und den Ergebnissen. Das funktioniert in beiden Ansichten und ohne JavaScript. Filter und Seitenlänge bleiben erhalten. Wenn die Ergebnisse weniger Seiten füllen, endet der Rückweg auf der letzten verfügbaren Seite. Nachweise unter `.local/evidence/image-return-*`.
+
 Stichwort-Eingabe und Rückmeldungen
 
 ACP-Bildformulare, öffentlicher Upload und Bearbeitung eigener Medien verwenden dieselben versionierten Stil- und Skriptdateien. Nach dem Ende der Texteingabe lässt sich der aktuelle Entwurf mit „Hinzufügen“ übernehmen. Enter, Komma, Einfügen und einzelnes Entfernen arbeiten mit derselben Liste. Bedienaktionen aktualisieren einen zugehörigen Statusbereich. Für die Statusmeldung wechselt der Tastaturfokus nicht eigens. Das Formular sendet weiterhin das ursprüngliche benannte Textfeld. Unveränderte Bestandswerte behalten ihre ursprüngliche Schreibweise. Nachweise unter `.local/evidence/keyword-actions-*`.
