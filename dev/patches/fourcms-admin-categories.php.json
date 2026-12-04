@@ -1,9 +1,10 @@
 {
   "path": "admin/fourcms-admin-categories.php",
-  "after": "d78ec64a88b6f962a7f835839130e4b21032b788723c0adbc65be120a3874d0e",
+  "after": "fa92e1a1a5aca78b516ffb738169be35f7dcd878444f0b9a70a9eada0a31fa63",
   "source": "fourcms-admin-categories.php",
   "replaceInputs": [
-    "cdde4add9f56fccb45fc835a009e1223d7d8ca61989c2dd569fc4b28fcedf650"
+    "cdde4add9f56fccb45fc835a009e1223d7d8ca61989c2dd569fc4b28fcedf650",
+    "d78ec64a88b6f962a7f835839130e4b21032b788723c0adbc65be120a3874d0e"
   ],
   "createIfMissing": true
 }

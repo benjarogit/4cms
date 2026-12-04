@@ -20,7 +20,13 @@ function fourcmsQueueCategoryOptions(int $selected): string
 {
     global $drop_down_cat_cache, $cat_parent_cache;
     $drop_down_cat_cache = $cat_parent_cache;
-    return get_category_dropdown_bits($selected);
+    $options = get_category_dropdown_bits($selected);
+    // A direct link can refer to a category outside the rooted dropdown.
+    // Preserve its numeric filter even if the category is no longer listed.
+    if ($selected > 0 && !str_contains($options, '<option value="' . $selected . '" selected')) {
+        $options .= '<option value="' . $selected . '" selected>#' . $selected . '</option>';
+    }
+    return $options;
 }
 
 function fourcmsQueuePreview(string $name, bool $thumbnail = false): ?string

@@ -26,15 +26,22 @@
 
 .fourcms-categories .fourcms-category-filter:not([hidden]) {
     display: flex;
-    flex: 1 1 17rem;
+    flex: 1 1 32rem;
+    flex-wrap: wrap;
     align-items: center;
     gap: .5rem;
     min-width: 0;
 }
 
 .fourcms-categories .fourcms-category-filter input {
-    flex: 1 1 0;
+    flex: 2 1 14rem;
     min-width: 0;
+}
+
+.fourcms-categories .fourcms-category-filter select {
+    flex: 1 1 16rem;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .fourcms-categories .fourcms-category-filter button {
@@ -154,7 +161,34 @@
     text-decoration: underline;
 }
 
-.fourcms-categories :is(.fourcms-category-count, .fourcms-category-id) {
+.fourcms-categories .fourcms-category-inventory {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .625rem;
+    margin-inline-start: auto;
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.fourcms-categories .fourcms-category-inventory a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    align-items: center;
+    min-height: 1.75rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.fourcms-categories .fourcms-category-pending {
+    padding-inline: .5rem;
+    border: 1px solid currentColor;
+    border-radius: var(--tblr-border-radius);
+    font-weight: 600;
+}
+
+.fourcms-categories .fourcms-category-id {
     color: var(--tblr-secondary-color);
     font-size: .8125rem;
 }
@@ -292,6 +326,20 @@
 }
 
 @media (max-width: 480px) {
+    .fourcms-categories .fourcms-category-filter:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .fourcms-categories .fourcms-category-filter input,
+    .fourcms-categories .fourcms-category-filter select:has(+ button[hidden]) {
+        grid-column: 1 / -1;
+    }
+
+    .fourcms-categories .fourcms-category-filter select {
+        min-height: 2.75rem;
+    }
+
     .fourcms-categories .fourcms-category-tree {
         padding-inline: .5rem;
     }
@@ -305,6 +353,15 @@
 
     .fourcms-categories .fourcms-category-info {
         padding-block: 0;
+    }
+
+    .fourcms-categories .fourcms-category-inventory {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+
+    .fourcms-categories .fourcms-category-inventory a {
+        min-height: 2.5rem;
     }
 
     .fourcms-categories .fourcms-category-name {

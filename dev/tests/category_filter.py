@@ -27,7 +27,14 @@ foreach ([[1, 0, 'Stadt'], [2, 1, 'Wege'], [3, 2, 'Passstraßen'], [4, 1, '#Somm
     $children[$parent][] = $id;
 }
 """
-LIST = VIEW + "fourcmsCategoryList($rows, $children, null);"
+LIST = VIEW + r"""
+$rows[3]['num_images'] = 2;
+$rows[3]['inactive_images'] = 1;
+$rows[3]['pending_images'] = 1;
+$rows[11]['pending_images'] = 2;
+$rows[12]['auth_viewcat'] = AUTH_USER;
+fourcmsCategoryList($rows, $children, null);
+"""
 EDITOR = VIEW + r"""
 function fourcmsCategoryPermissions() { return []; }
 function fourcmsCategoryBranch($children, $id) { return [2, 3]; }
@@ -65,6 +72,29 @@ function search(value, expected) {
         .map(link => link.textContent);
     check(visible.join('|') === expected, value + ' returned ' + visible.join('|'));
 }
+const scope = document.querySelector('#category-scope');
+function choose(value) {
+    scope.value = value;
+    scope.dispatchEvent(new Event('change', {bubbles:true}));
+}
+check(scope.options[1].textContent.endsWith('(6)'), 'Pending-only category counted as empty');
+choose('pending');
+search('', 'Stadt|Wege|Passstraßen|Verwaist');
+check(document.querySelectorAll('.fourcms-category-match').length === 2, 'Wrong pending count');
+search('stadt / wege / pass', 'Stadt|Wege|Passstraßen');
+choose('restricted');
+search('pass', '');
+search('', 'Bögen|Wege');
+choose('inactive');
+search('', 'Stadt|Wege|Passstraßen');
+check(document.documentElement.scrollWidth <= innerWidth, 'Inventory overflows');
+document.querySelector('.fourcms-category-match .fourcms-category-locate').click();
+check(!scope.value && document.activeElement.textContent === 'Passstraßen', 'Locate retained scope');
+branches.forEach(branch => { branch.open = false; });
+choose('without');
+check(document.querySelectorAll('.fourcms-category-match').length === 6, 'Empty filter counted uploads');
+reset.click();
+check(!scope.value && branches.every(branch => !branch.open), 'Reset lost collapsed branches');
 check(!document.querySelector('.fourcms-category-locate').checkVisibility(), 'Locate shown without a match');
 branches[0].open = true;
 search('PASSSTRASSEN', 'Stadt|Wege|Passstraßen');
@@ -217,5 +247,12 @@ def exercise(name, source, checks, enhance=True):
 
 if __name__ == "__main__":
     exercise("filter", LIST, CHECKS)
+    exercise("native inventory", LIST, r"""
+        if (!document.querySelector('.fourcms-category-filter').checkVisibility()
+            && document.querySelector('.fourcms-category-count[href*="findimages"]')
+            && document.querySelector('.fourcms-category-pending[href*="validateimages"]')) {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """, enhance=False)
     exercise("placement", EDITOR, PLACEMENT)
     exercise("native placement", EDITOR, FALLBACK, enhance=False)

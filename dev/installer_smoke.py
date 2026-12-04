@@ -2964,6 +2964,43 @@ def check_categories(request, query, site, web, database, read_only):
           f"VALUES (802,{child},'Pending category fixture','','');"
           " INSERT INTO fixture_wordlist (word_id,word_text) VALUES (900,'categoryfixture');"
           " INSERT INTO fixture_wordmatch (image_id,word_id,name_match) VALUES (801,900,1);")
+    # The category inventory and both destinations must agree even when the
+    # gallery cache is stale and a child holds inactive and unreviewed images.
+    query("UPDATE fixture_images SET image_active=0 WHERE image_id=801;")
+    try:
+        status, inventory, _ = request(route)
+        require(status == 200 and 'id="category-scope"' in inventory, "Missing category inventory filters.")
+        def inventory_row(category):
+            return inventory.split(f'<li data-category-id="{category}"', 1)[1].split('class="btn btn-sm fourcms-category-add-child"', 1)[0]
+
+        parent_row = inventory_row(beta)
+        child_row = inventory_row(child)
+        require('without' in parent_row and 'fourcms-category-pending' not in parent_row
+                and 'inactive pending restricted' in child_row and '(Inactive 1)' in child_row
+                and 'Awaiting review 1' in child_row,
+                "Category counts mixed descendants, inactive images or pending uploads.")
+
+        def follow(row, kind):
+            href = re.search(r'<a class="fourcms-category-' + kind + r'" href="([^"]+)"', row)
+            require(href, "Missing category inventory destination.")
+            target = urlsplit(urljoin(route, html.unescape(href[1])))
+            status, body, _ = request(target.path + '?' + target.query)
+            require(status == 200, "Category inventory destination failed.")
+            return body
+
+        queue = follow(child_row, 'pending')
+        require(queue.count(f'<option value="{child}" selected') == 1
+                and 'Category fixture' in follow(child_row, 'count') and 'Category fixture' not in follow(parent_row, 'count')
+                and 'Pending category fixture' in queue,
+                "Category inventory links did not open the corresponding image and review lists.")
+        # An unlisted category must not silently turn into "all" on the next submit.
+        missing = 4294967294
+        status, unlisted, _ = request(f"/admin/validateimages.php?action=validateimages&cat_id={missing}")
+        require(status == 200 and f'<option value="{missing}" selected>#{missing}</option>' in unlisted
+                and 'Pending category fixture' not in unlisted, "Review filter lost an unlisted category.")
+    finally:
+        query("UPDATE fixture_images SET image_active=1 WHERE image_id=801;")
+    print("ACP category inventory, inactive images, direct counts and scoped review links passed.")
     media = site / "data/media" / str(child)
     execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
              'printf %s retained > "$1/held.png"; ln -s ../index.html "$1/outside-link"',

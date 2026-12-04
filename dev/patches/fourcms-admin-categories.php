@@ -119,15 +119,41 @@ function fourcmsCategoryQuery(string $sql, array $parameters = []): mysqli_resul
 
 function fourcmsCategoryState(): array
 {
-    global $cat_cache;
     $rows = $children = [];
     $result = fourcmsCategoryQuery('SELECT * FROM ' . CATEGORIES_TABLE . ' ORDER BY cat_order, cat_name, cat_id');
     while ($row = $result->fetch_assoc()) {
         $id = (int) $row['cat_id'];
-        $rows[$id] = $row + ['num_images' => (int) ($cat_cache[$id]['num_images'] ?? 0)];
+        $rows[$id] = $row;
         $children[(int) $row['cat_parent_id']][] = $id;
     }
     return [$rows, $children];
+}
+
+// Match the two destination lists exactly. Do not include descendants or
+// use public gallery counters, which omit inactive and unreviewed images.
+function fourcmsCategoryInventory(array &$rows): void
+{
+    if (!$rows) {
+        return;
+    }
+    // Read both sides of a review transfer in the same statement.
+    $inventory = fourcmsCategoryQuery(
+        'SELECT cat_id, COUNT(*) AS total, SUM(CASE WHEN image_active = 1 THEN 0 ELSE 1 END) AS inactive, 0 AS queued'
+        . ' FROM ' . IMAGES_TABLE . ' GROUP BY cat_id'
+        . ' UNION ALL SELECT cat_id, COUNT(*), 0, 1 FROM ' . IMAGES_TEMP_TABLE . ' GROUP BY cat_id'
+    );
+    while ($counts = $inventory->fetch_assoc()) {
+        $id = (int) $counts['cat_id'];
+        if (!isset($rows[$id])) {
+            continue;
+        }
+        if ((int) $counts['queued'] === 1) {
+            $rows[$id]['pending_images'] = (int) $counts['total'];
+        } else {
+            $rows[$id]['num_images'] = (int) $counts['total'];
+            $rows[$id]['inactive_images'] = (int) $counts['inactive'];
+        }
+    }
 }
 
 function fourcmsCategoryBranch(array $children, int $id): array
@@ -570,6 +596,9 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
 
     try {
         [$rows, $children] = fourcmsCategoryState();
+        if ($action === '' || $action === 'modifycats') {
+            fourcmsCategoryInventory($rows);
+        }
         if ($action === 'removecat' && isset($rows[$id])) {
             $plan = fourcmsCategoryDeletePlan($children, $id);
             $problem = $plan[4] === null ? fourcmsCategoryCopy()['untracked'] : null;

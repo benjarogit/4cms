@@ -173,6 +173,7 @@ function enableCategoryFilter(container) {
 
     const input = filter.querySelector("input");
     const clear = filter.querySelector("button");
+    const scope = filter.querySelector("select");
     const hint = container.querySelector("#category-path-hint");
     const status = container.querySelector(".fourcms-category-results");
     const trees = [...container.querySelectorAll(".fourcms-category-tree")];
@@ -182,6 +183,7 @@ function enableCategoryFilter(container) {
     for (const item of container.querySelectorAll("li[data-category-id]")) {
         const link = item.querySelector(".fourcms-category-name");
         byItem.set(item, {
+            states: item.dataset.categoryStates.split(" "),
             item, link, locate: item.querySelector(".fourcms-category-locate"),
             name: normalize(link.textContent),
             parent: byItem.get(item.parentElement.closest("li[data-category-id]")),
@@ -190,16 +192,21 @@ function enableCategoryFilter(container) {
         });
     }
     const entries = [...byItem.values()].reverse();
+    for (const option of scope.options) {
+        const count = option.value ? entries.filter(entry => entry.states.includes(option.value)).length : entries.length;
+        option.textContent += " (" + count + ")";
+    }
     let filtering = false;
 
     function update() {
-        const active = input.value.trim() !== "";
+        const active = input.value.trim() !== "" || scope.value !== "";
         const matchesQuery = categoryMatcher(input.value);
         const ancestors = new Set();
         let matches = 0;
         for (const entry of entries) {
             const { item, branch } = entry;
-            const match = active && matchesQuery(entry, item.dataset.categoryId);
+            const match = active && (!scope.value || entry.states.includes(scope.value))
+                && matchesQuery(entry, item.dataset.categoryId);
             entry.locate.hidden = !match;
             if (match) matches++;
             const hasChildren = ancestors.has(entry);
@@ -228,13 +235,15 @@ function enableCategoryFilter(container) {
     }
 
     function reset() {
+        scope.value = "";
         input.value = "";
         update();
         input.focus();
     }
     input.addEventListener("input", update);
-    input.addEventListener("keydown", event => {
-        if (event.key === "Escape" && filtering) {
+    scope.addEventListener("change", update);
+    filter.addEventListener("keydown", event => {
+        if (event.key === "Escape" && filtering && !event.isComposing) {
             event.preventDefault();
             reset();
         }
@@ -245,6 +254,7 @@ function enableCategoryFilter(container) {
         const entry = byItem.get(button.closest("li[data-category-id]"));
         // Restore unrelated branches, then expose the requested row and its children.
         container.querySelectorAll(".fourcms-category-menu[open]").forEach(menu => { menu.open = false; });
+        scope.value = "";
         input.value = "";
         update();
         for (let cursor = entry; cursor; cursor = cursor.parent) {
@@ -254,7 +264,7 @@ function enableCategoryFilter(container) {
         entry.link.scrollIntoView({block: "center", inline: "nearest"});
     });
     clear.addEventListener("click", reset);
-    window.addEventListener("pageshow", update);
+    window.addEventListener("pageshow", () => setTimeout(update, 0));
     filter.hidden = false;
     update();
 }
