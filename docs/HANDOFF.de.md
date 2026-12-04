@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Freigabehindernisse und angehaltene Stapel
+
+Die Warteschlange prüft das zugewiesene Album und verwendet dieselbe Einordnung der Quelldateien wie die Freigabe. Eine leere Vorschau ist zulässig. URL-Verweise werden anhand ihres Formats geprüft und dabei nicht abgerufen. Die Hinweise zeigen bekannte Hindernisse vor der Freigabe. Die bestehenden Rechte-, Datei- und Datenbankprüfungen bestimmen weiterhin das tatsächliche Ergebnis. Ist ein Vorgang nicht sicher bestätigt, vermerkt der Stapel jede verbleibende Freigabe- oder Ablehnungsentscheidung als übersprungen und versucht keinen weiteren Schreibvorgang. Die Warteschlange liest den Beleg nach dem Laden der Ergebnisse. Scheitert der Aufruf, bleibt der Beleg verfügbar. Die Upload-Bestätigung bleibt privat. Nach erfolgreicher Freigabe erscheint der Link, wenn die Galeriedetailseite erreichbar ist. Nachweise unter `.local/evidence/review-readiness-*`.
+
 Galerieverfügbarkeit in der ACP-Bildbearbeitung
 
 Liste und Editor prüfen den gespeicherten Veröffentlichungsstatus, das Vorhandensein des zugewiesenen Albums und dieselben Album- und Medienrechte wie die Galeriedetailseite. Der Editor zeigt den gespeicherten Stand auch dann, wenn das Formular eine vorgeschlagene Änderung wegen eines Eingabefehlers erneut anzeigt. Der Galerielink öffnet die reguläre Detailseite mit den Rechten des aktuellen Kontos in einem separaten Tab. Die Texte stehen auf Deutsch, Englisch und Spanisch zur Verfügung. Nachweise unter `.local/evidence/image-gallery-target-*`.

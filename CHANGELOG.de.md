@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Hindernisse und übersprungene Entscheidungen bei der Freigabe anzeigen
+
+Die Warteschlange erklärt am betroffenen Eintrag, wenn das zugewiesene Album fehlt oder eine Mediendatei oder Vorschau fehlt oder nicht unterstützt wird. Die Freigabe ist dann gesperrt. Bearbeiten, Ablehnen und Zurückstellen bleiben möglich. Der Server prüft die Verfügbarkeit vor dem Speichern erneut. Wenn ein unklarer Ausgang den Stapel anhält, nennt die Rückmeldung jede übersprungene Entscheidung mit ihrer ID. Bereits bestätigte Entscheidungen behalten ihre eigene Rückmeldung. Warteschlange, Prüfhelfer und Stylesheet gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Galerieseiten aus der Bildverwaltung gezielt öffnen
 
 Die Bildliste verlinkt den Titel mit der Galerie, wenn der gespeicherte Eintrag für das aktuelle Administratorkonto erreichbar ist. Ausgeblendete Bilder und Einträge ohne erreichbare Galerieseite bleiben bearbeitbar. Der Editor zeigt den gespeicherten Veröffentlichungsstand und öffnet die verfügbare Galerieseite in einem separaten Tab. Der Entwurf bleibt dadurch offen. In der Galerie gelten weiterhin die Albumrechte. Bildliste, gemeinsamen Bildhelfer und Editoransicht zusammen aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -1,11 +1,12 @@
 {
   "path": "admin/fourcms-image-review.php",
-  "after": "58aa8921a3895a649458c96a1dc645cc5e2bea8ea70869c50f5bbc90572cb90d",
+  "after": "f25b811d6da29fb7909c5dbbf3ef0299fb1fbd854cf1300a36d11b7889fb70f2",
   "source": "fourcms-image-review.php",
   "replaceInputs": [
     "b44d9b05282ca20b56ac077d4071ee6d04bc4b4feb2cc53076e67a8d23d64a0d",
     "1b3dcb3af097b65a1ea05023c26e820d4a9891be28dc9b2a14cd0053ceac5c52",
-    "bf3ef17a44a1f58d5c36a4bafb3eb01952ee056e39a67c850ac08097249ae570"
+    "bf3ef17a44a1f58d5c36a4bafb3eb01952ee056e39a67c850ac08097249ae570",
+    "58aa8921a3895a649458c96a1dc645cc5e2bea8ea70869c50f5bbc90572cb90d"
   ],
   "createIfMissing": true
 }

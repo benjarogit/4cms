@@ -184,6 +184,8 @@ Die zuvor betrachtete CrozzTube-Ansicht „Content“ trennte Filter von Aktione
 
 **Medienfreigabe · Rückkehr nach einer Entscheidung oder Bearbeitung**
 
+Am Eintrag steht der Grund, wenn die Freigabe gesperrt ist. Der passende Korrekturhinweis steht bei der Bearbeitung, und das Entscheidungsmenü enthält die verbleibenden Aktionen. Wird ein Stapel nach einem unklaren Ausgang angehalten, unterscheidet die Rückmeldung übersprungene von bereits bearbeiteten Entscheidungen. Die private Upload-Bestätigung und der Link zur Galerieseite nach der Freigabe bleiben Teil des Ablaufs. Die aktuellen CrozzTube- und WoltLab-Tabs ließen sich für den direkten Vergleich dieser Fehlerzustände und Rückwege nicht öffnen.
+
 In der zuvor betrachteten CrozzTube-Ansicht „Reports“ liegen Aktionen am jeweiligen Eintrag. Der zuvor betrachtete WoltLab-Editor zeigt den Namen des Eintrags und einen Rückweg. In 4cms bleibt die Auswahl der Warteschlange beim Bearbeiten erhalten. Beim Rücksprung erscheint das zugehörige Ergebnis. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich der Stapelergebnisse beider Referenz-ACPs steht aus.
 
 **Kommentarmoderation · ursprüngliche Diskussion prüfen**

@@ -186,6 +186,8 @@ The previously viewed CrozzTube Content screen separated filters from record act
 
 The previously viewed CrozzTube Reports screen keeps actions attached to their own records. The previously viewed WoltLab ACP editor shows the record identity and a route back. 4cms keeps the queue selection during an edit and shows each result on its originating return. The WoltLab tab was unavailable for this check. Direct comparison of batch results in both reference ACPs remains open.
 
+The same record now shows the cause when approval is unavailable. The relevant correction is adjacent to the edit action, and the decision menu includes the remaining choices. When a batch stops with an unconfirmed outcome, the result distinguishes each skipped decision from completed work. The uploader still receives the private pending confirmation, and an approved record still links to its gallery page. The current CrozzTube and WoltLab tabs could not be opened for direct comparison of these failure and recovery states.
+
 **Comment moderation · review the original discussion**
 
 The previously viewed CrozzTube ACP attaches actions to the corresponding record in Content and Reports. The previously viewed WoltLab ACP category editor identifies the saved record above its form. In 4cms, the associated image is visible in the comment form and deletion preview. The gallery action leads to moderation for the individual comment, and the ACP links back to that comment when the discussion is reachable. A fresh comparison with the CrozzTube and WoltLab moderation screens remains open.

@@ -138,9 +138,6 @@ function fourcmsQueueRender(string $action): never
         fourcmsQueueRedirectWithResults($filters, fourcmsReviewApply());
     }
 
-    $messages = fourcmsQueueTakeResults($_GET['receipt'] ?? null, $filters);
-    $publishedLinks = fourcmsQueuePublishedLinks($messages);
-
     $conditions = $filters['cat_id'] === 0 ? '' : ' WHERE i.cat_id = ?';
     $parameters = $conditions === '' ? [] : [$filters['cat_id']];
     $total = (int) fourcmsReviewQuery(
@@ -148,17 +145,22 @@ function fourcmsQueueRender(string $action): never
     )->fetch_row()[0];
     $limit = $filters['limitnumber'];
     $pages = max(1, (int) ceil($total / $limit));
+    $receiptFilters = $filters;
     $filters['page'] = $page = min($filters['page'], $pages);
     $offset = ($page - 1) * $limit;
     $sort = $filters['orderby'];
     $direction = $filters['direction'];
     $result = fourcmsReviewQuery(
-        "SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_date, i.image_media_file,
+        "SELECT i.image_id, i.cat_id, c.cat_id AS album_id, i.user_id, i.image_name, i.image_date, i.image_media_file,
             i.image_thumb_file, $userName AS reviewer_display_name
          FROM " . IMAGES_TEMP_TABLE . ' i LEFT JOIN ' . USERS_TABLE . " u ON $userId = i.user_id"
+         . ' LEFT JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
          . $conditions . " ORDER BY $sort $direction, i.image_id ASC LIMIT ? OFFSET ?", [...$parameters, $limit, $offset],
     );
     $rows = $result->fetch_all(MYSQLI_ASSOC);
+    // Keep an unread receipt available if loading the queue itself fails.
+    $messages = fourcmsQueueTakeResults($_GET['receipt'] ?? null, $receiptFilters);
+    $publishedLinks = fourcmsQueuePublishedLinks($messages);
     show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css">');
     ?>
 <div class="fourcms-image-queue">
@@ -241,9 +243,19 @@ function fourcmsQueueRender(string $action): never
                     $categoryId = (int) $row['cat_id'];
                     $memberId = (int) $row['user_id'];
                     $name = $row['image_media_file'];
-                    $local = fourcmsReviewStat(MEDIA_TEMP_PATH, $name);
-                    $remote = fourcmsReviewRemote($name, false);
-                    $media = $local !== null && check_media_type($name) ? MEDIA_TEMP_PATH . '/' . rawurlencode($name) : ($remote ? $name : null);
+                    $mediaKind = fourcmsReviewSourceKind($name, fourcmsReviewStat(MEDIA_TEMP_PATH, $name) !== null, false);
+                    $thumbnail = $row['image_thumb_file'];
+                    $previewKind = fourcmsReviewSourceKind($thumbnail, fourcmsReviewStat(THUMB_TEMP_PATH, $thumbnail) !== null, true);
+                    $media = match ($mediaKind) {
+                        'local' => MEDIA_TEMP_PATH . '/' . rawurlencode($name),
+                        'remote' => $name,
+                        default => null,
+                    };
+                    $issues = array_filter([
+                        $row['album_id'] === null ? 'no_album' : null,
+                        $mediaKind === 'unavailable' ? 'no_original' : null,
+                        $previewKind === 'unavailable' ? 'no_preview' : null,
+                    ]);
                     $preview = fourcmsQueuePreview($row['image_thumb_file'], true) ?? fourcmsQueuePreview($name);
                     $caption = 'queue-image-' . $id;
                     ?>
@@ -256,11 +268,11 @@ function fourcmsQueueRender(string $action): never
                             <?php endif; ?>
                             <div class="fourcms-queue-meta">
                                 <h2 id="<?= $caption ?>"><?= format_text($row['image_name'], 2) ?></h2>
+                                <p class="text-secondary">ID <?= $id ?></p>
                                 <?php if ($media !== null): ?>
                                     <a class="fourcms-queue-filename" href="<?= $escape($media) ?>" rel="noopener noreferrer" target="_blank"><?= $escape($name) ?></a>
                                 <?php else: ?>
                                     <?php if ($name !== ''): ?><p class="fourcms-queue-filename"><?= $escape($name) ?></p><?php endif; ?>
-                                    <p class="text-danger"><?= $escape($label['no_file']) ?></p>
                                 <?php endif; ?>
                                 <dl>
                                     <div>
@@ -287,13 +299,18 @@ function fourcmsQueueRender(string $action): never
                                         <dd><time datetime="<?= gmdate('c', (int) $row['image_date']) ?>"><?= $escape(format_date($config['date_format'] . ' ' . $config['time_format'], $row['image_date'])) ?></time></dd>
                                     </div>
                                 </dl>
+                                <?php if ($issues !== []): ?>
+                                    <ul id="<?= $caption ?>-issues" class="fourcms-queue-issues">
+                                        <?php foreach ($issues as $issue): ?><li><?= $escape($label[$issue]) ?></li><?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
                             </div>
                             <div class="fourcms-queue-decision">
                                 <label>
                                     <span id="<?= $caption ?>-decision" class="form-label"><?= $escape($label['decision']) ?></span>
-                                    <select class="form-select" name="image_list[<?= $id ?>]" aria-labelledby="<?= $caption ?>-decision <?= $caption ?>">
+                                    <select class="form-select" name="image_list[<?= $id ?>]" aria-labelledby="<?= $caption ?>-decision <?= $caption ?>"<?= $issues !== [] ? ' aria-describedby="' . $caption . '-issues"' : '' ?>>
                                         <option value="2"><?= $escape($label['keep']) ?></option>
-                                        <option value="1"><?= $escape($label['approve']) ?></option>
+                                        <option value="1"<?= $issues !== [] ? ' disabled' : '' ?>><?= $escape($label['approve']) ?></option>
                                         <option value="0"><?= $escape($label['reject']) ?></option>
                                     </select>
                                 </label>

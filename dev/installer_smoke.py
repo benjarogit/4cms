@@ -4057,6 +4057,21 @@ def check_image_review(request, query, site, read_only):
     status, empty, _ = request(queue + "?cat_id=1234")
     require(status == 200 and empty.count("No pending images match this selection.") == 1,
             "The review queue did not show a filtered empty state.")
+    query("UPDATE fixture_images_temp SET cat_id=1234,image_thumb_file='missing.png' WHERE image_id=714;")
+    try:
+        _, blocked, _ = request(queue + "?cat_id=1234")
+        require('aria-describedby="queue-image-714-issues"' in blocked
+                and 'The album is missing.' in blocked and 'The media file is missing' in blocked
+                and 'The preview file is missing' in blocked
+                and '<option value="1" disabled>Approve</option>' in blocked
+                and '<option value="0">Reject and remove files</option>' in blocked
+                and 'action=editimage&amp;image_id=714' in blocked,
+                "The blocked row did not explain every blocker or retain the repair and rejection actions.")
+    finally:
+        query("UPDATE fixture_images_temp SET cat_id=9,image_thumb_file='' WHERE image_id=714;")
+    _, eligible, _ = request(queue + "?cat_id=9&orderby=i.image_date&direction=DESC&limitnumber=1")
+    require('<option value="1">Approve</option>' in eligible and '-issues"' not in eligible,
+            "A row with complete staged media lost its approval action.")
     require(request(queue + "?action=saveimages")[0] == 405 and request(queue, {"action": "saveimages"})[0] == 403,
             "The review queue accepted a write without POST and a CSRF token.")
 
@@ -4249,9 +4264,23 @@ def check_image_review(request, query, site, read_only):
             and not (gallery / "compensate.png").exists()
             and query("SELECT COUNT(*) FROM fixture_images WHERE image_name = 'Queue compensate';") == "0",
             "A failed queue deletion did not compensate a confirmed publication.")
-    require("could not be fully confirmed" in apply({718: "0"}) and (pending_media / "compensate.png").is_file(),
-            "A failed rejection deleted its source.")
     query("DROP TRIGGER review_fixture;")
+    query("DELIMITER //\n"
+          "CREATE TRIGGER review_stopped_fixture BEFORE DELETE ON fixture_images_temp FOR EACH ROW "
+          "BEGIN IF OLD.image_id=718 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='review fixture'; END IF; END//\n"
+          "DELIMITER ;\n")
+    try:
+        stopped = apply({714: "0", 718: "0", 713: "0", 999: "1"})
+        require("Image rejected." in stopped and "could not be fully confirmed" in stopped
+                and stopped.count("Not processed because an earlier decision") == 2
+                and re.search(r'<strong>#713</strong>\s+Not processed', stopped)
+                and re.search(r'<strong>#999</strong>\s+Not processed', stopped)
+                and query("SELECT COUNT(*) FROM fixture_images_temp WHERE image_id IN (713,718);") == "2"
+                and query("SELECT COUNT(*) FROM fixture_images_temp WHERE image_id=714;") == "0"
+                and (pending_media / "shared.png").is_file() and (pending_media / "compensate.png").is_file(),
+                "A stopped batch did not account for each attempted or skipped decision or changed a skipped row.")
+    finally:
+        query("DROP TRIGGER review_stopped_fixture;")
     query("CREATE TRIGGER review_index_fixture BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
           "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='review fixture';")
     warning = apply({718: "1"})

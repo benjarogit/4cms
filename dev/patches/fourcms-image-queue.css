@@ -31,6 +31,8 @@
 
 .fourcms-queue-results .alert {
     margin: 0;
+    color: var(--tblr-body-color);
+    border-inline-start: .25rem solid var(--tblr-alert-color, var(--tblr-border-color));
 }
 
 .fourcms-queue-row {
@@ -80,6 +82,13 @@
     margin: 0;
 }
 
+.fourcms-queue-issues {
+    margin: .75rem 0 0;
+    padding-inline-start: 1rem;
+    border-inline-start: .25rem solid var(--tblr-danger);
+    list-style-position: inside;
+}
+
 .fourcms-queue-decision {
     display: grid;
     gap: .5rem;
@@ -127,6 +136,10 @@
 
     .fourcms-queue-preview {
         max-width: 8rem;
+    }
+
+    .fourcms-queue-preview-empty {
+        display: none;
     }
 
     .fourcms-queue-decision {

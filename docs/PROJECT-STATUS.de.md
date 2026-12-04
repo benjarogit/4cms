@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Freigabehindernisse und angehaltene Stapel · PHP 8.4.28, 8.5.13 und 8.6.0 prüften fehlende Alben und Dateien, freigabefähige Einträge und einen erzwungenen Schreibfehler mit vorher bestätigten und danach übersprungenen Entscheidungen. Dieselben Tests prüften die öffentliche Upload-Bestätigung und den Galerieaufruf nach der Freigabe. Chromium und Firefox prüften das native Auswahlmenü, den Aufbau und den Textkontrast in gerenderten Testansichten bei 320, 390 und 1440 Pixeln. Lesefehler einzelner Einträge und beim Laden der Warteschlange wurden im Quellcode überprüft. Nachweise unter `.local/evidence/review-readiness-*`.
+
 - Galerieverfügbarkeit in der ACP-Bildbearbeitung · PHP 8.4.28, 8.5.13 und 8.6.0 prüften veröffentlichte und ausgeblendete Bilder, Einträge ohne Album, eine abgelehnte Änderung der Sichtbarkeit und die Galeriedetailseite nach einer gespeicherten Änderung. Chromium und Firefox öffneten die gespeicherte Galerieseite aus dem Editor und behielten den Entwurf bei Breiten von 320 bis 1440 Pixeln. Bei 320 Pixeln wurden die nativen Bedienelemente ohne JavaScript geprüft. Nachweise unter `.local/evidence/image-gallery-target-*`.
 
 - Rückweg aus der ACP-Bildbearbeitung · PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Rückkehr zur ursprünglichen Ergebnisseite nach einer anderen Suche, nach Formularprüfung, nach dem Speichern sowie den Hinweis, wenn das Bild aus dem Filter fällt. Galerie und Bildbearbeitung wurden auf allen drei Versionen geprüft. Chromium und Firefox prüften den Rückweg per Tastatur in Liste und Raster sowie das native Sprungziel bei 320 Pixeln. Im schmalen Chromium ohne JavaScript bringt der nächste Tab-Schritt den Eintrag ins Sichtfeld. Nachweise unter `.local/evidence/image-return-*`.

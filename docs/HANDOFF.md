@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Upload review blockers and stopped batches
+
+The queue joins the assigned album and shares the staged source classification used by approval. An omitted preview is allowed. A URL reference is checked for its supported form without fetching it. The hints describe known blockers before approval. The existing permission, file and database checks still determine the operation’s result. If it cannot be confirmed, the batch adds a separate skipped result for each remaining approval or rejection without attempting another write. The queue reads the receipt after loading its results, so a failed load keeps it available. The public upload receipt remains private, and successful approvals still offer a link when the gallery detail is accessible. Evidence under `.local/evidence/review-readiness-*`.
+
 Gallery availability in the ACP image editor
 
 The list and editor use the same check for the saved active flag, the existence of the assigned album and the same album and media view permissions used by the detail route. The editor shows the saved state even when validation returns a proposed visibility change. The gallery link opens a separate tab and uses the ordinary detail page, with the current account’s access. The text is available in English, German and Spanish. Evidence under `.local/evidence/image-gallery-target-*`.

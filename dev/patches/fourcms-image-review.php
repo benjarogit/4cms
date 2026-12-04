@@ -13,7 +13,11 @@ function fourcmsReviewLabels(): array
         'de' => [
             'keep' => 'Zurückstellen', 'approve' => 'Freigeben', 'reject' => 'Ablehnen und Dateien entfernen',
             'decision' => 'Entscheidung', 'apply' => 'Entscheidungen anwenden', 'previous' => 'Zurück', 'next' => 'Weiter',
-            'missing' => 'Eintrag nicht mehr verfügbar.', 'no_file' => 'Datei fehlt oder ist nicht verfügbar.',
+            'missing' => 'Eintrag nicht mehr verfügbar.',
+            'no_album' => 'Album fehlt. Wähle beim Bearbeiten ein vorhandenes Album.',
+            'no_preview' => 'Vorschaudatei fehlt oder ist ungültig. Ersetze oder entferne sie beim Bearbeiten.',
+            'no_original' => 'Mediendatei fehlt oder ist ungültig. Ergänze sie beim Bearbeiten.',
+            'not_processed' => 'Übersprungen, weil eine frühere Entscheidung im Stapel nicht bestätigt werden konnte.',
             'empty' => 'Keine ausstehenden Bilder für diese Auswahl.', 'unchanged' => 'Keine Entscheidungen angewendet.',
             'approved' => 'Bild freigegeben.', 'rejected' => 'Bild abgelehnt.', 'updated' => 'Bild gespeichert.',
             'view_published' => 'In der Galerie ansehen',
@@ -28,7 +32,11 @@ function fourcmsReviewLabels(): array
         'es' => [
             'keep' => 'Dejar pendiente', 'approve' => 'Aprobar', 'reject' => 'Rechazar y eliminar archivos',
             'decision' => 'Decisión', 'apply' => 'Aplicar decisiones', 'previous' => 'Anterior', 'next' => 'Siguiente',
-            'missing' => 'El elemento ya no está disponible.', 'no_file' => 'Archivo ausente o no disponible.',
+            'missing' => 'El elemento ya no está disponible.',
+            'no_album' => 'Falta el álbum. Selecciona un álbum existente al editar.',
+            'no_preview' => 'La vista previa falta o no es válida. Reemplázala o elimínala al editar.',
+            'no_original' => 'El archivo multimedia falta o no es válido. Añádelo al editar.',
+            'not_processed' => 'Sin procesar porque no se pudo confirmar una decisión anterior del lote.',
             'empty' => 'No hay imágenes pendientes para esta selección.', 'unchanged' => 'No se aplicaron decisiones.',
             'approved' => 'Imagen aprobada.', 'rejected' => 'Imagen rechazada.', 'updated' => 'Imagen guardada.',
             'view_published' => 'Ver en la galería',
@@ -43,7 +51,11 @@ function fourcmsReviewLabels(): array
         default => [
             'keep' => 'Keep pending', 'approve' => 'Approve', 'reject' => 'Reject and remove files',
             'decision' => 'Decision', 'apply' => 'Apply decisions', 'previous' => 'Previous', 'next' => 'Next',
-            'missing' => 'This item is no longer available.', 'no_file' => 'File missing or unavailable.',
+            'missing' => 'This item is no longer available.',
+            'no_album' => 'The album is missing. Choose an existing album in the editor.',
+            'no_preview' => 'The preview file is missing or invalid. Replace or remove it in the editor.',
+            'no_original' => 'The media file is missing or invalid. Add it in the editor.',
+            'not_processed' => 'Not processed because an earlier decision in this batch could not be confirmed.',
             'empty' => 'No pending images match this selection.', 'unchanged' => 'No decisions applied.',
             'approved' => 'Image approved.', 'rejected' => 'Image rejected.', 'updated' => 'Image saved.',
             'view_published' => 'View in gallery',
@@ -158,6 +170,17 @@ function fourcmsReviewFiles(array $row): array
         }
     }
     return $files;
+}
+
+function fourcmsReviewSourceKind(string $name, bool $hasFile, bool $thumbnail): string
+{
+    if ($thumbnail && $name === '') {
+        return 'omitted';
+    }
+    if (fourcmsReviewRemote($name, $thumbnail)) {
+        return 'remote';
+    }
+    return $hasFile && ($thumbnail ? check_thumb_type($name) : check_media_type($name)) ? 'local' : 'unavailable';
 }
 
 function fourcmsReviewClean(array $files): bool
@@ -286,10 +309,11 @@ function fourcmsReviewApprove(array $row, array $files): array
         foreach (['image_media_file' => MEDIA_PATH, 'image_thumb_file' => THUMB_PATH] as $column => $root) {
             $thumbnail = $column === 'image_thumb_file';
             $value = $fields[$column];
-            if (($thumbnail && $value === '') || fourcmsReviewRemote($value, $thumbnail)) {
+            $kind = fourcmsReviewSourceKind($value, isset($files[$column]), $thumbnail);
+            if ($kind === 'omitted' || $kind === 'remote') {
                 continue;
             }
-            if (!isset($files[$column]) || !($thumbnail ? check_thumb_type($value) : check_media_type($value))) {
+            if ($kind === 'unavailable') {
                 throw new RuntimeException('Pending file unavailable.');
             }
             [$sourceRoot, $sourceName] = $files[$column];
@@ -383,16 +407,23 @@ function fourcmsReviewApply(): array
     }
     $lock = fourcmsReviewLock();
     $messages = [];
+    $halted = false;
     try {
         foreach ($items as $id => $decision) {
-            $row = fourcmsReviewRow($id);
-            if ($row === null) {
-                $messages[] = ['missing', '#' . $id];
+            if ($halted) {
+                $messages[] = ['not_processed', '#' . $id];
                 continue;
             }
-            $files = fourcmsReviewFiles($row);
+            $name = '#' . $id;
             $publishedId = null;
             try {
+                $row = fourcmsReviewRow($id);
+                if ($row === null) {
+                    $messages[] = ['missing', $name];
+                    continue;
+                }
+                $name = $row['image_name'];
+                $files = fourcmsReviewFiles($row);
                 if ($decision === '1') {
                     [$result, $publishedId] = fourcmsReviewApprove($row, $files);
                 } elseif (!fourcmsReviewDropPending($id)) {
@@ -403,10 +434,8 @@ function fourcmsReviewApply(): array
             } catch (FourcmsReviewQueryError) {
                 $result = 'attention';
             }
-            $messages[] = [$result, $row['image_name'], $publishedId];
-            if ($result === 'attention') {
-                break;
-            }
+            $messages[] = [$result, $name, $publishedId];
+            $halted = $result === 'attention';
         }
     } finally {
         fourcmsReviewUnlock($lock);
