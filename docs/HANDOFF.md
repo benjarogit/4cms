@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Administration navigation stays reachable while scrolling
+
+The shared desktop navigation stays below the header while the page scrolls. In short windows the sidebar scrolls independently. Opening Moderation keeps the work area at its current position and the links reachable. On narrow screens the menu button stays at the top and opens the existing drawer. With scripts disabled, the narrow inline menu stays in the page flow so that it cannot obscure the main content.
+
+Chromium and Firefox checks cover opening Moderation and following its validation link after scrolling, the short desktop viewport without scripts, the compact drawer, and the compact skip link without scripts. After backup, update the shared administration stylesheet. Physical devices and screen readers remain open.
+
+Local evidence · `.local/evidence/acp-navigation-scroll-*`.
+
 Category editor visibility preview and guidance
 
 The category editor groups permissions by task and adds a colour accent to each named access level. The visibility preview takes the selected parent and category rule into account. It links to the rule and, where the parent limits access, to the parent editor in a new tab. Without scripts, the editor shows the saved visibility or the initial values. Invalid input in a new category asks the editor to review access.

@@ -3,6 +3,58 @@ const assert = require("node:assert/strict");
 const playwright = require("playwright-core");
 const { base, signIn, closeAccountPage } = require("./acp-session.cjs");
 
+async function checkScrolledNavigation(browser, viewport, javaScriptEnabled) {
+    const page = await browser.newPage({ viewport, javaScriptEnabled });
+    page.setDefaultTimeout(5000);
+    const compact = viewport.width < 980;
+    try {
+        await signIn(page, "deutsch");
+        await page.goto(base + "categories.php?action=modifycats&l=deutsch");
+        // Keep the scenario independent of how many categories the demo contains.
+        await page.locator(".fourcms-acp-main").evaluate(element => { element.style.minHeight = "120rem"; });
+        const sidebar = page.locator(".fourcms-acp-sidebar");
+        const nav = sidebar.locator("nav");
+        const link = nav.locator('a[href*="validateimages.php?action=validateimages"]');
+        const group = link.locator("xpath=ancestor::details[1]/summary");
+        const scroll = () => page.evaluate(() => window.scrollY);
+        const clickInView = async target => {
+            const box = await target.boundingBox();
+            assert(box && box.y >= 0 && box.y + box.height <= viewport.height);
+            await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        };
+
+        await page.evaluate(() => window.scrollTo({ top: 800, behavior: "instant" }));
+        const before = await scroll();
+        assert(before >= 600);
+        if (compact) {
+            const trigger = sidebar.locator(".fourcms-acp-menu");
+            const box = await sidebar.boundingBox();
+            assert(box && Math.abs(box.y) <= 1);
+            await clickInView(trigger);
+            await sidebar.locator(".fourcms-acp-drawer[open]").waitFor();
+            assert.equal(await scroll(), before);
+        } else {
+            const header = await page.locator(".fourcms-acp-top").boundingBox();
+            const box = await nav.boundingBox();
+            assert(header && box && Math.abs(box.y - header.y - header.height) <= 1);
+        }
+        if (viewport.height === 480) {
+            await nav.evaluate(element => { element.scrollTop = element.scrollHeight; });
+            assert(await nav.evaluate(element => element.scrollTop > 0));
+            assert.equal(await scroll(), before);
+        }
+        await clickInView(group);
+        assert.equal(await group.evaluate(element => element.parentElement.open), true);
+        assert.equal(await scroll(), before);
+        // Check the destination using pointer coordinates, without implicit page scrolling.
+        await clickInView(link);
+        await page.waitForURL(url => url.pathname.endsWith("/validateimages.php"));
+        console.log(viewport.width, viewport.height, javaScriptEnabled ? "enhanced" : "native", "scrolled navigation passed");
+    } finally {
+        await closeAccountPage(page);
+    }
+}
+
 async function checkDrawer(page, lang, scheme) {
     const trigger = page.locator(".fourcms-acp-menu");
     const drawer = page.locator(".fourcms-acp-drawer");
@@ -217,10 +269,22 @@ async function check(browser, lang, label, scheme) {
         for (const [lang, label] of [["deutsch", "Verwaltungsseite suchen"], ["english", "Find an admin page"], ["spanish", "Buscar en la administración"]]) {
             for (const scheme of ["light", "dark"]) await check(browser, lang, label, scheme);
         }
+        await checkScrolledNavigation(browser, { width: 1440, height: 768 }, true);
+        await checkScrolledNavigation(browser, { width: 980, height: 480 }, false);
+        await checkScrolledNavigation(browser, { width: 390, height: 720 }, true);
         const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
         page.setDefaultTimeout(5000);
         try {
             await signIn(page, "deutsch");
+            const skip = page.locator(".fourcms-acp-skip");
+            await skip.focus();
+            await skip.press("Enter");
+            const heading = page.locator(".fourcms-acp-title");
+            assert(await heading.evaluate(element => {
+                const { top, bottom } = element.getBoundingClientRect();
+                return top >= 0 && bottom <= innerHeight && element.contains(document.elementFromPoint(
+                    element.getBoundingClientRect().left + 1, (top + bottom) / 2));
+            }));
             const storage = page.locator('[data-dashboard-panel="storage"]');
             await storage.locator("summary").press("Enter");
             assert(await storage.locator("dl").isVisible());

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Persistent ACP navigation · Chromium and Firefox cover the Moderation links after scrolling, an independently scrolling sidebar in a short desktop window and the drawer entry on narrow screens. The compact inline navigation and skip link remain usable without scripts. Local evidence under `.local/evidence/acp-navigation-scroll-*`.
+
 - Category editor visibility preview and guidance · Chromium and Firefox checked keyboard links, retained unsaved edits and the help panel. The unenhanced DOM fixture covers saved visibility and invalid input for new entries. PHP 8.4.28 and 8.6.0 passed read-only installation and recovery. PHP 8.5.13 passed writable installation and recovery. Evidence under `.local/evidence/category-permission-editor-*`.
 
 - Category visibility and upload handoff · Chromium and Firefox checked the linked flows at 320 and 1440 pixels. PHP 8.4.28 and 8.6.0 passed read-only installation and recovery. PHP 8.5.13 passed writable installation and recovery, including new-category receipts and preserved starting categories in batch errors and receipts. See `.local/evidence/category-upload-*`.

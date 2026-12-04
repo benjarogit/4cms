@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+ACP-Menü bleibt beim Scrollen erreichbar
+
+Die gemeinsame Desktop-Navigation bleibt beim Scrollen unter der Kopfzeile. In niedrigen Fenstern lässt sich die Seitenleiste unabhängig vom Inhalt scrollen. Beim Öffnen von „Moderation“ bleibt der Arbeitsbereich an seiner Position und die Links sind erreichbar. Auf schmalen Bildschirmen bleibt der Menüschalter oben sichtbar und öffnet das vorhandene Seitenmenü. Ohne Skript bleibt das aufgeklappte Menü auf schmalen Bildschirmen im Seitenfluss, damit es den Hauptinhalt nicht verdeckt.
+
+Die Prüfungen in Chromium und Firefox decken das Öffnen der Moderation und den Link zur Bildfreigabe nach dem Scrollen ab. Dazu kommen das niedrige Desktopfenster ohne Skript, das Menü auf schmalen Bildschirmen und dort auch der Sprunglink zum Inhalt ohne Skript. Nach einer Sicherung das gemeinsame ACP-Stylesheet aktualisieren. Echte Geräte und Screenreader bleiben offen.
+
+Lokale Nachweise · `.local/evidence/acp-navigation-scroll-*`.
+
 Sichtbarkeitsvorschau und Hinweise für Kategorien
 
 Der Kategorieeditor gruppiert die Berechtigungen nach Aufgabe und markiert die beschrifteten Zugriffsstufen farblich. Die Sichtbarkeitsvorschau berücksichtigt die gewählte Oberkategorie und die Regel der Kategorie. Sie führt zum zugehörigen Feld und bei einer Einschränkung zur Oberkategorie in einem neuen Tab. Ohne Skript zeigt der Editor den gespeicherten Stand oder die Startwerte. Bei einer fehlerhaften Neuanlage fordert die Anzeige zur Prüfung des Zugriffs auf.
