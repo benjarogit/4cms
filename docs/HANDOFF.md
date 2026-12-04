@@ -4,6 +4,8 @@
 
 Category editor, permissions and administration fields · `48fc0a3` · `06b771d`
 
+The concurrent deletion fixture now removes its own empty media and thumbnail directories. Leftover files fail that check immediately. This prevents a later import fixture from colliding with a reused category number. The changelog identifies the development-only surface register without linking to a file absent from the package.
+
 Independent review and mixed-permission fixtures cover field preservation. PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0 passed category rendering, interaction and save checks, including a rename with a custom permission. Chromium and Firefox exercised create and edit views in English, German and Spanish at 320, 390 and 1440 px in both themes. The final mobile footer adjustment was checked again in German. Physical devices, screen readers, other views using shared fields and distribution rights remain open.
 
 CrozzTube’s Reports and Roles & Permissions pages separate page actions from individual records. The category editor keeps access choices grouped near the record. Platform-wide metrics would distract from editing one category. WoltLab’s content menu leads to article categories. Opening the list requested sign-in, so comparison of that editor remains open.

@@ -3242,6 +3242,11 @@ def check_categories(request, query, site, web, database, read_only):
             and query(f"SELECT COUNT(*) FROM fixture_images_temp WHERE cat_id={alpha};") == "0",
             "The public upload wrote a reference to a category removed while it waited.")
     query(f"UPDATE fixture_settings SET setting_value='{old_thumb}' WHERE setting_name='auto_thumbnail';")
+    # The simulated concurrent deletion bypasses normal directory cleanup.
+    # Require empty folders so leftover uploads fail here, before an import
+    # fixture can reuse the automatically allocated category number.
+    for base in ("media", "thumbnails"):
+        (site / "data" / base / str(alpha)).rmdir()
     print("Public upload waited for the category lock and rejected the removed destination.")
 
 

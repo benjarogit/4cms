@@ -4,6 +4,8 @@
 
 Kategoriebearbeitung, Rechte und Eingabefelder der Verwaltung · `48fc0a3` · `06b771d`
 
+Der Test für gleichzeitiges Löschen entfernt seine eigenen leeren Medien- und Vorschaubildordner. Zurückgebliebene Dateien lassen die Prüfung sofort fehlschlagen. Damit kollidiert der spätere Importtest bei einer erneut vergebenen Kategorienummer nicht mehr mit alten Ordnern. Das Changelog nennt das Seitenverzeichnis im Entwicklungsprojekt ohne einen im Paket ungültigen Link.
+
 Die unabhängige Prüfung und Testdaten mit gemischten Rechten decken den Erhalt der Felder ab. PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0 bestanden die Ausgabe-, Bedien- und Speicherprüfungen einschließlich einer Umbenennung mit Sonderrecht. Chromium und Firefox prüften Anlegen und Bearbeiten auf Deutsch, Englisch und Spanisch bei 320, 390 und 1440 Pixeln in beiden Darstellungen. Die abschließende Änderung der mobilen Aktionszeile wurde auf Deutsch erneut geprüft. Echte Geräte, Screenreader, weitere Ansichten mit gemeinsamen Eingabefeldern und Vertriebsrechte bleiben offen.
 
 CrozzTube trennt in der Meldungsübersicht und der Rollenverwaltung die Seitenaktionen von einzelnen Einträgen. In der Kategoriebearbeitung bleiben die Rechte beim jeweiligen Eintrag gruppiert. Plattformweite Kennzahlen würden hier von der Bearbeitung ablenken. Das Inhaltsmenü von WoltLab führt zu den Artikelkategorien. Beim Öffnen der Liste war eine erneute Anmeldung erforderlich. Der Vergleich dieser Bearbeitungsmaske bleibt offen.
