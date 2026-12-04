@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Visible category handles and image range selection · `89ed163`
+
+The category list puts handles directly beside reorderable entries. Dragging or activating a handle opens placement. Saving confirms the new order within the same level. Filtered lists hide handles. Narrow rows with a handle offer Add subcategory in the actions menu. The image library selects ranges via Shift-click or Shift-Space. Clear selection returns focus to the page selection checkbox. The explicit deletion action still leads to a review of the affected images. Back up first, update the ACP views, scripts and category stylesheet together, and refresh browser caches.
+
+Chromium and Firefox confirmed an actual drag, the position dialog and cancelling on the demo, plus range selection, switching views, history navigation and keyboard operation. Existing actions remain usable without JavaScript. The HTTP run covers saving placements against isolated test data. Checks ran with PHP 8.4.28, 8.5.13 and 8.6.0 read-only with recovery, plus writable PHP 8.5.13. Physical touch devices and screen readers still need verification.
+
 ### Identify gallery images before editing or deleting · `f6fff44`
 
 The forms show the image title, album and ID immediately above the editing fields or deletion confirmation. Active images also show an available local thumbnail. Inactive images and records without a local thumbnail retain the identifying text. Comment deletion still displays the comment excerpt. Back up first, update the contributor templates, PHP module and gallery stylesheet together and refresh browser caches.

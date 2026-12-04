@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Sichtbare Sortiergriffe und Bereichsauswahl im ACP · `89ed163`
+
+Die Kategorienliste zeigt Sortiergriffe direkt bei verschiebbaren Einträgen. Ziehen oder Aktivieren des Griffs öffnet die Positionswahl. Gespeichert wird nach Bestätigung innerhalb derselben Ebene. Gefilterte Listen blenden die Griffe aus. Auf schmalen Bildschirmen liegt „Unterkategorie hinzufügen“ bei Zeilen mit Griff im Aktionsmenü. Die Bildverwaltung markiert zusammenhängende Treffer mit Umschalt-Klick oder Umschalt-Leertaste. „Auswahl aufheben“ gibt den Fokus an die Seitenauswahl zurück. Die eindeutig beschriftete Löschaktion führt weiterhin zur Vorschau der betroffenen Bilder. Nach der Sicherung ACP-Vorlagen, Skripte und Kategoriestylesheet gemeinsam aktualisieren und Browsercaches erneuern.
+
+Chromium und Firefox bestätigten echtes Ziehen, Positionsdialog und Abbrechen auf der Demo sowie Bereichsauswahl, Ansichtwechsel, Zurück-Navigation und Tastaturbedienung. Ohne JavaScript funktionieren die vorhandenen Aktionen weiterhin. Der Serverlauf prüft das Speichern von Positionen anhand isolierter Testdaten. Die Prüfungen liefen mit PHP 8.4.28, 8.5.13 und 8.6.0 schreibgeschützt mit Wiederherstellung sowie unter PHP 8.5.13 zusätzlich schreibbar. Echte Touchgeräte und Screenreader bleiben offen.
+
+Lokale Nachweise unter `.local/evidence/` · `acp-sort-live-before.txt`, `acp-sort-live-after.txt`, `acp-sort-direct-filter.txt`, `acp-selection-chromium.txt`, `acp-selection-firefox.txt`, `acp-selection-php*.txt`, `acp-selection-distribution.txt`.
+
 Eigene Bilder vor dem Bearbeiten und Löschen identifizieren · `f6fff44`
 
 Die Formulare zeigen Bildtitel, Album und ID unmittelbar über den Feldern beziehungsweise der Löschbestätigung. Bei aktiven Bildern ergänzt ein vorhandenes lokales Vorschaubild die Angaben. Inaktive Bilder und Einträge ohne lokale Vorschau behalten die Textangaben. Beim Löschen von Kommentaren bleibt der Kommentarauszug sichtbar. Nach einer Sicherung die Beitragsformulare, das zugehörige PHP-Modul und das Galeriestylesheet gemeinsam aktualisieren und den Browsercache erneuern.

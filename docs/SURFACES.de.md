@@ -12,6 +12,10 @@ Je Aktion die Aufgabe des Nutzers, die tatsächlich betrachtete Referenzansicht 
 
 Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP mit der Trennung von Seiten- und Eintragsaktionen aus CrozzTube. Die Positionswahl ergänzt das Ziehen für Tastatur und Touch. Auf der Bildseite stehen Bewertung und Diskussion wie bei der Detailansicht von AnkerGames nahe am Titel. Die knappe Zusammenfassung greift die Gewichtung von PortWatch auf. Die kompaktere Rangliste bleibt erhalten. Bei weiteren Ansichten einzeln prüfen, ob Bildvergleich Kacheln, exakter Wertevergleich eine Liste oder selten benötigte Details einen aufklappbaren Abschnitt erfordern. Fehler und Hauptaktionen müssen erreichbar bleiben.
 
+**ACP · Sortiergriffe und Bildauswahl**
+
+Die WoltLab-Referenz für manuelle Reihenfolgen wird in der Kategorienliste durch dauerhaft sichtbare Griffe bei vollständiger Geschwisterliste besser auffindbar. Die zeilenbezogenen Aktionen folgen CrozzTube. Die Bildverwaltung verwendet für Liste und Raster dieselbe Auswahl; Bereichsauswahl und Aufheben funktionieren in beiden Ansichten.
+
 **ACP · Reihenfolgen und Ansichtswechsel**
 
 WoltLabs Drag-and-drop ist eine Referenz für Listen mit gespeicherter manueller Reihenfolge. Die 4cms-Kategorien zeigen eine Einfügemarke, halten Unterkategorien beim Verschieben zusammen und bieten eine Positionswahl für Tastatur und Touch. Dieselben Kriterien gelten bei weiteren manuell geordneten Listen. Spalten- und Filtersortierung bestimmen die momentan gezeigte Ansicht.
