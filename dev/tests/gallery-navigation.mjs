@@ -346,6 +346,44 @@ try {
         await expect(scheme + " === " + JSON.stringify(os));
     }
     console.log("Gallery follows system changes without its script");
+
+    // The chart must work with just the server markup. Exercise sparse albums
+    // by trimming this disposable document, leaving the demo database intact.
+    for (const width of [320, 768, 1440]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        await page("Page.navigate", { url: new URL("top.php?rank=rating&l=deutsch", home).href });
+        await expect("document.querySelectorAll('.fourcms-ranking-card').length === 10 && document.readyState === 'complete'");
+        for (const count of [10, 3, 2, 1]) {
+            const layout = await evaluate(`(() => {
+                const grid = document.querySelector('.fourcms-ranking-grid');
+                while (grid.children.length > ${count}) grid.lastElementChild.remove();
+                const boxes = [...grid.children].map((card, index) => {
+                    const rect = node => node.getBoundingClientRect();
+                    const image = card.querySelector('img');
+                    const frame = rect(image.parentElement);
+                    const bounds = rect(card);
+                    const clear = [...card.querySelectorAll('.fourcms-ranking-position,.fourcms-ranking-name,dl,.fourcms-ranking-credit')]
+                        .every(node => rect(node).top >= frame.bottom - 1 || rect(node).left >= frame.right - 1);
+                    return {
+                        top: Math.round(frame.top),
+                        valid: clear && frame.width > 0 && frame.height > 0 && frame.bottom <= bounds.bottom + 1
+                            && frame.left >= bounds.left - 1 && frame.right <= bounds.right + 1
+                            && getComputedStyle(image).objectFit === 'contain'
+                            && Number(card.querySelector('.fourcms-ranking-position').textContent) === index + 1
+                            && card.querySelectorAll('dt').length === 2,
+                    };
+                });
+                return {
+                    fits: document.documentElement.scrollWidth <= innerWidth,
+                    valid: boxes.every(box => box.valid),
+                    leaders: boxes.filter(box => box.top === boxes[0].top).length,
+                };
+            })()`);
+            assert.deepEqual(layout, { fits: true, valid: true, leaders: width === 1440 ? Math.min(3, count) : 1 },
+                `Ranking layout at ${width}px with ${count} entries: ${JSON.stringify(layout)}`);
+        }
+    }
+    console.log("Ranking previews, placement, scores and sparse albums passed without gallery scripts");
 } finally {
     browser.kill();
     await closed;
