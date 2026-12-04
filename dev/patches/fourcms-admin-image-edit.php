@@ -408,9 +408,10 @@ function fourcmsImageEditApply(array $row, array $values, array $fields): array
 
 function fourcmsImageEditDispatch(string $action, array $input): never
 {
-    global $lang, $site_sess;
+    global $lang, $site_sess, $user_info;
     $saving = $action === 'updateimage';
-    $source = fourcmsImagesSource($_GET['source'] ?? null);
+    $requestedSource = $_GET['source'] ?? null;
+    $source = fourcmsImagesSource($requestedSource);
     if ($saving) {
         fourcmsReviewRequirePost();
     }
@@ -485,8 +486,17 @@ function fourcmsImageEditDispatch(string $action, array $input): never
         foreach ($result[1] as $code) {
             $messages[] = $copy[$code];
         }
-        $site_sess->set_session_var('fourcms_image_edit_notice', [$id, implode(' ', $messages)]);
-        redirect(fourcmsImagesActionRoute('editimage', $source, $id));
+        $key = bin2hex(random_bytes(16));
+        $receipts = (array) $site_sess->get_session_var('fourcms_image_edit_receipts');
+        $receipts[$key] = [
+            'image' => $id,
+            'source' => $source,
+            'user' => (int) $user_info['user_id'],
+            'message' => implode(' ', $messages),
+        ];
+        $site_sess->set_session_var('fourcms_image_edit_receipts', array_slice($receipts, -12, null, true));
+        header('Cache-Control: no-store');
+        redirect(fourcmsImagesActionRoute('editimage', $source, $id) . '&receipt=' . $key . '#image-edit-response');
     }
     if ($result !== null) {
         $code = $result[0];
@@ -514,11 +524,21 @@ function fourcmsImageEditDispatch(string $action, array $input): never
     if ($result === null && $errors !== []) {
         http_response_code(422);
     }
-    $flash = $site_sess->get_session_var('fourcms_image_edit_notice');
-    if (!$saving && is_array($flash) && $flash[0] === $id) {
-        $notice = $flash[1];
-        $site_sess->drop_session_var('fourcms_image_edit_notice');
+    $saved = false;
+    $key = $_GET['receipt'] ?? null;
+    if (!$saving && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+        && is_string($key) && preg_match('/\A[a-f0-9]{32}\z/', $key) === 1) {
+        $receipts = (array) $site_sess->get_session_var('fourcms_image_edit_receipts');
+        $receipt = $receipts[$key] ?? null;
+        if ($receipt !== null && $receipt['image'] === $id && $receipt['source'] === $requestedSource
+            && $receipt['user'] === (int) $user_info['user_id']) {
+            $notice = $receipt['message'];
+            $saved = true;
+            unset($receipts[$key]);
+            $site_sess->set_session_var('fourcms_image_edit_receipts', $receipts);
+            header('Cache-Control: no-store');
+        }
     }
     fourcmsImageEditRender($row, $values, $categories, $owners, $additional, $revision, $errors, $notice,
-        $iptc ?? fourcmsImageEditIptc($row), $source);
+        $iptc ?? fourcmsImageEditIptc($row), $source, $saved);
 }

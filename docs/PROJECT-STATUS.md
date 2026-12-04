@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP image save confirmation · On the isolated development fixture, Chromium and Firefox verify save focus, keyboard return to the original row and single use at 320 and 1280 pixels without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify independent receipts for the same image, source and item checks, HEAD, replay, index feedback, the fallback when the original list has expired, and returns to pending and completed batches. Evidence under `.local/evidence/acp-image-save-receipt-*`.
+
 - ACP media result focus · Chromium and Firefox verify search, pagination, empty results, validation, reset and return from the editor at 320 and 1280 pixels without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 check result anchors, filtered page links, invalid inputs and existing list actions on the installer fixture. Evidence under `.local/evidence/acp-image-results-focus-*`.
 
 - Native album choice · Chromium and Firefox verify the two Küstenlicht destinations, visible path labels, empty selection validation, explicit submission and preserved locale at 320 pixels in German and 1280 pixels in Spanish with scripts disabled. The gallery fixture on PHP 8.4.28, 8.5.13 and 8.6.0 verifies path labels, current selection, the empty catalogue and excluded restricted branches. Evidence under `.local/evidence/album-jump-paths-*`.

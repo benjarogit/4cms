@@ -4979,6 +4979,21 @@ def check_published_image_create(request, query, site, read_only, database=None)
         require(back and follow(html.unescape(back[1])) == receipt
                 and urlsplit(html.unescape(back[1])).fragment == expected_anchor,
                 "The saved image editor did not return to the same batch and visible section.")
+        edit_action = re.search(r'<form class="fourcms-image-edit-form"[^>]+action="([^"]+)"', editor)
+        require(edit_action is not None, "The batch image editor had no save action.")
+        status, _, receipt_location = request(urljoin(route, html.unescape(edit_action[1])), {
+            "image_id": params["image_id"][0], "image_name": title,
+            "revision": FormValue("revision", editor).value, "__csrf": FormValue("__csrf", editor).value,
+        }, header="location")
+        saved = urlsplit(urljoin(route, receipt_location))
+        require(status == 302 and saved.fragment == "image-edit-response",
+                "Saving from the batch did not redirect to the focused receipt.")
+        _, saved_editor, _ = request(saved.path + "?" + saved.query)
+        receipt_html = saved_editor.partition('id="image-edit-response"')[2].partition('</div>')[0]
+        back = re.search(r'<a [^>]*href="([^"]*)"[^>]*>Back to batch</a>', receipt_html)
+        require(back and follow(html.unescape(back[1])) == receipt
+                and urlsplit(html.unescape(back[1])).fragment == expected_anchor,
+                "The focused save receipt lost the batch and its pending or completed section.")
         _, returned, _ = request(receipt)
         return returned
 
@@ -5919,7 +5934,10 @@ def check_published_image_edit(request, query, site, web, read_only):
             and 'aria-describedby="image-edit-counters-hint image-edit-counters-error" aria-invalid="true"' in invalid_gate
             and 'name="update_counters" value="1" checked' not in invalid_gate,
             "An invalid counter option was accepted or its field-level error was hidden.")
-    require(request(update, form | {"image_description": "Updated while receiving views", "image_hits": "500"})[0] == 302
+    status, _, metadata_receipt = request(update, form | {
+        "image_description": "Updated while receiving views", "image_hits": "500",
+    }, header="location")
+    require(status == 302
             and query("SELECT image_hits FROM fixture_images WHERE image_id=1911;") == "41",
             "A metadata-only edit was blocked by or overwrote a newer view count.")
     form = inputs()
@@ -5931,17 +5949,36 @@ def check_published_image_edit(request, query, site, web, read_only):
     status, _, location = request(linked_update, form | {"image_name": title, "update_counters": "1", "image_rating": "8.50", "image_downloads": "29",
                                                 "image_hits": "48", "image_active": "0", "image_allow_comments": "0",
                                                 "old_cat_id": "1", "old_file_name": "ignored.png"}, header="location")
-    require(status == 302 and location.endswith(linked_editor)
+    receipt = urlsplit(urljoin(route, location))
+    receipt_query = parse_qs(receipt.query)
+    key = receipt_query.pop("receipt", [""])[0]
+    require(status == 302 and receipt.path == route and receipt.fragment == "image-edit-response"
+            and re.fullmatch(r"[a-f0-9]{32}", key) and receipt_query == parse_qs(urlsplit(linked_editor).query)
             and query("SELECT HEX(image_name),image_rating,image_downloads,image_hits,image_active,image_allow_comments,"
                       "image_media_file FROM fixture_images WHERE image_id=1911;")
             == title.encode().hex().upper() + "\t8.50\t29\t48\t0\t0\timage.png"
             and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
                       "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
             "Image editing failed to preserve literal fields, ignore client paths or update the search index.")
-    hidden_editor = request(linked_editor)[1]
+    receipt_path = receipt.path + "?" + receipt.query
+    require('id="image-edit-response"' not in request(linked_editor)[1]
+            and 'id="image-edit-response"' not in request(edit + "&receipt=" + key)[1]
+            and 'id="image-edit-response"' not in request(receipt_path.replace("image_id=1911", "image_id=1912"))[1]
+            and request(receipt_path, head=True)[0] == 200,
+            "An ordinary editor view, unrelated source, different image or HEAD request accessed the save receipt.")
+    hidden_editor = request(receipt_path)[1]
     saved_trail, _ = acp_trail(hidden_editor)
     require(parse_qs(urlsplit(saved_trail[-1][1]).query).get("limitnumber") == ["3"],
             "Saving a published image lost the source page size.")
+    notice = hidden_editor.partition('id="image-edit-response"')[2].partition('</div>')[0]
+    require('role="status" tabindex="-1"' in notice and 'limitnumber=3' in notice
+            and '#image-search-return">Back to the image list</a>' in notice
+            and 'id="image-edit-response"' not in request(receipt_path)[1],
+            "The save receipt lost its return action or appeared again after being read.")
+    earlier = urlsplit(urljoin(route, metadata_receipt))
+    require(earlier.fragment == "image-edit-response"
+            and 'id="image-edit-response"' in request(earlier.path + "?" + earlier.query)[1],
+            "A later save replaced an unread receipt for the same image.")
     require('details.php?image_id=1911' not in hidden_editor and '>Hidden</span>' in hidden_editor
             and request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] in (302, 303),
             "Clearing image visibility in the ACP still left the public detail directly reachable.")
@@ -5950,9 +5987,10 @@ def check_published_image_edit(request, query, site, web, read_only):
     form = inputs()
     query("CREATE TRIGGER reject_published_index BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
           "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture';")
-    status, _, _ = request(update, form | {"image_description": "Index retry marker"})
+    status, _, index_receipt = request(update, form | {"image_description": "Index retry marker"}, header="location")
     query("DROP TRIGGER reject_published_index;")
-    editor = request(edit)[1]
+    index_target = urlsplit(urljoin(route, index_receipt))
+    editor = request(index_target.path + "?" + index_target.query)[1]
     require(status == 302 and "search index could not be fully updated" in editor
             and query("SELECT image_description FROM fixture_images WHERE image_id=1911;") == "Index retry marker",
             "A failed index refresh was not reported separately from the verified image save.")
@@ -5960,6 +5998,17 @@ def check_published_image_edit(request, query, site, web, read_only):
             and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
                       "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
             "Retrying a saved image did not repair its search index.")
+    status, _, detached_location = request(linked_update, inputs(linked_editor), header="location")
+    detached = urlsplit(urljoin(route, detached_location))
+    require(status == 302 and detached.fragment == "image-edit-response",
+            "The image save did not issue a receipt before its list context was evicted.")
+    for limit in range(10, 22):
+        require(request(route + f"?action=findimages&limitnumber={limit}")[0] == 200,
+                "The fixture failed to open a separate image list.")
+    _, detached_editor, _ = request(detached.path + "?" + detached.query)
+    detached_notice = detached_editor.partition('id="image-edit-response"')[2].partition('</div>')[0]
+    require('action=modifyimages">Back to the image list</a>' in detached_notice,
+            "An evicted list context suppressed the saved receipt or its safe list fallback.")
     reference = inputs(route + "?action=editimage&image_id=1912")
     require(request(update, reference | {"remote_file": "fixtures/reference.png"})[0] == 422,
             "An unknown site-relative reference was accepted.")

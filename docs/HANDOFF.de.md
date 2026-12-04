@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Speicherbestätigung im ACP-Bildeditor
+
+Nach erfolgreicher Bearbeitung speichert der Editor einen Beleg mit Bild-ID, Ursprung und Konto in einer begrenzten Liste der Sitzung. Nur ein passender GET-Aufruf verbraucht ihn. Die Weiterleitung fokussiert die Statusmeldung und der benachbarte Link verwendet den vorhandenen Rückweg. Wenn der Listenkontext abgelaufen ist, bleibt der Beleg sichtbar und der Link führt zur allgemeinen Bildliste. Hinweise zu Suchindex und Dateibereinigung gehören zum jeweiligen Speichervorgang. IPTC-Vorschläge verwenden weiterhin die Rückmeldung zum Entwurf. Nachweise unter `.local/evidence/acp-image-save-receipt-*`.
+
 Fokus nach der Navigation in der ACP-Medienliste
 
 Filterformular, Rücksetzlink und Seitennavigation verwenden dieselbe Sprungmarke. Jede Antwort liefert dafür ein Ziel bei der Trefferzahl, beim Leerhinweis oder beim Fehlerhinweis. Der Rückweg aus dem Editor verwendet weiterhin das separate Zeilenziel beziehungsweise den Hinweis auf einen fehlenden Eintrag. Filterauswertung, Sprachübernahme und Einstieg in die Sammelaktionen verwenden ihre bisherigen Routen. Nachweise unter `.local/evidence/acp-image-results-focus-*`.

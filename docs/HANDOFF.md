@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Save confirmation in the ACP image editor
+
+Each successful edit issues a bounded session receipt with the image ID, originating source and account. A matching GET consumes it. The redirect targets the focusable status message and the view uses the existing back route for its nearby action. An expired list context keeps the confirmation and uses the general image list as the return destination. Index and cleanup feedback travels with the save. IPTC suggestions still use the draft feedback. Evidence under `.local/evidence/acp-image-save-receipt-*`.
+
 Focus after ACP media list navigation
 
 The GET filter, reset and pagination links share a fixed fragment. Each response renders one destination for that fragment, using the count heading, empty heading or error summary. The edit return retains its separate row target and missing-row notice. Filter parsing, locale transport and the bulk form entry point keep their existing routes. Evidence under `.local/evidence/acp-image-results-focus-*`.

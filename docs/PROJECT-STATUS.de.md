@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Speicherbestätigung im ACP-Bildeditor · Chromium und Firefox prüfen in der isolierten Testinstallation bei 320 und 1280 Pixeln ohne JavaScript den Fokus nach dem Speichern, den Rückweg zur ursprünglichen Zeile und den einmaligen Beleg. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennte Belege für dasselbe Bild, Ursprung und Bild-ID, HEAD-Anfragen, erneuten Aufruf, Indexhinweise, den Rückweg bei abgelaufenem Listenkontext und Rückwege zu offenen und abgeschlossenen Stapeln. Nachweise unter `.local/evidence/acp-image-save-receipt-*`.
+
 - Fokus auf ACP-Medientreffer · Chromium und Firefox prüfen bei 320 und 1280 Pixeln Suche, Seitenwechsel, leere Treffer, Validierung, Zurücksetzen und Rückweg aus dem Editor ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Sprungziele, gefilterte Seitenlinks, ungültige Eingaben und vorhandene Listenaktionen in der Testinstallation. Nachweise unter `.local/evidence/acp-image-results-focus-*`.
 
 - Native Albumauswahl · Chromium und Firefox prüfen bei 320 Pixeln auf Deutsch und 1280 Pixeln auf Spanisch ohne JavaScript die beiden Küstenlicht-Ziele, die Pfade, die Prüfung bei leerer Auswahl, die ausdrückliche Bestätigung und die erhaltene Sprache. Die Galerie-Testinstallation auf PHP 8.4.28, 8.5.13 und 8.6.0 prüft Pfade, aktuelle Auswahl, den leeren Katalog und ausgeblendete Zweige ohne Leserecht. Nachweise unter `.local/evidence/album-jump-paths-*`.

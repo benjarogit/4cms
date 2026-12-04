@@ -25,6 +25,7 @@ function fourcmsImageEditViewCopy(): array
             'visibility_save' => 'Beide Einstellungen werden erst beim Speichern übernommen.',
             'apply_iptc' => 'IPTC-Vorschlag übernehmen', 'iptc_suggestion' => 'Vorschlag aus IPTC-Metadaten',
             'review' => 'Prüfe die markierten Felder.', 'cancel' => 'Abbrechen', 'back_to_batch' => 'Zurück zum Stapel',
+            'back_to_list' => 'Zurück zur Bildliste',
         ],
         'spanish' => [
             'change_counters' => 'Cambiar los contadores y la valoración al guardar',
@@ -42,6 +43,7 @@ function fourcmsImageEditViewCopy(): array
             'visibility_save' => 'Los cambios se aplican al guardar.',
             'apply_iptc' => 'Usar sugerencia IPTC', 'iptc_suggestion' => 'Sugerencia de los metadatos IPTC',
             'review' => 'Revisa los campos marcados.', 'cancel' => 'Cancelar', 'back_to_batch' => 'Volver al lote',
+            'back_to_list' => 'Volver a la lista de imágenes',
         ],
         default => [
             'change_counters' => 'Change counters and rating when saving',
@@ -59,6 +61,7 @@ function fourcmsImageEditViewCopy(): array
             'visibility_save' => 'Both settings take effect when you save.',
             'apply_iptc' => 'Use IPTC suggestion', 'iptc_suggestion' => 'Suggestion from IPTC metadata',
             'review' => 'Review the marked fields.', 'cancel' => 'Cancel', 'back_to_batch' => 'Back to batch',
+            'back_to_list' => 'Back to the image list',
         ],
     };
 }
@@ -148,6 +151,7 @@ function fourcmsImageEditRender(
     ?string $notice = null,
     array $iptc = [],
     ?string $source = null,
+    bool $saved = false,
 ): never {
     global $lang, $config;
     $escape = 'fourcmsAdminEscape';
@@ -164,7 +168,7 @@ function fourcmsImageEditRender(
     $counterOptionError = $errors['update_counters'] ?? null;
     $updateCounters = ($values['update_counters'] ?? '0') === '1';
     $statisticsOpen = $updateCounters || $counterOptionError !== null || array_intersect_key($errors, $counterFields) !== [];
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">'
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css?v=65ce3075d67d') . '">'
         . fourcmsAdminKeywordAssets(), [
         'title' => trim((string) $row['image_name']) !== '' ? $row['image_name'] : 'ID ' . $id,
         'parents' => [[$fromBatch ? $copy['back_to_batch'] : $lang['nav_images_edit'], $back]],
@@ -180,7 +184,12 @@ function fourcmsImageEditRender(
                 <a class="btn" href="<?= fourcmsImagesHref($galleryRoute) ?>" target="_blank" rel="noopener"><?= $escape($copy['open_gallery']) ?></a>
             <?php endif; ?>
         </div>
-        <?php if ($notice !== null && $notice !== ''): ?>
+        <?php if ($saved): ?>
+            <div class="alert alert-info mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <p class="mb-0" id="image-edit-response" role="status" tabindex="-1"><?= $escape($notice) ?></p>
+                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($copy[$fromBatch ? 'back_to_batch' : 'back_to_list']) ?></a>
+            </div>
+        <?php elseif ($notice !== null && $notice !== ''): ?>
             <p class="alert alert-info mb-0" role="status"><?= $escape($notice) ?></p>
         <?php endif; ?>
         <?php if ($errors !== []): ?>

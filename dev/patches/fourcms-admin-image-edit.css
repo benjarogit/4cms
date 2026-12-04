@@ -6,6 +6,15 @@
     overflow-wrap: anywhere;
 }
 
+.fourcms-image-edit #image-edit-response {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
+}
+
+.fourcms-image-edit #image-edit-response:target {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: 3px;
+}
+
 .fourcms-image-edit-heading {
     display: flex;
     flex-wrap: wrap;

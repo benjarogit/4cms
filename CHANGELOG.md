@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Focus the image save confirmation and offer a direct return
+
+After a verified save, the editor focuses its confirmation. A link returns to the original results page and row, or to the same image batch. Each save has its own single-use confirmation, so both confirmations remain available when the same image is saved in different tabs. If the original list is no longer available, the link opens the image list. Update the image editor, view and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Focus the ACP media list after filtering or changing pages
 
 The result count now sits directly above the media list. Search, reset and pagination focus it after the request. Empty searches focus the empty message and invalid filters focus the validation summary with the affected controls still available. The edit return continues to focus the original row where available. Update the media list view and its stylesheet together. [Validation](docs/PROJECT-STATUS.md)
