@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### ACP image library · `9beb26e`
+
+- The result count and Add images precede the search. Name and category stay directly accessible. Advanced filters contain image ID, filenames, dates and metrics. Related bounds appear in pairs and remain exclusive. Errors open the affected section. Ordering and page size have their own controls.
+- List rows align category, uploader and date for comparison. Grid previews use the card width without cropping. Switching views preserves selection. Edit remains directly accessible. The three-dot control reveals filenames and the link to deletion review. Bulk deletion appears when rows are selected. Clearing the selection keeps the count available to assistive technology.
+- Independent review prompted fixes to keyboard order, applied filter labels, selection feedback and forced colors. Project rules separate references by area. The library browser test verifies the address and view before each capture.
+- Back up first, update the PHP view and its stylesheet together and refresh browser caches. Reconcile custom list markup. The database and all search and deletion functions remain intact.
+
+Chromium and Firefox passed interaction checks at 1440, 390 and 320 pixels, including the narrow view without JavaScript. Chromium also checked forced colors. PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0 each passed writable and read-only recovery runs. The final CSS adjustment was checked in browsers. Physical touch devices, screen readers, populated WoltLab media rows and distribution rights remain open.
+
 ### Category ordering and image ratings · `f016d90` · `62621c1` · `4f110fa`
 
 - Reorder sits next to Add categories and exposes handles in the complete list. A check mark identifies the active mode. Dragging, tapping and keyboard activation open the same position picker. It offers first place or a named predecessor with its ID. Saving moves the whole branch and returns focus to its handle.

@@ -2,6 +2,17 @@
 
 [English](HANDOFF.md)
 
+Bildverwaltung im ACP · `9beb26e`
+
+- Die Trefferzahl und „Bilder hinzufügen“ stehen vor der Suche. Name und Kategorie bleiben direkt zugänglich. Bild-ID, Dateinamen, Zeiträume und Kennzahlen liegen in den erweiterten Filtern. Zusammengehörige Grenzen stehen paarweise und schließen die Grenzwerte weiterhin aus. Fehler öffnen den betroffenen Bereich. Sortierung und Seitenlänge lassen sich getrennt ändern.
+- Die Liste richtet Kategorie, hochladendes Konto und Datum zum Vergleichen aus. Das Raster nutzt die Kartenbreite für unbeschnittene Vorschauen. Beim Wechsel bleibt die Auswahl erhalten. Bearbeiten ist direkt erreichbar. Das Menü mit den drei Punkten enthält die Dateinamen und den Weg zur Löschbestätigung. Die Sammellöschung erscheint bei einer Auswahl. Beim Abwählen bleibt die Anzahl für Hilfstechniken verfügbar.
+- Die unabhängige Prüfung führte zu Korrekturen an Tastaturreihenfolge, Kennzeichnung angewendeter Filter, Auswahlmeldung und Kontrastmodus. Die Projektregeln trennen die Referenzen nach Bereich. Der Browsertest für die Bildverwaltung prüft Adresse und Ansicht vor jeder Aufnahme.
+- Nach einer Sicherung die PHP-Ansicht und das zugehörige Stylesheet gemeinsam aktualisieren und den Browsercache erneuern. Eigene Anpassungen an der Listenstruktur abgleichen. Keine Datenbankänderung und keine entfernte Such- oder Löschfunktion.
+
+Chromium und Firefox bestanden die Bedienprüfungen bei 1440, 390 und 320 Pixeln, darunter die schmale Ansicht ohne JavaScript. Chromium prüfte zusätzlich die erzwungenen Systemfarben. PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0 bestanden jeweils den Schreibtest und den schreibgeschützten Ablauf mit Wiederherstellung. Die abschließende CSS-Anpassung wurde im Browser geprüft. Echte Touchgeräte, Screenreader, befüllte WoltLab-Medienzeilen und Veröffentlichungsrechte bleiben offen.
+
+Lokale Nachweise unter `.local/evidence/` · `library-write-*.txt`, `library-recovery-*.txt`, `library-chromium.txt`, `library-firefox.txt`, `library-search.txt`, `4cms-acp-images-*.png`, `library-distribution.txt`.
+
 Kategorien sortieren und Bilder bewerten · `f016d90` · `62621c1` · `4f110fa`
 
 - „Sortieren“ steht neben „Kategorien hinzufügen“ und blendet in der vollständigen Liste die Griffe ein. Ein Häkchen kennzeichnet den aktiven Modus. Ziehen, Antippen und Tastatur führen zur selben Positionswahl. Der Dialog nennt die erste Position oder den Vorgänger mit Kennung. Erst Speichern verschiebt den gesamten Zweig. Danach erhält sein Griff wieder den Fokus.
