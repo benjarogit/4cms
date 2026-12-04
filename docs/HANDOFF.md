@@ -2,6 +2,18 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Preview statistics changes before applying them · `7f17611` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/stats-{release84,release85,release86,repeat,cli,distribution}.txt` · `.local/evidence/stats-{form,review}-{320,1100}.png`
+
+**Workflow.** Under System tools → Reset stats, a responsive Tabler form replaces immediate individual writes. It works without JavaScript in English, German and Spanish. Explicitly select all categories or one category by number and path. A single category excludes descendants. Inactive images count. Pending uploads and voting history remain untouched.
+
+**Values.** Blank fields retain their values. Zero resets a value. Category views, image views, downloads and votes accept integers from 0 to 4294967295. Ratings from zero to the configured maximum accept either decimal separator and up to two decimal places. Saving now preserves fractional ratings. Ratings and vote counts remain independently editable.
+
+**Review.** Check the scope, category and image counts, target values and actual change count per field. An unchanged selection has no apply button. Only the latest preview in the session is current, for up to 15 minutes. Changes to target records, membership or selected counters can require a new preview. Applying requires a protected form and acknowledgement of backup and scope. Integrations that posted writes directly must adopt this workflow.
+
+**Operation and recovery.** Make a restorable database backup first. Schedule a quiet period for large or busy galleries. Applying locks both tables, compares the starting state and verifies the result. The temporary journal may use space in the PHP temporary directory. InnoDB supports transaction rollback. For MyISAM, 4cms attempts to restore and verify prior values after a caught failure. Process interruption can leave partial changes. If the result is uncertain, stop writers, compare the database with the backup and restore as needed before previewing again. Custom templates with page caching may display previous values until expiry.
+
+**Integration and verification.** Integration preserves the original notice in `admin/stats.php` and adds two suite PHP files. No schema change is needed. Isolated MariaDB 10.11 HTTP tests cover single and global scope, missing confirmation, changed counters and membership, resubmission and forced write failures on InnoDB, MyISAM and mixed tables. A deliberately incomplete MyISAM recovery produced the warning. Chromium rendered the form and review fixture at 320 pixels in light mode and 1100 pixels in dark mode. Large gallery load tests, other browsers and distribution approval remain open.
+
 Find ACP categories by path and reveal them in the tree · `49283f0` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/locate-{final84,final85,final86,filter,repeat,distribution}.txt` · `.local/evidence/locate-{320,1100}.png`
 
 A path such as `City / Roads` distinguishes identically named categories across consecutive levels. Partial names work, and names containing a slash still match literally. Name and exact `#ID` searches remain available. The browser indexes parent relationships once when loading the tree.

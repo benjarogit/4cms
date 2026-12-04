@@ -2,6 +2,18 @@
 
 [English](HANDOFF.md)
 
+Statistikänderungen vor dem Speichern prüfen · `7f17611` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/stats-{release84,release85,release86,repeat,cli,distribution}.txt` · `.local/evidence/stats-{form,review}-{320,1100}.png`
+
+**Bedienung.** Unter Systemwerkzeuge → Statistiken zurücksetzen ersetzt ein responsives Tabler-Formular die sofortigen Einzeländerungen. Es funktioniert ohne JavaScript auf Deutsch, Englisch und Spanisch. Wähle ausdrücklich alle Kategorien oder eine Kategorie anhand von Nummer und Pfad. Bei einer Einzelkategorie bleiben Unterkategorien unberührt. Inaktive Bilder zählen mit. Ausstehende Uploads und die Abstimmungshistorie bleiben erhalten.
+
+**Werte.** Leere Felder bleiben unverändert. Null setzt einen Wert zurück. Kategorieaufrufe, Bildaufrufe, Downloads und Stimmen akzeptieren ganze Zahlen von 0 bis 4294967295. Bewertungen von 0 bis zum konfigurierten Maximum akzeptieren Punkt oder Komma und bis zu zwei Nachkommastellen. Nachkommastellen gehen beim Speichern nicht mehr verloren. Bewertung und Stimmen bleiben unabhängig einstellbar.
+
+**Vorschau.** Prüfe den gewählten Bereich, die Anzahl der Kategorien und Bilder sowie Zielwert und Anzahl tatsächlicher Änderungen je Feld. Bei unveränderten Werten entfällt die Schreibaktion. Die jeweils letzte Vorschau gilt in der Sitzung 15 Minuten. Änderungen an betroffenen Datensätzen, Zuordnungen oder ausgewählten Zählern können eine neue Vorschau erfordern. Zum Speichern sind ein geschütztes Formular und die Bestätigung von Sicherung und Umfang nötig. Alte direkte Schreibaufrufe müssen auf diesen Ablauf umgestellt werden.
+
+**Betrieb und Wiederherstellung.** Vorher eine wiederherstellbare Datenbanksicherung anlegen. Bei großen oder stark besuchten Galerien ein ruhiges Zeitfenster wählen. Beim Anwenden sperrt 4cms beide Tabellen, vergleicht den Ausgangsstand und prüft das Ergebnis. Das temporäre Protokoll kann Speicherplatz im PHP-Temp-Verzeichnis benötigen. InnoDB unterstützt den Transaktionsrücklauf. Bei MyISAM versucht 4cms nach einem abgefangenen Fehler, die früheren Werte wieder einzutragen und zu prüfen. Bei Prozessabbruch kann die Änderung unvollständig bleiben. Bei unklarem Ergebnis Schreibzugriffe anhalten, Datenbank mit der Sicherung vergleichen und gegebenenfalls wiederherstellen. Erst danach eine neue Vorschau erstellen. Eigene Vorlagen mit Seitencache können bis zum Ablauf ältere Werte anzeigen.
+
+**Integration und Prüfung.** Die Integration erhält den Originalhinweis in `admin/stats.php` und ergänzt zwei eigene PHP-Dateien. Es gibt keine Schemaänderung. Die isolierten HTTP-Tests auf MariaDB 10.11 prüfen Einzel- und Gesamtauswahl, fehlende Bestätigung, geänderte Zähler und Zuordnungen, erneute Übermittlung sowie erzwungene Schreibfehler bei InnoDB, MyISAM und gemischten Tabellen. Eine absichtlich unvollständige MyISAM-Wiederherstellung löste den Warnhinweis aus. Chromium zeigte Eingabe und Vorschau in einer Testansicht bei 320 Pixeln in Hell und 1100 Pixeln in Dunkel. Lasttests mit großen Galerien, weitere Browser und die Vertriebsfreigabe stehen aus.
+
 Kategorien im ACP per Pfad finden und im Baum öffnen · `49283f0` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/locate-{final84,final85,final86,filter,repeat,distribution}.txt` · `.local/evidence/locate-{320,1100}.png`
 
 Bei gleichnamigen Kategorien grenzt ein Pfad wie `Stadt / Fernwege` die Suche auf aufeinanderfolgende Ebenen ein. Teilnamen sind erlaubt. Namen mit einem Schrägstrich bleiben auch wörtlich auffindbar. Die Suche nach Name und exakter `#ID` bleibt erhalten. Der Browser erfasst die Elternbeziehungen beim Laden einmal und nutzt sie bei jeder Eingabe.
