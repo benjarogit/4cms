@@ -97,14 +97,18 @@ try {
         const controls = document.querySelector('.fourcms-feature-controls');
         const choices = [...controls.querySelectorAll('.fourcms-feature-picker button')];
         const activeSlide = () => feature.querySelector('.fourcms-gallery-spotlight:not([inert])');
-        const selected = index => choices[index].getAttribute('aria-current') === 'true'
-            && choices.filter(b => b.getAttribute('aria-current') === 'true').length === 1
+        const selected = index => choices[index].getAttribute('aria-selected') === 'true'
+            && choices.filter(b => b.getAttribute('aria-selected') === 'true').length === 1
             && feature.querySelectorAll('.fourcms-gallery-spotlight:not([inert])').length === 1
+            && choices.every((button, position) => button.tabIndex === (position === index ? 0 : -1))
+            && choices[index].getAttribute('aria-controls') === activeSlide().id
+            && activeSlide().getAttribute('aria-labelledby') === choices[index].id
+            && activeSlide().getAttribute('role') === 'tabpanel'
             && activeSlide() === feature.children[index]
             && controls.querySelector('[role=status]').textContent.includes(activeSlide().querySelector('h3').textContent)
             && activeSlide().querySelector('.fourcms-feature-view').href === activeSlide().querySelector('h3 a').href;
     `);
-    await expect("choices.length === 6 && selected(0) && !controls.hidden");
+    await expect("choices.length === 6 && selected(0) && !controls.hidden && choices[0].matches('[role=tablist] > [role=tab]')");
     await expect("[...feature.children].every(slide => slide.querySelector('canvas[aria-hidden=true]'))");
     await expect("choices.every(button => button.querySelector('canvas[aria-hidden=true]') && button.title)");
     await evaluate(`
@@ -149,6 +153,12 @@ try {
         await page("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
         await expect("selected(" + index + ") && document.activeElement === choices[" + index + "]");
     }
+    await evaluate("feature.closest('section').dir = 'rtl'");
+    for (const type of ["keyDown", "keyUp"]) {
+        await page("Input.dispatchKeyEvent", { type, key: "ArrowLeft", code: "ArrowLeft" });
+    }
+    await expect("selected(1) && document.activeElement === choices[1]");
+    await evaluate("feature.closest('section').removeAttribute('dir'); choices[0].click()");
     await page("Emulation.setDeviceMetricsOverride", { width: 918, height: 900, deviceScaleFactor: 1, mobile: false });
     for (const features of [[], [{ name: "forced-colors", value: "active" }]]) {
         await page("Emulation.setEmulatedMedia", { features });
@@ -156,8 +166,8 @@ try {
         for (const type of ["keyDown", "keyUp"]) {
             await page("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
         }
-        await expect(`selected(0) && document.activeElement === choices[1]
-            && choices[1].matches(':focus-visible') && !choices[0].matches(':focus-visible')
+        await expect(`selected(0) && document.activeElement === activeSlide().querySelector('a')
+            && document.activeElement.matches(':focus-visible') && !choices[0].matches(':focus-visible')
             && getComputedStyle(choices[0], '::after').content === '""'
             && getComputedStyle(choices[1], '::after').content === 'none'`);
     }
@@ -168,7 +178,7 @@ try {
             const buttons = [...controls.querySelectorAll('button')];
             controls.scrollIntoView({block: 'center'});
             const top = bounds(controls).top;
-            for (const step of controls.querySelectorAll('button[data-step]')) {
+            for (const step of controls.querySelectorAll('button[data-step], .fourcms-feature-play')) {
                 const icon = step.querySelector('svg[aria-hidden="true"][focusable="false"]');
                 if (!icon || !step.getAttribute('aria-label') || step.textContent.trim()) return false;
                 const glyph = bounds(icon);

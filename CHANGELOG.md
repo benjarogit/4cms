@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Reach the featured media directly from the slide selector
+
+The featured gallery on the home page uses a single tab stop for its slide selector. Left, Right, Home and End select a slide. Tab then reaches the active preview link. Inactive slides remain unavailable to keyboard and assistive technology. A stable SVG represents play and pause, with the current action named in the interface language. The original preview and its link remain available without scripts. Update the home and header templates with the built gallery assets. No database update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Recover from an empty gallery search
 
 The search distinguishes missing criteria, an unavailable album and an unmatched query. When the query can be refined, the form opens with the active criteria so it can be corrected immediately. Profile searches distinguish an unavailable account from an account without visible media. A filtered profile search can reset its criteria within the same profile or start a separate gallery-wide search. The gallery hides result pagination controls and the unrelated random preview in these empty states. Update the search route, templates, renderer and gallery styles together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

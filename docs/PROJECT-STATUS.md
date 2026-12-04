@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Featured slide selection · Chromium and Firefox verified one tab stop in the selector, the direct keyboard path into the active media link, light and dark modes, forced colors and the static preview without scripts. The navigation test also checks rotation, reduced motion, narrow touch layout, right-to-left selector keys and the active marker. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the integrated template and gallery permissions. Evidence under `.local/evidence/spotlight-tablist-*`.
+
 - Gallery search recovery · PHP 8.4.28, 8.5.13 and 8.6.0 verified scoped filters, attempts to search restricted albums, search without criteria, missing and empty profiles and continued gallery workflows. Chromium and Firefox verified the open form and keyboard correction in English, German and Spanish at 320, 918 and 1440 pixels. The 320-pixel checks ran without scripts. Evidence under `.local/evidence/gallery-search-refine-*`.
 
 - Gallery placeholders · PHP 8.4.28, 8.5.13 and 8.6.0 verified a real thumbnail, its subsequent absence, symbolic previews for the supported media classes, a missing original and restricted records. Existing playback and gallery workflows passed. Chromium and Firefox checked actual symbol markup, accessible preview links, spotlights and rankings at 320, 918 and 1440 pixels. The 320-pixel checks used no scripts. Evidence under `.local/evidence/gallery-media-placeholder-*`.

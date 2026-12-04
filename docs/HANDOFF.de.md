@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Startseiten-Slider und Tastaturreihenfolge
+
+Die Direktwahl verknüpft Tabs und Vorschauen. Das aktive Motiv erhält den einzigen Tabstopp der Auswahl. In der Tastaturreihenfolge kommen die Schaltflächen für die vorherige und die nächste Vorschau vor der Direktwahl. Direkt danach folgt der aktive Vorschaulink. Die Steuerzeile bleibt sichtbar unter dem Motiv. Nur die aktive Vorschau gibt ihre Links frei. Der Server rendert die erste Vorschau auch dann, wenn nur ein Motiv verfügbar ist oder Skripte deaktiviert sind. Für die Auswahl gelten die bestehenden Prüfungen zur Medienfreigabe und Kategoriesichtbarkeit. Nachweise unter `.local/evidence/spotlight-tablist-*`.
+
 Leere Suchergebnisse und Profilbezug
 
 Die Suchroute erhält Stichwörter, Kontobezug, zulässige Albumauswahl und Formularoptionen. Ein natives Aufklappelement öffnet sich, wenn eine Korrektur möglich ist. Namen fehlender oder gesperrter Alben erscheinen nicht unter den Kriterien. Unverfügbare oder leere Profile bieten den direkten Wechsel zur allgemeinen Suche. Bei aktiven Filtern für ein verfügbares Profil setzt eine eigene Aktion die Suche für dieselbe Konto-ID zurück. Die geltenden ACP-Berechtigungen bestimmen weiterhin die Sichtbarkeit von Kategorien. Nachweise unter `.local/evidence/gallery-search-refine-*`.

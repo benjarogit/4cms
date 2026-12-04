@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Direkt von der Slider-Auswahl zum Medium wechseln
+
+Die Direktwahl im Startseiten-Slider hat einen Tabstopp. Links, Rechts, Pos1 und Ende wechseln die Vorschau. Die nächste Tab-Taste führt zum aktiven Vorschaulink. Ausgeblendete Vorschauen bleiben für Tastatur und assistive Technik inaktiv. Ein festes SVG zeigt Start und Pause. Die Aktion ist in der Sprache der Oberfläche beschriftet. Ohne Skripte bleiben Vorschau und Link verfügbar. Startseiten- und Kopfvorlage gemeinsam mit den Galeriedateien aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Leere Galeriesuchen direkt korrigieren
 
 Die Suche unterscheidet fehlende Kriterien, ein nicht verfügbares Album und eine Suche ohne Treffer. Wenn sich die Suche verfeinern lässt, öffnet sich das Formular mit den gewählten Kriterien zur direkten Korrektur. Die Profilsuche erkennt unverfügbare Konten und erreichbare Profile ohne sichtbare Medien. Bei einer gefilterten Profilsuche lassen sich die Kriterien für dasselbe Profil zurücksetzen oder eine neue Suche in der ganzen Galerie starten. In diesen Leerzuständen blendet die Galerie die Seitengröße und das kontextfremde Zufallsbild aus. Suchroute, Vorlagen, Renderer und Galeriestile gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

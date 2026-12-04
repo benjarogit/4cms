@@ -380,6 +380,16 @@
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "fourcms-feature-play";
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("width", "20");
+        icon.setAttribute("height", "20");
+        icon.setAttribute("fill", "currentColor");
+        icon.setAttribute("aria-hidden", "true");
+        icon.setAttribute("focusable", "false");
+        const shape = document.createElementNS(icon.namespaceURI, "path");
+        icon.append(shape);
+        toggle.append(icon);
         const track = document.createElement("span");
         track.className = "fourcms-feature-time";
         track.setAttribute("aria-hidden", "true");
@@ -397,11 +407,10 @@
         const running = () => enabled && visible && !hovering && !touching && !document.hidden;
         function sync() {
             const title = labels[Number(enabled)];
-            // Keep the original touch target alive between pointerenter and click.
             if (toggle.title !== title) {
                 toggle.title = title;
                 toggle.setAttribute("aria-label", title);
-                toggle.textContent = enabled ? "Ⅱ" : "▶";
+                shape.setAttribute("d", enabled ? "M7 5h3v14H7zM14 5h3v14h-3z" : "m8 5 11 7-11 7z");
                 status.setAttribute("aria-live", enabled ? "off" : "polite");
             }
             if (running()) clock.play();
@@ -500,9 +509,20 @@
         stage.replaceChildren(...items);
         const picker = document.createElement("div");
         picker.className = "fourcms-feature-picker";
+        picker.setAttribute("role", "tablist");
+        picker.setAttribute("aria-label", {
+            de: "Vorgestelltes Medium auswählen",
+            es: "Seleccionar contenido destacado",
+        }[root.lang.split("-")[0]] || "Select featured media");
         const choices = items.map((item, index) => {
             const button = document.createElement("button");
             button.type = "button";
+            button.id = "fourcms-feature-tab-" + (index + 1);
+            button.setAttribute("role", "tab");
+            item.id = "fourcms-feature-slide-" + (index + 1);
+            item.setAttribute("role", "tabpanel");
+            item.setAttribute("aria-labelledby", button.id);
+            button.setAttribute("aria-controls", item.id);
             const title = item.querySelector("h3").textContent.trim();
             button.title = title;
             button.setAttribute("aria-label", (index + 1) + " / " + items.length + " · " + title);
@@ -512,15 +532,16 @@
             return button;
         });
         let stopRotation = () => {};
-        status.after(picker);
+        controls.append(picker);
         picker.addEventListener("keydown", event => {
             if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             const index = choices.indexOf(event.target);
             if (index < 0) return;
+            const forward = picker.matches(":dir(rtl)") ? -1 : 1;
             let target;
             switch (event.key) {
-                case "ArrowLeft": target = index - 1; break;
-                case "ArrowRight": target = index + 1; break;
+                case "ArrowLeft": target = index - forward; break;
+                case "ArrowRight": target = index + forward; break;
                 case "Home": target = 0; break;
                 case "End": target = items.length - 1; break;
                 default: return;
@@ -537,7 +558,8 @@
             const moveFocus = stage.contains(document.activeElement) && !item.contains(document.activeElement);
             items.forEach((slide, position) => {
                 slide.inert = slide !== item;
-                choices[position].setAttribute("aria-current", String(position === current));
+                choices[position].setAttribute("aria-selected", String(position === current));
+                choices[position].tabIndex = position === current ? 0 : -1;
             });
             if (moveFocus) choices[current].focus({ preventScroll: true });
             status.textContent = (current + 1) + " / " + items.length;

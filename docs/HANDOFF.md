@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Home slide selector and keyboard sequence
+
+The selector uses linked tabs and panels. The active option holds the only sequential tab stop in the selector. The previous and next buttons precede the selector in keyboard order, and the active preview follows it. The control strip stays visually beneath the artwork. Only the active slide exposes links. The server renders the initial preview and its link, including for a single preview or when scripts are disabled. The existing active-media and category visibility checks remain the source of the featured entries. Evidence under `.local/evidence/spotlight-tablist-*`.
+
 Empty search results and profile scope
 
 The search route preserves the submitted keywords, account scope, permitted album and form choices. One native disclosure opens on a recoverable empty result. Missing or restricted album names are omitted from the criteria. An unavailable or empty profile offers a direct route to a general search. When refinements are active on an available profile, a separate reset uses the same account ID. The ACP controls category visibility through the existing permissions. Evidence under `.local/evidence/gallery-search-refine-*`.

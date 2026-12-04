@@ -10,8 +10,6 @@
     {if random_image}
     <section class="fourcms-gallery-random" aria-labelledby="fourcms-gallery-random">
       <h2 id="fourcms-gallery-random">{lang_random_image}</h2>
-      <div class="fourcms-feature-stage">{random_image}</div>
-      <template id="fourcms-feature-options">{fourcms_gallery_previews}</template>
       <div class="fourcms-feature-controls" hidden>
         <span role="status" aria-atomic="true"></span>
         <button type="button" aria-label="{fourcms_gallery_previous}" data-step="-1">
@@ -23,6 +21,8 @@
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
         </button>
       </div>
+      <div class="fourcms-feature-stage">{random_image}</div>
+      <template id="fourcms-feature-options">{fourcms_gallery_previews}</template>
     </section>
     {endif random_image}
   </div>
