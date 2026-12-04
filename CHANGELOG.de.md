@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder mit oder ohne Tags im ACP finden
+
+„Bilder bearbeiten“ bietet einen Tag-Filter neben Bildname und Kategorie. Er zeigt alle Bilder, Bilder mit Tags oder Bilder ohne Tags. Liste und Raster nennen die Anzahl unterschiedlicher Tags pro Bild und zeigen „Keine Tags“ bei leeren Einträgen. Mehrteilige Tags zählen einmal. Leere Werte zwischen Trennzeichen zählen nicht. Der Filter bleibt beim Blättern und beim Rückweg aus der Bearbeitung aktiv. Bildliste, Ansicht und Stylesheet gemeinsam aktualisieren. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medien mit genau dem gewählten Tag finden
 
 In der modernen Galerie führt ein Tag auf der Detailseite zu Medien, die genau diesen vollständigen Tag tragen. Kurze und mehrteilige Tags sowie Satzzeichen bleiben erhalten. Die Trefferauswahl bleibt beim Blättern, Filtern und beim Rückweg aus der Detailseite aktiv. Die bestehenden Sichtbarkeitsregeln für Alben und Medien gelten auch für Tag-Treffer. Die allgemeine Textsuche behält ihre Bedienung. Die Routen-Patches für Detailseite und Suche zusammen mit Suchlogik und Formular aktualisieren. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP image tag status
+
+The native Tags select is part of the main image search. It combines with the existing filters and travels with the return to a filtered page. The shared list and grid card shows a neutral tag badge. Counts use distinct complete tags after trimming separator whitespace. The current Demo image “Gewebe aus Licht und Schatten” has three assigned tags. Evidence under `.local/evidence/acp-tag-filter-*`.
+
 Exact tag navigation
 
 The modern detail page links a complete assigned tag to the existing search catalogue. The result criteria carry the tag and the refinement form passes it onward. The comparison preserves spelling and capitalisation and trims whitespace around separators. Tags over 2048 bytes remain visible as text so the generated URL stays within server limits. The query checks the stored tag string with the existing visibility rules. Benchmark the tag membership scan with larger representative catalogues before choosing an index for it. Evidence under `.local/evidence/tag-search-*`.

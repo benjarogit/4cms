@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find tagged and untagged images in the ACP
+
+Edit images now has a Tags filter alongside the name and category filters. It can show all images, tagged images or untagged images. List and grid cards show each image's distinct tag count, including an explicit empty state. Tags containing multiple words count once, and empty values between separators do not count. The filter stays active through paging and on returning from the editor. Update the image list, view and stylesheet together. No database migration is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Find media with the exact selected tag
 
 The modern gallery links tags on media details to a result list for the full assigned tag. Short tags, phrases and punctuation retain their meaning. Pagination, refinement and the return from an item keep the selected tag. Existing album and image visibility still govern results. Standard text search retains its current behaviour. Update the detail and search route patches together with the search helper and form. No database migration is required. [Verification](docs/PROJECT-STATUS.md)

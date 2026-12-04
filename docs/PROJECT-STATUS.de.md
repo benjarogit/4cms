@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Tag-Status im ACP · isolierte Prüfungen mit PHP 8.4.28, 8.5.13 und 8.6.0 deckten Tag-Status, Anzahl, Trennzeichen und Leerraum, Duplikate, Seitenwechsel und ungültige Filter ab. Chromium und Firefox prüften Liste und Raster, den Rückweg aus der Bearbeitung und den Leerzustand bei 320, 918 und 1440 Pixeln. Das native Formular funktionierte bei 320 Pixeln auch ohne JavaScript. Nachweise unter `.local/evidence/acp-tag-filter-*`.
+
 - Taggenaue Navigation · isolierte Läufe mit PHP 8.4.28, 8.5.13 und 8.6.0 prüften vollständige Tags, verborgene Medien, Seitenwechsel, Verfeinerung, Rückweg und die normale Suche. Chromium und Firefox prüften Tastaturbedienung und Rückweg bei 320 Pixeln im Dunkelmodus und 1440 Pixeln im Hellmodus. Die unabhängige Prüfung spielte 30 historische Eingaben der Routen-Patches durch und führte zu einem Regressionstest für geschweifte Klammern in Tags. Nachweise unter `.local/evidence/tag-search-*`.
 
 - Bezeichnung der Medien-Tags · Chromium und Firefox prüften Beschriftungen und Eingabe in der regulären Bildbearbeitung, Stapelanlage, Moderation, im Galerie-Upload und bei der Bearbeitung eigener Bilder. Beide prüften auch den ACP-Filter und den Suchbereich der Galerie auf Deutsch, Englisch und Spanisch bei 320, 918 und 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Sprachwerte, die erhaltene Beschriftung der IPTC-Metadaten und die Syntax der geänderten PHP-Dateien. Die Browserprüfungen liefen auf der Entwicklungsinstanz mit PHP 8.5.13. Nachweise unter `.local/evidence/tag-terminology-*`.

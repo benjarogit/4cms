@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Tag-Status in der ACP-Bildverwaltung
+
+Das native Auswahlfeld „Tags“ steht bei den Hauptfiltern und lässt sich mit den vorhandenen Kriterien kombinieren. Der Rückweg führt zur gefilterten Ergebnisseite. Dieselbe Karte zeigt in Liste und Raster ein neutrales Tag-Badge. Die Anzahl zählt unterschiedliche vollständige Tags nach dem Entfernen von Leerraum um Trennzeichen. In der laufenden Demo hat „Gewebe aus Licht und Schatten“ drei Tags. Nachweise unter `.local/evidence/acp-tag-filter-*`.
+
 Taggenaue Navigation
 
 Die moderne Detailseite verlinkt den vollständigen zugewiesenen Tag mit dem bestehenden Suchkatalog. Das Suchergebnis zeigt den gewählten Tag an und das Formular übernimmt ihn beim erneuten Filtern. Der Vergleich erhält Schreibweise und Großschreibung und entfernt Leerraum um Trennzeichen. Tags mit mehr als 2048 Byte bleiben als Text sichtbar, damit der Link innerhalb der Servergrenzen liegt. Die Abfrage prüft das gespeicherte Tag-Feld zusammen mit den bestehenden Sichtbarkeitsregeln. Vor einer Entscheidung über einen eigenen Index mit größeren repräsentativen Bildbeständen messen. Nachweise unter `.local/evidence/tag-search-*`.

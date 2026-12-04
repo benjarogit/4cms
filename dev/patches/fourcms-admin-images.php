@@ -209,6 +209,15 @@ function fourcmsImagesList(array $input): never
     $limit = preg_match('/\A[1-9][0-9]{0,8}\z/', $filters['limitnumber']) ? min((int) $filters['limitnumber'], 100) : 50;
     $filters['limitnumber'] = (string) $limit;
     $filters['include_children'] = ($input['include_children'] ?? '') === '1' ? '1' : '';
+    $filters['tag_status'] = $input['tag_status'] ?? '';
+    if (!in_array($filters['tag_status'], ['', 'with', 'without'], true)) {
+        $errors['tag_status'] = $lang['lostfield_error'];
+        $filters['tag_status'] = '';
+    }
+    if ($filters['tag_status'] !== '') {
+        $operator = $filters['tag_status'] === 'with' ? 'REGEXP' : 'NOT REGEXP';
+        $where[] = "i.image_keywords $operator '[^,[:space:]]'";
+    }
     $categories = [0 => $lang['all_categories']];
     try {
         $root = $filters['include_children'] === '1' && $filters['cat_id'] !== '0' ? (int) $filters['cat_id'] : null;
@@ -282,7 +291,7 @@ function fourcmsImagesList(array $input): never
             $from .= ' LEFT JOIN ' . USERS_TABLE . ' u ON u.`' . str_replace('`', '``', $userKey) . '` = i.user_id';
         }
         $rows = fourcmsImagesQuery('SELECT i.image_id,i.cat_id,i.user_id,i.image_name,i.image_date,i.image_active,'
-            . 'i.image_rating,i.image_votes,i.image_media_file,i.image_thumb_file,'
+            . 'i.image_rating,i.image_votes,i.image_media_file,i.image_thumb_file,i.image_keywords,'
             . $owner . ' AS owner_name' . $from . $condition
             . ' ORDER BY ' . $filters['orderby'] . ' ' . $filters['direction'] . ',i.image_id DESC LIMIT ? OFFSET ?',
             [...$parameters, $limit, ($page - 1) * $limit])->fetch_all(MYSQLI_ASSOC);
@@ -300,6 +309,9 @@ function fourcmsImagesList(array $input): never
             default => 'missing',
         };
         $row['preview'] = fourcmsImagesPreview($category, $row['image_thumb_file']);
+        $tags = preg_split('/[,\r\n]/', $row['image_keywords']);
+        $tags = array_map(static fn (string $tag): string => preg_replace('/(*UCP)\A[[:space:]]+|[[:space:]]+\z/u', '', $tag) ?? trim($tag), $tags);
+        $row['tag_count'] = count(array_unique(array_filter($tags, 'strlen')));
     }
     unset($row);
     $route = fourcmsImagesRoute($filters, $page);

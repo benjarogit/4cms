@@ -28,6 +28,8 @@ function fourcmsImagesViewCopy(): array
             'available' => 'Datei verfügbar', 'missing' => 'Datei fehlt', 'reference' => 'Dateiverweis',
             'media_file' => 'Mediendatei',
             'unrated' => 'Noch keine Bewertungen', 'rating_outside' => 'Außerhalb der Skala',
+            'tag_filter' => ['' => 'Alle Bilder', 'with' => 'Mit Tags', 'without' => 'Ohne Tags'],
+            'tag_count' => ['Keine Tags', '1 Tag', '%d Tags'],
         ],
         'spanish' => [
             'children' => 'Incluir subcategorías',
@@ -48,6 +50,8 @@ function fourcmsImagesViewCopy(): array
             'available' => 'Archivo disponible', 'missing' => 'Archivo ausente', 'reference' => 'Referencia a archivo',
             'media_file' => 'Archivo multimedia',
             'unrated' => 'Sin valoraciones', 'rating_outside' => 'Fuera de la escala',
+            'tag_filter' => ['' => 'Todas las imágenes', 'with' => 'Con etiquetas', 'without' => 'Sin etiquetas'],
+            'tag_count' => ['Sin etiquetas', '1 etiqueta', '%d etiquetas'],
         ],
         default => [
             'children' => 'Include subcategories',
@@ -68,6 +72,8 @@ function fourcmsImagesViewCopy(): array
             'available' => 'File available', 'missing' => 'File missing', 'reference' => 'File reference',
             'media_file' => 'Media file',
             'unrated' => 'Not yet rated', 'rating_outside' => 'Outside the rating scale',
+            'tag_filter' => ['' => 'All images', 'with' => 'With tags', 'without' => 'Without tags'],
+            'tag_count' => ['No tags', '1 tag', '%d tags'],
         ],
     };
 }
@@ -126,6 +132,7 @@ function fourcmsImagesResult(array $row, array $copy, ?string $source, bool $isR
     $votes = (int) $row['image_votes'];
     $rating = (float) $row['image_rating'];
     $onScale = $rating >= 0 && $rating <= MAX_RATING;
+    $tags = $row['tag_count'];
     ?>
     <li class="card fourcms-images-result<?= $preview !== null ? ' fourcms-images-result-with-preview' : '' ?>"<?= $isReturnTarget ? ' id="image-search-return" tabindex="-1"' : '' ?>>
         <input class="form-check-input" type="checkbox" name="deleteimages[]" value="<?= $id ?>" data-fourcms-select-row
@@ -146,6 +153,7 @@ function fourcmsImagesResult(array $row, array $copy, ?string $source, bool $isR
             <p class="fourcms-images-status">
                 <span class="badge <?= $galleryRoute !== null ? 'fourcms-images-visible' : '' ?>"><?= $escape($galleryState) ?></span>
                 <span class="badge <?= $media === 'missing' ? 'fourcms-images-missing' : '' ?>"><?= $escape($copy[$media]) ?></span>
+                <span class="badge fourcms-images-tag-count" data-count="<?= $tags ?>"><?= $escape(sprintf($copy['tag_count'][min($tags, 2)], $tags)) ?></span>
                 <span class="text-secondary">ID <?= $id ?></span>
             </p>
             <dl class="fourcms-images-meta">
@@ -253,7 +261,7 @@ function fourcmsImagesRender(
     ]);
     $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number));
     $showReturnHint = $returnImage !== null && !in_array($returnImage, array_map('intval', array_column($rows, 'image_id')), true);
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css') . '">');
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=b20000db574c') . '">');
     ?>
     <div class="fourcms-images">
         <div class="fourcms-images-heading">
@@ -287,6 +295,7 @@ function fourcmsImagesRender(
                     <input class="form-check-input" type="checkbox" name="include_children" value="1"<?= $filters['include_children'] === '1' ? ' checked' : '' ?>>
                     <span class="form-check-label"><?= $escape($copy['children']) ?></span>
                 </label>
+                <?php fourcmsImagesFilterField('tag_status', $lang['field_keywords'], $filters['tag_status'], $errors, $copy['tag_filter']); ?>
                 <div class="fourcms-images-actions">
                     <button class="btn btn-primary" type="submit"><?= $escape($lang['search']) ?></button>
                     <a class="btn" href="<?= $list ?>"><?= $escape($copy['clear']) ?></a>

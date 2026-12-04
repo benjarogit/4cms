@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP tag status · isolated PHP 8.4.28, 8.5.13 and 8.6.0 checks covered tag presence, counts, separators and whitespace, duplicates, paging and malformed filters. Chromium and Firefox checked list and grid, editor return and the empty state at 320, 918 and 1440 pixels. The 320-pixel native form also worked without JavaScript. Evidence under `.local/evidence/acp-tag-filter-*`.
+
 - Exact tag navigation · isolated PHP 8.4.28, 8.5.13 and 8.6.0 runs verified whole-tag matching, hidden media, pagination, refinement, return and ordinary search. Chromium and Firefox checked keyboard activation and return at 320 pixels in dark mode and 1440 pixels in light mode. Independent review replayed 30 historical route inputs and led to a regression check for braces in visible tags. Evidence under `.local/evidence/tag-search-*`.
 
 - Media tag terminology · Chromium and Firefox verified the labels and entry behaviour in published edits, batch creation, moderation, gallery upload and contributor edits. They also checked the ACP filter and gallery search scope in German, English and Spanish at 320, 918 and 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verified the language values, preservation of the IPTC field label and syntax for the changed PHP files. Browser checks used the PHP 8.5.13 development instance. Evidence under `.local/evidence/tag-terminology-*`.

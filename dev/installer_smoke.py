@@ -4521,6 +4521,39 @@ def check_published_images(request, query, site):
         if image_id:
             cards[image_id[1]] = card
     require({"1911", "1912", "1913", "1914"} <= cards.keys(), "The expected image cards are missing from the list.")
+    samples = {
+        1911: "range, 0, Licht und Schatten, range, ",
+        1912: "range",
+        1913: " , \t, \u00a0, \r\n",
+        1914: "",
+    }
+    try:
+        for image_id, value in samples.items():
+            query(f"UPDATE fixture_images SET image_keywords=UNHEX('{value.encode().hex()}') WHERE image_id={image_id};")
+        for selected, expected in (("", {1911: (3, "3 tags"), 1912: (1, "1 tag"),
+                                         1913: (0, "No tags"), 1914: (0, "No tags")}),
+                                   ("with", {1911: (3, "3 tags"), 1912: (1, "1 tag")}),
+                                   ("without", {1913: (0, "No tags"), 1914: (0, "No tags")})):
+            tag_route = route + "?action=findimages&cat_id=1992&tag_status=" + selected
+            status, results, _ = request(tag_route)
+            actual = {
+                int(card[0]): (int(card[1]), card[2])
+                for card in re.findall(
+                    r'name="deleteimages\[\]" value="(\d+)"(?:(?!</li>).)*?'
+                    r'class="badge fourcms-images-tag-count" data-count="(\d+)">([^<]+)</span>',
+                    results, re.S,
+                )
+            }
+            require(status == 200 and actual == expected and f'value="{selected}" selected' in results,
+                    "The image list did not agree with tag presence and unique counts.")
+        status, first_tag_page, _ = request(route + "?action=findimages&cat_id=1992&tag_status=with&limitnumber=1")
+        require(status == 200 and re.search(r'rel="next" href="[^"]*tag_status=with[^"]*page=2', first_tag_page),
+                "The next image page lost the tag filter.")
+        status, invalid_tags, _ = request(route + "?action=findimages&tag_status%5B%5D=with")
+        require(status == 422 and re.search(r'<select[^>]*name="tag_status"[^>]*aria-invalid="true"', invalid_tags),
+                "An invalid tag filter did not report its field error.")
+    finally:
+        query("UPDATE fixture_images SET image_keywords='range' WHERE image_id IN (1911,1912,1913,1914);")
     require('href="../details.php?image_id=1911' in cards["1911"] and '>Published</span>' in cards["1911"]
             and 'details.php?' not in cards["1912"] and '>Hidden</span>' in cards["1912"]
             and 'action=editimage&amp;image_id=1912' in cards["1912"],
