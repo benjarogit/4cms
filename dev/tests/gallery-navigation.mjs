@@ -149,7 +149,7 @@ try {
         await page("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
         await expect("selected(" + index + ") && document.activeElement === choices[" + index + "]");
     }
-    for (const width of [320, 512, 768, 1440]) {
+    for (const width of [320, 512, 768, 918, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
         await expect(`(() => {
             const buttons = [...controls.querySelectorAll('button')];
@@ -169,6 +169,19 @@ try {
             for (const [index, choice] of choices.entries()) {
                 choice.click();
                 if (!selected(index) || bounds(controls).top !== top) return false;
+                const slide = activeSlide();
+                const badge = slide.querySelector('.fourcms-gallery-new');
+                const rating = slide.querySelector('.fourcms-gallery-preview-rating');
+                if (badge) {
+                    if (rating && bounds(badge).right > bounds(rating).left) return false;
+                    const group = badge.parentElement;
+                    if (rating) rating.remove();
+                    const label = document.createRange();
+                    label.selectNodeContents(badge);
+                    const singleLine = label.getClientRects().length === 1;
+                    if (rating) group.append(rating);
+                    if (!singleLine) return false;
+                }
             }
             controls.querySelector('[data-step="1"]').click();
             if (!selected(0)) return false;

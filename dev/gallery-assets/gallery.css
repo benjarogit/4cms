@@ -1378,19 +1378,17 @@ html:has(.fourcms-search-dialog[open]) {
 .fourcms-gallery-spotlight-badges {
     position: absolute;
     z-index: 1;
-    inset-block-start: .625rem;
-    inset-inline-end: var(--stage-pad, .625rem);
+    inset-block-start: var(--stage-pad, .625rem);
+    inset-inline: var(--stage-pad, .625rem);
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     justify-content: end;
     gap: .25rem;
-    max-inline-size: calc(100% - 1.25rem);
     pointer-events: none;
 }
 
 :is(.fourcms-gallery-image-frame, .fourcms-gallery-spotlight-badges) > .fourcms-gallery-new {
-    max-inline-size: calc(100% - .5rem);
     padding: .125rem .375rem;
     border-radius: .25rem;
     background: var(--gallery-accent);
@@ -1402,6 +1400,12 @@ html:has(.fourcms-search-dialog[open]) {
     position: absolute;
     inset-block-start: .25rem;
     inset-inline-start: .25rem;
+    max-inline-size: calc(100% - .5rem);
+}
+
+.fourcms-gallery-spotlight-badges > .fourcms-gallery-new {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 :is(.fourcms-gallery-grid, .fourcms-ranking-grid)[data-view="list"] .fourcms-gallery-image-frame > .fourcms-gallery-new {

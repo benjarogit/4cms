@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Spotlight badge wrapping
+
+The previous badge group used the intrinsic width of its contents. When it had one badge, the badge’s percentage width was calculated inside that narrow space and the label broke across lines. The group now uses the space between the spotlight’s side insets. The image link remains clickable through the badges.
+
+The browser regression reproduces the original wrapping at 918 pixels. Chromium and Firefox checked English, German and Spanish from 320 to 1440 pixels, including both sides of the layout breakpoint. Evidence · `.local/evidence/spotlight-bug-*`. This change affects the gallery stylesheet.
+
 Ratings on featured media and additional rankings
 
 The featured artwork and the standalone random preview put the same star and average on the image. They share the badge area with the New indicator, above the artwork and separate from the click target. Home shelves, albums, search and Lightbox use the existing thumbnail badge. Views and downloads keep their leading metric with a valid average beside it. Update both spotlight templates, the stylesheet and ranking renderer together.

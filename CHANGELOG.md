@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Spotlight badge wrapping
+
+A standalone New badge now has the same usable space as a badge shown beside a rating. Standard translations stay on one line and the badge row aligns with the heading in the wide spotlight layout. Update the gallery stylesheet to receive the fix. No database changes are required.
+
 ### Ratings on featured media and additional rankings
 
 The featured artwork and standalone random previews place the average directly on the image alongside the New badge when both apply. The views and downloads rankings show a valid average beside their primary metric, preserving the selected order. A score needs at least one vote and must fit the gallery scale. The rating and votes rankings continue to display their respective measures once.

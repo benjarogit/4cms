@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Zeilenumbruch beim Neu-Badge im Spotlight
+
+Die Badge-Gruppe richtete ihre Breite nach ihrem Inhalt. Bei nur einem Badge wurde dessen Prozentbreite innerhalb dieser schmalen Gruppe berechnet, sodass die Beschriftung umbrach. Die Gruppe nutzt jetzt den Platz zwischen den seitlichen Innenabständen des Spotlight. Der Bildlink bleibt unter den Badges anklickbar.
+
+Der Browsertest reproduziert den ursprünglichen Umbruch bei 918 Pixeln. Chromium und Firefox prüften Englisch, Deutsch und Spanisch von 320 bis 1440 Pixeln, einschließlich beider Seiten des Layout-Wechsels. Nachweise · `.local/evidence/spotlight-bug-*`. Diese Änderung betrifft das Galerie-Stylesheet.
+
 Bewertungen auf hervorgehobenen Bildern und in weiteren Ranglisten
 
 Der Startseiten-Slider und die einzelne Zufallsvorschau zeigen denselben Stern mit Durchschnitt auf dem Bild. Beide teilen sich den Bereich über dem Motiv mit dem Neu-Badge, ohne den Bildlink zu blockieren. Startseiten-Kacheln, Alben, Suche und Leuchtkasten verwenden das bisherige Thumbnail-Badge. Aufrufe und Downloads behalten ihre Hauptkennzahl mit einem gültigen Durchschnitt daneben. Beide Vorschauvorlagen, das Stylesheet und die Ranglistenausgabe gemeinsam aktualisieren.
