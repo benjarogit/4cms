@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückkehr zur Kommentarsuche
+
+Gefilterte Trefferseiten halten die geprüften Kriterien und die Seite in der Administratorsitzung. Aktionslinks und Formulare führen einen kurzen Verweis darauf mit. Das gilt für die Löschvorschau einzelner und mehrerer Kommentare, Eingabefehler, abgebrochene Formulare und erfolgreiche Änderungen. Bei der Rückkehr zur Suche erscheint die jüngste Erfolgsmeldung für deren Filter und Seite einmal. Das gilt auch, wenn die Seitennummer nach dem Löschen zurückgesetzt werden muss. Die zwölf zuletzt erzeugten Suchkontexte bleiben innerhalb der Sitzung verfügbar. Ein fehlender oder abgelaufener Verweis führt zu den allgemeinen Ergebnissen. Bei Moderationslinks aus der Galerie bleibt die allgemeine Übersicht der Rückweg. Der Suchkontext steuert nur die Navigation. Nachweise stehen in `.local/evidence/comment-list-return-*`.
+
 Kommentarmoderation und Galerielinks
 
 Die Kommentarliste liest den Bildkontext mit den Suchergebnissen. Bearbeitung und Löschvorschau laden ihn getrennt von der gespeicherten Kommentarrevision. Ein Galerielink setzt ein vorhandenes, aktives Bild mit eingeschalteten Kommentaren und dieselben Kategorie-, Bild- und Leserechte wie in der Galerie voraus. Der übersetzte Link führt zum vorhandenen Kommentaranker. Über die bestehenden Administratoraktionen in der Galerie gelangt man zur Bearbeitung oder Löschvorschau für diesen Kommentar. Das Löschen erfordert weiterhin eine Bestätigung. Automatisierte Browserprüfungen stehen in `.local/evidence/moderation-link-browser.txt`. Die Prüfungen in `check_comments` decken Bildsichtbarkeit, ausgeblendete Diskussionen, fehlende Bilder, beide Moderationsziele und Eingabefehler ab.

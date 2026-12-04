@@ -129,8 +129,16 @@ function fourcmsCommentsField(
     <?php
 }
 
-function fourcmsCommentsRenderList(array $filters, array $orderBy, array $rows, int $total, int $page, array $errors = []): never
-{
+function fourcmsCommentsRenderList(
+    array $filters,
+    array $orderBy,
+    array $rows,
+    int $total,
+    int $page,
+    array $errors = [],
+    ?string $listContext = null,
+    ?string $noticeKey = null,
+): never {
     global $lang, $config, $url_show_profile, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsCommentsViewCopy();
@@ -145,14 +153,17 @@ function fourcmsCommentsRenderList(array $filters, array $orderBy, array $rows, 
     $pageHref = static fn (int $number): string => fourcmsCommentsHref(
         'comments.php?' . http_build_query(['action' => 'findcomments'] + $filters + ['page' => $number], '', '&', PHP_QUERY_RFC3986),
     );
-    $result = $site_sess->get_session_var('fourcms_comment_result');
+    $notices = $site_sess->get_session_var('fourcms_comment_result');
+    $notices = is_array($notices) ? $notices : ['overview' => $notices];
+    $result = $noticeKey !== null ? ($notices[$noticeKey] ?? null) : null;
     $status = match ($result) {
         'updated' => $lang['comment_edit_success'],
         'deleted' => $lang['comment_delete_success'],
         default => null,
     };
     if ($status !== null) {
-        $site_sess->drop_session_var('fourcms_comment_result');
+        unset($notices[$noticeKey]);
+        $site_sess->set_session_var('fourcms_comment_result', $notices);
     }
     fourcmsCommentsHeader();
     ?>
@@ -203,7 +214,7 @@ function fourcmsCommentsRenderList(array $filters, array $orderBy, array $rows, 
                 <h2><?= $escape($lang['no_search_results']) ?></h2>
             </section>
         <?php elseif ($rows !== []): ?>
-            <form class="fourcms-comments-results" method="post" action="<?= fourcmsCommentsHref('comments.php?action=removecomment') ?>" data-comments-bulk>
+            <form class="fourcms-comments-results" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('removecomment', $listContext)) ?>" data-comments-bulk>
                 <?php fourcmsCommentsToken(); ?>
                 <div class="fourcms-comments-results-header">
                     <h2><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
@@ -257,8 +268,8 @@ function fourcmsCommentsRenderList(array $filters, array $orderBy, array $rows, 
                                 </dl>
                             </div>
                             <div class="fourcms-comments-item-actions">
-                                <a class="btn btn-sm" aria-label="<?= $escape($lang['edit'] . ' · ' . $headline . ' · ' . $id) ?>" href="<?= fourcmsCommentsHref('comments.php?action=editcomment&comment_id=' . $id) ?>"><?= $escape($lang['edit']) ?></a>
-                                <a class="btn btn-sm btn-outline-danger" aria-label="<?= $escape($lang['delete'] . ' · ' . $headline . ' · ' . $id) ?>" href="<?= fourcmsCommentsHref('comments.php?action=removecomment&comment_id=' . $id) ?>"><?= $escape($lang['delete']) ?></a>
+                                <a class="btn btn-sm" aria-label="<?= $escape($lang['edit'] . ' · ' . $headline . ' · ' . $id) ?>" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('editcomment', $listContext, $id)) ?>"><?= $escape($lang['edit']) ?></a>
+                                <a class="btn btn-sm btn-outline-danger" aria-label="<?= $escape($lang['delete'] . ' · ' . $headline . ' · ' . $id) ?>" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('removecomment', $listContext, $id)) ?>"><?= $escape($lang['delete']) ?></a>
                             </div>
                         </li>
                     <?php endforeach; ?>
@@ -283,7 +294,7 @@ function fourcmsCommentsRenderList(array $filters, array $orderBy, array $rows, 
     exit;
 }
 
-function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors = []): never
+function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors = [], ?string $listContext = null): never
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -294,7 +305,7 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
     ?>
     <div class="fourcms-comments">
         <?php fourcmsCommentsErrorSummary($errors, $copy['review']); ?>
-        <form class="card fourcms-comments-edit" method="post" action="<?= fourcmsCommentsHref('comments.php?action=updatecomment') ?>">
+        <form class="card fourcms-comments-edit" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('updatecomment', $listContext)) ?>">
             <?php fourcmsCommentsToken(); ?>
             <input type="hidden" name="comment_id" value="<?= (int) $row['comment_id'] ?>">
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
@@ -312,7 +323,7 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
                 ?>
             </div>
             <div class="card-footer fourcms-comments-actions">
-                <a class="btn" href="<?= fourcmsCommentsHref('comments.php?action=modifycomments') ?>"><?= $escape($copy['cancel']) ?></a>
+                <a class="btn" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext)) ?>"><?= $escape($copy['cancel']) ?></a>
                 <button class="btn" type="reset"><?= $escape($lang['reset']) ?></button>
                 <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
             </div>
@@ -323,7 +334,7 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
     exit;
 }
 
-function fourcmsCommentsRenderDelete(array $rows, string $revision): never
+function fourcmsCommentsRenderDelete(array $rows, string $revision, ?string $listContext): never
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -332,7 +343,7 @@ function fourcmsCommentsRenderDelete(array $rows, string $revision): never
     fourcmsCommentsHeader();
     ?>
     <div class="fourcms-comments">
-        <form class="card fourcms-comments-confirm" method="post" action="<?= fourcmsCommentsHref('comments.php?action=deletecomment') ?>">
+        <form class="card fourcms-comments-confirm" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('deletecomment', $listContext)) ?>">
             <?php fourcmsCommentsToken(); ?>
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
             <div class="card-header">
@@ -354,7 +365,7 @@ function fourcmsCommentsRenderDelete(array $rows, string $revision): never
                 </ul>
             </div>
             <div class="card-footer fourcms-comments-actions">
-                <a class="btn" href="<?= fourcmsCommentsHref('comments.php?action=modifycomments') ?>"><?= $escape($copy['cancel']) ?></a>
+                <a class="btn" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext)) ?>"><?= $escape($copy['cancel']) ?></a>
                 <button class="btn btn-danger" type="submit"><?= $escape($lang['delete']) ?></button>
             </div>
         </form>

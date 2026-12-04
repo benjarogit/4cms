@@ -3403,7 +3403,15 @@ def check_published_image_edit(request, query, site, web, read_only):
 
 def check_comments(request, query):
     route = "/admin/comments.php"
-    rows = "FROM fixture_comments WHERE comment_id IN (901,902,903)"
+
+    def page_route(page, attribute, action):
+        for href in re.findall(r'\b' + attribute + r'="([^"]+)"', page):
+            target = urlsplit(urljoin(route, html.unescape(href)))
+            if target.path == route and parse_qs(target.query).get("action") == [action]:
+                return target.path + "?" + target.query
+        raise AssertionError(f"Missing {attribute} for comment action {action}.")
+
+    rows = "FROM fixture_comments WHERE comment_id IN (901,902,903,904)"
     query("INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
           "VALUES (901,1901,1,'fixtureadmin','Moderation alpha','Comment body one',1700000000),"
           "(902,1901,1,'fixtureadmin','Moderation beta','Comment body two',1700000001),"
@@ -3425,6 +3433,17 @@ def check_comments(request, query):
     status, older, _ = request(search + "&page=2")
     require(status == 200 and "Moderation alpha" in older and "Moderation beta" not in older,
             "Comment pagination did not preserve the image filter.")
+    filtered_edit = page_route(older, "href", "editcomment")
+    other_search = route + "?action=findcomments&comment_text=Comment+body+two"
+    other_edit = page_route(request(other_search)[1], "href", "editcomment")
+    primary_form = request(filtered_edit)[1]
+    secondary_form = request(other_edit)[1]
+    primary_return = page_route(primary_form, "href", "findcomments")
+    secondary_return = page_route(secondary_form, "href", "findcomments")
+    require(primary_return != secondary_return
+            and "<h3>Moderation alpha</h3>" in request(primary_return)[1]
+            and "<h3>Moderation beta</h3>" in request(secondary_return)[1],
+            "The editors did not retain the two searches independently.")
     gallery_link = "../details.php?image_id=1901#comment"
     listing = request(route)[1]
     require("Moderation orphan" in listing and "#comment903" not in listing
@@ -3470,9 +3489,11 @@ def check_comments(request, query):
     delete = route + "?action=deletecomment"
     require(request(delete, {"deletecomments[]": "901", "revision": revision, "__csrf": token})[0] == 409,
             "An edit revision also authorized comment deletion.")
-    status, invalid, _ = request(update, values | {"__csrf": token, "comment_date": "2025-02-30"})
-    require(status == 422 and gallery_link + "901" in invalid,
-            "An impossible date was accepted or the validation form lost the comment context.")
+    filtered_update = page_route(primary_form, "action", "updatecomment")
+    status, invalid, _ = request(filtered_update, values | {"__csrf": token, "comment_date": "2025-02-30"})
+    require(status == 422 and gallery_link + "901" in invalid
+            and page_route(invalid, "href", "findcomments") == primary_return,
+            "An impossible date was accepted or the validation form lost its search or gallery context.")
     query("CREATE TRIGGER alter_comment_edit BEFORE UPDATE ON fixture_comments FOR EACH ROW "
           "SET NEW.comment_text = IF(NEW.comment_text='Requested edit', 'Adjusted by fixture', NEW.comment_text);")
     status, rejected, _ = request(update, values | {"__csrf": token, "comment_text": "Requested edit"})
@@ -3481,12 +3502,16 @@ def check_comments(request, query):
             and query("SELECT comment_headline,comment_text,comment_date FROM fixture_comments WHERE comment_id=901;")
             == "Moderation alpha\tComment body one\t1700000000",
             "An unexpected database rewrite was not reversed.")
-    status, _, location = request(update, values | {"__csrf": token}, header="location")
-    require(status == 302 and location.endswith("comments.php?action=modifycomments")
+    status, _, location = request(filtered_update, values | {"__csrf": token}, header="location")
+    require(status == 302 and location.endswith(primary_return)
             and query("SELECT HEX(comment_headline),HEX(comment_text),FROM_UNIXTIME(comment_date) "
                       "FROM fixture_comments WHERE comment_id=901;")
             == headline.encode().hex().upper() + "\t" + values["comment_text"].encode().hex().upper() + "\t2025-02-21 09:30:01",
             "The comment edit did not preserve literal text and the database date.")
+    require('role="status"' not in request(secondary_return)[1]
+            and 'role="status"' in request(primary_return)[1]
+            and 'role="status"' not in request(primary_return)[1],
+            "The edit confirmation appeared outside its search or more than once.")
     require(request(update, values | {"__csrf": token, "comment_headline": "Stale edit"})[0] == 409,
             "An old edit form could overwrite a changed comment.")
     updated = request(edit)[1]
@@ -3525,14 +3550,35 @@ def check_comments(request, query):
                 and query("SELECT image_comments FROM fixture_images WHERE image_id=1901;") == "2"
                 and query("SELECT user_comments FROM fixture_users WHERE user_id=1;") == original_user_count,
                 f"Comment removal did not restore its rows and counters after a failed {event} on {table}.")
-    revision = FormValue("revision", request(remove, form)[1]).value
-    require(request(delete, form | {"revision": revision})[0] == 302
+    status, last_page, _ = request(search + "&page=2")
+    require(status == 200 and "<h3>Changed after preview</h3>" in last_page,
+            "The fixture did not put the selected comment on the last page.")
+    single = {"deletecomments[]": "902", "__csrf": token}
+    filtered_remove = page_route(last_page, "action", "removecomment")
+    status, confirm, _ = request(filtered_remove, single)
+    last_page_return = page_route(confirm, "href", "findcomments")
+    require(status == 200 and "<h3>Changed after preview</h3>" in request(last_page_return)[1],
+            "Cancelling a bulk selection did not restore its results.")
+    filtered_delete = page_route(confirm, "action", "deletecomment")
+    status, _, location = request(filtered_delete, single | {"revision": FormValue("revision", confirm).value},
+                                  header="location")
+    returned = request(last_page_return)[1]
+    require(status == 302 and location.endswith(last_page_return) and 'role="status"' in returned
+            and "Changed after preview" not in returned and "Nord" in returned and "Moderation orphan" not in returned,
+            "Deleting the last result on a page did not return to the nearest filtered page with confirmation.")
+
+    query("INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
+          "VALUES (904,1901,1,'fixtureadmin','Moderation batch','Another comment body',1700000003);"
+          "UPDATE fixture_images SET image_comments=image_comments+1 WHERE image_id=1901;")
+    batch = {"deletecomments[]": ["901", "904"], "__csrf": token}
+    revision = FormValue("revision", request(remove, batch)[1]).value
+    require(request(delete, batch | {"revision": revision})[0] == 302
             and query("SELECT COUNT(*) " + rows) == "1"
             and query("SELECT image_comments FROM fixture_images WHERE image_id=1901;") == "0"
             and query("SELECT user_comments FROM fixture_users WHERE user_id=1;")
             == query("SELECT COUNT(*) FROM fixture_comments WHERE user_id=1;"),
             "Confirmed deletion did not refresh the image and account counters.")
-    print("ACP comments: protected search, literal filters, pagination, verified edits, stale confirmations and compensated deletes passed.")
+    print("ACP comments: protected search, exact gallery links, filter return, pagination, verified edits and compensated deletes passed.")
 
 
 def check_categories(request, query, site, web, database, read_only):

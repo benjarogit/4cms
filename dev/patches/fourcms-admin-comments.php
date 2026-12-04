@@ -71,13 +71,13 @@ function fourcmsCommentsToken(): void
     }
 }
 
-function fourcmsCommentsFail(string $key, int $status): never
+function fourcmsCommentsFail(string $key, int $status, ?string $listContext = null): never
 {
     global $lang;
     http_response_code($status);
     fourcmsCommentsHeader();
     echo '<p class="alert alert-danger" role="alert">', fourcmsAdminEscape(fourcmsCommentsCopy()[$key]),
-        '</p><a class="btn btn-outline-secondary" href="', fourcmsCommentsHref('comments.php?action=modifycomments'),
+        '</p><a class="btn btn-outline-secondary" href="', fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext)),
         '">', fourcmsAdminEscape($lang['back_overview']), '</a>';
     show_admin_footer();
     exit;
@@ -102,7 +102,42 @@ function fourcmsCommentsDate(string $value): ?int
     return $timestamp === null || (int) $timestamp > 4294967295 ? null : (int) $timestamp;
 }
 
-function fourcmsCommentsList(array $input): never
+function fourcmsCommentsRoute(string $action, ?string $listContext, ?int $commentId = null): string
+{
+    $query = ['action' => $action === 'modifycomments' && $listContext !== null ? 'findcomments' : $action];
+    if ($commentId !== null) {
+        $query['comment_id'] = $commentId;
+    }
+    if ($listContext !== null) {
+        $query['results'] = $listContext;
+    }
+    return 'comments.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+}
+
+function fourcmsCommentsListContext(mixed $requested): ?string
+{
+    global $site_sess;
+    $lists = $site_sess->get_session_var('fourcms_comment_lists');
+    return is_string($requested) && preg_match('/\A[a-f0-9]{32}\z/', $requested) === 1 && isset($lists[$requested])
+        ? $requested : null;
+}
+
+function fourcmsCommentsRememberList(array $filters, int $page): string
+{
+    global $site_sess;
+    $criteria = $filters + ['page' => (string) $page];
+    $lists = (array) $site_sess->get_session_var('fourcms_comment_lists');
+    $existing = array_search($criteria, $lists, true);
+    if (is_string($existing)) {
+        return $existing;
+    }
+    $key = bin2hex(random_bytes(16));
+    $lists[$key] = $criteria;
+    $site_sess->set_session_var('fourcms_comment_lists', array_slice($lists, -12, null, true));
+    return $key;
+}
+
+function fourcmsCommentsList(array $input, bool $isSearch, ?string $returningContext): never
 {
     global $lang;
     $orderBy = [
@@ -166,7 +201,9 @@ function fourcmsCommentsList(array $input): never
         . $from . $condition
         . ' ORDER BY ' . $filters['orderby'] . ' ' . $filters['direction'] . ', c.comment_id DESC LIMIT ? OFFSET ?',
         [...$parameters, $limit, ($page - 1) * $limit])->fetch_all(MYSQLI_ASSOC);
-    fourcmsCommentsRenderList($filters, $orderBy, $rows, $total, $page);
+    $listContext = $isSearch && $rows !== [] ? fourcmsCommentsRememberList($filters, $page) : null;
+    fourcmsCommentsRenderList($filters, $orderBy, $rows, $total, $page,
+        listContext: $listContext, noticeKey: $returningContext ?? ($isSearch ? null : 'overview'));
 }
 
 function fourcmsCommentsImageContexts(array $rows): array
@@ -270,17 +307,22 @@ function fourcmsCommentsDispatch(string $action, array $input, array $query): ne
 {
     global $csrf_protection_name, $site_sess;
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    $listContext = fourcmsCommentsListContext($query['results'] ?? null);
     $write = in_array($action, ['updatecomment', 'deletecomment'], true);
     if ($write && $method !== 'POST') {
         header('Allow: POST');
-        fourcmsCommentsFail('method', 405);
+        fourcmsCommentsFail('method', 405, $listContext);
     }
     if ($write && (!is_string($input[$csrf_protection_name] ?? null) || csrf_check() === false)) {
-        fourcmsCommentsFail('csrf', 403);
+        fourcmsCommentsFail('csrf', 403, $listContext);
     }
     try {
         if (in_array($action, ['', 'modifycomments', 'findcomments'], true)) {
-            fourcmsCommentsList($action === 'findcomments' ? ($method === 'POST' ? $input : $query) : []);
+            $isSearch = $action === 'findcomments';
+            $criteria = $listContext !== null
+                ? $site_sess->get_session_var('fourcms_comment_lists')[$listContext]
+                : ($method === 'POST' ? $input : $query);
+            fourcmsCommentsList($isSearch ? $criteria : [], $isSearch, $listContext);
         }
         $ids = [];
         $single = ($method === 'POST' ? $input : $query)['comment_id'] ?? null;
@@ -291,18 +333,18 @@ function fourcmsCommentsDispatch(string $action, array $input, array $query): ne
                 ? $input['deletecomments'] ?? [] : [];
         }
         if (!is_array($rawIds) || count($rawIds) > 100) {
-            fourcmsCommentsFail('selection', 422);
+            fourcmsCommentsFail('selection', 422, $listContext);
         }
         foreach ($rawIds as $value) {
             $id = fourcmsCommentsId($value);
             if ($id === null) {
-                fourcmsCommentsFail('selection', 422);
+                fourcmsCommentsFail('selection', 422, $listContext);
             }
             $ids[$id] = $id;
         }
         $ids = array_values($ids);
         if ($ids === [] || (!in_array($action, ['removecomment', 'deletecomment'], true) && count($ids) !== 1)) {
-            fourcmsCommentsFail($action === 'removecomment' ? 'selection' : 'missing', $action === 'removecomment' ? 422 : 404);
+            fourcmsCommentsFail($action === 'removecomment' ? 'selection' : 'missing', $action === 'removecomment' ? 422 : 404, $listContext);
         }
         if ($write) {
             $result = fourcmsCommentsMutate($action, $ids, $input);
@@ -311,28 +353,33 @@ function fourcmsCommentsDispatch(string $action, array $input, array $query): ne
                 http_response_code(422);
                 [$row, $revision, $errors] = $result;
                 $row['comment_date'] = $row['displayed_date'];
-                fourcmsCommentsRenderEdit($row, $revision, $errors);
+                fourcmsCommentsRenderEdit($row, $revision, $errors, $listContext);
             }
             if (!in_array($code, ['updated', 'deleted'], true)) {
-                fourcmsCommentsFail($code, $code === 'stale' ? 409 : 500);
+                fourcmsCommentsFail($code, $code === 'stale' ? 409 : 500, $listContext);
             }
-            $site_sess->set_session_var('fourcms_comment_result', $code);
-            redirect('comments.php?action=modifycomments');
+            $notices = $site_sess->get_session_var('fourcms_comment_result');
+            $notices = is_array($notices) ? $notices : [];
+            $noticeKey = $listContext ?? 'overview';
+            unset($notices[$noticeKey]);
+            $notices[$noticeKey] = $code;
+            $site_sess->set_session_var('fourcms_comment_result', array_slice($notices, -12, null, true));
+            redirect(fourcmsCommentsRoute('modifycomments', $listContext));
         }
         $rows = fourcmsCommentsRows($ids);
         if (count($rows) !== count($ids)) {
-            fourcmsCommentsFail('missing', 404);
+            fourcmsCommentsFail('missing', 404, $listContext);
         }
         if ($action === 'removecomment') {
-            fourcmsCommentsRenderDelete($rows, fourcmsCommentsRevision($rows, 'deletecomment'));
+            fourcmsCommentsRenderDelete($rows, fourcmsCommentsRevision($rows, 'deletecomment'), $listContext);
         }
         if ($action === 'editcomment') {
             $revision = fourcmsCommentsRevision($rows, 'updatecomment');
             $rows[0]['comment_date'] = (string) $rows[0]['displayed_date'];
-            fourcmsCommentsRenderEdit($rows[0], $revision);
+            fourcmsCommentsRenderEdit($rows[0], $revision, listContext: $listContext);
         }
     } catch (RuntimeException) {
-        fourcmsCommentsFail('failed', 503);
+        fourcmsCommentsFail('failed', 503, $listContext);
     }
-    fourcmsCommentsFail('missing', 404);
+    fourcmsCommentsFail('missing', 404, $listContext);
 }

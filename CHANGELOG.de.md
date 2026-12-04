@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückkehr zur gefilterten Kommentarliste
+
+Nach Speichern, Abbrechen oder bestätigtem Löschen führt das ACP zur Kommentarliste mit denselben Filtern, derselben Sortierung und derselben Seite zurück. Leert das Löschen die letzte Seite, erscheint die letzte noch verfügbare Seite. Zwei unterschiedliche Suchen können in getrennten Tabs offen bleiben. Aus der Galerie öffnet sich weiterhin das Formular für den einzelnen Kommentar. Von dort führt der Rückweg zur allgemeinen Kommentarliste. Beide ACP-Kommentarmodule werden zusammen aktualisiert. Die Aktualisierung erfordert keine Datenbankänderung. Prüfnachweise stehen im Projektstatus.
+
 ### Direkte Links zwischen Kommentarmoderation und Galerie
 
 Kommentarliste, Bearbeitungsformular und Löschvorschau im ACP zeigen das zugehörige Bild und verlinken den einzelnen Galeriekommentar, wenn die Diskussion für den Administrator erreichbar ist. Kommentare zu inaktiven oder fehlenden Bildern und zu deaktivierten Diskussionen bleiben im ACP verwaltbar. Der Link bleibt auch bei Eingabefehlern im Formular verfügbar. Beide ACP-Kommentarmodule werden zusammen aktualisiert. Die Aktualisierung erfordert keine Datenbankänderung. Prüfnachweise stehen im Projektstatus, die Voraussetzungen zur Veröffentlichung oben.

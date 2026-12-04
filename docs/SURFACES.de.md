@@ -88,6 +88,10 @@ Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. 
 
 Das zuvor betrachtete CrozzTube-ACP ordnet in Content und Reports die Aktionen den jeweiligen Einträgen zu. Der zuvor betrachtete WoltLab-Kategorieeditor benennt den gespeicherten Eintrag oberhalb des Formulars. In 4cms steht das zugehörige Bild im Kommentarformular und in der Löschvorschau. Die Galerieaktion führt zur Moderation des einzelnen Kommentars. Das ACP verlinkt den Kommentar, wenn die Diskussion erreichbar ist. Ein erneuter Vergleich mit den Moderationsansichten von CrozzTube und WoltLab steht aus.
 
+**Kommentarmoderation · Rückkehr zur Trefferliste**
+
+Die zuvor betrachtete CrozzTube-Ansicht „Content“ trennt Filter von Aktionen am jeweiligen Eintrag. Das zuvor betrachtete WoltLab-ACP zeigt den gespeicherten Eintrag und einen Rückweg am Formularkopf. In 4cms führen Abbrechen, Speichern und bestätigtes Löschen zur zugehörigen gefilterten Liste und Seite. Aus der Galerie öffnet sich weiterhin der ausgewählte Kommentar direkt im ACP. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich des Rückwegs nach moderiertem Löschen in den Referenz-ACPs steht aus.
+
 **Galeriekommentare · Rückmeldung und Rücksprung**
 
 Die öffentliche Detailseite bei AnkerGames führt direkt zu den Bewertungen des aktuellen Eintrags. Die PortWatch-Projektdokumentation ordnet Aktualisierungen dem zugehörigen Eintrag zu. In 4cms erscheinen Eingabe- und Speicherfehler am Kommentarformular. Erfolgreiche Einsendungen führen zum neuen Beitrag. Die Rückmeldung erscheint serverseitig an der jeweiligen Stelle. Die Kommentarbearbeitung im ACP bleibt für die Moderation verfügbar. Ein direkter Vergleich der Einsendeabläufe steht aus. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)

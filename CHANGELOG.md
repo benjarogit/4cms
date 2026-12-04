@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to filtered comment results
+
+Saving, cancelling or confirming a deletion in the ACP takes the moderator back to the same comment filters, sort order and page. When a deletion empties the last page, the results move to the last available page. Two different searches can stay open in different tabs. The gallery still opens the individual moderation form, which leads back to the general comment list. Update both ACP comment modules together. This update needs no database changes. Verification is recorded in the project status.
+
 ### Direct links between comment moderation and the gallery
 
 The ACP comment list, edit form and deletion preview identify the associated image and link to the exact gallery comment when its discussion is available to the administrator. Comments on inactive or missing images, or on images with discussions disabled, remain manageable in the ACP. The link still works after a form validation error. Update both ACP comment modules together. This update needs no database changes. See the project status for verification and the release requirements above.

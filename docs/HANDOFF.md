@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Comment search return
+
+A filtered results page keeps its validated criteria and page in the administrator’s session. The action links and forms carry a short reference to that state. It applies to the single and bulk deletion preview, edit validation, cancelled forms and successful writes. Returning from moderation shows the last success notice for that filter and page once, including when pagination has to move back after deletion. The twelve most recently created result contexts remain available for the session. A missing or expired reference leads to the general results. The gallery’s moderation links retain their overview route. The search context influences navigation only. Evidence is under `.local/evidence/comment-list-return-*`.
+
 Comment moderation and gallery links
 
 The comment list reads image context with the result rows. The edit form and deletion preview look up the image context separately from the stored comment revision. A gallery link requires an existing active image with comments enabled and the same category, image and read permissions as the gallery. The localized link targets the existing comment fragment. The gallery’s existing administrator actions open the ACP editor or deletion preview for that comment. The deletion still requires confirmation. Automated browser evidence is in `.local/evidence/moderation-link-browser.txt`. Targeted fixtures in `check_comments` cover image visibility, hidden discussions, missing images, both moderation destinations and validation errors.
