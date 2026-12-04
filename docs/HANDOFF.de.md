@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Ton und Video direkt in der Galerie abspielen · `424609b`
+
+PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · 324 Paketdateien · `.local/evidence/playback-{run3-84,run3-85,run3-86,cross2,nav,distribution,upgrade2}.txt`
+
+Der integrierte Browser funktioniert wieder. Im geöffneten CrozzTube-ACP ließ sich die seitliche Navigation bei schmaler Ansicht öffnen und schließen. Suche und Kontofunktionen stehen oben, Filter direkt an der Ergebnisliste. AnkerGames zeigte im selben Browser eine Suche über dem abgedunkelten Inhalt, Kategorieverweise mit Vorschau vor dem Raster und eine Detailansicht mit Pfad, Titelbild, Bewertung und Aktionen. Desktop-ACP, mobile Galerie und weitere Unterseiten noch vergleichen. Keine fremden Inhalte übernehmen.
+
 Startseiten-Slider im Entwurf · `692a367` · `.local/evidence/showcase-{nav2,cross3,category}.txt`
 
 Chromium und Firefox bestanden 16 kombinierte Prüfungen bei vier Breiten in Hell und Dunkel mit emulierter Berührung. Chromium prüfte zusätzlich Tastatur, Fokus, reduzierten Bewegungsumfang und Galerienavigation ohne JavaScript. Die Gestaltung bleibt bis zum Vergleich mit den geöffneten Referenzen vorläufig. CSS und JavaScript gemeinsam aktualisieren. Keine Datenbankänderung.

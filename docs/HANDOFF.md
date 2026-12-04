@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Play audio and video on gallery detail pages · `424609b`
+
+PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · 324 payload files · `.local/evidence/playback-{run3-84,run3-85,run3-86,cross2,nav,distribution,upgrade2}.txt`
+
+The integrated browser works again. The open CrozzTube administration tab allowed opening and dismissing its narrow-screen navigation drawer. Search and account controls sit above the page, with filters next to results. In the same browser AnkerGames showed search over a dimmed page, category previews above the grid and a detail view with breadcrumbs, cover, rating and actions. Compare desktop administration, mobile gallery and remaining subpages before settling the layout. Keep third-party content out of the suite.
+
 Home slideshow prototype · `692a367` · `.local/evidence/showcase-{nav2,cross3,category}.txt`
 
 Chromium and Firefox passed 16 combinations of four widths and two themes with emulated touch. Chromium also covered keyboard use, focus, reduced motion and gallery navigation without scripts. The design remains provisional pending comparison with the open references. Update CSS and JavaScript together. No database change.

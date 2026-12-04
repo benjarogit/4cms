@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Ton und Video direkt in der Galerie abspielen
+
+`424609b`
+
+- In `default_960px` ersetzen Browser-Steuerelemente die bisherigen Einbindungen für WAV, AIF, AU, MOV, AVI und MPG. Die Wiedergabe startet auf Wunsch. Hochformat bleibt vollständig sichtbar. Mit JavaScript erscheinen Fehler auf Deutsch, Englisch oder Spanisch und verschwinden nach erfolgreichem Neustart.
+- Das optionale lokale Unteralbum „Klang und Bewegung“ ergänzt drei kurze Töne und zwei minimalistische Animationen mit eigenen Vorschaubildern. Der Import prüft vorhandene Einträge und vermeidet Duplikate. Die Beispiele bleiben außerhalb des Pakets.
+- Die erlaubten Dateitypen, die MP3-Vorlage und die beiden anderen Vorlagenfamilien bleiben unverändert. Der Browser muss den Codec unterstützen. Wer abspielen darf, erhält die Mediendaten. Eine ausgeblendete Download-Schaltfläche verhindert keine Kopien.
+- Vor dem Update Dateien und Datenbank sichern und die Vorschau auf eigene Vorlagenänderungen prüfen. Die neun Dateiänderungen gegenüber `aa80e84` zusammen übernehmen. Das Datenbankschema bleibt unverändert.
+- Chromium und Firefox spielten WAV und beide MOV-Ausrichtungen ab. Chromium prüfte zusätzlich Fehler und erneute Wiedergabe. Die HTTP-Prüfung für Sprachen und Berechtigungen bestand unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0 jeweils separat. Paketbau, Rücknahme und Wiederherstellung auf einem neuen Datenbankserver bestanden. Weitere Codecs, mobile Geräte und Weitergaberechte bleiben vor Veröffentlichung zu prüfen.
+
 ### Startseiten-Slider im Entwurf
 
 Breite Vorschaubilder füllen die Bühne, Hochformate bleiben vollständig sichtbar. Auf kleinen Bildschirmen steht der Titel unter dem Motiv. Bei mehreren Motiven zeigt die Galerie Fortschritt, Direktwahl und eine Pausefunktion. Der automatische Wechsel nach acht Sekunden pausiert bei Berührung, in ausgeblendeten Tabs und außerhalb des sichtbaren Bereichs. Manuelle Auswahl stoppt ihn. Bei reduzierter Bewegung startet er erst auf Wunsch. Horizontales Wischen erhält den Fokus und lässt vertikales Scrollen zu. Eine Korrektur erhält das Berührungsziel in Firefox. Ohne JavaScript bleibt das erste Motiv erreichbar.

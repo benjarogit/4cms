@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Play audio and video on gallery detail pages
+
+`424609b`
+
+- In `default_960px`, native controls replace the previous embeds for WAV, AIF, AU, MOV, AVI and MPG. Playback starts on request. Portrait video fits without cropping. With JavaScript, errors appear in English, German or Spanish and clear on successful retry.
+- The optional local “Klang und Bewegung” subalbum adds three short notes and two minimalist animations with original previews. Import checks existing entries and avoids duplicates. Samples stay outside the package.
+- Allowed extensions, the MP3 template and both other template families remain unchanged. Playback depends on browser codec support. Viewers receive playable media bytes. Hiding a download control cannot prevent copying.
+- Back up files and database and preview conflicts with custom templates. Apply the nine file changes since `aa80e84` together. The database schema stays unchanged.
+- Chromium and Firefox played WAV and both MOV orientations. Chromium also checked failure and retry. HTTP language and permission checks passed separately on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. Packaging, rollback and recovery on a new database server passed. Additional codecs, mobile devices and distribution rights still need review before release.
+
 ### Home slideshow prototype
 
 Wide previews fill the stage while portraits remain visible in full. Small screens place the title below the artwork. Multiple slides offer progress, direct selection and pause. The eight-second rotation pauses during touch, in hidden tabs and outside the viewport. Manual selection stops it. Reduced motion requires an explicit start. Horizontal swipes preserve focus and allow vertical scrolling. A Firefox fix keeps the touch target intact. The first item remains accessible without JavaScript.
