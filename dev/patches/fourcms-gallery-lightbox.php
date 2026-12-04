@@ -42,6 +42,22 @@ function fourcmsLightboxDetailQuery(int $page, int $size): string
     return '&from_lightbox_page=' . $page . '&from_lightbox_size=' . $size;
 }
 
+function fourcmsLightboxPagePath(int $page, int $size): string
+{
+    return 'lightbox.php?from_lightbox_size=' . $size . ($page > 1 ? '&' . URL_PAGE . '=' . $page : '');
+}
+
+function fourcmsLightboxVisibleCount(array $ids, string $categories): ?int
+{
+    global $site_db;
+    if ($ids === []) {
+        return 0;
+    }
+    $result = $site_db->query_firstrow('SELECT COUNT(image_id) AS images FROM ' . IMAGES_TABLE
+        . ' WHERE image_active = 1 AND image_id IN (' . implode(',', $ids) . ') AND cat_id IN (' . $categories . ')');
+    return isset($result['images']) ? (int) $result['images'] : null;
+}
+
 function fourcmsGalleryAlbumPagePath(int $category, int $page): string
 {
     return 'categories.php?' . URL_CAT_ID . '=' . $category . ($page > 1 ? '&' . URL_PAGE . '=' . $page : '');
@@ -150,7 +166,7 @@ function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $save
         . '</form>';
 }
 
-function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
+function fourcmsLightboxChange(string $action, int $imageId, int $userId): ?array
 {
     global $site_db;
 
@@ -160,7 +176,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
             . " WHERE image_active = 1 AND image_id = $imageId");
         if (!$image || !check_permission('auth_viewcat', $image['cat_id'])
             || !check_permission('auth_viewimage', $image['cat_id'])) {
-            return false;
+            return null;
         }
 
         // Recheck existence in the same statement as the list write. ACP deletion locks both tables.
@@ -174,7 +190,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
         $record = $site_db->query_firstrow('SELECT lightbox_id, lightbox_image_ids FROM ' . LIGHTBOXES_TABLE
             . " WHERE user_id = $userId ORDER BY lightbox_id LIMIT 1");
         if (!$record) {
-            return false;
+            return null;
         }
         $stored = (string)$record['lightbox_image_ids'];
         $ids = fourcmsLightboxIds($stored);
@@ -185,7 +201,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
         };
         $serialized = implode(' ', $next);
         if ($stored === $serialized) {
-            return true;
+            return $next;
         }
 
         $previous = $site_db->escape($stored);
@@ -196,13 +212,13 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
             . " WHERE user_id = $userId AND lightbox_id = '$rowId'"
             . " AND BINARY COALESCE(lightbox_image_ids, '') = BINARY '$previous'" . $available . ' LIMIT 1');
         if (!$written) {
-            return false;
+            return null;
         }
         if ($site_db->affected_rows() === 1) {
-            return true;
+            return $next;
         }
     }
-    return false;
+    return null;
 }
 
 function fourcmsLightboxFeedbackScope(string $script, array $query): array
@@ -241,6 +257,12 @@ function fourcmsLightboxFeedback(string $script): array
             'fourcms_lightbox_latest_message' => '',
         ]);
     }
+    if ($script === 'lightbox.php') {
+        $site_template->register_vars([
+            'fourcms_lightbox_collection_message' => '',
+            'fourcms_lightbox_collection_role' => 'status',
+        ]);
+    }
 
     $key = $_GET['lightbox_receipt'] ?? null;
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !is_string($key) || preg_match('/\A[a-f0-9]{24}\z/', $key) !== 1) {
@@ -273,6 +295,13 @@ function fourcmsLightboxFeedback(string $script): array
         'clearlightbox' => $cleared,
     };
     $open = $success && $action === 'addtolightbox' && $script !== 'lightbox.php' ? $open : '';
+    if ($script === 'lightbox.php') {
+        $site_template->register_vars([
+            'fourcms_lightbox_collection_message' => $message,
+            'fourcms_lightbox_collection_role' => $success ? 'status' : 'alert',
+        ]);
+        return ['', ''];
+    }
     $shelf = $script === 'index.php' ? fourcmsLightboxHomeShelf($_GET['lightbox_shelf'] ?? null) : null;
     if ($shelf !== null) {
         $site_template->register_vars('fourcms_lightbox_' . $shelf . '_message', $message);
@@ -306,13 +335,23 @@ function fourcmsLightboxHandleAction(): void
     }
 
     $imageId = (int)filter_var($HTTP_POST_VARS['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $inCollection = $main_template === 'lightbox' && defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'lightbox.php';
     $errorMode = $site_db->no_error;
     $site_db->no_error = 1;
     try {
-        $success = ($imageId > 0 || $action === 'clearlightbox')
-            && fourcmsLightboxChange($action, $imageId, (int)$user_info['user_id']);
+        $saved = ($imageId > 0 || $action === 'clearlightbox')
+            ? fourcmsLightboxChange($action, $imageId, (int)$user_info['user_id']) : null;
+        $visible = $inCollection && $page > 1
+            ? fourcmsLightboxVisibleCount($saved ?? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')),
+                fourcmsLightboxCategoryIds())
+            : null;
     } finally {
         $site_db->no_error = $errorMode;
+    }
+    if ($inCollection) {
+        $targetPage = $visible === null ? (int) $page : min((int) $page, max(1, (int) ceil($visible / $perpage)));
+        http_response_code(303);
+        fourcmsLightboxRedirectWithFeedback(fourcmsLightboxPagePath($targetPage, (int)$perpage), $action, $saved !== null);
     }
 
     $homeShelf = $action !== 'clearlightbox' && $main_template === 'home'
@@ -336,5 +375,5 @@ function fourcmsLightboxHandleAction(): void
     if ($context !== '') {
         $returnUrl .= (str_contains($returnUrl, '?') ? '&' : '?') . $context;
     }
-    fourcmsLightboxRedirectWithFeedback($returnUrl, $action, $success);
+    fourcmsLightboxRedirectWithFeedback($returnUrl, $action, $saved !== null);
 }

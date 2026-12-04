@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Lightbox return after removal or clearing
+
+A collection POST redirects to the last available page when needed and carries the explicit page size. The same visibility filter counts media before rendering and after a write. The scoped, one-time receipt is rendered between the toolbar and cards or immediately before the empty state. Collection failures place an alert there too. Existing checks determine which media can appear. Evidence is under `.local/evidence/lightbox-collection-feedback-*`.
+
 eCard feedback and focus
 
 The validator reports errors by field. The controller renders a focusable summary and the input keeps its original label and help text alongside the error. A native fragment targets the summary, the preview heading, the returned form or the one-time receipt. If the image is unavailable when the receipt is opened, the receipt offers a link to the gallery. Card ownership, delivery and retry behavior follow the existing checks. Evidence is under `.local/evidence/postcard-feedback-*`.

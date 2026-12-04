@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the Lightbox in context after removing saved media
+
+Removing the last item on a page leads directly to the last available page with the chosen page size. Removing or clearing saved media focuses a one-time notice beside the updated collection or its empty state. A failed action shows an error there and keeps the saved selection. Apply the Lightbox route, shared Lightbox PHP, template, gallery header and stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep eCard corrections at the affected fields
 
 The eCard form links from a focused error summary to each affected field and keeps the entered draft. A contrast error identifies the background and text colors. A rejected CAPTCHA leads to the same preview with a link to the code field. The preview, returned form and delivery receipt receive focus after their respective actions. A busy write keeps the preview available with a clear retry message. Apply the eCard route, validation, templates, gallery header and stylesheet together. [Verification](docs/PROJECT-STATUS.md)

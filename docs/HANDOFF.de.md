@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückweg im Leuchtkasten nach Entfernen oder Leeren
+
+Die Leuchtkastenaktion leitet bei Bedarf direkt zur letzten verfügbaren Seite weiter und übernimmt die ausdrücklich gewählte Seitengröße. Derselbe Sichtbarkeitsfilter zählt die Medien beim Anzeigen und nach dem Schreiben. Der einmalige Beleg erscheint zwischen Bedienleiste und Karten oder unmittelbar vor dem Leerzustand. Dort erscheint bei einer fehlgeschlagenen Aktion auch der Fehlerhinweis. Die vorhandenen Berechtigungsprüfungen bestimmen, welche Medien sichtbar sind. Nachweise unter `.local/evidence/lightbox-collection-feedback-*`.
+
 E-Card-Rückmeldung und Fokus
 
 Die Validierung ordnet Fehler den Feldern zu. Die Route rendert eine fokussierbare Übersicht. Am Feld bleiben Beschriftung und Hilfe zusätzlich zum Fehler erhalten. Ein nativer Sprunganker führt zur Fehlerübersicht, zur Vorschauüberschrift, zum zurückgegebenen Formular oder zum einmaligen Beleg. Ist das Bild beim Öffnen des Belegs nicht mehr verfügbar, führt ein Link zur Galerie. Für Entwurf, Versand und Wiederholung gelten die vorhandenen Prüfungen. Nachweise unter `.local/evidence/postcard-feedback-*`.

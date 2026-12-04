@@ -1,12 +1,12 @@
 {
   "path": "lightbox.php",
-  "after": "f2257771dfcb2c540c51e2530acdccb0c3fdd867dd1a6f955fc0fafeec161348",
+  "after": "392728f0be556e67b50b0087034b718c2e5cb42cffc9954378a61a38d678b310",
   "inputs": {
     "d400c6d7debfb267d37f6b1b66cb6c2d21e212277fe466c32ff4dc9a1b54c58a": [
       {
         "offset": 7799,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label, $browse_label, $zip_label] = fourcmsLightboxLabels($config['language_dir']);\n  $zip = $download_allowed && function_exists('gzcompress') && function_exists('crc32')\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n    : '';\n  $site_template->register_vars([\n    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_has_saved' => (bool)$saved_ids,\n    'fourcms_gallery_lightbox_pages' => $page_label,\n    'fourcms_gallery_lightbox_browse' => $browse_label,\n    'download_button' => $zip,\n    'prepend_head_title' => format_text($lang['lightbox'], 2) . ' - ',\n  ]);\n}\n"
+        "text": "if ($modern_lightbox) {\n  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label, $browse_label, $zip_label] = fourcmsLightboxLabels($config['language_dir']);\n  $zip = $download_allowed && function_exists('gzcompress') && function_exists('crc32')\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n    : '';\n  $site_template->register_vars([\n    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),\n    'fourcms_gallery_lightbox_has_saved' => (bool)$saved_ids,\n    'fourcms_gallery_lightbox_pages' => $page_label,\n    'fourcms_gallery_lightbox_browse' => $browse_label,\n    'download_button' => $zip,\n    'prepend_head_title' => format_text($lang['lightbox'], 2) . ' - ',\n  ]);\n}\n"
       },
       {
         "offset": 6162,
@@ -46,7 +46,7 @@
       {
         "offset": 2909,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = fourcmsLightboxPagePath((int)$page, (int)$perpage);\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
       },
       {
         "offset": 2812,
@@ -54,14 +54,9 @@
         "text": "$link_arg = $site_sess->url(ROOT_PATH.\"lightbox.php\".($modern_lightbox ? \"?from_lightbox_size=\".(int)$perpage : \"\"));\n"
       },
       {
-        "offset": 2595,
-        "length": 133,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n"
-      },
-      {
         "offset": 2389,
-        "length": 131,
-        "text": "$stored_lightbox = (string)($user_info['lightbox_image_ids'] ?? '');\n$saved_ids = $modern_lightbox && $can_use_lightbox ? fourcmsLightboxIds($stored_lightbox) : [];\n$viewable_categories = get_auth_cat_sql('auth_viewcat', 'NOTIN');\n$viewable_scope = $modern_lightbox ? 'IN (' . fourcmsLightboxCategoryIds() . ')' : \"NOT IN ($viewable_categories)\";\n\nif ($modern_lightbox ? (bool)$saved_ids : $stored_lightbox !== '')  {\n  $image_id_sql = $modern_lightbox ? implode(',', $saved_ids) : str_replace(\" \", \", \", trim($stored_lightbox));\n"
+        "length": 419,
+        "text": "$stored_lightbox = (string)($user_info['lightbox_image_ids'] ?? '');\n$saved_ids = $modern_lightbox && $can_use_lightbox ? fourcmsLightboxIds($stored_lightbox) : [];\n$viewable_categories = get_auth_cat_sql('auth_viewcat', 'NOTIN');\n$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n\nif ($modern_lightbox ? (bool)$saved_ids : $stored_lightbox !== '')  {\n  $image_id_sql = $modern_lightbox ? implode(',', $saved_ids) : str_replace(\" \", \", \", trim($stored_lightbox));\n  if ($modern_lightbox) {\n    $num_rows_all = fourcmsLightboxVisibleCount($saved_ids, $visible_categories) ?? 0;\n  } else {\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n    $result = $site_db->query_firstrow($sql);\n    $num_rows_all = $result['images'];\n  }"
       },
       {
         "offset": 1983,
@@ -83,7 +78,7 @@
       {
         "offset": 9489,
         "length": 0,
-        "text": "    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n"
+        "text": "    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),\n"
       },
       {
         "offset": 9339,
@@ -128,7 +123,7 @@
       {
         "offset": 3220,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = fourcmsLightboxPagePath((int)$page, (int)$perpage);\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
       },
       {
         "offset": 3123,
@@ -136,14 +131,14 @@
         "text": "$link_arg = $site_sess->url(ROOT_PATH.\"lightbox.php\".($modern_lightbox ? \"?from_lightbox_size=\".(int)$perpage : \"\"));\n"
       },
       {
-        "offset": 2913,
-        "length": 126,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n"
+        "offset": 2838,
+        "length": 281,
+        "text": "  if ($modern_lightbox) {\n    $num_rows_all = fourcmsLightboxVisibleCount($saved_ids, $visible_categories) ?? 0;\n  } else {\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n    $result = $site_db->query_firstrow($sql);\n    $num_rows_all = $result['images'];\n  }"
       },
       {
         "offset": 2566,
         "length": 89,
-        "text": "$viewable_scope = $modern_lightbox ? 'IN (' . fourcmsLightboxCategoryIds() . ')' : \"NOT IN ($viewable_categories)\";\n"
+        "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n"
       },
       {
         "offset": 1799,
@@ -152,6 +147,11 @@
       }
     ],
     "6f528a3d7d79bcf2bb881eec22ed78081bb56c8172bae8f8b2ae5558c4a60105": [
+      {
+        "offset": 9676,
+        "length": 54,
+        "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
+      },
       {
         "offset": 9481,
         "length": 106,
@@ -185,7 +185,7 @@
       {
         "offset": 3220,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = fourcmsLightboxPagePath((int)$page, (int)$perpage);\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n}\n"
       },
       {
         "offset": 3123,
@@ -193,14 +193,14 @@
         "text": "$link_arg = $site_sess->url(ROOT_PATH.\"lightbox.php\".($modern_lightbox ? \"?from_lightbox_size=\".(int)$perpage : \"\"));\n"
       },
       {
-        "offset": 2913,
-        "length": 126,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n"
+        "offset": 2838,
+        "length": 281,
+        "text": "  if ($modern_lightbox) {\n    $num_rows_all = fourcmsLightboxVisibleCount($saved_ids, $visible_categories) ?? 0;\n  } else {\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n    $result = $site_db->query_firstrow($sql);\n    $num_rows_all = $result['images'];\n  }"
       },
       {
         "offset": 2566,
         "length": 89,
-        "text": "$viewable_scope = $modern_lightbox ? 'IN (' . fourcmsLightboxCategoryIds() . ')' : \"NOT IN ($viewable_categories)\";\n"
+        "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n"
       },
       {
         "offset": 1799,
@@ -209,6 +209,11 @@
       }
     ],
     "113d4499bb393ed8c0c811152a71c5d99b3a6aa9744294aa0d05b5d0ca477130": [
+      {
+        "offset": 10139,
+        "length": 54,
+        "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
+      },
       {
         "offset": 9944,
         "length": 106,
@@ -232,24 +237,61 @@
       {
         "offset": 3551,
         "length": 0,
-        "text": "  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n"
+        "text": "  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = fourcmsLightboxPagePath((int)$page, (int)$perpage);\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n"
       },
       {
-        "offset": 3063,
-        "length": 126,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n"
+        "offset": 2988,
+        "length": 281,
+        "text": "  if ($modern_lightbox) {\n    $num_rows_all = fourcmsLightboxVisibleCount($saved_ids, $visible_categories) ?? 0;\n  } else {\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n    $result = $site_db->query_firstrow($sql);\n    $num_rows_all = $result['images'];\n  }"
       },
       {
         "offset": 2716,
         "length": 89,
-        "text": "$viewable_scope = $modern_lightbox ? 'IN (' . fourcmsLightboxCategoryIds() . ')' : \"NOT IN ($viewable_categories)\";\n"
+        "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n"
       }
     ],
     "3ab26b93cfe24deba2c0e8084b8cd7d32a80b5ee24b06fb6a88404f2b3d4402a": [
       {
+        "offset": 10204,
+        "length": 54,
+        "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
+      },
+      {
         "offset": 3546,
         "length": 0,
-        "text": "  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = 'lightbox.php?from_lightbox_size=' . $perpage;\n    if ($page > 1) {\n      $return .= '&' . URL_PAGE . '=' . $page;\n    }\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n"
+        "text": "  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n    $return = fourcmsLightboxPagePath((int)$page, (int)$perpage);\n    header('Cache-Control: no-store');\n    http_response_code(303);\n    redirect($return . ($num_rows_all ? '#fourcms-lightbox-options' : ''));\n  }\n"
+      },
+      {
+        "offset": 3015,
+        "length": 249,
+        "text": "  if ($modern_lightbox) {\n    $num_rows_all = fourcmsLightboxVisibleCount($saved_ids, $visible_categories) ?? 0;\n  } else {\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n    $result = $site_db->query_firstrow($sql);\n    $num_rows_all = $result['images'];\n  }"
+      },
+      {
+        "offset": 2716,
+        "length": 115,
+        "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";"
+      }
+    ],
+    "f2257771dfcb2c540c51e2530acdccb0c3fdd867dd1a6f955fc0fafeec161348": [
+      {
+        "offset": 10566,
+        "length": 54,
+        "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
+      },
+      {
+        "offset": 3625,
+        "length": 134,
+        "text": "    $return = fourcmsLightboxPagePath((int)$page, (int)$perpage);"
+      },
+      {
+        "offset": 3015,
+        "length": 249,
+        "text": "  if ($modern_lightbox) {\n    $num_rows_all = fourcmsLightboxVisibleCount($saved_ids, $visible_categories) ?? 0;\n  } else {\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n    $result = $site_db->query_firstrow($sql);\n    $num_rows_all = $result['images'];\n  }"
+      },
+      {
+        "offset": 2716,
+        "length": 115,
+        "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";"
       }
     ]
   }

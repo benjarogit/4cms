@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Nach dem Entfernen im Leuchtkasten die Orientierung behalten
+
+Verschwindet der letzte Eintrag einer Seite, führt der Rückweg mit der gewählten Seitengröße direkt zur letzten verfügbaren Seite. Nach dem Entfernen oder Leeren erhält die einmalige Rückmeldung bei der aktualisierten Sammlung oder beim Leerzustand den Fokus. Scheitert eine Aktion, erscheint dort der Fehler und die gespeicherte Auswahl bleibt erhalten. Leuchtkastenroute, gemeinsames Leuchtkasten-PHP, Vorlage, Galeriekopf und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### E-Card-Fehler direkt am betroffenen Feld korrigieren
 
 Die fokussierte Fehlerübersicht verlinkt auf jedes betroffene Feld und die Eingaben bleiben erhalten. Bei zu geringem Kontrast sind Hintergrund- und Textfarbe markiert. Ein abgelehnter Prüfcode führt zurück zur selben Vorschau mit einem Link zum Codefeld. Vorschau, Bearbeitungsformular und Versandbeleg erhalten nach der jeweiligen Aktion den Fokus. Bei belegter Schreibsperre bleibt die Vorschau mit einem Hinweis zum erneuten Versuch geöffnet. E-Card-Route, Validierung, Vorlagen, Galeriekopf und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

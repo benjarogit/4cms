@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Lightbox collection feedback.** The signed-in AnkerGames detail view presents saved states with the Favorite action. The PortWatch Watchlist names the list and shows the count with its disclosure control. In 4cms, the confirmation sits with the saved collection and the URL identifies the page that remains after the action. The reference observation covered the menu and the list layout. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch Watchlist](https://portwatch-vi.xyz/#watchlist)
+
 **eCard correction and confirmation.** The signed-in AnkerGames report dialog keeps the selected item visible while it asks for structured input. PortWatch ties “Report a test” to the specific entry in “The race”. 4cms keeps the media context across composing, previewing and correcting an eCard. The error links and receipt use native focus targets. The reference observation stopped at the form and entry actions. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch](https://portwatch-vi.xyz/#race)
 
 **Published image dates.** In the live CrozzTube ACP, Content shows a publication date by each item and Edit Video offers a separate scheduling control. The WoltLab ACP media list returned to sign-in. In 4cms, the existing direct input and filters display their time zone, with validation attached to the relevant field. The separate calendar interaction remains an open idea. [CrozzTube ACP Content](https://crozztube.local:8443/admin/content) · [WoltLab ACP media](https://shr1nkr-qa.localhost/acp/index.php?media-list/)

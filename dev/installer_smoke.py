@@ -2113,9 +2113,22 @@ def check_public_lightbox(request, query, site, password):
                           "__csrf": FormValue("__csrf", resized_form[0]).value}
         status, _, location = request("/lightbox.php?" + remove_path.query, resized_inputs, jar=jar, header="location")
         removal = urlsplit(location)
-        require(status == 302 and parse_qs(removal.query).get("from_lightbox_size") == ["2"]
+        normalized = parse_qs(removal.query)
+        require(status == 303 and normalized.get("from_lightbox_size") == ["2"] and "page" not in normalized
+                and normalized.get("l") == ["deutsch"] and removal.fragment == "fourcms-lightbox-feedback"
                 and query(stored) == "1811 1812 1819",
-                "Removing from the resized list reverted its page size or removed the wrong item.")
+                "Removing the last item on the second page did not return to the last available page with the same size.")
+        removal_path = removal.path + "?" + removal.query
+        require(request(removal_path, jar=jar, head=True)[0] == 200,
+                "A header-only Lightbox receipt request failed.")
+        status, removal_page, _ = request(removal_path, jar=jar)
+        receipt_position = removal_page.index('id="fourcms-lightbox-feedback"') if 'id="fourcms-lightbox-feedback"' in removal_page else -1
+        require(status == 200 and removal_page.count('id="fourcms-lightbox-feedback"') == 1
+                and removal_page.index('id="fourcms-lightbox-options"') < receipt_position
+                < removal_page.index('class="fourcms-lightbox-images"')
+                and 'tabindex="-1" role="status">Aus dem Leuchtkasten entfernt.' in removal_page
+                and 'id="fourcms-lightbox-feedback"' not in request(removal_path, jar=jar)[1],
+                "The collection receipt did not appear once, between its toolbar and remaining items.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")
         status, from_lightbox, _ = request("/details.php?" + detail_url.query, jar=jar)
         back = re.search(r'class="fourcms-detail-lightbox-return" href="([^"]+)"', from_lightbox)
@@ -2179,7 +2192,7 @@ def check_public_lightbox(request, query, site, password):
         }, jar=jar)
         require(status in (302, 303) and query(stored) == "1812",
                 "Removing a saved image changed a different saved entry.")
-        status, hidden, _ = request("/lightbox.php", jar=jar)
+        status, hidden, _ = request("/lightbox.php?from_lightbox_size=1&page=4", jar=jar)
         clear_form = re.search(r'<form[^>]*>[^<]*(?:<input[^>]*>\s*)+<p>[^<]*</p>.*?</form>', hidden, re.DOTALL)
         token = FormValue("__csrf", clear_form[0]).value if clear_form else None
         require(status == 200 and token and 'name="action" value="clearlightbox"' in clear_form[0]
@@ -2189,11 +2202,26 @@ def check_public_lightbox(request, query, site, password):
                 and 'Restricted fixture image' not in hidden
                 and 'class="fourcms-gallery-grid"' not in hidden and 'download.php?action=lightbox' not in hidden,
                 "A Lightbox with only hidden entries did not offer just the permitted clear action.")
-        status, _, location = request("/lightbox.php", {"action": "clearlightbox", "__csrf": token}, jar=jar, header="location")
+        clear_action = re.search(r'action="([^"]+)"', clear_form[0])
+        clear_url = urlsplit(html.unescape(clear_action[1]))
+        require(parse_qs(clear_url.query) == {"from_lightbox_size": ["1"]},
+                "The clear form lost its explicit page size or reused a page outside the visible collection.")
+        status, _, location = request("/lightbox.php?" + clear_url.query, {"action": "clearlightbox", "__csrf": token},
+                                      jar=jar, header="location")
         emptied = urlsplit(location)
-        require(status in (302, 303) and query(stored) == ""
-                and 'Your lightbox was cleared.' in request(emptied.path + "?" + emptied.query, jar=jar)[1],
+        _, cleared_page, _ = request(emptied.path + "?" + emptied.query, jar=jar)
+        require(status == 303 and query(stored) == "" and parse_qs(emptied.query).get("from_lightbox_size") == ["1"]
+                and 'tabindex="-1" role="status">Your lightbox was cleared.' in cleared_page
+                and 'Your lightbox is empty.' in cleared_page and 'fourcms-lightbox-browse"' in cleared_page,
                 "Clearing the Lightbox did not confirm removal of the remaining entries.")
+        status, _, location = request("/lightbox.php?from_lightbox_size=1&page=99", {
+            "action": "removefromlightbox", "id": "0", "__csrf": token,
+        }, jar=jar, header="location")
+        rejected = urlsplit(location)
+        _, rejected_page, _ = request(rejected.path + "?" + rejected.query, jar=jar)
+        require(status == 303 and query(stored) == "" and "page" not in parse_qs(rejected.query)
+                and 'tabindex="-1" role="alert">The lightbox change could not be saved.' in rejected_page,
+                "An unsuccessful collection action did not display its error in the collection.")
     finally:
         query("DELETE FROM fixture_images WHERE image_id=1819;"
               " DELETE FROM fixture_sessions WHERE session_user_id=1816;"

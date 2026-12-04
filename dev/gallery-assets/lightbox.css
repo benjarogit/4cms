@@ -83,6 +83,20 @@
     outline-offset: 3px;
 }
 
+.fourcms-lightbox-results {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.fourcms-lightbox-results .fourcms-lightbox-feedback {
+    margin-block-end: 0;
+}
+
+.fourcms-lightbox-results .fourcms-lightbox-feedback[role="alert"] {
+    border-inline-start-color: var(--gallery-alert);
+}
+
 .fourcms-lightbox-paging-stats {
     margin-inline-end: auto;
     font-variant-numeric: tabular-nums;

@@ -16,7 +16,7 @@
         {if fourcms_gallery_lightbox_has_saved}
         <details class="fourcms-lightbox-clear">
           <summary>{fourcms_gallery_clear}</summary>
-          <form method="post" action="{self}">
+          <form method="post" action="{fourcms_gallery_lightbox_clear_action}">
             <input type="hidden" name="action" value="clearlightbox">
             <p>{fourcms_gallery_clear_confirm}</p>
             <button type="submit">{fourcms_gallery_clear}</button>
@@ -27,35 +27,43 @@
     </div>
   </header>
 
-  {if thumbnails}
-  <div id="fourcms-lightbox-options" tabindex="-1" role="group" aria-label="{fourcms_gallery_lightbox_pages}"
-       class="fourcms-lightbox-toolbar flex flex-wrap">
-    {if paging_stats}<div class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
-    {setperpage_dropdown_form}
-  </div>
-  {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
-  <div class="fourcms-lightbox-images">{thumbnails}</div>
-  {endif thumbnails}
-  {ifnot thumbnails}
-  <div class="fourcms-lightbox-empty">
-    {if user_loggedin}
-    <svg class="fourcms-lightbox-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-      <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/>
-    </svg>
-    {endif user_loggedin}
+  <div class="fourcms-lightbox-results">
+    {if thumbnails}
+    <div id="fourcms-lightbox-options" tabindex="-1" role="group" aria-label="{fourcms_gallery_lightbox_pages}"
+         class="fourcms-lightbox-toolbar flex flex-wrap">
+      {if paging_stats}<div class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
+      {setperpage_dropdown_form}
+    </div>
+    {endif thumbnails}
+    {if fourcms_lightbox_collection_message}
+    <div class="fourcms-gallery-message fourcms-lightbox-feedback" id="fourcms-lightbox-feedback"
+         tabindex="-1" role="{fourcms_lightbox_collection_role}">{fourcms_lightbox_collection_message}</div>
+    {endif fourcms_lightbox_collection_message}
+    {if thumbnails}
     {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
-    {if user_loggedout}
-    <section class="fourcms-account-panel fourcms-lightbox-login" aria-labelledby="fourcms-lightbox-login">
-      <h2 id="fourcms-lightbox-login">{lang_login}</h2>
-      {user_box}
-    </section>
-    {endif user_loggedout}
-    <a class="fourcms-lightbox-browse" href="{url_home}">{fourcms_gallery_lightbox_browse}<span aria-hidden="true">→</span></a>
+    <div class="fourcms-lightbox-images">{thumbnails}</div>
+    {endif thumbnails}
+    {ifnot thumbnails}
+    <div class="fourcms-lightbox-empty">
+      {if user_loggedin}
+      <svg class="fourcms-lightbox-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/>
+      </svg>
+      {endif user_loggedin}
+      {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
+      {if user_loggedout}
+      <section class="fourcms-account-panel fourcms-lightbox-login" aria-labelledby="fourcms-lightbox-login">
+        <h2 id="fourcms-lightbox-login">{lang_login}</h2>
+        {user_box}
+      </section>
+      {endif user_loggedout}
+      <a class="fourcms-lightbox-browse" href="{url_home}">{fourcms_gallery_lightbox_browse}<span aria-hidden="true">→</span></a>
+    </div>
+    {endifnot thumbnails}
+    {if paging}
+    <nav class="fourcms-lightbox-pagination" aria-label="{fourcms_gallery_lightbox_pages}">{paging}</nav>
+    {endif paging}
   </div>
-  {endifnot thumbnails}
-  {if paging}
-  <nav class="fourcms-lightbox-pagination" aria-label="{fourcms_gallery_lightbox_pages}">{paging}</nav>
-  {endif paging}
 
   {if random_image}
   <section class="fourcms-gallery-random fourcms-gallery-related-preview" aria-labelledby="fourcms-lightbox-random">

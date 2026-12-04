@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Lightbox collection feedback · Chromium at 1280 pixels in light mode and Firefox at 360 pixels in dark mode verify the last available page, retained page size, focus after removing or clearing, the next keyboard action and one-time feedback without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify receipt scoping, HEAD requests, current access, failed actions and existing gallery workflows. Evidence under `.local/evidence/lightbox-collection-feedback-*`.
+
 - eCard correction and confirmation · Chromium and Firefox verify error links, draft recovery, preview and edit focus, CAPTCHA correction and receipt focus at 320 pixels in dark German and 1280 pixels in light English without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify field-specific errors, contrast, current permissions, CAPTCHA, a busy write, delivery retries, receipt ownership and expiry. Evidence under `.local/evidence/postcard-feedback-*`.
 
 - Published image dates · PHP 8.4.28, 8.5.13 and 8.6.0 verify both occurrences of a repeated hour, the skipped hour and skipped midnight, the unsigned timestamp range, matching list filters, a nonzero display offset, stale forms, batch creation and pending moderation. Chromium and Firefox verify the time-zone hint, rejected time, field focus, retained draft and corrected save at 320 and 1280 pixels without JavaScript. Evidence under `.local/evidence/published-date-*`.

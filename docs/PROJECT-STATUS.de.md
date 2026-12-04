@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückmeldung im Leuchtkasten · Chromium bei 1280 Pixeln im hellen Design und Firefox bei 360 Pixeln im dunklen Design prüfen ohne JavaScript die letzte verfügbare Seite, die erhaltene Seitengröße, den Fokus nach Entfernen oder Leeren, die nächste Tastaturaktion und die einmalige Rückmeldung. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Zuordnung der Belege, HEAD-Anfragen, aktuelle Berechtigungen, fehlgeschlagene Aktionen und vorhandene Galerieabläufe. Nachweise unter `.local/evidence/lightbox-collection-feedback-*`.
+
 - E-Card-Korrektur und Versandbeleg · Chromium und Firefox prüfen bei 320 Pixeln in dunkler deutscher Ansicht und bei 1280 Pixeln in heller englischer Ansicht ohne JavaScript die Fehlerlinks, den erhaltenen Entwurf, den Fokus in Vorschau und Bearbeitung, die Korrektur des Prüfcodes und den Fokus auf den Versandbeleg. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Feldfehler, Kontrast, aktuelle Berechtigungen, Prüfcode, belegte Schreibsperre, Versandwiederholung, Belegzuordnung und Ablauf. Nachweise unter `.local/evidence/postcard-feedback-*`.
 
 - Datum veröffentlichter Bilder · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen beide Zeitpunkte der wiederholten Stunde, die übersprungene Stunde und Mitternacht, den vorzeichenlosen Zeitstempelbereich, passende Listenfilter, einen gesetzten Anzeigeversatz, abgelöste Formulare, Stapelanlage und Moderation. Chromium und Firefox prüfen bei 320 und 1280 Pixeln ohne JavaScript die Zeitzonenangabe, abgelehnte Uhrzeit, den Feldfokus, den erhaltenen Entwurf und das korrigierte Speichern. Nachweise unter `.local/evidence/published-date-*`.
