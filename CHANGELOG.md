@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Match the home preview with the complete list of new images
+
+The **New images** section on the home page and its complete list now use the same period configured in the ACP. Once an image is older than that period, it leaves the section. Older media remain available through the spotlight, rankings and albums. An empty section explains that no new images are available. Update the home and public search patches with the shared gallery context. [Validation](docs/PROJECT-STATUS.md)
+
 ### Show the media description in the home spotlight
 
 A short excerpt gives visitors context before they open the featured image, video or file. Each slide uses its own description. The initial preview also works with JavaScript disabled. The local demo includes descriptions for six geometric illustrations. Apply the integration patch, shared spotlight template and rebuilt stylesheet together. [Validation](docs/PROJECT-STATUS.md)

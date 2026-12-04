@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Neue Bilder auf der Galerie-Startseite
+
+Die Startseite verwendet weiterhin ihre sortierte, nach Berechtigungen gefilterte Auswahl für das Spotlight. In der Rubrik „Neue Bilder“ erscheint eine Karte ab dem Stichtag, den Startseite und öffentliche Suche aus derselben ACP-Einstellung bestimmen. Beliebte Medien bleiben unabhängig vom Datum auffindbar. Nachweise unter `.local/evidence/home-recency-*`.
+
 Beschreibungen im Spotlight der Startseite
 
 Der gemeinsame Medienrenderer übergibt die formatierte Beschreibung an die moderne Startseitenvorlage. Der Auszug entfernt Formatierungen, vereinheitlicht Leerraum, kürzt auf höchstens 150 Graphemcluster zuzüglich Auslassungszeichen und maskiert den Text für die Galerievorlage. Die bestehende öffentliche Medienabfrage bestimmt die sichtbaren Vorschauen. Der Demoimport ergänzt Beschreibungen bei sechs passenden Beispielen über den ACP-Editor und aktualisiert dabei ihren Suchindex. Nachweise unter `.local/evidence/spotlight-excerpt-*`.

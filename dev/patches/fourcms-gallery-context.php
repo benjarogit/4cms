@@ -701,6 +701,13 @@ function fourcmsGalleryMediaPlaceholder(string|false|null $extension): string
         . '</span></span>';
 }
 
+function fourcmsGalleryNewMediaCutoff(): int
+{
+    global $config;
+
+    return time() - 86400 * (int) $config['new_cutoff'];
+}
+
 function fourcmsGalleryFeatureExcerpt(string $description): string
 {
     $description = preg_replace('~<(script|style)\b[^>]*>.*?(?:</\1\s*>|\z)~is', ' ', $description) ?? '';

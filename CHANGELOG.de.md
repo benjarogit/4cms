@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### „Neue Bilder“ auf Startseite und Trefferliste abstimmen
+
+Die Rubrik **Neue Bilder** auf der Startseite und ihre vollständige Trefferliste verwenden dieselbe im ACP eingestellte Frist. Ältere Medien bleiben über Spotlight, Ranglisten und Alben erreichbar. Die leere Rubrik erklärt, wenn es keine neuen Bilder gibt. Startseitenpatch und öffentlichen Suchpatch gemeinsam mit dem Galeriekontext aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medienbeschreibungen im Spotlight der Startseite anzeigen
 
 Ein kurzer Auszug gibt bei vorgestellten Bildern, Videos und Dateien Kontext, bevor Besucher die Detailseite öffnen. Jede Vorschau verwendet ihre eigene Beschreibung. Die erste Vorschau funktioniert auch bei deaktiviertem JavaScript. Die lokale Demo enthält Beschreibungen für sechs geometrische Illustrationen. Integrationspatch, gemeinsame Spotlight-Vorlage und neu gebautes Stylesheet zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

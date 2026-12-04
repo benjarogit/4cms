@@ -7,7 +7,7 @@ if (!defined('ROOT_PATH')) {
 
 function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?string
 {
-    global $cat_parent_cache, $config;
+    global $cat_parent_cache;
 
     $clauses = [];
     if (array_key_exists('tag', $criteria)) {
@@ -38,8 +38,7 @@ function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?
     }
 
     if (!empty($criteria['search_new_images'])) {
-        $cutoff = time() - 86400 * $config['new_cutoff'];
-        $clauses[] = $tablePrefix . 'image_date >= ' . (int)$cutoff;
+        $clauses[] = $tablePrefix . 'image_date >= ' . fourcmsGalleryNewMediaCutoff();
     }
 
     if (!empty($criteria['search_cat'])) {

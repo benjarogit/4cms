@@ -280,6 +280,8 @@ The public WoltLab Plugin Store keeps the selection close to the catalogue. The 
 
 AnkerGames and the public WoltLab Plugin Store connect home shelves to complete lists. WoltLab keeps the scope and categories close to the catalogue. 4cms retains labels for both list links on narrow screens and shows the current album beside the link to the global rankings. The brief status line draws on PortWatch.
 
+The **New images** preview and its complete gallery list share the recency period from the ACP. AnkerGames separates the latest and popular home entries and links from the latest section to its catalogue. PortWatch groups concise status with the relevant entry. In 4cms, the New images status and the complete list agree on which public media are recent. The spotlight and rankings can still include earlier entries. The home preview orders recent media by newest first. The full list still uses the configured gallery order. On the local demo, only two of nine visible preview entries were also on the first page of the full list. [AnkerGames home](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
+
 **Gallery detail · actions and description**
 
 The previously reviewed AnkerGames detail page groups the primary action with the content. PortWatch places the information needed first before supporting data. The 4cms detail page puts actions alongside the media and gives the description a separate section before metadata. Each section appears only when the corresponding content or action is available.

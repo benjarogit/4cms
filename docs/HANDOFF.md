@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+New images on the gallery home page
+
+The home route keeps its existing ordered, permission-filtered candidates for the spotlight. It renders a New images card only when the stored date is on or after the cutoff shared with public search. The cutoff reads the existing ACP setting. Popular media can appear regardless of date. Evidence under `.local/evidence/home-recency-*`.
+
 Home spotlight descriptions
 
 The shared media renderer passes the formatted description to the modern home template. The excerpt removes formatting, normalizes whitespace, bounds the text at 150 graphemes plus an ellipsis when truncated and escapes it for the gallery template. The existing public media query determines which slides are eligible. The demo loader uses the ACP editor to seed descriptions for six matching examples and update their search index. Evidence under `.local/evidence/spotlight-excerpt-*`.

@@ -302,6 +302,8 @@ Nach einer Änderung der Seitengröße erhält die Ergebnissteuerung den Fokus. 
 
 AnkerGames und der öffentliche WoltLab Plugin-Store führen von Startseitenrubriken zu vollständigen Listen. WoltLab hält Auswahl und Kategorien beim Katalog. 4cms benennt beide Listenlinks auch auf schmalen Ansichten. Die Rangliste macht das aktuelle Album und die Rückkehr zur Gesamtauswahl direkt sichtbar. Die kurze Statuszeile knüpft an PortWatch an.
 
+Die Vorschau **Neue Bilder** und ihre vollständige Trefferliste verwenden dieselbe im ACP eingestellte Frist. AnkerGames zeigt aktuelle und beliebte Einträge in eigenen Rubriken und verlinkt von den aktuellen Einträgen zum Katalog. PortWatch ordnet knappe Statusangaben dem jeweiligen Eintrag zu. In 4cms stimmen der Hinweis zur Rubrik und die vollständige Liste überein. Spotlight und Ranglisten können weiterhin ältere Medien anzeigen. Die Startseite zeigt die neuesten Medien zuerst. Die vollständige Liste verwendet weiterhin die eingestellte Galeriesortierung. In der lokalen Demo standen zwei von neun sichtbaren Vorschaueinträgen auch auf der ersten Seite der vollständigen Liste. [AnkerGames-Startseite](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
+
 **Galeriedetail · Aktionen und Beschreibung**
 
 Die zuvor betrachtete Detailseite von AnkerGames bündelt die Hauptaktion beim Inhalt, die Statusansicht von PortWatch gruppiert entscheidende Informationen vor den ergänzenden Daten. Die 4cms-Detailseite setzt das mit Aktionen am Medium, einem eigenständigen Beschreibungsabschnitt und nachgeordneten Metadaten um. Für Medien ohne Beschreibung oder ohne erlaubte Aktionen entfallen die betreffenden Bereiche.

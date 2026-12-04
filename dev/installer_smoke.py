@@ -2596,6 +2596,11 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(home.count('class="fourcms-category-cover"') == 1
             and 'class="fourcms-category-cover" src="./data/thumbnails/1811/harbour.png"' in home,
             "Only the visible album with a usable thumbnail should have a cover.")
+    latest = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-latest">.*?</section>', home, re.S)
+    require(status == 200 and latest and "Currently there are no new images." in latest[0]
+            and 'class="fourcms-gallery-grid"' not in latest[0]
+            and 'id="fourcms-gallery-popular"' in home and 'id="fourcms-gallery-random"' in home,
+            "Older images must remain discoverable without appearing in the home shelf for new images.")
     settings_status, settings, _ = request("/admin/settings.php?action=modifysettings&section=categories")
     require(settings_status == 200 and "Subcategories per preview" in settings
             and "Use 0 to hide those links" in settings and 'id="settings-num_subcats"' in settings,
@@ -2663,6 +2668,22 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
               " UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1818;")
         preview.unlink()
         nested.rmdir()
+    try:
+        query("UPDATE fixture_images SET image_date=UNIX_TIMESTAMP()-1 WHERE image_id=1811;")
+        status, mixed, _ = request("/", jar="/tmp/home-recency.cookies")
+        mixed_latest = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-latest">.*?</section>', mixed, re.S)
+        link = re.search(r'href="([^"]*search_new_images=1[^"]*)"', mixed_latest[0]) if mixed_latest else None
+        require(status == 200 and link and "Harbour &amp; light" in mixed_latest[0] and "Tidal flats" not in mixed_latest[0]
+                and "Restricted fixture image" not in mixed_latest[0],
+                "Only recent visible images should appear in the home shelf for new images.")
+        require(not preview_rating(mixed_latest[0], 1811), "The home thumbnail printed a rating before the first vote.")
+        outcome, full_list, _ = request(urljoin("/", html.unescape(link[1])), jar="/tmp/home-recency.cookies")
+        matches = re.search(r'<div class="fourcms-search-matches">\s*<ul[^>]*>.*?</ul>', full_list, re.S)
+        require(outcome == 200 and matches and "Harbour &amp; light" in matches[0] and "Tidal flats" not in matches[0]
+                and "Restricted fixture image" not in matches[0],
+                "The full list must use the same recency and visibility rules as the home shelf.")
+    finally:
+        query("UPDATE fixture_images SET image_date=1700000010 WHERE image_id=1811;")
     spotlight = re.search(r'<section class="fourcms-gallery-random"[^>]*>.*?</section>', home, re.DOTALL)
     discovery = re.search(r'<nav class="fourcms-gallery-discovery"[^>]*>.*?</nav>', home, re.DOTALL)
     popular = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-popular">.*?</section>', home, re.DOTALL)
@@ -2679,7 +2700,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and discovery and 'href="#fourcms-gallery-categories"' in discovery[0]
             and popular and "Tidal flats" in popular[0] and "Harbour &amp; light" not in popular[0]
             and "Restricted fixture image" not in popular[0] and "top.php" in popular[0]
-            and latest and all(name in latest[0] for name in ("Harbour &amp; light", "Tidal flats"))
+            and latest and 'search_new_images=1' in latest[0]
             and spotlight.end() < discovery.start() < popular.start()
             < home.index('id="fourcms-gallery-latest"') < home.index('id="fourcms-gallery-categories"')
             < home.index('id="fourcms-gallery-account"')
@@ -3080,7 +3101,6 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             "The detail page did not render its labeled vote and CAPTCHA-enabled comment forms.")
     token = FormValue("__csrf", voting[0]).value
     require(token, "The detail rating form did not have a CSRF token.")
-    require(not preview_rating(home, 1811), "The home thumbnail printed a rating before the first vote.")
     payload = {"id": "1811", "rating": "5", "__csrf": token}
     status, _, _ = request(detail_route, payload | {"action": "rateimage", "__csrf": "invalid"}, jar=jar)
     require(status == 403 and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "0",
