@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Gallery search criteria and a fresh search · `3c9b397`
+
+The summary names the chosen field and word matching mode when relevant. The form labels the two choices At least one word and All words. The hint explains when AND, OR and NOT affect results. New search opens a blank form from a populated query. Browsing back restores access to the previous results. Back up first, update the search module, form template and gallery stylesheet together and refresh browser caches.
+
+Chromium and Firefox covered search, opening and returning from a result, the clean form and no matches at 320, 390 and 1440 pixels in German, English and Spanish, including the narrow layout without scripts. Independent review prompted clarification of operator precedence and displaying the saved form choice. The server test checks NOT in both modes. Integration and recovery passed under PHP 8.4.28, 8.5.13 and 8.6.0. Physical touch devices and screen readers still need verification.
+
 ### Full gallery lists and ranking scope · `bf2af78`
 
 Links to the complete latest and popular lists retain visible labels on narrow screens. Populated albums link directly to their own rankings. The heading names the active scope. All categories clears the scope and keeps the selected metric. An unavailable scope exposes neither protected album names nor images. Back up first, update the ranking and album templates, ranking module and gallery stylesheet together and refresh browser caches.

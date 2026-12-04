@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Suchkriterien und neue Suche in der Galerie · `3c9b397`
+
+Die Zusammenfassung nennt das gewählte Suchfeld und die Standardverknüpfung, wenn sie für die Eingabe relevant ist. Im Formular stehen „Mindestens ein Wort“ und „Alle Wörter“ statt einzelner Operatoren. Die Hilfe erklärt, in welchem Modus AND, OR und NOT wirken. „Neue Suche“ führt vom ausgefüllten Formular zu einer leeren Suche. Wer zurückgeht, kann die vorherige Trefferliste wieder öffnen. Nach einer Sicherung Suchmodul, Formularvorlage und Galerie-Stylesheet gemeinsam aktualisieren und Browsercaches erneuern.
+
+Chromium und Firefox prüften Suche, Weg zum Treffer und zurück, leeres Formular und erfolglose Suche bei 320, 390 und 1440 Pixeln auf Deutsch, Englisch und Spanisch, einschließlich der schmalen Ansicht ohne Skript. Die unabhängige Prüfung führte zur Klarstellung des Operatorvorrangs und zur Anzeige gespeicherter Formularwerte. Der Servertest prüft NOT in beiden Modi. Die Integration mit Wiederherstellung bestand unter PHP 8.4.28, 8.5.13 und 8.6.0. Echte Touchgeräte und Screenreader bleiben offen.
+
+Lokale Nachweise unter `.local/evidence/` · `search-refine2-browser.txt`, `search-refine2-nav.txt`, `search-refine2-final-php*.txt`, `4cms-gallery-search-refinement-*.png`, `search-refine2-distribution.txt`.
+
 Vollständige Galerielisten und Albumauswahl in der Rangliste · `bf2af78`
 
 Beschriftete Links zu den neuen und beliebtesten Bildern sind auch auf schmalen Bildschirmen sichtbar. Befüllte Alben verlinken direkt zu ihrer Rangliste. Die aktuelle Auswahl steht unter der Überschrift. „Alle Kategorien“ hebt die Auswahl auf und behält die aktive Kennzahl. Eine unverfügbare Auswahl zeigt keine geschützten Albumnamen oder Bilder. Nach der Sicherung Ranglisten- und Albumvorlage, Ranglistenmodul und Galerie-Stylesheet gemeinsam aktualisieren und Browsercaches erneuern.

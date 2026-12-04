@@ -12,6 +12,10 @@ For each action record the user’s task, the actual reference screen and intera
 
 The category hierarchy combines WoltLab ACP handles with CrozzTube’s separation of page and row actions. Explicit placement complements dragging for keyboard and touch. Image ratings and discussion sit near the title as on the AnkerGames detail page. The brief summary follows PortWatch’s emphasis on immediate status. Retain the compact rankings. For each remaining view, assess tiles for visual comparison, lists for comparing precise values and disclosures for occasional detail. Keep errors and primary actions reachable.
 
+**Gallery search · filters and fresh search**
+
+The public WoltLab Plugin Store keeps the selection close to the catalogue. The 4cms criteria stay visible while the form is collapsed. The summary describes saved form choices so a language change does not reinterpret the previous matching mode. The fresh search uses an ordinary link and works without JavaScript.
+
 **Home shelves, albums and rankings**
 
 AnkerGames and the public WoltLab Plugin Store connect home shelves to complete lists. WoltLab keeps the scope and categories close to the catalogue. 4cms retains labels for both list links on narrow screens and shows the current album beside the link to the global rankings. The brief status line draws on PortWatch.
