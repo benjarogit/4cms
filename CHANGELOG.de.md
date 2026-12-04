@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorienbestand und Werkzeuge im ACP · `255dd8a`
+
+Die Kategorienliste bündelt den Gesamtbestand und „Kategorien hinzufügen“ oben. Darunter stehen Suche, Filter und Baumsteuerung. Die Übersicht zeigt zugeordnete Bilder einschließlich inaktiver Motive. Der Zähler für offene Freigaben führt zum globalen Postfach und umfasst auch Uploads ohne gültige Kategorie. Der Gesamtbestand bleibt beim Filtern sichtbar. Die Trefferzahl bezieht sich auf den Filter. Ohne Kategorien bleibt ein vorhandener Freigabebedarf erreichbar. Nach einer Sicherung Kategoriemodul, Ansicht und Stylesheet gemeinsam aktualisieren und Browsercaches erneuern.
+
+Chromium und Firefox prüften Bedienung und Darstellung bei 320, 390 und 1440 Pixeln auf Deutsch, Englisch und Spanisch, einschließlich der schmalen Ansicht ohne Skript. Die unabhängige Prüfung identifizierte die fehlenden Uploads ohne Zuordnung. Der HTTP-Test berücksichtigt diesen Fall und die getrennten Zahlen für Unterkategorien. Die Integrations- und Wiederherstellungsläufe bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Unter PHP 8.5.13 bestand auch der schreibbare Ablauf. Echte Touchgeräte und Screenreader bleiben offen.
+
 ### Sichtbare Sortiergriffe und Bereichsauswahl im ACP · `89ed163`
 
 Die Kategorienliste zeigt Sortiergriffe direkt bei verschiebbaren Einträgen. Ziehen oder Aktivieren des Griffs öffnet die Positionswahl. Gespeichert wird nach Bestätigung innerhalb derselben Ebene. Gefilterte Listen blenden die Griffe aus. Auf schmalen Bildschirmen liegt „Unterkategorie hinzufügen“ bei Zeilen mit Griff im Aktionsmenü. Die Bildverwaltung markiert zusammenhängende Treffer mit Umschalt-Klick oder Umschalt-Leertaste. „Auswahl aufheben“ gibt den Fokus an die Seitenauswahl zurück. Die eindeutig beschriftete Löschaktion führt weiterhin zur Vorschau der betroffenen Bilder. Nach der Sicherung ACP-Vorlagen, Skripte und Kategoriestylesheet gemeinsam aktualisieren und Browsercaches erneuern.

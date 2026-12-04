@@ -14,6 +14,10 @@ The category hierarchy combines WoltLab ACP handles with CrozzTube’s separatio
 
 Review every public and ACP screen from the visitor’s or editor’s perspective. Make the title and current scope, result or state, and primary next action apparent at a glance. Align comparable information across entries. Keep secondary actions with their entries and reachable by keyboard and on narrow screens. Compare the rendered screen before and after changes in populated, empty and restricted states.
 
+**ACP · Inventory and tree controls**
+
+The ACP category inventory and primary action sit above tree filtering and disclosure controls. The grouping follows the observed separation of page and row actions in CrozzTube administration. WoltLab’s list controls are the reference for filters and manual order. The inventory uses data already available in the category view.
+
 **ACP · Category handles and image selection**
 
 The category tree makes WoltLab-style manual ordering easier to find with visible handles on complete sibling lists. Row actions follow the CrozzTube reference. The image library uses the same selection for its two views, including selecting ranges and clearing the selection.

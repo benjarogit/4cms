@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP category inventory and controls · `255dd8a`
+
+The category list groups the inventory totals and Add categories at the top. Search, filters and tree controls sit below. Assigned image totals include inactive records. The review count links to the global queue and includes uploads without a valid category. Overall totals stay visible during filtering. The match count shows the filtered scope. Review items remain reachable when the category list is empty. Back up first, update the category module, view and stylesheet together, and refresh browser caches.
+
+Chromium and Firefox covered layout and controls at 320, 390 and 1440 pixels in German, English and Spanish, including the narrow layout without scripts. Independent review identified unassigned uploads missing from the count. The HTTP test covers them and verifies that child counts stay separate. Integration and recovery passed under PHP 8.4.28, 8.5.13 and 8.6.0. The writable PHP 8.5.13 flow passed as well. Physical touch devices and screen readers still need verification.
+
+Local evidence under `.local/evidence/` · `acp-category-overview-browser.txt`, `acp-category-overview-filter.txt`, `acp-category-overview-final-php*.txt`, `4cms-acp-category-overview-*.png`, `acp-category-overview-distribution.txt`.
+
 Visible category handles and image range selection · `89ed163`
 
 The category list puts handles directly beside reorderable entries. Dragging or activating a handle opens placement. Saving confirms the new order within the same level. Filtered lists hide handles. Narrow rows with a handle offer Add subcategory in the actions menu. The image library selects ranges via Shift-click or Shift-Space. Clear selection returns focus to the page selection checkbox. The explicit deletion action still leads to a review of the affected images. Back up first, update the ACP views, scripts and category stylesheet together, and refresh browser caches.
