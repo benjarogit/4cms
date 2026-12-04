@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Systemdarstellung in Verwaltung und Einrichtung · Chromium und Firefox prüften den Systemwechsel ohne Skripte, die ausdrückliche Auswahl und die Farben der Bedienelemente in Verwaltung, Archivassistent und Installer. Installationsprüfungen decken PHP 8.4.28, 8.5.13 und 8.6.0 ab. Nachweise unter `.local/evidence/acp-system-theme-*`.
+
 - Statistikbereich in der Bildbearbeitung · Chromium und Firefox prüften die Tastaturbedienung bei 320 bis 1440 Pixeln, bei 320 Pixeln auch ohne JavaScript. Chromium prüfte zusätzlich die Touchsimulation. Die HTTP-Prüfungen zur geschützten Bildbearbeitung bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. Nachweise unter `.local/evidence/acp-image-statistics-*`.
 
 - Bewertungsskala der öffentlichen Galerie · Chromium und Firefox prüften Ranglisten, den Rückweg von der Detailseite und die Ansicht ohne Skript bei 320 bis 1440 Pixeln. HTTP-Prüfungen auf PHP 8.4.28, 8.5.13 und 8.6.0 deckten Werte außerhalb der Skala, die Ranglistengrenze, Stimmenzahlen und Kategorierechte ab. Nachweise unter `.local/evidence/gallery-rating-scale-*`.

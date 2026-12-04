@@ -276,23 +276,13 @@
 }
 
 .fourcms-images .fourcms-images-status .fourcms-images-visible {
-    background: #e0f3e9;
-    color: #185439;
+    background: light-dark(#e0f3e9, #193c35);
+    color: light-dark(#185439, #abebca);
 }
 
 .fourcms-images .fourcms-images-status .fourcms-images-missing {
-    background: #fff0cb;
-    color: #694000;
-}
-
-[data-bs-theme="dark"] .fourcms-images .fourcms-images-status .fourcms-images-visible {
-    background: #193c35;
-    color: #abebca;
-}
-
-[data-bs-theme="dark"] .fourcms-images .fourcms-images-status .fourcms-images-missing {
-    background: #483815;
-    color: #ffda83;
+    background: light-dark(#fff0cb, #483815);
+    color: light-dark(#694000, #ffda83);
 }
 
 .fourcms-images .fourcms-images-meta {
@@ -463,12 +453,8 @@
 }
 
 .fourcms-images .btn-outline-danger {
-    color: #ae2534;
+    color: light-dark(#ae2534, #ff999f);
     border-color: currentColor;
-}
-
-[data-bs-theme="dark"] .fourcms-images .btn-outline-danger {
-    color: #ff999f;
 }
 
 .fourcms-images .btn-outline-danger:is(:hover, :focus-visible, :active):enabled,

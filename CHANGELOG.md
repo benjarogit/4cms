@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### System appearance without JavaScript in administration and setup
+
+The administration, archive assistant and installer now follow the operating-system appearance when JavaScript is unavailable. The same light and dark palettes apply to the page, navigation, form controls and image status colours. With scripts enabled, the existing System, Light and Dark choices still apply and saved choices persist.
+
+After backup, update the administration, settings, image list and setup stylesheets together. The original Tabler asset remains the basis for controls. Browser checks cover both system appearances, shared controls and explicit choices.
+
 ### A separate statistics panel in the image editor
 
 Visibility and comments have their own fields. Hits, downloads, rating and votes are grouped in a collapsed Statistics and rating panel. The panel shows when all four values are selected for saving, even after it is closed. A statistics error opens the panel and adds feedback at the affected field. Submitted statistics stay visible after a valid opt-in. The rating field explains the public gallery scale.

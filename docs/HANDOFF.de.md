@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Systemdarstellung ohne JavaScript
+
+Die Verwaltung und beide Einstiege in die Einrichtung folgen der Systemdarstellung, solange das Skript keine Auswahl anwendet oder nicht verfügbar ist. Die ausdrückliche Wahl von Hell oder Dunkel verwendet weiterhin die bisherige Steuerung und Speicherung. In der Bildliste wurden Seitenhintergrund, Statusfarben, Feldhintergründe und Auswahlpfeil beim Systemwechsel ohne JavaScript geprüft. Eigene Browserprüfungen decken Archivassistent und Installer ab.
+
+Die Laufzeitprüfungen verwendeten PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Anwendungsverzeichnis und PHP 8.5.13 mit schreibbarem Anwendungsverzeichnis. Lokale Nachweise · `.local/evidence/acp-system-theme-*`. Screenreader und echte Touchgeräte bleiben offen.
+
 Statistikbereich in der Bildbearbeitung
 
 Die Auswahlfelder für Sichtbarkeit und Kommentare sind direkt sichtbar. Die Statistik beginnt eingeklappt und erfordert die bisherige ausdrückliche Auswahl. Die Zusammenfassung zeigt an, wenn alle vier Werte zum Speichern ausgewählt sind. Fehler im Statistikbereich öffnen den Abschnitt mit zugeordneten Hinweisen erneut. War die Speicherauswahl gültig, bleiben die eingegebenen Werte sichtbar. Das Bewertungsfeld erklärt den öffentlichen Wertebereich. Der lokale Browsertest klappt den Bereich auf und zu und prüft die Formulardaten, ohne Änderungen an der Demo zu speichern.

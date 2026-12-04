@@ -1,47 +1,37 @@
+/* Without a saved mode applied by the script, let the browser follow the OS. */
+:root:not([data-bs-theme]) {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme]) .form-select {
+        --tblr-control-select-bg: var(--tblr-control-select-bg-dark);
+    }
+}
+
 :root {
     --fourcms-night: #172c41;
     --fourcms-accent: #ffd478;
     --fourcms-paper: #f7f8fb;
-    --fourcms-acp-canvas: #f2f4f6;
-    --fourcms-acp-surface: #fdfdfc;
-    --fourcms-acp-rule: #d9e0e6;
-    --fourcms-acp-hover: #edf2f6;
-    --fourcms-acp-action: #234762;
-    --fourcms-acp-action-hover: #18374f;
-    --fourcms-acp-action-ink: #f5f8fb;
-    --fourcms-acp-pending: #fff0c8;
-    --fourcms-acp-pending-ink: #704b16;
-    --fourcms-nav-surface: #e9eef4;
-    --fourcms-nav-rule: #cdd8e3;
-    --fourcms-nav-ink: #20394e;
-    --fourcms-nav-muted: #52677b;
-    --fourcms-nav-hover: #dce6ef;
-    --fourcms-nav-branch: #dce6f0;
-    --fourcms-nav-selected: #d3e2ef;
-    --fourcms-nav-active-ink: #173c60;
-    --fourcms-nav-indicator: #32668e;
+    --fourcms-acp-canvas: light-dark(#f2f4f6, #151d27);
+    --fourcms-acp-surface: light-dark(#fdfdfc, #1d2834);
+    --fourcms-acp-rule: light-dark(#d9e0e6, #354556);
+    --fourcms-acp-hover: light-dark(#edf2f6, #283747);
+    --fourcms-acp-action: light-dark(#234762, #bad1e3);
+    --fourcms-acp-action-hover: light-dark(#18374f, #d3e2ef);
+    --fourcms-acp-action-ink: light-dark(#f5f8fb, #152b3e);
+    --fourcms-acp-pending: light-dark(#fff0c8, #4a3820);
+    --fourcms-acp-pending-ink: light-dark(#704b16, #ffda8b);
+    --fourcms-nav-surface: light-dark(#e9eef4, #192431);
+    --fourcms-nav-rule: light-dark(#cdd8e3, #35485a);
+    --fourcms-nav-ink: light-dark(#20394e, #e7eef5);
+    --fourcms-nav-muted: light-dark(#52677b, #a9bdcd);
+    --fourcms-nav-hover: light-dark(#dce6ef, #233447);
+    --fourcms-nav-branch: light-dark(#dce6f0, #23364a);
+    --fourcms-nav-selected: light-dark(#d3e2ef, #293f54);
+    --fourcms-nav-active-ink: light-dark(#173c60, #ffd478);
+    --fourcms-nav-indicator: light-dark(#32668e, #ffd478);
     --fourcms-rail-width: clamp(13.5rem, 19.5vw, 16rem);
-}
-
-[data-bs-theme="dark"] {
-    --fourcms-acp-canvas: #151d27;
-    --fourcms-acp-surface: #1d2834;
-    --fourcms-acp-rule: #354556;
-    --fourcms-acp-hover: #283747;
-    --fourcms-acp-action: #bad1e3;
-    --fourcms-acp-action-hover: #d3e2ef;
-    --fourcms-acp-action-ink: #152b3e;
-    --fourcms-acp-pending: #4a3820;
-    --fourcms-acp-pending-ink: #ffda8b;
-    --fourcms-nav-surface: #192431;
-    --fourcms-nav-rule: #35485a;
-    --fourcms-nav-ink: #e7eef5;
-    --fourcms-nav-muted: #a9bdcd;
-    --fourcms-nav-hover: #233447;
-    --fourcms-nav-branch: #23364a;
-    --fourcms-nav-selected: #293f54;
-    --fourcms-nav-active-ink: #ffd478;
-    --fourcms-nav-indicator: #ffd478;
 }
 
 .fourcms-acp {
@@ -454,8 +444,8 @@
 
 /* Keep standard fields on the administration palette. Preserve native
    validation, disabled controls, select arrows and forced-colour overrides. */
-[data-bs-theme="dark"] .fourcms-acp-main :where(.form-control, .form-select):not(:disabled, [readonly]) {
-    background-color: var(--fourcms-acp-canvas);
+.fourcms-acp-main :is(.form-control, .form-select):not(:disabled, [readonly]) {
+    background-color: light-dark(var(--tblr-bg-forms), var(--fourcms-acp-canvas));
 }
 
 .fourcms-acp .fourcms-acp-main :is(.form-control, .form-select):not(:disabled, [readonly], :focus, .is-invalid, .is-valid, [aria-invalid="true"]) {

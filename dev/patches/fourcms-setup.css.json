@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-setup.css",
-  "after": "5086125ff684057c332558d0afc1129b47aa2a24d640fbce11323ec9ab488a1f",
-  "source": "fourcms-setup.css"
+  "after": "7496365e558ac8899fc407cb26c8828318e8584a7dc1d7baaa03a0e0a49dd794",
+  "source": "fourcms-setup.css",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "5086125ff684057c332558d0afc1129b47aa2a24d640fbce11323ec9ab488a1f"
+  ]
 }

@@ -22,6 +22,34 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         await signIn(page, lang);
         const url = base + "images.php?action=modifyimages&l=" + lang;
         await page.goto(url);
+        if (!javaScriptEnabled) {
+            const palette = () => page.evaluate(() => {
+                const color = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
+                return {
+                    mode: document.documentElement.dataset.bsTheme,
+                    canvas: color(".fourcms-acp", "backgroundColor"),
+                    status: color(".fourcms-images-visible", "backgroundColor"),
+                    field: color(".fourcms-images-search .form-control", "backgroundColor"),
+                    select: color(".fourcms-images-search .form-select", "backgroundColor"),
+                    arrow: color(".fourcms-images-search .form-select", "backgroundImage"),
+                };
+            });
+            const dark = await palette();
+            assert.equal(dark.mode, undefined);
+            assert.equal(dark.canvas, "rgb(21, 29, 39)");
+            assert.equal(dark.status, "rgb(25, 60, 53)");
+            assert.equal(dark.field, dark.canvas);
+            assert.equal(dark.select, dark.canvas);
+            await page.emulateMedia({ colorScheme: "light" });
+            const light = await palette();
+            assert.equal(light.mode, undefined);
+            assert.equal(light.canvas, "rgb(242, 244, 246)");
+            assert.equal(light.status, "rgb(224, 243, 233)");
+            assert.notEqual(light.field, dark.field);
+            assert.notEqual(light.select, dark.select);
+            assert.notEqual(light.arrow, dark.arrow);
+            await page.emulateMedia({ colorScheme: colorScheme });
+        }
         const row = find("[data-fourcms-select-row]").first();
         const submit = find(".fourcms-images-results button[type=submit]");
         const advanced = find(".fourcms-images-advanced");

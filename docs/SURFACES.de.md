@@ -140,6 +140,8 @@ Die integrierte Anwendung enthält 14 öffentliche Einstiegsdateien, einen Galer
 
 ### Einrichtung und gemeinsame Zustände
 
+Der Verwaltungsrahmen, der Archivassistent und der Installer folgen der Systemdarstellung, solange das Skript keine gespeicherte Auswahl anwendet oder nicht verfügbar ist. Mit JavaScript stehen System, Hell und Dunkel zur Auswahl. Die CSS-Prüfung deckt Bildliste, Einstellungsfelder und beide Einstiege in die Einrichtung ab.
+
 Beide Archivwege, Quellenwahl, Größenwarnungen, Konflikte und Vergleichsergebnis in `dev/browser/index.php` und `dev/browser-view.php` prüfen. In `install.php` Freischaltung, Voraussetzungen, Medienprüfung, Datenbank- und Administratorformular, Vorschau, Korrektur, Konfigurationsübergabe und Abschluss durchlaufen. Die vier ursprünglichen `update_*`-Skripte bleiben zur Herkunftsdokumentation in der Liste. Sie liegen außerhalb des unterstützten Installationswegs.
 
 Für jede interaktive Ansicht Route, Testbestand, Rolle, Sprache, Fenstergröße, Darstellung, Build, Erwartung und Ergebnis festhalten. Je nach Funktion Gast, Mitglied und Administrator einbeziehen. Deutsch, Englisch und vorhandene spanische Varianten, Tastaturfokus und Rückkehr, Zoom, reduzierte Bewegung, Touch, Bedienung ohne JavaScript, System/Hell/Dunkel sowie schmale bis breite Ansichten prüfen. Leere, einzelne und zahlreiche Einträge, lange Texte, fehlende Vorschau, verweigerten Zugriff, Fehler und Erfolg abdecken. Vertrauliche Host- und Kontodaten aus Bildschirmaufnahmen heraushalten. Vorhandene Prüfungen umfassen `dev/installer_smoke.py`, `dev/tests/browser_integration.py`, Galerienavigation und Darstellung, Kategorielayout, Einstellungssuche und Vorlagenvergleich. Vor Abschluss die tatsächlich geprüften Zustände festhalten.

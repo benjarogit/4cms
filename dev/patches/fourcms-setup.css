@@ -1,43 +1,36 @@
+/* Without a saved mode applied by the script, let the browser follow the OS. */
+:root:not([data-bs-theme]) {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-bs-theme]) .form-select {
+        --tblr-control-select-bg: var(--tblr-control-select-bg-dark);
+    }
+}
+
 .fourcms-setup {
-    --setup-canvas: #edf2f5;
-    --setup-surface: #fdfdfb;
-    --setup-rule: #cdd9e2;
-    --setup-ink: #1d3143;
-    --setup-muted: #4a6274;
+    --setup-canvas: light-dark(#edf2f5, #111d29);
+    --setup-surface: light-dark(#fdfdfb, #1b2a3a);
+    --setup-rule: light-dark(#cdd9e2, #43586b);
+    --setup-ink: light-dark(#1d3143, #ebf3fa);
+    --setup-muted: light-dark(#4a6274, #b7c8d7);
     --setup-accent: #ffd478;
-    --setup-focus: #236087;
-    --setup-action: #234762;
-    --setup-action-hover: #17364f;
-    --setup-action-ink: #f2f7fc;
-    --setup-pass: #26533e;
-    --setup-pass-bg: #e2efe7;
-    --setup-required: #8c323a;
-    --setup-required-bg: #f7e5e6;
-    --setup-advisory: #694b18;
-    --setup-advisory-bg: #f8edcd;
+    --setup-focus: light-dark(#236087, #b6d7f0);
+    --setup-action: light-dark(#234762, #bad1e3);
+    --setup-action-hover: light-dark(#17364f, #d3e2ef);
+    --setup-action-ink: light-dark(#f2f7fc, #172e42);
+    --setup-pass: light-dark(#26533e, #c2e6d3);
+    --setup-pass-bg: light-dark(#e2efe7, #234437);
+    --setup-required: light-dark(#8c323a, #ffd4d6);
+    --setup-required-bg: light-dark(#f7e5e6, #532c36);
+    --setup-advisory: light-dark(#694b18, #ffdf97);
+    --setup-advisory-bg: light-dark(#f8edcd, #493a26);
     --setup-gutter: clamp(1rem, 3vw, 2rem);
     --setup-panel-padding: clamp(1rem, 3vw, 1.5rem);
     min-height: 100vh;
     color: var(--setup-ink);
     background: var(--setup-canvas);
-}
-
-[data-bs-theme="dark"] .fourcms-setup {
-    --setup-canvas: #111d29;
-    --setup-surface: #1b2a3a;
-    --setup-rule: #43586b;
-    --setup-ink: #ebf3fa;
-    --setup-muted: #b7c8d7;
-    --setup-focus: #b6d7f0;
-    --setup-action: #bad1e3;
-    --setup-action-hover: #d3e2ef;
-    --setup-action-ink: #172e42;
-    --setup-pass: #c2e6d3;
-    --setup-pass-bg: #234437;
-    --setup-required: #ffd4d6;
-    --setup-required-bg: #532c36;
-    --setup-advisory: #ffdf97;
-    --setup-advisory-bg: #493a26;
 }
 
 .fourcms-setup-header {

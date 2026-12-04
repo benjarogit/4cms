@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+System appearance without JavaScript
+
+The administration and both setup entry points follow the operating-system appearance before the theme script applies a selection or when it is unavailable. Explicit Light and Dark selections still use the existing control and storage. The administration image list verifies its page background, status colours, field backgrounds and select icon when the system changes without JavaScript. Separate browser checks cover the archive assistant and installer.
+
+The runtime fixtures used PHP 8.4.28 and 8.6.0 with a read-only application root and PHP 8.5.13 with a writable application root. Local evidence · `.local/evidence/acp-system-theme-*`. Screen readers and physical touch devices remain open.
+
 Image editor statistics panel
 
 The visibility and comment selectors stay directly visible. Manual statistics start collapsed and require the existing opt-in. The summary shows when the four values are selected for saving. Errors in the statistics panel reopen it and link the field feedback. A valid opt-in keeps the submitted values visible. The public rating range is described at the rating field. The local browser test opens, closes and inspects the form payload without submitting a live change.

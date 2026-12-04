@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Systemdarstellung ohne JavaScript in Verwaltung und Einrichtung
+
+Die Verwaltung, der Archivassistent und der Installer folgen jetzt der Systemdarstellung, wenn JavaScript nicht verfügbar ist. Dieselben Hell- und Dunkelfarben gelten für Seiten, Navigation, Formularfelder und Bildstatus. Mit JavaScript stehen weiterhin System, Hell und Dunkel zur Auswahl. Die gespeicherte Auswahl bleibt wirksam.
+
+Nach einer Sicherung die Stylesheets von Verwaltung, Einstellungen, Bildliste und Einrichtung gemeinsam aktualisieren. Die Bedienelemente verwenden weiterhin Tabler als Grundlage. Die Browserprüfungen decken beide Systemdarstellungen, gemeinsame Bedienelemente und die ausdrückliche Auswahl ab.
+
 ### Eigener Statistikbereich in der Bildbearbeitung
 
 Sichtbarkeit und Kommentare haben einen eigenen Bereich. Aufrufe, Downloads, Bewertung und Stimmen stehen im zunächst eingeklappten Abschnitt „Statistik und Bewertung“. Ein Hinweis zeigt auch nach dem Zuklappen an, dass alle vier Werte zum Speichern ausgewählt sind. Bei einem Fehler im Statistikbereich öffnet sich der Abschnitt mit einem Hinweis am betroffenen Feld. War die Speicherauswahl gültig, bleiben die eingegebenen Statistikwerte sichtbar. Das Bewertungsfeld erklärt die Skala der öffentlichen Galerie.

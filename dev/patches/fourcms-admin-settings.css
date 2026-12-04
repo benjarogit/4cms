@@ -2,11 +2,7 @@
     max-width: 90rem;
     overflow-wrap: anywhere;
     container-type: inline-size;
-    --tblr-bg-forms: #f7f9fb;
-}
-
-[data-bs-theme="dark"] .fourcms-settings {
-    --tblr-bg-forms: #172330;
+    --tblr-bg-forms: light-dark(#f7f9fb, #172330);
 }
 
 .fourcms-settings-groups {

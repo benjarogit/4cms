@@ -140,6 +140,8 @@ The integrated tree has 14 public entry files, one gallery installer and 22 admi
 
 ### Setup and shared states
 
+The administration shell, archive assistant and installer use the operating-system appearance while the theme script is unavailable or has yet to apply a saved choice. The explicit System, Light and Dark controls remain available with scripts. The CSS check covers the image list, settings controls and the two setup entry pages.
+
 Review both archive routes, source selection, size warnings, conflicts and the comparison result in `dev/browser/index.php` and `dev/browser-view.php`. In `install.php` follow unlock, requirements, media diagnostics, database and administrator form, preview, correction, configuration handoff and completion. The four original `update_*` scripts remain in the file list for provenance. They are outside the supported installation flow.
 
 For every interactive surface record the route, fixture, role, locale, viewport, theme, build, expected outcome and observed result. Include guest, member and administrator where relevant. Check German, English and existing Spanish variants, keyboard focus and return, zoom, reduced motion, touch, script-free fallback, system/light/dark appearance and narrow through wide screens. Check empty, single, crowded, long text, missing preview, denied access, errors and successful completion. Keep sensitive host and account details out of screenshots. Existing checks include `dev/installer_smoke.py`, `dev/tests/browser_integration.py`, the gallery navigation and theme tests, category layout, settings finder and template review. Record the exact tested states before closing an item.
