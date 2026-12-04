@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery availability in the ACP image editor
+
+The list and editor use the same check for the saved active flag, the existence of the assigned album and the same album and media view permissions used by the detail route. The editor shows the saved state even when validation returns a proposed visibility change. The gallery link opens a separate tab and uses the ordinary detail page, with the current account’s access. The text is available in English, German and Spanish. Evidence under `.local/evidence/image-gallery-target-*`.
+
 Returning from the ACP image editor
 
 The image editor adds the current image ID and a fragment to the route associated with the existing search reference. The list treats the ID as a presentation hint and only targets a record already on the authorized results page. If it is absent, the page targets a localized hint between the filters and results. The native fragment works in both layouts and with scripts disabled. The original filter and page size stay in the route, and the existing pagination clamp handles a shortened result set. Evidence under `.local/evidence/image-return-*`.

@@ -4302,7 +4302,20 @@ def check_published_images(request, query, site):
         image_id = re.search(r'name="deleteimages\[\]" value="(\d+)"', card)
         if image_id:
             cards[image_id[1]] = card
-    require({"1911", "1913", "1914"} <= cards.keys(), "The expected image cards are missing from the list.")
+    require({"1911", "1912", "1913", "1914"} <= cards.keys(), "The expected image cards are missing from the list.")
+    require('href="../details.php?image_id=1911' in cards["1911"] and '>Published</span>' in cards["1911"]
+            and 'details.php?' not in cards["1912"] and '>Hidden</span>' in cards["1912"]
+            and 'action=editimage&amp;image_id=1912' in cards["1912"],
+            "Published and hidden media did not expose their corresponding gallery and edit actions.")
+    query("UPDATE fixture_images SET cat_id=0 WHERE image_id=1914;")
+    try:
+        _, orphan, _ = request(route + "?action=findimages&image_id=1914")
+        _, orphan_editor, _ = request(route + "?action=editimage&image_id=1914")
+        require(all("Gallery page unavailable" in page and "details.php?image_id=1914" not in page
+                    for page in [orphan, orphan_editor]),
+                "A published record with no category offered a broken gallery action.")
+    finally:
+        query("UPDATE fixture_images SET cat_id=1992 WHERE image_id=1914;")
     require(re.search(r'<data value="3\.50?">3\.50? / 5</data>', cards["1911"]) and 'Votes 6</small>' in cards["1911"],
             "The image list did not show the correct rating and vote count.")
     require('Not yet rated' in cards["1913"] and '<data ' not in cards["1913"]
@@ -5054,6 +5067,13 @@ def check_published_image_edit(request, query, site, web, read_only):
             "The image editor did not start with manual statistics collapsed and unselected.")
     require(len(re.findall(r'type="checkbox" id="image-edit-image_(?:active|allow_comments)"', default_editor)) == 2,
             "The image editor did not render independent visibility and comment checkboxes.")
+    require('href="../details.php?image_id=1911" target="_blank" rel="noopener"' in default_editor
+            and request("/details.php?image_id=1911")[0] == 200,
+            "The gallery action did not resolve to the saved published detail.")
+    status, rejected_publication, _ = request(update, form | {"image_active": "0", "image_date": "2025-02-31"})
+    require(status == 422 and 'href="../details.php?image_id=1911"' in rejected_publication
+            and request("/details.php?image_id=1911")[0] == 200,
+            "An unsaved visibility change altered the gallery action or public availability.")
     source_list = request(route + "?action=findimages&image_name=Panorama&limitnumber=3")[1]
     match = re.search(r'href="([^"]*action=editimage&amp;image_id=1911&amp;source=[a-f0-9]{32})"', source_list)
     require(match, "The edit link did not identify its originating search.")
@@ -5157,10 +5177,12 @@ def check_published_image_edit(request, query, site, web, read_only):
             and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
                       "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
             "Image editing failed to preserve literal fields, ignore client paths or update the search index.")
-    saved_trail, _ = acp_trail(request(linked_editor)[1])
+    hidden_editor = request(linked_editor)[1]
+    saved_trail, _ = acp_trail(hidden_editor)
     require(parse_qs(urlsplit(saved_trail[-1][1]).query).get("limitnumber") == ["3"],
             "Saving a published image lost the source page size.")
-    require(request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] in (302, 303),
+    require('details.php?image_id=1911' not in hidden_editor and '>Hidden</span>' in hidden_editor
+            and request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] in (302, 303),
             "Clearing image visibility in the ACP still left the public detail directly reachable.")
     require(request(update, form | {"image_name": "Old form"})[0] == 409,
             "An outdated image form overwrote current values.")

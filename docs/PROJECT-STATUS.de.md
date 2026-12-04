@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Galerieverfügbarkeit in der ACP-Bildbearbeitung · PHP 8.4.28, 8.5.13 und 8.6.0 prüften veröffentlichte und ausgeblendete Bilder, Einträge ohne Album, eine abgelehnte Änderung der Sichtbarkeit und die Galeriedetailseite nach einer gespeicherten Änderung. Chromium und Firefox öffneten die gespeicherte Galerieseite aus dem Editor und behielten den Entwurf bei Breiten von 320 bis 1440 Pixeln. Bei 320 Pixeln wurden die nativen Bedienelemente ohne JavaScript geprüft. Nachweise unter `.local/evidence/image-gallery-target-*`.
+
 - Rückweg aus der ACP-Bildbearbeitung · PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Rückkehr zur ursprünglichen Ergebnisseite nach einer anderen Suche, nach Formularprüfung, nach dem Speichern sowie den Hinweis, wenn das Bild aus dem Filter fällt. Galerie und Bildbearbeitung wurden auf allen drei Versionen geprüft. Chromium und Firefox prüften den Rückweg per Tastatur in Liste und Raster sowie das native Sprungziel bei 320 Pixeln. Im schmalen Chromium ohne JavaScript bringt der nächste Tab-Schritt den Eintrag ins Sichtfeld. Nachweise unter `.local/evidence/image-return-*`.
 
 - Stichwort-Eingabe · Chromium und Firefox prüften Hinzufügen, Rückmeldungen zu bereits vorhandenen und entfernten Begriffen, eingefügte Werte, Texteingabemethoden, Entfernen während laufender Eingabe, Zurücksetzen und das einfache Textfeld bei 320, 918 und 1440 Pixeln. Geprüft wurden Bildbearbeitung, Stapel, Freischaltung, öffentlicher Upload und die Bearbeitung eigener Medien. PHP 8.4.28, 8.5.13 und 8.6.0 prüften Galerie, Speicherung und Suchindex. Nachweise unter `.local/evidence/keyword-actions-*`.

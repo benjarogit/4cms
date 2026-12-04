@@ -24,7 +24,7 @@ function fourcmsImagesViewCopy(): array
             'date_format' => 'YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS',
             'range' => 'Bilder %d–%d von %d', 'page' => 'Seite %d von %d', 'previous' => 'Vorherige Seite',
             'select' => 'Bild auswählen', 'select_all' => 'Alle auf dieser Seite auswählen', 'delete_selected' => 'Ausgewählte Bilder löschen …', 'clear_selected' => 'Auswahl aufheben',
-            'published' => 'Sichtbar', 'hidden' => 'Ausgeblendet', 'owner' => 'Hochgeladen von',
+            'owner' => 'Hochgeladen von',
             'available' => 'Datei verfügbar', 'missing' => 'Datei fehlt', 'reference' => 'Dateiverweis',
             'media_file' => 'Mediendatei',
             'unrated' => 'Noch keine Bewertungen', 'rating_outside' => 'Außerhalb der Skala',
@@ -44,7 +44,7 @@ function fourcmsImagesViewCopy(): array
             'date_format' => 'YYYY-MM-DD o YYYY-MM-DD HH:MM:SS',
             'range' => 'Imágenes %d–%d de %d', 'page' => 'Página %d de %d', 'previous' => 'Página anterior',
             'select' => 'Seleccionar imagen', 'select_all' => 'Seleccionar todas en esta página', 'delete_selected' => 'Eliminar imágenes seleccionadas …', 'clear_selected' => 'Quitar selección',
-            'published' => 'Visible', 'hidden' => 'Oculta', 'owner' => 'Subida por',
+            'owner' => 'Subida por',
             'available' => 'Archivo disponible', 'missing' => 'Archivo ausente', 'reference' => 'Referencia a archivo',
             'media_file' => 'Archivo multimedia',
             'unrated' => 'Sin valoraciones', 'rating_outside' => 'Fuera de la escala',
@@ -64,7 +64,7 @@ function fourcmsImagesViewCopy(): array
             'date_format' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM:SS',
             'range' => 'Images %d–%d of %d', 'page' => 'Page %d of %d', 'previous' => 'Previous page',
             'select' => 'Select image', 'select_all' => 'Select all on this page', 'delete_selected' => 'Delete selected images …', 'clear_selected' => 'Clear selection',
-            'published' => 'Visible', 'hidden' => 'Hidden', 'owner' => 'Uploaded by',
+            'owner' => 'Uploaded by',
             'available' => 'File available', 'missing' => 'File missing', 'reference' => 'File reference',
             'media_file' => 'Media file',
             'unrated' => 'Not yet rated', 'rating_outside' => 'Outside the rating scale',
@@ -121,7 +121,7 @@ function fourcmsImagesResult(array $row, array $copy, ?string $source, bool $isR
     $name = (string) $row['image_name'];
     $preview = $row['preview'] ?? null;
     $media = $row['media_state'];
-    $published = (int) $row['image_active'] === 1;
+    [$galleryState, $galleryRoute] = fourcmsImagesGalleryDestination($row, $row['category_name'] !== null);
     $date = (int) $row['image_date'];
     $votes = (int) $row['image_votes'];
     $rating = (float) $row['image_rating'];
@@ -136,9 +136,15 @@ function fourcmsImagesResult(array $row, array $copy, ?string $source, bool $isR
             <span class="fourcms-images-no-preview"><?= $escape($copy['no_preview']) ?></span>
         <?php endif; ?>
         <div class="fourcms-images-result-content">
-            <h3><a href="<?= fourcmsImagesHref('../details.php?' . URL_IMAGE_ID . '=' . $id) ?>"><?= $escape($name) ?></a></h3>
+            <h3>
+                <?php if ($galleryRoute !== null): ?>
+                    <a href="<?= fourcmsImagesHref($galleryRoute) ?>"><?= $escape($name) ?></a>
+                <?php else: ?>
+                    <?= $escape($name) ?>
+                <?php endif; ?>
+            </h3>
             <p class="fourcms-images-status">
-                <span class="badge <?= $published ? 'fourcms-images-visible' : '' ?>"><?= $escape($copy[$published ? 'published' : 'hidden']) ?></span>
+                <span class="badge <?= $galleryRoute !== null ? 'fourcms-images-visible' : '' ?>"><?= $escape($galleryState) ?></span>
                 <span class="badge <?= $media === 'missing' ? 'fourcms-images-missing' : '' ?>"><?= $escape($copy[$media]) ?></span>
                 <span class="text-secondary">ID <?= $id ?></span>
             </p>

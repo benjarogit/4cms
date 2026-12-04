@@ -18,7 +18,8 @@ function fourcmsImageEditViewCopy(): array
             'files' => 'Dateien', 'current' => 'Aktuelle Datei', 'replacement' => 'Datei ersetzen',
             'reference' => 'Dateiverweis', 'reference_hint' => 'Alternativ zum Hochladen einer Ersatzdatei.',
             'keywords_hint' => 'Trenne Schlüsselwörter durch Kommas.',
-            'remove_thumb' => 'Aktuelles Vorschaubild entfernen', 'visible' => 'In der Galerie sichtbar',
+            'remove_thumb' => 'Aktuelles Vorschaubild entfernen', 'visible' => 'In der Galerie veröffentlichen',
+            'open_gallery' => 'Galerieseite in neuem Tab öffnen',
             'visible_hint' => 'Die Zugriffsrechte des Albums gelten weiterhin.',
             'comments_hint' => 'Ohne Häkchen blendet die Galerie die Diskussion aus.',
             'visibility_save' => 'Beide Einstellungen werden erst beim Speichern übernommen.',
@@ -34,7 +35,8 @@ function fourcmsImageEditViewCopy(): array
             'files' => 'Archivos', 'current' => 'Archivo actual', 'replacement' => 'Reemplazar archivo',
             'reference' => 'Referencia a archivo', 'reference_hint' => 'Alternativa a subir un archivo de reemplazo.',
             'keywords_hint' => 'Separa las palabras clave con comas.',
-            'remove_thumb' => 'Eliminar la miniatura actual', 'visible' => 'Visible en la galería',
+            'remove_thumb' => 'Eliminar la miniatura actual', 'visible' => 'Publicar en la galería',
+            'open_gallery' => 'Abrir la página de galería en otra pestaña',
             'visible_hint' => 'Los permisos del álbum siguen aplicándose.',
             'comments_hint' => 'Al desmarcar la casilla, la galería oculta la conversación.',
             'visibility_save' => 'Los cambios se aplican al guardar.',
@@ -50,7 +52,8 @@ function fourcmsImageEditViewCopy(): array
             'files' => 'Files', 'current' => 'Current file', 'replacement' => 'Replace file',
             'reference' => 'File reference', 'reference_hint' => 'An alternative to uploading a replacement file.',
             'keywords_hint' => 'Separate keywords with commas.',
-            'remove_thumb' => 'Remove current thumbnail', 'visible' => 'Visible in the gallery',
+            'remove_thumb' => 'Remove current thumbnail', 'visible' => 'Publish in the gallery',
+            'open_gallery' => 'Open gallery page in a new tab',
             'visible_hint' => 'The album’s access rules still apply.',
             'comments_hint' => 'Clearing this checkbox hides the discussion in the gallery.',
             'visibility_save' => 'Both settings take effect when you save.',
@@ -151,6 +154,7 @@ function fourcmsImageEditRender(
     $copy = fourcmsImageEditViewCopy();
     $id = (int) $row['image_id'];
     $back = fourcmsImagesBack($source, $id);
+    [$galleryState, $galleryRoute] = fourcmsImagesGalleryDestination($row, isset($categories[(int) $row['cat_id']]));
     $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
     $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
     $thumbError = $errors['delete_thumb_file'] ?? null;
@@ -166,7 +170,15 @@ function fourcmsImageEditRender(
     ]);
     ?>
     <div class="fourcms-image-edit">
-        <p class="text-secondary mb-0">ID <?= $id ?></p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <p class="d-flex flex-wrap align-items-center gap-2 text-secondary mb-0">
+                <span>ID <?= $id ?></span>
+                <span class="badge"><?= $escape($galleryState) ?></span>
+            </p>
+            <?php if ($galleryRoute !== null): ?>
+                <a class="btn" href="<?= fourcmsImagesHref($galleryRoute) ?>" target="_blank" rel="noopener"><?= $escape($copy['open_gallery']) ?></a>
+            <?php endif; ?>
+        </div>
         <?php if ($notice !== null && $notice !== ''): ?>
             <p class="alert alert-info mb-0" role="status"><?= $escape($notice) ?></p>
         <?php endif; ?>

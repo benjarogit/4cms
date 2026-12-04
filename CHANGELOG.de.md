@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Galerieseiten aus der Bildverwaltung gezielt öffnen
+
+Die Bildliste verlinkt den Titel mit der Galerie, wenn der gespeicherte Eintrag für das aktuelle Administratorkonto erreichbar ist. Ausgeblendete Bilder und Einträge ohne erreichbare Galerieseite bleiben bearbeitbar. Der Editor zeigt den gespeicherten Veröffentlichungsstand und öffnet die verfügbare Galerieseite in einem separaten Tab. Der Entwurf bleibt dadurch offen. In der Galerie gelten weiterhin die Albumrechte. Bildliste, gemeinsamen Bildhelfer und Editoransicht zusammen aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Zum bearbeiteten Bild im ACP zurückkehren
 
 Der Navigationspfad und „Abbrechen“ führen zum Bild auf der ursprünglichen Ergebnisseite zurück, auch nach dem Speichern. Der Eintrag ist umrandet und Tab führt direkt zu seiner Auswahl. Wenn das Bild nach der Bearbeitung aus den Ergebnissen fällt, bleiben die Filter erhalten. Ein Hinweis erklärt, warum das Bild auf der aufgerufenen Seite fehlt. Liste und Raster nutzen dasselbe Sprungziel. Bildliste, Bearbeitungsansicht und Stylesheet gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

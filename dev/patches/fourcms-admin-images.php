@@ -11,6 +11,24 @@ function fourcmsImagesHref(string $route): string
     return fourcmsAdminEscape($site_sess->url($route, '&'));
 }
 
+function fourcmsImagesGalleryDestination(array $row, bool $hasCategory): array
+{
+    global $config;
+    $labels = match ($config['language_dir'] ?? '') {
+        'deutsch' => ['Veröffentlicht', 'Ausgeblendet', 'Galerieseite nicht verfügbar'],
+        'spanish' => ['Publicada', 'Oculta', 'Página de galería no disponible'],
+        default => ['Published', 'Hidden', 'Gallery page unavailable'],
+    };
+    if ((int) $row['image_active'] !== 1) {
+        return [$labels[1], null];
+    }
+    $category = (int) $row['cat_id'];
+    if (!$hasCategory || !check_permission('auth_viewcat', $category) || !check_permission('auth_viewimage', $category)) {
+        return [$labels[2], null];
+    }
+    return [$labels[0], '../details.php?' . URL_IMAGE_ID . '=' . (int) $row['image_id']];
+}
+
 function fourcmsImagesRoute(array $filters, int $page): string
 {
     $values = array_filter($filters, static fn (string $value): bool => $value !== '');

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Galerieverfügbarkeit in der ACP-Bildbearbeitung
+
+Liste und Editor prüfen den gespeicherten Veröffentlichungsstatus, das Vorhandensein des zugewiesenen Albums und dieselben Album- und Medienrechte wie die Galeriedetailseite. Der Editor zeigt den gespeicherten Stand auch dann, wenn das Formular eine vorgeschlagene Änderung wegen eines Eingabefehlers erneut anzeigt. Der Galerielink öffnet die reguläre Detailseite mit den Rechten des aktuellen Kontos in einem separaten Tab. Die Texte stehen auf Deutsch, Englisch und Spanisch zur Verfügung. Nachweise unter `.local/evidence/image-gallery-target-*`.
+
 Rückweg aus der ACP-Bildbearbeitung
 
 Der Bildeditor ergänzt den Rückweg zur bestehenden Suche um die aktuelle Bild-ID und ein Sprungziel. Die Bildliste nutzt die ID für die Anzeige und markiert einen Eintrag nur, wenn er auf der erlaubten Ergebnisseite bereits enthalten ist. Fehlt er, führt das Sprungziel zu einem übersetzten Hinweis zwischen den Filtern und den Ergebnissen. Das funktioniert in beiden Ansichten und ohne JavaScript. Filter und Seitenlänge bleiben erhalten. Wenn die Ergebnisse weniger Seiten füllen, endet der Rückweg auf der letzten verfügbaren Seite. Nachweise unter `.local/evidence/image-return-*`.

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery availability in the ACP image editor · PHP 8.4.28, 8.5.13 and 8.6.0 checked published, hidden and orphaned records, a rejected visibility change and the public detail after a saved change. Chromium and Firefox opened the saved gallery page from the editor and retained the draft at widths from 320 to 1440 pixels. The 320-pixel check used native controls without scripts. Evidence under `.local/evidence/image-gallery-target-*`.
+
 - ACP image editor return · PHP 8.4.28, 8.5.13 and 8.6.0 verified return to the original page after an intervening search, validation, saving and the hint for a result that leaves the search. The gallery and published-image editor checks ran on all three versions. Chromium and Firefox checked keyboard return in list and grid, including the native target at 320 pixels. In narrow Chromium with scripts disabled, the next Tab brings the selected result into view. Evidence under `.local/evidence/image-return-*`.
 
 - Keyword entry controls · Chromium and Firefox checked Add, duplicate and removal feedback, pasted values, composed text, removal during composition, reset and the plain textarea at 320, 918 and 1440 pixels. Checks span published image editing, batch entry, pending media, public uploads and contributor editing. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the gallery, keyword persistence and contributor search index. Evidence under `.local/evidence/keyword-actions-*`.

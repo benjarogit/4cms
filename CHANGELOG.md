@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show where an image can be opened from the ACP
+
+The image list links titles to the gallery when the saved record has a reachable detail page for the current administrator. Hidden images and records whose gallery page is unavailable remain editable. The editor displays the saved publication state and opens an available gallery page in a separate tab, so the draft stays open. Album access rules still govern gallery visits. Update the image list, shared image helper and editor view together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Return to the edited image in the ACP
 
 The editor’s breadcrumb and Cancel return to the image on its originating results page, including after saving. An outline marks the result, and the next Tab reaches its selection control. When an edit changes the match, the original filters stay in place and the results explain why the image is absent from the returned page. Both list and grid use the same return target. Update the image list, editor view and list stylesheet together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

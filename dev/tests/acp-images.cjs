@@ -22,6 +22,23 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         await signIn(page, lang);
         const url = base + "images.php?action=modifyimages&l=" + lang;
         await page.goto(url);
+        const published = find(".fourcms-images-result").filter({has: find(".fourcms-images-visible")}).first();
+        const galleryUrl = new URL(await published.locator("h3 a").getAttribute("href"), url);
+        await published.locator('.fourcms-images-row-actions a[href*="action=editimage"]').press("Enter");
+        const galleryLink = find('.fourcms-image-edit a[target="_blank"][rel="noopener"]');
+        assert.equal(new URL(await galleryLink.getAttribute("href"), page.url()).href, galleryUrl.href);
+        const draft = find("#image-edit-image_name");
+        await draft.fill("Unsaved browser fixture");
+        const [gallery] = await Promise.all([page.waitForEvent("popup"), galleryLink.press("Enter")]);
+        try {
+            await gallery.waitForURL(galleryUrl.href);
+            assert(await gallery.locator(".fourcms-gallery-detail").isVisible());
+            assert(!await gallery.getByRole("heading", {name: "Unsaved browser fixture"}).count());
+            assert.equal(await draft.inputValue(), "Unsaved browser fixture");
+        } finally {
+            await gallery.close();
+            await page.goto(url);
+        }
         if (!javaScriptEnabled) {
             const palette = () => page.evaluate(() => {
                 const color = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
