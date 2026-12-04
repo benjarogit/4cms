@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Galerie-Cache im ACP warten
+
+Der vorhandene Plugin-Einstieg verwendet weiterhin seine bisherige Anmeldung. Das neue Modul prüft die Anfragemethode und verwendet den CSRF-Schutz des ACP. Es zählt und entfernt reguläre Dateien aus den sieben Standardgruppen für Seiten und Galeriedaten, einschließlich der Dateinamen mit Richtlinienversion. Nach einer 303-Weiterleitung erscheint das Ergebnis einmalig. Durch Galerieaufrufe neu erzeugte Dateien stehen im aktuellen Bestand, während die Meldung den Ausgang dieser Aktion zeigt. Jede Installation braucht einen eigenen `$cache_path`. Die Standarddateinamen enthalten keine Installationskennung. Unbekannte Einträge und symbolische Links bleiben erhalten. Nachweise unter `.local/evidence/acp-cache-*`.
+
 Fehler je Upload-Datei in ACP und Galerie
 
 Die gemeinsame Funktion meldet PHPs `UPLOAD_ERR_INI_SIZE` am zugehörigen Feld und liest die angezeigte Grenze aus `upload_max_filesize`. Die vorhandenen Tabs der ACP-Stapelanlage zeigen den ersten fehlerhaften Eintrag. Die Bearbeitung prüft Ersatzdateien vor Änderungen an gespeicherten Medien und berücksichtigt das ausdrückliche Löschen einer Vorschau. Die Galerie verknüpft Fehlerbeschreibungen über `aria-describedby` mit dem Eingabefeld. PHP-Anfragelimit, Galerieregeln und weitere Uploadfehler verwenden ihre jeweiligen Prüfungen. Nachweise unter `.local/evidence/upload-file-limit-*`.

@@ -1,0 +1,13 @@
+{
+  "path": "admin/plugins/clear_cache.php",
+  "after": "7cdc6a5a20c4784820e806f368e75a420ad3bf3eed65fd31a4d258a08f02c582",
+  "inputs": {
+    "4a50a716cdba23adf6b7c1eef1a1b056c9cfd0c92583a23e289acd0aaa1b306c": [
+      {
+        "offset": 1760,
+        "length": 813,
+        "text": "\n\nrequire ROOT_PATH . 'admin/fourcms-admin-cache.php';\n"
+      }
+    ]
+  }
+}

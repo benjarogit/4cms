@@ -2582,6 +2582,69 @@ def check_dashboard(request, query, site):
     print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
 
 
+def check_admin_cache(request, web):
+    route = "/admin/plugins/clear_cache.php"
+    directory = "/var/www/html/cache"
+
+    def cache_command(command):
+        return execute(["docker", "exec", web, "sh", "-ec", 'cd "$1"; ' + command, "cache", directory]).strip()
+
+    initial = request(route)
+    baseline = re.search(r'data-cache-count>([0-9]+)</dd>', initial[1])
+    require(initial[0] == 200 and baseline, "The fixture cache was unavailable before seeding it.")
+    expected = int(baseline[1]) + 2
+    directory_mode = cache_command("stat -c %a .")
+    cache_command("touch page.rss.policy2.123456.images.0.0.10 data.auth_and_info.123456 .fixture-hidden; "
+                  "printf fixture > fixture-note.txt; mkdir data.dropdown_selfjump.123456; "
+                  "ln -s fixture-note.txt page.index.policy2.123456")
+
+    def clear(token):
+        status, _, location = request(route, {"action": "clearcache", "__csrf": token}, header="location")
+        require(status == 303 and urlsplit(urljoin(route, location)).path == route,
+                "The cache action did not return to its status page.")
+        return request(route)[1]
+
+    try:
+        status, page, cache = request(route)
+        token = FormValue("__csrf", page).value
+        count = re.search(r'data-cache-count>([0-9]+)</dd>', page)
+        require(status == 200 and "no-store" in cache and token and count and int(count[1]) == expected
+                and 'id="gallery-cache-heading"' in page and directory not in page,
+                f"The cache overview did not identify the {expected} managed files (HTTP {status}, "
+                f"count {count[1] if count else 'missing'}, form token {bool(token)}).")
+        require(request(route + "?action=clearcache")[0] == 405
+                and request(route, {"action": "clearcache"})[0] == 403
+                and request("/admin/fourcms-admin-cache.php")[0] == 404
+                and 'id="gallery-cache-heading"' not in request(route, jar="/tmp/cache-guest.cookies")[1]
+                and "verified" == cache_command("test -f page.rss.policy2.123456.images.0.0.10; "
+                                               "test -f data.auth_and_info.123456; echo verified"),
+                "An unauthorised or read-only request accessed the clear action.")
+
+        cache_command("chmod 0555 .")
+        partial = clear(token)
+        require("Cache files removed: 0." in partial and f"Cache files that could not be removed: {expected}." in partial
+                and f'data-cache-count>{expected}</dd>' in partial,
+                "An unwritable directory reported a successful cache clear.")
+        cache_command("chmod 0777 .")
+        receipt = clear(FormValue("__csrf", partial).value)
+        require(f"Cache files removed: {expected}." in receipt and 'data-cache-count>0</dd>' in receipt
+                and "There are no gallery cache files." in receipt and "Cache files removed:" not in request(route)[1]
+                and "verified" == cache_command("test ! -e page.rss.policy2.123456.images.0.0.10; "
+                                               "test ! -e data.auth_and_info.123456; test -f .fixture-hidden; "
+                                               "test -L page.index.policy2.123456; test -d data.dropdown_selfjump.123456; "
+                                               'test "$(cat fixture-note.txt)" = fixture; echo verified'),
+                "The clear action claimed the wrong outcome or touched an unmanaged entry.")
+        cache_command("chmod 0000 .")
+        status, missing, _ = request(route)
+        require(status == 503 and "The cache directory is unavailable." in missing and 'data-cache-count' not in missing,
+                "An unreadable cache directory appeared to be empty and available.")
+    finally:
+        cache_command(f"chmod {int(directory_mode)} .; "
+                      "rm -f -- page.rss.policy2.123456.images.0.0.10 data.auth_and_info.123456 "
+                      ".fixture-hidden fixture-note.txt page.index.policy2.123456; rmdir data.dropdown_selfjump.123456")
+    print("ACP cache inventory, protected POST, partial and exact clearance passed.")
+
+
 def check_admin_runtime(request, query, web, password):
     route = "/admin/phpinfo.php"
     version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
@@ -5898,6 +5961,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             check_public_postcard(request, query, web, site)
         check_dashboard(request, query, site)
         check_admin_runtime(request, query, web, admin_password)
+        check_admin_cache(request, web)
         check_admin_stats(request, query)
         check_admin_templates(request, site, web, read_only)
         check_image_review(request, query, site, read_only)

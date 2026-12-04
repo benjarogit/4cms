@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-cache.php",
+  "after": "1a4e0a8900be4585270d23b162e5b6bba339a1937706bf2bcb1d9cee26f5810b",
+  "source": "fourcms-admin-cache.php",
+  "createIfMissing": true
+}

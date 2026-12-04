@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP gallery cache maintenance
+
+The existing plugin entry retains its original authentication bootstrap. The new module checks the request method and uses the ACP CSRF protection. It counts and clears regular files from the seven stock page and data groups, including the policy-versioned forms of their names. The result appears once after a 303 redirect. Files recreated by gallery traffic appear in the current inventory, while the receipt shows the outcome of that operation. Use one `$cache_path` per installation. The stock names have no installation identifier. The tool leaves unidentified entries and symbolic links untouched. Evidence under `.local/evidence/acp-cache-*`.
+
 Per-file upload errors in ACP and gallery
 
 The shared helper reports PHP's `UPLOAD_ERR_INI_SIZE` on the corresponding field and derives the displayed limit from `upload_max_filesize`. The ACP batch marks the first invalid entry using its existing tabs. The editor checks the replacement before changing stored media and honors an explicit preview deletion. Gallery errors use descriptions linked to their input with `aria-describedby`. PHP request limits, local gallery rules and other upload errors keep their own checks. Evidence under `.local/evidence/upload-file-limit-*`.

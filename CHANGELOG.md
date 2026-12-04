@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Cache maintenance in the ACP
+
+The cache page shows the current caching setting and the number of recognized gallery cache files. Clear is a protected action on this page. The receipt reports how many files were removed and how many could not be removed. The action covers standard 4images page and category-data cache entries. Unmanaged files, hidden entries, directories and symbolic links are preserved. Update the cache entry and its ACP module together. Use a separate cache directory for each installation. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show the PHP file limit next to the affected upload field
 
 When PHP rejects a single file, the gallery upload and the ACP batch and editor name the exact server limit beside the image or preview input. The batch opens the first entry with errors. Typed details stay in the form. Rejected replacements leave saved files intact. Explicit preview removal still follows the existing edit workflow. Update the upload handlers, gallery template and built stylesheet together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

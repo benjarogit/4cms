@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Cache-Wartung im ACP
+
+Die Cache-Seite zeigt, ob die Zwischenspeicherung aktiv ist und wie viele Galeriedateien sie erkannt hat. Das Leeren erfolgt über eine geschützte Aktion auf dieser Seite. Das Ergebnis nennt die Anzahl entfernter Dateien und fehlgeschlagener Löschungen. Erfasst werden die regulären Cachedateien von 4images für Seiten und Kategoriedaten. Andere Dateien, versteckte Einträge, Verzeichnisse und symbolische Links bleiben erhalten. Cache-Einstieg und ACP-Modul gemeinsam aktualisieren. Jede Installation benötigt ein eigenes Cache-Verzeichnis. Es ist keine Datenbankänderung erforderlich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### PHP-Dateilimit am betroffenen Upload-Feld anzeigen
 
 Lehnt PHP eine einzelne Datei wegen ihrer Größe ab, nennen Galerie-Upload, ACP-Stapelanlage und Bildbearbeitung die genaue Servergrenze am Bild- oder Vorschaufeld. Der Stapel öffnet den ersten fehlerhaften Eintrag. Texteingaben bleiben erhalten. Abgelehnte Ersatzdateien verändern gespeicherte Dateien nicht. Das ausdrückliche Löschen einer Vorschau folgt weiterhin dem vorhandenen Bearbeitungsablauf. Upload-Handler, Galerievorlage und gebaute CSS-Datei gemeinsam aktualisieren. Es ist keine Datenbankänderung erforderlich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

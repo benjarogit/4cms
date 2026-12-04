@@ -84,6 +84,10 @@ Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen F
 
 Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
 
+**Wartung · Galerie-Cache**
+
+Die Übersicht zeigt den betroffenen Cache, den Aktivierungszustand, die Zahl erkannter Dateien und die ausdrückliche Aktion zum Leeren. Sie behandelt leere, fehlende und nicht beschreibbare Verzeichnisse und zeigt anschließend das Ergebnis. Gestaltung und Bedienung nutzen die vorhandenen ACP-Statusanzeigen und Schaltflächen. Der direkte Vergleich mit der Cache-Wartung im CrozzTube- und WoltLab-ACP steht aus.
+
 **Bilder hochladen · Größenfehler je Datei**
 
 ACP und Galerie zeigen das PHP-Limit neben der betroffenen Dateiauswahl. Die vorhandenen Stapel-Tabs öffnen den ersten fehlerhaften Eintrag. Die Galerie setzt ihre Fehlerfarbe ein und verknüpft den Hinweis mit dem Feld. Entsprechende Fehler bei Bild- und Vorschauersatz in den ACP- und öffentlichen Referenzen sind noch zu prüfen.
@@ -295,7 +299,8 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ~ admin/index.php  login
     ↳ admin/admin_global.php
 ~ admin/phpinfo.php  –
-= admin/plugins/clear_cache.php  clearcache
+~ admin/plugins/clear_cache.php  clearcache
+    ↳ admin/fourcms-admin-cache.php
 = admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
 = admin/plugins/migrate_keywords.php  migratekeywords
 = admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex intro
@@ -404,22 +409,22 @@ admin/settings.php
   global.php
 
 + admin/
-  fourcms-admin-account-view.php fourcms-admin-account.php fourcms-admin-categories-view.php
-  fourcms-admin-categories.css fourcms-admin-categories.js fourcms-admin-categories.php
-  fourcms-admin-category-delete.php fourcms-admin-comments-view.php fourcms-admin-comments.css
-  fourcms-admin-comments.js fourcms-admin-comments.php fourcms-admin-dashboard.css
-  fourcms-admin-dashboard.php fourcms-admin-groups-store.php fourcms-admin-groups-view.php
-  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.js
-  fourcms-admin-image-create.php fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
-  fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
-  fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
-  fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-raster.php
-  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-runtime.php
-  fourcms-admin-settings-view.php fourcms-admin-settings.css fourcms-admin-settings.js
-  fourcms-admin-settings.php fourcms-admin-shell.php fourcms-admin-stats-view.php
-  fourcms-admin-stats.php fourcms-admin-templates-view.php fourcms-admin-templates.js
-  fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
-  fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
+  fourcms-admin-account-view.php fourcms-admin-account.php fourcms-admin-cache.php
+  fourcms-admin-categories-view.php fourcms-admin-categories.css fourcms-admin-categories.js
+  fourcms-admin-categories.php fourcms-admin-category-delete.php fourcms-admin-comments-view.php
+  fourcms-admin-comments.css fourcms-admin-comments.js fourcms-admin-comments.php
+  fourcms-admin-dashboard.css fourcms-admin-dashboard.php fourcms-admin-groups-store.php
+  fourcms-admin-groups-view.php fourcms-admin-groups.php fourcms-admin-image-create-view.php
+  fourcms-admin-image-create.js fourcms-admin-image-create.php fourcms-admin-image-delete-view.php
+  fourcms-admin-image-delete.php fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css
+  fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
+  fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
+  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
+  fourcms-admin-runtime.php fourcms-admin-settings-view.php fourcms-admin-settings.css
+  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
+  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
+  fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
+  fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
   fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
   fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
   fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css
