@@ -2,6 +2,8 @@
 
 [English](SURFACES.md) · [Funktionsumfang des Originals](INVENTORY.de.md) · [Laufzeitnachweise](PROJECT-STATUS.de.md)
 
+Der Kategoriebaum zeigt eine Linie zum Einfügen und einen Rahmen zum Verschachteln. Vorbild sind Atlassians getrennte Markierungen für Einfüge- und Gruppenziele. Adobes Baumbeispiel zeigt, wie wichtig ein eindeutiges Ziel bei der Tastaturbedienung ist. In 4cms öffnet der Griff oder das Aktionsmenü den Dialog, der den neuen Pfad vor dem Speichern zeigt. [Atlassian Drag-and-drop](https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines/) · [Adobe React Aria Tree](https://react-aria.adobe.com/Tree)
+
 Dieses Verzeichnis hilft bei Planung und Prüfung von Änderungen an der integrierten Anwendung. Jede Zeile der Quellliste benennt einen Prüfgegenstand. Eine vorhandene Datei, eine geänderte Prüfsumme und ein erfolgreicher HTTP-Test belegen jeweils unterschiedliche Dinge. Die Bedienqualität einer Seite bleibt gesondert zu prüfen.
 
 ## Gestaltungsprüfung je Funktion
@@ -58,7 +60,7 @@ Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl
 
 - CrozzTube-ACP, Content (`/admin/content`). Die befüllte Liste bündelt Auswahl, Vorschau, Titel und Sichtbarkeit. Jede Zeile hat eigene Aktionen. „More Filters“ hält selten benötigte Kriterien aus der Hauptsuche heraus. Der Einstieg erfolgte über Reports (`/admin/reports`).
 - WoltLab-ACP, Inhalt → Medien (`/acp/index.php?media-list/`). Hochladen ist eine Seitenaktion. Der Filter öffnet einen Dialog mit paarweise angeordneten Grenzwerten. Die lokale Liste war leer. Befüllte WoltLab-Zeilen und ihre Aktionen bleiben ungeprüft.
-- 4cms-ACP, Bilder bearbeiten (`/admin/images.php?action=modifyimages`). Bearbeiten bleibt direkt erreichbar. Dateinamen und die Löschprüfung liegen bei den Zeilenaktionen. Zusammengehörige Grenzwerte stehen paarweise und behalten die strikte Größer- und Kleiner-Bedingung. Aufklappbare Bereiche lassen die Ergebnisse erreichbar und funktionieren ohne Skripte. Die Kennzahlen der Übersicht würden hier Platz für die Treffer beanspruchen.
+- 4cms-ACP, Bilder bearbeiten (`/admin/images.php?action=modifyimages`). Stift und Papierkorb führen direkt zu Bearbeitung und Löschprüfung. In der Rasteransicht liegen beide am Vorschaubild. Auf breiten Ansichten mit genauem Zeiger erscheinen die Aktionen bei Maus oder Tastaturfokus. Auf schmalen Ansichten und Touchgeräten sind sie direkt sichtbar. Dateinamen lassen sich unter den Bildangaben aufklappen. Zusammengehörige Grenzwerte stehen paarweise und behalten die strikte Größer- und Kleiner-Bedingung. Die native Aufklappfunktion erhält den Kontext auch ohne Skripte.
 - Vor jedem Vergleich Anwendung, Verwaltungspfad und sichtbaren Zustand prüfen. Eine zuvor betrachtete Aufnahme der öffentlichen CrozzTube-Seite ist für diesen Vergleich ausgeschlossen. Der lokale Browsertest prüft vor jeder benannten Aufnahme die 4cms-Adresse, den Verwaltungspfad und das Suchformular.
 
 - **Verwaltung.** Die entsprechenden Abläufe in der CrozzTube-Verwaltung und im WoltLab-ACP vergleichen. Einstieg, dauerhaft sichtbare Aktionen, Auswahl verwandter Einträge und Fokus nach dem Speichern oder Abbrechen prüfen.

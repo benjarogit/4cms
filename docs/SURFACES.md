@@ -2,6 +2,8 @@
 
 [Deutsch](SURFACES.de.md) · [Original feature inventory](INVENTORY.md) · [Runtime evidence](PROJECT-STATUS.md)
 
+The category tree uses a line for insertion and a frame for nesting, following Atlassian’s separate insertion and group targets. Adobe’s tree example shows why keyboard placement needs a clear destination. 4cms offers the placement dialog from the handle and Actions menu and shows the resulting path before the explicit save. [Atlassian Drag and Drop](https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines/) · [Adobe React Aria Tree](https://react-aria.adobe.com/Tree)
+
 Use this register to plan and review changes across the integrated application. Each line in the source list is an item to inspect. File presence, a modified checksum and a passing request test establish different things. None alone demonstrates that a screen works well.
 
 ## Design review by function
@@ -58,7 +60,7 @@ In the supplied screenshot of AnkerGames’ home page, slide selection, progress
 
 - CrozzTube ACP, Content (`/admin/content`). The populated list groups selection, preview, title and visibility. Each row has its own action control. More Filters keeps uncommon criteria out of the main search. Reports (`/admin/reports`) was the entry point.
 - WoltLab ACP, Content → Media (`/acp/index.php?media-list/`). Upload is a page action. Filter opens a dialog with paired bounds. The local list was empty, so populated WoltLab rows and their actions remain unverified.
-- 4cms ACP, Edit images (`/admin/images.php?action=modifyimages`). Keep editing directly accessible. Group filenames and the deletion review under the row control. Pair related bounds while preserving strict greater/less semantics. Inline disclosures keep the current results available and work without scripts. Avoid duplicating the dashboard metrics above the list.
+- 4cms ACP, Edit images (`/admin/images.php?action=modifyimages`). Edit and deletion review use individual icons beside the record in list view and on the thumbnail in grid view. Hover or focus reveals the controls on wide fine-pointer screens. On touch and narrow layouts they are visible directly. File names expand under the metadata. Pair related bounds while preserving strict greater/less semantics. The native disclosure retains context without scripts.
 - Verify the application, administration route and visible state before comparing any capture. A previously inspected public CrozzTube image is excluded from this comparison. The local browser test checks the 4cms origin, administration path and search form before saving a named capture.
 
 - **Administration.** Compare the corresponding workflows in both CrozzTube administration and WoltLab ACP. Check where the task starts, which controls stay visible, how related records are selected and where focus returns after saving or cancelling.

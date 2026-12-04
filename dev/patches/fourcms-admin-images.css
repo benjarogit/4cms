@@ -131,7 +131,7 @@
     display: none;
 }
 
-.fourcms-images :is(.fourcms-images-results-header, .fourcms-images-actions, .fourcms-images-row-actions, .fourcms-images-pagination) {
+.fourcms-images :is(.fourcms-images-results-header, .fourcms-images-actions, .fourcms-images-pagination) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -164,7 +164,7 @@
 
 .fourcms-images .fourcms-images-result {
     display: grid;
-    grid-template-columns: auto 7rem minmax(0, 1fr) 12rem;
+    grid-template-columns: auto 7rem minmax(0, 1fr) max-content;
     align-items: start;
     gap: .75rem 1rem;
     padding: 1rem;
@@ -317,6 +317,21 @@
     margin-block-start: .375rem;
 }
 
+.fourcms-images-files summary {
+    display: list-item;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 2rem;
+    align-content: center;
+    color: var(--tblr-secondary-color);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.fourcms-images-files summary:hover {
+    color: var(--tblr-body-color);
+}
+
 .fourcms-images .fourcms-images-files .fourcms-images-meta {
     margin-block-start: .25rem;
 }
@@ -391,7 +406,7 @@
 
 .fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-result {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
     padding: 0;
     gap: .875rem;
 }
@@ -401,12 +416,6 @@
     z-index: 1;
     margin: .75rem;
     box-shadow: 0 0 0 .25rem var(--tblr-bg-surface);
-}
-
-.fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-row-actions {
-    border-top: 1px solid var(--tblr-border-color);
-    padding-block: .625rem;
-    justify-content: space-between;
 }
 
 .fourcms-images:has([name="images_layout"][value="grid"]:checked) :is(.fourcms-images-preview, .fourcms-images-no-preview) {
@@ -419,6 +428,19 @@
 .fourcms-images:has([name="images_layout"][value="grid"]:checked) :is(.fourcms-images-result-content, .fourcms-images-row-actions) {
     grid-column: 1 / -1;
     padding-inline: 1rem;
+}
+
+.fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-row-actions {
+    grid-area: 1 / 1;
+    place-self: start end;
+    justify-content: flex-end;
+    max-inline-size: calc(100% - 3.5rem);
+    padding: .5rem;
+    z-index: 1;
+}
+
+.fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-row-actions .btn-icon:not(:hover, :focus-visible, :active) {
+    background: var(--fourcms-acp-surface);
 }
 
 @supports not selector(:has(*)) {
@@ -481,58 +503,31 @@
     clip-path: inset(50%);
 }
 
-.fourcms-images-more {
-    min-width: 0;
-}
-
-.fourcms-images-more summary {
-    min-width: 2.75rem;
-    list-style: none;
-    cursor: pointer;
-}
-
-.fourcms-images-more summary::-webkit-details-marker {
-    display: none;
-}
-
-/* Keep the disclosure under its trigger. The edit link occupies the free
-   space beside the summary, even when a long filename wraps below it. */
 .fourcms-images .fourcms-images-row-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 2.75rem;
-    align-items: start;
-}
-
-.fourcms-images-row-actions > a {
-    grid-area: 1 / 1;
-    justify-self: end;
-    z-index: 1;
-}
-
-.fourcms-images-more {
-    grid-area: 1 / 1 / 2 / -1;
-}
-
-.fourcms-images-more summary.btn {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+}
+
+.fourcms-images .fourcms-images-row-actions .btn-icon {
     width: 2.75rem;
-    margin-inline-start: auto;
+    min-height: 2.75rem;
+    padding: 0;
 }
 
-.fourcms-images-more[open] summary {
-    border-color: var(--fourcms-nav-indicator);
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    .fourcms-images-result:not(:hover, :focus-within) .fourcms-images-row-actions {
+        opacity: 0;
+        pointer-events: none;
+    }
 }
 
-.fourcms-images-more-body {
-    padding: .75rem;
-    margin-block-start: .5rem;
-    border: 1px solid var(--tblr-border-color);
-    border-radius: var(--tblr-border-radius);
-    background: var(--fourcms-acp-surface);
-}
-
-.fourcms-images-more-body .btn {
-    margin-block-start: .5rem;
+@media (any-pointer: coarse) {
+    .fourcms-images-result:not(:hover, :focus-within) .fourcms-images-row-actions {
+        opacity: 1;
+        pointer-events: auto;
+    }
 }
 
 .fourcms-images:has([value="list"][name="images_layout"]:checked) .fourcms-images-list {

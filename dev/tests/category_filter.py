@@ -107,6 +107,12 @@ check(dialog.open && order.get('position') === '1' && order.get('cat_id') === '1
 dialog.querySelector('[type=button]').click();
 check(!dialog.open && !first.dataset.insert && !grip.closest('li').hasAttribute('data-dragging')
     && first === first.parentElement.firstElementChild, 'Cancel changed tree');
+const rowMenu = grip.closest('.fourcms-category-row').querySelector('.fourcms-category-menu');
+rowMenu.open = true;
+rowMenu.querySelector('[data-move-category]').click();
+check(dialog.open && !rowMenu.open, 'Actions menu did not open manual placement');
+dialog.close();
+check(document.activeElement === rowMenu.querySelector('summary'), 'Cancelling placement lost the menu trigger focus');
 const nested = document.querySelector('[data-category-id="2"] > .fourcms-category-row');
 const middle = nested.getBoundingClientRect().top + nested.getBoundingClientRect().height / 2;
 drag(grip, 'dragstart');
@@ -116,6 +122,19 @@ const placement = new FormData(dialog.querySelector('form'));
 check(dialog.open && placement.get('destination_parent') === '2'
     && placement.get('target_revision') === nested.parentElement.dataset.targetRevision
     && !dialog.querySelector('[type=submit]').disabled, 'Wrong nested destination');
+const preview = dialog.querySelector('[data-move-preview]');
+const name = item => item.querySelector('.fourcms-category-name').textContent;
+check(preview.value.includes(name(nested.parentElement)) && preview.value.endsWith(name(grip.closest('li'))),
+    'Wrong path preview');
+const parentSelect = dialog.querySelector('#sort-parent');
+const selectedOption = parentSelect.selectedOptions[0];
+const originalText = selectedOption.text;
+selectedOption.text = originalText + ' / ' + 'Long unbroken album name '.repeat(20);
+check(dialog.scrollWidth <= dialog.clientWidth, 'Long path widened the placement dialog');
+selectedOption.text = originalText;
+parentSelect.value = '0';
+parentSelect.dispatchEvent(new Event('change'));
+check(preview.value === dialog.dataset.root + ' / ' + name(grip.closest('li')), 'Wrong top-level preview');
 dialog.close();
 const parentGrip = first.querySelector(':scope > .fourcms-category-row .fourcms-sort-handle');
 drag(parentGrip, 'dragstart');

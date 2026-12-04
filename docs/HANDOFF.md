@@ -2,6 +2,16 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Image row actions and category placement feedback
+
+The image library gives each result a pencil for editing and a bin that opens the deletion review. On larger screens with a mouse, hovering or focusing a row reveals its actions. On narrow screens and touch devices, the actions stay visible. The icons carry localized accessible names with the image title and ID. Expand File names under the image metadata for the stored media and thumbnail names. List actions sit beside the record. Grid actions sit on the thumbnail alongside the selection control.
+
+The category tree offers manual placement through its Actions menu and the visible handle. Secondary row controls appear with hover or focus on wide fine-pointer screens. The category tree uses an insertion line for neighboring positions and a framed surface for nesting. The move dialog shows the current parent and a preview of the resulting path in a dedicated area before confirmation. The controls retain the existing themes and reduced-motion behavior.
+
+Chromium and Firefox covered image actions, focus, selection and file disclosure at 320, 390 and 1440 pixels. Native drag, cancellation and keyboard placement were checked in both browsers, including a 320-pixel layout. A wide Chromium touch emulation kept the actions visible. The path-preview label measured 5.2:1 in light mode and 6.3:1 in dark mode. Integration and account recovery passed with a read-only web root under PHP 8.4.28 and 8.6.0. Under PHP 8.5.13 the writable integration and account recovery passed. Physical touch devices and screen readers remain open. After backup, update the category view, script and stylesheet together, and update the image list view and stylesheet together. Distribution rights and release sign-off remain open.
+
+Local evidence · `.local/evidence/acp-row-icons-*` · `.local/evidence/acp-placement-polish-*`.
+
 Category placement and gallery views
 
 Drag the category row or its handle to an edge to place it beside a category, or to the center to place it inside. The picked-up row and destination each get a visible marker. Colour transitions follow the reduced motion setting. Activating the handle opens the same dialog with the current parent, destination and position. Top level is a destination. Descendants stay with the moved category. Source and destination placement are verified before saving. Saving reports the result and returns focus to the moved row. Existing row actions and the parent field in the editor keep the task available without JavaScript.

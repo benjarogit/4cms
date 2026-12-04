@@ -28,6 +28,7 @@ function fourcmsCategoryViewLabels(): array
             'move_to' => 'Kategorie verschieben',
             'move_hint' => 'An den Rand einer Zeile ziehen, um zu sortieren. Auf die Mitte ziehen, um die Kategorie darunter einzuordnen. Über den Griff kannst du das Ziel auch auswählen.',
             'move_parent' => 'Oberkategorie am Ziel', 'move_root' => 'Hauptebene',
+            'move_path' => 'Neuer Pfad',
             'move_current' => 'Aktuelle Oberkategorie', 'move_branch' => 'Vorhandene Unterkategorien ziehen mit.',
             'new_position' => 'Neue Position',
             'start' => 'An den Anfang',
@@ -71,6 +72,7 @@ function fourcmsCategoryViewLabels(): array
             'move_to' => 'Mover categoría',
             'move_hint' => 'Arrastra hacia el borde de una fila para ordenar o hacia el centro para anidar. También puedes pulsar el control para elegir el destino.',
             'move_parent' => 'Categoría superior de destino', 'move_root' => 'Nivel principal',
+            'move_path' => 'Ruta nueva',
             'move_current' => 'Categoría superior actual', 'move_branch' => 'Las subcategorías se moverán con la categoría.',
             'new_position' => 'Nueva posición',
             'start' => 'Al principio',
@@ -114,6 +116,7 @@ function fourcmsCategoryViewLabels(): array
             'move_to' => 'Move category',
             'move_hint' => 'Drag to the edge of a row to reorder or to its center to nest. You can also activate the handle to choose a destination.',
             'move_parent' => 'Destination parent', 'move_root' => 'Top level',
+            'move_path' => 'New path',
             'move_current' => 'Current parent', 'move_branch' => 'Existing subcategories will move with this category.',
             'new_position' => 'New position',
             'start' => 'At the start',
@@ -256,14 +259,32 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                     <input type="hidden" name="order_revision">
                     <input type="hidden" name="source_parent_revision">
                     <input type="hidden" name="target_revision">
-                    <h2 id="sort-title" class="h3"></h2>
-                    <p class="mb-2"><strong><?= $escape($labels['move_current']) ?></strong> <span data-current-parent></span></p>
-                    <p class="text-secondary mb-3" data-move-branch><?= $escape($labels['move_branch']) ?></p>
-                    <label class="form-label" for="sort-parent"><?= $escape($labels['move_parent']) ?></label>
-                    <select class="form-select mb-3" name="destination_parent" id="sort-parent" required autofocus></select>
-                    <label class="form-label" for="sort-position"><?= $escape($labels['new_position']) ?></label>
-                    <select class="form-select" name="position" id="sort-position" required></select>
-                    <div class="fourcms-category-footer mt-3">
+                    <header class="fourcms-sort-heading">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 8a2 2 0 0 1 2-2h4l2 2h2m5 5h4m-2-2 2 2-2 2M3 8v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5"/>
+                        </svg>
+                        <div>
+                            <h2 id="sort-title"></h2>
+                            <p><span><?= $escape($labels['move_current']) ?></span> <b data-current-parent></b></p>
+                        </div>
+                    </header>
+                    <div class="fourcms-sort-fields">
+                        <div>
+                            <label class="form-label" for="sort-parent"><?= $escape($labels['move_parent']) ?></label>
+                            <select class="form-select" name="destination_parent" id="sort-parent" required autofocus></select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="sort-position"><?= $escape($labels['new_position']) ?></label>
+                            <select class="form-select" name="position" id="sort-position" required></select>
+                        </div>
+                        <div class="fourcms-sort-preview">
+                            <span id="sort-preview-label"><?= $escape($labels['move_path']) ?></span>
+                            <output data-move-preview for="sort-parent" aria-labelledby="sort-preview-label"></output>
+                            <p data-move-branch><?= $escape($labels['move_branch']) ?></p>
+                        </div>
+                    </div>
+                    <div class="fourcms-category-footer">
                         <button class="btn" type="button"><?= $escape($labels['cancel']) ?></button>
                         <button class="btn btn-primary" type="submit"><?= $escape($labels['save_order']) ?></button>
                     </div>
@@ -398,6 +419,7 @@ function fourcmsCategoryRenderTree(
                     <div class="fourcms-category-actions">
                         <a class="fourcms-category-menu-add-child" href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
                         <a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
+                        <button type="button" data-move-category hidden aria-haspopup="dialog"><?= $escape($labels['move_to']) ?></button>
                         <?php
                         $disabledMoves = [
                             'up' => $index === false || $index === 0,

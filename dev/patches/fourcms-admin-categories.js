@@ -313,6 +313,7 @@ function enableCategoryOrdering(container) {
     const parent = form.elements.namedItem("destination_parent");
     const position = form.elements.namedItem("position");
     const save = form.querySelector('[type="submit"]');
+    const preview = form.querySelector("[data-move-preview]");
     const items = [...container.querySelectorAll("[data-target-revision]")];
     const parents = new Map(items.map(item => [item.dataset.categoryId, item]));
     const root = lists[0];
@@ -322,7 +323,7 @@ function enableCategoryOrdering(container) {
     const path = item => {
         const names = [];
         for (let ancestor = item; ancestor; ancestor = parentOf(ancestor)) names.unshift(name(ancestor));
-        return names.length ? names.join(" / ") + " (#" + item.dataset.categoryId + ")" : dialog.dataset.root;
+        return names.length ? names.join(" / ") : dialog.dataset.root;
     };
     const childrenOf = item => item
         ? Array.from(item.querySelector(":scope > details.fourcms-category-branch > ul")?.children ?? [])
@@ -348,6 +349,7 @@ function enableCategoryOrdering(container) {
     function choosePosition(proposed) {
         const target = parents.get(parent.value);
         const others = childrenOf(target).filter(row => row !== active);
+        preview.value = path(target) + " / " + name(active);
         form.elements.namedItem("target_revision").value = target?.dataset.targetRevision ?? dialog.dataset.rootRevision;
         position.replaceChildren(new Option("1 · " + dialog.dataset.start, "1"));
         others.forEach((row, index) => {
@@ -357,7 +359,7 @@ function enableCategoryOrdering(container) {
         position.value = String(proposed ?? (parent.value === originalParent ? original : others.length + 1));
         updateSave();
     }
-    function choose(item, target = parentOf(item), proposed) {
+    function choose(item, {target = parentOf(item), proposed, opener = item.querySelector(".fourcms-sort-handle")} = {}) {
         active = item;
         const list = item.parentElement;
         const current = parentOf(item);
@@ -371,16 +373,26 @@ function enableCategoryOrdering(container) {
         form.elements.namedItem("source_parent_revision").value = current?.dataset.targetRevision ?? dialog.dataset.rootRevision;
         parent.replaceChildren(new Option(dialog.dataset.root, "0"));
         items.forEach(option => {
-            if (!item.contains(option)) parent.add(new Option(path(option), option.dataset.categoryId));
+            if (!item.contains(option)) {
+                const id = option.dataset.categoryId;
+                parent.add(new Option(path(option) + " (#" + id + ")", id));
+            }
         });
         parent.value = target?.dataset.categoryId ?? "0";
         choosePosition(proposed);
-        item.querySelector(".fourcms-sort-handle").focus({ preventScroll: true });
+        opener.focus({ preventScroll: true });
         dialog.showModal();
     }
     for (const list of lists) {
         for (const item of list.children) {
             const row = item.querySelector(".fourcms-category-row");
+            const menuMove = row.querySelector("[data-move-category]");
+            menuMove.hidden = false;
+            menuMove.addEventListener("click", () => {
+                const menu = menuMove.closest("details");
+                menu.open = false;
+                choose(item, {opener: menu.querySelector("summary")});
+            });
             const grip = document.createElement("button");
             grip.type = "button";
             grip.className = "btn fourcms-sort-handle";
@@ -436,12 +448,13 @@ function enableCategoryOrdering(container) {
         event.preventDefault();
         if (target.placement === "inside") {
             const last = childrenOf(target.item).filter(other => other !== item).length + 1;
-            choose(item, target.item, last);
+            choose(item, {target: target.item, proposed: last});
             return;
         }
         const targetParent = parentOf(target.item);
         const others = childrenOf(targetParent).filter(other => other !== item);
-        choose(item, targetParent, others.indexOf(target.item) + (target.placement === "after" ? 2 : 1));
+        const proposed = others.indexOf(target.item) + (target.placement === "after" ? 2 : 1);
+        choose(item, {target: targetParent, proposed});
     });
     parent.addEventListener("change", () => choosePosition());
     position.addEventListener("change", updateSave);

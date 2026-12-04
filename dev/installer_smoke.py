@@ -2102,7 +2102,8 @@ def check_published_images(request, query, site):
             "Image bulk selection did not load the shared controls.")
 
     require('name="images_layout" value="grid"' in listing and 'data-fourcms-selected="Selected"' in listing
-            and '<details class="fourcms-images-more">' in listing and 'class="fourcms-images-files"' in listing
+            and '<details class="fourcms-images-files">' in listing
+            and 'class="btn btn-icon btn-outline-danger" title="Delete"' in listing
             and '<details class="fourcms-images-advanced">' in listing
             and '<details class="fourcms-images-order">' in listing and 'No preview' in listing,
             "Image layout, selection feedback or file disclosure missing.")

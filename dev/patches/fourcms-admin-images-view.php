@@ -17,7 +17,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Raster',
             'selected' => 'Ausgewählt',
             'no_preview' => 'Keine Vorschau',
-            'ordering' => 'Sortierung und Seitenlänge', 'applied' => 'Angewendet', 'more' => 'Weitere Aktionen',
+            'ordering' => 'Sortierung und Seitenlänge', 'applied' => 'Angewendet',
             'advanced' => 'Erweiterte Filter', 'clear' => 'Filter zurücksetzen',
             'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
             'date_format' => 'YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS',
@@ -35,7 +35,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Cuadrícula',
             'selected' => 'Selección',
             'no_preview' => 'Sin vista previa',
-            'ordering' => 'Orden y tamaño de página', 'applied' => 'Aplicado', 'more' => 'Más acciones',
+            'ordering' => 'Orden y tamaño de página', 'applied' => 'Aplicado',
             'advanced' => 'Filtros avanzados', 'clear' => 'Restablecer filtros',
             'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
             'date_format' => 'YYYY-MM-DD o YYYY-MM-DD HH:MM:SS',
@@ -53,7 +53,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Grid',
             'selected' => 'Selected',
             'no_preview' => 'No preview',
-            'ordering' => 'Sort and page size', 'applied' => 'Applied', 'more' => 'More actions',
+            'ordering' => 'Sort and page size', 'applied' => 'Applied',
             'advanced' => 'Advanced filters', 'clear' => 'Clear filters',
             'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
             'date_format' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM:SS',
@@ -159,29 +159,34 @@ function fourcmsImagesResult(array $row, array $copy): void
                     <dd><time datetime="<?= $escape(date('c', $date)) ?>"><?= $escape(format_date($config['date_format'], $date)) ?></time></dd>
                 </div>
             </dl>
+            <?php if ($row['image_media_file'] !== '' || $row['image_thumb_file'] !== ''): ?>
+                <details class="fourcms-images-files">
+                    <summary><?= $escape($copy['files']) ?></summary>
+                    <dl class="fourcms-images-meta">
+                        <?php foreach (['image_media_file' => $copy['media_file'], 'image_thumb_file' => $lang['field_thumb_file']] as $key => $label): ?>
+                            <?php if ($row[$key] !== ''): ?>
+                                <div><dt><?= $escape($label) ?></dt><dd><?= $escape((string) $row[$key]) ?></dd></div>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </dl>
+                </details>
+            <?php endif; ?>
         </div>
         <div class="fourcms-images-row-actions">
-            <a class="btn btn-sm" aria-label="<?= $escape($lang['edit'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . $id) ?>"><?= $escape($lang['edit']) ?></a>
-            <details class="fourcms-images-more">
-                <summary class="btn btn-sm" aria-label="<?= $escape($copy['more'] . ' · ' . $name . ' · ' . $id) ?>" title="<?= $escape($copy['more']) ?>">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
-                </summary>
-                <div class="fourcms-images-more-body">
-                    <?php if ($row['image_media_file'] !== '' || $row['image_thumb_file'] !== ''): ?>
-                        <div class="fourcms-images-files">
-                            <strong><?= $escape($copy['files']) ?></strong>
-                            <dl class="fourcms-images-meta">
-                                <?php foreach (['image_media_file' => $copy['media_file'], 'image_thumb_file' => $lang['field_thumb_file']] as $key => $label): ?>
-                                    <?php if ($row[$key] !== ''): ?>
-                                        <div><dt><?= $escape($label) ?></dt><dd><?= $escape((string) $row[$key]) ?></dd></div>
-                                    <?php endif; ?>
-                                <?php endforeach; ?>
-                            </dl>
-                        </div>
-                    <?php endif; ?>
-                    <a class="btn btn-sm btn-outline-danger" aria-label="<?= $escape($lang['delete'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=removeimage&image_id=' . $id) ?>"><?= $escape($lang['delete']) ?></a>
-                </div>
-            </details>
+            <a class="btn btn-icon btn-outline-secondary" title="<?= $escape($lang['edit']) ?>"
+                aria-label="<?= $escape($lang['edit'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . $id) ?>">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M4 20l5-.8L20 8l-4-4L4.8 15zM13.5 6.5l4 4"/>
+                </svg>
+            </a>
+            <a class="btn btn-icon btn-outline-danger" title="<?= $escape($lang['delete']) ?>"
+                aria-label="<?= $escape($lang['delete'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=removeimage&image_id=' . $id) ?>">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>
+                </svg>
+            </a>
         </div>
     </li>
     <?php

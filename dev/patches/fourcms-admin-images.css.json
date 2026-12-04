@@ -1,10 +1,11 @@
 {
   "path": "admin/fourcms-admin-images.css",
-  "after": "678a2b4db742467a84b5f1c9409f665c5549fa676a1f7a4d79addf426622aea5",
+  "after": "01aac2ca63416b7942bf49d20329b8d6cead7d90f344ebcae06ae79dbfc0a905",
   "source": "fourcms-admin-images.css",
   "createIfMissing": true,
   "replaceInputs": [
     "f3051aaadced4dc1e4598a482003f571472d0010ff2439e1fd3921f26fb87add",
-    "51928e218c2383bc52154c4c5fb9183850e40802febdeac9d9278f200d01012d"
+    "51928e218c2383bc52154c4c5fb9183850e40802febdeac9d9278f200d01012d",
+    "678a2b4db742467a84b5f1c9409f665c5549fa676a1f7a4d79addf426622aea5"
   ]
 }

@@ -4,8 +4,8 @@ const playwright = require("playwright-core");
 const { base, signIn, closeAccountPage } = require("./acp-session.cjs");
 const engine = process.env.BROWSER || "chromium";
 
-async function check(browser, width, lang, colorScheme, javaScriptEnabled) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, javaScriptEnabled });
+async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTouch = false) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, javaScriptEnabled, hasTouch });
     page.setDefaultTimeout(6000);
     const find = selector => page.locator(selector);
     const capture = async name => {
@@ -28,14 +28,32 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled) {
         const order = find(".fourcms-images-order");
         assert(await row.isVisible());
         assert(await submit.isHidden());
-        const more = find(".fourcms-images-more").first();
-        const deletion = more.locator('a[href*="action=removeimage"]');
-        assert(await deletion.isHidden());
+        const result = find(".fourcms-images-result").first();
+        const actions = result.locator(".fourcms-images-row-actions");
+        const edit = actions.locator('a[href*="action=editimage"]');
+        const deletion = actions.locator('a[href*="action=removeimage"]');
+        const files = result.locator(".fourcms-images-files");
+        const opacity = () => actions.evaluate(el => getComputedStyle(el).opacity);
+        assert.equal(await actions.locator("a svg[aria-hidden=true]").count(), 2);
+        for (const action of [edit, deletion]) {
+            assert(await action.getAttribute("aria-label"));
+            const bounds = await action.boundingBox();
+            assert(bounds.width >= 44 && bounds.height >= 44);
+        }
+        if (hasTouch) assert(await page.evaluate(() => matchMedia("(any-pointer: coarse)").matches));
+        assert.equal(await opacity(), width > 760 && !hasTouch ? "0" : "1");
         await capture("list");
-        await more.locator("summary").press("Enter");
-        assert(await deletion.isVisible());
+        await result.locator("h3").hover();
+        assert.equal(await opacity(), "1");
+        await page.mouse.move(0, 0);
+        await deletion.focus();
+        assert.equal(await opacity(), "1");
+        assert.equal(await deletion.evaluate(el => document.activeElement === el), true);
+        await files.locator("summary").press("Enter");
+        assert(await files.locator("dl").isVisible());
         await capture("actions");
-        await more.locator("summary").press("Enter");
+        await files.locator("summary").press("Enter");
+        assert(await files.locator("dl").isHidden());
         await find('[name=cat_id]').press("Tab");
         assert(await find('[name=include_children]').evaluate(el => el === document.activeElement));
         await find('[name=images_layout][value=list]').press("ArrowRight");
@@ -43,6 +61,14 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled) {
         await row.focus();
         await row.evaluate(el => el.scrollIntoView({block:"center"}));
         await capture("grid");
+        assert.equal(await opacity(), "1");
+        assert(await result.evaluate(el => {
+            const preview = el.querySelector(".fourcms-images-preview, .fourcms-images-no-preview").getBoundingClientRect();
+            const checkbox = el.querySelector("[data-fourcms-select-row]").getBoundingClientRect();
+            const edit = el.querySelector('.fourcms-images-row-actions a').getBoundingClientRect();
+            return edit.top >= preview.top && edit.bottom <= preview.bottom && edit.right <= preview.right
+                && edit.left >= checkbox.right;
+        }));
         if (javaScriptEnabled) assert(await row.evaluate(el => {
             const rect = el.getBoundingClientRect();
             return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === el;
@@ -104,8 +130,9 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled) {
             await page.goto(url);
             const radio = find('[name=images_layout]:checked');
             assert(await radio.evaluate(el => getComputedStyle(el).opacity === "1" && el.offsetWidth >= 16));
+            assert.equal(await opacity(), "1");
         }
-        console.log(engine, width, lang, javaScriptEnabled ? "enhanced" : "native", "passed");
+        console.log(engine, width, lang, javaScriptEnabled ? "enhanced" : "native", hasTouch ? "touch emulation" : "pointer", "passed");
     } finally {
         await page.setViewportSize({ width: 1440, height: 900 });
         await closeAccountPage(page);
@@ -118,6 +145,7 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled) {
         await check(browser, 1440, "deutsch", "dark", true);
         await check(browser, 390, "english", "light", true);
         await check(browser, 320, "spanish", "dark", false);
+        if (engine === "chromium") await check(browser, 1024, "english", "light", true, true);
     } finally {
         await browser.close();
     }
