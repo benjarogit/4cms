@@ -154,28 +154,6 @@
     outline-offset: -.25rem;
 }
 
-.fourcms-gallery .fourcms-category-children .fourcms-gallery-category-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-}
-
-.fourcms-category-children .fourcms-gallery-category {
-    height: 100%;
-    padding: .875rem 1rem;
-    border: 1px solid var(--gallery-rule);
-    border-radius: .5rem;
-    background: var(--gallery-surface);
-}
-
-.fourcms-category-children .fourcms-gallery-category-heading h3 a {
-    color: var(--gallery-ink);
-    text-decoration: none;
-}
-
-.fourcms-category-children .fourcms-gallery-category-heading h3 a:hover {
-    color: var(--gallery-link);
-    text-decoration: underline;
-}
-
 .fourcms-category-paging-stats {
     color: var(--gallery-muted);
     font-size: .875rem;
@@ -234,21 +212,6 @@
     min-width: 0;
     padding-block-start: 1.25rem;
     border-block-start: 1px solid var(--gallery-rule);
-}
-
-.fourcms-gallery .fourcms-gallery-category {
-    display: flow-root;
-    height: 100%;
-}
-
-.fourcms-category-cover {
-    float: inline-end;
-    width: min(31%, 6rem);
-    height: auto;
-    aspect-ratio: 6 / 7;
-    margin: 0 0 .375rem .875rem;
-    border-radius: .375rem;
-    object-fit: cover;
 }
 
 /* Short albums should give their own artwork priority over the random suggestion. */

@@ -587,6 +587,37 @@ try {
     await expect("document.querySelector('#fourcms-gallery-search').offsetWidth > 0 && document.querySelector('.fourcms-gallery-search > a').href.includes('search.php')");
     console.log("Gallery follows system changes and retains category links without its script");
 
+    // Test the server-rendered tiles without relying on stable demo IDs.
+    await evaluate("document.querySelector('.fourcms-gallery-header-search summary').click()");
+    for (const width of [320, 768, 1440]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
+        await expect(`(() => {
+            const grid = document.querySelector('.fourcms-gallery-category-grid');
+            const tiles = [...grid.querySelectorAll('.fourcms-gallery-category')];
+            const empty = tiles.find(tile => tile.textContent.includes('Album ohne Bilder'));
+            const branch = tiles.find(tile => tile.textContent.includes('Stadt und Wege'));
+            const child = branch?.querySelector('.fourcms-gallery-category-sub a');
+            const link = branch?.querySelector('h3 a');
+            const art = link?.querySelector('.fourcms-category-art img');
+            if (!art || !child || child.href === link.href || child.getBoundingClientRect().height < 44
+                || !empty?.querySelector('svg')?.getBoundingClientRect().width
+                || empty.querySelector('.fourcms-category-cover')) return false;
+            link.focus();
+            art.scrollIntoView({ block: 'center' });
+            const rect = art.getBoundingClientRect();
+            const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+            if (hit?.closest('a') !== link || getComputedStyle(link, '::after').outlineStyle === 'none') return false;
+            const name = link.firstChild;
+            const original = name.data;
+            name.data = 'Lang'.repeat(35);
+            const fits = grid.scrollWidth <= grid.clientWidth && link.parentElement.getBoundingClientRect().right
+                <= link.querySelector('.fourcms-category-art').getBoundingClientRect().left;
+            name.data = original;
+            return fits;
+        })()`);
+    }
+    console.log("Album artwork, empty folders, long titles and separate child links passed without gallery scripts");
+
     // The chart must work with just the server markup. Exercise sparse albums
     // by trimming this disposable document, leaving the demo database intact.
     for (const width of [320, 768, 1440]) {
