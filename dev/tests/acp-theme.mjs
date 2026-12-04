@@ -37,7 +37,7 @@ function storage(values = {}, readOnly = false) {
     };
 }
 
-function boot(localStorage, sessionStorage) {
+function boot(localStorage, sessionStorage, panels = []) {
     const root = { dataset: {} };
     const wrapper = { hidden: true };
     const appearance = events({ value: "system", closest: () => wrapper });
@@ -63,10 +63,19 @@ function boot(localStorage, sessionStorage) {
     });
     const document = events({
         documentElement: root,
-        querySelector: rule => rule.includes("select") ? appearance : sidebar,
+        querySelector(rule) {
+            if (rule.includes("select")) return appearance;
+            if (rule === ".fourcms-acp-sidebar") return sidebar;
+            if (rule === ".fourcms-dashboard" && panels.length) return { querySelectorAll: () => panels };
+            return null;
+        },
     });
 
-    runInNewContext(source, { window, document, localStorage, sessionStorage });
+    class MutationObserver {
+        constructor(callback) { this.callback = callback; }
+        observe(panel) { panel.changed = this.callback; }
+    }
+    runInNewContext(source, { window, document, localStorage, sessionStorage, MutationObserver });
     assert.equal(wrapper.hidden, true);
     document.emit("DOMContentLoaded");
     assert.equal(wrapper.hidden, false);
@@ -154,3 +163,15 @@ noStorage.window.emit("pageshow");
 assert.equal(noStorage.root.bsTheme, "dark");
 
 console.log("ACP theme: system changes, explicit settings, persistence, BFCache restore, cross-context events, legacy migration and denied storage passed.");
+
+const panels = ["storage", "activity", "rankings"].map(name => ({
+    dataset: { dashboardPanel: name }, open: name === "rankings",
+}));
+boot(denied, denied, panels);
+assert.deepEqual(panels.map(panel => panel.open), [false, false, true]);
+for (const panel of panels) {
+    panel.open = !panel.open;
+    panel.changed();
+}
+assert.deepEqual(panels.map(panel => panel.open), [true, true, false]);
+console.log("Dashboard disclosures remain usable when preference storage is unavailable.");

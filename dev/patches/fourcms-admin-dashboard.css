@@ -1,7 +1,8 @@
 .fourcms-dashboard {
     display: grid;
-    gap: clamp(1rem, 3vw, 1.75rem);
-    max-width: 82rem;
+    --dashboard-pad: clamp(1rem, 2vw, 1.5rem);
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
     overflow-wrap: anywhere;
 }
 
@@ -40,7 +41,8 @@
 
 .fourcms-dashboard-start {
     display: grid;
-    gap: clamp(.75rem, 2vw, 1.25rem);
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .fourcms-dashboard-review[data-has-pending] {
@@ -54,7 +56,7 @@
     align-content: start;
     justify-items: start;
     gap: .5rem 1rem;
-    padding: clamp(1rem, 3vw, 1.5rem);
+    padding: var(--dashboard-pad);
 }
 
 .fourcms-dashboard-review h2 {
@@ -96,15 +98,33 @@
     white-space: normal;
 }
 
-.fourcms-dashboard-inventory,
-.fourcms-dashboard-reports,
-.fourcms-dashboard-activity .card-body {
-    padding: clamp(1rem, 3vw, 1.5rem);
-}
-
 .fourcms-dashboard-inventory {
     display: grid;
-    gap: .875rem;
+    gap: 1rem;
+    padding: var(--dashboard-pad);
+}
+
+.fourcms-dashboard-heading,
+.fourcms-dashboard-create {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.fourcms-dashboard-heading {
+    justify-content: space-between;
+}
+
+.fourcms-dashboard-create .btn {
+    gap: .375rem;
+    min-height: 2.75rem;
+    white-space: normal;
+}
+
+.fourcms-dashboard-create span {
+    font-size: 1.125rem;
+    line-height: 1;
 }
 
 .fourcms-dashboard-counts,
@@ -129,9 +149,77 @@
     line-height: 1.1;
 }
 
-.fourcms-dashboard-inventory h3 {
-    padding-block-start: .875rem;
-    border-block-start: 1px solid var(--tblr-border-color);
+.fourcms-dashboard-counts > div {
+    position: relative;
+    padding: .75rem;
+    border-radius: .375rem;
+    background: var(--fourcms-acp-canvas);
+}
+
+.fourcms-dashboard-counts a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: .375rem;
+}
+
+.fourcms-dashboard-counts a:focus-visible::after {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.fourcms-dashboard-counts > div:hover {
+    background: var(--fourcms-acp-hover);
+}
+
+.fourcms-dashboard-panel > details {
+    padding-inline: var(--dashboard-pad);
+}
+
+.fourcms-dashboard-panel > details[open] {
+    padding-block-end: var(--dashboard-pad);
+}
+
+.fourcms-dashboard-panel summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    margin-inline: calc(-1 * var(--dashboard-pad));
+    padding: .875rem var(--dashboard-pad);
+    list-style: none;
+    cursor: pointer;
+}
+
+.fourcms-dashboard-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+.fourcms-dashboard-panel summary:is(:hover, :focus-visible) {
+    background: var(--fourcms-acp-hover);
+}
+
+.fourcms-dashboard-panel summary::after {
+    content: "";
+    flex: none;
+    width: .55rem;
+    height: .55rem;
+    margin-inline-end: .25rem;
+    border-inline-end: 2px solid;
+    border-block-end: 2px solid;
+    transform: rotate(45deg);
+}
+
+.fourcms-dashboard-panel details[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+.fourcms-dashboard-panel h2 span {
+    display: inline-block;
+    margin-inline-start: .5rem;
+    font-size: .875rem;
+    font-weight: 400;
 }
 
 .fourcms-dashboard-storage dd {
@@ -141,11 +229,6 @@
 
 .fourcms-dashboard-storage small {
     font-weight: 400;
-}
-
-.fourcms-dashboard-activity h2,
-.fourcms-dashboard-reports h2 {
-    margin-block-end: .5rem;
 }
 
 .fourcms-dashboard-sessions {
@@ -174,7 +257,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: 1rem 1.5rem;
-    margin-block-start: .75rem;
 }
 
 .fourcms-dashboard-ranking {
@@ -219,26 +301,63 @@
     display: block;
     width: 100%;
     height: .5rem;
-    accent-color: var(--tblr-primary);
+    appearance: none;
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--fourcms-acp-hover);
+}
+
+.fourcms-dashboard-ranked meter::-webkit-meter-bar {
+    border: 0;
+    background: var(--fourcms-acp-hover);
+}
+
+.fourcms-dashboard-ranked meter::-webkit-meter-optimum-value {
+    background: var(--fourcms-acp-action);
+}
+
+.fourcms-dashboard-ranked meter::-moz-meter-bar {
+    background: var(--fourcms-acp-action);
+}
+
+.fourcms-dashboard :is(.fourcms-dashboard-ranked, .fourcms-dashboard-counts) a {
+    color: var(--fourcms-acp-action);
+}
+
+.fourcms-dashboard-rankings + .fourcms-dashboard-rankings {
+    margin-block-start: 1rem;
+}
+
+details.fourcms-dashboard-ranking {
+    padding-block-start: 0;
+}
+
+.fourcms-dashboard-ranking summary {
+    margin: 0;
+    padding: .875rem .375rem;
+}
+
+.fourcms-dashboard-ranking summary h3 {
+    margin: 0;
+}
+
+.fourcms-dashboard-ranking h3 span {
+    display: block;
+    margin-block-start: .25rem;
+    font-size: .8125rem;
+    font-weight: 400;
 }
 
 @media (min-width: 1120px) {
-    .fourcms-dashboard-inventory {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-areas: "stats storage" "counts volumes";
-        gap: .875rem 2rem;
-        align-items: start;
+    .fourcms-dashboard-start {
+        grid-template-columns: minmax(17rem, 1fr) minmax(0, 2fr);
     }
 
-    .fourcms-dashboard-inventory h2 { grid-area: stats; }
-    .fourcms-dashboard-counts { grid-area: counts; }
-    .fourcms-dashboard-storage { grid-area: volumes; }
-
-    .fourcms-dashboard-inventory h3 {
-        grid-area: storage;
-        padding-block-start: 0;
-        border-block-start: 0;
-        font-size: 1.125rem;
+    .fourcms-dashboard-review .card-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "title" "status" "action";
+        grid-template-rows: auto 1fr auto;
     }
 
     .fourcms-dashboard-sessions dl {
@@ -252,6 +371,13 @@
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
+    }
+}
+
+@media (min-width: 1400px) {
+    .fourcms-dashboard-rankings {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        gap: 1rem;
     }
 }
 
@@ -272,6 +398,19 @@
 }
 
 @media (max-width: 420px) {
+    .fourcms-dashboard-counts > div {
+        padding: .625rem .375rem;
+    }
+
+    .fourcms-dashboard-panel h2 span {
+        display: block;
+        margin: .375rem 0 0;
+    }
+
+    .fourcms-dashboard-storage {
+        grid-template-columns: 1fr;
+    }
+
     .fourcms-dashboard-counts,
     .fourcms-dashboard-storage {
         gap: .5rem;

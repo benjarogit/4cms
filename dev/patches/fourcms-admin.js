@@ -292,7 +292,34 @@
         document.addEventListener("click", dismiss);
     }
 
+    // Store only presentation choices. Session details start closed on each new tab.
+    function rememberDashboardPanels(dashboard) {
+        for (const panel of dashboard.querySelectorAll("details[data-dashboard-panel]")) {
+            const name = panel.dataset.dashboardPanel;
+            const key = "fourcms.acp.dashboard." + name;
+            const storage = name === "activity" ? "sessionStorage" : "localStorage";
+            try {
+                const saved = window[storage].getItem(key);
+                if (saved === "open" || saved === "closed") panel.open = saved === "open";
+            } catch {
+                // Native disclosure controls work even if the browser denies storage.
+            }
+            // The native toggle event can arrive after an immediate reload.
+            // Observe the attribute so the choice is saved in the same turn.
+            const observer = new MutationObserver(() => {
+                try {
+                    window[storage].setItem(key, panel.open ? "open" : "closed");
+                } catch {
+                    // Keep the current page usable when preferences cannot be saved.
+                }
+            });
+            observer.observe(panel, { attributes: true, attributeFilter: ["open"] });
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
+        const dashboard = document.querySelector(".fourcms-dashboard");
+        if (dashboard) rememberDashboardPanels(dashboard);
         appearance = document.querySelector("select[data-acp-theme]");
         if (appearance) {
             const control = appearance.closest("[data-acp-theme-control]");

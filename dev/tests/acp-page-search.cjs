@@ -93,13 +93,73 @@ async function checkDrawer(page, lang, scheme) {
     await page.waitForURL(url);
 }
 
+async function checkDashboard(page, lang, scheme) {
+    const dashboard = page.locator(".fourcms-dashboard");
+    await dashboard.waitFor();
+    const panel = name => dashboard.locator('[data-dashboard-panel="' + name + '"]');
+    const expanded = name => panel(name).evaluate(element => element.open);
+    const toggle = name => panel(name).locator(":scope > summary").press("Enter");
+    assert.equal(await expanded("activity"), false);
+    assert.equal(await expanded("storage"), false);
+    assert.equal(await expanded("rankings"), true);
+    for (const link of await dashboard.locator(".fourcms-dashboard-create a, .fourcms-dashboard-counts a").all()) {
+        const href = await link.evaluate(a => a.href);
+        assert.equal(await page.locator(".fourcms-acp-sidebar a").evaluateAll(
+            (links, target) => links.filter(a => a.href === target).length, href), 1);
+    }
+    assert.equal(await dashboard.locator(".fourcms-dashboard-counts a").count(), 3);
+    for (const width of [320, 390, 979, 980, 1120, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert(await dashboard.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        if (process.env.DASHBOARD_CAPTURE && lang === "deutsch" &&
+            ((width === 390 && scheme === "dark") || (width === 1440 && scheme === "light"))) {
+            await page.screenshot({ path: process.env.DASHBOARD_CAPTURE + width + ".png", fullPage: true });
+        }
+    }
+    const ranking = dashboard.locator("details.fourcms-dashboard-ranking:not([open])").first();
+    if (await ranking.count()) {
+        // Pin the element before opening it changes the selector.
+        const summary = await ranking.locator("summary").elementHandle();
+        await summary.press("Enter");
+        assert(await summary.evaluate(el => el.parentElement.querySelector("ol").getClientRects().length > 0));
+        await summary.press("Enter");
+        await summary.dispose();
+    }
+    for (const name of ["storage", "activity", "rankings"]) await toggle(name);
+    await page.reload();
+    await dashboard.waitFor();
+    assert(await expanded("storage"));
+    assert(await expanded("activity"));
+    assert.equal(await expanded("rankings"), false);
+    await page.setViewportSize({ width: 320, height: 720 });
+    assert(await dashboard.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    assert(await dashboard.locator(".fourcms-dashboard-review a").isVisible());
+    const other = await page.context().newPage();
+    try {
+        await other.goto(page.url());
+        await other.locator(".fourcms-dashboard").waitFor();
+        for (const [name, expected] of [["storage", true], ["activity", false], ["rankings", false]]) {
+            assert.equal(await other.locator('[data-dashboard-panel="' + name + '"]').evaluate(el => el.open), expected);
+        }
+        const categories = other.locator('.fourcms-dashboard-counts a[href*="modifycats"]');
+        await categories.click();
+        await other.waitForURL(url => url.pathname.endsWith("/categories.php"));
+    } finally {
+        await other.close();
+    }
+    await toggle("activity");
+    await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 async function check(browser, lang, label, scheme) {
-    const page = await browser.newPage({ colorScheme: scheme });
+    const context = await browser.newContext({ colorScheme: scheme });
+    const page = await context.newPage();
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.name));
     try {
         await signIn(page, lang);
+        await checkDashboard(page, lang, scheme);
         const input = page.getByRole("searchbox", { name: label, exact: true });
         const toggle = page.locator(".fourcms-page-toggle");
         const panel = page.locator(".fourcms-page-results");
@@ -177,7 +237,7 @@ async function check(browser, lang, label, scheme) {
         await page.waitForURL(url => url.pathname.endsWith("/categories.php") && url.searchParams.get("action") === "modifycats");
         await checkDrawer(page, lang, scheme);
         assert.deepEqual(errors, []);
-        console.log(lang, scheme, "search, drawer, focus, resizing and category destination passed");
+        console.log(lang, scheme, "dashboard, search, drawer, focus, resizing and category destination passed");
     } finally {
         await closeAccountPage(page);
     }
@@ -194,10 +254,13 @@ async function check(browser, lang, label, scheme) {
         page.setDefaultTimeout(5000);
         try {
             await signIn(page, "deutsch");
+            const storage = page.locator('[data-dashboard-panel="storage"]');
+            await storage.locator("summary").press("Enter");
+            assert(await storage.locator("dl").isVisible());
             assert.equal(await page.locator(".fourcms-page-search").count(), 0);
             const target = page.locator('.fourcms-acp-sidebar a[href*="categories.php?action=modifycats"]');
-            await target.locator("xpath=ancestor::details[1]/summary").click();
-            await target.click();
+            await target.locator("xpath=ancestor::details[1]/summary").press("Enter");
+            await target.press("Enter");
             await page.waitForURL(url => url.pathname.endsWith("/categories.php"));
             console.log(engine, "server navigation remains available without scripts");
         } finally {

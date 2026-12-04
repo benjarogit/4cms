@@ -1444,6 +1444,13 @@ def check_dashboard(request, query, site):
     require("The review queue is empty." in empty and 'id="dashboard-review"' in empty
             and 'data-has-pending' not in empty,
             "The empty dashboard did not explain its review state.")
+    overview = empty.split('<div class="fourcms-dashboard">', 1)[1]
+    require(all(target in overview for target in (
+        'categories.php?action=modifycats', 'categories.php?action=addcat',
+        'images.php?action=modifyimages', 'images.php?action=addimages', 'users.php?action=modifyusers',
+        '<details data-dashboard-panel="storage">', '<details data-dashboard-panel="activity">',
+        '<details data-dashboard-panel="rankings" open>',
+    )), "Dashboard shortcuts or native disclosure defaults are missing.")
     theme = re.search(r'<select[^>]*data-acp-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
     initializer = re.search(r'<script src="[^"]*admin/fourcms-admin\.js"></script>', empty)
     stylesheet = re.search(r'<link rel="stylesheet" href="[^"]*admin/fourcms-tabler\.min\.css">', empty)
