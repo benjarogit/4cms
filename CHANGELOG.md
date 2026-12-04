@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the right published media results
+
+The published-media list keeps its filters, sort order and page when opening the editor or a deletion preview. The editor keeps that route through validation and saving. Single and batch deletion confirmations and receipts link back to the list where the selection began, including when a second tab opens a different search. Direct actions from outside the list lead to the general media list. Update the published-image list, edit and deletion modules and views together. No database changes are required.
+
 ### Keep media review results with their queue
 
 Each saved review or pending-media edit has its own one-time result. Two open review tabs can display their respective outcomes, including the gallery link for a confirmed approval. Opening, correcting, leaving or saving the pending-media editor preserves the queue’s category, sort order, page size and page. The saved edit confirmation names the updated item. Update the queue and editor modules together. No database changes are required.

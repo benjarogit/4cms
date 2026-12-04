@@ -2927,7 +2927,12 @@ def check_published_image_delete(request, query, site, read_only):
         token = FormValue("__csrf", page).value
         require(status == 200 and token and "Removal fixture &amp; first" in page,
                 "The selected images were not reachable through the existing search.")
-        status, confirmation, _ = request(prepare, {"__csrf": token, "deleteimages[]": ["1857", "1858"]})
+        action = re.search(r'<form class="fourcms-images-results"[^>]+action="([^"]+)"', page)
+        require(action and "source=" in action[1], "The batch form did not identify its source list.")
+        filtered_prepare = urljoin(route, html.unescape(action[1]))
+        require("Removal fixture preserve" in request(route + "?action=findimages&image_name=preserve")[1],
+                "The second image search was unavailable.")
+        status, confirmation, _ = request(filtered_prepare, {"__csrf": token, "deleteimages[]": ["1857", "1858"]})
         data = tokens(confirmation)
         require(status == 200 and data["revision"] and data["__csrf"]
                 and "Removal fixture &amp; first" in confirmation and "Removal fixture second" in confirmation
@@ -2973,10 +2978,15 @@ def check_published_image_delete(request, query, site, read_only):
         require(status == 303, "The confirmed deletion did not redirect to its result.")
         target = follow(location)
         status, receipt, _ = request(target)
+        receipt_trail, _ = acp_trail(receipt)
+        repeat_status, _, repeat_location = request(target, header="location")
+        repeated_filters = parse_qs(urlsplit(repeat_location).query)
         require(status == 200 and "The selected images were deleted" in receipt
+                and parse_qs(urlsplit(receipt_trail[-1][1]).query).get("image_name") == ["Removal fixture"]
                 and ("Some files require manual review" in receipt) == read_only
                 and ('class="alert alert-warning mb-0 text-break" role="status"' in receipt) == read_only
-                and request(target)[0] == 302 and request(remove, data)[0] == 409,
+                and repeat_status == 302 and repeated_filters.get("image_name") == ["Removal fixture"]
+                and request(remove, data)[0] == 409,
                 "The deletion receipt did not reflect the filesystem outcome or was reusable.")
         for table in ("images", "comments", "postcards", "wordmatch"):
             require(query(f"SELECT COUNT(*) FROM fixture_{table} WHERE image_id IN (1857,1858);") == "0",
@@ -3348,7 +3358,7 @@ def check_published_image_edit(request, query, site, web, read_only):
         revision = FormValue("revision", page).value
         require(status == 200 and revision and token and 'name="old_file_name"' not in page,
                 "The image editor did not use a protected revision form.")
-        return {"__csrf": token, "revision": revision, "image_id": path.rsplit("=", 1)[-1]}
+        return {"__csrf": token, "revision": revision, "image_id": parse_qs(urlsplit(path).query)["image_id"][0]}
 
     form = inputs()
     _, default_editor, _ = request(edit)
@@ -3363,6 +3373,25 @@ def check_published_image_edit(request, query, site, web, read_only):
             "The image editor did not start with manual statistics collapsed and unselected.")
     require(len(re.findall(r'type="checkbox" id="image-edit-image_(?:active|allow_comments)"', default_editor)) == 2,
             "The image editor did not render independent visibility and comment checkboxes.")
+    source_list = request(route + "?action=findimages&image_name=Panorama&limitnumber=3")[1]
+    match = re.search(r'href="([^"]*action=editimage&amp;image_id=1911&amp;source=[a-f0-9]{32})"', source_list)
+    require(match, "The edit link did not identify its originating search.")
+    linked_editor = urljoin(route, html.unescape(match[1]))
+    request(route + "?action=findimages&image_name=Unrelated")
+    _, linked_page, _ = request(linked_editor)
+    source_trail, _ = acp_trail(linked_page)
+    require(parse_qs(urlsplit(source_trail[-1][1]).query).get("image_name") == ["Panorama"]
+            and 'image_name=Panorama' in linked_page.partition('<div class="fourcms-image-edit-actions">')[2],
+            "The breadcrumb or cancellation lost the originating image search.")
+    save_action = re.search(r'<form class="fourcms-image-edit-form"[^>]+action="([^"]+)"', linked_page)
+    require(save_action and "source=" in save_action[1], "The edit form did not retain the originating search.")
+    linked_update = urljoin(route, html.unescape(save_action[1]))
+    rejected = request(linked_update, inputs(linked_editor) | {"image_date": "2025-02-31"})
+    require(rejected[0] == 422 and html.unescape(save_action[1]) in html.unescape(rejected[1]),
+            "Validation lost the edit form's source.")
+    status, missing, _ = request(linked_editor.replace("image_id=1911", "image_id=4294967295"))
+    require(status == 404 and "image_name=Panorama" in missing,
+            "The unavailable image screen lost the link back to its source.")
     title = 'Mosaic "after" \\ Nord'
     require(request(update + "&image_id=1911")[0] == 405 and request(update, {"image_id": "1911"})[0] == 403,
             "Image edit accepted GET or a missing form token.")
@@ -3393,16 +3422,19 @@ def check_published_image_edit(request, query, site, web, read_only):
             and 'name="update_counters" value="1" checked' in invalid_rating
             and 'name="image_rating" value="5.555"' in invalid_rating and 'id="image-edit-image_rating-error"' in invalid_rating,
             "A rejected rating did not reopen the statistics panel with the submitted value.")
-    status, _, location = request(update, form | {"image_name": title, "update_counters": "1", "image_rating": "8.50", "image_downloads": "29",
+    status, _, location = request(linked_update, form | {"image_name": title, "update_counters": "1", "image_rating": "8.50", "image_downloads": "29",
                                                 "image_hits": "48", "image_active": "0", "image_allow_comments": "0",
                                                 "old_cat_id": "1", "old_file_name": "ignored.png"}, header="location")
-    require(status == 302 and location.endswith("images.php?action=editimage&image_id=1911")
+    require(status == 302 and location.endswith(linked_editor)
             and query("SELECT HEX(image_name),image_rating,image_downloads,image_hits,image_active,image_allow_comments,"
                       "image_media_file FROM fixture_images WHERE image_id=1911;")
             == title.encode().hex().upper() + "\t8.50\t29\t48\t0\t0\timage.png"
             and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
                       "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
             "Image editing failed to preserve literal fields, ignore client paths or update the search index.")
+    saved_trail, _ = acp_trail(request(linked_editor)[1])
+    require(parse_qs(urlsplit(saved_trail[-1][1]).query).get("limitnumber") == ["3"],
+            "Saving a published image lost the source page size.")
     require(request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] in (302, 303),
             "Clearing image visibility in the ACP still left the public detail directly reachable.")
     require(request(update, form | {"image_name": "Old form"})[0] == 409,

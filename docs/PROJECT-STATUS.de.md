@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückkehr zu veröffentlichten Medien · Chromium und Firefox prüften, dass die Bearbeitung und das Abbrechen der Löschvorschau zur ursprünglichen Suche führen, auch wenn ein zweiter Tab andere Ergebnisse öffnet. Die Tests decken drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. Die HTTP-Prüfungen decken Eingabefehler, Speichern, ein nicht verfügbares Bild sowie den Rückweg nach bestätigter Stapellöschung und beim Neuladen des Ergebnisses ab. Nachweise in `.local/evidence/published-return-*`.
+
 - Rückkehr zur Medienfreigabe · Chromium und Firefox prüften, dass zwei Tabs ihr jeweiliges Ergebnis behalten, auch wenn zuerst eine andere Warteschlange geöffnet wird. Beim Neuladen erschien die Meldung kein zweites Mal. Die Prüfungen decken 320 bis 1440 Pixel, drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. Die HTTP-Prüfungen decken unterschiedliche Entscheidungen, aktualisierte Titel, erhaltene Filter bei Eingabefehlern und einen Kategorienwechsel bei Rückkehr zur ursprünglichen Warteschlange ab. Nachweise in `.local/evidence/review-return-*`.
 
 - Upload-Freigabe und Galerie-Detailseite · Der HTTP-Test reicht als Mitglied einen Upload ein, gibt den offenen Datensatz im ACP frei und öffnet die Detailseite mit der separat vergebenen Veröffentlichungs-ID. Er prüft inaktive und abgelehnte Einträge sowie eine bestätigte Veröffentlichung mit Suchindexwarnung. Chromium und Firefox prüften die gerenderten Ausschnitte der Upload-Bestätigung und des Freigabeergebnisses bei 320 bis 1440 Pixeln im hellen und dunklen Design und folgten dem Galerielink per Tastatur ohne Skripte. Nachweise in `.local/evidence/upload-to-gallery-*`.

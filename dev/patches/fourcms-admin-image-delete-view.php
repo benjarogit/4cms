@@ -57,6 +57,7 @@ function fourcmsImageDeleteRender(
     bool $isError = false,
     bool $removeFiles = true,
     bool $isWarning = false,
+    ?string $source = null,
 ): never {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -78,7 +79,7 @@ function fourcmsImageDeleteRender(
             </p>
         <?php endif; ?>
         <?php if ($confirming): ?>
-            <form class="card" method="post" action="<?= fourcmsImagesHref('images.php?action=deleteimage') ?>" aria-labelledby="image-delete-title">
+            <form class="card" method="post" action="<?= fourcmsImagesHref(fourcmsImagesActionRoute('deleteimage', $source)) ?>" aria-labelledby="image-delete-title">
                 <?php fourcmsImagesToken(); ?>
                 <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
                 <div class="card-header">

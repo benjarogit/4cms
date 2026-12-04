@@ -17,6 +17,48 @@ function fourcmsImagesRoute(array $filters, int $page): string
     return 'images.php?' . http_build_query(['action' => 'findimages'] + $values + ['page' => $page], '', '&', PHP_QUERY_RFC3986);
 }
 
+function fourcmsImagesRememberSource(string $route): string
+{
+    global $site_sess;
+    $sources = $site_sess->get_session_var('fourcms_image_list_sources');
+    $sources = is_array($sources) ? $sources : [];
+    $existing = array_search($route, $sources, true);
+    if (is_string($existing)) {
+        return $existing;
+    }
+    $source = bin2hex(random_bytes(16));
+    $sources[$source] = $route;
+    $site_sess->set_session_var('fourcms_image_list_sources', array_slice($sources, -12, null, true));
+    return $source;
+}
+
+function fourcmsImagesSource(mixed $source): ?string
+{
+    global $site_sess;
+    $sources = $site_sess->get_session_var('fourcms_image_list_sources');
+    return is_string($source) && preg_match('/\A[a-f0-9]{32}\z/', $source) === 1
+        && is_array($sources) && isset($sources[$source]) ? $source : null;
+}
+
+function fourcmsImagesBack(?string $source): string
+{
+    global $site_sess;
+    $sources = $site_sess->get_session_var('fourcms_image_list_sources');
+    return $source !== null ? $sources[$source] : 'images.php?action=modifyimages';
+}
+
+function fourcmsImagesActionRoute(string $action, ?string $source, ?int $imageId = null): string
+{
+    $query = ['action' => $action];
+    if ($imageId !== null) {
+        $query['image_id'] = $imageId;
+    }
+    if ($source !== null) {
+        $query['source'] = $source;
+    }
+    return 'images.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+}
+
 function fourcmsImagesToken(): void
 {
     global $csrf_protection_enable, $csrf_protection_backend;
@@ -238,6 +280,8 @@ function fourcmsImagesList(array $input): never
         $row['preview'] = fourcmsImagesPreview($category, $row['image_thumb_file']);
     }
     unset($row);
-    $site_sess->set_session_var('back_url', fourcmsImagesRoute($filters, $page));
-    fourcmsImagesRender($filters, $labels, $categories, $rows, $total, $page);
+    $route = fourcmsImagesRoute($filters, $page);
+    $site_sess->set_session_var('back_url', $route);
+    $source = $rows !== [] ? fourcmsImagesRememberSource($route) : null;
+    fourcmsImagesRender($filters, $labels, $categories, $rows, $total, $page, source: $source);
 }

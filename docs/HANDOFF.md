@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Published media return
+
+List actions carry a reference to their originating page in the administrator’s session. The session keeps up to twelve recent references. The edit form, save redirect and unavailable-image screen keep the route back. Deletion confirmation captures the resolved route in the existing confirmation and result records. Refreshing a used deletion receipt still returns to the original results while the list reference is available. If an action opens without a valid reference, its default destination is the general list. The source reference only controls navigation. Evidence is under `.local/evidence/published-return-*`.
+
 Media review return
 
 Each decision or saved edit returns to the queue with its own reference to a one-time notice in the administrator’s session. The notice applies to the originating filters. The session retains up to twelve unseen results. A refresh, an unknown reference or different filters shows the queue without that notice. The pending-media editor carries the source filters in its links and form action. They only affect navigation. The edited category still comes from the submitted form. The queue applies its existing page bounds when an item leaves the result set. Evidence is under `.local/evidence/review-return-*`.

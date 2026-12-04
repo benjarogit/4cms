@@ -409,6 +409,7 @@ function fourcmsImageEditDispatch(string $action, array $input): never
 {
     global $lang, $site_sess;
     $saving = $action === 'updateimage';
+    $source = fourcmsImagesSource($_GET['source'] ?? null);
     if ($saving) {
         fourcmsReviewRequirePost();
     }
@@ -474,7 +475,7 @@ function fourcmsImageEditDispatch(string $action, array $input): never
             $messages[] = $copy[$code];
         }
         $site_sess->set_session_var('fourcms_image_edit_notice', [$id, implode(' ', $messages)]);
-        redirect('images.php?action=editimage&image_id=' . $id);
+        redirect(fourcmsImagesActionRoute('editimage', $source, $id));
     }
     if ($result !== null) {
         $code = $result[0];
@@ -483,7 +484,7 @@ function fourcmsImageEditDispatch(string $action, array $input): never
         if ($code === 'stale' || $code === 'attention') {
             show_admin_header();
             echo '<p class="alert alert-warning" role="alert">', fourcmsAdminEscape($copy[$code]),
-                '</p><a class="btn" href="', fourcmsImagesHref('images.php?action=editimage&image_id=' . $id),
+                '</p><a class="btn" href="', fourcmsImagesHref(fourcmsImagesActionRoute('editimage', $source, $id)),
                 '">', fourcmsAdminEscape($lang['edit']), '</a>';
             show_admin_footer();
             exit;
@@ -492,7 +493,9 @@ function fourcmsImageEditDispatch(string $action, array $input): never
     if (!isset($row)) {
         http_response_code(404);
         show_admin_header();
-        echo '<p class="alert alert-warning" role="alert">', fourcmsAdminEscape($copy['missing']), '</p>';
+        echo '<p class="alert alert-warning" role="alert">', fourcmsAdminEscape($copy['missing']),
+            '</p><a class="btn" href="', fourcmsImagesHref(fourcmsImagesBack($source)), '">',
+            fourcmsAdminEscape($lang['nav_images_edit']), '</a>';
         show_admin_footer();
         exit;
     }
@@ -504,5 +507,6 @@ function fourcmsImageEditDispatch(string $action, array $input): never
         $notice = $flash[1];
         $site_sess->drop_session_var('fourcms_image_edit_notice');
     }
-    fourcmsImageEditRender($row, $values, $categories, $owners, $additional, $revision, $errors, $notice, $iptc ?? fourcmsImageEditIptc($row));
+    fourcmsImageEditRender($row, $values, $categories, $owners, $additional, $revision, $errors, $notice,
+        $iptc ?? fourcmsImageEditIptc($row), $source);
 }

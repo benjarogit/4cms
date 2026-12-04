@@ -144,11 +144,13 @@ function fourcmsImageEditRender(
     array $errors = [],
     ?string $notice = null,
     array $iptc = [],
+    ?string $source = null,
 ): never {
     global $lang, $config;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImageEditViewCopy();
     $id = (int) $row['image_id'];
+    $back = fourcmsImagesBack($source);
     $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
     $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
     $thumbError = $errors['delete_thumb_file'] ?? null;
@@ -160,7 +162,7 @@ function fourcmsImageEditRender(
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">'
         . fourcmsAdminKeywordAssets(), [
         'title' => trim((string) $row['image_name']) !== '' ? $row['image_name'] : 'ID ' . $id,
-        'parents' => [[$lang['nav_images_edit'], 'images.php?action=modifyimages']],
+        'parents' => [[$lang['nav_images_edit'], $back]],
     ]);
     ?>
     <div class="fourcms-image-edit">
@@ -176,7 +178,7 @@ function fourcmsImageEditRender(
                 </ul>
             </div>
         <?php endif; ?>
-        <form class="fourcms-image-edit-form" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref('images.php?action=updateimage') ?>">
+        <form class="fourcms-image-edit-form" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref(fourcmsImagesActionRoute('updateimage', $source)) ?>">
             <?php fourcmsImagesToken(); ?>
             <input type="hidden" name="image_id" value="<?= $id ?>">
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
@@ -303,7 +305,7 @@ function fourcmsImageEditRender(
                 </div>
             </section>
             <div class="fourcms-image-edit-actions">
-                <a class="btn" href="<?= fourcmsImagesHref('images.php?action=modifyimages') ?>"><?= $escape($copy['cancel']) ?></a>
+                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($copy['cancel']) ?></a>
                 <button class="btn" type="reset"><?= $escape($lang['reset']) ?></button>
                 <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
             </div>

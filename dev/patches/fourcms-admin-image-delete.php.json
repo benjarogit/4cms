@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-image-delete.php",
-  "after": "78a87b786b4ad689b74b57b9e60bf6827a79be2331961d6c2d2b165703230046",
-  "source": "fourcms-admin-image-delete.php"
+  "after": "63b8acd32b619ff5c253892398e82285d35879e61856ea664b8ef54fdf8fba7b",
+  "source": "fourcms-admin-image-delete.php",
+  "replaceInputs": [
+    "78a87b786b4ad689b74b57b9e60bf6827a79be2331961d6c2d2b165703230046"
+  ],
+  "createIfMissing": true
 }

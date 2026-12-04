@@ -66,21 +66,6 @@ function fourcmsImageDeleteIds(mixed $input): array
     return $ids;
 }
 
-function fourcmsImageDeleteBack(): string
-{
-    global $site_sess;
-    $route = $site_sess->get_session_var('back_url');
-    $parts = is_string($route) ? parse_url($route) : false;
-    if (is_array($parts) && array_diff(array_keys($parts), ['path', 'query']) === []
-        && ($parts['path'] ?? '') === 'images.php') {
-        parse_str($parts['query'] ?? '', $filters);
-        if (($filters['action'] ?? '') === 'findimages') {
-            return 'images.php?' . http_build_query($filters, '', '&', PHP_QUERY_RFC3986);
-        }
-    }
-    return 'images.php?action=modifyimages';
-}
-
 function fourcmsImageDeleteVersion(array $plan): string
 {
     $volatile = array_flip(['image_hits', 'image_downloads', 'image_votes', 'image_rating', 'image_comments']);
@@ -157,7 +142,8 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
     $state = $site_sess->get_session_var('fourcms_image_delete');
     $state = is_array($state) ? $state : [];
     $owner = (int) $user_info['user_id'];
-    $back = fourcmsImageDeleteBack();
+    $source = fourcmsImagesSource($_GET['source'] ?? null);
+    $back = fourcmsImagesBack($source);
     $receipt = $input['delete_receipt'] ?? null;
     if (!$writing && $receipt !== null) {
         if (is_string($receipt) && isset($state[$receipt]['notice'])
@@ -182,6 +168,7 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
         $mode = $input['delfromserver'] ?? null;
         $ids = fourcmsImageDeleteIds($input['deleteimages'] ?? null);
         $back = $confirmation['back'];
+        $source = $confirmation['source'] ?? null;
         if (!in_array($mode, ['0', '1'], true) || $confirmation['ids'] !== $ids) {
             http_response_code(400);
             fourcmsImageDeleteRender([], [], $back, notice: $copy['select'], isError: true);
@@ -271,15 +258,17 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
     }
 
     if ($newReceipt !== null) {
-        header('Location: ' . $site_sess->url('images.php?action=removeimage&delete_receipt=' . $newReceipt, '&'), true, 303);
+        $receiptRoute = fourcmsImagesActionRoute('removeimage', $source) . '&delete_receipt=' . $newReceipt;
+        header('Location: ' . $site_sess->url($receiptRoute, '&'), true, 303);
         exit;
     }
     if ($plan === null) {
         fourcmsImageDeleteRender([], [], $back, notice: $notice, isError: true);
     }
     $ticket = bin2hex(random_bytes(24));
-    $state[$ticket] = ['owner' => $owner, 'expires' => time() + 1800, 'back' => $back,
+    $state[$ticket] = ['owner' => $owner, 'expires' => time() + 1800, 'back' => $back, 'source' => $source,
         'ids' => $ids, 'version' => fourcmsImageDeleteVersion($plan)];
     $site_sess->set_session_var('fourcms_image_delete', array_slice($state, -6, null, true));
-    fourcmsImageDeleteRender(fourcmsImageDeleteRows($plan), $categories, $back, $ticket, $notice, $notice !== null, $removeFiles);
+    fourcmsImageDeleteRender(fourcmsImageDeleteRows($plan), $categories, $back, $ticket, $notice, $notice !== null,
+        $removeFiles, source: $source);
 }

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückkehr zur Liste veröffentlichter Medien
+
+Aktionen aus der Liste führen in der Administratorsitzung einen Verweis auf ihre ursprüngliche Seite mit. Die Sitzung hält bis zu zwölf solcher Verweise vor. Das Bearbeitungsformular, die Weiterleitung nach dem Speichern und die Meldung zu einem nicht verfügbaren Bild behalten den Rückweg. Die Löschbestätigung übernimmt ihn in die vorhandenen Bestätigungs- und Ergebnisdatensätze. Beim Neuladen einer bereits angezeigten Löschmeldung führt der Weg weiterhin zu den ursprünglichen Treffern, solange der Verweis verfügbar ist. Öffnet sich eine Aktion ohne gültigen Verweis, ist die allgemeine Liste das Standardziel. Der Verweis steuert nur die Navigation. Nachweise stehen in `.local/evidence/published-return-*`.
+
 Rückkehr zur Medienfreigabe
 
 Nach einer Entscheidung oder gespeicherten Bearbeitung führt ein eigener Verweis zur einmaligen Meldung in der Administratorsitzung. Sie gehört zu den ursprünglichen Filtern. Die Sitzung hält bis zu zwölf ungelesene Ergebnisse vor. Beim Neuladen, bei einem unbekannten Verweis oder bei abweichenden Filtern erscheint die Warteschlange ohne diese Meldung. Die Bearbeitung eines offenen Mediums führt die ursprünglichen Filter in ihren Links und im Formularziel mit. Diese steuern nur die Navigation. Die bearbeitete Kategorie stammt weiterhin aus den abgesendeten Formularfeldern. Verlässt ein Medium die Trefferliste, gelten die vorhandenen Seitengrenzen. Nachweise stehen in `.local/evidence/review-return-*`.

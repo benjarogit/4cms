@@ -108,7 +108,7 @@ function fourcmsImagesFilterField(
     <?php
 }
 
-function fourcmsImagesResult(array $row, array $copy): void
+function fourcmsImagesResult(array $row, array $copy, ?string $source): void
 {
     global $lang, $config, $url_show_profile;
     $escape = 'fourcmsAdminEscape';
@@ -192,14 +192,14 @@ function fourcmsImagesResult(array $row, array $copy): void
         </div>
         <div class="fourcms-images-row-actions">
             <a class="btn btn-icon btn-outline-secondary" title="<?= $escape($lang['edit']) ?>"
-                aria-label="<?= $escape($lang['edit'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . $id) ?>">
+                aria-label="<?= $escape($lang['edit'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref(fourcmsImagesActionRoute('editimage', $source, $id)) ?>">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <path d="M4 20l5-.8L20 8l-4-4L4.8 15zM13.5 6.5l4 4"/>
                 </svg>
             </a>
             <a class="btn btn-icon btn-outline-danger" title="<?= $escape($lang['delete']) ?>"
-                aria-label="<?= $escape($lang['delete'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=removeimage&image_id=' . $id) ?>">
+                aria-label="<?= $escape($lang['delete'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref(fourcmsImagesActionRoute('removeimage', $source, $id)) ?>">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>
@@ -210,8 +210,16 @@ function fourcmsImagesResult(array $row, array $copy): void
     <?php
 }
 
-function fourcmsImagesRender(array $filters, array $labels, array $categories, array $rows, int $total, int $page, array $errors = []): never
-{
+function fourcmsImagesRender(
+    array $filters,
+    array $labels,
+    array $categories,
+    array $rows,
+    int $total,
+    int $page,
+    array $errors = [],
+    ?string $source = null,
+): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImagesViewCopy();
@@ -315,7 +323,7 @@ function fourcmsImagesRender(array $filters, array $labels, array $categories, a
                 <h2><?= $escape($lang['no_search_results']) ?></h2>
             </section>
         <?php elseif ($rows !== []): ?>
-            <form class="fourcms-images-results" method="post" action="<?= fourcmsImagesHref('images.php?action=removeimage') ?>" data-fourcms-bulk>
+            <form class="fourcms-images-results" method="post" action="<?= fourcmsImagesHref(fourcmsImagesActionRoute('removeimage', $source)) ?>" data-fourcms-bulk>
                 <?php fourcmsImagesToken(); ?>
                 <div class="fourcms-images-results-header">
                     <fieldset class="fourcms-images-layout">
@@ -346,7 +354,7 @@ function fourcmsImagesRender(array $filters, array $labels, array $categories, a
                 </div>
                 <ul class="fourcms-images-list" role="list">
                     <?php foreach ($rows as $row): ?>
-                        <?php fourcmsImagesResult($row, $copy); ?>
+                        <?php fourcmsImagesResult($row, $copy, $source); ?>
                     <?php endforeach; ?>
                 </ul>
             </form>

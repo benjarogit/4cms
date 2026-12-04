@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zur richtigen Trefferliste veröffentlichter Medien zurückkehren
+
+Beim Bearbeiten veröffentlichter Medien und beim Öffnen der Löschvorschau bleiben Filter, Sortierung und Seite erhalten. Die Bearbeitung behält den Rückweg bei Eingabefehlern und nach dem Speichern. Bestätigung und Ergebnis beim Löschen einzelner oder mehrerer Medien führen zur Liste zurück, in der die Auswahl begann. Das gilt auch, wenn in einem zweiten Tab eine andere Suche geöffnet wird. Direktaktionen außerhalb der Liste führen zur allgemeinen Medienübersicht. Listen-, Bearbeitungs- und Löschmodule werden mit ihren Ansichten gemeinsam aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.
+
 ### Freigabeergebnisse der jeweiligen Warteschlange zuordnen
 
 Jede gespeicherte Freigabeentscheidung und jede Bearbeitung eines offenen Mediums erhält eine einmalige Ergebnismeldung. Zwei geöffnete Tabs zeigen damit jeweils ihr eigenes Ergebnis samt Galerielink, sofern eine Freigabe bestätigt wurde. Beim Öffnen, Korrigieren, Verlassen oder Speichern der Bearbeitung bleiben Kategorie, Sortierung, Seitengröße und Seite der Warteschlange erhalten. Die Speicherbestätigung nennt den aktualisierten Eintrag. Warteschlange und Bearbeitungsmodul werden zusammen aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.

@@ -88,6 +88,10 @@ The previously reviewed WoltLab ACP category form groups access choices separate
 
 The CrozzTube ACP review previously showed record-specific actions in Reports, and the WoltLab ACP media overview separated uploading from the list of existing items. The AnkerGames detail previously showed item context with the available actions. In 4cms, the upload receipt describes the remaining review. The ACP result places the gallery action next to the confirmed record and follows its current visibility. A direct comparison with moderation outcomes in the reference ACPs and an authenticated upload flow in the public references remains open.
 
+**Published media · return from edit and deletion**
+
+The previously viewed CrozzTube Content screen separated filters from record actions. The previously viewed WoltLab ACP editor identified the record and offered a way back near its heading. 4cms puts the original results in the breadcrumb and the cancel action, including on deletion confirmation. The CrozzTube tab was unavailable for this check. Direct comparison of edited or deleted records from two simultaneous searches remains open.
+
 **Media review · return from a decision or edit**
 
 The previously viewed CrozzTube Reports screen keeps actions attached to their own records. The previously viewed WoltLab ACP editor shows the record identity and a route back. 4cms keeps the queue selection during an edit and shows each result on its originating return. The WoltLab tab was unavailable for this check. Direct comparison of batch results in both reference ACPs remains open.
