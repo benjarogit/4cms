@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Clean up local test environments
+
+Project instructions now explicitly cover interrupted checks and reproducible rehearsal archives. We removed 28 local test archives after matching each byte for byte against its revision. One unchanged integration tree matched the original and the changes in `a21216c`. Its inventory was retained. Both development services remained healthy and the gallery returned HTTP 200. Installation, database and release status are unchanged.
+
 ### Media details and artwork before playback
 
 `f8729c3` · `e60a9fd`

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Lokale Testumgebungen aufräumen
+
+Die Projektregeln erfassen jetzt auch abgebrochene Prüfläufe und reproduzierbare Testarchive. Nach dem bytegenauen Vergleich mit den jeweiligen Revisionen wurden 28 lokale Testarchive entfernt. Ein unveränderter Integrationsbaum entsprach dem Original und den Änderungen aus `a21216c`. Sein Prüfprotokoll bleibt erhalten. Beide Entwicklungsdienste waren danach gesund und die Galerie antwortete mit HTTP 200. Keine Änderung an Installation, Datenbank oder Freigabestatus.
+
 ### Mediendetails und Vorschaubilder vor der Wiedergabe
 
 `f8729c3` · `e60a9fd`
