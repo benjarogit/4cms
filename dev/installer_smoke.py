@@ -262,6 +262,24 @@ def check_public_breadcrumbs(request, query):
         query("UPDATE fixture_settings SET setting_value=UNHEX('" + separator + "') WHERE setting_name='category_separator';")
 
 
+def public_rating_destination(request, route, fields, jar):
+    status, response, location = request(route, {"action": "rateimage", **fields}, jar=jar, header="location")
+    require(status == 303 and not response.strip(), f"The rating did not return a clean redirect (HTTP {status}).")
+    target = urlsplit(urljoin(route, location))
+    require(target.path == "/details.php" and target.fragment == "fourcms-gallery-rating"
+            and re.fullmatch(r"[a-f0-9]{24}", parse_qs(target.query).get("rating_receipt", [""])[0]),
+            "The rating response lost its detail and feedback target.")
+    return target.path + "?" + target.query
+
+
+def post_public_rating(request, route, fields, jar):
+    destination = public_rating_destination(request, route, fields, jar)
+    status, body, _ = request(destination, jar=jar)
+    require(status == 200 and '<section class="fourcms-detail-rating" id="fourcms-gallery-rating"' in body,
+            "The receipt did not render inside the rating section.")
+    return destination, body
+
+
 def preview_rating(page, image_id):
     cards = re.findall(r'<article class="fourcms-gallery-image-card">.*?</article>', page, re.S)
     for card in cards:
@@ -375,10 +393,10 @@ def check_public_search(request, query):
                 and 'from_search_ref=' in previous_page[1] and 'from_search_size=1' in previous_page[1],
                 "Returning from the detail page lost the result page or accepted keywords.")
         vote_url = urlsplit(html.unescape(vote_form[1]))
-        status, voted, _ = request("/details.php?" + vote_url.query, {
-            "action": "rateimage", "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote_form[0]).value,
-        }, jar=jar)
-        require(status == 200 and 'Volver a los resultados de búsqueda' in voted
+        _, voted = post_public_rating(request, "/details.php?" + vote_url.query, {
+            "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote_form[0]).value,
+        }, jar)
+        require('Volver a los resultados de búsqueda' in voted and 'Has dado 4 de 5 puntos.' in voted
                 and query("SELECT image_votes FROM fixture_images WHERE image_id=1813;") == "2",
                 "Submitting a vote did not preserve the search origin.")
         rejected_status, _, _ = request(route, {
@@ -1864,10 +1882,10 @@ def check_public_lightbox(request, query, site, password):
         require(status == 200 and postcard_return and parse_qs(urlsplit(html.unescape(postcard_return[1])).query) == detail_params,
                 "The E-Card form did not return to the same Lightbox detail.")
         vote_url = urlsplit(html.unescape(vote[1]))
-        status, voted, _ = request("/details.php?" + vote_url.query, {
-            "action": "rateimage", "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote[0]).value,
-        }, jar=jar)
-        require(status == 200 and "Back to lightbox" in voted and 'from_lightbox_size=1' in voted,
+        _, voted = post_public_rating(request, "/details.php?" + vote_url.query, {
+            "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote[0]).value,
+        }, jar)
+        require("Back to lightbox" in voted and 'from_lightbox_size=1' in voted,
                 "Voting from a Lightbox detail lost the return path.")
         remove = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>', voted, re.S)
         require(remove and 'from_lightbox_page=3' in remove[1], "The Remove form did not carry its origin.")
@@ -2706,13 +2724,52 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     token = FormValue("__csrf", voting[0]).value
     require(token, "The detail rating form did not have a CSRF token.")
     require(not preview_rating(home, 1811), "The home thumbnail printed a rating before the first vote.")
-    vote_status, _, _ = request(detail_route, {"action": "rateimage", "id": "1811", "rating": "5", "__csrf": token}, jar=jar)
-    require(vote_status in (200, 302) and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "1",
-            "The detail page rating form did not submit to the existing action.")
+    payload = {"id": "1811", "rating": "5", "__csrf": token}
+    status, _, _ = request(detail_route, payload | {"action": "rateimage", "__csrf": "invalid"}, jar=jar)
+    require(status == 403 and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "0",
+            "A rejected rating request changed the stored vote.")
+    for bad in ({"rating": "3x"}, {"id": "1813"}, {"id": "1813", "image_id": "1813"}):
+        rejected_route, rejected_vote = post_public_rating(request, detail_route, payload | bad, jar)
+        require('Choose a rating on the displayed scale.' in rejected_vote and 'class="fourcms-gallery-vote"' in rejected_vote
+                and parse_qs(urlsplit(rejected_route).query).get("image_id") == ["1811"]
+                and query("SELECT SUM(image_votes) FROM fixture_images WHERE image_id IN (1811,1813);") == "0",
+                "A malformed or mismatched rating changed either item or left no way to retry.")
+    query("DELIMITER //\n"
+          "CREATE TRIGGER reject_fixture_vote BEFORE UPDATE ON fixture_images FOR EACH ROW "
+          "BEGIN IF NEW.image_votes <> OLD.image_votes THEN "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='gallery rating fixture only'; END IF; END//\n"
+          "DELIMITER ;")
+    try:
+        _, refused = post_public_rating(request, detail_route, payload, jar)
+        require('Your rating could not be saved. Try again.' in refused and 'gallery rating fixture only' not in refused
+                and 'class="fourcms-gallery-vote"' in refused
+                and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "0",
+                "A failed storage attempt exposed diagnostics, updated the vote or prevented retry.")
+    finally:
+        query("DROP TRIGGER reject_fixture_vote;")
+    ranking_vote = detail_route + "&from_rank=rating&from_rank_category=1811"
+    receipt = public_rating_destination(request, ranking_vote, payload, jar)
+    _, wrong_item, _ = request(receipt.replace("image_id=1811", "image_id=1813"), jar=jar)
+    require('You gave this item 5 out of 5.' not in wrong_item, "A rating confirmation appeared on another item.")
+    require(request(receipt, jar=jar, head=True)[0] == 200, "The receipt rejected a HEAD request.")
+    status, voted, _ = request(receipt, jar=jar)
+    require(status == 200 and '<section class="fourcms-detail-rating" id="fourcms-gallery-rating"' in voted,
+            "The rating was not confirmed in its section.")
+    require("You gave this item 5 out of 5." in voted and "Back to rankings" in voted
+            and "from_rank_category=1811" in receipt
+            and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "1",
+            "The detail rating did not preserve the displayed score, receipt or ranking origin.")
+    _, duplicate = post_public_rating(request, detail_route, payload, jar)
+    require('You have already rated this item.' in duplicate
+            and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "1",
+            "Submitting the same vote again changed the stored total.")
+    _, reopened, _ = request(receipt, jar=jar)
+    require('You gave this item 5 out of 5.' not in reopened and 'You have already rated this item.' in reopened,
+            "The one-time receipt reappeared after being read.")
     _, scored, _ = request(detail_route, jar=jar)
     require(re.search(r'<strong>5(?:[.,]00)? / 5</strong> · Votes 1', scored)
             and 'No ratings yet' not in scored and 'class="fourcms-gallery-vote"' not in scored
-            and 'href="#fourcms-gallery-rating"' not in scored, "The first vote did not replace the empty rating summary.")
+            and 'You have already rated this item.' in scored, "The first vote did not replace the empty rating summary.")
     for route in ("/", "/categories.php?cat_id=1811"):
         status, catalogue, _ = request(route, jar=jar)
         rated = preview_rating(catalogue, 1811)
@@ -2773,20 +2830,20 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(token and 'class="fourcms-gallery-vote"' not in unvotable
             and 'href="#fourcms-gallery-rating"' not in unvotable and 'No ratings yet' in unvotable,
             "The gallery showed a rating form without vote permission.")
-    denied_status, denied, _ = request("/details.php?image_id=1813", {
-        "action": "rateimage", "id": "1813", "rating": "5", "__csrf": token,
-    }, jar=jar)
-    require(denied_status == 200 and "Thank you for rating this image" not in denied
+    _, denied = post_public_rating(request, "/details.php?image_id=1813", {
+        "id": "1813", "rating": "5", "__csrf": token,
+    }, jar)
+    require("You do not currently have permission to rate this item." in denied
             and query("SELECT image_votes FROM fixture_images WHERE image_id=1813;") == "0",
             "The public rating action modified an image without vote permission.")
     query("UPDATE fixture_categories SET auth_vote=0 WHERE cat_id=1811;")
     _, allowed_again, _ = request("/details.php?image_id=1813", jar=jar)
     token = FormValue("__csrf", allowed_again).value
     require(token and 'class="fourcms-gallery-vote"' in allowed_again, "The restored vote permission did not reach the UI.")
-    _, accepted, _ = request("/details.php?image_id=1813", {
-        "action": "rateimage", "id": "1813", "rating": "3", "__csrf": token,
-    }, jar=jar)
-    require("Thank you for rating this image" in accepted
+    _, accepted = post_public_rating(request, "/details.php?image_id=1813", {
+        "id": "1813", "rating": "3", "__csrf": token,
+    }, jar)
+    require("You gave this item 3 out of 5." in accepted
             and query("SELECT image_votes = 1 AND image_rating = 3 FROM fixture_images WHERE image_id=1813;") == "1",
             "The rejected vote was remembered or the restored vote did not persist.")
     if cache_enabled:
@@ -2825,6 +2882,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 and 'Galerie ansehen</a>' in error and 'name="jumpbox"' in error and 'name="perpagebox"' in error
                 and error.count('name="user_name"') == 1 and 'id="copyright"' in error,
                 f"The shared error page lost context, navigation or the original status for {route}.")
+    query("UPDATE fixture_images SET image_hits=IF(image_id=1813,10,1) WHERE image_id IN (1811,1813);")
     check_public_rankings(request, query)
     check_public_search(request, query)
     check_public_lightbox(request, query, site, admin_password)

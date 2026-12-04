@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "5e8ca5365c14cc0036c2c2f774ee0195d1d3a9af75b81763831bc2f8e06d8e4e",
+  "after": "98bde186332b13a50a10ad5bcd7fe42044f4992a2eef54bc94042e9989b2d86d",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -19,9 +19,9 @@
         "text": "  if ($rating > 0 && $rating <= MAX_RATING && $id) {\n"
       },
       {
-        "offset": 13879,
-        "length": 47,
-        "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+        "offset": 13842,
+        "length": 84,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
       },
       {
         "offset": 13386,
@@ -131,9 +131,9 @@
         "text": "  if ($rating > 0 && $rating <= MAX_RATING && $id) {\n"
       },
       {
-        "offset": 14246,
-        "length": 47,
-        "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+        "offset": 14209,
+        "length": 84,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
       },
       {
         "offset": 13753,
@@ -238,9 +238,9 @@
         "text": "  if ($rating > 0 && $rating <= MAX_RATING && $id) {\n"
       },
       {
-        "offset": 14748,
-        "length": 47,
-        "text": "  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
+        "offset": 14711,
+        "length": 84,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n  $rating = intval($HTTP_POST_VARS['rating'] ?? 0);\n"
       },
       {
         "offset": 14255,
@@ -335,6 +335,11 @@
         "text": "if ($fourcmsGalleryLivePermissions) {\n    fourcmsLightboxHandleAction();\n}\n\n"
       },
       {
+        "offset": 14711,
+        "length": 37,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
+      {
         "offset": 14255,
         "length": 281,
         "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
@@ -427,6 +432,11 @@
         "text": "if ($fourcmsGalleryLivePermissions) {\n    fourcmsLightboxHandleAction();\n}\n\n"
       },
       {
+        "offset": 15263,
+        "length": 37,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
+      {
         "offset": 14807,
         "length": 281,
         "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
@@ -489,6 +499,11 @@
     ],
     "5290c6f3757574dccc913ec9560b077307b6e3431802a4f558f1ec690a96a42b": [
       {
+        "offset": 15618,
+        "length": 37,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
+      {
         "offset": 12733,
         "length": 112,
         "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
@@ -531,6 +546,11 @@
     ],
     "ff11d16b887570757ffec0059b787b65b543db95c72887055833eb7a4919d2ff": [
       {
+        "offset": 15709,
+        "length": 37,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
+      {
         "offset": 12824,
         "length": 112,
         "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
@@ -542,6 +562,11 @@
       }
     ],
     "be6591148a9891f8156310ec393229df4c963a22e2460b206fdb9a65715a14ba": [
+      {
+        "offset": 15861,
+        "length": 37,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
       {
         "offset": 12862,
         "length": 110,
@@ -555,9 +580,21 @@
     ],
     "b62eb7db7841f9a48cb75cc72d407ad6566f98d25192584801109ec6cfaa89fa": [
       {
+        "offset": 15861,
+        "length": 37,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
+      {
         "offset": 2855,
         "length": 47,
         "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
+      }
+    ],
+    "5e8ca5365c14cc0036c2c2f774ee0195d1d3a9af75b81763831bc2f8e06d8e4e": [
+      {
+        "offset": 15968,
+        "length": 37,
+        "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
       }
     ]
   }

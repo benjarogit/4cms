@@ -24,13 +24,13 @@
         <h1>{image_name}</h1>
         <div class="fourcms-detail-response">
           {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
-          {if rate_form}<a class="fourcms-score-jump" href="#fourcms-gallery-rating"><span class="sr-only">{fourcms_gallery_detail_your_rating} · </span>{endif rate_form}
+          {if fourcms_rating_panel}<a class="fourcms-score-jump" href="#fourcms-gallery-rating"><span class="sr-only">{fourcms_gallery_detail_your_rating} · </span>{endif fourcms_rating_panel}
           <span class="fourcms-detail-average">
             <span aria-hidden="true">★</span>
             {if fourcms_gallery_rating_valid}<span class="sr-only">{lang_rating}</span><strong>{image_rating} / {fourcms_gallery_rating_max}</strong>{endif fourcms_gallery_rating_valid}{if fourcms_gallery_rating_invalid}{fourcms_gallery_rating_unavailable}{endif fourcms_gallery_rating_invalid}{if image_votes} · {fourcms_gallery_detail_votes} {image_votes}{endif image_votes}
             {ifnot image_votes}{fourcms_gallery_detail_unrated}{endifnot image_votes}
           </span>
-          {if rate_form}</a>{endif rate_form}
+          {if fourcms_rating_panel}</a>{endif fourcms_rating_panel}
           {if allow_comments}
             <a class="fourcms-detail-discussion-link" href="#comments">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/></svg>
@@ -99,7 +99,12 @@
           <table aria-labelledby="fourcms-detail-exif"><tbody>{exif_info}</tbody></table>
         </details>
         {endif exif_info}
-        {if rate_form}<div class="fourcms-detail-rating">{rate_form}</div>{endif rate_form}
+        {if fourcms_rating_panel}
+        <section class="fourcms-detail-rating" id="fourcms-gallery-rating" tabindex="-1" aria-label="{fourcms_gallery_detail_your_rating}">
+          {if fourcms_rating_message}<p class="fourcms-gallery-message" role="status">{fourcms_rating_message}</p>{endif fourcms_rating_message}
+          {rate_form}
+        </section>
+        {endif fourcms_rating_panel}
       </section>
     </div>
 

@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "33f4dc4ac03851e4fed6abc1273d5a93d6b3f91a3739b086d40b649b72cb5df9",
+  "after": "883f76d427ff42802a3737d4f70e4febcf97ccacb9b8d93a060452a557783963",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -196,7 +196,7 @@
       {
         "offset": 3639,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
       },
       {
         "offset": 3603,
@@ -206,7 +206,12 @@
       {
         "offset": 3168,
         "length": 70,
-        "text": "$fourcms_detail = $config['template_dir'] === 'default_960px';\n$site_template->register_vars(\"random_cat_image\", $fourcms_detail ? ($random_cat_image ?? '') : $random_cat_image);\n"
+        "text": "$fourcms_detail = $config['template_dir'] === 'default_960px';\nif ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n$site_template->register_vars(\"random_cat_image\", $fourcms_detail ? ($random_cat_image ?? '') : $random_cat_image);\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "9f4cbb43deaaf6eaac90b7663a5727a2f38d4d39b2045ef6c097083f8cc53551": [
@@ -216,14 +221,9 @@
         "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
-        "offset": 27416,
-        "length": 78,
-        "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
-      },
-      {
         "offset": 27375,
-        "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $trailParents[] = [$new_gallery ? $lang['new_images'] : fourcmsPublicSearchLabels($config['language_dir'])[0], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "length": 119,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $trailParents[] = [$new_gallery ? $lang['new_images'] : fourcmsPublicSearchLabels($config['language_dir'])[0], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
         "offset": 26990,
@@ -286,14 +286,9 @@
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
-        "offset": 13950,
-        "length": 134,
-        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
-      },
-      {
         "offset": 13474,
-        "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "length": 610,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 13363,
@@ -326,14 +321,9 @@
         "text": "$commentFeedback[] = $lang['spamming'];"
       },
       {
-        "offset": 11497,
-        "length": 69,
-        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
-      },
-      {
         "offset": 11388,
-        "length": 109,
-        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
+        "length": 178,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
       },
       {
         "offset": 11116,
@@ -428,7 +418,7 @@
       {
         "offset": 3639,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
       },
       {
         "offset": 3603,
@@ -438,7 +428,12 @@
       {
         "offset": 3168,
         "length": 70,
-        "text": "$fourcms_detail = $config['template_dir'] === 'default_960px';\n$site_template->register_vars(\"random_cat_image\", $fourcms_detail ? ($random_cat_image ?? '') : $random_cat_image);\n"
+        "text": "$fourcms_detail = $config['template_dir'] === 'default_960px';\nif ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n$site_template->register_vars(\"random_cat_image\", $fourcms_detail ? ($random_cat_image ?? '') : $random_cat_image);\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "ca234cbef96bdf7d482c8947b639dc14d16c5387ab4334a872ca85b946009d4e": [
@@ -448,14 +443,9 @@
         "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
-        "offset": 28006,
-        "length": 78,
-        "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
-      },
-      {
         "offset": 27965,
-        "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $trailParents[] = [$new_gallery ? $lang['new_images'] : fourcmsPublicSearchLabels($config['language_dir'])[0], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "length": 119,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $trailParents[] = [$new_gallery ? $lang['new_images'] : fourcmsPublicSearchLabels($config['language_dir'])[0], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
         "offset": 27580,
@@ -518,14 +508,9 @@
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
-        "offset": 14540,
-        "length": 134,
-        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
-      },
-      {
         "offset": 14064,
-        "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "length": 610,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 13953,
@@ -650,7 +635,17 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2": [
@@ -725,14 +720,9 @@
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
-        "offset": 15265,
-        "length": 134,
-        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
-      },
-      {
         "offset": 14789,
-        "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "length": 610,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 14678,
@@ -807,7 +797,17 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "a24171d300dce73d3c61a55a1ae47e391ddbb975e7445f1256dac92e0b4a60b9": [
@@ -882,14 +882,9 @@
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
-        "offset": 15470,
-        "length": 134,
-        "text": "        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
-      },
-      {
         "offset": 14994,
-        "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "length": 610,
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }"
       },
       {
         "offset": 14883,
@@ -969,7 +964,17 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "ef94d7fd2e9aa63ed9b381094eabc0a48f37366c5e3f9e1ebdb20ba525e6b29e": [
@@ -1136,7 +1141,17 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "08566a2fe24ada3e309cbd574c8957de6e442f7767e8b3e4541545783966f2f7": [
@@ -1298,7 +1313,17 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "5e9f9f470251c0989a0b6702664ee7f56f8e1e1248f9a442b941ada5f26384e4": [
@@ -1455,7 +1480,17 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
+        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "12542ff5fe929a82f049f4bf0e8d672879a5588a16d999f82aa8e194ea229573": [
@@ -1608,6 +1643,21 @@
         "offset": 4749,
         "length": 89,
         "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "7e6d2ecf64818173faab300d395b1371ec73113f8d32d9eaa9e0be5616e29eea": [
@@ -1760,6 +1810,21 @@
         "offset": 4749,
         "length": 89,
         "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "0412c8c5adaca0e45af4f4f151353fc7ec5501165384017ea5e98aef6ce03a0f": [
@@ -1917,6 +1982,21 @@
         "offset": 4749,
         "length": 89,
         "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "344ae43bd0492b49793e87a39655c80971ded650aec848cd404becad488fd117": [
@@ -2074,6 +2154,21 @@
         "offset": 4749,
         "length": 89,
         "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "a14df5c7d66e797d34ade4b8134b6933004cc62ee3da4d34ce900787a36be65c": [
@@ -2211,6 +2306,21 @@
         "offset": 9696,
         "length": 93,
         "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "7e89b9197c159a1919ffa9a073741e5af83179f15b71d981c2623022c1314448": [
@@ -2333,6 +2443,21 @@
         "offset": 9833,
         "length": 45,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "73895404500b04dd85b0c9911d9faf10f1564b7003575a8a5b6197dc1d12e43a": [
@@ -2455,6 +2580,21 @@
         "offset": 9833,
         "length": 68,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "0c9be3dce013f8ab05142e87912a24ba574fce096cbef1d03cd8e0e8cbc00fd7": [
@@ -2562,6 +2702,21 @@
         "offset": 9833,
         "length": 68,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "684ebae1a578b0905b1a23e83c3447d25947198310807862145b19475474dd31": [
@@ -2599,6 +2754,21 @@
         "offset": 9833,
         "length": 68,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "aaa324b8b29d06526fbfdd471b7a48407202127014492bfb38a1bd55ec593ab3": [
@@ -2621,6 +2791,21 @@
         "offset": 26311,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ],
     "d30ecc74169db9f1986692b3d242318b77eac9fc94ed08c75cdc14c9d57dff74": [
@@ -2633,6 +2818,38 @@
         "offset": 26311,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
+      }
+    ],
+    "33f4dc4ac03851e4fed6abc1273d5a93d6b3f91a3739b086d40b649b72cb5df9": [
+      {
+        "offset": 3847,
+        "length": 116,
+        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3231,
+        "length": 0,
+        "text": "if ($fourcmsRatingPost) {\n  fourcmsGallerySubmitRating((int) $image_id, (int) $cat_id, $fourcmsDetailOriginQuery);\n}\n"
+      },
+      {
+        "offset": 1754,
+        "length": 0,
+        "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
       }
     ]
   }

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medienbewertung am Bewertungsfeld bestätigen
+
+Nach dem Absenden öffnet die moderne Mediendetailseite den Bewertungsabschnitt und bestätigt die gespeicherte Punktzahl. Abgelehnte Anfragen zeigen den Grund und lassen das Formular erreichbar, wenn ein neuer Versuch möglich ist. Bei einem späteren Besuch zeigt der Abschnitt, ob die aktuelle Sitzung oder der Browser das Medium bereits als bewertet kennt. Der Rückweg zu Album, Suche, Rangliste und Lightbox bleibt verfügbar. Die Formularprüfung erfolgt vor dem Speichern. Die moderne Aktion bindet die Eingabe an das Medium aus der Detailadresse. Detail- und Kopf-Patches, Galeriehelfer, Vorlagen und Stile gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Im ACP zur ursprünglichen Benutzersuche zurückkehren
 
 Kontobearbeitung, Gruppenmitgliedschaften, persönliche Rechte und Löschprüfung führen zur Suche und Ergebnisseite zurück, von der aus das Konto gewählt wurde. Die Auswahl einer Gruppe oder Kategorie erhält diesen Rückweg. Nach dem Speichern sowie bei Eingabefehlern oder Konflikten in noch gültigen Formularen bleibt der Rückweg verfügbar. Auch ein erneut geöffneter Löschbeleg führt zur ursprünglichen Suche. Wenn nach dem Löschen eine Seite leer ist, öffnet das Verzeichnis die letzte verfügbare Seite. Die Suchgültigkeit bleibt wie bisher begrenzt. Konto-, Gruppen-, Verzeichnis- und Löschmodule gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

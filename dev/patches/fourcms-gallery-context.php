@@ -446,15 +446,98 @@ function fourcmsGalleryDetailLabels(string $language): array
     ];
 }
 
-// Mirror the existing vote handler, including a vote just accepted on this request.
 function fourcmsGalleryHasRated(int $imageId): bool
 {
     global $site_sess, $session_info, $HTTP_COOKIE_VARS;
     $prefix = defined('COOKIE_NAME') ? COOKIE_NAME : '4images_';
     $recent = $HTTP_COOKIE_VARS[$prefix . 'rated'] ?? '';
     $current = $session_info['rated_imgs'] ?? $site_sess->get_session_var('rated_imgs');
-    return in_array($imageId, explode(' ', (string) $current))
-        || (is_string($recent) && in_array($imageId, explode(' ', stripslashes($recent))));
+    $id = (string) $imageId;
+    return (is_string($current) && in_array($id, explode(' ', $current), true))
+        || (is_string($recent) && in_array($id, explode(' ', stripslashes($recent)), true));
+}
+
+function fourcmsGallerySubmitRating(int $imageId, int $category, string $origin): never
+{
+    global $site_sess, $site_db, $HTTP_COOKIE_VARS;
+    $score = $_POST['rating'] ?? null;
+    $submittedId = $_POST['id'] ?? null;
+    $valid = ($_GET[URL_IMAGE_ID] ?? null) === (string) $imageId
+        && $submittedId === (string) $imageId && is_string($score)
+        && preg_match('/\A[1-9][0-9]{0,2}\z/', $score) === 1 && (int) $score <= MAX_RATING;
+    $outcome = match (true) {
+        !check_permission('auth_vote', $category) => 'restricted',
+        !$valid => 'invalid',
+        fourcmsGalleryHasRated($imageId) => 'duplicate',
+        default => '',
+    };
+    if ($outcome === '') {
+        $previousErrorMode = $site_db->no_error;
+        $site_db->no_error = 1;
+        try {
+            $outcome = update_image_rating($imageId, (int) $score) ? 'saved' : 'failed';
+        } finally {
+            $site_db->no_error = $previousErrorMode;
+        }
+    }
+
+    if ($outcome === 'saved') {
+        $previous = $site_sess->get_session_var('rated_imgs');
+        $site_sess->set_session_var('rated_imgs', trim((is_string($previous) ? $previous : '') . ' ' . $imageId));
+        $cookie = (defined('COOKIE_NAME') ? COOKIE_NAME : '4images_') . 'rated';
+        $recent = $HTTP_COOKIE_VARS[$cookie] ?? '';
+        $recent = is_string($recent) ? stripslashes($recent) : '';
+        setcookie($cookie, trim($recent . ' ' . $imageId), time() + 345600, COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE);
+    }
+
+    $receipts = $site_sess->get_session_var('fourcms_rating_receipts');
+    $receipts = is_array($receipts) ? $receipts : [];
+    $key = bin2hex(random_bytes(12));
+    $receipts[$key] = ['image' => $imageId, 'outcome' => $outcome, 'score' => $valid ? (int) $score : 0];
+    $site_sess->set_session_var('fourcms_rating_receipts', array_slice($receipts, -6, null, true));
+    $path = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId . $origin . '&rating_receipt=' . $key;
+    header('Cache-Control: no-store');
+    header('Location: ' . $site_sess->url($path, '&') . '#fourcms-gallery-rating', true, 303);
+    exit;
+}
+
+function fourcmsGalleryRatingMessage(int $imageId, bool $alreadyRated): string
+{
+    global $site_sess, $config;
+    $outcome = $alreadyRated ? 'duplicate' : '';
+    $score = 0;
+    $key = $_GET['rating_receipt'] ?? null;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && is_string($key) && preg_match('/\A[a-f0-9]{24}\z/', $key) === 1) {
+        $receipts = $site_sess->get_session_var('fourcms_rating_receipts');
+        $receipt = is_array($receipts) ? ($receipts[$key] ?? []) : [];
+        if (($receipt['image'] ?? null) === $imageId) {
+            header('Cache-Control: no-store');
+            $outcome = $receipt['outcome'];
+            $score = $receipt['score'];
+            unset($receipts[$key]);
+            $site_sess->set_session_var('fourcms_rating_receipts', $receipts);
+        }
+    }
+    $copy = match ($config['language_dir']) {
+        'deutsch' => ['Du hast %d von %d Punkten vergeben.', 'Du hast dieses Medium bereits bewertet.',
+            'Wähle eine Bewertung auf der angezeigten Skala.', 'Du darfst dieses Medium derzeit nicht bewerten.',
+            'Die Bewertung konnte nicht gespeichert werden. Versuche es erneut.'],
+        'spanish' => ['Has dado %d de %d puntos.', 'Ya has valorado este contenido.',
+            'Elige una valoración de la escala que se muestra.', 'Ahora no puedes valorar este contenido.',
+            'No se pudo guardar tu valoración. Inténtalo de nuevo.'],
+        default => ['You gave this item %d out of %d.', 'You have already rated this item.',
+            'Choose a rating on the displayed scale.', 'You do not currently have permission to rate this item.',
+            'Your rating could not be saved. Try again.'],
+    };
+    [$saved, $duplicate, $invalid, $restricted, $failed] = $copy;
+    return match ($outcome) {
+        'saved' => sprintf($saved, $score, MAX_RATING),
+        'duplicate' => $duplicate,
+        'invalid' => $invalid,
+        'restricted' => $restricted,
+        'failed' => $failed,
+        default => '',
+    };
 }
 
 function fourcmsGalleryDetailAction(string $url, string $label, bool $newWindow = false): string

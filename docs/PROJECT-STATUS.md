@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery rating feedback · PHP 8.4.28, 8.5.13 and 8.6.0 verified the stored score, rejected form token and item mismatch, lost voting permission, failed persistence, repeated submission and the exact one-time receipt. Search, ranking and Lightbox return checks passed. Chromium and Firefox checked keyboard selection and the scroll target of rendered fixture feedback at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/gallery-rating-*`.
+
 - User directory return · PHP 8.4.28, 8.5.13 and 8.6.0 verified interleaved searches, edits and validation, membership and permission pickers and submissions, row and bulk removal, receipt reopening and a page emptied by deletion. Chromium and Firefox checked keyboard return from rendered fixture forms for account editing and removal at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/directory-origin-*`.
 
 - Category cards and child previews · PHP 8.4.28, 8.5.13 and 8.6.0 verified the home total, visible and restricted media, an inherited hidden branch, the New badge, complete child navigation, and the zero and capped preview values. PHP 8.5.13 also ran with caching enabled. Chromium and Firefox opened a child link by keyboard from the rendered card in English, German and Spanish at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/album-card-*`.

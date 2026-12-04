@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery rating submission and confirmation
+
+The modern detail validates the posted score and item ID against the route after the usual form check and media access check. The existing rating writer applies current voting permission and updates the average and count. A failed write produces a localized retry message. The POST redirects to the rating section on the canonical detail URL with the existing catalogue origin. The one-time receipt is scoped to the current session and exact media ID and consumed on GET. The session and recent-vote cookie still establish the later already-rated state. Evidence under `.local/evidence/gallery-rating-*`.
+
 Return paths in the ACP user directory
 
 Each administrative row action and the bulk removal form carry the directory page and, for a filtered search, its opaque session reference. The account editor and the membership and personal-permission selectors pass that origin through their native forms. The removal confirmation binds the return path to the selected IDs, and its receipt retains it even when the one-time message has been consumed. The existing directory reads only searches held by the current session, keeps up to eight, expires them after 30 minutes and clamps the result page after deletion. A direct link without an origin returns to the general directory. Evidence under `.local/evidence/directory-origin-*`.

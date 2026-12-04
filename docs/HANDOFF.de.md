@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Galeriebewertung absenden und bestätigen
+
+Die moderne Detailseite prüft nach Formular- und Medienzugriff die gesendete Punktzahl und Medien-ID gegen die Detailadresse. Der vorhandene Schreibvorgang berücksichtigt das aktuelle Stimmrecht und aktualisiert Durchschnitt und Anzahl. Ein Speicherfehler zeigt eine übersetzte Meldung für den erneuten Versuch. Nach dem Absenden führt die Detailadresse mit dem bestehenden Katalog-Rückweg zum Bewertungsabschnitt. Die einmalige Bestätigung ist an die aktuelle Sitzung und die konkrete Medien-ID gebunden und wird bei GET gelesen. Sitzung und Cookie für kürzlich abgegebene Stimmen bestimmen weiterhin den Zustand „bereits bewertet“. Nachweise unter `.local/evidence/gallery-rating-*`.
+
 Rückwege im ACP-Benutzerverzeichnis
 
 Jede administrative Zeilenaktion und das Formular zur Sammellöschung tragen die Ergebnisseite und bei gefilterten Suchen deren undurchsichtige Sitzungsreferenz. Kontobearbeitung, Gruppenmitgliedschaften und persönliche Rechte reichen die Herkunft in ihren nativen Formularen weiter. Die Löschprüfung speichert den Weg zusammen mit den ausgewählten Konten. Der Löschbeleg behält ihn auch, wenn die einmalige Meldung gelesen wurde. Das Verzeichnis liest nur Suchen der aktuellen Sitzung, hält bis zu acht, lässt sie nach 30 Minuten ablaufen und korrigiert die Seitennummer nach dem Löschen. Ein direkter Aufruf führt beim Zurückgehen zum allgemeinen Verzeichnis. Nachweise unter `.local/evidence/directory-origin-*`.
