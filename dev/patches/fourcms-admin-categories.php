@@ -5,6 +5,8 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once ROOT_PATH . 'includes/fourcms-category-policy.php';
+
 function fourcmsCategoryPermissions(): array
 {
     return [
@@ -413,7 +415,7 @@ function fourcmsCategoryCreateDirectories(int $id, array &$created): void
     }
 }
 
-function fourcmsCategorySave(array $rows, array $values, array $siblings, int $id): string
+function fourcmsCategorySave(array $rows, array $values, array $siblings, int $id): array
 {
     global $site_db;
     $persist = array_intersect_key($values, [
@@ -433,7 +435,7 @@ function fourcmsCategorySave(array $rows, array $values, array $siblings, int $i
             fourcmsCategoryQuery('INSERT INTO ' . CATEGORIES_TABLE . " ($columns) VALUES ($params)", array_values($persist));
             $inserted = $id = (int) $site_db->connection->insert_id;
             if ($id < 1) {
-                return 'uncertain';
+                return ['uncertain'];
             }
             $saved = fourcmsCategoryQuery('SELECT * FROM ' . CATEGORIES_TABLE . ' WHERE cat_id = ?', [$id])->fetch_assoc();
             foreach ($persist as $key => $value) {
@@ -454,17 +456,17 @@ function fourcmsCategorySave(array $rows, array $values, array $siblings, int $i
             array_splice($siblings, $index, 0, [$id]);
             fourcmsCategorySetOrders(fourcmsCategoryOrders($siblings));
         }
-        return $creating ? 'created' : 'updated';
+        return $creating ? ['created', $id] : ['updated'];
     } catch (RuntimeException) {
         if ($creating && $insertStarted && $inserted === null) {
             // With MyISAM an error after an INSERT may still have created a row.
-            return 'uncertain';
+            return ['uncertain'];
         }
         try {
             if ($inserted !== null) {
                 fourcmsCategoryQuery('DELETE FROM ' . CATEGORIES_TABLE . ' WHERE cat_id = ?', [$inserted]);
                 if ($site_db->connection->affected_rows !== 1) {
-                    return 'uncertain';
+                    return ['uncertain'];
                 }
             } elseif ($id > 0) {
                 $old = array_intersect_key($rows[$id], $persist);
@@ -473,12 +475,12 @@ function fourcmsCategorySave(array $rows, array $values, array $siblings, int $i
             fourcmsCategoryRestoreOrders($rows);
             foreach ($created as $directory) {
                 if (!@rmdir($directory)) {
-                    return 'uncertain';
+                    return ['uncertain'];
                 }
             }
-            return $creating && $inserted !== null && count($created) < 2 ? 'storage' : 'failed';
+            return [$creating && $inserted !== null && count($created) < 2 ? 'storage' : 'failed'];
         } catch (RuntimeException) {
-            return 'uncertain';
+            return ['uncertain'];
         }
     }
 }
@@ -576,12 +578,12 @@ function fourcmsCategoryLocked(array $tables, callable $work): array
     }
 }
 
-function fourcmsCategoryRedirect(string $code, ?int $sorted = null): never
+function fourcmsCategoryRedirect(string $code, ?int $sorted = null, ?int $created = null): never
 {
     global $site_sess;
     $success = in_array($code, ['created', 'updated', 'ordered', 'moved', 'deleted'], true);
     $style = $success ? 'success' : ($code === 'unchanged' ? 'info' : 'warning');
-    $site_sess->set_session_var('fourcms_category_result', [$style, fourcmsCategoryCopy()[$code], $sorted]);
+    $site_sess->set_session_var('fourcms_category_result', [$style, fourcmsCategoryCopy()[$code], $sorted, $created]);
     redirect('categories.php?action=modifycats');
 }
 
@@ -629,7 +631,7 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
                 if ($errors !== []) {
                     return ['form', $rows, $children, $values, $editing, $errors];
                 }
-                return [fourcmsCategorySave($rows, $values, $siblings, $editing ? $id : 0)];
+                return fourcmsCategorySave($rows, $values, $siblings, $editing ? $id : 0);
             });
         } catch (RuntimeException) {
             fourcmsCategoryFail('uncertain', 503);
@@ -648,7 +650,7 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
             fourcmsCategoryFail($code, $status);
         }
         $sorted = in_array($code, ['ordered', 'moved'], true) && ($rawPost['move'] ?? null) === 'position' ? $id : null;
-        fourcmsCategoryRedirect($code, $sorted);
+        fourcmsCategoryRedirect($code, $sorted, $code === 'created' ? $result[0] : null);
     }
 
     try {

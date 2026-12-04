@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Sichtbarkeit von Kategorien und direkter Einstieg zum Upload
+
+Der Kategoriebaum zeigt die wirksame Sichtbarkeit nach denselben Regeln wie die Galerie. Einschränkungen aus einer Oberkategorie sind gekennzeichnet. Die Bildzahl führt als Link zur gefilterten Bildliste. Offene Freigaben stehen separat. Die Angaben zur Sichtbarkeit beziehen sich auf die Kategorie selbst. Die Bildzähler haben eine gemeinsame Mindestbreite. Ein Info-Symbol kennzeichnet die aufklappbaren Kategoriehinweise.
+
+„Bilder hinzufügen“ im Zeilenmenü, in der Bearbeitungsansicht und in der Anlagebestätigung übernimmt die Kategorie als Vorauswahl. Sie bleibt beim Ändern der Stapelgröße, nach Eingabefehlern und im Ergebnis erhalten. Jedes Bild kann weiterhin eine andere Kategorie erhalten. Ein ungültiges oder entferntes Ziel führt zu einer Meldung und lässt den allgemeinen Einstieg zum Bilderstapel verfügbar. Beim Speichern wird die Kategorie jedes Bildes einzeln geprüft.
+
+Chromium und Firefox prüften das Kategoriemenü, den Einstieg aus der Bearbeitung, die Vorauswahl für drei Einträge und den Rückweg bei 320 und 1440 Pixeln. Der HTTP-Test deckt geerbte Sichtbarkeit, den Link in der Anlagebestätigung, ungültige Ziele, fehlende Eingaben je Bild und die Wiederaufnahme nach einem Teilerfolg ab. Echte Touchgeräte und Screenreader bleiben offen. Nach einer Sicherung die Änderungen an Kategorien und Bilderstapeln gemeinsam aktualisieren.
+
 ### Lange Namen und kompakte Lightbox-Aktionen in der Galerie
 
 Die kompakte Liste gibt dem Bildtitel eine Zeile und trennt Album, Autor und Kommentarzahl. Das Raster reserviert zwei Titelzeilen und eine Albumzeile. Die Ranglisten nutzen passende Begrenzungen in Raster und kompakter Liste. Kurze und lange Namen behalten einheitliche Kartenhöhen. Auslassungspunkte kennzeichnen Überlänge. Die vollen Namen sind als Text, bei Mauszeiger und in der Detailansicht verfügbar. Große Vorschauen lassen die Namen normal umbrechen.

@@ -15,6 +15,7 @@ function fourcmsImageCreateViewCopy(): array
             'empty' => 'Lege zuerst eine Kategorie an.',
             'count' => 'Anzahl der Bilder', 'new_batch' => 'Neue Stapelanlage öffnen',
             'batch_entries' => 'Bilder im Stapel', 'entry_error' => 'Eingaben prüfen',
+            'start_category' => 'Startkategorie',
             'back_to_entries' => 'Zur Bildauswahl',
             'results' => 'Ergebnis der Stapelanlage', 'reselect' => 'Wähle die lokalen Dateien für die noch offenen Bilder erneut aus.',
             'visibility' => 'Sichtbarkeit', 'optional' => 'optional', 'local_file' => 'Lokale Datei',
@@ -24,6 +25,7 @@ function fourcmsImageCreateViewCopy(): array
             'empty' => 'Crea primero una categoría.',
             'count' => 'Número de imágenes', 'new_batch' => 'Abrir un nuevo lote',
             'batch_entries' => 'Imágenes del lote', 'entry_error' => 'Revisar campos',
+            'start_category' => 'Categoría inicial',
             'back_to_entries' => 'Volver a la selección de imágenes',
             'results' => 'Resultado de la carga por lotes', 'reselect' => 'Vuelve a seleccionar los archivos locales de las imágenes pendientes.',
             'visibility' => 'Visibilidad', 'optional' => 'opcional', 'local_file' => 'Archivo local',
@@ -33,6 +35,7 @@ function fourcmsImageCreateViewCopy(): array
             'empty' => 'Create a category before adding images.',
             'count' => 'Number of images', 'new_batch' => 'Open a new batch',
             'batch_entries' => 'Images in batch', 'entry_error' => 'Review fields',
+            'start_category' => 'Starting category',
             'back_to_entries' => 'Back to entry selection',
             'results' => 'Batch results', 'reselect' => 'Select the local files again for the remaining images.',
             'visibility' => 'Visibility', 'optional' => 'optional', 'local_file' => 'Local file',
@@ -170,6 +173,7 @@ function fourcmsImageCreateRender(
     array $errors = [],
     array $results = [],
     string $ticket = '',
+    ?int $destination = null,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -183,6 +187,9 @@ function fourcmsImageCreateRender(
     <div class="fourcms-image-edit">
         <form class="card" method="get" action="<?= fourcmsImagesHref('images.php') ?>#image-create-batch">
             <input type="hidden" name="action" value="addimages">
+            <?php if ($destination !== null): ?>
+                <input type="hidden" name="cat_id" value="<?= $destination ?>">
+            <?php endif; ?>
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
             <?php endif; ?>
@@ -253,6 +260,12 @@ function fourcmsImageCreateRender(
                             </svg>
                             <?= $escape($copy['batch_entries']) ?> <span class="badge"><?= $count ?></span>
                         </h2>
+                        <?php if ($destination !== null): ?>
+                            <p class="form-hint mt-1 mb-0 text-break">
+                                <?= $escape($copy['start_category']) ?>
+                                <a href="<?= fourcmsImagesHref('categories.php?action=editcat&cat_id=' . $destination) ?>"><?= $escape($categories[$destination]) ?></a>
+                            </p>
+                        <?php endif; ?>
                         <?php if ($count > 1): ?>
                             <nav aria-labelledby="image-create-batch-title">
                                 <div class="fourcms-image-create-tabs" data-image-create-tabs>

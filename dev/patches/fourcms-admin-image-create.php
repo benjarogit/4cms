@@ -15,18 +15,21 @@ function fourcmsImageCreateCopy(): array
             'attention' => 'Das Ergebnis ist unklar. Prüfe Bildliste und Dateien vor einem neuen Versuch.',
             'expired' => 'Das Formular wurde bereits abgesendet oder ist abgelaufen. Öffne ein neues Formular.',
             'unavailable' => 'Die Bilddaten konnten nicht geladen werden.',
+            'category_missing' => 'Diese Kategorie ist nicht mehr verfügbar. Öffne einen Stapel und wähle eine andere Kategorie.',
         ],
         'es' => [
             'retry' => 'No se creó la imagen. Revisa los datos y vuelve a seleccionar los archivos locales.',
             'attention' => 'El resultado es incierto. Revisa la lista y los archivos antes de reintentar.',
             'expired' => 'El formulario ya se envió o caducó. Abre uno nuevo.',
             'unavailable' => 'No se pudieron cargar los datos de las imágenes.',
+            'category_missing' => 'Esa categoría ya no está disponible. Abre un lote y elige otra categoría.',
         ],
         default => [
             'retry' => 'The image was not created. Review the fields and select local files again.',
             'attention' => 'The result is uncertain. Check the image list and files before trying again.',
             'expired' => 'The form was already submitted or has expired. Open a new form.',
             'unavailable' => 'Could not load the image settings.',
+            'category_missing' => 'This category is unavailable. Open a batch and choose a different category.',
         ],
     };
 }
@@ -186,9 +189,20 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
         fourcmsImageCreateRender([], [], [], [], [0 => ['general' => $copy['unavailable']]]);
     }
 
+    $destination = $writing ? ($batches[$ticket]['destination'] ?? null) : null;
+    if (!$writing && $receipt === null && array_key_exists('cat_id', $input)) {
+        $category = is_string($input['cat_id'])
+            ? filter_var($input['cat_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
+        if ($category === false || !isset($categories[$category])) {
+            http_response_code(404);
+            fourcmsImageCreateRender([], $categories, $owners, $additional, [0 => ['general' => $copy['category_missing']]]);
+        }
+        $destination = $category;
+    }
+
     $defaults = [
         'image_name' => '', 'image_description' => '', 'image_keywords' => '', 'remote_file' => '', 'remote_thumb_file' => '',
-        'image_download_url' => '', 'cat_id' => '0', 'user_id' => (string) $user_info['user_id'],
+        'image_download_url' => '', 'cat_id' => $writing ? '0' : (string) ($destination ?? 0), 'user_id' => (string) $user_info['user_id'],
         'image_active' => '1', 'image_allow_comments' => '1',
     ];
     foreach ($additional as $field => $definition) {
@@ -202,7 +216,11 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
             fourcmsImageCreateRedirect();
         }
         [$rows, $errors, $results] = $batches[$receipt]['receipt'];
+        $destination = $batches[$receipt]['destination'] ?? null;
         unset($batches[$receipt]);
+    }
+    if ($destination !== null && !isset($categories[$destination])) {
+        $destination = null;
     }
 
     if ($writing) {
@@ -212,7 +230,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
             if ($lock === null) {
                 http_response_code(503);
                 fourcmsImageCreateRender($rows, $categories, $owners, $additional,
-                    [0 => ['general' => fourcmsReviewLabels()['busy']]], [], $ticket);
+                    [0 => ['general' => fourcmsReviewLabels()['busy']]], [], $ticket, $destination);
             }
             // The native PHP session lock serializes submissions of the same ticket.
             unset($batches[$ticket]);
@@ -275,7 +293,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
             }
             $receipt = bin2hex(random_bytes(16));
             $batches[$receipt] = ['owner' => (int) $user_info['user_id'], 'expires' => time() + 1800,
-                'receipt' => [$retryRows, $retryErrors, $results]];
+                'receipt' => [$retryRows, $retryErrors, $results], 'destination' => $destination];
             $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
             fourcmsImageCreateRedirect($receipt);
         }
@@ -284,7 +302,8 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
     }
 
     $ticket = bin2hex(random_bytes(16));
-    $batches[$ticket] = ['count' => count($rows), 'expires' => time() + 1800, 'owner' => (int) $user_info['user_id']];
+    $batches[$ticket] = ['count' => count($rows), 'expires' => time() + 1800,
+        'owner' => (int) $user_info['user_id'], 'destination' => $destination];
     $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
-    fourcmsImageCreateRender($rows, $categories, $owners, $additional, $errors, $results, $ticket);
+    fourcmsImageCreateRender($rows, $categories, $owners, $additional, $errors, $results, $ticket, $destination);
 }

@@ -2210,13 +2210,20 @@ def check_published_image_create(request, query, site, read_only, database=None)
         require(request(save_route)[0] == 405, "Direct creation accepted GET.")
         require(request(route + "?action=addimages&num_newimages=11")[0] == 400,
                 "The direct creation form exceeded the supported batch size.")
+        status, scoped, _ = request(form_route + "&cat_id=" + category)
+        require(status == 200 and 'name="cat_id" value="1851"' in scoped
+                and scoped.count('<option value="1851" selected') == 2,
+                "The category shortcut did not preselect the destination for each image.")
+        require(request(form_route + "&cat_id[]=1851")[0] == 404
+                and request(form_route + "&cat_id=999999")[0] == 404,
+                "The upload entry point accepted an invalid or unavailable category.")
         status, form, cache = request(form_route)
         initial = fields(form)
         require(status == 200 and "no-store" in cache and all(initial.values())
                 and initial["num_newimages"] == "2" and 'name="file_2"' in form
                 and 'name="remote_thumb_file_2"' in form and '<table' not in form,
                 "The ACP did not render two modern and protected image forms.")
-        posted = initial | {
+        posted = fields(scoped) | {
             "image_name_1": name, "image_name_2": second, "cat_id_1": category, "cat_id_2": category,
             "remote_file_1": "https://example.invalid/test.png" if read_only else "",
             "remote_thumb_file_1": "https://example.invalid/test-thumb.png" if read_only else "",
@@ -2226,8 +2233,12 @@ def check_published_image_create(request, query, site, read_only, database=None)
         missing_csrf = {key: value for key, value in posted.items() if key != "__csrf"}
         require(request(save_route, missing_csrf, uploads=uploads)[0] == 403,
                 "Direct creation accepted a POST without its CSRF token.")
-        status, invalid, _ = request(save_route, posted | {"image_name_2": ""}, uploads=uploads)
+        incomplete = posted | {"image_name_2": ""}
+        del incomplete["cat_id_1"]
+        status, invalid, _ = request(save_route, incomplete, uploads=uploads)
         require(status == 422 and name.replace("&", "&amp;") in invalid and 'aria-invalid="true"' in invalid
+                and 'name="cat_id" value="1851"' in invalid
+                and re.search(r'<select[^>]*name="cat_id_1"[^>]*aria-invalid="true"', invalid)
                 and query("SELECT COUNT(*) " + rows) == "0",
                 "Batch validation did not retain the draft or ran writes before validation.")
         posted |= fields(invalid)
@@ -2262,6 +2273,7 @@ def check_published_image_create(request, query, site, read_only, database=None)
         retry = fields(body)
         require(status == 200 and "Image added" in body and "The image was not created" in body
                 and retry['num_newimages'] == '1' and FormValue("image_name_1", body).value == second
+                and 'name="cat_id" value="1851"' in body
                 and 'name="image_name_2"' not in body and query("SELECT COUNT(*) " + rows) == "1",
                 "The receipt did not separate the successful row from the safely rejected row.")
         require(request(receipt)[0] == 302 and request(save_route, posted, uploads=uploads)[0] == 409,
@@ -2279,7 +2291,7 @@ def check_published_image_create(request, query, site, read_only, database=None)
         status, _, location = request(save_route, retry, uploads=retry_uploads, header="location")
         require(status == 303, "The remaining row could not be saved as a new verified batch.")
         _, body, _ = request(follow(location))
-        require("Image added" in body and 'name="batch_ticket"' not in body
+        require("Image added" in body and 'name="batch_ticket"' not in body and 'name="cat_id" value="1851"' in body
                 and query("SELECT CONCAT(user_id, ':', image_active, ':', image_allow_comments) "
                           + rows + " AND image_name='Batch evening';") == "-1:0:0",
                 "Retry did not preserve the owner and visibility choices.")
@@ -3058,6 +3070,11 @@ def check_categories(request, query, site, web, database, read_only):
     post("savecat", fields | {"cat_name": title, "auth_viewcat": "3",
                               "cat_description": '<p class="fixture">Grüße <strong>Nord</strong></p>'}, add)
     alpha = int(query("SELECT cat_id FROM fixture_categories WHERE HEX(cat_name)='" + title.encode().hex().upper() + "';"))
+    status, created_page, _ = request(route)
+    receipt = re.search(r'<div class="[^"]*fourcms-category-receipt"[^>]*>(.*?)</div>', created_page, re.S)
+    require(status == 200 and receipt and 'Category created.' in receipt[1]
+            and f'images.php?action=addimages&amp;cat_id={alpha}#image-create-batch' in receipt[1],
+            "The category receipt did not link to the new upload destination.")
     require((site / "data/media" / str(alpha)).is_dir() and (site / "data/thumbnails" / str(alpha)).is_dir(),
             "Category creation did not provision both media directories.")
     status, gallery, _ = request(f"/categories.php?cat_id={alpha}")
@@ -3082,7 +3099,13 @@ def check_categories(request, query, site, web, database, read_only):
     child = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Category child';"))
     require(query(f"SELECT cat_parent_id,auth_viewcat FROM fixture_categories WHERE cat_id={child};") == f"{alpha}\t3",
             "The child category lost its parent or visibility setting.")
+    query(f"UPDATE fixture_categories SET auth_viewcat=0 WHERE cat_id={child};")
     status, folded, _ = request(route + "?action=modifycats&closeall=1")
+    inherited_row = folded.split(f'<li data-category-id="{child}"', 1)[1].split('class="fourcms-category-menu"', 1)[0]
+    require("fourcms-category-restricted" in inherited_row and "Group access" in inherited_row
+            and 'fourcms-category-inherited">inherited' in inherited_row,
+            "An inherited category restriction was not shown in the tree.")
+    query(f"UPDATE fixture_categories SET auth_viewcat=3 WHERE cat_id={child};")
     require(status == 200 and re.search(r'<details class="fourcms-category-branch"\s*>', folded)
             and "Category child" in folded, "Collapse all broke the category tree.")
     require('class="fourcms-category-filter" hidden' in folded and 'id="category-filter"' in folded

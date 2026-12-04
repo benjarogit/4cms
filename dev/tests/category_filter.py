@@ -9,9 +9,11 @@ import tempfile
 PATCHES = Path(__file__).resolve().parents[1] / "patches"
 VIEW = r"""<?php
 const IN_CP = true, AUTH_ALL = 0, AUTH_USER = 2, AUTH_ACL = 3, AUTH_ADMIN = 9;
+const ROOT_PATH = './';
+require 'fourcms-category-policy.php';
 require 'fourcms-admin-categories-view.php';
 $config = ['language_dir' => 'deutsch'];
-$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add no_categories images auth_viewcat add_subcategory delete sub_categories');
+$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add nav_images_add no_categories image images auth_viewcat add_subcategory delete sub_categories');
 $lang = array_combine($keys, $keys);
 function fourcmsAdminEscape($text) { return htmlspecialchars($text); }
 function fourcmsCategoryHref($url) { return fourcmsAdminEscape($url); }
@@ -172,7 +174,7 @@ check(document.querySelectorAll('.fourcms-category-match').length === 2, 'Wrong 
 search('stadt / wege / pass', 'Stadt|Wege|Passstraßen');
 choose('restricted');
 search('pass', '');
-search('', 'Bögen|Wege');
+search('', 'Bögen|Wege|Verwaist');
 choose('inactive');
 search('', 'Stadt|Wege|Passstraßen');
 check(document.documentElement.scrollWidth <= innerWidth, 'Inventory overflows');
@@ -373,7 +375,10 @@ if __name__ == "__main__":
         const summary = branch.querySelector('summary');
         const open = branch.open;
         summary.click();
+        const help = document.querySelector('.fourcms-category-help');
+        help.querySelector('summary').click();
         if (summary.checkVisibility() && branch.open !== open
+            && help.open && document.querySelector('#category-counts-hint').checkVisibility()
             && !document.querySelector('.fourcms-category-filter').checkVisibility()
             && document.querySelector('.fourcms-category-count[href*="findimages"]')
             && document.querySelector('.fourcms-category-pending[href*="validateimages"]')) {

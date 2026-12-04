@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Kategoriesichtbarkeit und Upload-Einstieg · Chromium und Firefox prüften die verbundenen Abläufe bei 320 und 1440 Pixeln. Unter PHP 8.4.28 und 8.6.0 bestanden die schreibgeschützte Installation und Kontowiederherstellung. Unter PHP 8.5.13 bestanden die schreibbare Installation und Kontowiederherstellung einschließlich Anlagebestätigung und erhaltener Startkategorie bei Stapelfehlern und Ergebnissen. Nachweise unter `.local/evidence/category-upload-*`.
+
 - Bilderstapel und Proportionen der Galerie · Chromium und Firefox prüften Fokus, Tastaturwahl, Dateierhalt und Sprunglinks im Stapel ohne Skript. In der Galerie wurden kurze, lange und ungetrennte Namen geprüft. PHP 8.4.28 und 8.6.0 bestanden die schreibgeschützte Installation und Kontowiederherstellung. PHP 8.5.13 bestand die schreibbare Installation und Kontowiederherstellung. Lokale Nachweise unter `.local/evidence/acp-image-batch-*` und `.local/evidence/long-gallery-names-*`.
 
 - Kompaktere Galerielisten und aufgeräumte Kategoriezeilen · Chromium und Firefox prüften einheitliche Kartenhöhen, kleinere Vorschaubilder, den Badge am aktiven Motiv und das Kategoriemenü bei 320 und 1440 Pixeln. Unter PHP 8.4.28 und 8.6.0 bestanden die schreibgeschützte Integration und Kontowiederherstellung. Unter PHP 8.5.13 bestanden die schreibbare Integration und die Kontowiederherstellung. `.local/evidence/compact-media-refine-*`.

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Category visibility and upload handoff · Chromium and Firefox checked the linked flows at 320 and 1440 pixels. PHP 8.4.28 and 8.6.0 passed read-only installation and recovery. PHP 8.5.13 passed writable installation and recovery, including new-category receipts and preserved starting categories in batch errors and receipts. See `.local/evidence/category-upload-*`.
+
 - Image batch navigation and gallery label proportions · Chromium and Firefox checked batch focus, keyboard selection, retained files and script-free links. Gallery variants covered short, long and unbroken names. PHP 8.4.28 and 8.6.0 passed read-only installation and recovery. PHP 8.5.13 passed writable installation and recovery. Local evidence under `.local/evidence/acp-image-batch-*` and `.local/evidence/long-gallery-names-*`.
 
 - Compact gallery shelves and streamlined category rows · Chromium and Firefox checked uniform card heights, smaller thumbnails, the active New badge and the category menu at 320 and 1440 pixels. PHP 8.4.28 and 8.6.0 passed read-only integration and recovery. PHP 8.5.13 passed writable integration and recovery. `.local/evidence/compact-media-refine-*`.

@@ -32,9 +32,15 @@ The category tree uses one always-visible Actions control for subcategory creati
 
 The batch opens at the visible entry count. Tabs retain draft fields and files during switching. Individual validation and partial success remain visible. Review focus after both client and server errors and preserve the no-script entry links.
 
-**Next small task · From category to upload**
+**Category visibility and direct upload handoff**
 
-Keep the category image count legible as a compact link, and explain the visibility level that results from category permissions and inheritance. Review the handoff from a saved or existing category to Add images with that category selected. Continue validating the selected destination on save.
+The category tree shows the effective visibility derived from the same rules as the gallery. It marks restrictions inherited from an ancestor and displays the image count as a link to the filtered image list. Pending review remains a separate count. Visibility labels apply to the category itself. Compact counts share a minimum width, and the category notes use a native disclosure with a recognizable information icon.
+
+Open Add images from the row menu, editor or creation receipt to preselect that category. The starting category survives batch resizing, validation and receipts, and each image can still select a different destination. A removed or invalid category in a shortcut produces an explanation and leaves the general batch opener available. Saved images continue to use their individually validated categories.
+
+**Category editor · permission groups**
+
+Review the permission groups in the individual category editor. Surface semantic distinctions with both text and colour. Check the relationship between local settings, inherited restrictions and the resulting gallery visibility in light and dark themes.
 
 **Category placement and gallery views**
 

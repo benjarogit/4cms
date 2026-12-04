@@ -32,9 +32,15 @@ Der Kategoriebaum bündelt Unterkategorie anlegen, Galerie öffnen, Reihenfolge 
 
 Die Stapelansicht öffnet bei der sichtbaren Eintragszahl. Registerkarten erhalten Eingaben und Dateien beim Wechsel. Fehler je Eintrag und Teilerfolg bleiben sichtbar. Den Fokus nach Browser- und Serverfehlern prüfen und die Sprunglinks ohne Skript erhalten.
 
-**Nächster kleiner Ablauf · Von der Kategorie zum Upload**
+**Sichtbarkeit von Kategorien und direkter Einstieg zum Upload**
 
-Den Bildbestand als kompakten und verständlichen Link zeigen. Die sichtbare Zugriffsstufe aus Einstellungen und Vererbung erklären. Den Übergang von einer gespeicherten oder vorhandenen Kategorie zu „Bilder hinzufügen“ mit vorausgewählter Kategorie prüfen. Das Ziel beim Speichern weiterhin prüfen.
+Der Kategoriebaum zeigt die wirksame Sichtbarkeit nach denselben Regeln wie die Galerie. Einschränkungen aus einer Oberkategorie sind gekennzeichnet. Die Bildzahl führt als Link zur gefilterten Bildliste. Offene Freigaben stehen separat. Die Angaben zur Sichtbarkeit beziehen sich auf die Kategorie selbst. Die Bildzähler haben eine gemeinsame Mindestbreite. Ein Info-Symbol kennzeichnet die aufklappbaren Kategoriehinweise.
+
+„Bilder hinzufügen“ im Zeilenmenü, in der Bearbeitungsansicht und in der Anlagebestätigung übernimmt die Kategorie als Vorauswahl. Sie bleibt beim Ändern der Stapelgröße, nach Eingabefehlern und im Ergebnis erhalten. Jedes Bild kann weiterhin eine andere Kategorie erhalten. Ein ungültiges oder entferntes Ziel führt zu einer Meldung und lässt den allgemeinen Einstieg zum Bilderstapel verfügbar. Beim Speichern wird die Kategorie jedes Bildes einzeln geprüft.
+
+**Kategorie bearbeiten · Berechtigungsgruppen**
+
+Die Berechtigungsgruppen der einzelnen Kategorie prüfen. Unterschiede durch Text und Farbe erkennbar machen. Das Zusammenspiel aus eigenen Einstellungen, geerbten Einschränkungen und tatsächlicher Sichtbarkeit in der Galerie im hellen und dunklen Design prüfen.
 
 **Kategorien verschachteln und Galerieansichten wählen**
 

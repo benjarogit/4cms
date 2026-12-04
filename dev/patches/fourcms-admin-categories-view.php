@@ -21,7 +21,10 @@ function fourcmsCategoryViewLabels(): array
             'without' => 'Ohne Bilder und Uploads',
             'inactive_filter' => 'Mit inaktiven Bildern',
             'pending_filter' => 'Mit offenen Freigaben',
-            'restricted_filter' => 'Eigene Sichtbarkeit begrenzt',
+            'restricted_filter' => 'Sichtbarkeit eingeschränkt',
+            'view_levels' => ['Öffentlich', 'Nur angemeldet', 'Gruppenfreigabe', 'Nur Administration'],
+            'view_unknown' => 'Zugriff prüfen', 'view_inherited' => 'geerbt',
+            'view_hint' => 'Die Sichtbarkeit gilt für die Kategorie. Für Bilder und Downloads gelten die jeweiligen Zugriffsrechte.',
             'inactive' => 'Inaktiv',
             'awaiting' => 'Zur Freigabe',
             'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
@@ -65,7 +68,10 @@ function fourcmsCategoryViewLabels(): array
             'without' => 'Sin contenido propio',
             'inactive_filter' => 'Con imágenes inactivas',
             'pending_filter' => 'Con revisiones pendientes',
-            'restricted_filter' => 'Restricción propia de acceso',
+            'restricted_filter' => 'Visibilidad restringida',
+            'view_levels' => ['Pública', 'Solo usuarios registrados', 'Acceso por grupo', 'Solo administración'],
+            'view_unknown' => 'Revisar acceso', 'view_inherited' => 'heredada',
+            'view_hint' => 'La visibilidad corresponde a la categoría. Las imágenes y descargas tienen sus propios permisos.',
             'inactive' => 'Inactivas',
             'awaiting' => 'Por revisar',
             'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
@@ -109,7 +115,10 @@ function fourcmsCategoryViewLabels(): array
             'without' => 'No direct images or uploads',
             'inactive_filter' => 'With inactive images',
             'pending_filter' => 'Awaiting review',
-            'restricted_filter' => 'Restricted category setting',
+            'restricted_filter' => 'Restricted visibility',
+            'view_levels' => ['Public', 'Signed-in users only', 'Group access', 'Administrators only'],
+            'view_unknown' => 'Review access', 'view_inherited' => 'inherited',
+            'view_hint' => 'Visibility applies to the category. Images and downloads use their own access rules.',
             'inactive' => 'Inactive',
             'awaiting' => 'Awaiting review',
             'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
@@ -163,6 +172,9 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     $add = fourcmsCategoryHref('categories.php?action=addcat');
     $review = fourcmsCategoryHref('validateimages.php?action=validateimages');
     $seen = [];
+    foreach (fourcmsCategoryViewLevels($rows) as $id => $level) {
+        $rows[$id]['view_level'] = $level;
+    }
     $closeId = fourcmsCategoryId($_GET['closecat'] ?? null);
     $openId = fourcmsCategoryId($_GET['opencat'] ?? null);
     $openPath = [];
@@ -177,7 +189,14 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     <div class="fourcms-categories"<?= isset($flash[2]) ? ' data-sorted="' . (int) $flash[2] . '"' : '' ?>>
         <?php if ($flash !== null): ?>
             <?php $style = in_array($flash[0], ['success', 'warning', 'danger', 'info'], true) ? $flash[0] : 'danger'; ?>
-            <p class="alert alert-<?= $style ?> mb-0" role="<?= $style === 'danger' ? 'alert' : 'status' ?>"><?= $escape($flash[1]) ?></p>
+            <div class="alert alert-<?= $style ?> mb-0 fourcms-category-receipt">
+                <span role="<?= $style === 'danger' ? 'alert' : 'status' ?>"><?= $escape($flash[1]) ?></span>
+                <?php if (isset($flash[3], $rows[$flash[3]])): ?>
+                    <a class="btn" href="<?= fourcmsCategoryHref('images.php?action=addimages&cat_id=' . (int) $flash[3]) ?>#image-create-batch">
+                        <?= $escape($lang['nav_images_add']) ?>
+                    </a>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
         <?php if ($rows === []): ?>
             <div class="card card-body fourcms-category-empty">
@@ -298,9 +317,22 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                 <?php fourcmsCategoryRenderTree(array_keys(array_diff_key($rows, $seen)), $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, false); ?>
             <?php endif; ?>
             <details class="fourcms-category-help">
-                <summary><?= $escape($labels['list_help']) ?></summary>
-                <p id="category-counts-hint" class="text-secondary mb-0"><?= $escape($labels['counts_hint']) ?></p>
-                <p class="fourcms-sort-hint mb-0" hidden><?= $escape($labels['move_hint']) ?></p>
+                <summary>
+                    <svg class="fourcms-category-help-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
+                    </svg>
+                    <span><?= $escape($labels['list_help']) ?></span>
+                    <svg class="fourcms-category-help-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </summary>
+                <div class="fourcms-category-help-body">
+                    <p id="category-counts-hint"><?= $escape($labels['counts_hint']) ?></p>
+                    <p><?= $escape($labels['view_hint']) ?></p>
+                    <p class="fourcms-sort-hint" hidden><?= $escape($labels['move_hint']) ?></p>
+                </div>
             </details>
         <?php endif; ?>
     </div>
@@ -338,7 +370,7 @@ function fourcmsCategoryRenderTree(
 ): void {
     global $lang;
     $escape = 'fourcmsAdminEscape';
-    $access = fourcmsCategoryAccessLabels();
+    $access = array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']);
     $pending = array_values(array_filter($ids, static fn (int $id): bool => isset($rows[$id]) && !isset($seen[$id])));
     if ($pending === []) {
         return;
@@ -363,11 +395,12 @@ function fourcmsCategoryRenderTree(
         $total = (int) ($row['num_images'] ?? 0);
         $inactive = (int) ($row['inactive_images'] ?? 0);
         $pendingCount = (int) ($row['pending_images'] ?? 0);
+        $visibility = $row['view_level'];
         $states = array_keys(array_filter([
             'without' => !$total && !$pendingCount,
             'inactive' => $inactive > 0,
             'pending' => $pendingCount > 0,
-            'restricted' => (int) $row['auth_viewcat'] !== AUTH_ALL,
+            'restricted' => $visibility !== AUTH_ALL,
         ]));
         ?>
         <li data-category-id="<?= $id ?>" data-category-states="<?= implode(' ', $states) ?>"<?php if ($linked): ?>
@@ -380,12 +413,16 @@ function fourcmsCategoryRenderTree(
                 <div class="fourcms-category-info">
                     <a class="fourcms-category-name" href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($name) ?></a>
                     <span class="fourcms-category-id">#<?= $id ?></span>
-                    <?php if ((int) $row['auth_viewcat'] !== AUTH_ALL): ?>
-                        <span class="fourcms-category-visibility"><?= $escape($lang['auth_viewcat']) ?> · <?= $escape($access[(int) $row['auth_viewcat']] ?? (string) $row['auth_viewcat']) ?></span>
-                    <?php endif; ?>
+                    <span class="fourcms-category-visibility<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>">
+                        <span class="visually-hidden"><?= $escape($lang['auth_viewcat']) ?> · </span>
+                        <?= $escape($access[$visibility] ?? $labels['view_unknown']) ?>
+                        <?php if ($linked && $visibility !== (int) $row['auth_viewcat']): ?>
+                            <span class="fourcms-category-inherited"><?= $escape($labels['view_inherited']) ?></span>
+                        <?php endif; ?>
+                    </span>
                     <div class="fourcms-category-inventory">
                         <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>">
-                            <?= $escape($lang['images']) ?> <?= $total ?>
+                            <strong><?= $total ?></strong> <span><?= $escape($lang[$total === 1 ? 'image' : 'images']) ?></span>
                             <?php if ($inactive): ?><span>(<?= $escape($labels['inactive']) ?> <?= $inactive ?>)</span><?php endif; ?>
                             <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
                         </a>
@@ -406,6 +443,7 @@ function fourcmsCategoryRenderTree(
                         </svg>
                     </summary>
                     <div class="fourcms-category-actions">
+                        <a href="<?= fourcmsCategoryHref('images.php?action=addimages' . $query) ?>#image-create-batch"><?= $escape($lang['nav_images_add']) ?></a>
                         <a class="fourcms-category-menu-add-child" href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
                         <a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
                         <button type="button" data-move-category hidden aria-haspopup="dialog"><?= $escape($labels['move_to']) ?></button>
@@ -575,7 +613,12 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
             <section class="card" aria-labelledby="category-details-heading">
                 <div class="card-header">
                     <h2 class="card-title" id="category-details-heading"><?= $escape($editing ? $rows[$id]['cat_name'] : $labels['details']) ?></h2>
-                    <?php if ($editing): ?><span class="fourcms-category-id ms-auto">#<?= $id ?></span><?php endif; ?>
+                    <?php if ($editing): ?>
+                        <span class="fourcms-category-id ms-auto">#<?= $id ?></span>
+                        <a class="btn" href="<?= fourcmsCategoryHref('images.php?action=addimages&cat_id=' . $id) ?>#image-create-batch">
+                            <?= $escape($lang['nav_images_add']) ?>
+                        </a>
+                    <?php endif; ?>
                 </div>
                 <div class="card-body fourcms-category-fields">
                     <?php

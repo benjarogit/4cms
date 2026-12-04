@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Category visibility and direct upload handoff
+
+The category tree shows the effective visibility derived from the same rules as the gallery. It marks restrictions inherited from an ancestor and displays the image count as a link to the filtered image list. Pending review remains a separate count. Visibility labels apply to the category itself. Compact counts share a minimum width, and the category notes use a native disclosure with a recognizable information icon.
+
+Open Add images from the row menu, editor or creation receipt to preselect that category. The starting category survives batch resizing, validation and receipts, and each image can still select a different destination. A removed or invalid category in a shortcut produces an explanation and leaves the general batch opener available. Saved images continue to use their individually validated categories.
+
+Chromium and Firefox exercised the category menu, editor, preselection on three entries and return to the editor at 320 and 1440 pixels. The HTTP fixture covers inherited visibility, the creation receipt shortcut, invalid destinations, missing per-image input and partial batch recovery. Physical touch devices and screen readers remain open. After backup, deploy the category and image-creation patches together.
+
 ### Long names and compact Lightbox actions in the gallery
 
 The compact list gives the image title one line and separates the album, author and comment count. The grid reserves two title lines and one album line. The rankings apply the same limits to their grid and compact list. Short and long names keep consistent card heights. Overflow is shown with an ellipsis and full names remain available as text, on pointer hover and in details. Large previews let the labels wrap normally.
