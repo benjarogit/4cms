@@ -25,8 +25,11 @@
 }
 
 .fourcms-categories .fourcms-categories-toolbar {
-    justify-content: space-between;
     gap: .75rem 1rem;
+}
+
+.fourcms-categories-toolbar .fourcms-category-expand {
+    margin-inline-start: auto;
 }
 
 .fourcms-categories .fourcms-category-filter:not([hidden]) {
@@ -642,9 +645,9 @@
 }
 
 .fourcms-categories.fourcms-sorting .btn.fourcms-sort-mode {
-    border-color: var(--fourcms-acp-action);
-    background: var(--fourcms-acp-action);
-    color: var(--fourcms-acp-action-ink);
+    border-color: var(--fourcms-nav-indicator);
+    background: var(--fourcms-acp-surface);
+    color: var(--fourcms-nav-indicator);
 }
 
 .fourcms-sorting .fourcms-sort-mode::before {
