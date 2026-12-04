@@ -62,7 +62,7 @@ def multipart(fields, archive):
 
 
 @contextmanager
-def serve(root, key_file, document_root=None, existing=None):
+def serve(root, key_file, document_root=None, existing=None, settings=()):
     # Let PHP reserve an ephemeral loopback port. Keep uploads, sessions and logs private.
     runtime = root / ("installer-runtime" if document_root else "runtime")
     runtime.mkdir(mode=0o700)
@@ -76,6 +76,7 @@ def serve(root, key_file, document_root=None, existing=None):
         "php", "-d", "error_reporting=-1", "-d", "display_errors=0", "-d", "log_errors=1",
         "-d", "error_log=/dev/stderr", "-d", "upload_max_filesize=2M", "-d", "post_max_size=4M",
         "-d", f"session.save_path={runtime}", "-d", f"upload_tmp_dir={runtime}",
+        *(part for setting in settings for part in ("-d", setting)),
         "-S", "127.0.0.1:0", "-t", str(document_root or root / "dev/browser"),
     ]
     with log.open("wb") as output, subprocess.Popen(command, cwd=root, env=env, stdout=output, stderr=output) as php:
@@ -268,6 +269,69 @@ def check_preview(request, root, site, original, fields, upload):
     print("Read-only browser preview matched the CLI, including conflicts and missing configuration.")
 
 
+def check_media_report(suite, workspace):
+    with tempfile.TemporaryDirectory(prefix=".media-check-", dir=workspace) as directory:
+        root = Path(directory)
+        for name in ("fourcms-setup.php", "fourcms-setup-view.php", "fourcms-setup-storage.php"):
+            (root / name).hardlink_to(suite / "dev/patches" / name)
+        media = root / "data/media"
+        media.mkdir(parents=True)
+        thumbs = root / "data/thumbnails"
+        thumbs.mkdir()
+        thumbs.chmod(0o600)
+        (root / "data/tmp_media").symlink_to(media, target_is_directory=True)
+        script = """
+            define('FOURCMS_SETUP_ENTRY', true);
+            define('FOURCMS_SETUP_ROOT', getcwd());
+            require 'fourcms-setup.php';
+            echo json_encode(fourcmsSetupMediaReport(), JSON_THROW_ON_ERROR);
+        """
+        try:
+            report = json.loads(subprocess.check_output([
+                "php", "-d", "file_uploads=0", "-d", "disable_functions=disk_free_space,imagepng",
+                "-r", script,
+            ], cwd=root))
+            assert report["directories"]["media"] == "writable"
+            if os.name == "posix" and not os.access(thumbs, os.X_OK):
+                assert report["directories"]["thumbnails"] == "readonly"
+            assert report["directories"]["tmp_media"] == "linked"
+            assert report["directories"]["tmp_thumbnails"] == "missing"
+            assert report["uploads"] is False and report["freeMiB"] is None
+            assert report["formats"]["PNG"] is False
+            assert not list(media.iterdir())
+        finally:
+            thumbs.chmod(0o700)
+
+
+def check_upload_limits(suite, workspace):
+    size = json.loads((suite / "dev/baseline.json").read_text())["archiveBytes"]
+    for setting, enabled, warning in (
+        ("disable_functions=ini_parse_quantity", True, True),
+        ("file_uploads=0", False, True), ("max_file_uploads=0", False, True),
+        ("upload_max_filesize=1M", False, True), (f"post_max_size={size}", False, True),
+        (f"post_max_size={size + 1024}", True, True), ("post_max_size=0", True, False),
+        (f"upload_max_filesize={size}", True, False),
+    ):
+        with tempfile.TemporaryDirectory(prefix=".limits-", dir=workspace) as directory:
+            root = Path(directory)
+            stage(suite, root)
+            key = root / "key"
+            key.write_text(secrets.token_hex(32))
+            key.chmod(0o600)
+            with serve(root, key, existing=root / "restored", settings=[setting]) as url:
+                for route in ("fresh", "existing"):
+                    for lang in ("de", "en"):
+                        query = f"?lang={lang}&route={route}&source="
+                        with urllib.request.urlopen(url + query + "upload") as response:
+                            body = response.read().decode()
+                        assert ('type="file"' in body) == enabled, setting
+                        assert ('name="key"' in body) == enabled, setting
+                        link = 'class="alert-link" href="' + query.replace("&", "&amp;") + 'server"'
+                        assert (link in body) == warning, setting
+                        with urllib.request.urlopen(url + query + "server") as response:
+                            assert 'name="key"' in response.read().decode(), setting
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -289,6 +353,8 @@ def main():
                 guide = Form(response.read().decode())
                 assert not guide.multipart and "FOURCMS_EXISTING_SITE" in guide.body
                 assert "docs/UPDATING.de.md" in guide.body and not (root / ".local").exists()
+    check_media_report(suite, workspace)
+    check_upload_limits(suite, workspace)
     sources = ["upload", "server"]
     if args.github:
         sources.append("github")

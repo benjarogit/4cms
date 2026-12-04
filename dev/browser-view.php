@@ -7,6 +7,51 @@ if (!defined('FOURCMS_SETUP_ENTRY')) {
     exit;
 }
 
+// Only disable a source when PHP cannot accept the pinned archive. Multipart
+// framing varies by client, so a narrow margin is a warning, not a hard limit.
+function archiveUploadCheck(): array
+{
+    $baseline = json_decode(file_get_contents(__DIR__ . '/baseline.json'), true, flags: JSON_THROW_ON_ERROR);
+    $bytes = $baseline['archiveBytes'];
+    $parse = static fn(string $name): ?int => function_exists('ini_parse_quantity')
+        ? ini_parse_quantity(ini_get($name)) : null;
+    $upload = $parse('upload_max_filesize');
+    $post = $parse('post_max_size');
+    $issue = match (true) {
+        !filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN), (int) ini_get('max_file_uploads') < 1 => 'off',
+        $upload > 0 && $upload < $bytes => 'file',
+        $post > 0 && $post <= $bytes => 'post',
+        default => null,
+    };
+    return ['bytes' => $bytes, 'issue' => $issue, 'warning' => $issue ?? match (true) {
+        $upload === null || $post === null => 'unknown',
+        $post > $bytes && $post - $bytes < 4096 => 'tight',
+        default => null,
+    }];
+}
+
+function archiveUploadAdvice(array $check, string $lang, string $route, Closure $t): void
+{
+    $size = number_format($check['bytes'], 0, '', $lang === 'de' ? '.' : ',');
+    ?>
+    <p class="mb-0"><?= $t("The original ZIP is $size bytes. The request also includes form fields.",
+        "Das Original-ZIP ist $size Byte groß. Die Anfrage enthält zusätzlich die Formularfelder.") ?></p>
+    <?php if ($check['warning'] !== null): ?>
+    <div class="alert alert-warning d-block text-break" role="status">
+        <strong><?= match ($check['warning']) {
+            'off' => $t('PHP file uploads are disabled.', 'PHP-Dateiuploads sind deaktiviert.'),
+            'file' => $t('The ZIP exceeds upload_max_filesize.', 'Das ZIP überschreitet upload_max_filesize.'),
+            'post' => $t('The ZIP and form exceed post_max_size.', 'ZIP und Formular überschreiten post_max_size.'),
+            'unknown' => $t('PHP upload limits could not be checked.', 'Die PHP-Uploadgrenzen konnten nicht geprüft werden.'),
+            default => $t('The form may exceed post_max_size.', 'Das Formular könnte post_max_size überschreiten.'),
+        } ?></strong>
+        <p class="mt-2"><?= $t('For uploads, allow at least 2M per file and 4M per request. Web server limits can be lower.',
+            'Für Uploads empfehlen wir mindestens 2M je Datei und 4M je Anfrage. Der Webserver kann niedrigere Grenzen setzen.') ?></p>
+        <a class="alert-link" href="?lang=<?= $lang ?>&amp;route=<?= $route ?>&amp;source=server"><?= $t('Use the ZIP on the server', 'ZIP auf dem Server verwenden') ?></a>
+    </div>
+    <?php endif;
+}
+
 function archivePage(string $lang, string $route, string $state, int $status, ?array $summary = null): never
 {
     http_response_code($status);
@@ -159,6 +204,10 @@ function archivePage(string $lang, string $route, string $state, int $status, ?a
         </ol>
     </div></section>
     <?php elseif (!in_array($state, ['requirements', 'occupied'], true)): ?>
+    <?php
+    $upload = $source === 'upload' ? archiveUploadCheck() : null;
+    $unavailable = ($upload['issue'] ?? null) !== null || ($source === 'github' && !extension_loaded('curl'));
+    ?>
     <form method="post" enctype="multipart/form-data" action="?lang=<?= $lang ?>&amp;<?= $query ?>" class="row g-4">
         <input type="hidden" name="route" value="<?= $route ?>">
         <input type="hidden" name="csrf" value="<?= fourcmsSetupViewEscape($_SESSION['archive_csrf']) ?>">
@@ -172,10 +221,13 @@ function archivePage(string $lang, string $route, string $state, int $status, ?a
                     <?php endforeach; ?>
                 </nav>
                 <?php if ($source === 'upload'): ?>
+                <?php archiveUploadAdvice($upload, $lang, $route, $t); ?>
+                <?php if (!$unavailable): ?>
                 <div>
                     <label class="form-label" for="archive"><?= $t('Original ZIP from your computer', 'Original-ZIP von deinem Computer') ?></label>
                     <input class="form-control" type="file" name="archive" id="archive" accept=".zip,application/zip" required>
                 </div>
+                <?php endif; ?>
                 <?php elseif ($source === 'server'): ?>
                 <p class="text-break"><?= $t('Place the original ZIP in the private package directory at', 'Lege das Original-ZIP im privaten Paketverzeichnis ab unter') ?> <code>.local/4images1.11.zip</code>.</p>
                 <?php else: ?>
@@ -194,6 +246,7 @@ function archivePage(string $lang, string $route, string $state, int $status, ?a
                 <h2 class="mb-0"><?= $t('Private destination', 'Privates Ziel') ?></h2>
                 <code class="text-break"><?= $destination ?></code>
                 <?php endif; ?>
+                <?php if (!$unavailable): ?>
                 <div>
                     <label class="form-label" for="key"><?= $t('Setup key', 'Einrichtungsschlüssel') ?></label>
                     <input class="form-control" id="key" name="key" type="password" autocomplete="off" maxlength="64" required>
@@ -202,7 +255,10 @@ function archivePage(string $lang, string $route, string $state, int $status, ?a
                     <input class="form-check-input" type="checkbox" name="confirm" value="1" required>
                     <span class="form-check-label"><?= $existing ? $t('I have backed up the database, files and media and am checking an isolated restore.', 'Ich habe Datenbank, Dateien und Medien gesichert und prüfe eine isolierte Wiederherstellung.') : $t('I have checked the new destination. I will back up existing files, media and the database before switching sites.', 'Ich habe das neue Ziel geprüft. Vor einem Wechsel sichere ich vorhandene Dateien, Medien und die Datenbank.') ?></span>
                 </label>
-                <button class="btn btn-primary text-wrap" type="submit"<?= $source === 'github' && !extension_loaded('curl') ? ' disabled' : '' ?>><?= $existing ? $t('Compare files', 'Dateien vergleichen') : $t('Verify and prepare files', 'Dateien prüfen und vorbereiten') ?></button>
+                <button class="btn btn-primary text-wrap" type="submit"><?= $existing ? $t('Compare files', 'Dateien vergleichen') : $t('Verify and prepare files', 'Dateien prüfen und vorbereiten') ?></button>
+                <?php else: ?>
+                <p class="mb-0"><?= $t('Choose another original source or adjust PHP and reload this page.', 'Wähle eine andere Originalquelle oder passe PHP an und lade diese Seite neu.') ?></p>
+                <?php endif; ?>
             </div></section>
         </div>
     </form>

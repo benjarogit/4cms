@@ -35,10 +35,24 @@ function fourcmsSetupViewCopy(string $lang): array
             'checks' => [
                 'php' => 'PHP ab 8.4', 'mysqli' => 'MySQLi-Erweiterung', 'argon' => 'Argon2id für Passwörter',
                 'session' => 'PHP-Sitzung', 'schema' => 'Installationsschema', 'config' => 'Konfiguration speichern',
-                'media' => 'Bildverarbeitung',
             ],
             'readiness' => 'Systemprüfung', 'ready' => 'Bereit', 'required' => 'Erforderlich', 'advisory' => 'Optional',
-            'media_hint' => 'Bildverarbeitung benötigt GD und beschreibbare lokale Medienordner. Die Einrichtung kann auch ohne diese Funktionen fortgesetzt werden.',
+            'media_title' => 'Medien und Server',
+            'uploads' => 'PHP-Dateiuploads',
+            'enabled' => 'Aktiv',
+            'disabled' => 'Deaktiviert',
+            'formats' => 'GD zum Lesen und Schreiben',
+            'unsupported' => 'Nicht verfügbar',
+            'directories' => 'Medienordner',
+            'writable' => 'Beschreibbar',
+            'readonly' => 'Kein Schreibzugriff',
+            'missing' => 'Fehlt oder unzugänglich',
+            'linked' => 'Verknüpfung prüfen',
+            'limits' => 'PHP-Grenzen',
+            'free' => 'Frei am Galerieverzeichnis',
+            'unknown_value' => 'Unbekannt',
+            'media_hint' => 'Diese Angaben blockieren die Einrichtung nicht. Für Uploads und Freigaben braucht PHP Schreibzugriff auf die jeweiligen Medienordner. Prüfe bei Bedarf deren Rechte.',
+            'limits_hint' => 'Die Prüfung schreibt keine Testdateien. Quoten, separat eingebundene Ordner und Webserver können andere Grenzen haben. Die Galerie legt erlaubte Dateitypen separat fest.',
             'setup_key' => 'Einrichtungsschlüssel', 'unlock' => 'Einrichtung öffnen', 'refresh' => 'Erneut prüfen',
             'database' => 'Datenbank', 'gallery' => 'Galerie', 'administrator' => 'Administratorkonto',
             'database_hint' => 'Die Einrichtung wurde mit MariaDB 10.11 über MySQLi geprüft.',
@@ -122,10 +136,24 @@ function fourcmsSetupViewCopy(string $lang): array
         'checks' => [
             'php' => 'PHP 8.4 or newer', 'mysqli' => 'MySQLi extension', 'argon' => 'Argon2id password support',
             'session' => 'PHP session', 'schema' => 'Install schema', 'config' => 'Write configuration',
-            'media' => 'Image processing',
         ],
         'readiness' => 'System checks', 'ready' => 'Ready', 'required' => 'Required', 'advisory' => 'Optional',
-        'media_hint' => 'Image processing needs GD and writable local media directories. Setup can continue without these features.',
+        'media_title' => 'Media and server',
+        'uploads' => 'PHP file uploads',
+        'enabled' => 'Enabled',
+        'disabled' => 'Disabled',
+        'formats' => 'GD read and write support',
+        'unsupported' => 'Unavailable',
+        'directories' => 'Media directories',
+        'writable' => 'Writable',
+        'readonly' => 'No write access',
+        'missing' => 'Missing or inaccessible',
+        'linked' => 'Check symbolic link',
+        'limits' => 'PHP limits',
+        'free' => 'Free at gallery root',
+        'unknown_value' => 'Unknown',
+        'media_hint' => 'These checks do not block setup. Uploads and reviews need PHP write access to the relevant media directories. Check their permissions if needed.',
+        'limits_hint' => 'No test files are written. Quotas, separate mounts and web server limits may differ. The gallery controls allowed file types separately.',
         'setup_key' => 'Setup key', 'unlock' => 'Open setup', 'refresh' => 'Check again',
         'database' => 'Database', 'gallery' => 'Gallery', 'administrator' => 'Administrator',
         'database_hint' => 'Setup has been tested with MariaDB 10.11 through MySQLi.',
@@ -232,7 +260,54 @@ function fourcmsSetupViewField(
     <?php
 }
 
-function fourcmsSetupViewChecks(array $checks, array $copy): void
+function fourcmsSetupViewMedia(array $media, array $copy): void
+{
+    $escape = 'fourcmsSetupViewEscape';
+    ?>
+    <details class="mt-3 text-break" id="setup-media"<?= !$media['uploads'] || in_array(false, $media['formats'], true) || array_diff($media['directories'], ['writable']) ? ' open' : '' ?>>
+        <summary class="fw-bold py-2"><?= $escape($copy['media_title']) ?></summary>
+        <p class="fourcms-setup-muted"><?= $escape($copy['media_hint']) ?></p>
+        <dl class="fourcms-setup-checks">
+            <div>
+                <dt><?= $escape($copy['uploads']) ?></dt>
+                <dd class="fourcms-setup-check-state fourcms-setup-check-<?= $media['uploads'] ? 'ready' : 'advisory' ?>">
+                    <?= $escape($copy[$media['uploads'] ? 'enabled' : 'disabled']) ?>
+                </dd>
+            </div>
+        </dl>
+        <h3 class="h4 mt-3 mb-0"><?= $escape($copy['formats']) ?></h3>
+        <dl class="fourcms-setup-checks">
+            <?php foreach ($media['formats'] as $format => $supported): ?>
+            <div>
+                <dt><?= $escape($format) ?></dt>
+                <dd class="fourcms-setup-check-state fourcms-setup-check-<?= $supported ? 'ready' : 'advisory' ?>">
+                    <?= $escape($copy[$supported ? 'ready' : 'unsupported']) ?>
+                </dd>
+            </div>
+            <?php endforeach; ?>
+        </dl>
+        <h3 class="h4 mt-3 mb-0"><?= $escape($copy['directories']) ?></h3>
+        <dl class="fourcms-setup-checks">
+            <?php foreach ($media['directories'] as $directory => $state): ?>
+            <div>
+                <dt><code>data/<?= $escape($directory) ?></code></dt>
+                <dd class="fourcms-setup-check-state fourcms-setup-check-<?= $state === 'writable' ? 'ready' : 'advisory' ?>"><?= $escape($copy[$state]) ?></dd>
+            </div>
+            <?php endforeach; ?>
+        </dl>
+        <h3 class="h4 mt-3 mb-0"><?= $escape($copy['limits']) ?></h3>
+        <dl class="fourcms-setup-checks">
+            <?php foreach ($media['limits'] as $name => $value): ?>
+            <div><dt><?= $escape($name) ?></dt><dd class="mb-0"><?= $escape($value === false || $value === '' ? $copy['unknown_value'] : $value) ?></dd></div>
+            <?php endforeach; ?>
+            <div><dt><?= $escape($copy['free']) ?></dt><dd class="mb-0"><?= $escape($media['freeMiB'] === null ? $copy['unknown_value'] : $media['freeMiB'] . ' MiB') ?></dd></div>
+        </dl>
+        <p class="fourcms-setup-muted mt-3 mb-0"><?= $escape($copy['limits_hint']) ?></p>
+    </details>
+    <?php
+}
+
+function fourcmsSetupViewChecks(array $checks, array $copy, ?array $media): void
 {
     $escape = 'fourcmsSetupViewEscape';
     ?>
@@ -242,14 +317,16 @@ function fourcmsSetupViewChecks(array $checks, array $copy): void
             <dl class="fourcms-setup-checks">
                 <?php foreach ($copy['checks'] as $code => $label): ?>
                     <?php if (!array_key_exists($code, $checks)) { continue; } ?>
-                    <?php $state = $checks[$code] ? 'ready' : ($code === 'media' ? 'advisory' : 'required'); ?>
+                    <?php $state = $checks[$code] ? 'ready' : 'required'; ?>
                     <div>
                         <dt><?= $escape($label) ?></dt>
                         <dd class="fourcms-setup-check-state fourcms-setup-check-<?= $state ?>"><?= $escape($copy[$state]) ?></dd>
                     </div>
                 <?php endforeach; ?>
             </dl>
-            <?php if (($checks['media'] ?? null) === false): ?><p class="fourcms-setup-muted mb-0 mt-3"><?= $escape($copy['media_hint']) ?></p><?php endif; ?>
+            <?php if ($media !== null): ?>
+                <?php fourcmsSetupViewMedia($media, $copy); ?>
+            <?php endif; ?>
         </div>
     </section>
     <?php
@@ -449,7 +526,7 @@ function fourcmsSetupView(string $lang, string $step, array $data = [], array $i
                             <div class="fourcms-setup-actions"><button class="btn btn-primary" type="submit"><?= $escape($copy['unlock']) ?></button></div>
                         </form>
                     <?php elseif ($step === 'requirements'): ?>
-                        <?php if ($checks !== []) { fourcmsSetupViewChecks($checks, $copy); } ?>
+                        <?php if ($checks !== []) { fourcmsSetupViewChecks($checks, $copy, $data['media_report'] ?? null); } ?>
                         <div class="fourcms-setup-actions"><a class="btn btn-primary" href="<?= $escape($langHref) ?>"><?= $escape($copy['refresh']) ?></a></div>
                     <?php elseif ($step === 'form'): ?>
                         <?php fourcmsSetupViewConfig($lang, $data, $copy, $messages); ?>
@@ -463,7 +540,7 @@ function fourcmsSetupView(string $lang, string $step, array $data = [], array $i
                         </div>
                     <?php endif; ?>
                 </div>
-                <?php if ($showReadiness) { fourcmsSetupViewChecks($checks, $copy); } ?>
+                <?php if ($showReadiness) { fourcmsSetupViewChecks($checks, $copy, $step === 'unlock' ? null : ($data['media_report'] ?? null)); } ?>
             </div>
         </main>
     </body>

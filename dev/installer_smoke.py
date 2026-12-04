@@ -4061,8 +4061,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         def unlock(expect=200):
             status, body, cache = request('/install.php?install_lang=english')
             token = FormValue('csrf', body).value
+            require('setup-media' not in body and 'memory_limit' not in body, 'Private diagnostics before unlock.')
             require(status == 200 and token and cache == 'no-store', 'Fresh setup did not show a protected access form.')
             status, body, _ = request('/install.php', {'action': 'unlock', 'install_lang': 'english', 'csrf': token, 'setup_key': setup_key})
+            require(all(label in body for label in ('id="setup-media"', 'upload_max_filesize', 'post_max_size',
+                    'memory_limit', 'JPEG', 'data/media', 'data/thumbnails', 'data/tmp_media', 'data/tmp_thumbnails')),
+                    'Media diagnostics missing after unlock.')
             require(status == expect and setup_key not in body, 'Setup did not handle authorization and host readiness as expected.')
             return FormValue('csrf', body).value
 
@@ -4076,6 +4080,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                 and request('/install.php', {'action': 'unlock', 'setup_key': setup_key})[0] == 403,
                 'Setup allowed a request without authorization or without CSRF protection.')
         rejected, rejected_body, _ = request('/install.php', {'action': 'unlock', 'install_lang': 'english', 'csrf': initial, 'setup_key': '0' * 64})
+        require('setup-media' not in rejected_body and 'memory_limit' not in rejected_body, 'Private diagnostics on rejection.')
         require(rejected == 403 and '0' * 64 not in rejected_body, 'Setup accepted or reflected an incorrect setup key.')
         token = unlock()
         require(token and token != initial, 'Setup did not rotate the form token on authorization.')

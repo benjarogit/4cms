@@ -1,5 +1,9 @@
 {
   "path": "fourcms-setup-view.php",
-  "after": "c7d1658f5e426310dcaa38d008008da096b85796c0dcf932fdab20d42983c103",
-  "source": "fourcms-setup-view.php"
+  "after": "1cdcb31e2d5ac35b815385a57fe1c7a37c9e68014b6706016a409b5d6cb4129e",
+  "source": "fourcms-setup-view.php",
+  "replaceInputs": [
+    "c7d1658f5e426310dcaa38d008008da096b85796c0dcf932fdab20d42983c103"
+  ],
+  "createIfMissing": true
 }

@@ -62,14 +62,38 @@ function fourcmsSetupConfirmAccess(): void
 
 function fourcmsSetupRequirements(bool $session): array
 {
-    $media = extension_loaded('gd');
+    return ['php' => PHP_VERSION_ID >= 80400, 'mysqli' => extension_loaded('mysqli'), 'argon' => defined('PASSWORD_ARGON2ID'),
+        'session' => $session, 'schema' => fourcmsSetupSchema() !== null];
+}
+
+// These capabilities affect later gallery operations. Keep them separate
+// from installation prerequisites and collect host details only after unlock.
+function fourcmsSetupMediaReport(): array
+{
+    $directories = [];
     foreach (['media', 'thumbnails', 'tmp_media', 'tmp_thumbnails'] as $directory) {
         $path = FOURCMS_SETUP_ROOT . '/data/' . $directory;
-        $media = $media && is_dir($path) && !is_link($path) && is_writable($path);
+        $directories[$directory] = match (true) {
+            is_link(FOURCMS_SETUP_ROOT . '/data') || is_link($path) => 'linked',
+            !is_dir($path) => 'missing',
+            !is_writable($path) => 'readonly',
+            PHP_OS_FAMILY !== 'Windows' && !function_exists('is_executable') => 'unknown_value',
+            PHP_OS_FAMILY !== 'Windows' && !is_executable($path) => 'readonly',
+            default => 'writable',
+        };
     }
-    return ['php' => PHP_VERSION_ID >= 80400, 'mysqli' => extension_loaded('mysqli'), 'argon' => defined('PASSWORD_ARGON2ID'),
-        'session' => $session, 'schema' => fourcmsSetupSchema() !== null,
-        'media' => $media];
+    $formats = [];
+    foreach (['JPEG' => 'jpeg', 'PNG' => 'png', 'GIF' => 'gif', 'WebP' => 'webp'] as $name => $suffix) {
+        $formats[$name] = function_exists('imagecreatefrom' . $suffix) && function_exists('image' . $suffix);
+    }
+    $space = function_exists('disk_free_space') ? @disk_free_space(FOURCMS_SETUP_ROOT) : false;
+    return [
+        'directories' => $directories, 'formats' => $formats,
+        'uploads' => filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN) && (int) ini_get('max_file_uploads') > 0,
+        'limits' => ['upload_max_filesize' => ini_get('upload_max_filesize'), 'post_max_size' => ini_get('post_max_size'),
+            'memory_limit' => ini_get('memory_limit')],
+        'freeMiB' => $space === false ? null : (int) floor($space / 1048576),
+    ];
 }
 
 function fourcmsSetupDefaults(): array
@@ -244,7 +268,8 @@ function fourcmsSetupRun(): never
         http_response_code($method === 'GET' ? 200 : 403);
         fourcmsSetupView($lang, 'unlock', $data, $method === 'GET' ? [] : ['key']);
     }
-    if (in_array(false, array_diff_key($checks, ['media' => true]), true)) {
+    $data['media_report'] = fourcmsSetupMediaReport();
+    if (in_array(false, $checks, true)) {
         http_response_code(503);
         fourcmsSetupView($lang, 'requirements', $data, ['requirements']);
     }
