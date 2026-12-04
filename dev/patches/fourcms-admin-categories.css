@@ -380,7 +380,63 @@
     gap: 1rem;
 }
 
-.fourcms-categories :is(.fourcms-category-fields, .fourcms-category-permissions) {
+.fourcms-category-form .fourcms-category-fields {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+}
+
+.fourcms-category-form .fourcms-category-permissions fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.fourcms-category-permissions legend {
+    float: none;
+    margin-bottom: .875rem;
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--fourcms-nav-ink);
+}
+
+.fourcms-category-permissions fieldset > div + div {
+    margin-top: .875rem;
+}
+
+.fourcms-category-hits {
+    margin-inline-end: auto;
+}
+
+.fourcms-category-hits > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.fourcms-category-hits .form-label {
+    margin: 0;
+}
+
+.fourcms-category-hits input {
+    width: 8rem;
+}
+
+.fourcms-category-form .fourcms-category-footer {
+    padding-block: .5rem;
+}
+
+@media (min-width: 72rem) {
+    .fourcms-categories .fourcms-category-form {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+
+    .fourcms-category-form :is([aria-labelledby="category-permissions-heading"], .fourcms-category-footer) {
+        grid-column: 1 / -1;
+    }
+}
+
+.fourcms-categories .fourcms-category-permissions {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
     column-gap: 1.25rem;

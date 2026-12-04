@@ -3033,6 +3033,22 @@ def check_categories(request, query, site, web, database, read_only):
     post("ordercat", {"cat_id": str(beta), "move": "up"})
     require(ordered().splitlines() == before[:-2] + [before[-1], before[-2]], "A move did not swap neighboring siblings.")
 
+    # A nonstandard stored permission must survive an unrelated edit. It is
+    # local to the existing record and cannot become a new category default.
+    query(f"UPDATE fixture_categories SET auth_download=7 WHERE cat_id={child};")
+    edit_child = route + f"?action=editcat&cat_id={child}"
+    status, custom, _ = request(edit_child)
+    require(status == 200 and re.search(r'name="auth_download"[^>]*>(?:(?!</select>).)*<option value="7" selected', custom, re.S),
+            "The editor failed to select the stored custom permission.")
+    status, nested, _ = request(add + f"&cat_parent_id={child}")
+    require(status == 200 and re.search(r'name="auth_download" required>\s*<option value="" selected', nested),
+            "An unsupported inherited permission needs an explicit choice.")
+    post("updatecat", fields | {"cat_id": str(child), "cat_name": "Renamed child", "cat_parent_id": str(alpha),
+                               "cat_hits": "0", "cat_position": "keep", "auth_viewcat": "3", "auth_download": "7"},
+         edit_child)
+    require(query(f"SELECT auth_download FROM fixture_categories WHERE cat_id={child};") == "7",
+            "Renaming changed the stored custom permission.")
+
     query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (9,{child},1);")
     post("updatecat", fields | {"cat_id": str(alpha), "cat_name": title, "cat_parent_id": str(child), "cat_hits": "0"},
          route + f"?action=editcat&cat_id={alpha}", 422)

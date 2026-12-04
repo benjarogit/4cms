@@ -23,6 +23,8 @@ function fourcmsCategoryViewLabels(): array
             'restricted_filter' => 'Eigene Sichtbarkeit begrenzt',
             'inactive' => 'Inaktiv',
             'awaiting' => 'Zur Freigabe',
+            'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
+            'permission_groups' => ['Sichtbarkeit und Download', 'Beiträge und Versand', 'Kommentare und Bewertungen', 'Weitere Rechte'],
             'list_help' => 'Hinweise zur Kategorieübersicht',
             'counts_hint' => 'Gezählt werden die Bilder dieser Kategorie einschließlich inaktiver Bilder. Offene Freigaben stehen separat. Bilder aus Unterkategorien zählen dort.',
             'matches' => 'Treffer',
@@ -55,6 +57,8 @@ function fourcmsCategoryViewLabels(): array
             'restricted_filter' => 'Restricción propia de acceso',
             'inactive' => 'Inactivas',
             'awaiting' => 'Por revisar',
+            'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
+            'permission_groups' => ['Visibilidad y descarga', 'Subidas y envíos', 'Comentarios y votos', 'Otros permisos'],
             'list_help' => 'Ayuda de la lista de categorías',
             'counts_hint' => 'Las cifras solo incluyen imágenes asignadas directamente. Las inactivas cuentan en el total. Las pendientes se indican aparte.',
             'matches' => 'Coincidencias',
@@ -87,6 +91,8 @@ function fourcmsCategoryViewLabels(): array
             'restricted_filter' => 'Restricted category setting',
             'inactive' => 'Inactive',
             'awaiting' => 'Awaiting review',
+            'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
+            'permission_groups' => ['Visibility and downloads', 'Uploads and sharing', 'Comments and ratings', 'Other permissions'],
             'list_help' => 'About this category list',
             'counts_hint' => 'Counts cover directly assigned images only. Totals include inactive images. Uploads awaiting review are listed separately.',
             'matches' => 'Matches',
@@ -323,13 +329,14 @@ function fourcmsCategoryRenderTree(
     echo '</ul>';
 }
 
-function fourcmsCategoryField(string $name, string $type, string $label, string $value, array $errors, array $options = [], string $hint = '', array $parentRows = []): void
+function fourcmsCategoryField(string $name, string $type, string $label, string $value, array $errors, array $options = [], string $hint = '', array $parentRows = [], bool $required = false): void
 {
     $escape = 'fourcmsAdminEscape';
     $id = 'category-' . $name;
     $error = $errors[$name] ?? null;
     $described = array_filter([$hint !== '' ? $id . '-hint' : '', $error !== null ? $id . '-error' : '']);
     $attributes = $described === [] ? '' : ' aria-describedby="' . implode(' ', $described) . '"';
+    if ($required) $attributes .= ' required';
     $attributes .= $error !== null ? ' aria-invalid="true"' : '';
     $state = $error !== null ? ' is-invalid' : '';
     ?>
@@ -426,6 +433,14 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
         }
     }
     $access = fourcmsCategoryAccessLabels();
+    // Keep new permissions editable even before they have a dedicated group.
+    $permissions = fourcmsCategoryPermissions();
+    $groups = [
+        ['auth_viewcat', 'auth_viewimage', 'auth_download'],
+        ['auth_upload', 'auth_directupload', 'auth_sendpostcard'],
+        ['auth_readcomment', 'auth_postcomment', 'auth_vote'],
+    ];
+    $groups[] = array_diff(array_keys($permissions), ...$groups);
     $action = $editing ? 'updatecat' : 'savecat';
     fourcmsCategoryHeader();
     ?>
@@ -444,14 +459,12 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
             <?php if ($editing): ?><input type="hidden" name="cat_id" value="<?= $id ?>"><?php endif; ?>
             <section class="card" aria-labelledby="category-details-heading">
                 <div class="card-header">
-                    <h2 class="card-title" id="category-details-heading"><?= $escape($labels['details']) ?></h2>
+                    <h2 class="card-title" id="category-details-heading"><?= $escape($editing ? $rows[$id]['cat_name'] : $labels['details']) ?></h2>
+                    <?php if ($editing): ?><span class="fourcms-category-id ms-auto">#<?= $id ?></span><?php endif; ?>
                 </div>
                 <div class="card-body fourcms-category-fields">
                     <?php
                     fourcmsCategoryField('cat_name', 'text', $lang['field_category_name'], (string) $values['cat_name'], $errors);
-                    if ($editing) {
-                        fourcmsCategoryField('cat_hits', 'number', $lang['field_hits'], (string) $values['cat_hits'], $errors);
-                    }
                     fourcmsCategoryField('cat_description', 'textarea', $lang['field_description'], (string) $values['cat_description'], $errors);
                     ?>
                 </div>
@@ -475,12 +488,40 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
                     <?php if (!$editing && $errors === [] && isset($rows[$selectedParent])): ?>
                         <p class="form-hint fourcms-category-field-wide mb-0"><?= $escape($labels['permission_defaults']) ?></p>
                     <?php endif; ?>
-                    <?php foreach (fourcmsCategoryPermissions() as $field => $default): ?>
-                        <?php fourcmsCategoryField($field, 'select', $lang[$field], (string) ($values[$field] ?? $default), $errors, $access); ?>
+                    <?php foreach ($groups as $index => $fields):
+                        $fields = array_intersect($fields, array_keys($permissions));
+                        if (!$fields) continue;
+                        ?>
+                        <fieldset>
+                            <legend><?= $escape($labels['permission_groups'][$index]) ?></legend>
+                            <?php foreach ($fields as $field): ?>
+                                <?php
+                                $options = $access;
+                                $value = (string) ($values[$field] ?? $permissions[$field]);
+                                $stored = $editing ? (string) ($rows[$id][$field] ?? '') : '';
+                                // A browser selects the first option when no value matches.
+                                // Preserve a custom value only on the record that already owns it.
+                                if ($stored !== '' && !isset($access[$stored])) {
+                                    $options[$stored] = $labels['keep_access'] . ' (' . $stored . ')';
+                                }
+                                $choose = !isset($options[$value]) || isset($errors[$field]);
+                                if ($choose) {
+                                    $options = ['' => $labels['choose_access']] + $options;
+                                    $value = '';
+                                }
+                                fourcmsCategoryField($field, 'select', $lang[$field], $value, $errors, $options, required: $choose);
+                                ?>
+                            <?php endforeach; ?>
+                        </fieldset>
                     <?php endforeach; ?>
                 </div>
             </section>
             <div class="fourcms-category-footer">
+                <?php if ($editing): ?>
+                    <div class="fourcms-category-hits">
+                        <?php fourcmsCategoryField('cat_hits', 'number', $lang['field_hits'], (string) $values['cat_hits'], $errors); ?>
+                    </div>
+                <?php endif; ?>
                 <a class="btn" href="<?= fourcmsCategoryHref('categories.php?action=modifycats') ?>"><?= $escape($labels['cancel']) ?></a>
                 <button class="btn btn-primary" type="submit"><?= $escape($editing ? $lang['save_changes'] : $lang['nav_categories_add']) ?></button>
             </div>

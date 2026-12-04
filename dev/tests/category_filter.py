@@ -36,7 +36,10 @@ $rows[12]['auth_viewcat'] = AUTH_USER;
 fourcmsCategoryList($rows, $children, null);
 """
 EDITOR = VIEW + r"""
-function fourcmsCategoryPermissions() { return []; }
+function fourcmsCategoryPermissions() {
+    return array_fill_keys(explode(' ', 'auth_viewcat auth_viewimage auth_download auth_upload auth_directupload auth_vote auth_sendpostcard auth_readcomment auth_postcomment auth_extra'), AUTH_USER);
+}
+foreach (fourcmsCategoryPermissions() as $key => $value) $lang[$key] = $key;
 function fourcmsCategoryBranch($children, $id) { return [2, 3]; }
 foreach (explode(' ', 'main_category at_beginning at_end after field_category_name field_hits field_description field_parent cat_order permissions save_changes') as $key) {
     $lang[$key] = $key;
@@ -51,7 +54,9 @@ for ($id = 20; $id < 65; $id++) {
     $rows[$id] = ['cat_name' => str_repeat('Lang', 30), 'cat_parent_id' => 0];
     $children[0][] = $id;
 }
+$rows[2]['auth_download'] = 7;
 fourcmsCategoryForm($rows, $children, [
+    'auth_download' => 7, 'auth_viewcat' => AUTH_ADMIN, 'auth_vote' => AUTH_ALL,
     'cat_id' => 2, 'cat_name' => 'Wege', 'cat_description' => '', 'cat_hits' => 0,
     'cat_parent_id' => 1, 'cat_position' => 'keep',
 ], true, ['cat_parent_id' => 'Bitte prüfen']);
@@ -166,6 +171,18 @@ function check(ok, reason) {
     if (!ok) throw new Error(reason);
 }
 const form = document.querySelector('form');
+const permissions = [...form.querySelectorAll('.fourcms-category-permissions select')];
+check(permissions.length === 10 && new Set(permissions.map(field => field.name)).size === 10,
+    'A permission was lost or duplicated');
+check(permissions.every(field => field.closest('fieldset').querySelector('legend').textContent
+    && field.labels.length), 'Permission grouping lost labels or values');
+const submitted = new FormData(form);
+check(submitted.get('auth_download') === '7' && submitted.get('auth_viewcat') === '9'
+    && submitted.get('auth_vote') === '0' && submitted.get('auth_upload') === '2',
+    'Editing must retain mixed permissions including the stored custom value');
+check(form.elements.auth_extra.closest('fieldset').querySelector('legend').textContent === 'Weitere Rechte',
+    'Unmapped permission has no fallback group');
+check(form.elements.cat_hits.value === '0', 'Editable counter was lost');
 const select = form.elements.cat_parent_id;
 const toggle = document.querySelector('#category-parent-toggle');
 const input = document.querySelector('#category-parent-query');

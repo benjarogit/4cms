@@ -452,6 +452,16 @@
     overflow-x: auto;
 }
 
+/* Keep standard fields on the administration palette. Preserve native
+   validation, disabled controls, select arrows and forced-colour overrides. */
+[data-bs-theme="dark"] .fourcms-acp-main :where(.form-control, .form-select):not(:disabled, [readonly]) {
+    background-color: var(--fourcms-acp-canvas);
+}
+
+.fourcms-acp .fourcms-acp-main :is(.form-control, .form-select):not(:disabled, [readonly], :focus, .is-invalid, .is-valid, [aria-invalid="true"]) {
+    border-color: color-mix(in srgb, var(--fourcms-nav-muted) 76%, var(--fourcms-acp-surface));
+}
+
 .fourcms-acp-pagehead {
     margin-block-end: 1.5rem;
 }
