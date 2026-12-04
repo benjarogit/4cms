@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "316601f486cdd44d8eb55308b804f16a89021472a234b227267d20c9e9dced5c",
+  "after": "aa2d870a5d7873dbe510553d414bb18d8e54a9a567f033bf96d578b355bad5a3",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -162,6 +162,16 @@
         "offset": 20203,
         "length": 449,
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 19369,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 19235,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
         "offset": 19054,
@@ -386,6 +396,16 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 19369,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 19235,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 19054,
         "length": 149,
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
@@ -528,6 +548,16 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 19369,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 19235,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 19054,
         "length": 149,
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
@@ -660,6 +690,16 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 20592,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 20458,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 20277,
         "length": 149,
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
@@ -787,6 +827,16 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21072,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 20938,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 20757,
         "length": 149,
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
@@ -892,6 +942,16 @@
         "offset": 21906,
         "length": 449,
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 21072,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 20938,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
         "offset": 20757,
@@ -1006,6 +1066,16 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21072,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 20938,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 20757,
         "length": 149,
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
@@ -1111,6 +1181,16 @@
         "offset": 21944,
         "length": 449,
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 21110,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 20976,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
         "offset": 20795,
@@ -1220,6 +1300,16 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21456,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 21322,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 21141,
         "length": 149,
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
@@ -1322,6 +1412,16 @@
         "text": ", $resolvedMedia = null"
       },
       {
+        "offset": 21538,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 21404,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 21177,
         "length": 0,
         "text": ", $resolvedMedia"
@@ -1404,6 +1504,16 @@
         "text": ", $resolvedMedia = null"
       },
       {
+        "offset": 21904,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 21770,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 21543,
         "length": 0,
         "text": ", $resolvedMedia"
@@ -1441,6 +1551,16 @@
     ],
     "b532daa177e2e9a4ab3ae5ed36265018e05f171be7fd0de681c6b761273bfdc4": [
       {
+        "offset": 22385,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 22251,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 18814,
         "length": 0,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file']));\n"
@@ -1463,9 +1583,31 @@
     ],
     "2f40836cacb5ad62b7821fefaf7fee64bbfd5254d7f6550ba013633a31692679": [
       {
+        "offset": 22495,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 22361,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
         "offset": 18924,
         "length": 0,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file']));\n"
+      }
+    ],
+    "316601f486cdd44d8eb55308b804f16a89021472a234b227267d20c9e9dced5c": [
+      {
+        "offset": 22715,
+        "length": 68,
+        "text": "    if (!$has_thumbnail) {\n"
+      },
+      {
+        "offset": 22581,
+        "length": 45,
+        "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       }
     ]
   }

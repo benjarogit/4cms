@@ -24,6 +24,10 @@ Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich 
 
 Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium, zur Galerie oder zum Leuchtkasten an. Der Hinweis nutzt das gemeinsame Kontolayout der Galerie. Für nicht sichtbare Medien werden keine medienspezifischen Daten ausgegeben. PHP- und Browserprüfungen decken lokale Downloads und Rückwege ab. Der Vergleich mit den entsprechenden Abläufen der öffentlichen Referenzen steht aus.
 
+**Medienvorschau · fehlendes Vorschaubild**
+
+Das Firmenverzeichnis bei AnkerGames verwendet ein kleines Buchstabenzeichen neben dem Namen auf der Karte. Die WoltLab-Dateiseite gruppiert Vorschaubilder getrennt von den Dateiinformationen. Die PortWatch-Dokumentation ordnet den aktuellen Zustand dem jeweiligen Eintrag zu. In 4cms füllt ein gemeinsames lokales Symbol den Vorschaubereich für den gespeicherten Medientyp. Der Titel bleibt am Vorschaulink verfügbar. Das Spotlight hält Platz für Symbol und Beschriftung frei. Der direkte Vergleich mit der Live-Ansicht von PortWatch steht aus. [AnkerGames-Verzeichnis](https://ankergames.net/companies) · [WoltLab-Dateiseite](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
+
 **Spotlight und Katalog · Medientyp und Aktion**
 
 Die öffentliche AnkerGames-Startseite platziert Plattformdaten und Aktionen am hervorgehobenen Eintrag. Der WoltLab Plugin Store hält die Bezugsaktion und Dateiinformationen am zugehörigen Eintrag. Die PortWatch-Dokumentation ordnet den Status der jeweiligen Karte zu. Die gemeinsamen Galeriekarten, Ranglisten und das Spotlight von 4cms zeigen den Typ, wo er in einer gemischten Liste bei der Orientierung hilft. Die Startseitenaktion führt zur erlaubten Detailseite, auch bei einer einzelnen Vorschau und ohne Skripte. Die Live-Ansicht von PortWatch war nicht erreichbar. [AnkerGames-Startseite](https://ankergames.net/) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)

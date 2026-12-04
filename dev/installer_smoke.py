@@ -1948,15 +1948,21 @@ def check_gallery_media_labels(request, query, site):
         ("untyped", "Unknown label fixture", "", "View details"),
     ]
     media = site / "data/media" / category
+    thumbnails = site / "data/thumbnails" / category
     media.mkdir()
+    thumbnails.mkdir()
     (media / "picture.png").write_bytes(base64.b64decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg=="
     ))
+    preview = thumbnails / "picture.png"
+    shutil.copyfile(media / "picture.png", preview)
+    types = ("image", "audio", "video", "file", "archive", "other")
     try:
         for index, (filename, name, badge, action) in enumerate(fixtures, 41511):
+            thumb = "picture.png" if filename == "picture.png" else ""
             query(f"INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
-                  f"image_media_file,image_hits,image_date) VALUES "
-                  f"({index},{category},'{name}','','',1,'{filename}',10,UNIX_TIMESTAMP());")
+                  f"image_media_file,image_thumb_file,image_hits,image_date) VALUES "
+                  f"({index},{category},'{name}','','',1,'{filename}','{thumb}',10,UNIX_TIMESTAMP());")
             status, home, _ = request("/", jar=jar)
             stage = home.split('class="fourcms-feature-stage"', 1)[-1].split('<template id="fourcms-feature-options">', 1)[0]
             link = re.search(r'class="fourcms-feature-view" href="([^"]+)">([^<]+)<span aria-hidden="true">→</span></a>', stage)
@@ -1965,6 +1971,20 @@ def check_gallery_media_labels(request, query, site):
             require((f'class="fourcms-gallery-media-kind">{badge}</span>' in stage if badge
                      else 'class="fourcms-gallery-media-kind"' not in stage),
                     f"The single {filename} spotlight mislabeled its media type.")
+            if filename == "picture.png":
+                require('/thumbnails/41511/picture.png' in stage and 'class="fourcms-media-placeholder"' not in stage,
+                        "A stored thumbnail was replaced by the placeholder.")
+                preview.unlink()
+                _, missing_thumb, _ = request("/", jar=jar)
+                require('data-media-type="image"' in missing_thumb
+                        and 'class="sr-only">Still label fixture</span>' in missing_thumb,
+                        "A removed still thumbnail did not get a named placeholder link.")
+                shutil.copyfile(media / "picture.png", preview)
+            else:
+                media_type = types[index - 41511]
+                require(f'class="fourcms-media-placeholder" data-media-type="{media_type}"' in stage
+                        and f'class="sr-only">{name}</span>' in stage and '/icons/' not in stage,
+                        f"The single {filename} retained a legacy icon or lost its link name.")
             if filename in ("picture.png", "song.wav"):
                 status, detail, _ = request(f"/details.php?image_id={index}", jar=jar)
                 require(status == 200 and ("Preview unavailable" in detail) == (filename == "song.wav"),
@@ -1984,11 +2004,16 @@ def check_gallery_media_labels(request, query, site):
             cards = re.findall(r'<(?:article|li) class="' + wrapper + r'">.*?</(?:article|li)>', listing, re.S)
             require(status == 200 and len(cards) >= len(fixtures) and "Restricted media marker" not in listing,
                     f"The media list did not show the expected public results at {path}.")
-            for _, name, badge, _ in fixtures:
+            for (filename, name, badge, _), media_type in zip(fixtures, types, strict=True):
                 selected = next((card for card in cards if name in card), "")
                 require(selected and (f'class="fourcms-gallery-media-kind">{badge}</span>' in selected if badge
                         else 'class="fourcms-gallery-media-kind"' not in selected), f"Incorrect media badge for {name} at {path}.")
+                require((f'data-media-type="{media_type}"' in selected if filename != "picture.png"
+                         else '/thumbnails/41511/picture.png' in selected),
+                        f"The catalogue replaced the wrong preview for {name}.")
     finally:
+        preview.unlink(missing_ok=True)
+        thumbnails.rmdir()
         (media / "picture.png").unlink()
         media.rmdir()
         query("DELETE FROM fixture_images WHERE cat_id IN (41511,41512);"

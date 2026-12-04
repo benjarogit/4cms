@@ -231,7 +231,7 @@
     background: var(--gallery-surface);
 }
 
-.fourcms-file-symbol,
+.fourcms-file-stage .fourcms-media-placeholder,
 .fourcms-detail-media .fourcms-file-art {
     display: grid;
     place-items: center;
@@ -242,9 +242,8 @@
     color: var(--gallery-action);
 }
 
-.fourcms-file-symbol svg {
-    max-inline-size: 64%;
-    block-size: auto;
+.fourcms-file-stage .fourcms-media-symbol {
+    inline-size: 76%;
 }
 
 .fourcms-file-caption {

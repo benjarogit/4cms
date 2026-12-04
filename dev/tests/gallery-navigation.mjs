@@ -574,13 +574,18 @@ try {
                     const c = caption.getBoundingClientRect();
                     if (c.top < m.top || c.bottom > m.bottom || c.left < m.left || c.right > m.right
                         || caption.querySelector('h3 a').href !== media.querySelector('a').href) return false;
-                    const thumb = media.querySelector('img');
-                    const original = thumb.getAttribute('src');
+                    const slot = media.querySelector('a');
+                    const original = [...slot.childNodes];
+                    const fallback = document.createElement('span');
+                    fallback.className = 'fourcms-media-placeholder';
+                    const symbol = document.createElement('span');
+                    symbol.className = 'fourcms-media-symbol';
+                    fallback.append(symbol);
+                    slot.replaceChildren(fallback);
                     try {
-                        thumb.src = './templates/default_960px/icons/404.gif';
-                        if (thumb.getBoundingClientRect().bottom >= c.top) return false;
+                        if (symbol.getBoundingClientRect().bottom >= c.top) return false;
                     } finally {
-                        thumb.setAttribute('src', original);
+                        slot.replaceChildren(...original);
                     }
                 }
                 const title = document.querySelector('.fourcms-detail-title').getBoundingClientRect();

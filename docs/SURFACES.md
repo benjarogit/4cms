@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Media previews · absent thumbnail**
+
+The AnkerGames company directory uses a small letter mark alongside names in its cards. The WoltLab file page groups thumbnails separately from file facts. PortWatch's project documentation locates the current state on each entry. In 4cms, a common local symbol fills the preview slot for the stored media type. It keeps the title available on the preview link. The spotlights reserve separate space for the symbol and caption. Direct comparison with the live PortWatch view remains open. [AnkerGames directory](https://ankergames.net/companies) · [WoltLab file detail](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Featured and catalogue items · media type and action**
 
 The public AnkerGames home puts platform metadata and actions beside the featured entry. The WoltLab file detail keeps acquisition and file facts near the item. PortWatch's project documentation associates relevant status with each card. The 4cms shared gallery tiles, rankings and spotlight show the type when it distinguishes an item in a mixed catalogue. The home action points to the permitted detail, including on a single preview and without scripts. PortWatch's live view remained unavailable. [AnkerGames home](https://ankergames.net/) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)

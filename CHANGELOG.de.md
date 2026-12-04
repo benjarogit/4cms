@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Gemeinsame Ersatzansicht für Beiträge ohne Vorschaubild
+
+Medienkarten, Ranglisten und Spotlights zeigen lokale Symbole für Bild, Audio, Video, Archiv oder Datei, wenn kein nutzbares Vorschaubild vorliegt. Die Dateidetailseite verwendet dieselbe Symbolgestaltung. Vorschaulinks behalten den Namen des Beitrags für assistive Technik. Das Symbol bleibt im vorgesehenen Vorschaubereich und funktioniert ohne Skripte. Den gemeinsamen Renderer, die betroffenen Vorlagen, den Galeriekopf und die gebauten Galerieelemente gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medientyp in Galerievorschauen erkennen
 
 Audio, Video und bekannte Dateiformate erhalten eine kompakte Kennzeichnung auf Medienkarten, in Ranglisten und im Spotlight auf Startseite und Albumseiten. Die Hauptaktion im Spotlight führt mit einer zum Medientyp passenden Beschriftung zur Detailseite. Sie ist auch bei einem einzelnen Beitrag und ohne Skripte verfügbar. Die Kennzeichnung beschreibt den gespeicherten Typ. Wiedergabe, Download und Sichtbarkeit richten sich weiterhin nach Medium und Kategorierechten. Den gemeinsamen Renderer, Startseiteneinstieg, Vorlagen, Skript und gebauten Stil gemeinsam aktualisieren. Der Galeriekopf verwendet die neuen Prüfsummen, um das passende Skript und Stylesheet zu laden. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

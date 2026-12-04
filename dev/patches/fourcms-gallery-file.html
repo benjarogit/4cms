@@ -3,11 +3,7 @@
   <img class="fourcms-file-art" src="{fourcms_file_thumbnail}" alt="">
   {endif fourcms_file_thumbnail}
   {ifnot fourcms_file_thumbnail}
-  <div class="fourcms-file-symbol" aria-hidden="true">
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-      <path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9zM13 3v6h6M8 13h8m-8 4h6"/>
-    </svg>
-  </div>
+  {fourcms_file_placeholder}
   {endifnot fourcms_file_thumbnail}
   <div class="fourcms-file-caption">
     {if fourcms_file_format}<span class="fourcms-file-format">{fourcms_file_format}</span>{endif fourcms_file_format}

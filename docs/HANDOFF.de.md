@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Ersatzansichten bei fehlenden Vorschaubildern
+
+Die moderne Vorschau und die Ranglistenkarten verwenden je nach gespeichertem Medientyp dasselbe lokale Symbol. Ein Vorschaulink behält den Medientitel als zugänglichen Namen. Die Symbole benötigen weder eine Netzwerkanfrage noch ein Skript. Wenn die bestehende Vorschauprüfung ein Bild findet, rendert die Galerie es über den normalen Bildpfad. Die Detailseite bestimmt weiterhin, ob das Original angezeigt oder abgespielt werden kann. Die klassischen Vorlagen verwenden ihre bisherigen Dateisymbole. Nachweise unter `.local/evidence/gallery-media-placeholder-*`.
+
 Medientypen im Spotlight und Katalog
 
 Der gemeinsame Medienrenderer leitet eine kurze Kennzeichnung aus bekannten gespeicherten Dateiendungen ab. Die Ranglisten nutzen dieselbe Funktion. Standbilder benötigen keine zusätzliche Typkennzeichnung. Die serverseitige Spotlight-Aktion der Startseite verwendet die vorhandene freigegebene Detailadresse. Der Slider übernimmt diese Aktion beim Wechsel des Eintrags. Nach dem Laden erzeugt er keinen zusätzlichen Link. Die Kennzeichnung bezieht sich auf den Medientyp. Ob Vorschau, Download oder Wiedergabe verfügbar sind, zeigt die Detailseite. Nachweise unter `.local/evidence/gallery-media-kind-*`.

@@ -280,7 +280,7 @@
     // image request, pixel readback or original-file access.
     function frameArtwork(item, preview) {
         const media = item.querySelector(".fourcms-gallery-spotlight-media");
-        const image = media?.querySelector('img:not([src*="/icons/"])');
+        const image = media?.querySelector("img");
         if (!image) return;
         function paint() {
             if (!image.naturalWidth || !image.naturalHeight) return;

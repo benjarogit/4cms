@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Use a consistent placeholder when a thumbnail is absent
+
+Gallery cards, rankings and spotlights use local symbols for images, audio, video, archives and other files when no usable thumbnail is available. The file detail uses the same symbol style. Preview links retain the item name for assistive technology. The placeholder stays within the preview slot and works without scripts. Update the shared renderer, affected templates, header and compiled gallery assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Identify media types in gallery previews
 
 Audio, video and known file formats now have compact labels on catalogue cards, in rankings and in the spotlight on home and album pages. The home spotlight links to the item's details with a media-specific action. The action is available on an individual spotlight and without scripts. The labels describe the stored type. Playback, downloads and visibility continue to follow the current media and category settings. Update the shared renderer, home entry, templates, script and compiled style together. The gallery header uses the new asset checksums to select the matching script and stylesheet. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

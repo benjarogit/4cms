@@ -1,11 +1,12 @@
 {
   "path": "templates/default_960px/fourcms_ranking_card.html",
-  "after": "3acac88d9cdcfbc6b689a08f8eb6bded31a2be465e11cbeef70fedddf1a6cfd9",
+  "after": "de61db62b90882ef5d9cc360613154b888a127332a916e7373d67c3c86b541ce",
   "source": "fourcms-gallery-ranking-card.html",
   "replaceInputs": [
     "a8979a3c951a929debdf82afe8409c67ecac5f14dcb4c57337b174c92ae5dd8f",
     "a7689384f89989b643662b4e3c00443eda32cce7ce1e4b1789df1dc2473faf6e",
-    "595826cf22a81c1fe089758ec6081cd2eb9640472ebd0aca8fb0858a7da7d7dc"
+    "595826cf22a81c1fe089758ec6081cd2eb9640472ebd0aca8fb0858a7da7d7dc",
+    "3acac88d9cdcfbc6b689a08f8eb6bded31a2be465e11cbeef70fedddf1a6cfd9"
   ],
   "createIfMissing": true
 }

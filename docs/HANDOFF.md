@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery placeholders for absent thumbnails
+
+The modern thumbnail renderer and the ranking cards use the same local symbol for each stored media type. A preview link still has the media title as its accessible name. The symbols make no network request and need no script. When a preview was accepted by the existing thumbnail lookup, it is rendered through the ordinary image path. Existing media detail checks determine whether the original can be shown or played. The legacy template family still uses its existing file icons. Evidence under `.local/evidence/gallery-media-placeholder-*`.
+
 Media types in the featured area and catalogue
 
 The common media renderer derives a short label from recognized stored extensions. Rankings use the same presentation helper. Still images have no redundant type label. The home spotlight uses the existing permitted detail URL for its server-rendered action. The slider reuses that action as it changes slots. It does not construct an additional link after load. The labels do not imply that a preview, download or playable original exists. Evidence under `.local/evidence/gallery-media-kind-*`.

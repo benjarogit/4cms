@@ -1,7 +1,8 @@
 <li class="fourcms-ranking-card">
   <a class="fourcms-ranking-detail" href="{ranking_detail}">
     <span class="fourcms-gallery-image-frame">
-      <img src="{ranking_preview}" alt="" loading="lazy">
+      {if ranking_preview}<img src="{ranking_preview}" alt="" loading="lazy">{endif ranking_preview}
+      {ifnot ranking_preview}{ranking_placeholder}{endifnot ranking_preview}
       {if ranking_new}<span class="fourcms-gallery-new">{ranking_new_label}</span>{endif ranking_new}
     </span>
     <span class="fourcms-ranking-position">{ranking_position}</span>

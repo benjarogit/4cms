@@ -42,11 +42,10 @@ function fourcmsRankingPreview(array $image): string
 {
     $media = $image['image_media_file'];
     if (!check_media_type($media)) {
-        return ICON_PATH . '/404.gif';
+        return '';
     }
-    // Keep the normal media-type fallback without fetching remote dimensions for each card.
-    $file = get_file_path($image['image_thumb_file'], 'thumb', (int)$image['cat_id'], 0, 0, false);
-    return $file ?: ICON_PATH . '/' . get_file_extension($media) . '.gif';
+    // Avoid fetching remote dimensions for each card.
+    return get_file_path($image['image_thumb_file'], 'thumb', (int)$image['cat_id'], 0, 0, false) ?: '';
 }
 
 function fourcmsRankingScope(int $category, string $unavailable): array
@@ -139,11 +138,13 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
             $lightbox = fourcmsLightboxForm($actionUrl, '', (int)$image['image_id'], $saved,
                 $lightboxLabels[$saved ? 'remove' : 'save'], $image['image_name']);
         }
+        $preview = fourcmsRankingPreview($image);
         $site_template->register_vars([
             'ranking_position' => ++$rank,
             'ranking_image' => fourcmsRankingEscape($image['image_name']),
             'ranking_media_kind' => fourcmsGalleryMediaPresentation((string)$image['image_media_file'])['fourcms_gallery_media_kind'],
-            'ranking_preview' => fourcmsRankingEscape(fourcmsRankingPreview($image)),
+            'ranking_preview' => fourcmsRankingEscape($preview),
+            'ranking_placeholder' => $preview === '' ? fourcmsGalleryMediaPlaceholder(get_file_extension($image['image_media_file'])) : '',
             'ranking_new' => (int) $image['image_date'] >= $cutoff,
             'ranking_new_label' => fourcmsRankingEscape($lang['new']),
             'ranking_detail' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'] . $origin, '&')),

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Ersatzansichten in der Galerie · PHP 8.4.28, 8.5.13 und 8.6.0 prüften ein echtes Vorschaubild, dessen späteres Fehlen, Symbole für die unterstützten Medientypen, ein fehlendes Original und gesperrte Beiträge. Die bestehenden Wiedergabe- und Galerieabläufe bestanden. Chromium und Firefox prüften die tatsächlichen Symbole, zugängliche Vorschaulinks, Spotlights und Ranglisten bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln war JavaScript deaktiviert. Nachweise unter `.local/evidence/gallery-media-placeholder-*`.
+
 - Vorschauen für verschiedene Medientypen · HTTP-Tests prüfen Standbild, Audio, Video, PDF, ZIP und unbekannte Formate sowie vorhandene und fehlende Originale, gesperrte Kategorien und ein einzelnes serverseitig gerendertes Spotlight. PHP 8.4.28, 8.5.13 und 8.6.0 prüften diesen Testbestand und die bestehenden Galerieabläufe. Chromium und Firefox prüften Tastaturauswahl, Aktionsnamen und lange Ranglistentitel bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln war JavaScript deaktiviert und der native Link bedienbar. Nachweise unter `.local/evidence/gallery-media-kind-*`.
 
 - Medien im öffentlichen Profil · HTTP-Tests prüfen die Zuordnung bei ähnlichen Kontonamen, gesperrten Kategorien, inaktiven Medien und fehlenden Kategorien sowie Umbenennung und Löschung des Kontos, Filter und den Rückweg aus der Detailansicht. PHP 8.4.28, 8.5.13 und 8.6.0 prüften diesen Ablauf und die allgemeine Galeriesuche. Chromium und Firefox prüften Profilnavigation und Rückweg per Tastatur in drei Sprachen bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln liefen die Tests ohne Skripte. Nachweise unter `.local/evidence/gallery-profile-media-*`.
