@@ -426,6 +426,18 @@
     padding-block: .5rem;
 }
 
+@media (max-width: 40rem) {
+    .fourcms-category-hits {
+        flex-basis: 100%;
+        margin-block-end: .5rem;
+    }
+
+    .fourcms-category-form .fourcms-category-footer > :is(a, button) {
+        min-height: 2.75rem;
+        white-space: normal;
+    }
+}
+
 @media (min-width: 72rem) {
     .fourcms-categories .fourcms-category-form {
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
