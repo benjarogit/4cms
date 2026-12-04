@@ -590,6 +590,78 @@ def check_public_account(request, password):
             "A registration error did not retain the non-password form values.")
 
 
+def check_profile_media_search(request, query):
+    jar = "/tmp/public-gallery-profile-media.cookies"
+    profile = "/member.php?action=showprofile&user_id=41501"
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_level) VALUES "
+          "(41501,'Wild_Card','author-scope@example.invalid',2),"
+          "(41502,'WildXCard','author-other@example.invalid',2);"
+          "INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage) VALUES "
+          "(41501,'Author results','',0,0),(41502,'Restricted author results','',9,9);"
+          "INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,image_active) VALUES "
+          "(41501,41501,41501,'Exact author preview','','',1),"
+          "(41502,41501,41502,'Similar name preview','','',1),"
+          "(41503,41502,41501,'Restricted author preview','','',1),"
+          "(41504,41501,41501,'Inactive author preview','','',0),"
+          "(41505,41599,41501,'Orphaned author preview','','',1);")
+    try:
+        status, page, _ = request(profile, jar=jar)
+        source = re.search(r'href="([^"]*search[.]php[?][^"]*profile_author=41501[^"]*)"', page)
+        require(status == 200 and source, "The public profile did not link to its exact author search.")
+        target = urlsplit(urljoin(profile, html.unescape(source[1])))
+        route = target.path + "?" + target.query
+        status, results, _ = request(route, jar=jar)
+        names = ["Exact author preview", "Similar name preview", "Restricted author preview",
+                 "Inactive author preview", "Orphaned author preview"]
+        require(status == 200 and '<h1>Media by Wild_Card</h1>' in results and "Back to profile" in results,
+                "The author heading or profile link was missing.")
+        require([name for name in names if name in results] == names[:1]
+                and '1 total · Page 1 of 1 · Showing 1' in results,
+                "The author list and count did not show only the visible catalogued item.")
+        search_form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', results, re.DOTALL)
+        require(search_form and FormValue("profile_author", search_form[0]).value == "41501"
+                and 'name="search_user"' not in search_form[0], "The refinement form did not preserve the author scope.")
+        detail = re.search(r'href="([^"]*details[.]php[?]image_id=41501[^"]*from_search_ref=[^"]*)"', results)
+        require(detail, "An author result lost its detail return context.")
+        destination = urlsplit(urljoin(route, html.unescape(detail[1])))
+        _, item, _ = request(destination.path + "?" + destination.query, jar=jar)
+        origin = re.search(r'class="fourcms-detail-search-return" href="([^"]+)"', item)
+        require(origin, "The author result detail had no return link.")
+        target = urlsplit(urljoin(destination.path, html.unescape(origin[1])))
+        require("Media by Wild_Card" in request(target.path + "?" + target.query, jar=jar)[1],
+                "Returning from the detail lost its exact author scope.")
+        query("UPDATE fixture_users SET user_name='Renamed author' WHERE user_id=41501;")
+        status, results, _ = request(route, jar=jar)
+        require(status == 200 and "<h1>Media by Renamed author</h1>" in results and "Exact author preview" in results,
+                "Renaming a user broke their existing author link.")
+        token = FormValue("__csrf", results).value
+        status, refined, _ = request("/search.php", {"__csrf": token, "show_result": "1",
+            "profile_author": "41501", "search_user": "WildXCard", "search_keywords": "unmatchedkeyword"}, jar=jar)
+        require(status == 200 and "No visible media matches these filters." in refined
+                and FormValue("profile_author", refined).value == "41501" and "Similar name preview" not in refined,
+                "Refining a profile search replaced the selected author.")
+        status, invalid, _ = request("/search.php?show_result=1&profile_author%5B%5D=41501", jar=jar)
+        require(status == 200 and "This profile is unavailable." in invalid and "Exact author preview" not in invalid,
+                "A malformed profile scope widened the search.")
+        _, normal, _ = request("/search.php?search_user=Wild*Card", jar=jar)
+        require("Similar name preview" in normal and FormValue("profile_author", normal).value is None,
+                "The general username search lost its wildcard behavior.")
+        _, results, _ = request(route, jar=jar)
+        target = re.search(r'href="([^"]*details[.]php[?]image_id=41501[^"]*from_search_ref=[^"]*)"', results)
+        require(target, "The author catalogue no longer linked to its media.")
+        query("DELETE FROM fixture_users WHERE user_id=41501;")
+        destination = urlsplit(urljoin(route, html.unescape(target[1])))
+        _, orphan, _ = request(destination.path + "?" + destination.query, jar=jar)
+        _, unavailable, _ = request(route, jar=jar)
+        require("This profile is unavailable." in unavailable and "Exact author preview" not in unavailable
+                and 'class="fourcms-detail-search-return"' not in orphan,
+                "A deleted profile remained active in the search or its detail navigation.")
+    finally:
+        query("DELETE FROM fixture_images WHERE image_id BETWEEN 41501 AND 41505;"
+              "DELETE FROM fixture_categories WHERE cat_id IN (41501,41502);"
+              "DELETE FROM fixture_users WHERE user_id IN (41501,41502);")
+
+
 def check_public_profile(request, query, password, mail_count, reject_mail):
     profile_id = query("SELECT user_id FROM fixture_users WHERE user_name='New gallery fixture';")
     jar = "/tmp/public-gallery-profile.cookies"
@@ -638,7 +710,7 @@ def check_public_profile(request, query, password, mail_count, reject_mail):
         query("DROP TRIGGER reject_profile_write;")
     status, public, _ = request(profile, jar=guest)
     require(status == 200 and 'class="fourcms-public-profile"' in public and "New gallery fixture" in public
-            and "search_user=New%20gallery%20fixture" in public and "example.invalid/gallery?q=blue&amp;size=large" in public
+            and f"show_result=1&amp;profile_author={profile_id}" in public and "example.invalid/gallery?q=blue&amp;size=large" in public
             and "123456" in public and "status.icq.com" not in public and "Last Activity:" not in public
             and "new-gallery@example.invalid" not in public and "new-gallery [@]" not in public,
             "The public profile did not follow its published fields and visibility.")
@@ -6643,6 +6715,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_public_account(request, admin_password)
+        check_profile_media_search(request, query)
         upload_limit = check_upload_limit_notices(web)
         require(execute(["docker", "exec", web, "php", "-r",
                         "echo ini_parse_quantity(ini_get('upload_max_filesize'));"]).strip() == "2097152"

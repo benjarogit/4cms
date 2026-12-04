@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Media linked from a public profile
+
+The modern profile sends a numeric author ID to the existing search route. The accepted search remembers the author together with its other filters. Refinement keeps the ID in a hidden field and presents filters within that scope. Submitting a new general search clears the author scope. The shared filter verifies that the profile still exists and applies the same author and category permissions to counts, cards and media detail navigation. The visible author name is looked up again. Existing session-based search references still govern pagination and detail return. Evidence under `.local/evidence/gallery-profile-media-*`.
+
 Media operations and request feedback
 
 Import, thumbnail and resize use the same live status beside their confirmation button. The shared ACP script fills it on submission. A repeated submission from that document is ignored while it waits. Native requests retain the submitter and form values. Returning from browser history clears the waiting state. If the browser stops loading and stays on the same form, the notice explains how to reopen the tool and check the result before retrying. The original progress URL remains available to authenticated administrators. The window directs them to the initiating tool for results. Evidence under `.local/evidence/acp-media-pending-*`.

@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Public profile · author's catalogue and return path**
+
+The AnkerGames company page names the credited company and groups its catalogued games below it. The public WoltLab file page links the publisher next to the file identity. PortWatch's project documentation groups the recorded status with its corresponding entry. In 4cms, the existing media link opens the exact account's gallery results with an author heading and a direct return to the profile. The same scope applies to filters and detail navigation. The PortWatch live page and the linked WoltLab publisher profile were unavailable for inspection. [AnkerGames company page](https://ankergames.net/companies/11-bit-studios) · [WoltLab Plugin Store detail](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Media operations · waiting and results**
 
 The import, thumbnail and resize forms report a pending submission beside the confirmation. The operation's receipt carries the result. The previous window remains a compact fallback and explains the return path. Direct comparison with the corresponding CrozzTube and WoltLab ACP workflows remains open.

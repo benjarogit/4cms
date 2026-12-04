@@ -2,6 +2,9 @@
 <div class="fourcms-gallery-search-page">
   <header class="fourcms-search-intro">
     {fourcms_gallery_trail}
+    {if fourcms_gallery_search_profile_url}
+    <div><a class="fourcms-account-button" href="{fourcms_gallery_search_profile_url}">{fourcms_gallery_search_profile_back}</a></div>
+    {endif fourcms_gallery_search_profile_url}
     <div class="fourcms-search-title">
       <div>
         {if fourcms_gallery_search_has_results}<h1>{fourcms_gallery_search_results}</h1>{endif fourcms_gallery_search_has_results}
@@ -28,12 +31,14 @@
   <nav class="fourcms-search-pagination" aria-label="{fourcms_gallery_search_pages}">{paging}</nav>
   {endif paging}
 
+  {ifnot fourcms_gallery_search_profile_active}
   {if random_image}
   <section class="fourcms-gallery-random fourcms-gallery-related-preview" aria-labelledby="fourcms-search-random">
     <h2 id="fourcms-search-random">{lang_random_image}</h2>
     <div class="fourcms-gallery-random-content">{random_image}</div>
   </section>
   {endif random_image}
+  {endifnot fourcms_gallery_search_profile_active}
 
   <div class="fourcms-gallery-browse-tools fourcms-search-browse">
     {category_dropdown_form}

@@ -10,6 +10,13 @@ function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?
     global $cat_parent_cache, $config;
 
     $clauses = [];
+    if (isset($criteria['profile_author'])) {
+        $author = (int) $criteria['profile_author'];
+        if (fourcmsPublicSearchProfileName($author) === '') {
+            return null;
+        }
+        $clauses[] = $tablePrefix . 'user_id = ' . $author;
+    }
     foreach (['image_ids' => 'image_id', 'user_ids' => 'user_id'] as $key => $column) {
         if (array_key_exists($key, $criteria)) {
             if ($criteria[$key] === '') {
@@ -46,6 +53,52 @@ function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?
     return 'AND ' . implode(' AND ', $clauses);
 }
 
+function fourcmsPublicSearchProfileId(mixed $value): ?int
+{
+    if ($value === null) {
+        return null;
+    }
+    return is_string($value) && preg_match('/\A[1-9][0-9]{0,9}\z/', $value)
+        ? (int) filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+        : 0;
+}
+
+function fourcmsPublicSearchProfileName(int $author): string
+{
+    static $names = [];
+    if ($author <= 0) {
+        return '';
+    }
+    if (!isset($names[$author])) {
+        $profile = get_user_info($author);
+        $names[$author] = (string) ($profile['user_name'] ?? '');
+    }
+    return $names[$author];
+}
+
+function fourcmsPublicSearchProfileScope(?int $author): ?array
+{
+    global $config, $site_sess;
+    if ($author === null) {
+        return null;
+    }
+    [$title, $back, $empty, $unavailable] = match ($config['language_dir']) {
+        'deutsch' => ['Medien von %s', 'Zurück zum Profil', 'Keine sichtbaren Medien entsprechen diesen Filtern.', 'Dieses Profil ist nicht verfügbar.'],
+        'spanish' => ['Archivos de %s', 'Volver al perfil', 'No hay archivos visibles que coincidan con los filtros.', 'Este perfil no está disponible.'],
+        default => ['Media by %s', 'Back to profile', 'No visible media matches these filters.', 'This profile is unavailable.'],
+    };
+    $name = fourcmsPublicSearchProfileName($author);
+    return [
+        'title' => $name === '' ? $unavailable : htmlspecialchars(sprintf($title, $name), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        'notice' => $name === '' ? '' : $empty,
+        'url' => $name === '' ? '' : htmlspecialchars(
+            $site_sess->url(ROOT_PATH . 'member.php?action=showprofile&' . URL_USER_ID . '=' . $author, '&'),
+            ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'
+        ),
+        'back' => $back,
+    ];
+}
+
 function fourcmsPublicSearchLabels(string $language): array
 {
     return match ($language) {
@@ -58,7 +111,7 @@ function fourcmsPublicSearchLabels(string $language): array
 function fourcmsPublicSearchIsNew(array $values): bool
 {
     return !empty($values['new']) && ($values['keywords'] ?? '') === ''
-        && ($values['user'] ?? '') === '' && empty($values['category']);
+        && ($values['user'] ?? '') === '' && empty($values['category']) && ($values['profile_author'] ?? null) === null;
 }
 
 function fourcmsPublicSearchReferenceMatches(mixed $reference): bool
@@ -132,13 +185,15 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
     $form = [
         'search_keywords' => $escape($values['keywords']),
         'search_user' => $escape($values['user']),
+        'fourcms_gallery_search_profile_active' => $values['profile_author'] !== null,
+        'fourcms_gallery_search_profile_author' => (string) $values['profile_author'],
         'category_dropdown' => get_category_dropdown($values['category']),
         'fourcms_gallery_search_new_only' => $values['new'],
         'fourcms_gallery_search_reset_label' => $newSearch,
         'fourcms_gallery_search_all_label' => $allWords,
         'fourcms_gallery_search_any_label' => $anyWord,
         'fourcms_gallery_search_can_reset' => $values['keywords'] !== '' || $values['user'] !== ''
-            || $values['category'] || $values['new'] || $values['all'] || $values['fields'] !== 'all',
+            || $values['profile_author'] !== null || $values['category'] || $values['new'] || $values['all'] || $values['fields'] !== 'all',
         'fourcms_gallery_search_match_all' => $values['all'],
         'fourcms_gallery_search_field_options' => $options,
     ];

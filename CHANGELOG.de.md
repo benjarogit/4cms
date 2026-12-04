@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medien eines bestimmten Profils ansehen
+
+Der Medienlink im öffentlichen Profil verwendet die Konto-ID. Die Ergebnisliste nennt den Autor und führt zurück zum Profil. Filter für Stichwörter, Alben und neue Medien behalten den Profilbezug ebenso wie der Rückweg aus einer Mediendetailseite. Links mit Konto-ID funktionieren nach einer Umbenennung weiter. Bei nicht verfügbaren Profilen bleibt die Liste leer. Im Autorenkatalog entfällt die galerieweite Zufallsvorschau. Die allgemeine Namenssuche unterstützt weiterhin Platzhalter. Trefferzahl und Raster berücksichtigen dieselbe Kategoriezuordnung. Profil- und Suchroute, gemeinsame Filterung und Galerievorlagen zusammen aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Rückmeldung direkt an der Medienaktion anzeigen
 
 Die Formulare für Import, Vorschaubilder und Größenänderungen melden den Versand und fangen weitere Auslösungen auf der wartenden Seite ab. Die bisherige Fortschrittsadresse erklärt, wo das Ergebnis erscheint, und verlinkt auf die Mediathek. Das jeweilige Werkzeug liefert sein eigenes Ergebnis. Die Formulare lassen sich auch ohne JavaScript absenden. Route, drei Formulare und gemeinsame ACP-Dateien zusammen aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

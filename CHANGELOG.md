@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Browse media by an exact profile
+
+The media link on a public profile uses its account ID. The resulting catalogue names the author and links back to the profile. Keyword, album and new-media filters retain the author scope, as does the return from a media detail. ID-based links keep working after an author rename. Unavailable profiles yield an empty result, and the scoped catalogue leaves out the gallery-wide random preview. The general username search keeps its wildcard behavior. The result count uses the same category membership as the grid. Apply the profile and search routes, shared filter and gallery templates together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show media request feedback beside the confirmation
 
 Import, thumbnail and resize forms announce submission and prevent repeat submissions from the waiting page. The old progress URL explains where to find the result and links to the media library. Each tool returns its own result, and the forms submit without JavaScript. Apply the route, three forms and shared ACP files together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

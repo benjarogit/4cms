@@ -1,5 +1,8 @@
 <form class="fourcms-search-form" method="post" action="{url_search}">
   <input type="hidden" name="show_result" value="1">
+  {if fourcms_gallery_search_profile_active}
+  <input type="hidden" name="profile_author" value="{fourcms_gallery_search_profile_author}">
+  {endif fourcms_gallery_search_profile_active}
 
   <div class="fourcms-search-fields">
     <div class="fourcms-search-field">
@@ -9,12 +12,14 @@
       <p class="fourcms-search-hint" id="fourcms-search-keywords-hint">{fourcms_gallery_search_keyword_hint}</p>
     </div>
 
+    {ifnot fourcms_gallery_search_profile_active}
     <div class="fourcms-search-field">
       <label for="fourcms-search-user">{fourcms_gallery_search_user_label}</label>
       <input id="fourcms-search-user" type="search" name="search_user" value="{search_user}"
         aria-describedby="fourcms-search-user-hint">
       <p class="fourcms-search-hint" id="fourcms-search-user-hint">{fourcms_gallery_search_user_hint}</p>
     </div>
+    {endifnot fourcms_gallery_search_profile_active}
 
     <label class="fourcms-search-field">
       <span>{lang_category}</span>

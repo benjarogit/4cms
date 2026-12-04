@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Medienlinks im öffentlichen Profil
+
+Das moderne Profil übergibt eine numerische Konto-ID an die vorhandene Suchroute. Die Suche speichert den Autor zusammen mit den anderen Filtern. Beim Verfeinern bleibt die ID in einem verborgenen Feld erhalten. Die angebotenen Filter wirken innerhalb dieses Profils. Beim Absenden einer neuen allgemeinen Suche entfällt der Profilbezug. Die gemeinsame Filterung prüft, ob das Profil noch existiert, und wendet dieselbe Autorenauswahl und dieselben Kategorierechte auf Trefferzahl, Karten und Detailnavigation an. Der sichtbare Name wird erneut abgefragt. Für Seitenwechsel und den Rückweg aus einem Detail gelten weiterhin die Suchreferenzen der Sitzung. Nachweise unter `.local/evidence/gallery-profile-media-*`.
+
 Rückmeldung bei Medienaktionen
 
 Import, Vorschaubilder und Größenänderungen verwenden dieselbe Statusanzeige neben der Bestätigung. Das gemeinsame ACP-Skript füllt sie beim Absenden. Eine weitere Auslösung aus demselben Dokument wird während der Wartezeit abgefangen. Schaltfläche und Formularwerte bleiben Teil der nativen Anfrage. Die Rückkehr über den Browserverlauf setzt die Anzeige zurück. Wenn der Browser die Anfrage abbricht und das Formular geöffnet bleibt, erklärt die Meldung, wie der Nutzer das Werkzeug erneut öffnet und das Ergebnis vor einem weiteren Versuch prüft. Die bisherige Fortschrittsadresse bleibt für angemeldete Administratoren erreichbar. Das Fenster verweist für das Ergebnis auf das aufrufende Werkzeug. Nachweise unter `.local/evidence/acp-media-pending-*`.
