@@ -187,6 +187,11 @@ function addUpdateInventoryFile(array &$inventory, string $path, string $digest)
     }
 }
 
+function existingFileConflict(string $state): bool
+{
+    return in_array($state, ['missing', 'modified', 'unsafe', 'unavailable'], true);
+}
+
 function existingSitePreflight(string $site, array $original, array $expected, array $manifests, string $archiveDigest): array
 {
     $managed = array_column($manifests, null, 'path');
@@ -224,7 +229,7 @@ function existingSitePreflight(string $site, array $original, array $expected, a
         }
         $files[$relative] = $state;
         $counts[$state] = ($counts[$state] ?? 0) + 1;
-        if (in_array($state, ['missing', 'modified', 'unsafe', 'unavailable'], true)) {
+        if (existingFileConflict($state)) {
             $conflicts = true;
         } elseif ($entry === 'file') {
             $verifiedDigests[$relative] = $digest;
@@ -393,6 +398,60 @@ function prepareFileCheckpoint(string $site, string $root, string $target, strin
     fwrite(STDOUT, "Created existing-site file checkpoint: $checkpoint\n");
 }
 
+// Preview and staging must classify exactly the same paths. Keep the preview
+// outside the preflight report because that report is part of existing receipts.
+function existingUpdatePlan(
+    string $site,
+    array $report,
+    array $verifiedDigests,
+    array $patchPaths,
+    array $expected,
+): array {
+    $blockers = array_filter($report['files'], 'existingFileConflict');
+    if ($report['config'] !== 'file') {
+        $blockers['config.php'] = $report['config'];
+    }
+    $changes = [];
+    foreach ($patchPaths as $relative) {
+        if (isset($blockers[$relative])) {
+            continue;
+        }
+        $change = existingFileChange($report['files'][$relative] ?? '', $verifiedDigests[$relative] ?? null, $expected[$relative]);
+        if ($change === null) {
+            continue;
+        }
+        $directory = dirname($relative);
+        $parent = $directory === '.' ? $site : $site . '/' . $directory;
+        if (realpath($parent) !== $parent || !is_dir($parent)) {
+            $blockers[$relative] = 'invalid-parent';
+            continue;
+        }
+        $changes[$relative] = $change;
+    }
+    ksort($blockers, SORT_STRING);
+    ksort($changes, SORT_STRING);
+    return [$blockers, $changes];
+}
+
+function printExistingUpdatePlan(array $report, array $blockers, array $changes): void
+{
+    $counts = array_count_values(array_column($changes, 'operation'));
+    $json = integrationJson([
+        'format' => 1,
+        'operation' => 'existing-site-file-plan',
+        'original' => $report['original'],
+        'expectedTreeSha256' => $report['expectedTreeSha256'],
+        'config' => $report['config'],
+        'notInspected' => $report['notInspected'],
+        'counts' => ['blocked' => count($blockers), 'add' => $counts['add'] ?? 0, 'replace' => $counts['replace'] ?? 0],
+        'blockers' => (object) $blockers,
+        'changes' => (object) $changes,
+    ]);
+    if (fwrite(STDOUT, $json) !== strlen($json) || !fflush(STDOUT)) {
+        throw new RuntimeException('Could not write the complete update preview.');
+    }
+}
+
 function stageExistingSite(
     string $site,
     string $name,
@@ -401,35 +460,21 @@ function stageExistingSite(
     array $verifiedDigests,
     array $plan,
     string $archiveSite,
-    array $expected,
+    array $changes,
 ): void {
-    if ($report['conflicts'] || $report['config'] !== 'file') {
-        throw new RuntimeException('An update artifact requires a readable regular configuration file and a conflict-free existing-site preflight.');
-    }
-
-    $changes = $payload = $inventory = [];
-    foreach ($plan as $path => $patch) {
-        $relative = substr($path, strlen($archiveSite) + 1);
-        $change = existingFileChange($report['files'][$relative] ?? '', $verifiedDigests[$relative] ?? null, $expected[$relative]);
-        if ($change === null) {
-            continue;
-        }
-        $directory = dirname($relative);
-        $parent = $directory === '.' ? $site : $site . '/' . $directory;
-        if (realpath($parent) !== $parent || !is_dir($parent)) {
-            throw new RuntimeException('The target directory is missing or unsafe: ' . $directory);
-        }
+    $payload = $inventory = [];
+    foreach ($changes as $relative => $change) {
+        $path = $archiveSite . '/' . $relative;
+        $patch = $plan[$path];
         // Even when the verified archive already contains the target bytes, a
         // recognized earlier suite component can still need that target.
         $contents = $patch['contents'] ?? file_get_contents($path);
         if ($contents === false || hash('sha256', $contents) !== $change['after']) {
             throw new RuntimeException('Could not read the verified target bytes: ' . $relative);
         }
-        $changes[$relative] = $change;
         $payload[$relative] = $contents;
         addUpdateInventoryFile($inventory, $relative, $change['after']);
     }
-    ksort($changes, SORT_STRING);
     ksort($inventory, SORT_STRING);
     $receipt = existingStageReceipt($site, $report, hash('sha256', integrationJson([$report, $verifiedDigests])), $changes);
 
@@ -878,7 +923,15 @@ function integrate(string $archivePath, string $mode, ?string $name, ?string $si
                 fwrite(STDOUT, integrationJson($report));
                 return !$report['conflicts'];
             }
-            stageExistingSite($existing, $name, $mode, $report, $verifiedDigests, $plan, $site, $expected);
+            [$blockers, $changes] = existingUpdatePlan($existing, $report, $verifiedDigests, array_keys($patches), $expected);
+            if ($mode === '--plan-existing') {
+                printExistingUpdatePlan($report, $blockers, $changes);
+                return !$blockers;
+            }
+            if ($report['conflicts'] || $blockers) {
+                throw new RuntimeException('An update artifact requires a readable regular configuration file and a conflict-free existing-site preflight. See --plan-existing for blocked paths.');
+            }
+            stageExistingSite($existing, $name, $mode, $report, $verifiedDigests, $plan, $site, $changes);
             return true;
         }
         $receipt = integrationJson([
@@ -942,16 +995,17 @@ $namedExistingMode = in_array($mode, [
     '--stage-existing', '--verify-existing', '--checkpoint-existing', '--verify-checkpoint', '--inspect-recovery',
     '--activate-existing', '--rollback-existing',
 ], true);
-$sitePath = $mode === '--inspect-existing' || $namedExistingMode ? ($argv[3] ?? null) : null;
+$previewMode = in_array($mode, ['--inspect-existing', '--plan-existing'], true);
+$sitePath = $previewMode || $namedExistingMode ? ($argv[3] ?? null) : null;
 $name = $namedExistingMode ? ($argv[4] ?? '') : ($argv[3] ?? '');
 $namedMode = in_array($mode, ['--apply', '--verify'], true);
 $validName = preg_match('/\A[a-z0-9][a-z0-9_-]{0,62}\z/', $name) === 1;
 if ((($argv[1] ?? null) === '--from-github' && $sitePath !== null)
     || !(($argc === 3 && $mode === '--plan')
-    || ($argc === 4 && $mode === '--inspect-existing' && $sitePath !== '')
+    || ($argc === 4 && $previewMode && $sitePath !== '')
     || ($argc === 4 && $namedMode && $validName)
     || ($argc === 5 && $namedExistingMode && $sitePath !== '' && $validName))) {
-    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip|--from-github (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME | --inspect-recovery SITE_DIRECTORY NAME | --activate-existing SITE_DIRECTORY NAME | --rollback-existing SITE_DIRECTORY NAME)\n");
+    fwrite(STDERR, "Usage: php dev/integrate.php ORIGINAL.zip|--from-github (--plan | --apply NAME | --verify NAME | --inspect-existing SITE_DIRECTORY | --plan-existing SITE_DIRECTORY | --stage-existing SITE_DIRECTORY NAME | --verify-existing SITE_DIRECTORY NAME | --checkpoint-existing SITE_DIRECTORY NAME | --verify-checkpoint SITE_DIRECTORY NAME | --inspect-recovery SITE_DIRECTORY NAME | --activate-existing SITE_DIRECTORY NAME | --rollback-existing SITE_DIRECTORY NAME)\n");
     exit(2);
 }
 

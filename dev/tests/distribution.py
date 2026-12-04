@@ -100,6 +100,20 @@ def run(original, revision):
         assert not (output / "site/config.php").exists()
         for source in sorted((output / "site").glob("fourcms-setup*.php")):
             subprocess.run(["php", "-l", str(source)], check=True, capture_output=True)
+        if "docs/UPDATING.md" in files:
+            assert "docs/UPDATING.de.md" in files
+            site = output / "site"
+            (site / "config.php").write_text("<?php throw new RuntimeException('Preview must not load configuration');")
+            preview = json.loads(integrate(recovered, original, "--plan-existing", site))
+            assert preview["counts"] == {"blocked": 0, "add": 0, "replace": 0}
+            assert not (recovered / ".local/updates").exists()
+            if Path("/dev/full").is_char_device():
+                with open("/dev/full", "wb") as full:
+                    failed = subprocess.run(
+                        ["php", str(recovered / "dev/integrate.php"), str(original), "--plan-existing", str(site)],
+                        stdout=full, stderr=subprocess.PIPE, cwd=recovered,
+                    )
+                assert failed.returncode == 1 and b"complete update preview" in failed.stderr
     print(f"Verified {len(files)} payload files, byte-identical ZIPs and standalone integration from {digest}.")
     print(f"Rehearsal ZIP SHA-256 {pack.sha256(first)}")
 

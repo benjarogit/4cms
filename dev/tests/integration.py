@@ -87,7 +87,14 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
     def inspect(site, status=0):
         return json.loads(run(scripts, "integrate.php", archive, "--inspect-existing", site, status=status))
 
+    def preview(site, status=0):
+        return json.loads(run(scripts, "integrate.php", archive, "--plan-existing", site, status=status))
+
     original = inspect(stock)
+    unconfigured = preview(stock, status=1)
+    assert unconfigured["blockers"] == {"config.php": "absent"}
+    assert unconfigured["counts"]["blocked"] == 1
+    assert unconfigured["expectedTreeSha256"] == original["expectedTreeSha256"]
     assert original["config"] == "absent" and not original["conflicts"]
     assert original["files"]["install.php"] == "original"
     assert original["files"]["includes/fourcms-gallery-context.php"] == "suite-file-absent"
@@ -101,6 +108,13 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
     config.write_text("<?php throw new RuntimeException('DO NOT LOAD CONFIG');")
     media = site / "data/media/local-user-file"
     media.write_text("PRIVATE DEMO CONTENT")
+    current_plan = preview(site)
+    assert current_plan["operation"] == "existing-site-file-plan"
+    assert current_plan["counts"] == {"blocked": 0, "add": 0, "replace": 0}
+    assert current_plan["changes"] == current_plan["blockers"] == {}
+    assert "database" in current_plan["notInspected"]
+    assert not any(value in json.dumps(current_plan) for value in ("PRIVATE DEMO CONTENT", "DO NOT LOAD CONFIG"))
+    assert not (integrated.parent.parent / "updates").exists()
     assert "Staged existing-site changes" in run(
         scripts, "integrate.php", archive, "--stage-existing", site, "current-version")
     staged = integrated.parent.parent / "updates/current-version"
@@ -157,6 +171,7 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
                 scripts, "integrate.php", archive, "--stage-existing", site, "previous-version")
             staged = integrated.parent.parent / "updates/previous-version"
             changes = json.loads((staged / "integration.json").read_text())["changes"]
+            assert preview(site)["changes"] == changes
             assert changes == {manifest["path"]: {
                 "operation": "replace", "before": digest(previous), "after": digest(current),
             }}
@@ -168,6 +183,11 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
         readme.unlink()
         context.unlink()
         config.symlink_to(readme)
+        blocked = preview(site, status=1)
+        assert blocked["blockers"] == {"config.php": "unsafe", manifest["path"]: "modified", "README.md": "missing"}
+        assert blocked["counts"] == {"blocked": 3, "add": 1, "replace": 0}
+        assert list(blocked["changes"]) == ["includes/fourcms-gallery-context.php"]
+        assert "locally modified managed file" not in json.dumps(blocked)
         unknown = inspect(site, status=1)
         assert unknown["conflicts"] and unknown["config"] == "unsafe"
         assert unknown["files"][manifest["path"]] == "modified"
@@ -176,6 +196,9 @@ def check_existing_sites(scripts, archive, stock, integrated, manifests):
         assert target.read_bytes() == b"locally modified managed file"
         includes.rename(moved)
         try:
+            missing_parent = preview(site, status=1)
+            assert missing_parent["blockers"]["includes/fourcms-gallery-context.php"] == "invalid-parent"
+            assert "includes/fourcms-gallery-context.php" not in missing_parent["changes"]
             includes.symlink_to(moved, target_is_directory=True)
             assert inspect(site, status=1)["files"]["includes/fourcms-gallery-context.php"] == "unsafe"
         finally:
@@ -241,6 +264,9 @@ def check_existing_staging(scripts, archive, site):
     before = {path: digest(path.read_bytes()) for path in site.rglob("*") if path.is_file()}
     before_modes = {path: path.stat().st_mode & 0o7777 for path in before}
     try:
+        preview = json.loads(run(scripts, "integrate.php", archive, "--plan-existing", site))
+        assert not target.exists() and not checkpoint.exists()
+        assert preview["blockers"] == {}
         assert "target is missing" in create_checkpoint(status=1)
         assert not checkpoint.exists()
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -252,6 +278,9 @@ def check_existing_staging(scripts, archive, site):
         receipt = json.loads((target / "integration.json").read_text())
         payload = target / "payload"
         changes = receipt["changes"]
+        assert preview["changes"] == changes
+        for operation in ("replace", "add"):
+            assert preview["counts"][operation] == sum(c["operation"] == operation for c in changes.values())
         assert set(changes) == {str(path.relative_to(payload)) for path in payload.rglob("*") if path.is_file()}
         assert {"replace", "add"} == {row["operation"] for row in changes.values()}
         assert all(digest((payload / path).read_bytes()) == row["after"] for path, row in changes.items())
@@ -483,6 +512,8 @@ def check(archive, workspace):
     assert not local.exists()
     assert "Usage:" in run(scripts, "integrate.php", archive, "--apply", "../outside", status=2)
     assert "Usage:" in run(scripts, "integrate.php", "--from-github", "--inspect-existing", local, status=2)
+    assert "Usage:" in run(scripts, "integrate.php", "--from-github", "--plan-existing", local, status=2)
+    assert "Usage:" in run(scripts, "integrate.php", archive, "--plan-existing", local, "extra", status=2)
     check_github_archive(archive, scripts, workspace)
     plan = json.loads(run(scripts, "integrate.php", archive, "--plan"))
     assert plan["original"]["sha256"] == digest(archive.read_bytes())
