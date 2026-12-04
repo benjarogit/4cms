@@ -504,7 +504,7 @@ function fourcmsImageEditDispatch(string $action, array $input): never
         $errors[$result[1] ?? 'general'] = $copy[$code];
         if ($code === 'stale' || $code === 'attention') {
             show_admin_header();
-            echo '<p class="alert alert-warning" role="alert">', fourcmsAdminEscape($copy[$code]),
+            echo '<p class="alert alert-warning" id="image-edit-response" role="alert" tabindex="-1">', fourcmsAdminEscape($copy[$code]),
                 '</p><a class="btn" href="', fourcmsImagesHref(fourcmsImagesActionRoute('editimage', $source, $id)),
                 '">', fourcmsAdminEscape($lang['edit']), '</a>';
             show_admin_footer();
@@ -515,7 +515,7 @@ function fourcmsImageEditDispatch(string $action, array $input): never
         http_response_code(404);
         $back = fourcmsImagesBack($source);
         show_admin_header();
-        echo '<p class="alert alert-warning" role="alert">', fourcmsAdminEscape($copy['missing']),
+        echo '<p class="alert alert-warning" id="image-edit-response" role="alert" tabindex="-1">', fourcmsAdminEscape($copy['missing']),
             '</p><a class="btn" href="', fourcmsImagesHref($back), '">',
             fourcmsAdminEscape(fourcmsImagesIsBatchRoute($back) ? fourcmsImageEditViewCopy()['back_to_batch'] : $lang['nav_images_edit']), '</a>';
         show_admin_footer();

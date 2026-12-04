@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fehlerführung im ACP-Bildeditor
+
+Formular und Speicherweiterleitung verwenden dieselbe Sprungmarke. Der Editor rendert dafür ein Ziel bei der Validierung, der Speicherbestätigung oder der IPTC-Vorschau. Die Fehlerübersicht nutzt für bekannte Felder dieselben Beschriftungen wie das Formular und verlinkt deren IDs. Allgemeine Fehler erscheinen als Text. Bei einem Versionskonflikt oder einem fehlenden Bild steht das Sprungziel am jeweiligen Hinweis. Nachweise unter `.local/evidence/acp-image-error-navigation-*`.
+
 Speicherbestätigung im ACP-Bildeditor
 
 Nach erfolgreicher Bearbeitung speichert der Editor einen Beleg mit Bild-ID, Ursprung und Konto in einer begrenzten Liste der Sitzung. Nur ein passender GET-Aufruf verbraucht ihn. Die Weiterleitung fokussiert die Statusmeldung und der benachbarte Link verwendet den vorhandenen Rückweg. Wenn der Listenkontext abgelaufen ist, bleibt der Beleg sichtbar und der Link führt zur allgemeinen Bildliste. Hinweise zu Suchindex und Dateibereinigung gehören zum jeweiligen Speichervorgang. IPTC-Vorschläge verwenden weiterhin die Rückmeldung zum Entwurf. Nachweise unter `.local/evidence/acp-image-save-receipt-*`.

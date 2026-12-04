@@ -6,7 +6,7 @@
     overflow-wrap: anywhere;
 }
 
-.fourcms-image-edit #image-edit-response {
+.fourcms-image-edit :is(#image-edit-response, [aria-invalid="true"]) {
     scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
 }
 

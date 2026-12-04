@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Fehler im Bildeditor mit den betroffenen Feldern verlinken
+
+Nach einer abgelehnten Speicherung erhält die Fehlerübersicht den Fokus. Bei Fehlern mit zugeordnetem Feld führt dessen Beschriftung direkt zur Eingabe. Das gilt auch für Felder im geöffneten Statistikabschnitt. Der Entwurf bleibt im Editor. Nach der Korrektur führt das Speichern zur vorhandenen Bestätigung. Bildeditor, Vorlage und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Speicherbestätigung und Rückweg im Bildeditor anzeigen
 
 Nach erfolgreichem Speichern erhält die Bestätigung den Fokus. Ein Link führt zur ursprünglichen Ergebnisseite und Zeile oder zurück zum selben Bilderstapel. Jeder Speichervorgang hat eine eigene einmalige Bestätigung. Auch beim Speichern desselben Bildes in einem zweiten Tab bleiben beide Bestätigungen abrufbar. Ist die ursprüngliche Liste abgelaufen, öffnet der Link die allgemeine Bildliste. Bildeditor, Vorlage und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

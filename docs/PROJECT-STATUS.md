@@ -2,9 +2,11 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-04 · Local branch `suite` · [Handoff](HANDOFF.md)
+2026-12-05 · Local branch `suite` · [Handoff](HANDOFF.md)
 
 ## Delivered locally
+
+- ACP image editor error navigation · Chromium and Firefox verify focus after HTTP 422, distinct links to two invalid controls, retained draft values and a corrected save without JavaScript at 320 and 1280 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verify field links, visible statistics errors, upload feedback, stale-state notices and existing save and batch behavior. Evidence under `.local/evidence/acp-image-error-navigation-*`.
 
 - ACP image save confirmation · On the isolated development fixture, Chromium and Firefox verify save focus, keyboard return to the original row and single use at 320 and 1280 pixels without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify independent receipts for the same image, source and item checks, HEAD, replay, index feedback, the fallback when the original list has expired, and returns to pending and completed batches. Evidence under `.local/evidence/acp-image-save-receipt-*`.
 

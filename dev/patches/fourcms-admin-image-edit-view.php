@@ -163,12 +163,32 @@ function fourcmsImageEditRender(
     $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
     $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
     $thumbError = $errors['delete_thumb_file'] ?? null;
-    $counterFields = ['image_hits' => 'field_hits', 'image_downloads' => 'field_downloads',
-        'image_rating' => 'field_rating', 'image_votes' => 'field_votes'];
+    $counterFields = [
+        'image_hits' => $lang['field_hits'], 'image_downloads' => $lang['field_downloads'],
+        'image_rating' => $lang['field_rating'], 'image_votes' => $lang['field_votes'],
+    ];
+    $fieldLabels = [
+        'image_name' => $lang['field_image_name'], 'cat_id' => $lang['field_category'],
+        'user_id' => $lang['user'], 'image_description' => $lang['field_description'],
+        'image_keywords' => $lang['field_keywords'], 'image_date' => $lang['field_date'],
+        'image_active' => $copy['visible'], 'image_allow_comments' => $lang['field_allow_comments'],
+        'update_counters' => $copy['change_counters'],
+        'file' => $copy['replacement'] . ' · ' . $lang['image_file'],
+        'remote_file' => $copy['reference'] . ' · ' . $lang['image_file'],
+        'thumb_file' => $copy['replacement'] . ' · ' . $lang['thumb'],
+        'remote_thumb_file' => $copy['reference'] . ' · ' . $lang['thumb'],
+        'image_download_url' => $lang['field_download_url'],
+    ] + $counterFields;
+    if ($row['image_thumb_file'] !== '') {
+        $fieldLabels['delete_thumb_file'] = $copy['remove_thumb'];
+    }
+    foreach ($additional as $field => $definition) {
+        $fieldLabels[$field] = strip_tags($definition[0]);
+    }
     $counterOptionError = $errors['update_counters'] ?? null;
     $updateCounters = ($values['update_counters'] ?? '0') === '1';
     $statisticsOpen = $updateCounters || $counterOptionError !== null || array_intersect_key($errors, $counterFields) !== [];
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css?v=65ce3075d67d') . '">'
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css?v=5c52aa617943') . '">'
         . fourcmsAdminKeywordAssets(), [
         'title' => trim((string) $row['image_name']) !== '' ? $row['image_name'] : 'ID ' . $id,
         'parents' => [[$fromBatch ? $copy['back_to_batch'] : $lang['nav_images_edit'], $back]],
@@ -190,13 +210,20 @@ function fourcmsImageEditRender(
                 <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($copy[$fromBatch ? 'back_to_batch' : 'back_to_list']) ?></a>
             </div>
         <?php elseif ($notice !== null && $notice !== ''): ?>
-            <p class="alert alert-info mb-0" role="status"><?= $escape($notice) ?></p>
+            <p class="alert alert-info mb-0" role="status"<?= $errors === [] ? ' id="image-edit-response" tabindex="-1"' : '' ?>><?= $escape($notice) ?></p>
         <?php endif; ?>
         <?php if ($errors !== []): ?>
             <div class="alert alert-danger mb-0" role="alert">
-                <p class="fw-semibold mb-1"><?= $escape($copy['review']) ?></p>
+                <p class="fw-semibold mb-1" id="image-edit-response" tabindex="-1"><?= $escape($copy['review']) ?></p>
                 <ul class="mb-0">
-                    <?php foreach (array_unique($errors) as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
+                    <?php foreach ($errors as $field => $error): ?>
+                        <li>
+                            <?php if ($field !== 'general' && isset($fieldLabels[$field])): ?>
+                                <a class="alert-link" href="#image-edit-<?= $escape($field) ?>"><?= $escape($fieldLabels[$field]) ?></a>
+                            <?php endif; ?>
+                            <?= $escape($error) ?>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         <?php endif; ?>
@@ -205,7 +232,7 @@ function fourcmsImageEditRender(
                 'retry_image' => $id, 'upload_lang' => $config['language_dir'],
             ], '', '&', PHP_QUERY_RFC3986);
         ?>
-        <form class="fourcms-image-edit-form" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref($saveRoute) ?>">
+        <form class="fourcms-image-edit-form" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref($saveRoute) ?>#image-edit-response">
             <?php fourcmsImagesToken(); ?>
             <input type="hidden" name="image_id" value="<?= $id ?>">
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
@@ -220,14 +247,14 @@ function fourcmsImageEditRender(
                     </div>
                     <div class="card-body fourcms-image-edit-fields">
                         <div class="fourcms-image-edit-wide">
-                            <?php fourcmsImageEditField('image_name', $lang['field_image_name'], $values['image_name'], $errors, suggestion: $iptc['image_name'] ?? null, required: true, maxLength: 255); ?>
+                            <?php fourcmsImageEditField('image_name', $fieldLabels['image_name'], $values['image_name'], $errors, suggestion: $iptc['image_name'] ?? null, required: true, maxLength: 255); ?>
                         </div>
                         <?php
-                        fourcmsImageEditField('cat_id', $lang['field_category'], $values['cat_id'], $errors, options: ['' => $lang['select_category']] + $categories, required: true);
-                        fourcmsImageEditField('user_id', $lang['user'], $values['user_id'], $errors, options: $owners);
-                        fourcmsImageEditField('image_description', $lang['field_description'], $values['image_description'], $errors, 'textarea', suggestion: $iptc['image_description'] ?? null);
-                        fourcmsImageEditField('image_keywords', $lang['field_keywords'], $values['image_keywords'], $errors, 'textarea', hint: $copy['keywords_hint'], suggestion: $iptc['image_keywords'] ?? null);
-                        fourcmsImageEditField('image_date', $lang['field_date'], $values['image_date'], $errors, hint: 'YYYY-MM-DD HH:MM:SS', suggestion: $iptc['image_date'] ?? null);
+                        fourcmsImageEditField('cat_id', $fieldLabels['cat_id'], $values['cat_id'], $errors, options: ['' => $lang['select_category']] + $categories, required: true);
+                        fourcmsImageEditField('user_id', $fieldLabels['user_id'], $values['user_id'], $errors, options: $owners);
+                        fourcmsImageEditField('image_description', $fieldLabels['image_description'], $values['image_description'], $errors, 'textarea', suggestion: $iptc['image_description'] ?? null);
+                        fourcmsImageEditField('image_keywords', $fieldLabels['image_keywords'], $values['image_keywords'], $errors, 'textarea', hint: $copy['keywords_hint'], suggestion: $iptc['image_keywords'] ?? null);
+                        fourcmsImageEditField('image_date', $fieldLabels['image_date'], $values['image_date'], $errors, hint: 'YYYY-MM-DD HH:MM:SS', suggestion: $iptc['image_date'] ?? null);
                         ?>
                     </div>
                 </section>
@@ -239,8 +266,8 @@ function fourcmsImageEditRender(
                         <p class="form-hint mt-0 mb-3"><?= $escape($copy['visibility_save']) ?></p>
                         <div class="fourcms-image-edit-fields">
                             <?php
-                            fourcmsImageEditField('image_active', $copy['visible'], $values['image_active'], $errors, 'checkbox', hint: $copy['visible_hint']);
-                            fourcmsImageEditField('image_allow_comments', $lang['field_allow_comments'], $values['image_allow_comments'], $errors, 'checkbox', hint: $copy['comments_hint']);
+                            fourcmsImageEditField('image_active', $fieldLabels['image_active'], $values['image_active'], $errors, 'checkbox', hint: $copy['visible_hint']);
+                            fourcmsImageEditField('image_allow_comments', $fieldLabels['image_allow_comments'], $values['image_allow_comments'], $errors, 'checkbox', hint: $copy['comments_hint']);
                             ?>
                         </div>
                     </div>
@@ -254,9 +281,9 @@ function fourcmsImageEditRender(
                         <div class="fourcms-image-edit-wide">
                             <label class="form-check mb-0">
                                 <input class="form-check-input<?= $counterOptionError !== null ? ' is-invalid' : '' ?>"
-                                    type="checkbox" name="update_counters" value="1"<?= $updateCounters ? ' checked' : '' ?>
+                                    type="checkbox" id="image-edit-update_counters" name="update_counters" value="1"<?= $updateCounters ? ' checked' : '' ?>
                                     aria-describedby="image-edit-counters-hint<?= $counterOptionError !== null ? ' image-edit-counters-error' : '' ?>"<?= $counterOptionError !== null ? ' aria-invalid="true"' : '' ?>>
-                                <span class="form-check-label"><?= $escape($copy['change_counters']) ?></span>
+                                <span class="form-check-label"><?= $escape($fieldLabels['update_counters']) ?></span>
                             </label>
                             <p class="form-hint mb-0" id="image-edit-counters-hint"><?= $escape($copy['statistics_hint']) ?></p>
                             <?php if ($counterOptionError !== null): ?>
@@ -266,7 +293,7 @@ function fourcmsImageEditRender(
                         <?php foreach ($counterFields as $field => $label): ?>
                             <?php
                             $isRating = $field === 'image_rating';
-                            fourcmsImageEditField($field, $lang[$label], $values[$field], $errors,
+                            fourcmsImageEditField($field, $label, $values[$field], $errors,
                                 $isRating ? 'decimal' : 'numeric', hint: $isRating ? sprintf($copy['rating_hint'], MAX_RATING) : '');
                             ?>
                         <?php endforeach; ?>
@@ -278,11 +305,11 @@ function fourcmsImageEditRender(
                             <h3 class="card-title" id="image-edit-additional"><?= $escape($copy['additional']) ?></h3>
                         </div>
                         <div class="card-body fourcms-image-edit-fields">
-                            <?php foreach ($additional as $field => [$label, $type, $required]): ?>
+                            <?php foreach ($additional as $field => [, $type, $required]): ?>
                                 <?php
                                 $value = $values[$field] ?? '';
                                 $options = $type === 'radio' ? $yesNo : null;
-                                fourcmsImageEditField($field, strip_tags($label), $value, $errors, $type === 'textarea' ? 'textarea' : 'text', $options, required: (int) $required === 1);
+                                fourcmsImageEditField($field, $fieldLabels[$field], $value, $errors, $type === 'textarea' ? 'textarea' : 'text', $options, required: (int) $required === 1);
                                 ?>
                             <?php endforeach; ?>
                         </div>
@@ -301,8 +328,8 @@ function fourcmsImageEditRender(
                         <?php endif; ?>
                         <?php
                         $formats = (string) ($config['allowed_mediatypes'] ?? '');
-                        fourcmsImageEditField('file', $copy['replacement'] . ' · ' . $lang['image_file'], '', $errors, 'file', hint: $formats !== '' ? $lang['allowed_mediatypes_desc'] . $formats : '');
-                        fourcmsImageEditField('remote_file', $copy['reference'] . ' · ' . $lang['image_file'], $values['remote_file'], $errors, hint: $copy['reference_hint']);
+                        fourcmsImageEditField('file', $fieldLabels['file'], '', $errors, 'file', hint: $formats !== '' ? $lang['allowed_mediatypes_desc'] . $formats : '');
+                        fourcmsImageEditField('remote_file', $fieldLabels['remote_file'], $values['remote_file'], $errors, hint: $copy['reference_hint']);
                         ?>
                     </fieldset>
                     <fieldset class="fourcms-image-edit-media">
@@ -314,9 +341,9 @@ function fourcmsImageEditRender(
                             <p class="fourcms-image-edit-current"><strong><?= $escape($copy['current']) ?></strong><span><?= $escape($row['image_thumb_file']) ?></span></p>
                             <div>
                                 <label class="form-check">
-                                    <input class="form-check-input<?= $thumbError !== null ? ' is-invalid' : '' ?>" type="checkbox" name="delete_thumb_file" value="1"
+                                    <input class="form-check-input<?= $thumbError !== null ? ' is-invalid' : '' ?>" type="checkbox" id="image-edit-delete_thumb_file" name="delete_thumb_file" value="1"
                                         <?= $values['delete_thumb_file'] === '1' ? 'checked' : '' ?><?= $thumbError !== null ? ' aria-invalid="true" aria-describedby="image-edit-thumb-error"' : '' ?>>
-                                    <span class="form-check-label"><?= $escape($copy['remove_thumb']) ?></span>
+                                    <span class="form-check-label"><?= $escape($fieldLabels['delete_thumb_file']) ?></span>
                                 </label>
                                 <?php if ($thumbError !== null): ?>
                                     <p class="invalid-feedback d-block mb-0" id="image-edit-thumb-error"><?= $escape($thumbError) ?></p>
@@ -324,11 +351,11 @@ function fourcmsImageEditRender(
                             </div>
                         <?php endif; ?>
                         <?php
-                        fourcmsImageEditField('thumb_file', $copy['replacement'] . ' · ' . $lang['thumb'], '', $errors, 'file');
-                        fourcmsImageEditField('remote_thumb_file', $copy['reference'] . ' · ' . $lang['thumb'], $values['remote_thumb_file'], $errors, hint: $copy['reference_hint']);
+                        fourcmsImageEditField('thumb_file', $fieldLabels['thumb_file'], '', $errors, 'file');
+                        fourcmsImageEditField('remote_thumb_file', $fieldLabels['remote_thumb_file'], $values['remote_thumb_file'], $errors, hint: $copy['reference_hint']);
                         ?>
                     </fieldset>
-                    <?php fourcmsImageEditField('image_download_url', $lang['field_download_url'], $values['image_download_url'], $errors); ?>
+                    <?php fourcmsImageEditField('image_download_url', $fieldLabels['image_download_url'], $values['image_download_url'], $errors); ?>
                 </div>
             </section>
             <div class="fourcms-image-edit-actions">

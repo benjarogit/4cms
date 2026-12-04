@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Error navigation in the ACP image editor
+
+The form action and save redirect use the same response fragment. The editor renders one target for validation, saved feedback or an IPTC preview. Known errors link to the IDs of their controls using the same display labels as the form. General errors remain text. Revision conflicts and missing images expose the response target in their notices. Evidence under `.local/evidence/acp-image-error-navigation-*`.
+
 Save confirmation in the ACP image editor
 
 Each successful edit issues a bounded session receipt with the image ID, originating source and account. A matching GET consumes it. The redirect targets the focusable status message and the view uses the existing back route for its nearby action. An expired list context keeps the confirmation and uses the general image list as the return destination. Index and cleanup feedback travels with the save. IPTC suggestions still use the draft feedback. Evidence under `.local/evidence/acp-image-save-receipt-*`.

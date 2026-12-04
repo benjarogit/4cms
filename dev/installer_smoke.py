@@ -5861,7 +5861,8 @@ def check_published_image_edit(request, query, site, web, read_only):
             and 'image_name=Panorama' in linked_page.partition('<div class="fourcms-image-edit-actions">')[2],
             "The breadcrumb or cancellation lost the originating image search.")
     save_action = re.search(r'<form class="fourcms-image-edit-form"[^>]+action="([^"]+)"', linked_page)
-    require(save_action and "source=" in save_action[1] and "retry_image=1911" in save_action[1],
+    require(save_action and "source=" in save_action[1] and "retry_image=1911" in save_action[1]
+            and urlsplit(save_action[1]).fragment == "image-edit-response",
             "The edit form did not retain the originating search and image for upload errors.")
     linked_update = urljoin(route, html.unescape(save_action[1]))
     rejected = request(linked_update, inputs(linked_editor) | {"image_date": "2025-02-31"})
@@ -5913,11 +5914,18 @@ def check_published_image_edit(request, query, site, web, read_only):
             "Image edit accepted GET or a missing form token.")
     status, limited, _ = request(update, form | {"image_name": "Retain the draft"}, uploads={"file": OVERSIZED_FILE})
     require(status == 422 and f'id="image-edit-file-error">{FILE_LIMIT_MESSAGE}' in limited
+            and 'href="#image-edit-file"' in limited
             and 'value="Retain the draft"' in limited
             and query("SELECT image_name FROM fixture_images WHERE image_id=1911;") != "Retain the draft",
             "Image editing did not identify the PHP file limit while preserving the original and the draft.")
-    require(request(update, form | {"image_date": "2025-02-31"})[0] == 422,
-            "Image edit accepted an invalid date.")
+    status, invalid_fields, _ = request(update, form | {
+        "image_date": "2025-02-31", "update_counters": "1", "image_rating": "5.555",
+    })
+    require(status == 422 and invalid_fields.count('id="image-edit-response"') == 1
+            and all(f'href="#image-edit-{key}"' in invalid_fields for key in ("image_date", "image_rating"))
+            and '<details class="card fourcms-image-edit-counters" open>' in invalid_fields
+            and 'value="2025-02-31"' in invalid_fields and 'value="5.555"' in invalid_fields,
+            "The editor did not retain both invalid values and link the summary to each visible field.")
     require(request(update, form | {"remote_file": "/fixtures/site-reference.png"})[0] == 422,
             "Image edit accepted an absolute reference as a site-relative path.")
     query("CREATE TRIGGER alter_published_image BEFORE UPDATE ON fixture_images FOR EACH ROW "
@@ -5982,7 +5990,8 @@ def check_published_image_edit(request, query, site, web, read_only):
     require('details.php?image_id=1911' not in hidden_editor and '>Hidden</span>' in hidden_editor
             and request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] in (302, 303),
             "Clearing image visibility in the ACP still left the public detail directly reachable.")
-    require(request(update, form | {"image_name": "Old form"})[0] == 409,
+    status, stale, _ = request(update, form | {"image_name": "Old form"})
+    require(status == 409 and 'id="image-edit-response" role="alert" tabindex="-1"' in stale,
             "An outdated image form overwrote current values.")
     form = inputs()
     query("CREATE TRIGGER reject_published_index BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
