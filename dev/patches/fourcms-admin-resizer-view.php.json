@@ -1,10 +1,11 @@
 {
   "path": "admin/fourcms-admin-resizer-view.php",
-  "after": "777597f07734f1bb2088dfc8e212622705f3f152be74376e46c023e5109d2920",
+  "after": "3151828077418d8cad58bbe78e36c22d3a3923fc92352daed1fd03d248c8b3d7",
   "source": "fourcms-admin-resizer-view.php",
   "replaceInputs": [
     "fbae6190b2edc72835939fe286790979f17ba62e6ccc29767ea1770d2e722c2b",
-    "c7ca9a85cd39c841c63dae8d3db35cd4cef4fd47cec1b06adc004fee2413677a"
+    "c7ca9a85cd39c841c63dae8d3db35cd4cef4fd47cec1b06adc004fee2413677a",
+    "777597f07734f1bb2088dfc8e212622705f3f152be74376e46c023e5109d2920"
   ],
   "createIfMissing": true
 }

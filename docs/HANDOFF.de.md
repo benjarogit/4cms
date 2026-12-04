@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Einstellungen für die Größenänderungsvorschau korrigieren
+
+Das GET-Formular markiert ungültige Angaben zu Kategorie, Dateityp, Größenanpassung und Zahlenfeldern und erhält gültige Werte einschließlich Qualität null. Der Server verlangt die Maße, die der gewählte Modus verwendet, und gibt die Bestätigung nach erfolgreicher Prüfung aus. Beim Schreiben stammen die bestätigten Einstellungen weiterhin aus dem serverseitigen Ticket. Nachweise unter `.local/evidence/resizer-settings-*`.
+
 Wiederherstellungsvoraussetzung in der Größenänderungsvorschau
 
 Die Vorschau verwendet dieselbe Prüfung des privaten Wiederherstellungsverzeichnisses wie der Schreibvorgang. Bei ungeeignetem Verzeichnis bleiben die ursprünglichen und geplanten Maße geeigneter Dateien sichtbar. Die Seite erklärt die Voraussetzung und gibt bei erfolgreicher Prüfung eine neue Bestätigung aus. Liegt bereits eine gültige Bestätigung vor und ist das Wiederherstellungsverzeichnis vorübergehend nicht verfügbar oder die Schreibsperre belegt, bleibt die Auswahl geeigneter Dateien erhalten. Beim finalen Austausch prüft und schreibt der Resizer die Wiederherstellungsdaten, bevor er das Original ändert. Nachweise unter `.local/evidence/resizer-recovery-preview-*`.

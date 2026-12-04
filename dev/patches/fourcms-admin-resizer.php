@@ -13,6 +13,7 @@ function fourcmsResizerCopy(): array
     return match (fourcmsAdminLabels()[0]) {
         'de' => [
             'select' => 'Prüfe Größen, Qualität und Bildauswahl.',
+            'invalid_options' => 'Prüfe die markierten Einstellungen für die Vorschau.',
             'empty' => 'In dieser Auswahl können aktuell keine Bilder verkleinert werden.',
             'expired' => 'Die Vorschau ist abgelaufen. Prüfe die Bilder erneut.',
             'changed' => 'Datei oder Bilddatensatz hat sich seit der Vorschau geändert.',
@@ -23,6 +24,7 @@ function fourcmsResizerCopy(): array
         ],
         'es' => [
             'select' => 'Comprueba el tamaño, la calidad y las imágenes seleccionadas.',
+            'invalid_options' => 'Revisa los ajustes marcados para la vista previa.',
             'empty' => 'No hay imágenes que se puedan reducir en esta selección.',
             'expired' => 'La vista previa caducó. Vuelve a comprobar las imágenes.',
             'changed' => 'El archivo o el registro cambió desde la vista previa.',
@@ -33,6 +35,7 @@ function fourcmsResizerCopy(): array
         ],
         default => [
             'select' => 'Review the dimensions, quality and image selection.',
+            'invalid_options' => 'Review the marked preview settings.',
             'empty' => 'No images in this selection can currently be reduced.',
             'expired' => 'The preview expired. Check the images again.',
             'changed' => 'The file or image record changed after the preview.',
@@ -294,23 +297,39 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
             fourcmsResizerRender($categories, $category, $limit, $options);
         }
 
+        $invalidOptions = [];
+        if ((string) $category !== $rawCategory) {
+            $invalidOptions['cat_id'] = true;
+        }
+        if ((string) $limit !== $rawLimit) {
+            $invalidOptions['num_newimages'] = true;
+        }
         $kind = $input['image_type'] ?? null;
-        $valid = in_array($kind, ['media', 'thumb'], true) && (string) $limit === $rawLimit && (string) $category === $rawCategory;
         if (in_array($kind, ['media', 'thumb'], true)) {
             $options['image_type'] = $kind;
+        } else {
+            $invalidOptions['image_type'] = true;
         }
-        foreach (['dimension' => [1, 8192], 'height' => [1, 8192], 'resize_type' => [1, 3], 'quality' => [0, 100]] as $field => [$min, $max]) {
+        $mode = $input['resize_type'] ?? null;
+        if (in_array($mode, ['1', '2', '3'], true)) {
+            $options['resize_type'] = (int) $mode;
+        } else {
+            $invalidOptions['resize_type'] = true;
+        }
+        $unusedDimension = match ($mode) { '2' => 'height', '3' => 'dimension', default => null };
+        foreach (['dimension' => [1, 8192], 'height' => [1, 8192], 'quality' => [0, 100]] as $field => [$min, $max]) {
             $value = $input[$field] ?? null;
-            if (!is_string($value) || !preg_match('/\A(?:0|[1-9][0-9]{0,3})\z/', $value)
-                || (int) $value < $min || (int) $value > $max) {
-                $valid = false;
-            } else {
+            if (is_string($value) && preg_match('/\A(?:0|[1-9][0-9]{0,3})\z/', $value)
+                && (int) $value >= $min && (int) $value <= $max) {
                 $options[$field] = (int) $value;
+            } elseif ($field !== $unusedDimension) {
+                $invalidOptions[$field] = true;
             }
         }
-        if (!$valid) {
+        if ($invalidOptions !== []) {
             http_response_code(422);
-            fourcmsResizerRender($categories, $category, $limit, $options, notice: $copy['select'], isError: true);
+            fourcmsResizerRender($categories, $category, $limit, $options,
+                notice: $copy['invalid_options'], isError: true, invalidOptions: $invalidOptions);
         }
 
         $rows = fourcmsResizerScan($categories, $category, $limit, $options);

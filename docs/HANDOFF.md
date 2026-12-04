@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Correcting settings for the resize preview
+
+The GET form identifies invalid category, file type, mode and numeric fields and preserves valid values, including quality zero. The server requires only the dimensions used by the selected mode and issues a confirmation ticket after validation. The confirmed settings still come from the server-side ticket at write time. Evidence under `.local/evidence/resizer-settings-*`.
+
 Recovery prerequisite in the resize preview
 
 The preview uses the same private recovery directory check as the write path. Suitable files still show their before and after dimensions when recovery fails the check. The response explains the prerequisite and issues a new confirmation only when it passes. If a valid ticket already exists and recovery or the writer is temporarily unavailable, eligible selections are retained. The final replacement still verifies and writes its recovery data before the original changes. Evidence under `.local/evidence/resizer-recovery-preview-*`.

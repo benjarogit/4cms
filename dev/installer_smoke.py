@@ -5445,6 +5445,25 @@ def check_resizer(request, query, site, web, read_only):
         status, initial, _ = request(route)
         require(status == 200 and FormValue("quality", initial).value == "100",
                 "The resizer did not retain the default JPEG quality.")
+        invalid = (scan.replace("dimension=6", "dimension=8193").replace("height=2", "height=")
+                   .replace("quality=80", "quality=0"))
+        status, correction, _ = request(invalid + "media")
+        require(status == 422 and "Review the marked preview settings." in correction
+                and 'aria-describedby="image-resizer-error-dimension"' in correction
+                and 'aria-describedby="image-resizer-error-height"' in correction
+                and FormValue("dimension", correction).value == ""
+                and FormValue("height", correction).value == ""
+                and FormValue("quality", correction).value == "0"
+                and 'name="resize_ticket"' not in correction and source.read_bytes() == png,
+                "Invalid proportional bounds silently used defaults, lost quality or issued a confirmation.")
+        fixed_width = (scan.replace("dimension=6", "dimension=3").replace("height=2", "height=")
+                       .replace("resize_type=1", "resize_type=2"))
+        fixed_height = scan.replace("dimension=6", "dimension=").replace("resize_type=1", "resize_type=3")
+        for path in (fixed_width, fixed_height):
+            status, scoped, _ = request(path + "media")
+            require(status == 200 and FormValue("resize_ticket", scoped).value
+                    and "6 × 4 px" in scoped and "3 × 2 px" in scoped and source.read_bytes() == png,
+                    "Fixed-width or fixed-height review did not use only its relevant bound.")
         data = get_form("media")
         require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
                 "A resize accepted a missing CSRF token.")

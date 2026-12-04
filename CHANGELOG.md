@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Correct resize settings without losing valid inputs
+
+The Auto-Image-Resizer marks invalid preview fields and preserves valid settings. Fixed-width resizing only needs a width, and fixed-height resizing only needs a height. Proportional fitting needs both. The preview explains which dimensions each mode uses. Apply both resizer patches together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Check recovery availability in the resize preview
 
 The Auto-Image-Resizer still shows the original and proposed dimensions when the private recovery directory is unavailable. It marks files that need a recovery copy and offers the resize action when that prerequisite is in place. If the directory becomes unavailable after the preview, the selected files stay checked and the existing confirmation remains available for retry. The write still checks recovery before attempting replacement. Apply both resizer patches together. [Verification](docs/PROJECT-STATUS.md)

@@ -16,6 +16,14 @@ function fourcmsResizerViewCopy(): array
             'type' => 'Dateityp',
             'width' => 'Maximale Breite (px)',
             'height' => 'Maximale Höhe (px)',
+            'mode_help' => 'Proportional nutzt beide Maße. Bei fester Breite oder Höhe genügt das jeweilige Maß.',
+            'category_error' => 'Wähle eine vorhandene Kategorie oder alle Kategorien.',
+            'limit_error' => 'Gib eine ganze Zahl zwischen 1 und 50 ein.',
+            'type_error' => 'Wähle Bilder oder Vorschaubilder.',
+            'mode_error' => 'Wähle eine Größenanpassung.',
+            'dimension_error' => 'Gib eine ganze Zahl zwischen 1 und 8192 ein.',
+            'quality_error' => 'Gib eine ganze Zahl zwischen 0 und 100 ein.',
+            'choose' => 'Bitte auswählen',
             'mode' => 'Größenanpassung',
             'fit' => 'Proportional in Breite und Höhe einpassen',
             'preview' => 'Vorschau anzeigen',
@@ -41,6 +49,14 @@ function fourcmsResizerViewCopy(): array
             'type' => 'Tipo de archivo',
             'width' => 'Ancho máximo (px)',
             'height' => 'Alto máximo (px)',
+            'mode_help' => 'El ajuste proporcional usa ambas dimensiones. Con ancho o alto fijo, basta con la medida correspondiente.',
+            'category_error' => 'Selecciona una categoría existente o todas las categorías.',
+            'limit_error' => 'Introduce un número entero entre 1 y 50.',
+            'type_error' => 'Selecciona imágenes o miniaturas.',
+            'mode_error' => 'Selecciona un modo de ajuste.',
+            'dimension_error' => 'Introduce un número entero entre 1 y 8192.',
+            'quality_error' => 'Introduce un número entero entre 0 y 100.',
+            'choose' => 'Selecciona una opción',
             'mode' => 'Modo de ajuste',
             'fit' => 'Ajustar proporcionalmente al ancho y alto',
             'preview' => 'Mostrar vista previa',
@@ -66,6 +82,14 @@ function fourcmsResizerViewCopy(): array
             'type' => 'File type',
             'width' => 'Maximum width (px)',
             'height' => 'Maximum height (px)',
+            'mode_help' => 'Proportional resizing uses both dimensions. For a fixed width or height, enter that dimension.',
+            'category_error' => 'Choose an existing category or all categories.',
+            'limit_error' => 'Enter a whole number from 1 to 50.',
+            'type_error' => 'Choose images or thumbnails.',
+            'mode_error' => 'Choose a resize mode.',
+            'dimension_error' => 'Enter a whole number from 1 to 8192.',
+            'quality_error' => 'Enter a whole number from 0 to 100.',
+            'choose' => 'Choose an option',
             'mode' => 'Resize mode',
             'fit' => 'Fit proportionally within width and height',
             'preview' => 'Preview resizing',
@@ -99,6 +123,7 @@ function fourcmsResizerRender(
     bool $isError = false,
     array $selectedIds = [],
     bool $recoveryBlocked = false,
+    array $invalidOptions = [],
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -119,6 +144,13 @@ function fourcmsResizerRender(
     $width = (int) $options['dimension'];
     $height = (int) $options['height'];
     $quality = (int) $options['quality'];
+    $invalidAttributes = static fn (string $field): string => isset($invalidOptions[$field])
+        ? ' aria-invalid="true" aria-describedby="image-resizer-error-' . $field . '"' : '';
+    $renderError = static function (string $field, string $message) use ($invalidOptions, $escape): void {
+        if (isset($invalidOptions[$field])) {
+            echo '<p class="form-hint text-danger mb-0" id="image-resizer-error-', $field, '">', $escape($message), '</p>';
+        }
+    };
     show_admin_header('');
     ?>
     <div class="d-grid gap-3">
@@ -138,43 +170,60 @@ function fourcmsResizerRender(
                 <div class="row g-3">
                     <div class="col-sm-8 col-xl-5">
                         <label class="form-label" for="image-resizer-category"><?= $escape($lang['field_category']) ?></label>
-                        <select class="form-select" id="image-resizer-category" name="cat_id">
+                        <select class="form-select" id="image-resizer-category" name="cat_id" required<?= $invalidAttributes('cat_id') ?>>
+                            <?php if (isset($invalidOptions['cat_id'])): ?>
+                                <option value="" selected><?= $escape($copy['choose']) ?></option>
+                            <?php endif; ?>
                             <?php foreach ([0 => $copy['all']] + $categories as $id => $label): ?>
-                                <option value="<?= (int) $id ?>"<?= (int) $id === $category ? ' selected' : '' ?>><?= $escape($label) ?></option>
+                                <option value="<?= (int) $id ?>"<?= !isset($invalidOptions['cat_id']) && (int) $id === $category ? ' selected' : '' ?>><?= $escape($label) ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <?php $renderError('cat_id', $copy['category_error']); ?>
                     </div>
                     <div class="col-sm-4 col-xl-3">
                         <label class="form-label" for="image-resizer-limit"><?= $escape($copy['limit']) ?></label>
-                        <input class="form-control" type="number" id="image-resizer-limit" name="num_newimages" min="1" max="50" value="<?= $limit ?>" required>
+                        <input class="form-control" type="number" id="image-resizer-limit" name="num_newimages" min="1" max="50" value="<?= isset($invalidOptions['num_newimages']) ? '' : $limit ?>" required<?= $invalidAttributes('num_newimages') ?>>
+                        <?php $renderError('num_newimages', $copy['limit_error']); ?>
                     </div>
                     <div class="col-sm-6 col-xl-4">
                         <label class="form-label" for="image-resizer-type"><?= $escape($copy['type']) ?></label>
-                        <select class="form-select" id="image-resizer-type" name="image_type">
+                        <select class="form-select" id="image-resizer-type" name="image_type" required<?= $invalidAttributes('image_type') ?>>
+                            <?php if (isset($invalidOptions['image_type'])): ?>
+                                <option value="" selected><?= $escape($copy['choose']) ?></option>
+                            <?php endif; ?>
                             <?php foreach ($imageTypes as $type => $label): ?>
-                                <option value="<?= $type ?>"<?= $type === $imageType ? ' selected' : '' ?>><?= $escape($label) ?></option>
+                                <option value="<?= $type ?>"<?= !isset($invalidOptions['image_type']) && $type === $imageType ? ' selected' : '' ?>><?= $escape($label) ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <?php $renderError('image_type', $copy['type_error']); ?>
                     </div>
                     <div class="col-sm-6 col-xl-5">
                         <label class="form-label" for="image-resizer-mode"><?= $escape($copy['mode']) ?></label>
-                        <select class="form-select" id="image-resizer-mode" name="resize_type">
+                        <select class="form-select" id="image-resizer-mode" name="resize_type" required<?= isset($invalidOptions['resize_type']) ? $invalidAttributes('resize_type') : ' aria-describedby="image-resizer-mode-help"' ?>>
+                            <?php if (isset($invalidOptions['resize_type'])): ?>
+                                <option value="" selected><?= $escape($copy['choose']) ?></option>
+                            <?php endif; ?>
                             <?php foreach ($resizeTypes as $type => $label): ?>
-                                <option value="<?= $type ?>"<?= $type === $resizeType ? ' selected' : '' ?>><?= $escape($label) ?></option>
+                                <option value="<?= $type ?>"<?= !isset($invalidOptions['resize_type']) && $type === $resizeType ? ' selected' : '' ?>><?= $escape($label) ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <?php $renderError('resize_type', $copy['mode_error']); ?>
+                        <p class="form-hint mb-0" id="image-resizer-mode-help"><?= $escape($copy['mode_help']) ?></p>
                     </div>
                     <div class="col-sm-4 col-xl">
                         <label class="form-label" for="image-resizer-width"><?= $escape($copy['width']) ?></label>
-                        <input class="form-control" type="number" id="image-resizer-width" name="dimension" min="1" max="8192" value="<?= $width ?>" required>
+                        <input class="form-control" type="text" inputmode="numeric" id="image-resizer-width" name="dimension" value="<?= isset($invalidOptions['dimension']) ? '' : $width ?>"<?= $invalidAttributes('dimension') ?>>
+                        <?php $renderError('dimension', $copy['dimension_error']); ?>
                     </div>
                     <div class="col-sm-4 col-xl">
                         <label class="form-label" for="image-resizer-height"><?= $escape($copy['height']) ?></label>
-                        <input class="form-control" type="number" id="image-resizer-height" name="height" min="1" max="8192" value="<?= $height ?>" required>
+                        <input class="form-control" type="text" inputmode="numeric" id="image-resizer-height" name="height" value="<?= isset($invalidOptions['height']) ? '' : $height ?>"<?= $invalidAttributes('height') ?>>
+                        <?php $renderError('height', $copy['dimension_error']); ?>
                     </div>
                     <div class="col-sm-4 col-xl">
                         <label class="form-label" for="image-resizer-quality"><?= $escape($lang['resize_new_quality']) ?> (0–100)</label>
-                        <input class="form-control" type="number" id="image-resizer-quality" name="quality" min="0" max="100" value="<?= $quality ?>" required>
+                        <input class="form-control" type="number" id="image-resizer-quality" name="quality" min="0" max="100" value="<?= isset($invalidOptions['quality']) ? '' : $quality ?>" required<?= $invalidAttributes('quality') ?>>
+                        <?php $renderError('quality', $copy['quality_error']); ?>
                     </div>
                 </div>
             </div>
