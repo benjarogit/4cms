@@ -37,6 +37,8 @@ function fourcmsCategoryViewLabels(): array
             'move_parent' => 'Oberkategorie am Ziel', 'move_root' => 'Hauptebene',
             'move_path' => 'Neuer Pfad',
             'move_current' => 'Aktuelle Oberkategorie', 'move_branch' => 'Vorhandene Unterkategorien ziehen mit.',
+            'move_access_before' => 'Sichtbarkeit bisher', 'move_access_after' => 'Sichtbarkeit am Ziel',
+            'move_access_children' => 'Die geerbte Sichtbarkeit wird für Unterkategorien ebenfalls neu berechnet.',
             'new_position' => 'Neue Position',
             'start' => 'An den Anfang',
             'after_item' => 'Nach',
@@ -92,6 +94,8 @@ function fourcmsCategoryViewLabels(): array
             'move_parent' => 'Categoría superior de destino', 'move_root' => 'Nivel principal',
             'move_path' => 'Ruta nueva',
             'move_current' => 'Categoría superior actual', 'move_branch' => 'Las subcategorías se moverán con la categoría.',
+            'move_access_before' => 'Visibilidad actual', 'move_access_after' => 'Visibilidad en el destino',
+            'move_access_children' => 'También se vuelve a calcular la visibilidad heredada de las subcategorías.',
             'new_position' => 'Nueva posición',
             'start' => 'Al principio',
             'after_item' => 'Después de',
@@ -147,6 +151,8 @@ function fourcmsCategoryViewLabels(): array
             'move_parent' => 'Destination parent', 'move_root' => 'Top level',
             'move_path' => 'New path',
             'move_current' => 'Current parent', 'move_branch' => 'Existing subcategories will move with this category.',
+            'move_access_before' => 'Current visibility', 'move_access_after' => 'Visibility at destination',
+            'move_access_children' => 'Inherited visibility is also recalculated for subcategories.',
             'new_position' => 'New position',
             'start' => 'At the start',
             'after_item' => 'After',
@@ -306,6 +312,9 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
             <dialog class="fourcms-sort-dialog" aria-labelledby="sort-title"
                 data-move="<?= $escape($labels['move_to']) ?>" data-start="<?= $escape($labels['start']) ?>"
                 data-after="<?= $escape($labels['after_item']) ?>" data-root="<?= $escape($labels['move_root']) ?>"
+                data-public-view-level="<?= AUTH_ALL ?>"
+                data-view-levels="<?= $escape(json_encode(array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']), JSON_THROW_ON_ERROR)) ?>"
+                data-unknown-view-level="<?= $escape($labels['view_unknown']) ?>"
                 data-root-revision="<?= fourcmsCategoryTargetRevision($rows, $children, 0) ?>">
                 <form method="post" action="<?= fourcmsCategoryHref('categories.php?action=ordercat') ?>">
                     <?php fourcmsCategoryToken(); ?>
@@ -314,6 +323,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                     <input type="hidden" name="order_revision">
                     <input type="hidden" name="source_parent_revision">
                     <input type="hidden" name="target_revision">
+                    <input type="hidden" name="source_view_rule">
                     <header class="fourcms-sort-heading">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -338,6 +348,18 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                             <span id="sort-preview-label"><?= $escape($labels['move_path']) ?></span>
                             <output data-move-preview for="sort-parent" aria-labelledby="sort-preview-label"></output>
                             <p data-move-branch><?= $escape($labels['move_branch']) ?></p>
+                            <div role="status" aria-atomic="true" class="fourcms-sort-access">
+                                <div data-move-access hidden>
+                                    <dl>
+                                        <div><dt><?= $escape($labels['move_access_before']) ?></dt>
+                                            <dd class="fourcms-category-visibility" data-move-view-before></dd></div>
+                                        <div><dt><?= $escape($labels['move_access_after']) ?></dt>
+                                            <dd class="fourcms-category-visibility" data-move-view-after></dd></div>
+                                    </dl>
+                                    <p><?= $escape($labels['view_hint']) ?></p>
+                                    <p data-move-access-children hidden><?= $escape($labels['move_access_children']) ?></p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="fourcms-category-footer">
@@ -415,7 +437,11 @@ function fourcmsCategoryTrailParents(array $rows, int $parent): array
 function fourcmsCategoryTargetRevision(array $rows, array $children, int $parent): ?string
 {
     $path = fourcmsCategoryPath($rows, $parent);
-    return $path === null ? null : hash('sha256', implode(',', $path) . '/' . implode(',', $children[$parent] ?? []));
+    if ($path === null) {
+        return null;
+    }
+    $rules = array_map(static fn (int $id): string => $id . ':' . (int) $rows[$id]['auth_viewcat'], $path);
+    return hash('sha256', implode(',', $rules) . '/' . implode(',', $children[$parent] ?? []));
 }
 
 function fourcmsCategoryRenderTree(
@@ -464,6 +490,7 @@ function fourcmsCategoryRenderTree(
         ]));
         ?>
         <li data-category-id="<?= $id ?>" data-category-states="<?= implode(' ', $states) ?>" id="category-<?= $id ?>" tabindex="-1"<?php if ($linked): ?>
+            data-view-rule="<?= (int) $row['auth_viewcat'] ?>" data-view-level="<?= $visibility ?>"
             data-target-revision="<?= fourcmsCategoryTargetRevision($rows, $children, $id) ?>"<?php endif; ?>>
             <div class="fourcms-category-row">
                 <svg class="fourcms-category-folder" width="19" height="19" viewBox="0 0 24 24" fill="none"

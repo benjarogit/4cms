@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Sichtbarkeit im Verschieben-Dialog
+
+Der Dialog verwendet dieselben Sichtbarkeitsstufen wie der Kategoriebaum und die Galerie. Bei einer anderen Oberkategorie zeigt er die strengere Stufe aus der eigenen Regel und der wirksamen Zielregel. Die Vorschau beschreibt die Zugriffsstufe der Kategorie. Kontobezogene Freigaben und eigene Medienberechtigungen gelten weiterhin in der Galerie. Vor dem Speichern vergleicht der Server innerhalb der bestehenden Sperre die eigene Regel sowie die Regelstände der Quell- und Zieloberkategorien. Bei einem veralteten Stand ist die Liste erneut zu öffnen. Nachweise unter `.local/evidence/category-move-access-*`.
+
 Gespeicherte Kategorie im Zusammenhang prüfen
 
 Die Rückmeldung in der Übersicht zeigt den gespeicherten Pfad und verlinkt auf den Baum, das Album und nach dem Anlegen auf den Upload. Nach dem Speichern erhält sie den Tastaturfokus. Ihr Baumlink legt die Kategorie über dieselbe Funktion wie die Trefferaktion frei. Ohne JavaScript führt ein normaler Link mit Anker zum passenden Zweig. Der Editor öffnet das gespeicherte Album getrennt vom Entwurf. Die Zugriffsrechte der Kategorie gelten weiterhin für Gäste. Abbrechen und der Übersichtslink im Navigationspfad führen zur betroffenen Zeile. Die Ausgangsansichten und die aktuellen Aufnahmen des verschachtelten Beispiels liegen lokal. Nachweise unter `.local/evidence/category-saved-context-*` und `.local/evidence/category-workflow-before-*`.

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Visibility in the category move dialog
+
+The dialog uses the same visibility levels as the category tree and gallery. For a different parent, the displayed level is the stricter of the category's own rule and the destination's effective rule. The preview describes the category access level. Account-specific grants and media permissions continue to apply in the gallery. Before writing, category moves compare the submitted rule and the revisions for the source and destination chains under the existing lock. A stale snapshot requires reopening the list. Evidence under `.local/evidence/category-move-access-*`.
+
 Saved category context
 
 The overview receipt renders the current saved hierarchy and leads to the tree, the saved public route, and the upload form after creation. The receipt receives keyboard focus after a save. Its tree link opens the relevant branch with the existing reveal logic. A regular URL with a fragment provides the same destination without scripts. The editor opens the saved gallery page separately from the draft, and category permissions still govern guest access. Cancel and the editor's overview breadcrumb return to a named row. Before snapshots and current screenshots for the nested category walkthrough are local. Evidence under `.local/evidence/category-saved-context-*` and `.local/evidence/category-workflow-before-*`.

@@ -384,6 +384,12 @@ function enableCategoryOrdering(container) {
     const position = form.elements.namedItem("position");
     const save = form.querySelector('[type="submit"]');
     const preview = form.querySelector("[data-move-preview]");
+    const access = form.querySelector("[data-move-access]");
+    const oldView = form.querySelector("[data-move-view-before]");
+    const newView = form.querySelector("[data-move-view-after]");
+    const childAccess = form.querySelector("[data-move-access-children]");
+    const viewLevels = JSON.parse(dialog.dataset.viewLevels);
+    const publicLevel = Number(dialog.dataset.publicViewLevel);
     const items = [...container.querySelectorAll("[data-target-revision]")];
     const parents = new Map(items.map(item => [item.dataset.categoryId, item]));
     const root = lists[0];
@@ -416,10 +422,21 @@ function enableCategoryOrdering(container) {
     function updateSave() {
         save.disabled = parent.value === originalParent && Number(position.value) === original;
     }
+    function showViewLevel(element, level) {
+        element.textContent = viewLevels[level] ?? dialog.dataset.unknownViewLevel;
+        element.classList.toggle("fourcms-category-restricted", level !== publicLevel);
+    }
     function choosePosition(proposed) {
         const target = parents.get(parent.value);
         const others = childrenOf(target).filter(row => row !== active);
         preview.value = path(target) + " / " + name(active);
+        access.hidden = parent.value === originalParent;
+        if (!access.hidden) {
+            const destinationLevel = target ? Number(target.dataset.viewLevel) : publicLevel;
+            showViewLevel(oldView, Number(active.dataset.viewLevel));
+            showViewLevel(newView, Math.max(destinationLevel, Number(active.dataset.viewRule)));
+            childAccess.hidden = !childrenOf(active).length;
+        }
         form.elements.namedItem("target_revision").value = target?.dataset.targetRevision ?? dialog.dataset.rootRevision;
         position.replaceChildren(new Option("1 · " + dialog.dataset.start, "1"));
         others.forEach((row, index) => {
@@ -441,6 +458,7 @@ function enableCategoryOrdering(container) {
         form.elements.namedItem("cat_id").value = item.dataset.categoryId;
         form.elements.namedItem("order_revision").value = list.dataset.orderRevision;
         form.elements.namedItem("source_parent_revision").value = current?.dataset.targetRevision ?? dialog.dataset.rootRevision;
+        form.elements.namedItem("source_view_rule").value = item.dataset.viewRule;
         parent.replaceChildren(new Option(dialog.dataset.root, "0"));
         items.forEach(option => {
             if (!item.contains(option)) {

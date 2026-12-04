@@ -5778,12 +5778,19 @@ def check_categories(request, query, site, web, database, read_only):
     require(root_revision, "Missing top-level placement revision.")
     nest = {"cat_id": str(beta), "move": "position", "order_revision": revision(),
             "source_parent_revision": root_revision[1],
-            "destination_parent": str(child), "target_revision": destination_revision(page, child), "position": "1"}
+            "destination_parent": str(child), "target_revision": destination_revision(page, child),
+            "source_view_rule": "0", "position": "1"}
     post("ordercat", nest | {"cat_id": str(alpha)}, expected=422)
     post("ordercat", nest | {"destination_parent": str(beta)}, expected=422)
     post("ordercat", nest | {"target_revision": "a" * 64}, expected=409)
     post("ordercat", nest | {"source_parent_revision": "a" * 64}, expected=409)
     post("ordercat", nest | {"position": "2"}, expected=422)
+    query(f"UPDATE fixture_categories SET auth_viewcat=2 WHERE cat_id={alpha};")
+    post("ordercat", nest, expected=409)
+    query(f"UPDATE fixture_categories SET auth_viewcat=3 WHERE cat_id={alpha};"
+          f"UPDATE fixture_categories SET auth_viewcat=2 WHERE cat_id={beta};")
+    post("ordercat", nest, expected=409)
+    query(f"UPDATE fixture_categories SET auth_viewcat=0 WHERE cat_id={beta};")
     require(ordered().splitlines() == before, "Rejected nesting changed the tree.")
     query("DELIMITER //\n"
           "CREATE TRIGGER reject_nested_rank BEFORE UPDATE ON fixture_categories FOR EACH ROW "

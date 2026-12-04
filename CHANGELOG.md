@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Preview category visibility before moving to a new parent
+
+The move dialog shows the current visibility level and the level at the selected destination. It explains that subcategories also recalculate inherited visibility. The server asks for a fresh preview if the moved category's rule or a source or destination ancestor rule changes between opening the dialog and saving. The dialog keeps its actions in view on narrow screens while the contents scroll. Update the category view, controller and versioned assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the saved category in context across the ACP and gallery
 
 Creation, editing and reordering now identify the saved category by its hierarchy path. The confirmation provides direct links to the tree and gallery and preserves the upload shortcut after creation. Its tree action reveals the row through active filters. The editor keeps a direct link to the saved gallery record in a new tab, so an open draft stays in place. Cancelling editing, subcategory creation or deletion review returns to the relevant row. Update the category controller, view and versioned assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

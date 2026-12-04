@@ -89,6 +89,10 @@ function search(value, expected) {
 }
 const toggle = branches[0].parentElement.querySelector('.fourcms-branch-toggle');
 const dialog = document.querySelector('.fourcms-sort-dialog');
+const access = dialog.querySelector('[data-move-access]');
+const accessBefore = access.querySelector('[data-move-view-before]');
+const accessAfter = access.querySelector('[data-move-view-after]');
+const childAccess = access.querySelector('[data-move-access-children]');
 const cancelMove = dialog.querySelector('[data-cancel-move]');
 const parentToggle = dialog.querySelector('#sort-parent-toggle');
 const parentQuery = dialog.querySelector('#sort-parent-query');
@@ -104,6 +108,7 @@ function drag(element, type, clientY = 0) {
 check(grip.checkVisibility() && input.checkVisibility(), 'Visible tree lacks search or ordering handles');
 grip.click();
 check(dialog.open && dialog.querySelector('[type=submit]').disabled, 'Unchanged order should not submit');
+check(access.hidden, 'Same-parent ordering should not need a visibility preview');
 check(document.activeElement === parentToggle, 'The placement dialogue did not focus the destination');
 cancelMove.click();
 drag(grip, 'dragstart');
@@ -136,6 +141,7 @@ drag(nested, 'drop', middle);
 const placement = new FormData(dialog.querySelector('form'));
 check(dialog.open && placement.get('destination_parent') === '2'
     && placement.get('target_revision') === nested.parentElement.dataset.targetRevision
+    && placement.get('source_view_rule') === '0'
     && !dialog.querySelector('[type=submit]').disabled, 'Wrong nested destination');
 const preview = dialog.querySelector('[data-move-preview]');
 const name = item => item.querySelector('.fourcms-category-name').textContent;
@@ -171,7 +177,13 @@ drag(parentGrip, 'dragend');
 parentGrip.click();
 check(!dialog.querySelector('#sort-parent option[value="2"]'), 'Offered own descendant as a destination');
 parentToggle.click();
-check(findMove('wege') === '12' && findMove('#2') === '', 'The picker retained choices from the previous source');
+check(findMove('wege') === '12', 'The picker retained choices from the previous source');
+moveChoices.firstElementChild.click();
+check(!access.hidden && accessBefore.textContent === 'Öffentlich'
+    && accessAfter.textContent === 'Nur angemeldet' && !childAccess.hidden,
+    'The move did not show inherited restrictions for the category and its branch');
+parentToggle.click();
+check(findMove('#2') === '', 'The picker offered the source category’s own descendant');
 const escapeSearch = new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true});
 check(!parentQuery.dispatchEvent(escapeSearch) && dialog.open && document.activeElement === parentToggle,
     'Escape did not close the picker and keep the move dialog open');

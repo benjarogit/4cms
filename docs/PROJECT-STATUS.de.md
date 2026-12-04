@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Sichtbarkeit vor dem Verschieben · Chromium und Firefox prüften Tastaturauswahl, bisherige und erwartete Sichtbarkeit, Abbruch und die erreichbare Speicheraktion bei 320 × 600 und 1440 × 900 Pixeln. Gerenderte Testdaten prüften zusätzlich die Auswahl per Ziehen und die unveränderte Sichtbarkeit beim Sortieren auf derselben Ebene. PHP 8.4.28, 8.5.13 und 8.6.0 prüften abgelehnte Verschiebungen nach einer Regeländerung sowie das Album mit geerbten Berechtigungen. Nachweise unter `.local/evidence/category-move-access-*`.
+
 - Gespeicherte Kategorie im Zusammenhang · Chromium und Firefox prüften bei 320 und 1440 Pixeln den Rückweg per Tastatur zur selben verschachtelten Kategorie und das Öffnen des gespeicherten Albums neben dem Entwurf. Gerenderte Testdaten prüften den Fokus der Rückmeldung und das Freilegen einer ausgefilterten Zeile. PHP 8.4.28, 8.5.13 und 8.6.0 prüften Anlegen, Bearbeiten, Verschachteln und den Galerienavigationspfad mit geerbten Berechtigungen. Nachweise unter `.local/evidence/category-saved-context-*`.
 
 - Startseite mit Rückmeldung zur Seitengröße · Chromium und Firefox prüften das Absenden per Tastatur, den Fokus auf dem zurückgegebenen Hinweis, die unveränderten Vorschauen und die wirksame Größe im Album auf Deutsch, Englisch und Spanisch. Die Ansicht mit 320 Pixeln lief auch ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften erfolgreiches Speichern, ungültige Eingaben, die 403-Antwort ohne Formularfreigabe und die beibehaltene Einstellung nach einer Abweisung. Nachweise unter `.local/evidence/home-size-feedback-*`.

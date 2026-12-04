@@ -36,7 +36,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Kategorie und zugehörige Inhalte gelöscht.',
             'cleanup' => 'Die Datensätze wurden gelöscht. Prüfe die für die Löschung bereitgestellten Medienordner.',
             'pending' => 'Entscheide zuerst über ausstehende Uploads in dieser Kategorie und ihren Unterkategorien.',
-            'order_changed' => 'Die Reihenfolge hat sich geändert. Öffne die Liste erneut und wähle die Position.',
+            'order_changed' => 'Die Baumstruktur oder eine Sichtbarkeitsregel hat sich geändert. Öffne die Liste erneut und prüfe das Ziel.',
             'stale' => 'Die Inhalte haben sich seit der Bestätigung geändert. Prüfe den Löschumfang erneut.',
             'storage' => 'Die Medienordner sind nicht verfügbar oder können nicht sicher geändert werden.',
             'untracked' => 'Die Medienordner enthalten nicht zugeordnete Dateien oder lassen sich nicht sicher prüfen.',
@@ -55,7 +55,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Categoría y contenido asociado eliminados.',
             'cleanup' => 'Se eliminaron los registros. Comprueba las carpetas de archivos preparadas para su eliminación.',
             'pending' => 'Revisa primero las subidas pendientes de esta categoría y sus subcategorías.',
-            'order_changed' => 'El orden ha cambiado. Vuelve a abrir la lista y elige la posición.',
+            'order_changed' => 'Ha cambiado la estructura o una regla de visibilidad. Vuelve a abrir la lista y comprueba el destino.',
             'stale' => 'El contenido ha cambiado. Revisa de nuevo qué se va a eliminar.',
             'storage' => 'Las carpetas de archivos no están disponibles o no se pueden cambiar de forma segura.',
             'untracked' => 'Las carpetas contienen archivos sin asociar o no se pueden verificar de forma segura.',
@@ -74,7 +74,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Category and associated content deleted.',
             'cleanup' => 'The records were deleted. Check the media directories staged for deletion.',
             'pending' => 'Review pending uploads in this category and its subcategories before deleting it.',
-            'order_changed' => 'The order changed. Reopen the list and choose the position again.',
+            'order_changed' => 'The hierarchy or a visibility rule changed. Reopen the list and review the destination.',
             'stale' => 'The contents changed after confirmation. Review what will be deleted and confirm again.',
             'storage' => 'The media directories are unavailable or could not be changed safely.',
             'untracked' => 'The media directories contain unregistered files or could not be checked safely.',
@@ -101,8 +101,8 @@ function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $
         'title' => $title,
         'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=640c35317eb7">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=f6ada3b8d11f"></script>', $page);
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=9abbbedeec76">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=a15d0fa2ca56"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void
@@ -525,7 +525,8 @@ function fourcmsCategoryMove(array $rows, array $children, int $id, string $dire
             if ($revision === null || in_array($destination, fourcmsCategoryBranch($children, $id), true)) {
                 return 'invalid_move';
             }
-            if (($input['target_revision'] ?? null) !== $revision) {
+            if (($input['target_revision'] ?? null) !== $revision
+                || ($input['source_view_rule'] ?? null) !== (string) (int) $rows[$id]['auth_viewcat']) {
                 return 'order_changed';
             }
         }

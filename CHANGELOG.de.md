@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Sichtbarkeit vor dem Wechsel der Oberkategorie prüfen
+
+Der Verschieben-Dialog zeigt die bisherige Sichtbarkeit und die Stufe am gewählten Ziel. Ein Hinweis erklärt die Neuberechnung geerbter Sichtbarkeit für Unterkategorien. Ändert sich die Regel der verschobenen Kategorie oder einer Quell- oder Zieloberkategorie vor dem Speichern, fordert der Server eine neue Prüfung. Auf schmalen Bildschirmen bleiben die Dialogaktionen sichtbar, während der Inhalt scrollt. Kategorieansicht, Steuerung und versionierte Dateien gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Nach Kategorieänderungen beim richtigen Eintrag bleiben
 
 Nach Anlegen, Bearbeiten und Verschieben nennt die Rückmeldung den Pfad der gespeicherten Kategorie. Sie führt direkt in den Baum und zur Galerie. Nach dem Anlegen steht auch der Upload für diese Kategorie bereit. „Im Baum zeigen“ legt die Zeile bei aktivem Filter frei. Aus der Bearbeitung lässt sich das gespeicherte Album in einem neuen Tab öffnen, während der Entwurf offen bleibt. Abbrechen führt bei Bearbeitung, Unterkategorie-Anlage und Löschprüfung zum betreffenden Eintrag zurück. Steuerung, Ansicht und versionierte Dateien der Kategorieverwaltung gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
