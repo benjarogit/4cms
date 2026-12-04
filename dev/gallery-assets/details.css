@@ -1,3 +1,17 @@
+.fourcms-detail-ranking-return {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    margin-block-end: .375rem;
+    color: var(--gallery-link);
+    font-weight: 650;
+}
+
+.fourcms-detail-ranking-return:dir(rtl) > span {
+    transform: scaleX(-1);
+}
+
 .fourcms-gallery-detail {
     display: grid;
     gap: clamp(1.25rem, 2.8vw, 2rem);

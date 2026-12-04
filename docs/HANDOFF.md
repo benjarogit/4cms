@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return from a media detail to the selected ranking
+
+Opening an item from Top images adds a return link above the album path. It restores the metric, optional album filter and active language. 4cms validates the metric and checks the requested album and its ancestors again before rendering the link. The existing album path still leads to the media’s collection.
+
+Chromium and Firefox followed the return link by keyboard at 320 and 1440 pixels, including the narrow page without JavaScript. HTTP fixtures cover all four metrics, the global ranking and unavailable or malformed scopes. After backup, update the ranking renderer, gallery context, detail template and compiled stylesheet together. The comment submission redirect currently drops the ranking context. Physical devices and screen readers remain open.
+
+Local evidence · `.local/evidence/gallery-ranking-return-*`.
+
 Category editor heading and return link
 
 The category editor names the saved category in the page heading. The breadcrumb links to the category list. The form labels its first section Name and description and retains the category ID, upload shortcut and Cancel action. Validation redisplays unsaved values with the saved name in the heading, so the record remains identifiable.

@@ -80,6 +80,10 @@ The previously reviewed AnkerGames detail page groups the primary action with th
 
 The public [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) complements the gallery references. Its home page offers separate entry points for new, popular and updated items with links to full lists. The catalogue keeps categories and filters close to results. The reviewed Saison-Stile detail page separates the primary action, description, images and file information. For 4cms, the relevant patterns are moving from previews to a complete media list and grouping file facts for scanning.
 
+**Return from a media detail to the selected ranking**
+
+AnkerGames collections link to individual media details. The game detail places its catalogue path above the title. PortWatch’s project documentation puts the most important status first on its leaderboard cards. The PortWatch live page and the open browser tabs were unavailable for this check. In 4cms the detail page adds the requested ranking return above the existing album path. It restores the metric and filter on the direct list-to-detail route. Keeping that context after posting a comment remains open. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Gallery home · slider and direct selection**
 
 In the supplied screenshot of AnkerGames’ home page, slide selection, progress and arrows sit below the main artwork. PortWatch places its current status and numeric context next to the content. The 4cms controls sit directly below the artwork and show each slide’s preview on wider screens. The narrow layout uses dots with a position counter. The direct selectors retain the full portrait and landscape artwork.

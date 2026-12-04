@@ -80,6 +80,10 @@ Die zuvor betrachtete Detailseite von AnkerGames bündelt die Hauptaktion beim I
 
 Der öffentliche [WoltLab Plugin-Store](https://www.woltlab.com/pluginstore/) ergänzt die Frontend-Referenzen. Seine Startseite bietet eigene Einstiege für neue, beliebte und aktualisierte Einträge, jeweils mit Link zur vollständigen Liste. Der Katalog hält Kategorien und Filter bei der Ergebnisliste. Die betrachtete Detailseite „Saison-Stile“ trennt die Hauptaktion, Beschreibung, Bilder und Datei-Informationen. Für 4cms eignen sich der Wechsel von Auszügen zur vollständigen Medienliste und eine eigene, scanbare Gruppe für Metadaten.
 
+**Von einem Medium zurück zur gewählten Rangliste**
+
+Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den Katalogpfad über dem Titel. Laut PortWatch-Projektdokumentation steht der wichtigste Status auf den Ranglistenkarten zuerst. Die Live-Seite von PortWatch und die geöffneten Browser-Tabs waren bei dieser Prüfung nicht erreichbar. In 4cms steht der Rücklink zur konkreten Rangliste über dem Albumpfad. Beim direkten Weg über die Rangliste bleiben Rangfolge und Filter erhalten. Der Erhalt des Kontexts nach dem Speichern eines Kommentars bleibt offen. [AnkerGames-Sammlung](https://ankergames.net/collection/subnautica-series) · [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
+
 **Startseite · Slider und Direktwahl**
 
 Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl, Fortschritt und Pfeile unter dem großen Motiv. PortWatch stellt den laufenden Status und die numerische Orientierung unmittelbar beim Inhalt dar. 4cms belässt die Steuerung direkt unter dem Motiv und zeigt auf breiten Ansichten das jeweilige Bild als Auswahlhilfe. Die Mobilansicht verwendet Punkte mit Positionsangabe. Hochformate und Querformate werden in der Direktwahl vollständig gezeigt.

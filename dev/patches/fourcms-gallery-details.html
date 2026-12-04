@@ -1,6 +1,13 @@
 {header}
 <article class="fourcms-gallery-detail">
-  <div class="fourcms-gallery-trail">{clickstream}</div>
+  <div>
+    {if fourcms_gallery_ranking_return}
+    <a class="fourcms-detail-ranking-return" href="{fourcms_gallery_ranking_return}">
+      <span aria-hidden="true">←</span> {fourcms_gallery_ranking_return_label}
+    </a>
+    {endif fourcms_gallery_ranking_return}
+    <div class="fourcms-gallery-trail">{clickstream}</div>
+  </div>
 
   {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
 

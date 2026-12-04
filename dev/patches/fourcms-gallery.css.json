@@ -1,6 +1,6 @@
 {
   "path": "templates/default_960px/fourcms-gallery.css",
-  "after": "b6a418d0c038309e41f554d7dfd47d2053782abc1732255f7e375d0d7b7fa83f",
+  "after": "7b13c2575f925f342a1c6d9403cadd3a0ee43dbf787c5b65d443528c8dab7ac8",
   "source": "fourcms-gallery.css",
   "replaceInputs": [
     "4271f929f97ed0bd10370ae4eaf0ba33fb31e2e05d9ab7b8c5a81033ba7859e7",
@@ -62,7 +62,8 @@
     "03d3a30366afddce9f4f9dd35e8df7dd6790483306198fd6e611660885a6d5a4",
     "e7b7b8b9e326b03ef46f153a0b1467eb2e4269f8a647d021667186fceac715fd",
     "b7bcec1e7258f1a83a9cef6d478d6b1ad29a65ba1b07f14266dbe5abdc24e8ff",
-    "36392740e7f08eaeda0dc47f09be233830210bf8a0258cc561b72967ba86b385"
+    "36392740e7f08eaeda0dc47f09be233830210bf8a0258cc561b72967ba86b385",
+    "b6a418d0c038309e41f554d7dfd47d2053782abc1732255f7e375d0d7b7fa83f"
   ],
   "createIfMissing": true
 }

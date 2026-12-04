@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery ranking return · Chromium and Firefox checked global and album rankings and keyboard return, including the narrow view without scripts. HTTP fixtures cover all metrics and unavailable album paths. Local evidence under `.local/evidence/gallery-ranking-return-*`.
+
 - Category editor heading and return link · Chromium and Firefox checked the saved category title, keyboard return and the narrow page without JavaScript. The original archive and both earlier integration revisions produce the same shared header. Local evidence under `.local/evidence/category-heading-*`.
 
 - Persistent ACP navigation · Chromium and Firefox cover the Moderation links after scrolling, an independently scrolling sidebar in a short desktop window and the drawer entry on narrow screens. The compact inline navigation and skip link remain usable without scripts. Local evidence under `.local/evidence/acp-navigation-scroll-*`.

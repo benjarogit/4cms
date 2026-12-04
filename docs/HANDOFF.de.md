@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Von einem Medium zurück zur gewählten Rangliste
+
+Beim Öffnen eines Mediums aus „Top-Bilder“ erscheint über dem Albumpfad ein Rücklink. Er öffnet dieselbe Rangfolge mit dem gewählten Albumfilter und der aktiven Sprache. Vor der Anzeige prüft 4cms die Rangfolge, das gewählte Album und seine Oberalben erneut. Über den Albumpfad bleibt die Sammlung des Mediums erreichbar.
+
+Chromium und Firefox prüften den Tastaturrückweg bei 320 und 1440 Pixeln, einschließlich der schmalen Ansicht ohne JavaScript. Die HTTP-Prüfungen decken alle vier Rangfolgen, die globale Rangliste sowie ungültige und nicht verfügbare Albumfilter ab. Nach einer Sicherung Rangliste, Galeriekontext, Detailvorlage und kompiliertes Stylesheet gemeinsam aktualisieren. Die Weiterleitung nach dem Speichern eines Kommentars verliert derzeit den Ranglistenkontext. Echte Geräte und Screenreader bleiben offen.
+
+Lokale Nachweise · `.local/evidence/gallery-ranking-return-*`.
+
 Kategorie im Seitenkopf und Rückweg zur Übersicht
 
 Beim Bearbeiten steht der gespeicherte Kategoriename im Seitenkopf. Der Navigationspfad führt zur Kategorieübersicht zurück. Der erste Formularabschnitt heißt „Name und Beschreibung“. Kategorie-ID, Upload-Einstieg und „Abbrechen“ bleiben verfügbar. Bei Eingabefehlern zeigt das Formular die Entwurfswerte und der Seitenkopf nennt weiterhin den geöffneten Datensatz.

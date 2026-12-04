@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zur Galerie-Rangliste · Chromium und Firefox prüften globale Ranglisten, Albumfilter und den Tastaturrückweg einschließlich der schmalen Ansicht ohne Skript. Die HTTP-Prüfungen decken alle Rangfolgen und nicht verfügbare Albumpfade ab. Lokale Nachweise unter `.local/evidence/gallery-ranking-return-*`.
+
 - Kategorie im Seitenkopf und Rückweg zur Übersicht · Chromium und Firefox prüften den gespeicherten Namen, den Tastaturrückweg und die schmale Ansicht ohne JavaScript. Das Originalarchiv und beide früheren Integrationsstände ergeben dieselbe Fassung des gemeinsamen Seitenkopfs. Lokale Nachweise unter `.local/evidence/category-heading-*`.
 
 - Erreichbares ACP-Menü beim Scrollen · Chromium und Firefox prüfen die Moderationslinks nach dem Scrollen, die unabhängig scrollbare Seitenleiste im niedrigen Desktopfenster und den Menüschalter auf schmalen Bildschirmen. Dort bleiben Inline-Navigation und Sprunglink auch ohne Skript bedienbar. Lokale Nachweise unter `.local/evidence/acp-navigation-scroll-*`.

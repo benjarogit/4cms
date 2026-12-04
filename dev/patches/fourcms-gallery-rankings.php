@@ -84,7 +84,7 @@ function fourcmsRankingScope(int $category, string $unavailable): array
     return [$options, $allowed, isset($seen[$category])];
 }
 
-function fourcmsRankingCards(array $allowed, string $metric, array $labels): string
+function fourcmsRankingCards(array $allowed, string $metric, int $category, array $labels): string
 {
     global $config, $lang, $site_db, $site_template, $site_sess;
 
@@ -108,6 +108,7 @@ function fourcmsRankingCards(array $allowed, string $metric, array $labels): str
 
     $cards = '';
     $rank = 0;
+    $origin = '&from_rank=' . $metric . ($category > 0 ? '&from_rank_category=' . $category : '');
     $cutoff = time() - 86400 * $config['new_cutoff'];
     while ($image = $site_db->fetch_array($result)) {
         $metrics = [$metric];
@@ -125,7 +126,7 @@ function fourcmsRankingCards(array $allowed, string $metric, array $labels): str
             'ranking_preview' => fourcmsRankingEscape(fourcmsRankingPreview($image)),
             'ranking_new' => (int) $image['image_date'] >= $cutoff,
             'ranking_new_label' => fourcmsRankingEscape($lang['new']),
-            'ranking_detail' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'])),
+            'ranking_detail' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'] . $origin, '&')),
             'ranking_category' => fourcmsRankingEscape($image['cat_name']),
             'ranking_album' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'])),
             'ranking_author' => fourcmsRankingAuthor($image),
@@ -142,7 +143,7 @@ function fourcmsRenderRankings(): void
     global $HTTP_GET_VARS, $cat_id, $cat_cache, $config, $lang, $msg, $site_sess, $site_template;
 
     $labels = fourcmsRankingLabels($config['language_dir']);
-    $metrics = ['hits', 'rating', 'votes', 'downloads'];
+    $metrics = fourcmsGalleryRankingMetrics();
     $requested = $HTTP_GET_VARS['rank'] ?? '';
     $metric = in_array($requested, $metrics, true) ? $requested : 'hits';
     $category = (int)$cat_id;
@@ -176,7 +177,7 @@ function fourcmsRenderRankings(): void
         'ranking_all' => $labels['all'],
         'ranking_options' => $options,
         'ranking_empty' => $labels['empty'],
-        'ranking_cards' => fourcmsRankingCards($allowed, $metric, $labels),
+        'ranking_cards' => fourcmsRankingCards($allowed, $metric, $category, $labels),
     ]);
     $site_template->print_template($site_template->parse_template('top'));
 }

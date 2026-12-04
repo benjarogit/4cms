@@ -132,13 +132,41 @@ def check_public_rankings(request, query):
             if metric in ("rating", "votes"):
                 require('image_id=1910' in rows[1] and '<dt>Votos</dt>' in rows[0] and '<dt>Puntuación</dt>' in rows[0],
                         "Rating and vote rankings lost tie order or their complementary metric.")
+            link = re.search(r'class="fourcms-ranking-detail" href="([^"]+)"', rows[0])
+            require(link, "A ranking result lost its detail URL.")
+            detail_url = urlsplit(html.unescape(link[1]))
+            status, detail, _ = request("/details.php?" + detail_url.query, jar=jar)
+            back = re.search(r'class="fourcms-detail-ranking-return" href="([^"]+)"', detail)
+            require(status == 200 and back and 'Volver a la clasificación' in detail,
+                    "The detail page lost its localized ranking return link.")
+            destination = urlsplit(html.unescape(back[1]))
+            params = parse_qs(destination.query)
+            require(destination.path.endswith('/top.php') and params.get('rank') == [metric]
+                    and params.get('cat_id') == ['1814'] and params.get('l') == ['spanish'],
+                    "The ranking return link lost its metric, album or locale.")
+        for invalid in ("from_rank=unknown", "from_rank=hits&from_rank_category%5B%5D=1814",
+                        "from_rank=hits&from_rank_category=2147483647"):
+            status, detail, _ = request("/details.php?image_id=1910&" + invalid, jar=jar)
+            require(status == 200 and 'class="fourcms-detail-ranking-return"' not in detail,
+                    "The detail page showed a ranking return link for invalid context.")
+        status, global_detail, _ = request("/details.php?image_id=1910&from_rank=rating", jar=jar)
+        global_return = re.search(r'class="fourcms-detail-ranking-return" href="([^"]+)"', global_detail)
+        require(status == 200 and global_return and "rank=rating" in global_return[1] and "cat_id=" not in global_return[1],
+                "The global ranking return incorrectly selected an album.")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1814;")
         require(not cards(rankings("?rank=downloads&cat_id=1814&l=spanish"))
                 and 'Rank fixture' not in rankings(""),
                 "Rankings reused stale image permissions after access changed.")
+        status, other_detail, _ = request("/details.php?image_id=1811&from_rank=hits&from_rank_category=1814", jar=jar)
+        require(status == 200 and 'class="fourcms-detail-ranking-return"' not in other_detail,
+                "The detail page offered a return to a ranking the reader could no longer browse.")
+        query("UPDATE fixture_categories SET cat_parent_id=999999,auth_viewimage=0 WHERE cat_id=1814;")
+        status, detached, _ = request("/details.php?image_id=1811&from_rank=hits&from_rank_category=1814", jar=jar)
+        require(status == 200 and 'class="fourcms-detail-ranking-return"' not in detached,
+                "The detail page offered a ranking return to an album outside the rooted hierarchy.")
     finally:
         query("DELETE FROM fixture_images WHERE image_id BETWEEN 1910 AND 1921 AND cat_id=1814;"
-              " UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1814;")
+              " UPDATE fixture_categories SET cat_parent_id=1811,auth_viewimage=0 WHERE cat_id=1814;")
 
 
 def check_public_search(request, query):

@@ -34,6 +34,49 @@ $site_template->register_vars(array_combine([
 ], $galleryLabels));
 unset($galleryLabels);
 
+function fourcmsGalleryRankingMetrics(): array
+{
+    return ['hits', 'rating', 'votes', 'downloads'];
+}
+
+function fourcmsGalleryRankingReturnUrl(mixed $metric, mixed $scope): string
+{
+    global $cat_cache, $site_sess;
+
+    $category = filter_var($scope, FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 0],
+    ]);
+    if (!in_array($metric, fourcmsGalleryRankingMetrics(), true) || $category === false) {
+        return '';
+    }
+
+    // Rankings traverse from visible roots and never enter a hidden or detached branch.
+    $seen = [];
+    for ($id = $category; $id !== 0; $id = (int)$cat_cache[$id]['cat_parent_id']) {
+        if (isset($seen[$id]) || !isset($cat_cache[$id]['cat_parent_id']) || !check_permission('auth_viewcat', $id)) {
+            return '';
+        }
+        $seen[$id] = true;
+    }
+    if ($category && !check_permission('auth_viewimage', $category)) {
+        return '';
+    }
+
+    $route = ROOT_PATH . 'top.php?rank=' . $metric . ($category ? '&' . URL_CAT_ID . '=' . $category : '');
+    return htmlspecialchars($site_sess->url($route, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+if (($main_template ?? '') === 'details') {
+    $site_template->register_vars([
+        'fourcms_gallery_ranking_return' => fourcmsGalleryRankingReturnUrl($_GET['from_rank'] ?? '', $_GET['from_rank_category'] ?? '0'),
+        'fourcms_gallery_ranking_return_label' => match ($config['language_dir']) {
+            'deutsch' => 'Zurück zu den Top-Bildern',
+            'spanish' => 'Volver a la clasificación',
+            default => 'Back to rankings',
+        },
+    ]);
+}
+
 $site_template->register_vars(match ($config['language_dir'] ?? '') {
     'deutsch' => [
         'fourcms_gallery_footer_label' => 'Galerie im Überblick',
