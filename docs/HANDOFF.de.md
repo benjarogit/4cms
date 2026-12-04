@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Direktlinks aus Startseitenrubriken
+
+Die Galerie akzeptiert die beiden bekannten Rubrikenkennungen. Top-Bilder setzt die globale Aufrufrangliste voraus. Die Abfragen für die Blätterlinks wenden dieselben Grenzen und Sichtbarkeitsregeln wie die Rubriken an. Der Rücklink führt zum passenden festen Anker. Ist die Top-Rubrik inzwischen leer, sitzt ihr Anker bei der Startseitennavigation. Weiterleitungen im Leuchtkasten und Bearbeitungsbelege verwenden denselben geprüften Ursprung. Spotlight-Links öffnen die Mediendetails weiterhin im normalen Albumkontext. Nachweise unter `.local/evidence/home-card-origin-*`.
+
 Reihenfolge beim Blättern durch neue Bilder
 
 Startseite und reine Neuheitenliste verwenden dieselbe absteigende Sortierung nach Datum und Bild-ID. Die Detailansicht verwendet die gespeicherte Suche, um in derselben Reihenfolge zu blättern und den Rücklink zu beschriften. Kombinierte Suchen, Alben, Ranglisten und Leuchtkasten behalten ihre jeweilige Sortierung. Nachweise unter `.local/evidence/home-order-*`.

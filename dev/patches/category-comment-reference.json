@@ -1,12 +1,12 @@
 {
   "path": "details.php",
-  "after": "907ca833f19e54668c23f063baaa23b7a40e6b52565d39416d2534f9e6a90008",
+  "after": "77dbf953afd227d8d1df99ad97898b6423be11bbbd5c9461035b40011c9b9326",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
         "offset": 27654,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 27252,
@@ -66,7 +66,7 @@
       {
         "offset": 13474,
         "length": 711,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));\n      }\n      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n        $savedCommentId = $fourcms_detail ? (int)$site_db->get_insert_id() : 0;\n        update_comment_count($id, $user_info['user_id']);\n        if ($savedCommentId > 0) {\n          $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n          $receipts = is_array($receipts) ? $receipts : [];\n          $receipts[$savedCommentId] = (int)$image_id;\n          $site_sess->set_session_var('fourcms_posted_comments', array_slice($receipts, -8, null, true));\n        } else {\n          $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        }\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));\n      }\n      $commentFeedback[] = $fourcms_detail\n        ? fourcmsGalleryDetailLabels($config['language_dir'])['comment_save_error']\n        : $lang['comments_deactivated'];\n      if ($fourcms_detail) {\n        $error = 1;\n      }\n    }\n  }\n  unset($row);"
       },
       {
         "offset": 13363,
@@ -126,7 +126,7 @@
       {
         "offset": 8053,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -140,8 +140,8 @@
       },
       {
         "offset": 6848,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6475,
@@ -228,7 +228,7 @@
       {
         "offset": 27777,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 27375,
@@ -293,7 +293,7 @@
       {
         "offset": 14194,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 13474,
@@ -358,7 +358,7 @@
       {
         "offset": 8053,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -372,8 +372,8 @@
       },
       {
         "offset": 6848,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6475,
@@ -460,7 +460,7 @@
       {
         "offset": 28367,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 27965,
@@ -525,7 +525,7 @@
       {
         "offset": 14784,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 14064,
@@ -595,12 +595,12 @@
       {
         "offset": 8499,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 7055,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6682,
@@ -682,7 +682,7 @@
       {
         "offset": 29292,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 28690,
@@ -747,7 +747,7 @@
       {
         "offset": 15509,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 14789,
@@ -817,12 +817,12 @@
       {
         "offset": 9224,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 7780,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5556,
@@ -864,7 +864,7 @@
       {
         "offset": 29497,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 28895,
@@ -929,7 +929,7 @@
       {
         "offset": 15714,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 14994,
@@ -999,12 +999,12 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 7985,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -1051,7 +1051,7 @@
       {
         "offset": 30353,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 29751,
@@ -1116,7 +1116,7 @@
       {
         "offset": 16570,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16326,
@@ -1196,12 +1196,12 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 7985,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -1248,7 +1248,7 @@
       {
         "offset": 30595,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 29993,
@@ -1313,7 +1313,7 @@
       {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16568,
@@ -1388,12 +1388,12 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 7985,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -1440,7 +1440,7 @@
       {
         "offset": 31109,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 30507,
@@ -1500,7 +1500,7 @@
       {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16568,
@@ -1575,12 +1575,12 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 7985,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -1627,7 +1627,7 @@
       {
         "offset": 31227,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 30625,
@@ -1687,7 +1687,7 @@
       {
         "offset": 16930,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16686,
@@ -1762,12 +1762,12 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 8103,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -1814,7 +1814,7 @@
       {
         "offset": 31256,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 30654,
@@ -1874,7 +1874,7 @@
       {
         "offset": 16966,
         "length": 30,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16686,
@@ -1949,12 +1949,12 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 8103,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -2001,7 +2001,7 @@
       {
         "offset": 31496,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 30894,
@@ -2066,7 +2066,7 @@
       {
         "offset": 16966,
         "length": 30,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16686,
@@ -2141,12 +2141,12 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);\n}\n"
       },
       {
         "offset": 8103,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -2193,7 +2193,7 @@
       {
         "offset": 32920,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 32108,
@@ -2273,7 +2273,7 @@
       {
         "offset": 17075,
         "length": 58,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16795,
@@ -2338,12 +2338,12 @@
       {
         "offset": 9665,
         "length": 69,
-        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
       },
       {
         "offset": 8103,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -2390,7 +2390,7 @@
       {
         "offset": 33955,
         "length": 126,
-        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
+        "text": "elseif (!$fourcms_detail) {\n  $clickstream .= get_category_path($cat_id, 1).$config['category_separator'];\n}\nif ($fourcms_detail) {\n  if ($trailParents === []) {\n    $rankingAlbum = $fourcmsRankingTrail['category'] ?? null;\n    if ($rankingAlbum === 0 || $rankingAlbum === (int) $cat_id) {\n      $trailParents = fourcmsGalleryTrailAlbums($rankingAlbum);\n      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {\n      $trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);\n    }\n  }\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($image_row['image_name'], $trailParents));\n} else {\n  $clickstream .= $image_name.\"</span>\";\n}"
       },
       {
         "offset": 33143,
@@ -2460,7 +2460,7 @@
       {
         "offset": 17130,
         "length": 88,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16850,
@@ -2525,12 +2525,12 @@
       {
         "offset": 9696,
         "length": 93,
-        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+        "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
       },
       {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -2568,6 +2568,11 @@
         "offset": 34376,
         "length": 70,
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
+      },
+      {
+        "offset": 34281,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
       },
       {
         "offset": 32111,
@@ -2622,7 +2627,7 @@
       {
         "offset": 17219,
         "length": 88,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16939,
@@ -2687,12 +2692,12 @@
       {
         "offset": 9833,
         "length": 45,
-        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
       },
       {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -2730,6 +2735,11 @@
         "offset": 34399,
         "length": 70,
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
+      },
+      {
+        "offset": 34304,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
       },
       {
         "offset": 32134,
@@ -2784,7 +2794,7 @@
       {
         "offset": 17242,
         "length": 88,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 16962,
@@ -2849,12 +2859,12 @@
       {
         "offset": 9833,
         "length": 68,
-        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
       },
       {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -2892,6 +2902,11 @@
         "offset": 34681,
         "length": 70,
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
+      },
+      {
+        "offset": 34586,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
       },
       {
         "offset": 32416,
@@ -2946,7 +2961,7 @@
       {
         "offset": 17524,
         "length": 88,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId > 0 ? \"&posted_comment=\".$savedCommentId.\"#comment\".$savedCommentId : \"\"));"
       },
       {
         "offset": 17244,
@@ -2996,12 +3011,12 @@
       {
         "offset": 9833,
         "length": 68,
-        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
       },
       {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3041,6 +3056,11 @@
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
       },
       {
+        "offset": 36517,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
         "offset": 34347,
         "length": 110,
         "text": "  $new_gallery"
@@ -3067,18 +3087,18 @@
       },
       {
         "offset": 17896,
-        "length": 86,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")"
+        "length": 114,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
         "offset": 9833,
         "length": 68,
-        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+        "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
       },
       {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3113,6 +3133,11 @@
     ],
     "aaa324b8b29d06526fbfdd471b7a48407202127014492bfb38a1bd55ec593ab3": [
       {
+        "offset": 36565,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
         "offset": 34395,
         "length": 110,
         "text": "  $new_gallery"
@@ -3138,9 +3163,19 @@
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
+        "offset": 18004,
+        "length": 54,
+        "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 9879,
+        "length": 43,
+        "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
+      },
+      {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3175,6 +3210,11 @@
     ],
     "d30ecc74169db9f1986692b3d242318b77eac9fc94ed08c75cdc14c9d57dff74": [
       {
+        "offset": 36721,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
         "offset": 34551,
         "length": 110,
         "text": "  $new_gallery"
@@ -3190,9 +3230,19 @@
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
+        "offset": 18004,
+        "length": 54,
+        "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 9879,
+        "length": 43,
+        "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
+      },
+      {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3227,14 +3277,29 @@
     ],
     "33f4dc4ac03851e4fed6abc1273d5a93d6b3f91a3739b086d40b649b72cb5df9": [
       {
+        "offset": 36877,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
         "offset": 34707,
         "length": 110,
         "text": "  $new_gallery"
       },
       {
+        "offset": 18004,
+        "length": 54,
+        "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 9879,
+        "length": 43,
+        "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
+      },
+      {
         "offset": 8134,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3269,14 +3334,29 @@
     ],
     "883f76d427ff42802a3737d4f70e4febcf97ccacb9b8d93a060452a557783963": [
       {
+        "offset": 37627,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
         "offset": 35457,
         "length": 110,
         "text": "  $new_gallery"
       },
       {
+        "offset": 18754,
+        "length": 54,
+        "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 10629,
+        "length": 43,
+        "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
+      },
+      {
         "offset": 8884,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6660,
@@ -3296,14 +3376,29 @@
     ],
     "e914bdf01239c348452b537ea20a1c73c9707fc6f46afb602e3b637fe77d691f": [
       {
+        "offset": 37810,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
         "offset": 35640,
         "length": 110,
         "text": "  $new_gallery"
       },
       {
+        "offset": 18937,
+        "length": 54,
+        "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 10812,
+        "length": 43,
+        "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
+      },
+      {
         "offset": 9067,
-        "length": 0,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+        "length": 13,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6843,
@@ -3318,9 +3413,29 @@
     ],
     "c35c3d2303049bed118bffb80457e685d1d97e5f6f37010f6c55ce87023ff39c": [
       {
+        "offset": 38069,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
         "offset": 35899,
         "length": 110,
         "text": "  $new_gallery"
+      },
+      {
+        "offset": 19196,
+        "length": 54,
+        "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 11071,
+        "length": 43,
+        "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
+      },
+      {
+        "offset": 9222,
+        "length": 117,
+        "text": "  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6843,
@@ -3331,6 +3446,28 @@
         "offset": 6645,
         "length": 75,
         "text": "      $filter = fourcmsPublicSearchFilter((array)$criteria) ?? 'AND 1 = 0';\n      $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n      $order = fourcmsPublicSearchOrder(is_array($form_values) ? $form_values : []);"
+      }
+    ],
+    "907ca833f19e54668c23f063baaa23b7a40e6b52565d39416d2534f9e6a90008": [
+      {
+        "offset": 38079,
+        "length": 88,
+        "text": "      $trailParents[] = [$lang['top_images'], $fourcmsRankingTrail['url']];\n    } elseif ($fourcmsHomeShelf === 'latest') {\n      $trailParents[] = [$lang['new_images'], $fourcmsHomeReturn];\n    } else {"
+      },
+      {
+        "offset": 19302,
+        "length": 54,
+        "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 11177,
+        "length": 43,
+        "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
+      },
+      {
+        "offset": 9328,
+        "length": 117,
+        "text": "  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       }
     ]
   }

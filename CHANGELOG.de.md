@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Von der Detailansicht zur passenden Startseitenrubrik zurückkehren
+
+Ein Direktlink aus **Neue Bilder** oder **Top-Bilder** übernimmt die Reihenfolge der Rubrik in die Detailansicht. Der Rücklink führt zur passenden Überschrift auf der Startseite. Aktionen im Leuchtkasten erhalten diesen Kontext. Ist ein Medium nach einer Bearbeitung nicht mehr sichtbar, führt der Beleg zurück zur Rubrik. Startseiten- und Detailpatch, Startseitenvorlage und gemeinsame Galeriehandler zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### „Neue Bilder“ durchgehend in derselben Reihenfolge zeigen
 
 Die Startseite und die vollständige Liste zeigen die neuesten Bilder zuerst. Bei gleichem Zeitstempel entscheidet die absteigende Bild-ID. Die Detailansicht blättert in derselben Reihenfolge und der Rücklink führt auf die ursprüngliche Listenseite. Suchen mit weiteren Filtern folgen der im ACP eingestellten Galeriesortierung. Startseiten-, Such- und Detailpatch gemeinsam mit dem Galeriekontext aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

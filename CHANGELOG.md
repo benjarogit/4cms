@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the home shelf after opening a media card
+
+A direct link from **New images** or **Top images** keeps that shelf's sequence on the detail page. The return link leads to the shelf heading on the home page. Lightbox actions keep the same context. If a media edit makes the item unavailable, the receipt leads back to the shelf. Update the home and detail patches, home template and shared gallery handlers together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep the newest images in the same order while browsing
 
 The home preview and the complete **New images** list sort by newest first. Images with the same date appear in descending ID order. Previous and next on the media detail follow that sequence and the return link keeps the original catalogue page. Searches that combine recency with other filters still use the ACP gallery sort. Update the home, search and detail patches with the shared gallery context. [Validation](docs/PROJECT-STATUS.md)

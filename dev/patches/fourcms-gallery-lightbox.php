@@ -50,7 +50,7 @@ function fourcmsGalleryAlbumPagePath(int $category, int $page): string
 function fourcmsLightboxActionQuery(string $path): string
 {
     global $mode, $fourcmsSearchQuery, $fourcmsLightboxQuery, $fourcmsRankingQuery, $fourcmsAlbumQuery, $perpage;
-    global $fourcmsSearchReference;
+    global $fourcmsSearchReference, $fourcmsHomeQuery;
 
     if (str_starts_with($path, 'details.php?')) {
         $context = match ($mode) {
@@ -58,7 +58,7 @@ function fourcmsLightboxActionQuery(string $path): string
             'lightbox' => 'mode=lightbox' . ($fourcmsLightboxQuery ?? ''),
             default => '',
         };
-        return ltrim($context . ($fourcmsRankingQuery ?? '') . ($fourcmsAlbumQuery ?? ''), '&');
+        return ltrim($context . ($fourcmsRankingQuery ?? '') . ($fourcmsAlbumQuery ?? '') . ($fourcmsHomeQuery ?? ''), '&');
     }
     if (str_starts_with($path, 'categories.php?')) {
         return 'from_album_size=' . (int)$perpage;

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Direktlinks aus Startseitenrubriken · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Sichtbarkeit, Detailverlinkung je Rubrik, den Sprunganker bei leerer Top-Rubrik und die Weiterleitungen beim Hinzufügen und Entfernen im Leuchtkasten. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Tastaturwechsel zwischen Alben und den Fokus auf der passenden Überschrift. Firefox läuft ohne JavaScript. Der Beitragsablauf auf PHP 8.5.13 prüft den Beleg, nachdem ein Medium unsichtbar geworden ist. Nachweise unter `.local/evidence/home-card-origin-*`.
+
 - Reihenfolge neuer Bilder · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die gemeinsame Sortierung bei gleichen Zeitstempeln, die Blätterlinks und den Rückweg. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Datumssortierung, die konfigurierte Reihenfolge bei gefilterten Treffern, den Wechsel über die Seitengrenze per Tastatur und den Rücksprung zur ursprünglichen Seite. Firefox läuft ohne JavaScript. Vorschau und erste Katalogseite zeigen gemeinsame Medien in derselben Reihenfolge. Nachweise unter `.local/evidence/home-order-*`.
 
 - Neue Bilder auf der Startseite · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die leere Vorschau bei weiterhin verfügbaren älteren Medien, die gemischte Vorschau, die vollständige Liste und Sichtbarkeitsregeln. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Weg zur vollständigen Liste und wieder zurück von der Detailseite per Tastatur. Firefox läuft ohne JavaScript. Der Fehler bei der leeren Vorschau war vor der Korrektur reproduzierbar. Nachweise unter `.local/evidence/home-recency-*`.

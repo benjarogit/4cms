@@ -178,7 +178,7 @@ function fourcmsRankingScope(int $category, string $unavailable): array
     return [$options, $allowed, isset($seen[$category])];
 }
 
-function fourcmsGalleryRankingQuery(array $allowed, string $metric): string
+function fourcmsGalleryRankingQuery(array $allowed, string $metric, bool $homePreview = false): string
 {
     $categories = implode(',', $allowed ?: [0]);
     $column = match ($metric) {
@@ -187,14 +187,19 @@ function fourcmsGalleryRankingQuery(array $allowed, string $metric): string
         'votes' => 'image_votes',
         'downloads' => 'image_downloads',
     };
-    $ratingFilter = $metric === 'rating' ? ' AND i.image_votes > 0 AND i.image_rating BETWEEN 0 AND ' . MAX_RATING : '';
+    $metricFilter = $metric === 'rating' ? ' AND i.image_votes > 0 AND i.image_rating BETWEEN 0 AND ' . MAX_RATING : '';
+    $limit = 10;
+    if ($homePreview && $metric === 'hits') {
+        $metricFilter = ' AND i.image_hits > 0';
+        $limit = 8;
+    }
     return 'SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_thumb_file,
         i.image_media_file, i.image_date, i.image_hits, i.image_downloads, i.image_rating, i.image_votes, c.cat_name'
         . get_user_table_field(', u.', 'user_name')
         . ' FROM ' . IMAGES_TABLE . ' i JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
         . ' LEFT JOIN ' . USERS_TABLE . ' u ON ' . get_user_table_field('u.', 'user_id') . ' = i.user_id'
-        . " WHERE i.image_active = 1 AND i.cat_id IN ($categories)" . $ratingFilter
-        . " ORDER BY i.$column DESC, i.image_name ASC, i.image_id ASC LIMIT 10";
+        . " WHERE i.image_active = 1 AND i.cat_id IN ($categories)" . $metricFilter
+        . " ORDER BY i.$column DESC, i.image_name ASC, i.image_id ASC LIMIT $limit";
 }
 
 /** @return array{rank: string, category: int}|null */
@@ -274,14 +279,27 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     if ($ranking !== null && $ranking['category'] > 0) {
         $rankingQuery .= '&from_rank_category=' . $ranking['category'];
     }
+    $homeShelf = null;
+    if ($mode === '') {
+        $homeShelf = match ($input['from_home'] ?? null) {
+            'latest' => $ranking === null ? 'latest' : null,
+            'popular' => $ranking === ['rank' => 'hits', 'category' => 0] ? 'popular' : null,
+            default => null,
+        };
+    }
+    $homeQuery = $homeShelf === null ? '' : '&from_home=' . $homeShelf;
+    if ($homeShelf !== null) {
+        $albumOriginSize = null;
+        $albumQuery = '';
+    }
     $modeQuery = match ($mode) {
         'search' => '&mode=search' . $searchQuery,
         'lightbox' => '&mode=lightbox' . $lightboxQuery,
         default => '',
     };
-    $query = ($page > 1 ? '&' . URL_PAGE . '=' . $page : '') . $albumQuery . $modeQuery . $rankingQuery;
+    $query = ($page > 1 ? '&' . URL_PAGE . '=' . $page : '') . $albumQuery . $modeQuery . $rankingQuery . $homeQuery;
 
-    return compact('mode', 'ranking', 'rankingQuery', 'albumOriginSize', 'albumQuery', 'searchQuery',
+    return compact('mode', 'ranking', 'rankingQuery', 'homeShelf', 'homeQuery', 'albumOriginSize', 'albumQuery', 'searchQuery',
         'searchPage', 'searchOriginSize', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
 }
 
@@ -299,11 +317,27 @@ function fourcmsGalleryReturnOrigin(array $input): array
     return fourcmsGalleryDetailOrigin($input, $mode, $page) + ['page' => $page];
 }
 
+function fourcmsGalleryHomeShelfPath(string $shelf): string
+{
+    return 'index.php#fourcms-gallery-' . $shelf;
+}
+
+function fourcmsGalleryHomeShelfLabel(string $shelf, string $language): string
+{
+    return match ($language) {
+        'deutsch' => $shelf === 'latest' ? 'Zurück zu den neuen Bildern' : 'Zurück zu den Top-Bildern',
+        'spanish' => $shelf === 'latest' ? 'Volver a las imágenes nuevas' : 'Volver a las imágenes destacadas',
+        default => $shelf === 'latest' ? 'Back to new images' : 'Back to top images',
+    };
+}
+
 if (($main_template ?? '') === 'details') {
     [
         'mode' => $mode,
         'ranking' => $ranking,
         'rankingQuery' => $fourcmsRankingQuery,
+        'homeShelf' => $fourcmsHomeShelf,
+        'homeQuery' => $fourcmsHomeQuery,
         'albumOriginSize' => $fourcmsAlbumOriginSize,
         'albumQuery' => $fourcmsAlbumQuery,
         'searchQuery' => $fourcmsSearchQuery,
@@ -315,22 +349,29 @@ if (($main_template ?? '') === 'details') {
         'query' => $fourcmsDetailOriginQuery,
     ] = fourcmsGalleryDetailOrigin($_GET, $mode, (int)$page);
     $detailQuery = '?' . URL_IMAGE_ID . '=' . (int)$image_id . $fourcmsDetailOriginQuery;
+    $fourcmsHomeReturn = $fourcmsHomeShelf === null ? '' : htmlspecialchars(
+        $site_sess->url(ROOT_PATH . fourcmsGalleryHomeShelfPath($fourcmsHomeShelf), '&'),
+        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
+    );
     $rankingReturn = '';
     $fourcmsRankingTrail = null;
     if ($ranking !== null) {
         $rankingPath = ROOT_PATH . fourcmsGalleryRankingPath($ranking['rank'], $ranking['category']);
-        $rankingReturn = htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $rankingReturn = $fourcmsHomeReturn ?: htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $fourcmsRankingTrail = $ranking + ['url' => $rankingReturn];
     }
     $site_template->register_vars([
         'fourcms_gallery_ranking_return' => $rankingReturn,
-        'fourcms_gallery_list_return' => '',
+        'fourcms_gallery_list_return' => $fourcmsHomeShelf === 'latest' ? $fourcmsHomeReturn : '',
+        'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',
+        'fourcms_gallery_list_return_label' => fourcmsGalleryHomeShelfLabel('latest', $config['language_dir']),
         'fourcms_gallery_detail_action' => htmlspecialchars($site_sess->url(ROOT_PATH . 'details.php' . $detailQuery, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'fourcms_gallery_postcard_action' => fourcmsGalleryDetailAction(
             $site_sess->url(ROOT_PATH . 'postcards.php' . $detailQuery, '&'),
             fourcmsGalleryDetailLabels($config['language_dir'])['postcard'],
         ),
-        'fourcms_gallery_ranking_return_label' => match ($config['language_dir']) {
+        'fourcms_gallery_ranking_return_label' => $fourcmsHomeShelf === 'popular'
+            ? fourcmsGalleryHomeShelfLabel('popular', $config['language_dir']) : match ($config['language_dir']) {
             'deutsch' => 'Zurück zu den Top-Bildern',
             'spanish' => 'Volver a la clasificación',
             default => 'Back to rankings',
@@ -711,6 +752,13 @@ function fourcmsGalleryNewMediaCutoff(): int
 function fourcmsGalleryNewestOrder(string $tablePrefix = ''): string
 {
     return $tablePrefix . 'image_date DESC, ' . $tablePrefix . 'image_id DESC';
+}
+
+function fourcmsGalleryHomeLatestLimit(): int
+{
+    global $config;
+
+    return max(1, min(12, (int) $config['image_cells'] * (int) $config['default_image_rows']));
 }
 
 function fourcmsGalleryFeatureExcerpt(string $description): string

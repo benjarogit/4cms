@@ -282,6 +282,8 @@ AnkerGames and the public WoltLab Plugin Store connect home shelves to complete 
 
 The **New images** preview and its complete gallery list share the recency period from the ACP. AnkerGames separates the latest and popular home entries and links from the latest section to its catalogue. PortWatch groups concise status with the relevant entry. In 4cms, the New images status and the complete list agree on which public media are recent. The spotlight and rankings can still include earlier entries. The home preview, the complete New images list and its detail navigation now follow the same newest-first order. The list preview and first catalogue page agree on the order even when their page sizes differ. Combined searches still use the configured gallery order. [AnkerGames home](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
 
+Direct home shelf cards retain the sequence and provide an explicit return to the shelf heading. This applies when a neighbor belongs to a different album and after a detail action. The existing links to complete lists still open their catalogues. The arrangement follows the division between featured entries, shelves and complete lists on AnkerGames. PortWatch groups navigation and status with the section they refer to. [AnkerGames home](https://ankergames.net/) · [PortWatch](https://portwatch-vi.xyz/)
+
 **Gallery detail · actions and description**
 
 The previously reviewed AnkerGames detail page groups the primary action with the content. PortWatch places the information needed first before supporting data. The 4cms detail page puts actions alongside the media and gives the description a separate section before metadata. Each section appears only when the corresponding content or action is available.

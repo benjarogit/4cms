@@ -1179,6 +1179,8 @@ def check_public_contributor(request, query, site, password, read_only):
                 label = "Back to discussion"
             elif "#comment" in expected:
                 label = "Back to comment"
+            elif expected == "/index.php#fourcms-gallery-latest":
+                label = "Back to new images"
             else:
                 label = "Back to image" if expected.startswith("/details.php") else "Back to album"
             back = re.search(r'class="fourcms-account-button" href="([^"]+)">([^<]+)</a>', body)
@@ -1395,6 +1397,14 @@ def check_public_contributor(request, query, site, password, read_only):
 
         image |= get_form("editimage", "image_id")
         receipt(image | {"image_name": "Western harbour"}, "Image edited")
+        home_edit = route + "?from_home=latest"
+        image |= get_form("editimage", "image_id", path=home_edit + "&action=editimage&image_id=1841")
+        try:
+            receipt(image | {"image_name": "Western harbour"}, "Image edited", submit=home_edit,
+                    expected="/index.php#fourcms-gallery-latest",
+                    before_open=lambda: query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;"))
+        finally:
+            query("UPDATE fixture_images SET image_active=1 WHERE image_id=1841;")
         album_path = "/categories.php?cat_id=1841&page=2&from_album_size=1"
         status, album, _ = request(album_path, jar=owner)
         album_card = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*from_album_size=1[^"]*)"', album)
@@ -2535,7 +2545,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             "The gallery frame did not use local scoped assets, preserve credit or render the three preferences.")
     require("No categories found." in empty and 'class="fourcms-gallery-grid"' not in empty
             and 'class="fourcms-gallery-spotlight"' not in empty
-            and 'id="fourcms-gallery-popular"' not in empty
+            and '<h2 id="fourcms-gallery-popular"' not in empty
+            and re.search(r'<nav class="fourcms-gallery-discovery"[^>]*id="fourcms-gallery-popular" tabindex="-1"', empty)
             and 'name="search_keywords"' in empty and 'search_new_images=1' in empty,
             "The empty start page lost its search, category or latest-image navigation.")
     header = re.search(r'<header class="fourcms-gallery-header">.*?</header>', empty, re.DOTALL)
@@ -2567,7 +2578,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
           "UPDATE fixture_images SET image_hits=100 WHERE image_id=1812;")
     status, restricted, _ = request("/", jar="/tmp/modern-gallery.cookies")
     require(status == 200 and "Restricted studies" in restricted and "Restricted fixture image" not in restricted
-            and 'id="fourcms-gallery-random"' not in restricted and 'id="fourcms-gallery-popular"' not in restricted,
+            and 'id="fourcms-gallery-random"' not in restricted and '<h2 id="fourcms-gallery-popular"' not in restricted,
             "The gallery exposed a restricted image when it was the only spotlight and ranking candidate.")
     restricted_card = next(card for card in re.findall(r'<article class="fourcms-gallery-category">.*?</article>', restricted, re.S)
                            if '>Restricted studies<' in card)
@@ -2687,6 +2698,13 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         tied_latest = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-latest">.*?</section>', tied_home, re.S)
         require(status == 200 and tied_latest and tied_latest[0].index("Tidal flats") < tied_latest[0].index("Harbour &amp; light"),
                 "The newest shelf should break ties by descending image ID.")
+        direct = re.search(r'href="([^"]*details\.php\?image_id=1813[^"]*from_home=latest[^"]*)"', tied_latest[0])
+        require(direct, "The latest media shelf did not identify its direct links.")
+        status, opened, _ = request(urljoin("/", html.unescape(direct[1])), jar="/tmp/home-recency.cookies")
+        require(status == 200 and re.search(r'class="fourcms-detail-search-return" href="[^"]*index\.php[^"]*#fourcms-gallery-latest"', opened)
+                and re.search(r'class="fourcms-detail-next" href="[^"]*image_id=1811[^"]*from_home=latest', opened)
+                and 'class="fourcms-detail-previous"' not in opened,
+                "The direct link must use the latest shelf order and return to the same shelf.")
         status, tied_list, _ = request("/search.php?search_new_images=1", jar="/tmp/home-recency.cookies")
         tied_matches = re.search(r'<div class="fourcms-search-matches">\s*<ul[^>]*>.*?</ul>', tied_list, re.S)
         require(status == 200 and tied_matches and tied_matches[0].index("Tidal flats") < tied_matches[0].index("Harbour &amp; light"),
@@ -2705,6 +2723,27 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     spotlight = re.search(r'<section class="fourcms-gallery-random"[^>]*>.*?</section>', home, re.DOTALL)
     discovery = re.search(r'<nav class="fourcms-gallery-discovery"[^>]*>.*?</nav>', home, re.DOTALL)
     popular = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-popular">.*?</section>', home, re.DOTALL)
+    ranked = re.search(r'href="([^"]*details\.php\?image_id=1813[^"]*from_home=popular[^"]*)"', popular[0]) if popular else None
+    require(ranked and 'from_rank=hits' in ranked[1], "The popular shelf did not carry its ranking context.")
+    rank_status, rank_opened, _ = request(urljoin("/", html.unescape(ranked[1])), jar="/tmp/home-popular.cookies")
+    require(rank_status == 200 and re.search(r'class="fourcms-detail-ranking-return" href="[^"]*index\.php[^"]*#fourcms-gallery-popular"', rank_opened)
+            and 'from_rank=hits&amp;from_home=popular' in rank_opened,
+            "The popular shelf detail lost its fixed home return or action context.")
+    for shelf, route in (
+        ("latest", "/details.php?image_id=1811&from_home=latest"),
+        ("popular", "/details.php?image_id=1813&from_rank=hits&from_home=popular"),
+    ):
+        _, editable, _ = request(route)
+        token = FormValue("__csrf", editable).value
+        image_id = parse_qs(urlsplit(route).query)["image_id"][0]
+        require(token, "The shelf detail did not provide a CSRF token.")
+        for action in ("addtolightbox", "removefromlightbox"):
+            result, _, destination = request(route,
+                {"action": action, "id": image_id, "__csrf": token}, header="location")
+            returned = urlsplit(destination)
+            require(result in (302, 303) and returned.path == "/details.php"
+                    and parse_qs(returned.query).get("from_home") == [shelf],
+                    "A Lightbox action lost the originating home shelf in its redirect.")
     latest = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-latest">.*?</section>', home, re.DOTALL)
     require(status == 200 and 'class="fourcms-gallery-category-grid"' in home
             and 'class="fourcms-gallery-grid"' in home and "Coastal studies" in home

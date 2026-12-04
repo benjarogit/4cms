@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Direct links from home shelves
+
+Only the two known home shelf identifiers are accepted, with the popular shelf requiring the global view ranking. Neighbor queries use the shelf limits and visibility rules. The home return resolves to the corresponding fixed fragment. If the popular shelf has become empty, its anchor moves to the discovery navigation. Lightbox redirects and contributor receipts reuse the validated origin. Spotlight links continue to open the media detail in its normal album context. Evidence under `.local/evidence/home-card-origin-*`.
+
 New images browsing order
 
 The home route and the pure New images search share descending date and ID ordering. The details route uses the saved search form to select the same order when resolving neighbors and naming the return link. Combined searches, album browsing, rankings and Lightbox retain their respective orders. Evidence under `.local/evidence/home-order-*`.

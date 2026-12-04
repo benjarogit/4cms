@@ -86,6 +86,10 @@ function fourcmsContributorImageReturn(array $image, array $input): string
         return 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'] . $origin['query'];
     }
 
+    if ($origin['homeShelf'] !== null) {
+        return fourcmsGalleryHomeShelfPath($origin['homeShelf']);
+    }
+
     $ranking = $origin['ranking'];
     if ($ranking !== null) {
         return fourcmsGalleryRankingPath($ranking['rank'], $ranking['category']);
@@ -121,6 +125,11 @@ function fourcmsContributorReturnLabel(string $destination): string
     global $config, $lang, $site_sess;
 
     $fragment = explode('#', $destination, 2)[1] ?? '';
+    foreach (['latest', 'popular'] as $shelf) {
+        if ($destination === fourcmsGalleryHomeShelfPath($shelf)) {
+            return fourcmsGalleryHomeShelfLabel($shelf, $config['language_dir']);
+        }
+    }
     if (str_starts_with($fragment, 'comment')) {
         return match ($config['language_dir']) {
             'deutsch' => $fragment === 'comments' ? 'Zurück zur Diskussion' : 'Zurück zum Kommentar',
