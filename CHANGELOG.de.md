@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Im ACP zum bearbeiteten Benutzerkonto zurückkehren
+
+Nach einer Suche oder einem Seitenwechsel erhalten die Treffer den Fokus. Beim Speichern oder Korrigieren eines Kontos landet der Fokus auf der Rückmeldung im Editor. Der Rücklink bewahrt Filter und Seite und fokussiert dort dasselbe Konto. Steht es nicht mehr auf der Ergebnisseite oder wurde es gelöscht, erhält der entsprechende Hinweis den Fokus. Verzeichnis- und Kontocontroller, Konto- und Verzeichnisansicht sowie ACP-Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Nach dem Entfernen im Leuchtkasten die Orientierung behalten
 
 Verschwindet der letzte Eintrag einer Seite, führt der Rückweg mit der gewählten Seitengröße direkt zur letzten verfügbaren Seite. Nach dem Entfernen oder Leeren erhält die einmalige Rückmeldung bei der aktualisierten Sammlung oder beim Leerzustand den Fokus. Scheitert eine Aktion, erscheint dort der Fehler und die gespeicherte Auswahl bleibt erhalten. Leuchtkastenroute, gemeinsames Leuchtkasten-PHP, Vorlage, Galeriekopf und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

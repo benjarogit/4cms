@@ -239,15 +239,22 @@ function fourcmsAccountView(
     $copy = fourcmsAccountViewCopy();
     $count = count($rows);
     $roles = ['' => $copy['select_role']] + array_diff_key(fourcmsUsersRoles(), [GUEST => true]);
-    $directory = fourcmsUsersHref(fourcmsUsersDirectoryReturn($origin));
+    $directoryRoute = fourcmsUsersDirectoryReturn($origin, $id > 0 ? $id : null);
+    $directory = fourcmsUsersHref(!$create && $id === 0 ? $directoryRoute . '#user-directory-result' : $directoryRoute);
     ?>
     <div class="d-grid gap-3">
         <?php if ($notice !== []): ?>
             <?php $style = match ($notice['type']) { 'success' => 'success', 'warning' => 'warning', default => 'danger' }; ?>
-            <p class="alert alert-<?= $style ?> mb-0 text-break" role="<?= $style === 'danger' ? 'alert' : 'status' ?>"><?= $escape($notice['text']) ?></p>
+            <div class="alert alert-<?= $style ?> mb-0 text-break" role="<?= $style === 'danger' ? 'alert' : 'status' ?>"
+                 <?= !$create && $errors === [] ? 'id="user-account-response" tabindex="-1"' : '' ?>>
+                <p class="mb-0"><?= $escape($notice['text']) ?></p>
+                <?php if (!$create && $style === 'success'): ?>
+                    <a class="alert-link d-inline-block mt-2" href="<?= $directory ?>"><?= $escape($copy['back']) ?></a>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
         <?php if ($errors !== []): ?>
-            <div class="alert alert-danger mb-0 text-break" role="alert">
+            <div class="alert alert-danger mb-0 text-break" role="alert"<?= !$create ? ' id="user-account-response" tabindex="-1"' : '' ?>>
                 <p class="fw-semibold mb-1"><?= $escape($copy['review']) ?></p>
                 <ul class="mb-0">
                     <?php foreach (array_unique($errors) as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
@@ -287,7 +294,7 @@ function fourcmsAccountView(
                 <?php endif; ?>
             <?php endif; ?>
 
-            <form class="d-grid gap-3" method="post" action="<?= fourcmsUsersHref('users.php') ?>" autocomplete="off">
+            <form class="d-grid gap-3" method="post" action="<?= fourcmsUsersHref($create ? 'users.php' : 'users.php#user-account-response') ?>" autocomplete="off">
                 <?php fourcmsUsersToken(); ?>
                 <input type="hidden" name="action" value="<?= $create ? 'saveusers' : 'updateuser' ?>">
                 <?php if ($create): ?>

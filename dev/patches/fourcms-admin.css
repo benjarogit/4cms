@@ -433,6 +433,15 @@
     outline-color: var(--fourcms-nav-indicator);
 }
 
+.fourcms-acp :is(#user-account-response, #user-directory-return, #user-directory-result) {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
+}
+
+.fourcms-acp :is(#user-account-response, #user-directory-return, #user-directory-result):target {
+    outline: 2px solid var(--fourcms-acp-action);
+    outline-offset: 2px;
+}
+
 .fourcms-acp-main {
     --tblr-bg-surface: var(--fourcms-acp-surface);
     --tblr-border-color: var(--fourcms-acp-rule);

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Account return and feedback focus · Chromium at 1280 pixels in light mode and Firefox at 320 pixels in dark mode verify search, pagination, rejected edits, saving, return to the exact row and the fallback when the account leaves the results, all without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify filtered returns, expired and invalid references, an account deleted while the editor was open, and the existing account, permission and deletion flows. Evidence under `.local/evidence/directory-focus-*`.
+
 - Lightbox collection feedback · Chromium at 1280 pixels in light mode and Firefox at 360 pixels in dark mode verify the last available page, retained page size, focus after removing or clearing, the next keyboard action and one-time feedback without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify receipt scoping, HEAD requests, current access, failed actions and existing gallery workflows. Evidence under `.local/evidence/lightbox-collection-feedback-*`.
 
 - eCard correction and confirmation · Chromium and Firefox verify error links, draft recovery, preview and edit focus, CAPTCHA correction and receipt focus at 320 pixels in dark German and 1280 pixels in light English without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify field-specific errors, contrast, current permissions, CAPTCHA, a busy write, delivery retries, receipt ownership and expiry. Evidence under `.local/evidence/postcard-feedback-*`.

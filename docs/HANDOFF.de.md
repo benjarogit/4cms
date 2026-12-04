@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kontorückweg und Fokus auf die Rückmeldung
+
+Der Kontoeditor verwendet für den Rückweg die bestehende Suchreferenz und Seite und ergänzt die Konto-ID. Das Verzeichnis gleicht die ID mit den Einträgen ab, die auf dieser Seite sichtbar sind. Bei einem aus dem Filter gefallenen oder gelöschten Konto, einer abgelaufenen Suche oder leeren Treffern bleibt ein Hinweis per Fokus erreichbar. Suchweiterleitungen, Seitenwechsel und Absenden im Kontoeditor verwenden native Sprunganker. Nachweise unter `.local/evidence/directory-focus-*`.
+
 Rückweg im Leuchtkasten nach Entfernen oder Leeren
 
 Die Leuchtkastenaktion leitet bei Bedarf direkt zur letzten verfügbaren Seite weiter und übernimmt die ausdrücklich gewählte Seitengröße. Derselbe Sichtbarkeitsfilter zählt die Medien beim Anzeigen und nach dem Schreiben. Der einmalige Beleg erscheint zwischen Bedienleiste und Karten oder unmittelbar vor dem Leerzustand. Dort erscheint bei einer fehlgeschlagenen Aktion auch der Fehlerhinweis. Die vorhandenen Berechtigungsprüfungen bestimmen, welche Medien sichtbar sind. Nachweise unter `.local/evidence/lightbox-collection-feedback-*`.

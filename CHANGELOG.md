@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the edited account in the ACP directory
+
+Search and page changes focus the directory results. Saving or correcting an account focuses the editor feedback. The return link preserves the original filter and page and focuses the same account there. If the account has moved out of the results page or was deleted, the directory focuses the corresponding notice. Apply the user and account controllers, account and directory views, and administration stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the Lightbox in context after removing saved media
 
 Removing the last item on a page leads directly to the last available page with the chosen page size. Removing or clearing saved media focuses a one-time notice beside the updated collection or its empty state. A failed action shows an error there and keeps the saved selection. Apply the Lightbox route, shared Lightbox PHP, template, gallery header and stylesheet together. [Verification](docs/PROJECT-STATUS.md)

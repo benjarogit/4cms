@@ -7270,7 +7270,8 @@ def check_admin_users(request, query):
         if status != 303:
             return status, body, None
         target = urlsplit(urljoin(route, location))
-        require(target.path == route and re.fullmatch(r'action=findusers&page=\d+&user_search=[0-9a-f]{32}', target.query),
+        require(target.path == route and target.fragment == 'user-directory-result'
+                and re.fullmatch(r'action=findusers&page=\d+&user_search=[0-9a-f]{32}', target.query),
                 'The search redirect did not use only an opaque, local search reference.')
         destination = target.path + '?' + target.query
         status, body, _ = request(destination)
@@ -7308,10 +7309,12 @@ def check_admin_users(request, query):
     require(status == 200 and routes_in(legacy, 12184) and not routes_in(legacy, 12183),
             'Legacy CSRF-protected POST pagination no longer reached the requested page.')
     status, none, _ = list_users({'user_name': 'Missing directory fixture'})
-    require(status == 200 and not routes_in(none, 12181), 'An empty directory search returned another account.')
+    require(status == 200 and not routes_in(none, 12181) and 'id="user-directory-result" tabindex="-1"' in none,
+            'An empty directory search returned another account or lost its focus target.')
     for invalid in ({'dateafter': '2024-02-30'}, {'user_level': '99'}, {'limitnumber': '101'}, {'user_name[]': 'Directory'}):
-        status, _, _ = list_users(invalid)
-        require(status == 422, 'Invalid directory filters were silently accepted.')
+        status, invalid_filter, _ = list_users(invalid)
+        require(status == 422 and 'id="user-directory-result" tabindex="-1"' in invalid_filter,
+                'Invalid directory filters were accepted or lost their feedback target.')
 
     def row_action(path, body=second):
         match = re.search(r'href="([^"]*' + re.escape(path) + r'&amp;user_id=12184[^"]*)"', body)
@@ -7320,18 +7323,37 @@ def check_admin_users(request, query):
         return target.path + '?' + target.query
 
     return_link = 'href="' + html.escape(next_page.removeprefix('/admin/')) + '"'
+    account_return = next_page + '&return_user=12184'
+    account_link = 'href="' + html.escape(account_return.removeprefix('/admin/')) + '#user-directory-return"'
     held = {'directory_page': '2', 'user_search': next_page[-32:]}
     status, edit, _ = request(row_action('users.php?action=edituser'))
-    require(status == 200 and return_link in edit
+    require(status == 200 and account_link in edit and 'action="users.php#user-account-response"' in edit
             and all(FormValue(key, edit).value == value for key, value in held.items()),
             'The account editor lost the original search after another search opened.')
     keys = ('__csrf', 'user_id', 'edit_revision', 'seen_lastaction')
     update = {key: FormValue(key, edit).value for key in keys} | held
     status, invalid, _ = request(route + '?action=updateuser', update | {'user_email': 'invalid'})
-    require(status == 422 and return_link in invalid, 'A rejected account edit lost its original directory.')
+    require(status == 422 and account_link in invalid and 'id="user-account-response" tabindex="-1"' in invalid,
+            'A rejected account edit lost its original directory or feedback target.')
     status, saved, _ = request(route + '?action=updateuser', update | {'user_homepage': 'https://example.invalid/updated'})
-    require(status == 200 and return_link in saved and 'https://example.invalid/updated' in saved,
+    require(status == 200 and account_link in saved and 'id="user-account-response" tabindex="-1"' in saved
+            and 'https://example.invalid/updated' in saved,
             f'The edit receipt lost its original directory or saved field (HTTP {status}).')
+    status, returned, _ = request(account_return)
+    require(status == 200 and returned.count('id="user-directory-return"') == 1
+            and 'id="user-directory-return" tabindex="-1" aria-labelledby="user-directory-name-12184"' in returned,
+            'Returning to the account did not focus the original result.')
+    try:
+        query("UPDATE fixture_users SET user_name='Moved account' WHERE user_id=12184;")
+        status, moved, _ = request(account_return)
+        require(status == 200 and moved.count('id="user-directory-return"') == 1
+                and 'This account is no longer on this results page.' in moved and routes_in(moved, 12183),
+                'A moved account did not focus the fallback notice with remaining results.')
+    finally:
+        query("UPDATE fixture_users SET user_name='Directory Zb' WHERE user_id=12184;")
+    status, expired_return, _ = request(account_return.replace(held['user_search'], '0' * 32))
+    require(status == 410 and 'id="user-directory-return" tabindex="-1"' in expired_return,
+            'Returning to an expired directory search lost the recovery target.')
 
     query("INSERT INTO fixture_groups (group_id,group_name,group_type) VALUES (12184,'Directory workflow group',1);"
           "INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_download) "
@@ -7356,7 +7378,7 @@ def check_admin_users(request, query):
               "DELETE FROM fixture_categories WHERE cat_id=12184;")
 
     status, forged, _ = request(route + '?action=edituser&user_id=12184&directory_page=2&user_search%5B%5D=invalid')
-    require(status == 200 and 'href="users.php?action=modifyusers"' in forged
+    require(status == 200 and 'href="users.php?action=modifyusers#user-directory-result"' in forged
             and FormValue('user_search', forged).value is None,
             'An invalid return reference was kept in the account form.')
 
@@ -7377,6 +7399,10 @@ def check_admin_users(request, query):
             'The original account delete handler received an invalid or unauthorized selection.')
     status, preview, _ = request(row_action('users.php?action=removeuser'))
     require(status == 200 and return_link in preview, 'The row removal preview changed the original search.')
+    edit_route = row_action('users.php?action=edituser')
+    status, open_editor, _ = request(edit_route)
+    require(status == 200, 'The account could not be opened before the deletion test.')
+    open_update = {key: FormValue(key, open_editor).value for key in keys} | held
     status, preview, _ = request(route + '?action=removeuser', held | {'deleteusers[]': '12184', '__csrf': token})
     require(status == 200 and return_link in preview, 'The bulk form changed the original search.')
     status, _, _ = list_users({'user_name': "o'HARA <team>"})
@@ -7395,6 +7421,14 @@ def check_admin_users(request, query):
     status, remaining, _ = request(next_page)
     require(status == 200 and routes_in(remaining, 12183) and not routes_in(remaining, 12184),
             'The directory did not return to the last surviving page after removal.')
+    for missing_status, missing_editor, _ in (request(edit_route), request(route + '?action=updateuser', open_update)):
+        require(missing_status == 404 and account_link in missing_editor
+                and 'id="user-account-response" tabindex="-1"' in missing_editor,
+                'The editor lost the return target after the account was removed in another tab.')
+    status, missing_account, _ = request(account_return)
+    require(status == 200 and 'id="user-directory-return" tabindex="-1"' in missing_account
+            and 'This account is no longer on this results page.' in missing_account and routes_in(missing_account, 12183),
+            'The filtered directory did not focus the fallback after the account was deleted.')
     query('DELETE FROM fixture_users WHERE user_id BETWEEN 12181 AND 12184')
 
 

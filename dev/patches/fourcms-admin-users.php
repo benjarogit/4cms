@@ -31,10 +31,15 @@ function fourcmsUsersDirectoryOrigin(array $input): array
     return ['directory_page' => $page] + ($ticket === null ? [] : ['user_search' => $ticket]);
 }
 
-function fourcmsUsersDirectoryReturn(array $origin): string
+function fourcmsUsersDirectoryReturn(array $origin, ?int $account = null): string
 {
-    return $origin === [] ? 'users.php?action=modifyusers'
+    $route = $origin === [] ? 'users.php?action=modifyusers'
         : fourcmsUsersListRoute($origin, (int) $origin['directory_page']);
+    if ($account === null) {
+        return $route;
+    }
+    return $origin === [] ? $route . '#user-directory-result'
+        : $route . '&return_user=' . $account . '#user-directory-return';
 }
 
 function fourcmsUsersDirectoryOriginFields(array $origin): void
@@ -213,7 +218,8 @@ function fourcmsUsersList(array $post, array $query): never
                 $searches[$ticket] = ['expires' => time() + 1800, 'filters' => $filters];
                 $site_sess->set_session_var('fourcms_user_search', array_slice($searches, -8, null, true));
                 header('Cache-Control: no-store');
-                header('Location: ' . $site_sess->url(fourcmsUsersListRoute(['user_search' => $ticket], $page), '&'), true, 303);
+                $destination = fourcmsUsersListRoute(['user_search' => $ticket], $page) . '#user-directory-result';
+                header('Location: ' . $site_sess->url($destination, '&'), true, 303);
                 exit;
             }
             if ($saved !== null) {
@@ -235,9 +241,12 @@ function fourcmsUsersList(array $post, array $query): never
     if ($errors !== []) {
         http_response_code($expired ? 410 : (isset($errors['general']) ? 503 : 422));
     }
+    $returnAccount = !$submitted ? filter_var($query['return_user'] ?? null, FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 2147483647],
+    ]) : false;
     show_admin_header();
     fourcmsUsersView($filters, $errors, $rows, $total, $page,
-        !defined('USER_INTEGRATION') || USER_INTEGRATION === 'none', empty($url_show_profile));
+        !defined('USER_INTEGRATION') || USER_INTEGRATION === 'none', empty($url_show_profile), $returnAccount ?: null);
     show_admin_footer();
     exit;
 }

@@ -15,6 +15,7 @@ function fourcmsUsersDirectoryCopy(): array
             'direction' => 'Sortierrichtung',
             'review' => 'Prüfe die markierten Felder.',
             'clear' => 'Filter zurücksetzen',
+            'returned_account_missing' => 'Dieses Konto steht auf dieser Ergebnisseite nicht mehr.',
             'select' => 'Benutzerkonto auswählen',
             'select_all' => 'Alle auf dieser Seite auswählen',
             'remove' => 'Ausgewählte Konten löschen',
@@ -29,6 +30,7 @@ function fourcmsUsersDirectoryCopy(): array
             'direction' => 'Dirección de ordenación',
             'review' => 'Revisa los campos marcados.',
             'clear' => 'Restablecer filtros',
+            'returned_account_missing' => 'Esta cuenta ya no aparece en esta página de resultados.',
             'select' => 'Seleccionar cuenta de usuario',
             'select_all' => 'Seleccionar todas en esta página',
             'remove' => 'Eliminar cuentas seleccionadas',
@@ -43,6 +45,7 @@ function fourcmsUsersDirectoryCopy(): array
             'direction' => 'Sort direction',
             'review' => 'Review the marked fields.',
             'clear' => 'Clear filters',
+            'returned_account_missing' => 'This account is no longer on this results page.',
             'select' => 'Select user account',
             'select_all' => 'Select all on this page',
             'remove' => 'Delete selected accounts',
@@ -101,7 +104,8 @@ function fourcmsUsersDirectoryDate(int $timestamp): void
     <?php
 }
 
-function fourcmsUsersDirectoryRow(array $row, array $roles, array $copy, bool $editable, bool $profile, string $originQuery): void
+function fourcmsUsersDirectoryRow(array $row, array $roles, array $copy, bool $editable, bool $profile, string $originQuery,
+    bool $isReturnTarget): void
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -112,7 +116,8 @@ function fourcmsUsersDirectoryRow(array $row, array $roles, array $copy, bool $e
     $role = $level === GUEST ? null : ($roles[$level] ?? 'ID ' . $level);
     $userId = '&user_id=' . $id . $originQuery;
     ?>
-    <li class="list-group-item d-grid gap-2">
+    <li class="list-group-item d-grid gap-2"<?= $isReturnTarget
+        ? ' id="user-directory-return" tabindex="-1" aria-labelledby="user-directory-name-' . $id . '"' : '' ?>>
         <div class="d-flex align-items-baseline gap-2 flex-wrap">
             <h3 class="h4 mb-0 text-break" id="user-directory-name-<?= $id ?>">
                 <?php if ($profile): ?>
@@ -151,7 +156,8 @@ function fourcmsUsersDirectoryRow(array $row, array $roles, array $copy, bool $e
     <?php
 }
 
-function fourcmsUsersView(array $filters, array $errors, array $rows, int $total, int $page, bool $editable, bool $profile): void
+function fourcmsUsersView(array $filters, array $errors, array $rows, int $total, int $page, bool $editable, bool $profile,
+    ?int $returnAccount): void
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -176,10 +182,12 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
     $limit = max(1, (int) $filters['limitnumber']);
     $lastPage = max(1, (int) ceil($total / $limit));
     $start = ($page - 1) * $limit + 1;
+    $returnFound = $returnAccount !== null && in_array($returnAccount, array_map('intval', array_column($rows, 'user_id')), true);
     ?>
     <div class="d-grid gap-3">
         <?php if ($errors !== []): ?>
-            <div class="alert alert-danger mb-0 text-break" role="alert">
+            <div class="alert alert-danger mb-0 text-break" role="alert"
+                 id="<?= $returnAccount === null ? 'user-directory-result' : 'user-directory-return' ?>" tabindex="-1">
                 <?php if (array_diff_key($errors, ['general' => true]) !== []): ?>
                     <p class="fw-semibold mb-1"><?= $escape($copy['review']) ?></p>
                 <?php endif; ?>
@@ -188,7 +196,7 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
                 </ul>
             </div>
         <?php endif; ?>
-        <form class="card" method="post" action="<?= fourcmsUsersHref('users.php?action=findusers') ?>" aria-labelledby="user-directory-search">
+        <form class="card" method="post" action="<?= fourcmsUsersHref('users.php?action=findusers#user-directory-result') ?>" aria-labelledby="user-directory-search">
             <?php fourcmsUsersToken(); ?>
             <div class="card-header">
                 <h2 class="card-title" id="user-directory-search"><?= $escape($lang['search']) ?></h2>
@@ -218,18 +226,21 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
             </div>
             <div class="card-footer d-flex gap-2 flex-wrap">
                 <button class="btn btn-primary" type="submit"><?= $escape($lang['search']) ?></button>
-                <a class="btn" href="<?= fourcmsUsersHref('users.php?action=modifyusers') ?>"><?= $escape($copy['clear']) ?></a>
+                <a class="btn" href="<?= fourcmsUsersHref('users.php?action=modifyusers#user-directory-result') ?>"><?= $escape($copy['clear']) ?></a>
             </div>
         </form>
 
+        <?php if ($errors === [] && $returnAccount !== null && !$returnFound): ?>
+            <p class="alert alert-info mb-0" id="user-directory-return" tabindex="-1"><?= $escape($copy['returned_account_missing']) ?></p>
+        <?php endif; ?>
         <?php if ($rows === [] && $errors === []): ?>
-            <p class="card card-body mb-0"><?= $escape($lang['no_search_results']) ?></p>
+            <p class="card card-body mb-0" id="user-directory-result" tabindex="-1"><?= $escape($lang['no_search_results']) ?></p>
         <?php elseif ($rows !== []): ?>
             <form class="card" method="post" action="<?= fourcmsUsersHref('users.php?action=removeuser') ?>" aria-labelledby="user-directory-result" data-fourcms-bulk>
                 <?php fourcmsUsersToken(); ?>
                 <?php fourcmsUsersDirectoryOriginFields($origin); ?>
                 <div class="card-header d-flex flex-wrap gap-2 justify-content-between">
-                    <h2 class="card-title" id="user-directory-result"><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
+                    <h2 class="card-title" id="user-directory-result" tabindex="-1"><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
                     <label class="form-check mb-0" hidden>
                         <input class="form-check-input" type="checkbox" data-fourcms-select-all>
                         <span class="form-check-label"><?= $escape($copy['select_all']) ?></span>
@@ -238,7 +249,7 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
                 </div>
                 <ul class="list-group list-group-flush" role="list">
                     <?php foreach ($rows as $row): ?>
-                        <?php fourcmsUsersDirectoryRow($row, $roles, $copy, $editable, $profile, $originQuery); ?>
+                        <?php fourcmsUsersDirectoryRow($row, $roles, $copy, $editable, $profile, $originQuery, (int) $row['user_id'] === $returnAccount); ?>
                     <?php endforeach; ?>
                 </ul>
             </form>
@@ -247,11 +258,11 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
         <?php if ($errors === [] && $lastPage > 1): ?>
             <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="<?= $escape($copy['pagination']) ?>">
                 <?php if ($page > 1): ?>
-                    <a class="btn" rel="prev" href="<?= fourcmsUsersHref(fourcmsUsersListRoute($filters, $page - 1)) ?>"><?= $escape($copy['previous']) ?></a>
+                    <a class="btn" rel="prev" href="<?= fourcmsUsersHref(fourcmsUsersListRoute($filters, $page - 1) . '#user-directory-result') ?>"><?= $escape($copy['previous']) ?></a>
                 <?php endif; ?>
                 <span class="px-2" aria-current="page"><?= $escape(sprintf($copy['page'], $page, $lastPage)) ?></span>
                 <?php if ($page < $lastPage): ?>
-                    <a class="btn" rel="next" href="<?= fourcmsUsersHref(fourcmsUsersListRoute($filters, $page + 1)) ?>"><?= $escape($lang['search_next_page']) ?></a>
+                    <a class="btn" rel="next" href="<?= fourcmsUsersHref(fourcmsUsersListRoute($filters, $page + 1) . '#user-directory-result') ?>"><?= $escape($lang['search_next_page']) ?></a>
                 <?php endif; ?>
             </nav>
         <?php endif; ?>

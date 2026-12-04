@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Account return and feedback focus
+
+The return from the editor uses the existing directory search reference and page and includes the account ID. The list resolves that ID against the results already visible on the page. A changed filter match, deleted account, expired search or empty results page still has a focusable notice. Search redirects, pagination and account form submissions use native fragments. Evidence is under `.local/evidence/directory-focus-*`.
+
 Lightbox return after removal or clearing
 
 A collection POST redirects to the last available page when needed and carries the explicit page size. The same visibility filter counts media before rendering and after a write. The scoped, one-time receipt is rendered between the toolbar and cards or immediately before the empty state. Collection failures place an alert there too. Existing checks determine which media can appear. Evidence is under `.local/evidence/lightbox-collection-feedback-*`.
