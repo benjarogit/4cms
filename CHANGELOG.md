@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Category editor visibility preview and guidance
+
+The category editor groups permissions by task and adds a colour accent to each named access level. The visibility preview takes the selected parent and category rule into account. It links to the rule and, where the parent limits access, to the parent editor in a new tab. Without scripts, the editor shows the saved visibility or the initial values. Invalid input in a new category asks the editor to review access.
+
+The category list help keeps its native disclosure and presents image counts, visibility and ordering as spaced topics. Each topic places its heading above its text on narrow screens.
+
+Chromium and Firefox covered the visibility preview, keyboard links, retained unsaved edits and the help panel in light and dark modes. The unenhanced DOM fixture covers saved visibility and invalid input for a new category. Physical touch devices and screen readers remain open. After backup, update the category view, script and stylesheet together.
+
 ### Category visibility and direct upload handoff
 
 The category tree shows the effective visibility derived from the same rules as the gallery. It marks restrictions inherited from an ancestor and displays the image count as a link to the filtered image list. Pending review remains a separate count. Visibility labels apply to the category itself. Compact counts share a minimum width, and the category notes use a native disclosure with a recognizable information icon.

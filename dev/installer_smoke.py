@@ -3089,7 +3089,7 @@ def check_categories(request, query, site, web, database, read_only):
     beta = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Category beta';"))
     child_form = add + f"&cat_parent_id={alpha}"
     status, inherited, _ = request(child_form)
-    require(status == 200 and re.search(r'name="auth_viewcat">\s*.*?<option value="3"\s+selected', inherited, re.DOTALL),
+    require(status == 200 and re.search(r'name="auth_viewcat"[^>]*>\s*.*?<option value="3"\s+selected', inherited, re.DOTALL),
             "The subcategory form did not inherit the parent's visibility setting.")
     require('id="category-details-heading"' in inherited and 'id="category-placement-heading"' in inherited
             and 'id="category-permissions-heading"' in inherited
@@ -3194,7 +3194,7 @@ def check_categories(request, query, site, web, database, read_only):
     require(status == 200 and re.search(r'name="auth_download"[^>]*>(?:(?!</select>).)*<option value="7" selected', custom, re.S),
             "The editor failed to select the stored custom permission.")
     status, nested, _ = request(add + f"&cat_parent_id={child}")
-    require(status == 200 and re.search(r'name="auth_download" required>\s*<option value="" selected', nested),
+    require(status == 200 and re.search(r'name="auth_download"[^>]* required[^>]*>\s*<option value="" selected', nested),
             "An unsupported inherited permission needs an explicit choice.")
     post("updatecat", fields | {"cat_id": str(child), "cat_name": "Renamed child", "cat_parent_id": str(alpha),
                                "cat_hits": "0", "cat_position": "keep", "auth_viewcat": "3", "auth_download": "7"},

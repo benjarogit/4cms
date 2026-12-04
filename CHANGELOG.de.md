@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Sichtbarkeitsvorschau und Hinweise für Kategorien
+
+Der Kategorieeditor gruppiert die Berechtigungen nach Aufgabe und markiert die beschrifteten Zugriffsstufen farblich. Die Sichtbarkeitsvorschau berücksichtigt die gewählte Oberkategorie und die Regel der Kategorie. Sie führt zum zugehörigen Feld und bei einer Einschränkung zur Oberkategorie in einem neuen Tab. Ohne Skript zeigt der Editor den gespeicherten Stand oder die Startwerte. Bei einer fehlerhaften Neuanlage fordert die Anzeige zur Prüfung des Zugriffs auf.
+
+Die Hinweise zur Kategorieübersicht bleiben aufklappbar und gliedern Bildbestand, Sichtbarkeit und Reihenfolge mit mehr Abstand. Auf schmalen Bildschirmen steht jede Überschrift über ihrem Text.
+
+Chromium und Firefox prüften Sichtbarkeitsvorschau, Tastaturlinks, erhaltene ungespeicherte Eingaben und die Hinweise im hellen und dunklen Design. Die DOM-Prüfung ohne Skript deckt den gespeicherten Stand und ungültige Eingaben bei einer neuen Kategorie ab. Echte Touchgeräte und Screenreader bleiben offen. Nach einer Sicherung Kategorieansicht, Skript und Stylesheet gemeinsam aktualisieren.
+
 ### Sichtbarkeit von Kategorien und direkter Einstieg zum Upload
 
 Der Kategoriebaum zeigt die wirksame Sichtbarkeit nach denselben Regeln wie die Galerie. Einschränkungen aus einer Oberkategorie sind gekennzeichnet. Die Bildzahl führt als Link zur gefilterten Bildliste. Offene Freigaben stehen separat. Die Angaben zur Sichtbarkeit beziehen sich auf die Kategorie selbst. Die Bildzähler haben eine gemeinsame Mindestbreite. Ein Info-Symbol kennzeichnet die aufklappbaren Kategoriehinweise.

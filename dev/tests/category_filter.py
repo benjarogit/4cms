@@ -48,15 +48,16 @@ foreach (explode(' ', 'main_category at_beginning at_end after field_category_na
 }
 $parent = 1;
 foreach ([14 => 'Nord', 15 => 'Tal', 16 => 'Fluss', 17 => 'Ufer', 18 => 'Wege'] as $id => $name) {
-    $rows[$id] = ['cat_name' => $name, 'cat_parent_id' => $parent];
+    $rows[$id] = ['cat_name' => $name, 'cat_parent_id' => $parent, 'auth_viewcat' => AUTH_ALL];
     $children[$parent][] = $id;
     $parent = $id;
 }
 for ($id = 20; $id < 65; $id++) {
-    $rows[$id] = ['cat_name' => str_repeat('Lang', 30), 'cat_parent_id' => 0];
+    $rows[$id] = ['cat_name' => str_repeat('Lang', 30), 'cat_parent_id' => 0, 'auth_viewcat' => AUTH_ALL];
     $children[0][] = $id;
 }
 $rows[2]['auth_download'] = 7;
+$rows[1]['auth_viewcat'] = AUTH_USER;
 fourcmsCategoryForm($rows, $children, [
     'auth_download' => 7, 'auth_viewcat' => AUTH_ADMIN, 'auth_vote' => AUTH_ALL,
     'cat_id' => 2, 'cat_name' => 'Wege', 'cat_description' => '', 'cat_hits' => 0,
@@ -253,6 +254,21 @@ const submitted = new FormData(form);
 check(submitted.get('auth_download') === '7' && submitted.get('auth_viewcat') === '9'
     && submitted.get('auth_vote') === '0' && submitted.get('auth_upload') === '2',
     'Editing must retain mixed permissions including the stored custom value');
+const preview = form.querySelector('[data-visibility-preview]');
+const access = form.elements.auth_viewcat;
+const limit = preview.querySelector('[data-visibility-limited]');
+const badge = preview.querySelector('.fourcms-category-visibility');
+const parentEditor = preview.querySelector('[data-visibility-parent]');
+check(badge.textContent === 'Zugriff prüfen', 'An invalid parent produced a definite preview');
+form.elements.cat_parent_id.dispatchEvent(new Event('change'));
+check(badge.textContent === 'Nur Administration' && limit.hidden, 'The stricter local setting determines visibility');
+const adminTone = getComputedStyle(access).borderInlineStartColor;
+access.value = '0';
+access.dispatchEvent(new Event('change'));
+check(badge.textContent === 'Nur angemeldet' && !limit.hidden, 'The parent restriction was lost');
+check(adminTone !== getComputedStyle(access).borderInlineStartColor, 'Permission colors were not updated');
+check(parentEditor.getAttribute('href').endsWith('cat_id=1') && !parentEditor.hidden && parentEditor.target === '_blank',
+    'The preview does not link to the limiting parent');
 check(form.elements.auth_extra.closest('fieldset').querySelector('legend').textContent === 'Weitere Rechte',
     'Unmapped permission has no fallback group');
 check(form.elements.cat_hits.value === '0', 'Editable counter was lost');
@@ -303,6 +319,9 @@ for (const [id, expected] of [['0','last'], ['1','keep'], ['12','first']]) {
     check(results.children.length === 1, 'Inexact ID');
     results.firstChild.click();
     check(posted() === id && position.value === expected, 'Sibling position lost');
+    check(badge.textContent === (id === '1' ? 'Nur angemeldet' : 'Öffentlich')
+        && limit.hidden === (id !== '1'), 'The preview retained an old parent restriction');
+    check(parentEditor.hidden === (id !== '1'), 'The preview retained an old editor link');
 }
 toggle.click();
 select.value = '10';
@@ -319,9 +338,19 @@ setTimeout(() => {
 FALLBACK = r"""
 const select = document.querySelector('#category-cat_parent_id');
 if (select.checkVisibility() && select.value === '1' && select.labels.length &&
+    document.querySelector('.fourcms-category-permission-caption').textContent === 'Gespeicherte Sichtbarkeit' &&
+    document.querySelector('[data-visibility-preview] .fourcms-category-visibility').textContent === 'Nur angemeldet' &&
+    document.querySelector('[data-visibility-parent]').getAttribute('href').endsWith('cat_id=1') &&
     !document.querySelector('#category-parent-toggle').checkVisibility()) {
     parent.document.body.dataset.result = 'passed';
 }
+"""
+
+INVALID_NEW_CATEGORY = EDITOR.rsplit("\nfourcmsCategoryForm", 1)[0] + r"""
+fourcmsCategoryForm($rows, $children, [
+    'cat_id' => 0, 'cat_name' => 'Neue Kategorie', 'cat_description' => '',
+    'cat_parent_id' => 0, 'cat_position' => 'last', 'auth_viewcat' => AUTH_ALL,
+], false, ['auth_viewcat' => 'Bitte prüfen']);
 """
 
 
@@ -387,3 +416,11 @@ if __name__ == "__main__":
     """, enhance=False)
     exercise("placement", EDITOR, PLACEMENT)
     exercise("native placement", EDITOR, FALLBACK, enhance=False)
+    exercise("native invalid visibility", INVALID_NEW_CATEGORY, r"""
+        const preview = document.querySelector('[data-visibility-preview]');
+        if (document.querySelector('#category-auth_viewcat').value === '' &&
+            preview.querySelector('.fourcms-category-visibility').textContent === 'Zugriff prüfen' &&
+            preview.querySelector('[data-visibility-parent]').hidden) {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """, enhance=False)

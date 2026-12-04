@@ -29,12 +29,57 @@ if (categoryForm) {
     });
     syncPositions();
     const refreshPicker = enableParentPicker(parent);
+    const refreshVisibility = enableCategoryVisibility(categoryForm, parent);
+    const permissions = categoryForm.querySelectorAll("select[data-category-access]");
+    const syncAccessColor = field => {
+        field.dataset.categoryAccess = field.selectedOptions[0]?.dataset.accessKind ?? "review";
+    };
+    for (const field of permissions) field.addEventListener("change", () => syncAccessColor(field));
     // History traversal can restore form values after pageshow without a change event.
     window.addEventListener("pageshow", () => setTimeout(() => {
         activeParent = parent.value;
         syncPositions();
         refreshPicker?.();
+        refreshVisibility?.();
+        permissions.forEach(syncAccessColor);
     }, 0));
+}
+
+function enableCategoryVisibility(form, parent) {
+    const preview = form.querySelector("[data-visibility-preview]");
+    const categoryAccess = form.elements.namedItem("auth_viewcat");
+    if (!preview || !categoryAccess) return;
+    const names = JSON.parse(preview.dataset.visibilityPreview);
+    const caption = preview.querySelector(".fourcms-category-permission-caption");
+    const badge = preview.querySelector(".fourcms-category-visibility");
+    const limited = preview.querySelector("[data-visibility-limited]");
+    const parentLink = preview.querySelector("[data-visibility-parent]");
+    const rootLevel = Number(preview.dataset.rootLevel);
+    let parentConfirmed = !parent.hasAttribute("aria-invalid");
+    caption.textContent = preview.dataset.previewLabel;
+
+    function update() {
+        const local = categoryAccess.value;
+        const selectedParent = parent.selectedOptions[0];
+        const inherited = parent.value === "0" ? rootLevel : Number(selectedParent?.dataset.viewLevel);
+        const valid = parentConfirmed && local !== "" && Number.isInteger(inherited) && Number.isInteger(Number(local));
+        const effective = valid ? Math.max(inherited, Number(local)) : null;
+        badge.textContent = names[effective] ?? preview.dataset.unknown;
+        badge.classList.toggle("fourcms-category-restricted", effective !== rootLevel);
+        limited.hidden = !valid || inherited <= Number(local);
+        const parentUrl = selectedParent?.dataset.parentEditor;
+        parentLink.hidden = limited.hidden || !parentUrl;
+        if (parentLink.hidden) parentLink.removeAttribute("href");
+        else parentLink.href = parentUrl;
+    }
+
+    parent.addEventListener("change", () => {
+        parentConfirmed = true;
+        update();
+    });
+    categoryAccess.addEventListener("change", update);
+    update();
+    return update;
 }
 
 document.querySelector(".fourcms-categories")?.addEventListener("keydown", (event) => {
@@ -146,7 +191,7 @@ function enableParentPicker(select) {
     results.addEventListener("click", event => {
         const choice = event.target.closest("button[data-id]");
         if (!choice) return;
-        if (select.value !== choice.dataset.id) {
+        if (select.value !== choice.dataset.id || select.hasAttribute("aria-invalid")) {
             select.value = choice.dataset.id;
             select.dispatchEvent(new Event("change", {bubbles: true}));
         }

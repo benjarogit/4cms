@@ -18,6 +18,8 @@ The category hierarchy combines WoltLab ACP handles with CrozzTube’s separatio
 
 Review every public and ACP screen from the visitor’s or editor’s perspective. Make the title and current scope, result or state, and primary next action apparent at a glance. Align comparable information across entries. Keep secondary actions with their entries and reachable by keyboard and on narrow screens. Compare the rendered screen before and after changes in populated, empty and restricted states.
 
+Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
+
 **Long names and compact Lightbox actions in the gallery**
 
 Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.
@@ -40,7 +42,7 @@ Open Add images from the row menu, editor or creation receipt to preselect that 
 
 **Category editor · permission groups**
 
-Review the permission groups in the individual category editor. Surface semantic distinctions with both text and colour. Check the relationship between local settings, inherited restrictions and the resulting gallery visibility in light and dark themes.
+The category editor groups permissions by task and adds a colour accent to each named access level. The visibility preview takes the selected parent and category rule into account. It links to the rule and, where the parent limits access, to the parent editor in a new tab. Without scripts, the editor shows the saved visibility or the initial values. Invalid input in a new category asks the editor to review access.
 
 **Category placement and gallery views**
 

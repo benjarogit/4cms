@@ -18,6 +18,8 @@ Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP 
 
 Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktueller Umfang, Ergebnis oder Zustand sowie die wichtigste nächste Aktion müssen auf den ersten Blick erkennbar sein. Lege Vergleichsinformationen an einheitliche Stellen. Ordne Nebenaktionen dem betroffenen Eintrag zu und halte sie bei Tastaturbedienung und auf schmalen Bildschirmen erreichbar. Prüfe die tatsächliche Darstellung vor und nach Änderungen in befüllten, leeren und eingeschränkten Zuständen.
 
+Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich für freie Beschreibungen, beschriftete Auswahlen für klar unterscheidbare Werte und Schieberegler für begrenzte Bereiche, in denen eine ungefähre Wahl genügt. Wenn Genauigkeit wichtig ist, ein direktes Eingabefeld anbieten. Statustexte sichtbar halten, wenn Farben oder Symbole eine Bedeutung tragen.
+
 **Lange Namen und kompakte Lightbox-Aktionen in der Galerie**
 
 Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.
@@ -40,7 +42,7 @@ Der Kategoriebaum zeigt die wirksame Sichtbarkeit nach denselben Regeln wie die 
 
 **Kategorie bearbeiten · Berechtigungsgruppen**
 
-Die Berechtigungsgruppen der einzelnen Kategorie prüfen. Unterschiede durch Text und Farbe erkennbar machen. Das Zusammenspiel aus eigenen Einstellungen, geerbten Einschränkungen und tatsächlicher Sichtbarkeit in der Galerie im hellen und dunklen Design prüfen.
+Der Kategorieeditor gruppiert die Berechtigungen nach Aufgabe und markiert die beschrifteten Zugriffsstufen farblich. Die Sichtbarkeitsvorschau berücksichtigt die gewählte Oberkategorie und die Regel der Kategorie. Sie führt zum zugehörigen Feld und bei einer Einschränkung zur Oberkategorie in einem neuen Tab. Ohne Skript zeigt der Editor den gespeicherten Stand oder die Startwerte. Bei einer fehlerhaften Neuanlage fordert die Anzeige zur Prüfung des Zugriffs auf.
 
 **Kategorien verschachteln und Galerieansichten wählen**
 
