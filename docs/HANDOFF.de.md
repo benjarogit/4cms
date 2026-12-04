@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Pfeile und aktive Vorschau im Startseiten-Slider
+
+Die Pfeile verwenden die vorhandenen übersetzten Schaltflächennamen. Die gesamte Schaltfläche bleibt anklickbar. Die ausgewählte Bildvorschau hat eine dezente Fläche und eine Markierung. Der Fokusrahmen folgt der Tastatur. Bei erzwungenen Farben verwendet die Markierung eine Systemfarbe. Ohne Skripte führt die anfängliche Vorschau weiterhin zum Bild. Startseitenvorlage und Galerie-Stylesheet gemeinsam aktualisieren.
+
+Browser-Nachweise · `.local/evidence/spotlight-controls-{chromium,firefox}-verified.log` und `spotlight-controls-navigation-run2.log`. Die öffentliche Galerieprüfung bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. HTTP-Nachweise · `spotlight-controls-php{84,85,86}.log`. Screenreader und echte Touchgeräte bleiben offen.
+
 Navigationspfade und Navigationseinstellungen im ACP
 
 Das ACP nutzt einen benannten, geordneten Pfad und markiert die aktuelle Seite. Eine bestehende Kategorie zeigt ihren gespeicherten Namen und ihr Oberalbum auch dann, wenn eine Validierung den Entwurf erneut anzeigt. Beim Anlegen oder Löschen einer Kategorie bleiben die übergeordneten Datensätze verlinkt. Der Bildeditor verlinkt die Bildliste. Beim Löschen führt der Pfad zur selben gefilterten Suche wie „Abbrechen“. Das Trennzeichenfeld fehlt im Formular und in der Suche. Übermittelt ein altes Formular das Feld trotzdem, lehnt der Server die Anfrage vor dem Speichern ab. Der gespeicherte Wert bleibt für klassische Vorlagen erhalten.

@@ -2296,6 +2296,13 @@ html:has(.fourcms-search-dialog[open]) {
 }
 
 .fourcms-feature-controls button:hover { background: var(--gallery-mat); }
+.fourcms-feature-controls button[data-step] {
+    display: grid;
+    place-items: center;
+    padding: 0;
+}
+
+.fourcms-feature-controls button[data-step] > svg { pointer-events: none; }
 .fourcms-feature-controls .fourcms-feature-play { font-size: .875rem; }
 .fourcms-feature-time {
     position: absolute;
@@ -2347,6 +2354,7 @@ html:has(.fourcms-search-dialog[open]) {
     .fourcms-feature-picker { gap: .375rem; }
 
     .fourcms-feature-picker button {
+        position: relative;
         width: clamp(2.75rem, 5vw, 4.25rem);
         border: 1px solid var(--gallery-input-rule);
         border-radius: .375rem;
@@ -2354,8 +2362,18 @@ html:has(.fourcms-search-dialog[open]) {
     }
 
     .fourcms-feature-picker button[aria-current="true"] {
-        border-color: var(--gallery-ink);
-        outline: 1px solid var(--gallery-ink);
+        background: color-mix(in srgb, var(--gallery-action) 17%, var(--gallery-surface));
+    }
+
+    .fourcms-feature-picker button[aria-current="true"]::after {
+        content: "";
+        position: absolute;
+        inset-block-end: 1px;
+        width: 1rem;
+        height: 2px;
+        border-radius: 1rem;
+        background: var(--gallery-action);
+        pointer-events: none;
     }
 
     .fourcms-feature-picker button:focus-visible {
@@ -2376,7 +2394,10 @@ html:has(.fourcms-search-dialog[open]) {
 }
 
 @media (forced-colors: active) {
-    .fourcms-feature-picker button[aria-current="true"] { border-color: Highlight; }
+    .fourcms-feature-picker button[aria-current="true"]::after {
+        forced-color-adjust: none;
+        background: Highlight;
+    }
     .fourcms-feature-picker button::before { outline: 2px solid ButtonText; }
 }
 

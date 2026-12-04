@@ -14,8 +14,14 @@
       <template id="fourcms-feature-options">{fourcms_gallery_previews}</template>
       <div class="fourcms-feature-controls" hidden>
         <span role="status" aria-atomic="true"></span>
-        <button type="button" aria-label="{fourcms_gallery_previous}" data-step="-1">←</button>
-        <button type="button" aria-label="{fourcms_gallery_next}" data-step="1">→</button>
+        <button type="button" aria-label="{fourcms_gallery_previous}" data-step="-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <button type="button" aria-label="{fourcms_gallery_next}" data-step="1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
       </div>
     </section>
     {endif random_image}

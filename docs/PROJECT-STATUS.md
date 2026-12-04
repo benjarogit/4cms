@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Spotlight controls · Chromium and Firefox checked chevron alignment, the selected preview and independent keyboard focus, including forced colours at 918 pixels. The public gallery checkpoint passed on PHP 8.4.28, 8.5.13 and 8.6.0. Evidence in `.local/evidence/spotlight-controls-{chromium,firefox}-verified.log` and `spotlight-controls-php{84,85,86}.log`.
+
 - ACP breadcrumbs and navigation settings · Chromium and Firefox checked category ancestry, return links, settings and image details from 320 to 1440 pixels. The navigation form and finder no longer expose the category separator. HTTP checks on PHP 8.4.28, 8.5.13 and 8.6.0 reject a stale post and verify that the remaining pagination field saves. Browser evidence in `.local/evidence/acp-breadcrumbs-{chromium,firefox}-run2.log`. HTTP evidence in `acp-breadcrumbs-php{84,85,86}-run2.log`.
 
 - Automatic gallery breadcrumbs · Chromium and Firefox checked keyboard activation, current and ancestor links, long names and the narrow script-free view at widths from 320 to 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the gallery navigation and original return URLs. All 30 recognized controller inputs converged against the original archive and Git history. Evidence in `.local/evidence/gallery-breadcrumbs-browser-run2.log`, `gallery-breadcrumbs-php{84,85,86}-run4.log` and `gallery-breadcrumbs-history.log`.

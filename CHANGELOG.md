@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Spotlight navigation icons and active preview
+
+Previous and Next use centred chevrons with localized button names. On wide screens a subtle background and a short marker identify the active preview. Keyboard focus has its own ring, and the marker remains visible in forced-colour mode. Compact previews keep their existing position indicators.
+
+Update the gallery home template and stylesheet together after creating a backup. No database changes are required.
+
 ### Administration breadcrumbs and navigation settings
 
 Administration pages identify the current view in a named breadcrumb. Category editors, subcategory forms and category deletion confirmations link through the saved hierarchy. A rejected edit continues to identify the saved category and parent. The image editor names the record, and image deletion retains the filtered return to the image list.

@@ -120,7 +120,7 @@ Die Bewertungsrangliste bleibt aufklappbar. Jede Zeile zeigt die Bewertung und d
 
 **Startseite · Slider und Direktwahl**
 
-Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl, Fortschritt und Pfeile unter dem großen Motiv. PortWatch stellt den laufenden Status und die numerische Orientierung unmittelbar beim Inhalt dar. 4cms belässt die Steuerung direkt unter dem Motiv und zeigt auf breiten Ansichten das jeweilige Bild als Auswahlhilfe. Die Mobilansicht verwendet Punkte mit Positionsangabe. Hochformate und Querformate werden in der Direktwahl vollständig gezeigt.
+Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl, Fortschritt und Pfeile unter dem großen Motiv. PortWatch stellt den laufenden Status und die numerische Orientierung unmittelbar beim Inhalt dar. 4cms belässt die Steuerung direkt unter dem Motiv und zeigt auf breiten Ansichten das jeweilige Bild als Auswahlhilfe. Die Mobilansicht verwendet Punkte mit Positionsangabe. Hochformate und Querformate werden in der Direktwahl vollständig gezeigt. Die Pfeile sitzen mittig in ihren beschrifteten Schaltflächen. Hintergrund und Markierung kennzeichnen die aktive Vorschau, während der Fokusrahmen der Tastatur folgt. Der AnkerGames-Tab war bei diesem Detailabgleich nicht erreichbar.
 
 **Bildverwaltung · Liste, Raster und Filter**
 

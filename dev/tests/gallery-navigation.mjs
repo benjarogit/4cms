@@ -149,12 +149,33 @@ try {
         await page("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
         await expect("selected(" + index + ") && document.activeElement === choices[" + index + "]");
     }
+    await page("Emulation.setDeviceMetricsOverride", { width: 918, height: 900, deviceScaleFactor: 1, mobile: false });
+    for (const features of [[], [{ name: "forced-colors", value: "active" }]]) {
+        await page("Emulation.setEmulatedMedia", { features });
+        await evaluate("choices[0].focus()");
+        for (const type of ["keyDown", "keyUp"]) {
+            await page("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+        }
+        await expect(`selected(0) && document.activeElement === choices[1]
+            && choices[1].matches(':focus-visible') && !choices[0].matches(':focus-visible')
+            && getComputedStyle(choices[0], '::after').content === '""'
+            && getComputedStyle(choices[1], '::after').content === 'none'`);
+    }
+    await page("Emulation.setEmulatedMedia", { features: [] });
     for (const width of [320, 512, 768, 918, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
         await expect(`(() => {
             const buttons = [...controls.querySelectorAll('button')];
             controls.scrollIntoView({block: 'center'});
             const top = bounds(controls).top;
+            for (const step of controls.querySelectorAll('button[data-step]')) {
+                const icon = step.querySelector('svg[aria-hidden="true"][focusable="false"]');
+                if (!icon || !step.getAttribute('aria-label') || step.textContent.trim()) return false;
+                const glyph = bounds(icon);
+                const target = bounds(step);
+                if (Math.abs(glyph.left + glyph.width / 2 - target.left - target.width / 2) > 1
+                    || Math.abs(glyph.top + glyph.height / 2 - target.top - target.height / 2) > 1) return false;
+            }
             for (const choice of choices) {
                 const canvas = choice.querySelector('canvas');
                 const visible = getComputedStyle(canvas).display !== 'none';
@@ -188,6 +209,13 @@ try {
             controls.querySelector('[data-step="-1"]').click();
             if (!selected(5)) return false;
             choices[0].click();
+            if (innerWidth >= 768) {
+                const active = getComputedStyle(choices[0]);
+                const inactive = getComputedStyle(choices[1]);
+                if (active.backgroundColor === inactive.backgroundColor || active.borderColor !== inactive.borderColor
+                    || getComputedStyle(choices[0], '::after').content !== '""'
+                    || getComputedStyle(choices[1], '::after').content !== 'none') return false;
+            }
             return document.documentElement.scrollWidth <= innerWidth && buttons.every(button => {
                 const box = bounds(button);
                 return box.width >= 24 && box.height >= 24

@@ -120,7 +120,7 @@ AnkerGames links its home shelves to full lists. The public WoltLab Plugin-Store
 
 **Gallery home · slider and direct selection**
 
-In the supplied screenshot of AnkerGames’ home page, slide selection, progress and arrows sit below the main artwork. PortWatch places its current status and numeric context next to the content. The 4cms controls sit directly below the artwork and show each slide’s preview on wider screens. The narrow layout uses dots with a position counter. The direct selectors retain the full portrait and landscape artwork.
+In the supplied screenshot of AnkerGames’ home page, slide selection, progress and arrows sit below the main artwork. PortWatch places its current status and numeric context next to the content. The 4cms controls sit directly below the artwork and show each slide’s preview on wider screens. The narrow layout uses dots with a position counter. The direct selectors retain the full portrait and landscape artwork. Centred chevrons retain labelled click targets. A tint and marker indicate the active preview, with keyboard focus shown separately. The AnkerGames tab was unavailable for this follow-up.
 
 **Image administration · list, grid and filters**
 

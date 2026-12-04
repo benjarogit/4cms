@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Spotlight navigation icons and active preview
+
+The Previous and Next chevrons use the existing localized button names and keep the full button as a hit target. A selected artwork preview has a tint and marker. The focus ring follows the keyboard target, and the marker uses a system colour in forced-colour mode. The script-free home still links the initial preview. Update the home template and gallery stylesheet together.
+
+Browser evidence · `.local/evidence/spotlight-controls-{chromium,firefox}-verified.log` and `spotlight-controls-navigation-run2.log`. Public gallery rendering passed on PHP 8.4.28, 8.5.13 and 8.6.0. HTTP evidence · `spotlight-controls-php{84,85,86}.log`. Screen readers and physical touch devices remain open.
+
 Administration breadcrumbs and navigation settings
 
 The ACP uses a named, ordered path and marks the active page. An existing category uses its saved name and parent even when validation returns a draft. The Add subcategory and category deletion paths include the enclosing record links. The image editor links to its image list, and deletion uses the same server-selected search as Cancel. The category separator is absent from both the page and the finder. Posts that still submit it are rejected before writes. The stored legacy value remains for classic templates.

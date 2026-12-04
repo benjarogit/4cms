@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Pfeile und aktive Vorschau im Startseiten-Slider
+
+„Vorheriges Bild“ und „Nächstes Bild“ verwenden mittig ausgerichtete Pfeil-Icons mit übersetzten Beschriftungen. Auf breiten Bildschirmen markieren eine dezente Hintergrundfläche und ein kurzer Strich die aktive Vorschau. Der Tastaturfokus hat einen eigenen Ring. Die Auswahlmarkierung bleibt auch im Modus für erzwungene Farben sichtbar. Die kompakte Ansicht behält ihre Positionspunkte.
+
+Nach einer Sicherung die Galerie-Startseitenvorlage und das Stylesheet gemeinsam aktualisieren. Die Datenbank braucht keine Änderung.
+
 ### Navigationspfade und Navigationseinstellungen im ACP
 
 Die Verwaltung kennzeichnet die aktuelle Ansicht in einem benannten Navigationspfad. Kategorie-Editor, Unterkategorie-Formular und Löschbestätigung verlinken die gespeicherte Hierarchie. Nach einer abgelehnten Änderung zeigt der Pfad weiterhin die gespeicherte Kategorie und ihr Oberalbum. Der Bildeditor nennt den Datensatz. Beim Löschen von Bildern führt der Pfad zur gefilterten Bildliste zurück.
