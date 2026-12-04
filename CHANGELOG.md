@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Retry after exceeding the server upload limit
+
+The ACP batch and image editor show a 413 page if PHP discards an oversized request. The batch link restores its size and starting category. The edit link restores the original image and list context when available. The modern gallery explains why contributors must choose files and enter image details again. The recovery pages use ordinary GET links, so authorization still applies to the destination. Update the image route, upload views and recovery module together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Submission feedback for image uploads
 
 The ACP image batch and the modern gallery upload show an inline status after browser validation. The status announces that the form is being sent and that the result will follow. The form keeps its ordinary submission, validation and receipt, including when JavaScript is disabled. Returning through browser history clears the live status. Update the upload forms and shared script together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

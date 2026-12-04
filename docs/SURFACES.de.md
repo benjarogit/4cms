@@ -84,6 +84,10 @@ Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen F
 
 Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
 
+**Bilder hochladen · Rückweg nach Überschreiten der Gesamtgröße**
+
+Stapel und Bildbearbeitung im ACP verlinken nach einer von PHP verworfenen Anfrage zum betroffenen Formular. In der Galerie berücksichtigt der Rücklink die Berechtigungen. Beide Seiten erklären die erneute Auswahl kleinerer Dateien und die erneute Eingabe. Das ACP verwendet seine Tabler-Farben, die Galerie die Gestaltung ihrer Wiederherstellungsseiten. Gleichartige Fehlerzustände in den ACP- und öffentlichen Referenzen sind noch zu prüfen.
+
 **Bilder hochladen · Absenden und Warten**
 
 Stapel im ACP und Upload in der Galerie zeigen die Rückmeldung bei der Absendeaktion. Die bestehende Formularübermittlung führt zum serverseitigen Beleg oder zu den Fehlerhinweisen. Beide Formulare rufen das alte ACP-Fortschrittsfenster nicht auf. Frühere Vergleiche der ACPs erfassten WoltLabs eigenständige Upload-Aktion und aufgabenbezogene Rückmeldungen in CrozzTube. Der direkte Vergleich des Wartestatus in beiden ACPs und den öffentlichen Referenzen AnkerGames und PortWatch ist offen.
@@ -345,6 +349,7 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ↳ admin/fourcms-admin-account.php  addusers saveusers updateuser
 ↳ admin/fourcms-admin-image-edit.php  updateimage
 ↳ admin/fourcms-admin-image-import.php  savenewimages
+↳ admin/fourcms-admin-upload-limit.php  saveimages updateimage
 ↳ admin/fourcms-admin-user-delete.php  deleteuser
 ↳ admin/fourcms-image-editor.php  updateimage
 ↳ admin/fourcms-image-queue.php  saveimages
@@ -410,11 +415,11 @@ admin/settings.php
   fourcms-admin-settings.php fourcms-admin-shell.php fourcms-admin-stats-view.php
   fourcms-admin-stats.php fourcms-admin-templates-view.php fourcms-admin-templates.js
   fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
-  fourcms-admin-user-delete-plan.php fourcms-admin-user-delete-view.php
-  fourcms-admin-user-delete-writer.php fourcms-admin-user-delete.php fourcms-admin-users-view.php
-  fourcms-admin-users.php fourcms-admin.css fourcms-admin.js fourcms-image-editor.php
-  fourcms-image-queue.css fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css
-  fourcms-tabler.min.css
+  fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
+  fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
+  fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
+  fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css
+  fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css fourcms-tabler.min.css
 
 = admin/
   browserSniffer.js calendar.js cpstyle.css

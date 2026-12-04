@@ -178,7 +178,7 @@ function fourcmsImageCreateRender(
     string $ticket = '',
     ?int $destination = null,
 ): never {
-    global $lang, $site_sess, $l;
+    global $lang, $site_sess, $l, $config;
     $escape = 'fourcmsAdminEscape';
     $edit = fourcmsImageEditViewCopy();
     $copy = fourcmsImageCreateViewCopy();
@@ -251,8 +251,14 @@ function fourcmsImageCreateRender(
             <?php if ($errors !== [] || $results !== []): ?>
                 <p class="alert alert-info mb-0" role="status"><?= $escape($copy['reselect']) ?></p>
             <?php endif; ?>
+            <?php
+                $saveRoute = 'images.php?' . http_build_query([
+                    'action' => 'saveimages', 'retry_count' => $count, 'retry_category' => $destination,
+                    'upload_lang' => $config['language_dir'],
+                ], '', '&', PHP_QUERY_RFC3986);
+            ?>
             <form class="fourcms-image-edit-stack" method="post" enctype="multipart/form-data"
-                action="<?= fourcmsImagesHref('images.php?action=saveimages') ?>" data-image-create-batch>
+                action="<?= fourcmsImagesHref($saveRoute) ?>" data-image-create-batch>
                 <?php fourcmsImagesToken(); ?>
                 <input type="hidden" name="num_newimages" value="<?= $count ?>">
                 <input type="hidden" name="batch_ticket" value="<?= $escape($ticket) ?>">

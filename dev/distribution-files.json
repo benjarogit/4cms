@@ -128,6 +128,8 @@
     "dev/patches/fourcms-admin-users-view.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-users.php": "suite-component",
     "dev/patches/fourcms-admin-users.php.json": "patch-manifest",
+    "dev/patches/fourcms-admin-upload-limit.php": "suite-component",
+    "dev/patches/fourcms-admin-upload-limit.php.json": "patch-manifest",
     "dev/patches/fourcms-admin.css": "suite-component",
     "dev/patches/fourcms-admin.css.json": "patch-manifest",
     "dev/patches/fourcms-admin.js": "suite-component",

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Upload-Limit und erneuter Versuch im ACP und in der Galerie
+
+Das ACP behandelt ausschließlich POST-Anfragen an `saveimages` und `updateimage`, deren bekannte Länge ein positives PHP-Limit `post_max_size` übersteigt und deren geparste Felder und Dateien leer sind. Es beantwortet sie vor dem ACP-Einstieg mit 413 und gibt einen relativen, begrenzten GET-Rücklink aus. Normale Übermittlungen und der Aufruf des Rückziels durchlaufen die vorhandenen ACP-Prüfungen. Angaben in der Anfrage erhalten Anzahl, Kategorie oder Bildkennung. Ohne Sitzungscookies kann eine erneute Anmeldung erforderlich sein, weil der ACP-Rücklink keine Sitzungskennung aus der URL übernimmt. Der Rücklink der modernen Galerie berücksichtigt weiterhin die Berechtigungen. Verwirft ein Webserver oder Proxy die Anfrage, bevor PHP läuft, bestimmt er seine eigene Fehlerseite.
+
 Rückmeldung beim Absenden von Bildern
 
 Die Stapelanlage im ACP und der Upload der modernen Galerie laden `templates/fourcms-upload-status.js`. Das Skript befüllt die vorhandene Statusregion, sobald die Formularprüfung des Browsers das Absenden zulässt. Der Browser übermittelt die ursprüngliche Multipart-Anfrage. Der Server bestimmt weiterhin das Prüfergebnis, den Stapelbeleg oder den Moderationsstatus. Bei der Rückkehr aus dem Browsercache ist die Statusregion wieder leer. Beide heutigen Formulare haben keinen Aufruf des alten Fortschrittsfensters. Nachweise unter `.local/evidence/upload-status-*`.

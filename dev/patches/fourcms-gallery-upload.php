@@ -20,7 +20,8 @@ function fourcmsGalleryUploadLabels(): array
     global $config, $lang;
     $keys = ['file_label', 'url_label', 'source_help', 'retry_files', 'metadata_label', 'optional',
         'keywords_hint', 'no_categories', 'invalid_url', 'too_large', 'pending', 'published', 'saved',
-        'view_image', 'again', 'category_unavailable', 'collision', 'too_long', 'uncertain', 'review_help', 'submitting'];
+        'view_image', 'again', 'category_unavailable', 'collision', 'too_long', 'uncertain', 'review_help', 'submitting',
+        'limit_title', 'limit_retry', 'limit_help'];
     $labels = match ($config['language_dir']) {
         'deutsch' => ['Datei auswählen', 'Medien-URL', 'Wähle eine lokale Datei oder gib eine HTTP(S)-Adresse ein.',
             'Wähle lokale Dateien nach einem Fehler erneut aus.', 'Bilddaten', 'optional', 'Trenne Stichwörter durch Kommas.',
@@ -31,7 +32,8 @@ function fourcmsGalleryUploadLabels(): array
             'Eine Datei mit diesem Namen ist bereits vorhanden.', 'Bildname, Beschreibung, Stichwörter oder Adresse sind zu lang.',
             'Der Server konnte den Upload nicht bestätigen. Prüfe zuerst die Galerie oder frage die Verwaltung, bevor du es erneut versuchst.',
             'Ein Administrator prüft die Einreichung. Nach einer Freigabe gelten die Sichtbarkeitsregeln der Kategorie.',
-            'Bild wird übermittelt. Das Ergebnis erscheint auf der nächsten Seite.'],
+            'Bild wird übermittelt. Das Ergebnis erscheint auf der nächsten Seite.',
+            'Upload zu groß', 'Zurück zum Upload', 'Wähle kleinere Dateien und gib die Bilddaten erneut ein.'],
         'spanish' => ['Seleccionar archivo', 'URL del archivo', 'Selecciona un archivo local o indica una dirección HTTP(S).',
             'Vuelve a seleccionar los archivos locales después de un error.', 'Datos de la imagen', 'opcional',
             'Separa las palabras clave con comas.', 'No se puede subir a ninguna categoría visible en este momento.',
@@ -42,7 +44,8 @@ function fourcmsGalleryUploadLabels(): array
             'Ya existe un archivo con ese nombre.', 'El título, la descripción, las palabras clave o una dirección son demasiado largos.',
             'El servidor no pudo confirmar la carga. Consulta la galería o pregunta a la administración antes de volver a intentarlo.',
             'Un administrador revisará el envío. Si se aprueba, se aplican las reglas de visibilidad de la categoría.',
-            'Enviando la imagen. El resultado aparecerá en la siguiente página.'],
+            'Enviando la imagen. El resultado aparecerá en la siguiente página.',
+            'Carga demasiado grande', 'Volver a la carga', 'Selecciona archivos más pequeños y vuelve a introducir los datos de la imagen.'],
         default => ['Choose a file', 'Media URL', 'Choose a local file or enter an HTTP(S) address.',
             'Choose local files again after an error.', 'Image details', 'optional', 'Separate keywords with commas.',
             'Uploads are currently unavailable in the visible categories.',
@@ -52,21 +55,22 @@ function fourcmsGalleryUploadLabels(): array
             'A file already uses that name.', 'The title, description, keywords or an address is too long.',
             'The server could not confirm the upload. Check the gallery or ask an administrator before trying again.',
             'An administrator will review your submission. If approved, it follows the category’s visibility rules.',
-            'Submitting the image. The result will appear on the next page.'],
+            'Submitting the image. The result will appear on the next page.',
+            'Upload too large', 'Back to upload', 'Choose smaller files and enter the image details again.'],
     };
     return array_combine($keys, $labels) + ['keywords_label' => $lang['keywords']];
 }
 
 function fourcmsGalleryUploadTooLarge(int $category): never
 {
-    global $config, $lang, $site_sess;
+    global $config, $site_sess;
     $locale = match ($config['language_dir']) {
         'deutsch' => 'de',
         'spanish' => 'es',
         default => 'en',
     };
-    $title = fourcmsUploadEscape($lang['user_upload']);
-    $message = fourcmsUploadEscape(fourcmsGalleryUploadLabels()['too_large']);
+    $copy = fourcmsGalleryUploadLabels();
+    $title = fourcmsUploadEscape($copy['limit_title']);
     $url = $site_sess->url(ROOT_PATH . 'member.php?action=uploadform'
         . ($category > 0 && fourcmsGalleryCanUpload($category) ? '&amp;' . URL_CAT_ID . '=' . $category : ''));
     http_response_code(413);
@@ -74,8 +78,9 @@ function fourcmsGalleryUploadTooLarge(int $category): never
     echo '<!doctype html><html lang="', $locale, '"', fourcmsMemberThemeAttribute(), '><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<title>', $title, '</title><link rel="stylesheet" href="templates/default_960px/fourcms-gallery.css">',
-        '<body class="fourcms-recovery"><main class="fourcms-recovery-main"><h1>', $title, '</h1><p>', $message,
-        '</p><p><a href="', $url, '">', $title, '</a></p></main></body></html>';
+        '<body class="fourcms-recovery"><main class="fourcms-recovery-main"><h1>', $title, '</h1><p>',
+        fourcmsUploadEscape($copy['too_large']), ' ', fourcmsUploadEscape($copy['limit_help']),
+        '</p><p><a href="', $url, '">', fourcmsUploadEscape($copy['limit_retry']), '</a></p></main></body></html>';
     exit;
 }
 

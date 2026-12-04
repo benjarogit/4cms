@@ -178,7 +178,12 @@ function fourcmsImageEditRender(
                 </ul>
             </div>
         <?php endif; ?>
-        <form class="fourcms-image-edit-form" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref(fourcmsImagesActionRoute('updateimage', $source)) ?>">
+        <?php
+            $saveRoute = fourcmsImagesActionRoute('updateimage', $source) . '&' . http_build_query([
+                'retry_image' => $id, 'upload_lang' => $config['language_dir'],
+            ], '', '&', PHP_QUERY_RFC3986);
+        ?>
+        <form class="fourcms-image-edit-form" method="post" enctype="multipart/form-data" action="<?= fourcmsImagesHref($saveRoute) ?>">
             <?php fourcmsImagesToken(); ?>
             <input type="hidden" name="image_id" value="<?= $id ?>">
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">

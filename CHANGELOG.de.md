@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Erneuter Versuch nach Überschreiten des Upload-Limits
+
+Die Stapelanlage und Bildbearbeitung im ACP zeigen eine 413-Seite, wenn PHP eine zu große Anfrage verwirft. Der Rücklink zur Stapelanlage übernimmt Anzahl und Startkategorie. In der Bildbearbeitung führt er zum selben Bild und berücksichtigt den bisherigen Listenkontext, solange er verfügbar ist. Die moderne Galerie erklärt, dass Dateiauswahl und Bilddaten erneut eingegeben werden müssen. Die Rücklinks öffnen reguläre Seiten mit den dort geltenden Zugriffsprüfungen. Bildroute, Upload-Ansichten und Fehlermodul gemeinsam aktualisieren. Es ist keine Datenbankänderung erforderlich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Rückmeldung beim Absenden von Bildern
 
 Die Stapelanlage im ACP und der Upload der modernen Galerie melden nach der Formularprüfung durch den Browser, dass das Formular übermittelt wird und das Ergebnis folgt. Das Formular verwendet weiterhin seine reguläre Übermittlung, Prüfung und Ergebnisanzeige, auch bei deaktiviertem JavaScript. Bei der Rückkehr über den Browserverlauf verschwindet die Statusmeldung. Upload-Formulare und gemeinsames Skript zusammen aktualisieren. Das Datenbankschema bleibt gleich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

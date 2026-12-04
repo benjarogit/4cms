@@ -1712,24 +1712,48 @@ def check_public_lightbox(request, query, password):
               " DELETE FROM fixture_users WHERE user_id=1816;")
 
 
-def check_upload_notice_palette(web):
+def check_upload_limit_notices(web):
     # Exercise Apache itself. PHP 8.6's development server rejects the request
     # before the gallery runs. Generate the body inside the disposable fixture.
     limit = int(execute(["docker", "exec", web, "php", "-r", "echo ini_parse_quantity(ini_get('post_max_size'));"]))
     require(0 < limit <= 16 * 1024 * 1024, "Unexpected fixture POST limit.")
+    multipart_prefix = '--fourcms-fixture\r\nContent-Disposition: form-data; name="file"; filename="fixture.png"\r\n\r\n'
+    multipart_suffix = '\r\n--fourcms-fixture--\r\n'
     script = r"""
-        head -c "$1" /dev/zero | curl --silent --show-error --max-time 15 --noproxy '*' \
+        { printf '%s' "$3"; head -c "$1" /dev/zero; printf '%s' "$4"; } |
+        curl --silent --show-error --max-time 15 --noproxy '*' \
             --connect-to 4cms.localhost:8411:127.0.0.1:80 --header 'Expect:' \
+            --header 'Content-Type: multipart/form-data; boundary=fourcms-fixture' \
             --cookie fourcms_gallery_palette=dark --data-binary @- \
             --write-out '\n%{http_code} %header{cache-control}' \
-            'http://4cms.localhost:8411/member.php?action=uploadimage&l=deutsch'
+            "http://4cms.localhost:8411$2"
     """
-    output = execute(["docker", "exec", web, "sh", "-ec", script, "upload", str(limit + 1)])
-    body, status = output.rsplit("\n", 1)
+
+    def upload(route):
+        payload = limit + 1 - len(multipart_prefix) - len(multipart_suffix)
+        response = execute(["docker", "exec", web, "sh", "-ec", script, "upload",
+                            str(payload), route, multipart_prefix, multipart_suffix])
+        return response.rsplit("\n", 1)
+
+    body, status = upload("/member.php?action=uploadimage&l=deutsch")
     require(status == "413 no-store" and '<html lang="de" data-gallery-theme="dark">' in body
-            and 'class="fourcms-recovery-main"' in body and "<script" not in body,
+            and 'class="fourcms-recovery-main"' in body and "<script" not in body
+            and 'Wähle kleinere Dateien' in body and 'Zurück zum Upload' in body,
             f"Apache upload notice failed with {status!r}.")
-    print("Apache returned the script-free dark upload notice with HTTP 413.")
+
+    body, status = upload("/admin/images.php?action=saveimages&retry_count=3&retry_category=81&upload_lang=deutsch")
+    require(status == "413 no-store" and '<html lang="de">' in body and 'Upload zu groß' in body
+            and 'images.php?action=addimages&amp;num_newimages=3&amp;cat_id=81&amp;l=deutsch' in body
+            and 'class="fourcms-acp-sidebar"' not in body and '<form' not in body,
+            "Apache did not return a neutral batch retry page with the original context.")
+    body, status = upload("/admin/images.php?action=updateimage&retry_image=18&source[]=ignored&upload_lang=spanish")
+    require(status == "413 no-store" and '<html lang="es">' in body and 'Volver a la edición' in body
+            and 'images.php?action=editimage&amp;image_id=18&amp;l=spanish' in body and 'ignored' not in body,
+            "Apache did not preserve the image on retry or omit an invalid filter token.")
+    body, status = upload("/admin/images.php?action=deleteimage")
+    require(status.startswith("403 ") and 'CSRF check failed' in body,
+            "An oversized request for another action bypassed the ordinary request checks.")
+    print("Apache returned scoped 413 notices for gallery uploads and ACP batch and edit requests.")
     return limit
 
 
@@ -3302,7 +3326,8 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 "The direct creation form exceeded the supported batch size.")
         status, scoped, _ = request(form_route + "&cat_id=" + category)
         require(status == 200 and 'name="cat_id" value="1851"' in scoped
-                and scoped.count('<option value="1851" selected') == 2,
+                and scoped.count('<option value="1851" selected') == 2
+                and re.search(r'action="[^"]*action=saveimages&amp;retry_count=2&amp;retry_category=1851', scoped),
                 "The category shortcut did not preselect the destination for each image.")
         require(request(form_route + "&cat_id[]=1851")[0] == 404
                 and request(form_route + "&cat_id=999999")[0] == 404,
@@ -3917,7 +3942,8 @@ def check_published_image_edit(request, query, site, web, read_only):
             and 'image_name=Panorama' in linked_page.partition('<div class="fourcms-image-edit-actions">')[2],
             "The breadcrumb or cancellation lost the originating image search.")
     save_action = re.search(r'<form class="fourcms-image-edit-form"[^>]+action="([^"]+)"', linked_page)
-    require(save_action and "source=" in save_action[1], "The edit form did not retain the originating search.")
+    require(save_action and "source=" in save_action[1] and "retry_image=1911" in save_action[1],
+            "The edit form did not retain the originating search and image for upload errors.")
     linked_update = urljoin(route, html.unescape(save_action[1]))
     rejected = request(linked_update, inputs(linked_editor) | {"image_date": "2025-02-31"})
     require(rejected[0] == 422 and html.unescape(save_action[1]) in html.unescape(rejected[1]),
@@ -5825,7 +5851,10 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_public_account(request, admin_password)
-        upload_limit = check_upload_notice_palette(web)
+        upload_limit = check_upload_limit_notices(web)
+        require(request("/admin/images.php?action=saveimages&retry_count=3", {"image_name_1": "No token"})[0] == 403
+                and request("/admin/fourcms-admin-upload-limit.php")[0] == 404,
+                "The upload limit handler altered authorization for a normal request.")
         if read_only:
             config_contents = config_path.read_text(encoding="utf-8")
             require(config_contents.endswith("?>"), "Fixture config did not end with a PHP closing tag.")
@@ -6138,9 +6167,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
 
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
-        # Only the single warning from the deliberate one-byte excess is expected.
+        # Only the four warnings from the deliberately oversized requests are expected.
         expected = rf"PHP Warning:\s+PHP Request Startup: POST Content-Length of {upload_limit + 1} bytes exceeds the limit of {upload_limit} bytes in Unknown on line 0"
-        logs, removed = re.subn(expected, "", logs, count=1)
+        logs, removed = re.subn(expected, "", logs, count=4)
         print(f"Expected oversized POST diagnostics matched: {removed}")
         diagnostics = ("PHP Fatal error", "PHP Warning", "PHP Notice", "PHP Deprecated")
         observed = sorted(kind for kind in diagnostics if kind in logs)

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Upload limit and retry in the ACP and gallery
+
+The ACP handles only POSTs to `saveimages` and `updateimage` whose known content length exceeds a positive PHP `post_max_size` and whose parsed fields and files are empty. It returns a terminal 413 before the ACP bootstrap with a bounded relative GET link. Ordinary submissions and access to the retry destination go through the existing ACP checks. Request hints retain the batch size, category or image identity. A browser without session cookies may have to sign in again because the ACP recovery link omits URL-carried session identifiers. The modern gallery keeps its permission-aware retry link. A web server or proxy that rejects a request before PHP runs controls its own error page.
+
 Submission feedback for image uploads
 
 The ACP batch creation and modern gallery upload load `templates/fourcms-upload-status.js`. It fills the existing status region after native validation accepts a submission. The browser sends the original multipart request. The server still determines the validation result, batch receipt or moderation state. On a return from browser cache, the status region is empty again. The old progress window has no caller in either current form. Evidence under `.local/evidence/upload-status-*`.
