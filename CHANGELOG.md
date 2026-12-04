@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep search page size with the current results
+
+After changing the page size, the gallery opens the same search at its updated address and focuses the result controls. Reloading and returning from a media detail keep the result reference, page size and page. Two tabs with the same search can use different sizes. Forms from a replaced search continue to show the existing expiry notice. Update the search patch, template and compiled gallery stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the new album page size in the address
 
 After changing the number of items per page in an album, the gallery opens the updated address and focuses the media controls. If the previous page no longer exists, it opens the last available page. Media opened from the resized album retain the same page and size in their return link. Update the album patch, template and compiled gallery stylesheet together. [Verification](docs/PROJECT-STATUS.md)

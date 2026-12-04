@@ -302,6 +302,26 @@ def preview_rating(page, image_id):
     raise AssertionError(f"Expected a thumbnail card for fixture image {image_id}.")
 
 
+def resize_public_search(request, route, markup, jar, size, locale):
+    form = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', markup, re.S)
+    require(form, "The search did not provide its size form.")
+    token = FormValue("__csrf", form[0]).value
+    reference = FormValue("from_search_ref", form[0]).value
+    require(token and reference, "The search size form did not identify its result set.")
+    status, _, location = request(route, {
+        "setperpage": str(size), "show_result": "1", "from_search_ref": reference, "__csrf": token,
+    }, jar=jar, header="location")
+    updated = urlsplit(location)
+    require(status == 303 and updated.path == "/search.php" and updated.fragment == "fourcms-search-options"
+            and parse_qs(updated.query) == {
+                "show_result": ["1"], "from_search_size": [str(size)], "from_search_ref": [reference], "l": [locale],
+            }, "Applying a page size did not open the corresponding search address.")
+    status, page, _ = request(updated.path + "?" + updated.query, jar=jar)
+    require(status == 200 and 'id="fourcms-search-options" tabindex="-1"' in page,
+            "The resized search did not present its focusable controls.")
+    return page
+
+
 def check_public_search(request, query):
     jar = "/tmp/public-gallery-search.cookies"
     original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")
@@ -343,7 +363,7 @@ def check_public_search(request, query):
             "search_keywords": "coastalquery", "search_terms": "any", "search_fields": "all",
             "show_result": "1", "__csrf": token,
         }, jar=jar)
-        require(status == 200 and "<h1>Resultados de búsqueda</h1>" in results
+        require(status == 200 and '<h1 id="fourcms-search-heading">Resultados de búsqueda</h1>' in results
                 and 'class="fourcms-gallery-grid"' in results and "Harbour &amp; light" in results
                 and "Tidal flats" in results and "Restricted fixture image" not in results
                 and '<details class="fourcms-search-refine">' in results
@@ -359,10 +379,8 @@ def check_public_search(request, query):
         sizes = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', results, re.DOTALL)
         size_token = FormValue("__csrf", sizes[0]).value if sizes else None
         require(size_token, "The search page-size form did not have a CSRF token.")
-        status, first, _ = request(route, {
-            "setperpage": "1", "show_result": "1", "__csrf": size_token,
-        }, jar=jar)
-        require(status == 200 and 'aria-current="page">1' in first and 'amp;l=spanish&amp;page=2" rel="next"' in first,
+        first = resize_public_search(request, route, results, jar, 1, "spanish")
+        require('aria-current="page">1' in first and 'amp;l=spanish&amp;page=2" rel="next"' in first,
                 "Search pagination did not preserve the session criteria or language.")
         status, second, _ = request(route + "&show_result=1&page=2", jar=jar)
         tiles = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>(.*?)</ul>', second, re.DOTALL)
@@ -377,10 +395,9 @@ def check_public_search(request, query):
         require(detail_params.get("from_search_page") == ["2"] and detail_params.get("from_search_size") == ["1"]
                 and detail_params.get("mode") == ["search"] and reference,
                 "The detail link did not identify its result page and size.")
-        status, alternate_page, _ = request(route, {
-            "setperpage": "2", "show_result": "1", "from_search_ref": reference[0], "__csrf": size_token,
-        }, jar=jar)
-        require(status == 200 and 'name="setperpage"' in alternate_page and 'value="2" selected="selected"' in alternate_page,
+        page_two = route + "&show_result=1&from_search_size=1&from_search_ref=" + reference[0] + "&page=2"
+        alternate_page = resize_public_search(request, page_two, second, jar, 2, "spanish")
+        require('name="setperpage"' in alternate_page and 'value="2" selected="selected"' in alternate_page,
                 "The second tab did not switch the session page size.")
         status, image, _ = request("/details.php?" + detail_url.query, jar=jar)
         results_return = re.search(r'class="fourcms-detail-search-return" href="([^"]+)"', image)
@@ -441,11 +458,13 @@ def check_public_search(request, query):
         old_page = urlsplit(html.unescape(previous_page[1]))
         require(request("/search.php?" + old_page.query, jar=jar)[0] == 302,
                 "An older pagination link silently opened the replacement search.")
-        status, resized, _ = request(route, {
-            "setperpage": "1", "cat_id": "1811", "show_result": "1", "__csrf": size_token,
-        }, jar=jar)
-        require(status == 200 and 'class="fourcms-gallery-grid"' in resized
-                and 'class="fourcms-search-pagination"' not in resized,
+        status, _, location = request(page_two, {
+            "setperpage": "3", "show_result": "1", "from_search_ref": reference[0], "__csrf": size_token,
+        }, jar=jar, header="location")
+        require(status == 302 and parse_qs(urlsplit(location).query).get("search_expired") == ["1"],
+                "Applying a size to an older result set silently changed the replacement search.")
+        resized = resize_public_search(request, route, combined, jar, 1, "spanish")
+        require('class="fourcms-gallery-grid"' in resized and 'class="fourcms-search-pagination"' not in resized,
                 "Changing the page size discarded the keyword or user filter.")
         for filters, outcome in (
             ({"search_keywords": "coastalquery", "search_user": "unknownfixtureuser"}, "no-matches"),
@@ -496,7 +515,7 @@ def check_public_search(request, query):
                 "Saved search results continued to include images after image visibility was revoked.")
         query("UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1811;")
         status, recent, _ = request(route + "&search_new_images=1", jar=jar)
-        require(status == 200 and "<h1>Nuevas imágenes</h1>" in recent,
+        require(status == 200 and '<h1 id="fourcms-search-heading">Nuevas imágenes</h1>' in recent,
                 "The new-images destination lost its localized catalogue heading.")
         query("UPDATE fixture_images SET image_date=UNIX_TIMESTAMP() WHERE image_id=1811;")
         try:
@@ -570,11 +589,9 @@ def check_public_tag_search(request, query):
                 "The tag link lost exact matches or included a restricted image.")
         size = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', results, re.S)
         require(size, "The tag results did not offer normal pagination controls.")
-        status, first, _ = request("/search.php?l=deutsch", {
-            "setperpage": "1", "show_result": "1", "__csrf": FormValue("__csrf", size[0]).value,
-        }, jar=jar)
+        first = resize_public_search(request, "/search.php?l=deutsch", results, jar, 1, "deutsch")
         next_page = re.search(r'href="([^"]+)" rel="next"', first)
-        require(status == 200 and next_page, "The tag results could not be paginated.")
+        require(next_page, "The tag results could not be paginated.")
         status, second, _ = request("/" + html.unescape(next_page[1]).removeprefix("./"), jar=jar)
         image_link = re.search(r'href="([^"]*details\.php[^"]*from_search_page=2[^"]+)"', second)
         require(status == 200 and image_link and len(tagged_images(first)) == len(tagged_images(second)) == 1
@@ -742,7 +759,7 @@ def check_profile_media_search(request, query):
         status, results, _ = request(route, jar=jar)
         names = ["Exact author preview", "Similar name preview", "Restricted author preview",
                  "Inactive author preview", "Orphaned author preview"]
-        require(status == 200 and '<h1>Media by Wild_Card</h1>' in results and "Back to profile" in results,
+        require(status == 200 and '<h1 id="fourcms-search-heading">Media by Wild_Card</h1>' in results and "Back to profile" in results,
                 "The author heading or profile link was missing.")
         require([name for name in names if name in results] == names[:1]
                 and '1 total · Page 1 of 1 · Showing 1' in results,
@@ -761,7 +778,7 @@ def check_profile_media_search(request, query):
                 "Returning from the detail lost its exact author scope.")
         query("UPDATE fixture_users SET user_name='Renamed author' WHERE user_id=41501;")
         status, results, _ = request(route, jar=jar)
-        require(status == 200 and "<h1>Media by Renamed author</h1>" in results and "Exact author preview" in results,
+        require(status == 200 and '<h1 id="fourcms-search-heading">Media by Renamed author</h1>' in results and "Exact author preview" in results,
                 "Renaming a user broke their existing author link.")
         token = FormValue("__csrf", results).value
         status, refined, _ = request("/search.php", {"__csrf": token, "show_result": "1",

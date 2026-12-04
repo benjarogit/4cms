@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Seitengröße in der Suche ändern
+
+Die Suche prüft das Formular und eine mitgelieferte Ergebnisreferenz. Die Seitensteuerung übermittelt diese Referenz immer. Eine direkt abgesendete Größenänderung ohne Referenz verwendet weiterhin die aktuelle Suche der Sitzung. Nach dem Zählen sichtbarer Treffer führt eine gültige Größenänderung per HTTP 303 zur aktuellen Suche mit der neuen Größe und einer gültigen Seitennummer. Das gilt auch für exakte Tags und Profilmedien. Formulare aus einer abgelösten Suche laufen weiterhin ab. Nachweise unter `.local/evidence/search-size-*`.
+
 Seitengröße in Alben ändern
 
 Das Album verwendet die vorhandene Formularprüfung und prüft vor der Weiterleitung die Kategoriesichtbarkeit. Eine gültige Größenänderung führt per HTTP 303 zur neuen Größe und einer Seite innerhalb der sichtbaren Treffer. Bei sichtbaren Medien erhält die Mediensteuerung den Fokus. Normale GET-Seitenaufrufe verwenden weiterhin ihre bestehende Seitennavigation. Nachweise unter `.local/evidence/album-size-*`.

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Seitengröße mit den aktuellen Suchtreffern verknüpfen
+
+Nach einer Größenänderung öffnet die Galerie dieselbe Suche unter der aktualisierten Adresse und setzt den Fokus auf die Ergebnissteuerung. Beim Neuladen und beim Rückweg von einem Medium bleiben Suche, Seite und Seitengröße erhalten. Zwei Tabs mit derselben Suche können unterschiedliche Größen verwenden. Formulare aus einer abgelösten Suche zeigen weiterhin den vorhandenen Hinweis. Suchpatch, Template und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Neue Seitengröße in der Albumadresse halten
 
 Nach einer Änderung der Seitengröße öffnet die Galerie das Album unter der aktualisierten Adresse und setzt den Fokus auf die Mediensteuerung. Existiert die bisherige Seite mit der neuen Größe nicht mehr, öffnet sich die letzte verfügbare Seite. Von dort geöffnete Medien behalten dieselbe Seite und Größe im Rücklink. Albumpatch, Template und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

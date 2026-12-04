@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Search page-size changes
+
+The search checks any supplied result reference and validates the form before responding. The page-size control always submits the reference. A direct submission without a reference continues to use the current session search. After counting the visible results, an accepted size change returns HTTP 303 with the current reference, selected size and page clamped to the last available. The new address applies to result types such as exact tags and profile media. A replaced search still expires its old form. Evidence under `.local/evidence/search-size-*`.
+
 Album page-size changes
 
 The album uses the existing form validation and checks album visibility before redirecting. A valid size update returns HTTP 303 with the new size and a page within the visible results. The controls receive focus when the album contains visible media. Ordinary GET pagination keeps its existing behavior. Evidence under `.local/evidence/album-size-*`.

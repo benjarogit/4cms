@@ -1,6 +1,6 @@
 {
   "path": "search.php",
-  "after": "1bb0b1122b252c091c474eaf1668a17fab37ba89d449c64e6a31f6c71f0960fd",
+  "after": "90dcd117d57e45e96faeab07b94130707652b0fe57c7d8cceaee4fa9ded03fef",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
@@ -66,7 +66,7 @@
       {
         "offset": 7863,
         "length": 182,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 7655,
@@ -223,7 +223,7 @@
       {
         "offset": 9531,
         "length": 433,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 9323,
@@ -355,7 +355,7 @@
       {
         "offset": 9531,
         "length": 433,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 9323,
@@ -467,7 +467,7 @@
       {
         "offset": 10438,
         "length": 433,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10230,
@@ -569,7 +569,7 @@
       {
         "offset": 10433,
         "length": 433,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10225,
@@ -671,7 +671,7 @@
       {
         "offset": 10433,
         "length": 433,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10225,
@@ -768,7 +768,7 @@
       {
         "offset": 10687,
         "length": 433,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10479,
@@ -850,7 +850,7 @@
       {
         "offset": 11296,
         "length": 486,
-        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\nif (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 5264,
@@ -885,6 +885,11 @@
     ],
     "e663365bee1d6fb6f7b1330f49100422f31d440585055182efdaaa0e31596e34": [
       {
+        "offset": 11296,
+        "length": 0,
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\n"
+      },
+      {
         "offset": 5264,
         "length": 54,
         "text": "if ($search_keywords != \"\" && $apply_search_filters) {"
@@ -913,6 +918,13 @@
         "offset": 1801,
         "length": 62,
         "text": "$fourcms_search = $config['template_dir'] === 'default_960px';\n$searchTagRequested = $fourcms_search && array_key_exists('search_tag', $HTTP_POST_VARS + $HTTP_GET_VARS);\n$searchTag = null;"
+      }
+    ],
+    "1bb0b1122b252c091c474eaf1668a17fab37ba89d449c64e6a31f6c71f0960fd": [
+      {
+        "offset": 11723,
+        "length": 0,
+        "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\n"
       }
     ]
   }

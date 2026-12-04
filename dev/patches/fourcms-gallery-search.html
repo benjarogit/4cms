@@ -5,10 +5,11 @@
     {if fourcms_gallery_search_profile_url}
     <div><a class="fourcms-account-button" href="{fourcms_gallery_search_profile_url}">{fourcms_gallery_search_profile_back}</a></div>
     {endif fourcms_gallery_search_profile_url}
-    <div class="fourcms-search-title">
+    <div id="fourcms-search-options" tabindex="-1" role="group" aria-labelledby="fourcms-search-heading"
+         class="fourcms-search-title">
       <div>
-        {if fourcms_gallery_search_has_results}<h1>{fourcms_gallery_search_results}</h1>{endif fourcms_gallery_search_has_results}
-        {ifnot fourcms_gallery_search_has_results}<h1>{lang_search}</h1>{endifnot fourcms_gallery_search_has_results}
+        {if fourcms_gallery_search_has_results}<h1 id="fourcms-search-heading">{fourcms_gallery_search_results}</h1>{endif fourcms_gallery_search_has_results}
+        {ifnot fourcms_gallery_search_has_results}<h1 id="fourcms-search-heading">{lang_search}</h1>{endifnot fourcms_gallery_search_has_results}
         {if paging_stats}<div class="fourcms-search-paging-stats">{paging_stats}</div>{endif paging_stats}
       </div>
       {if paging_stats}{setperpage_dropdown_form}{endif paging_stats}

@@ -12,11 +12,17 @@
 }
 
 .fourcms-search-title {
+    scroll-margin-block-start: 1rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: end;
     gap: .625rem 1rem;
+}
+
+.fourcms-search-title:focus-visible {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: 3px;
 }
 
 .fourcms-search-title h1 {

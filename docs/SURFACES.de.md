@@ -294,6 +294,8 @@ Im zuvor betrachteten AnkerGames-Katalog standen die Aktionen beim jeweiligen Ei
 
 AnkerGames verlinkt von den Startseitenrubriken zu vollständigen Listen. Im öffentlichen WoltLab Plugin-Store bleiben die Seitenkontrollen beim Katalog. In 4cms öffnet „Neue Bilder“ den vollständigen gefilterten Katalog, und die Detailseite nennt ihn im Rücklink. Rückweg und Blätterlinks erhalten Seitengröße und Seite innerhalb derselben aktiven Suche. Eine neue Suche setzt ältere Trefferlinks außer Kraft. Das Suchformular erklärt den Rücksprung.
 
+Nach einer Änderung der Seitengröße erhält die Ergebnissteuerung den Fokus. Die Adresse beschreibt dieselbe Suche mit der gewählten Größe. Zwei offene Tabs mit derselben Suche behalten beim Neuladen ihre jeweilige Größe. Ein direkt vergleichbarer Rückweg nach einer Größenänderung in den Referenzkatalogen steht zur Prüfung aus.
+
 **Startseitenrubriken, Alben und Ranglisten**
 
 AnkerGames und der öffentliche WoltLab Plugin-Store führen von Startseitenrubriken zu vollständigen Listen. WoltLab hält Auswahl und Kategorien beim Katalog. 4cms benennt beide Listenlinks auch auf schmalen Ansichten. Die Rangliste macht das aktuelle Album und die Rückkehr zur Gesamtauswahl direkt sichtbar. Die kurze Statuszeile knüpft an PortWatch an.

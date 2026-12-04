@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Seitengröße in der Galeriesuche · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Größenweiterleitung, letzter gültiger Seite, Sprache, erhaltenen Suchwort- und Tag-Filtern, Profilmedien und abgelaufenen Treffern. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, zwei Tabs mit verschiedenen Größen, Neuladen und Rückweg aus dem Mediendetail. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/search-size-*`.
+
 - Seitengröße in Alben · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Seitengröße, Sprache, letzter verfügbarer Seite und Detail-Navigationspfad. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, Neuladen und Rückweg nach dem Wechsel zum Nachbarmedium. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/album-size-*`.
 
 - Seitengröße im Leuchtkasten · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Weiterleitung zur neuen Größe, letzter verfügbarer Seite, Sprache, anschließender Entfernung und ursprünglichem Detailrückweg. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, Neuladen und Entfernen auf der neu eingestellten Seite. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/lightbox-size-*`.
