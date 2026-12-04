@@ -2,6 +2,16 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Find ACP categories by path and reveal them in the tree · `49283f0` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/locate-{final84,final85,final86,filter,repeat,distribution}.txt` · `.local/evidence/locate-{320,1100}.png`
+
+A path such as `City / Roads` distinguishes identically named categories across consecutive levels. Partial names work, and names containing a slash still match literally. Name and exact `#ID` searches remain available. The browser indexes parent relationships once when loading the tree.
+
+**Show in tree** clears the search, opens the path and direct children, and moves keyboard focus to the selected entry. Unrelated branches return to their previous state. Administrators can see neighboring items before reordering. Reordering and deletion stay hidden while filtering. Revealing a result changes no stored data. Escape and ordinary clearing restore the previous view.
+
+The controls are available in English, German and Spanish. The ordinary tree remains usable without JavaScript. Update the view, script and stylesheet together and refresh cached static assets if necessary. No database change is required.
+
+Independent review found Chromium widening a requested 320-pixel window to 500 pixels. The test now measures the actual viewport. The rendered ACP fixture passed at 320 pixels in light mode and 1100 pixels in dark mode. Checks covered duplicate names, orphan categories, focus, keyboard operation and branch restoration. Isolated HTTP runs also checked the delivered view. Other browsers remain unverified for this change.
+
 Move between albums from the page footer · `e7463a9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/footer-{final84,final85,final86,browser,repeat,distribution}.txt` · `.local/evidence/footer-{320,1440,firefox}.png`
 
 Gallery, search, ranking and image pages now link directly to visible root categories at the bottom of the page. Album pages also list direct children. A leaf links to neighboring albums and the parent. Links reuse the main menu order, language and permission checks without another database query. Empty galleries omit the directory.

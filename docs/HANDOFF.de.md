@@ -2,6 +2,16 @@
 
 [English](HANDOFF.md)
 
+Kategorien im ACP per Pfad finden und im Baum öffnen · `49283f0` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/locate-{final84,final85,final86,filter,repeat,distribution}.txt` · `.local/evidence/locate-{320,1100}.png`
+
+Bei gleichnamigen Kategorien grenzt ein Pfad wie `Stadt / Fernwege` die Suche auf aufeinanderfolgende Ebenen ein. Teilnamen sind erlaubt. Namen mit einem Schrägstrich bleiben auch wörtlich auffindbar. Die Suche nach Name und exakter `#ID` bleibt erhalten. Der Browser erfasst die Elternbeziehungen beim Laden einmal und nutzt sie bei jeder Eingabe.
+
+**Im Baum zeigen** beendet die Suche, öffnet den Pfad und die direkten Unterkategorien und setzt den Tastaturfokus auf den gewählten Eintrag. Andere Zweige behalten ihren vorherigen Zustand. Damit sind Nachbarn beim Sortieren wieder sichtbar. Sortieren und Löschen bleiben während der Suche ausgeblendet. Der Sprung selbst ändert keine Daten. Escape und das Leeren der Suche stellen die vorherige Ansicht wieder her.
+
+Die Bedienung ist auf Deutsch, Englisch und Spanisch verfügbar. Ohne JavaScript bleibt der normale Kategoriebaum bedienbar. Ansicht, Skript und CSS gemeinsam aktualisieren und bei Bedarf den statischen Cache erneuern. Es gibt keine Datenbankänderung.
+
+Das unabhängige Review deckte auf, dass Chromium ein angefordertes 320-Pixel-Fenster auf 500 Pixel verbreiterte. Der Test misst nun die tatsächliche Breite. Die gerenderte ACP-Testansicht bestand bei 320 Pixeln in Hell und 1100 Pixeln in Dunkel. Geprüft wurden unter anderem doppelte Namen, verwaiste Kategorien, Fokus, Tastatur und das Wiederherstellen der Zweige. Die isolierten HTTP-Läufe prüften zusätzlich die ausgelieferte Ansicht. Weitere Browser bleiben für diese Änderung offen.
+
 Über den Seitenfuß zwischen Alben wechseln · `e7463a9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/footer-{final84,final85,final86,browser,repeat,distribution}.txt` · `.local/evidence/footer-{320,1440,firefox}.png`
 
 Am Ende von Galerie-, Such-, Ranglisten- und Bildseiten führen direkte Links zu den sichtbaren Hauptkategorien. Auf Albumseiten kommen die direkten Unterkategorien hinzu. In einer Kategorie ohne sichtbare Unterkategorien führt der Weg zu benachbarten Alben und zur übergeordneten Kategorie. Die Links übernehmen Reihenfolge, Sprache und Rechte aus dem Hauptmenü. Dafür ist keine weitere Datenbankabfrage nötig. Bei leerer Galerie entfällt der Abschnitt.

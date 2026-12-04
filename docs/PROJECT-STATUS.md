@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Find ACP categories by path and reveal them in the tree · `49283f0` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/locate-{final84,final85,final86,filter,repeat,distribution}.txt` · `.local/evidence/locate-{320,1100}.png`
+
 - Move between albums from the page footer · `e7463a9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/footer-{final84,final85,final86,browser,repeat,distribution}.txt` · `.local/evidence/footer-{320,1440,firefox}.png`
 
 - Prepare the original 4images 1.11 archive in the browser · `46cf446` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/archive-{browser84,browser85,browser86,http84,http85,http86,github,visual,cli,distribution,package}.txt`

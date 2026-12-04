@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorien im ACP per Pfad finden und im Baum öffnen
+
+`49283f0`
+
+Bei gleichnamigen Kategorien grenzt ein Pfad wie `Stadt / Fernwege` die Suche auf aufeinanderfolgende Ebenen ein. Teilnamen sind erlaubt. Namen mit einem Schrägstrich bleiben auch wörtlich auffindbar. Die Suche nach Name und exakter `#ID` bleibt erhalten. Der Browser erfasst die Elternbeziehungen beim Laden einmal und nutzt sie bei jeder Eingabe.
+
+**Im Baum zeigen** beendet die Suche, öffnet den Pfad und die direkten Unterkategorien und setzt den Tastaturfokus auf den gewählten Eintrag. Andere Zweige behalten ihren vorherigen Zustand. Damit sind Nachbarn beim Sortieren wieder sichtbar. Sortieren und Löschen bleiben während der Suche ausgeblendet. Der Sprung selbst ändert keine Daten. Escape und das Leeren der Suche stellen die vorherige Ansicht wieder her.
+
+Die Bedienung ist auf Deutsch, Englisch und Spanisch verfügbar. Ohne JavaScript bleibt der normale Kategoriebaum bedienbar. Ansicht, Skript und CSS gemeinsam aktualisieren und bei Bedarf den statischen Cache erneuern. Es gibt keine Datenbankänderung.
+
+Das unabhängige Review deckte auf, dass Chromium ein angefordertes 320-Pixel-Fenster auf 500 Pixel verbreiterte. Der Test misst nun die tatsächliche Breite. Die gerenderte ACP-Testansicht bestand bei 320 Pixeln in Hell und 1100 Pixeln in Dunkel. Geprüft wurden unter anderem doppelte Namen, verwaiste Kategorien, Fokus, Tastatur und das Wiederherstellen der Zweige. Die isolierten HTTP-Läufe prüften zusätzlich die ausgelieferte Ansicht. Weitere Browser bleiben für diese Änderung offen.
+
 ### Über den Seitenfuß zwischen Alben wechseln
 
 `e7463a9`
