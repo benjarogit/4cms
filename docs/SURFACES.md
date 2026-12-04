@@ -12,6 +12,10 @@ For each action record the user’s task, the actual reference screen and intera
 
 The category hierarchy combines WoltLab ACP handles with CrozzTube’s separation of page and row actions. Explicit placement complements dragging for keyboard and touch. Image ratings and discussion sit near the title as on the AnkerGames detail page. The brief summary follows PortWatch’s emphasis on immediate status. Retain the compact rankings. For each remaining view, assess tiles for visual comparison, lists for comparing precise values and disclosures for occasional detail. Keep errors and primary actions reachable.
 
+**Gallery home · slider and direct selection**
+
+In the supplied screenshot of AnkerGames’ home page, slide selection, progress and arrows sit below the main artwork. PortWatch places its current status and numeric context next to the content. The 4cms controls sit directly below the artwork and show each slide’s preview on wider screens. The narrow layout uses dots with a position counter. The direct selectors retain the full portrait and landscape artwork.
+
 **Image administration · list, grid and filters**
 
 - CrozzTube ACP, Content (`/admin/content`). The populated list groups selection, preview, title and visibility. Each row has its own action control. More Filters keeps uncommon criteria out of the main search. Reports (`/admin/reports`) was the entry point.

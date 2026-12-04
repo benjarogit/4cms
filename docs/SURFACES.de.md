@@ -12,6 +12,10 @@ Je Aktion die Aufgabe des Nutzers, die tatsächlich betrachtete Referenzansicht 
 
 Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP mit der Trennung von Seiten- und Eintragsaktionen aus CrozzTube. Die Positionswahl ergänzt das Ziehen für Tastatur und Touch. Auf der Bildseite stehen Bewertung und Diskussion wie bei der Detailansicht von AnkerGames nahe am Titel. Die knappe Zusammenfassung greift die Gewichtung von PortWatch auf. Die kompaktere Rangliste bleibt erhalten. Bei weiteren Ansichten einzeln prüfen, ob Bildvergleich Kacheln, exakter Wertevergleich eine Liste oder selten benötigte Details einen aufklappbaren Abschnitt erfordern. Fehler und Hauptaktionen müssen erreichbar bleiben.
 
+**Startseite · Slider und Direktwahl**
+
+Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl, Fortschritt und Pfeile unter dem großen Motiv. PortWatch stellt den laufenden Status und die numerische Orientierung unmittelbar beim Inhalt dar. 4cms belässt die Steuerung direkt unter dem Motiv und zeigt auf breiten Ansichten das jeweilige Bild als Auswahlhilfe. Die Mobilansicht verwendet Punkte mit Positionsangabe. Hochformate und Querformate werden in der Direktwahl vollständig gezeigt.
+
 **Bildverwaltung · Liste, Raster und Filter**
 
 - CrozzTube-ACP, Content (`/admin/content`). Die befüllte Liste bündelt Auswahl, Vorschau, Titel und Sichtbarkeit. Jede Zeile hat eigene Aktionen. „More Filters“ hält selten benötigte Kriterien aus der Hauptsuche heraus. Der Einstieg erfolgte über Reports (`/admin/reports`).

@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Slide previews on the gallery home page · `1bcdb6e`
+
+At widths of 768 pixels and above, the slide buttons show uncropped artwork previews. A border marks the current item. Buttons show dots on narrow screens and when artwork is unavailable. The previews use previously loaded thumbnails. The accessible name gives the title and position. Update the gallery JavaScript and stylesheet together and refresh browser caches. The change requires no database migration.
+
+Chromium and Firefox covered 320, 390, 768 and 1440 pixels and direct selection with unavailable artwork. The navigation test checked positioning, keyboard controls, swipes, paused playback and reduced motion. Independent review prompted a fix for the dot indicator in browsers without `:has()`. Integration and recovery ran on PHP 8.4.28, 8.5.13 and 8.6.0. Physical touch devices and screen readers still need verification.
+
 ### ACP image library · `9beb26e`
 
 - The result count and Add images precede the search. Name and category stay directly accessible. Advanced filters contain image ID, filenames, dates and metrics. Related bounds appear in pairs and remain exclusive. Errors open the affected section. Ordering and page size have their own controls.

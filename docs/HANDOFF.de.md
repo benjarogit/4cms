@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Motivvorschauen im Startseiten-Slider · `1bcdb6e`
+
+Ab 768 Pixeln zeigen die Direktwahltasten unbeschnittene Motivvorschauen. Ein Rahmen markiert den aktuellen Beitrag. Auf schmalen Ansichten und bei fehlender Vorschau zeigen die Tasten Punkte. Die Darstellung verwendet bereits geladene Vorschaubilder und der zugängliche Name enthält weiterhin Titel und Position. Bei einer Aktualisierung Galerie-JavaScript und Stylesheet gemeinsam ersetzen und Browsercaches erneuern. Die Änderung benötigt keine Datenbankmigration.
+
+Chromium und Firefox prüften 320, 390, 768 und 1440 Pixel sowie die Direktwahl bei fehlgeschlagener Bildladung. Der Navigationstest prüfte Position, Tastatur, Wischgesten, pausierte Wiedergabe und reduzierte Bewegung. Die unabhängige Prüfung führte zur Korrektur der Punktanzeige auf Browsern ohne `:has()`. Die Integration mit Wiederherstellung lief unter PHP 8.4.28, 8.5.13 und 8.6.0. Bedienung auf echten Touchgeräten und mit Screenreader bleibt offen.
+
+Lokale Nachweise unter `.local/evidence/` · `home-preview-rail-browser.txt`, `home-preview-rail-navigation.txt`, `home-preview-php*.txt`, `4cms-gallery-preview-*.png`, `home-preview-distribution.txt`.
+
 Bildverwaltung im ACP · `9beb26e`
 
 - Die Trefferzahl und „Bilder hinzufügen“ stehen vor der Suche. Name und Kategorie bleiben direkt zugänglich. Bild-ID, Dateinamen, Zeiträume und Kennzahlen liegen in den erweiterten Filtern. Zusammengehörige Grenzen stehen paarweise und schließen die Grenzwerte weiterhin aus. Fehler öffnen den betroffenen Bereich. Sortierung und Seitenlänge lassen sich getrennt ändern.
