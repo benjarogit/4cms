@@ -225,6 +225,20 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
         'searchPage', 'searchOriginSize', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
 }
 
+function fourcmsGalleryReturnOrigin(array $input): array
+{
+    $mode = match ($input['mode'] ?? '') {
+        'search' => isset($input['from_search_ref']) ? 'search' : '',
+        'lightbox' => isset($input['from_lightbox_page']) ? 'lightbox' : '',
+        default => '',
+    };
+    $page = filter_var($input[URL_PAGE] ?? null, FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 2147483647],
+    ]) ?: 1;
+
+    return fourcmsGalleryDetailOrigin($input, $mode, $page) + ['page' => $page];
+}
+
 if (($main_template ?? '') === 'details') {
     [
         'mode' => $mode,
@@ -238,9 +252,9 @@ if (($main_template ?? '') === 'details') {
         'lightboxQuery' => $fourcmsLightboxQuery,
         'lightboxPage' => $fourcmsLightboxPage,
         'lightboxOriginSize' => $fourcmsLightboxOriginSize,
-        'query' => $detailOriginQuery,
+        'query' => $fourcmsDetailOriginQuery,
     ] = fourcmsGalleryDetailOrigin($_GET, $mode, (int)$page);
-    $detailQuery = '?' . URL_IMAGE_ID . '=' . (int)$image_id . $detailOriginQuery;
+    $detailQuery = '?' . URL_IMAGE_ID . '=' . (int)$image_id . $fourcmsDetailOriginQuery;
     $rankingReturn = '';
     $fourcmsRankingTrail = null;
     if ($ranking !== null) {
@@ -262,7 +276,7 @@ if (($main_template ?? '') === 'details') {
             default => 'Back to rankings',
         },
     ]);
-    unset($ranking, $rankingReturn, $rankingPath, $detailQuery, $detailOriginQuery);
+    unset($ranking, $rankingReturn, $rankingPath, $detailQuery);
 }
 
 $site_template->register_vars(match ($config['language_dir'] ?? '') {

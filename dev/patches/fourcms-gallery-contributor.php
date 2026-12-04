@@ -58,6 +58,63 @@ function fourcmsContributorId(mixed $value): ?int
         && (int)$value > 0 && (int)$value <= 4294967295 ? (int)$value : null;
 }
 
+function fourcmsContributorImageReturn(array $image, array $input): string
+{
+    $category = (int)$image['cat_id'];
+    $albumVisible = fourcmsGalleryTrailAlbums($category) !== [];
+    $origin = fourcmsGalleryReturnOrigin($input);
+    if ((int)$image['image_active'] === 1 && $albumVisible && check_permission('auth_viewimage', $category)) {
+        return 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'] . $origin['query'];
+    }
+
+    $ranking = $origin['ranking'];
+    if ($ranking !== null) {
+        return fourcmsGalleryRankingPath($ranking['rank'], $ranking['category']);
+    }
+    if ($origin['lightboxPage'] > 0) {
+        return 'lightbox.php?from_lightbox_size=' . $origin['lightboxOriginSize']
+            . ($origin['lightboxPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['lightboxPage'] : '');
+    }
+    if ($origin['searchPage'] > 0) {
+        return 'search.php?show_result=1'
+            . fourcmsPublicSearchListQuery($origin['searchOriginSize'], $input['from_search_ref'])
+            . ($origin['searchPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['searchPage'] : '');
+    }
+    if ($albumVisible) {
+        return fourcmsGalleryAlbumPagePath($category, $origin['page']) . $origin['albumQuery'];
+    }
+
+    return 'index.php';
+}
+
+function fourcmsContributorReturnLabel(string $destination): string
+{
+    global $config, $lang, $site_sess;
+
+    return match (explode('?', $destination, 2)[0]) {
+        'details.php' => match ($config['language_dir']) {
+            'deutsch' => 'Zurück zum Bild',
+            'spanish' => 'Volver a la imagen',
+            default => 'Back to image',
+        },
+        'categories.php' => match ($config['language_dir']) {
+            'deutsch' => 'Zurück zum Album',
+            'spanish' => 'Volver al álbum',
+            default => 'Back to album',
+        },
+        'top.php' => match ($config['language_dir']) {
+            'deutsch' => 'Zurück zu den Top-Bildern',
+            'spanish' => 'Volver a la clasificación',
+            default => 'Back to rankings',
+        },
+        'lightbox.php' => fourcmsLightboxReturnLabel($config['language_dir']),
+        'search.php' => fourcmsPublicSearchReturnLabel($config['language_dir'], fourcmsPublicSearchIsNew(
+            (array)json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true),
+        )),
+        default => $lang['back_to_gallery'],
+    };
+}
+
 function fourcmsContributorTarget(int $id, bool $isComment): ?array
 {
     $comment = $isComment ? (fourcmsCommentsRows([$id])[0] ?? null) : null;

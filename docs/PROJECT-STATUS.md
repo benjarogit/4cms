@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Owner image return · HTTP fixtures cover cancelling, invalid fields, saving from a filtered ranking, an expired search, the member Lightbox, in-flight image activation and returning after removing the last item on an album page. They also cover missing permissions, stale forms, comment editing and dependency recovery during deletion. The HTTP checks ran on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard cancellation back to the detail and its list link against redacted fixture responses at 320 pixels without scripts and 918 pixels with scripts. Evidence under `.local/evidence/contributor-origin-*`.
+
 - eCard return to the gallery · The HTTP checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover the ranking action, invalid and corrected forms, the draft’s own origin, the receipt, album pagination, active and replaced search results, a signed-in Lightbox and the recipient’s plain image link. Chromium and Firefox checked the keyboard return from the preview to the detail and verified its album, rankings and New Images links at 320, 918 and 1440 pixels. Evidence under `.local/evidence/postcard-origin-*`.
 
 - eCard preview and confirmations · The HTTP fixture delivers two drafts, opens each confirmation independently, denies access from another session and checks that an inactive image has no return link. It also checks header-only and repeated requests and the existing retry after a mail failure. The HTTP checks ran on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox tested the keyboard return at 320, 918 and 1440 pixels in light and dark modes, including at 320 pixels without scripts. Evidence under `.local/evidence/postcard-receipts-*`.

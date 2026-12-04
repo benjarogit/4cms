@@ -830,8 +830,8 @@ def check_public_contributor(request, query, site, password, read_only):
             path.parent.chmod(0o777)
             path.write_bytes(png)
 
-    def get_form(action, field, jar=owner):
-        status, body, cache = request(f"{route}?action={action}&{field}=1841", jar=jar)
+    def get_form(action, field, jar=owner, path=None):
+        status, body, cache = request(path or f"{route}?action={action}&{field}=1841", jar=jar)
         values = {name: FormValue(name, body).value for name in (field, "revision", "__csrf")}
         require(status == 200 and cache == "no-store" and all(values.values()),
                 f"Contributor action {action} returned HTTP {status} without a complete form.")
@@ -845,17 +845,32 @@ def check_public_contributor(request, query, site, password, read_only):
                     "Comment removal must describe the comment itself.")
         return values
 
-    def receipt(data, message):
-        status, body, location = request(route, data, jar=owner, header="location")
+    def receipt(data, message, *, submit=route, expected=None, before_open=None):
+        status, body, location = request(submit, data, jar=owner, header="location")
         feedback = re.search(r'<div class="fourcms-gallery-message" role="status">(.*?)</div>', body, re.DOTALL)
         require(status == 303 and "action=contributorreceipt" in location,
                 f"Contributor {data['action']} returned HTTP {status} instead of its receipt. "
                 f"{feedback[1] if feedback else ''}")
         target = urlsplit(location)
         receipt_route = target.path + "?" + target.query
+        if before_open is not None:
+            before_open()
+        if expected is not None:
+            require(request(receipt_route, jar=owner, head=True)[0] == 200,
+                    "A header-only check could not read the contributor receipt metadata.")
         status, body, _ = request(receipt_route, jar=owner)
         require(status == 200 and message in body and request(receipt_route, jar=owner)[0] == 302,
                 f"The contributor receipt for {data['action']} did not show the result once.")
+        if expected is not None:
+            label = "Back to image" if expected.startswith("/details.php") else "Back to album"
+            back = re.search(r'class="fourcms-account-button" href="([^"]+)">([^<]+)</a>', body)
+            require(back and html.unescape(back[1]) == "." + expected and back[2] == label,
+                    f"The contributor receipt for {data['action']} led to the wrong destination.")
+
+    def action_path(body, action):
+        link = re.search(rf'href="([^"]*member\.php\?action={action}&amp;image_id=1841[^"]*)"', body)
+        require(link, f"The owner's detail did not provide {action}.")
+        return html.unescape(link[1]).removeprefix(".")
 
     try:
         for name, jar in (("contributorowner", owner), ("contributorvisitor", visitor)):
@@ -868,13 +883,49 @@ def check_public_contributor(request, query, site, password, read_only):
                               ("editcomment", "comment_id"), ("removecomment", "comment_id")):
             require(request(f"{route}?action={action}&{field}=1841", jar=visitor)[0] == 404,
                     f"The other member reached {action} for the owner's image.")
-        edit = route + "?action=editimage&image_id=1841"
+        detail_origin = "&from_rank=downloads&from_rank_category=1841"
+        ranked_detail = "/details.php?image_id=1841" + detail_origin
+        status, ranked, _ = request(ranked_detail, jar=owner)
+        edit = action_path(ranked, "editimage")
+        require(status == 200 and edit.endswith(detail_origin),
+                "The owner edit link lost the ranking's album filter.")
+        edit_submit = route + "?" + detail_origin[1:]
         status, editor, _ = request(edit, jar=owner)
         require(status == 200 and 'data-fourcms-keywords="fourcms-contributor-keywords-help"' in editor
                 and 'templates/fourcms-keywords.js' in editor
                 and 'type="hidden" name="image_allow_comments" value="0"' in editor
                 and re.search(r'type="checkbox" name="image_allow_comments" value="1" checked\b', editor),
                 "The own-image editor did not provide the shared keyword composer or its textarea.")
+        require('href="' + html.escape("." + ranked_detail) + '"' in editor
+                and 'action="' + html.escape("." + edit_submit) + '"' in editor,
+                "The image editor lost its ranked detail or form destination.")
+        query("UPDATE fixture_images SET image_date=UNIX_TIMESTAMP() WHERE image_id=1841;")
+        status, recent, _ = request("/search.php?search_new_images=1", jar=owner)
+        search_card = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*from_search_ref=[^"]*)"', recent)
+        require(status == 200 and search_card, "The owner's image did not appear under New Images.")
+        search_detail = html.unescape(search_card[1]).removeprefix(".")
+        status, from_search, _ = request(search_detail, jar=owner)
+        search_edit = action_path(from_search, "editimage")
+        status, editor, _ = request(search_edit, jar=owner)
+        require(status == 200 and 'href="' + html.escape("." + search_detail) + '"' in editor,
+                "The editor did not return to the image's search detail.")
+        request("/search.php?search_new_images=1", jar=owner)
+        status, expired, _ = request(search_edit, jar=owner)
+        require(status == 200 and 'href="./details.php?image_id=1841"' in expired
+                and 'from_search_ref=' not in expired,
+                "An old image editor linked back to a replaced search.")
+
+        status, _, _ = request(ranked_detail, {"action": "addtolightbox", "id": "1841",
+                                               "__csrf": FormValue("__csrf", ranked).value}, jar=owner)
+        require(status == 302, "The owner's image could not be saved to the Lightbox.")
+        status, saved, _ = request("/lightbox.php?from_lightbox_size=1", jar=owner)
+        saved_card = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*from_lightbox_page=[^"]*)"', saved)
+        require(status == 200 and saved_card, "The owner's image was missing from the first Lightbox page.")
+        saved_detail = html.unescape(saved_card[1]).removeprefix(".")
+        status, from_saved, _ = request(saved_detail, jar=owner)
+        status, editor, _ = request(action_path(from_saved, "editimage"), jar=owner)
+        require(status == 200 and 'href="' + html.escape("." + saved_detail) + '"' in editor,
+                "The editor did not return to the image's Lightbox detail.")
         query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;")
         try:
             status, inactive, _ = request(edit, jar=owner)
@@ -904,9 +955,11 @@ def check_public_contributor(request, query, site, password, read_only):
                 and query("SELECT image_description FROM fixture_images WHERE image_id=1841;") == "Someone updated this",
                 "Saving an older contributor form overwrote an intervening change.")
         image |= get_form("editimage", "image_id")
-        status, body, _ = request(route, image | {"image_name": "", "image_description": "Keep this draft",
+        status, body, _ = request(edit_submit, image | {"image_name": "", "image_description": "Keep this draft",
                                                   "image_allow_comments": "0"}, jar=owner)
         require(status == 422 and "Keep this draft" in body
+                and 'href="' + html.escape("." + ranked_detail) + '"' in body
+                and 'action="' + html.escape("." + edit_submit) + '"' in body
                 and 'type="checkbox" name="image_allow_comments" value="1"' in body
                 and not re.search(r'type="checkbox" name="image_allow_comments" value="1" checked\b', body)
                 and query("SELECT image_allow_comments FROM fixture_images WHERE image_id=1841;") == "1",
@@ -915,12 +968,18 @@ def check_public_contributor(request, query, site, password, read_only):
         require(request(route, image, jar=owner)[0] == 404, "Disabling edits did not revoke the existing image form.")
         get_form("removeimage", "image_id")
         query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='user_edit_image';")
-        receipt(image, "Image edited")
+        receipt(image, "Image edited", submit=edit_submit, expected=ranked_detail)
         stored = query("SELECT CONCAT(image_name,'|',image_description,'|',image_keywords) FROM fixture_images WHERE image_id=1841;")
         indexed = query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
                         "WHERE image_id=1841 AND keys_match=1 AND word_text IN ('membertestingterm','blue hour');")
         require(stored == "Member's north {header}|&lt;em&gt;New field&lt;/em&gt;|membertestingterm,Blue hour" and indexed == "2",
                 f"The contributor image update lost literal text or its index: {stored!r}, index count {indexed}.")
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;")
+        status, inactive, _ = request(edit, jar=owner)
+        inactive_form = {name: FormValue(name, inactive).value for name in ("image_id", "revision", "__csrf")}
+        require(status == 200 and all(inactive_form.values()), "The inactive image's edit form could not be submitted.")
+        receipt(image | inactive_form, "Image edited", submit=edit_submit, expected=ranked_detail,
+                before_open=lambda: query("UPDATE fixture_images SET image_active=1 WHERE image_id=1841;"))
 
         discussion = "/details.php?image_id=1841"
         discussion_feed = "/rss.php?action=comments&image_id=1841"
@@ -961,7 +1020,24 @@ def check_public_contributor(request, query, site, password, read_only):
                 and query("SELECT user_comments FROM fixture_users WHERE user_id=1842;") == "1",
                 "Public comment deletion did not recalculate both counters.")
 
-        remove_image = get_form("removeimage", "image_id") | {"action": "deleteimage"}
+        image |= get_form("editimage", "image_id")
+        receipt(image | {"image_name": "Western harbour"}, "Image edited")
+        album_path = "/categories.php?cat_id=1841&page=2&from_album_size=1"
+        status, album, _ = request(album_path, jar=owner)
+        album_card = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*from_album_size=1[^"]*)"', album)
+        require(status == 200 and album_card, "Page two of the fixture album did not link to the owned image.")
+        album_detail = html.unescape(album_card[1]).removeprefix(".")
+        status, from_album, _ = request(album_detail, jar=owner)
+        remove = action_path(from_album, "removeimage")
+        remove_submit = route + "?page=2&from_album_size=1"
+        require(status == 200 and remove.endswith("&page=2&from_album_size=1"),
+                "The owner removal link lost the album page and size.")
+        status, confirmation, _ = request(remove, jar=owner)
+        cancel = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*)">Cancel</a>', confirmation)
+        require(status == 200 and cancel
+                and parse_qs(urlsplit(html.unescape(cancel[1])).query) == parse_qs(urlsplit(album_detail).query),
+                "Cancelling image removal would lose the album context.")
+        remove_image = get_form("removeimage", "image_id", path=remove) | {"action": "deleteimage"}
         query("CREATE TRIGGER reject_contributor_delete BEFORE DELETE ON fixture_postcards FOR EACH ROW "
               "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'contributor fixture';")
         try:
@@ -973,7 +1049,12 @@ def check_public_contributor(request, query, site, password, read_only):
                     "A failed dependency deletion did not restore the affected image and comment.")
         finally:
             query("DROP TRIGGER reject_contributor_delete;")
-        receipt(remove_image, "Image deleted")
+        receipt(remove_image, "Image deleted", submit=remove_submit, expected=album_path)
+        status, visible_album, _ = request(album_path, jar=owner)
+        require(status == 200 and "Shared photo" in visible_album
+                and 'class="fourcms-gallery-category-page"' in visible_album
+                and 'details.php?image_id=1841' not in visible_album,
+                "The album did not show an available page after the last item on page two was deleted.")
         for table in ("images", "comments", "postcards", "wordmatch"):
             require(query(f"SELECT COUNT(*) FROM fixture_{table} WHERE image_id=1841;") == "0",
                     f"The deleted contributor image retained rows in {table}.")
@@ -982,7 +1063,8 @@ def check_public_contributor(request, query, site, password, read_only):
                 and (read_only or (shared.exists() and not unique.exists())),
                 "Image deletion lost a shared file, retained a unique file, or left stale counters or words.")
     finally:
-        query("DELETE FROM fixture_wordmatch WHERE image_id=1841;"
+        query("DELETE FROM fixture_lightboxes WHERE user_id=1841;"
+              "DELETE FROM fixture_wordmatch WHERE image_id=1841;"
               "DELETE FROM fixture_postcards WHERE image_id=1841;"
               "DELETE FROM fixture_comments WHERE image_id=1841;"
               "DELETE FROM fixture_images WHERE image_id IN (1841,1842);"

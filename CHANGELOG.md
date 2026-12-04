@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the original gallery view when editing or removing your own image
+
+Cancel, validation errors and the save confirmation keep the originating album page and page size, search, ranking filter or Lightbox page. After removal, the confirmation links to the list the member came from. The list applies its existing page limits. If the originating search has expired, removal returns to the album. An image that is still available can be opened from the edit confirmation. The confirmation states where its link leads. Update the detail patch, gallery context and contributor modules together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Return to the same gallery view after composing an eCard
 
 The image link in the eCard form, preview and send confirmation keeps the originating album page and page size, search, ranking filter or Lightbox page. An expired search returns to the image without linking to a different search. The recipient’s card and email continue to use their existing links. Update the gallery context, detail template and eCard modules together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

@@ -154,6 +154,10 @@ Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den 
 
 Der bereitgestellte Screenshot von AnkerGames zeigt die Angaben zur Website nach der Navigation. In der 4cms-Galerie stehen der Hinweis zur 4images-Basis und die Angaben zur 4cms-Entwicklungsversion samt Copyright in getrennten Blöcken. Das ACP verwendet dieselbe Übersetzung und nennt daneben die installierte 4images-Version. Ein direkter Vergleich der Versionsangaben in den Fußzeilen von CrozzTube und WoltLab steht noch aus.
 
+**Eigene Bilder · Rückweg nach Bearbeiten und Löschen**
+
+Die betrachtete AnkerGames-Detailseite zeigt den Katalogpfad unmittelbar über dem Eintrag. Die PortWatch-Projektdokumentation ordnet Statusmeldungen dem jeweiligen Eintrag zu. In 4cms behält das Mitgliedsformular die sichtbare Ursprungsliste. Die Bestätigung nach dem Löschen nennt die Liste, zu der das Mitglied zurückkehrt. Die bestehenden Rechte für Bildbesitzer und Kategorien bestimmen den Zugriff. Die Bearbeitungs- und Löschabläufe im angemeldeten Zustand bleiben bei den Referenzen ungeprüft. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
+
 **E-Cards · Vorschau, Rückweg und Versandbestätigung**
 
 Die betrachtete AnkerGames-Detailseite zeigt Titel und Herkunft beim Eintrag. Die PortWatch-Projektdokumentation beschreibt Statusinformationen am einzelnen Eintrag. In 4cms bietet die E-Card-Vorschau neben Bearbeiten und Senden einen beschrifteten Rücklink zum Bild. Die Bestätigung gehört zum einzelnen Entwurf und prüft vor Ausgabe eines Rücklinks die aktuelle Bildsichtbarkeit. Der Bildlink behält die aktive Albumseite, die Suche, den Ranglistenfilter oder die Leuchtkastenseite bei. Für Empfänger führt er direkt zum Bild. Bildansicht und E-Card-Versand sind im ACP getrennte Kategorierechte. Der direkte Vergleich mit den Abläufen zum Teilen von Medien in angemeldeten Referenzansichten bleibt offen. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)

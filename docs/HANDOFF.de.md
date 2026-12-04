@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Eigene Bilder bearbeiten und zur Galerie zurückkehren
+
+Die moderne Bilddetailseite übernimmt den Einstieg in die Links zum Bearbeiten und Löschen eigener Bilder. Das Formular prüft die Angaben erneut und übernimmt sie in seine POST-URL. Die Angaben dienen dem Rückweg. Der Schreibvorgang verwendet die bestehenden Mitglieds-, Kategorie- und Revisionsprüfungen. Bildbestätigungen speichern den Rückweg in der bisherigen Sitzung und prüfen vor dem Anzeigen des Links Bildsichtbarkeit und Galerie-Zugriff erneut. Nach einer Löschung geht es zur geprüften Ursprungsliste oder zu einem sichtbaren Album. Ältere Bestätigungen und Kommentarbestätigungen verwenden ihren bisherigen gespeicherten Link. Nur ein GET verbraucht eine Bestätigung. Nachweise unter `.local/evidence/` beginnen mit `contributor-origin-`.
+
 Rückkehr zur ursprünglichen Galerieansicht aus einer E-Card
 
 Die moderne Bilddetailseite gibt ihre geprüften Navigationsparameter bei bestehender Versandberechtigung an das E-Card-Formular weiter. Formular und Rücklink verwenden die Prüfungen der Detailseite für Album, Suche, Rangliste und Leuchtkasten. Bearbeiten, Versand und Bestätigung übernehmen den mit dem Entwurf hinterlegten Einstieg. Die Bestätigung prüft Einstieg und Bildsichtbarkeit vor Ausgabe des Rücklinks erneut. Ältere offene Entwürfe und Bestätigungen ohne Einstieg führen direkt zum Bild. Die Links für Empfänger und E-Mails bleiben von der Navigation des Absenders unabhängig. Die Nachweise beginnen mit `postcard-origin-` unter `.local/evidence/`.

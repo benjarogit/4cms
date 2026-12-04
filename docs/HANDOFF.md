@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Owner image editing and gallery return
+
+The modern media detail retains the navigation criteria on owner edit and remove links. The contributor form revalidates the criteria and keeps them in its POST URL. They only affect navigation. The existing member, category and revision checks control writes. Image confirmations store a compact return context in the existing session record, and recheck image availability and gallery access when opened. A deleted image returns to the validated source list or a visible album. Earlier confirmations and comments still read their original stored link. Only GET consumes a confirmation. Evidence uses the `contributor-origin-` prefix under `.local/evidence/`.
+
 eCard return to the originating gallery view
 
 The modern media detail sends its validated navigation parameters to the eCard form under the existing category permission. The form and return link share the detail page’s album, search, ranking and Lightbox validation. Correcting a preview, sending and viewing the confirmation use the originating parameters stored with the draft. The receipt revalidates the origin and image visibility before offering a link. Older active drafts and receipts without an origin return to the image. Recipient links and mail stay independent of sender navigation. Evidence uses the `postcard-origin-` prefix under `.local/evidence/`.

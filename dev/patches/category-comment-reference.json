@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "aaa324b8b29d06526fbfdd471b7a48407202127014492bfb38a1bd55ec593ab3",
+  "after": "d30ecc74169db9f1986692b3d242318b77eac9fc94ed08c75cdc14c9d57dff74",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -26,7 +26,7 @@
       {
         "offset": 25371,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 25343,
@@ -228,7 +228,7 @@
       {
         "offset": 25494,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 25466,
@@ -450,7 +450,7 @@
       {
         "offset": 26084,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 26056,
@@ -647,7 +647,7 @@
       {
         "offset": 26809,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 26781,
@@ -794,7 +794,7 @@
       {
         "offset": 27014,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 26986,
@@ -946,7 +946,7 @@
       {
         "offset": 27870,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 27842,
@@ -1103,7 +1103,7 @@
       {
         "offset": 28112,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 28084,
@@ -1255,7 +1255,7 @@
       {
         "offset": 28626,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 28598,
@@ -1402,7 +1402,7 @@
       {
         "offset": 28744,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 28716,
@@ -1544,7 +1544,7 @@
       {
         "offset": 28773,
         "length": 891,
-        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+        "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id.($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
       },
       {
         "offset": 28745,
@@ -1682,6 +1682,16 @@
         "offset": 30333,
         "length": 174,
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
+      },
+      {
+        "offset": 29868,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 29638,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 28745,
@@ -1831,6 +1841,16 @@
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
       },
       {
+        "offset": 30005,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 29775,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 28882,
         "length": 26,
         "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
@@ -1958,6 +1978,16 @@
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
       },
       {
+        "offset": 30090,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 29860,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 28967,
         "length": 26,
         "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
@@ -2058,6 +2088,16 @@
         "offset": 34376,
         "length": 70,
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
+      },
+      {
+        "offset": 30179,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 29949,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 29056,
@@ -2162,6 +2202,16 @@
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
       },
       {
+        "offset": 30202,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 29972,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 29079,
         "length": 26,
         "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
@@ -2264,6 +2314,16 @@
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
       },
       {
+        "offset": 30484,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 30254,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 29361,
         "length": 26,
         "text": "} // end if allow_comments\nif ($commentFeedback && (!$fourcms_detail || $image_allow_comments != 1 || empty($allow_posting))) {\n  $msg .= ($msg === '' ? '' : '<br />') . implode('<br />', $commentFeedback);\n}"
@@ -2351,6 +2411,16 @@
         "text": "$trailParents = fourcmsGalleryTrailAlbums((int) $cat_id, (int) $page, $fourcmsAlbumOriginSize);"
       },
       {
+        "offset": 32415,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 32185,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 17896,
         "length": 86,
         "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")"
@@ -2359,6 +2429,18 @@
         "offset": 9833,
         "length": 68,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+      }
+    ],
+    "aaa324b8b29d06526fbfdd471b7a48407202127014492bfb38a1bd55ec593ab3": [
+      {
+        "offset": 32463,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 32233,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       }
     ]
   }

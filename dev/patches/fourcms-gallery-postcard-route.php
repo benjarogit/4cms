@@ -95,7 +95,7 @@ if ($action === 'showcard') {
     $msg = fourcmsPostcardEscape($lang['send_postcard_success']);
     $image = fourcmsPostcardImage($db, $imageId);
     if ($image && fourcmsPostcardCanView($image, false)) {
-        $detailPath = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId . fourcmsPostcardOriginQuery($origin);
+        $detailPath = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId . fourcmsGalleryReturnOrigin($origin)['query'];
         $msg .= '<br><a href="'
             . fourcmsPostcardEscape($site_sess->url($detailPath, '&')) . '">'
             . fourcmsPostcardEscape($labels['back']) . '</a>';
@@ -107,7 +107,7 @@ if ($action === 'showcard') {
         http_response_code(404);
         $msg = $labels['unavailable'];
     } else {
-        $originQuery = fourcmsPostcardOriginQuery($_GET);
+        $originQuery = fourcmsGalleryReturnOrigin($_GET)['query'];
         $values = fourcmsPostcardDefaults();
         $draftNonce = '';
         $offerForm = true;
@@ -133,7 +133,7 @@ if ($action === 'showcard') {
                 $msg = $labels['draft_expired'];
             } else {
                 $values = $draft['values'];
-                $originQuery = fourcmsPostcardOriginQuery($draft['origin'] ?? []);
+                $originQuery = fourcmsGalleryReturnOrigin($draft['origin'] ?? [])['query'];
                 if ($action === 'modifycard') {
                     unset($_SESSION['fourcms_postcard_drafts'][$nonce]);
                 } else {

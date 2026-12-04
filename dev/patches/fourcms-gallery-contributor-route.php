@@ -19,13 +19,21 @@ $operation = $resource . ($delete ? '_delete' : '_edit');
 $title = $lang[$operation];
 
 if ($receipt) {
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    if (!in_array($method, ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+        exit;
+    }
     $key = $HTTP_GET_VARS['receipt'] ?? null;
     if (!is_string($key) || !preg_match('/\A[a-f0-9]{24}\z/', $key)
         || !isset($_SESSION['fourcms_contributor_receipts'][$key])) {
         redirect('index.php');
     }
-    [$title, $msg, $back] = $_SESSION['fourcms_contributor_receipts'][$key];
-    unset($_SESSION['fourcms_contributor_receipts'][$key]);
+    [$title, $msg, $back, $returnImage, $origin] = array_pad($_SESSION['fourcms_contributor_receipts'][$key], 5, null);
+    if ($method === 'GET') {
+        unset($_SESSION['fourcms_contributor_receipts'][$key]);
+    }
 }
 
 $site_template->register_vars([
@@ -39,9 +47,22 @@ $site_template->register_vars('clickstream',
     . fourcmsContributorEscape($lang['home']) . '</a>');
 
 if ($receipt) {
+    $backLabel = $lang['continue'] ?? $lang['back_to_gallery'];
+    if ($returnImage !== null) {
+        if (isset($returnImage['image_id'])) {
+            $returnImage['image_active'] = 0;
+            try {
+                $returnImage = fourcmsContributorTarget((int)$returnImage['image_id'], false)['image'] ?? $returnImage;
+            } catch (RuntimeException) {
+                // The saved result remains available if the image cannot be loaded again.
+            }
+        }
+        $back = fourcmsContributorImageReturn($returnImage, $origin ?? []);
+        $backLabel = fourcmsContributorReturnLabel($back);
+    }
     $content = '<div class="fourcms-account-actions"><a class="fourcms-account-button" href="'
         . fourcmsContributorEscape($site_sess->url(ROOT_PATH . $back, '&')) . '">'
-        . fourcmsContributorEscape($lang['continue'] ?? $lang['back_to_gallery']) . '</a></div>';
+        . fourcmsContributorEscape($backLabel) . '</a></div>';
 } else {
     $idName = $isComment ? URL_COMMENT_ID : URL_IMAGE_ID;
     $id = fourcmsContributorId($writing ? ($fourcmsContributorPost[$idName] ?? null) : ($HTTP_GET_VARS[$idName] ?? null));
@@ -75,14 +96,24 @@ if ($receipt) {
         }
         $image = $item['image'];
         $imageRemoved = !$isComment && in_array($status, ['deleted', 'media'], true);
-        $back = (int)$image['image_active'] === 1 && !$imageRemoved
+        $originQuery = $isComment ? '' : fourcmsGalleryReturnOrigin($_GET)['query'];
+        parse_str(ltrim($originQuery, '&'), $origin);
+        $returnImage = $isComment ? null : array_intersect_key($image, array_flip(['image_id', 'cat_id', 'image_active']));
+        if ($imageRemoved) {
+            $returnImage['image_active'] = 0;
+            unset($returnImage['image_id']);
+        }
+        $back = (int)$image['image_active'] === 1
             ? 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id']
             : 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'];
+        if ($returnImage !== null) {
+            $back = fourcmsContributorImageReturn($returnImage, $origin);
+        }
 
         if (in_array($status, ['saved', 'deleted', 'index', 'media'], true)) {
             $key = bin2hex(random_bytes(12));
             $receipts = $_SESSION['fourcms_contributor_receipts'] ?? [];
-            $receipts[$key] = [$title, $copy[$status] ?? $lang[$operation . '_success'], $back];
+            $receipts[$key] = [$title, $copy[$status] ?? $lang[$operation . '_success'], $back, $returnImage, $origin];
             $_SESSION['fourcms_contributor_receipts'] = array_slice($receipts, -10, null, true);
             http_response_code(303);
             redirect('member.php?action=contributorreceipt&receipt=' . $key);
@@ -114,7 +145,9 @@ if ($receipt) {
     $previewUrl = !$isComment && (int)$image['image_active'] === 1 && function_exists('fourcmsGalleryLocalPreview')
         ? fourcmsGalleryLocalPreview($image) : '';
     $site_template->register_vars([
-        'fourcms_gallery_contributor_action_url' => fourcmsContributorEscape($site_sess->url(ROOT_PATH . 'member.php', '&')),
+        'fourcms_gallery_contributor_action_url' => fourcmsContributorEscape($site_sess->url(
+            ROOT_PATH . 'member.php' . ($originQuery === '' ? '' : '?' . substr($originQuery, 1)), '&',
+        )),
         'fourcms_gallery_contributor_back_url' => fourcmsContributorEscape($site_sess->url(ROOT_PATH . $back, '&')),
         'fourcms_gallery_contributor_id_name' => $idName,
         'fourcms_gallery_contributor_id' => $id,
