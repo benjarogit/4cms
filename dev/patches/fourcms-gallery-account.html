@@ -1,7 +1,12 @@
 {header}
 <div class="fourcms-gallery-account-page">
   <header class="fourcms-account-intro">
-    <div class="fourcms-gallery-trail">{clickstream}</div>
+    {if fourcms_gallery_trail}{fourcms_gallery_trail}{endif fourcms_gallery_trail}
+    {ifnot fourcms_gallery_trail}
+    <nav class="fourcms-gallery-trail" aria-label="{fourcms_gallery_trail_label}">
+      <ol role="list">{fourcms_gallery_trail_home}<li><span aria-current="page">{fourcms_gallery_account_title}</span></li></ol>
+    </nav>
+    {endifnot fourcms_gallery_trail}
     <h1>{fourcms_gallery_account_title}</h1>
   </header>
   {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}

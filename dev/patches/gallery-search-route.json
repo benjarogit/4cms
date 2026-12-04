@@ -1,12 +1,12 @@
 {
   "path": "search.php",
-  "after": "4a7668fcdb6ed44acb1f48ed06f3b3d8c1040d8037b08cf9e4cee01c9ec5a70a",
+  "after": "829d96921ae2b1ffd56260e0ed2ff2d49711ee93d6cac4be7fc17b7b67c1ed6d",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
         "offset": 12916,
         "length": 0,
-        "text": "if ($fourcms_search) {\n  [$results_label, $edit_label, $pages_label] = fourcmsPublicSearchLabels($config['language_dir']);\n  $site_template->register_vars([\n    'fourcms_gallery_search_results' => $new_gallery ? $search_title : $results_label,\n    'fourcms_gallery_search_filter' => $edit_label,\n    'fourcms_gallery_search_pages' => $pages_label,\n    'fourcms_gallery_search_has_results' => $show_result == 1,\n    'fourcms_gallery_search_filters' => $num_rows_all && $show_result == 1 ? $search_form : '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => format_text($search_title, 2) . ' - ',\n  ]);\n}\n"
+        "text": "if ($fourcms_search) {\n  [$results_label, $edit_label, $pages_label] = fourcmsPublicSearchLabels($config['language_dir']);\n  $site_template->register_vars([\n    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $new_gallery ? $search_title : $results_label,\n    'fourcms_gallery_search_filter' => $edit_label,\n    'fourcms_gallery_search_pages' => $pages_label,\n    'fourcms_gallery_search_has_results' => $show_result == 1,\n    'fourcms_gallery_search_filters' => $num_rows_all && $show_result == 1 ? $search_form : '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => format_text($search_title, 2) . ' - ',\n  ]);\n}\n"
       },
       {
         "offset": 12395,
@@ -173,7 +173,7 @@
       {
         "offset": 15922,
         "length": 56,
-        "text": "    'fourcms_gallery_search_results' => $new_gallery ? $search_title : $results_label,\n"
+        "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $new_gallery ? $search_title : $results_label,\n"
       },
       {
         "offset": 15244,
@@ -233,6 +233,11 @@
     ],
     "1f4a8cb84545b58b818b9ae05bf5e4538a12015e6e6ce0c6ce4d6f7684b30ea7": [
       {
+        "offset": 16373,
+        "length": 86,
+        "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $new_gallery ? $search_title : $results_label,"
+      },
+      {
         "offset": 15627,
         "length": 69,
         "text": "$search_title = $new_gallery ? $lang['new_images'] : $lang['search'];\nif ($fourcms_search && $show_result != 1 && ($HTTP_GET_VARS['search_expired'] ?? '') === '1') {\n  $msg = fourcmsPublicSearchExpiredLabel($config['language_dir']);\n}"
@@ -285,6 +290,11 @@
     ],
     "e679b3d0b7d8a5303d37676015aa7dd69fa82d23f9eb045b466ab0d409ce09fe": [
       {
+        "offset": 17688,
+        "length": 86,
+        "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $new_gallery ? $search_title : $results_label,"
+      },
+      {
         "offset": 2314,
         "length": 64,
         "text": "$requested_reference === null || $fourcmsBrowsePageSize === null"
@@ -293,6 +303,13 @@
         "offset": 2060,
         "length": 97,
         "text": "$fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);"
+      }
+    ],
+    "4a7668fcdb6ed44acb1f48ed06f3b3d8c1040d8037b08cf9e4cee01c9ec5a70a": [
+      {
+        "offset": 17683,
+        "length": 86,
+        "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $new_gallery ? $search_title : $results_label,"
       }
     ]
   }

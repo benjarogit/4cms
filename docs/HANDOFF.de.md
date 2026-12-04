@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Automatische Navigationspfade in der Galerie
+
+Die öffentliche Galerie rendert einen benannten Navigationsbereich mit genau einem aktuellen Eintrag. Albumpfade beachten die Rechte der betrachtenden Person. Die Albumliste übergibt die ursprüngliche Seite im Medienlink, sodass der Rückweg auch ohne Herkunftsheader funktioniert. Suche und Leuchtkasten verwenden dieselben URLs wie ihre bestehenden Rücklinks. Eine auf ein Album begrenzte Rangliste kann im Detailpfad nur bei einem Bild aus diesem Album erscheinen. Uploads aus einer festen Kategorie zeigen die sichtbare Hierarchie. Allgemeine Kontoseiten und Fehlermeldungen verlinken zur Galeriestartseite.
+
+Browser-Nachweise · `.local/evidence/gallery-breadcrumbs-browser-run2.log` und `.local/evidence/gallery-breadcrumbs-navigation-run2.log`. HTTP-Nachweise · `.local/evidence/gallery-breadcrumbs-php{84,85,86}-run4.log`. Screenreader und echte Touchgeräte bleiben offen. Die Navigation in der Verwaltung ist ein eigener Bereich.
+
 Zeilenumbruch beim Neu-Badge im Spotlight
 
 Die Badge-Gruppe richtete ihre Breite nach ihrem Inhalt. Bei nur einem Badge wurde dessen Prozentbreite innerhalb dieser schmalen Gruppe berechnet, sodass die Beschriftung umbrach. Die Gruppe nutzt jetzt den Platz zwischen den seitlichen Innenabständen des Spotlight. Der Bildlink bleibt unter den Badges anklickbar.

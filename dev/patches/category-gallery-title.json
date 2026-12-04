@@ -1,12 +1,17 @@
 {
   "path": "categories.php",
-  "after": "39ee34a8c267c1d9438d2a0ab86c2bfcd20ddeab689d9692a5cdf06305008a2c",
+  "after": "9fda5ce2e5727a2cf31b3a88318c8edc116bae43259ab0d17c0af35065d7ee4f",
   "inputs": {
     "82b74120e3cc3ac38eb5bc2bcfb001d0fa1b5651492a7f67a9f981d5e0723e54": [
       {
+        "offset": 7410,
+        "length": 211,
+        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int) $cat_id);\n  array_pop($parents);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
+      },
+      {
         "offset": 6043,
         "length": 29,
-        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detailPage = $page > 1 ? '&amp;' . URL_PAGE . '=' . (int) $page : '';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
       },
       {
         "offset": 5926,
@@ -51,9 +56,14 @@
     ],
     "6bde53bcf0865bc7dc1cc4f58bada25d24e4dc991b1ad5f6bce2a5d5281c9708": [
       {
+        "offset": 7426,
+        "length": 211,
+        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int) $cat_id);\n  array_pop($parents);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
+      },
+      {
         "offset": 6059,
         "length": 29,
-        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detailPage = $page > 1 ? '&amp;' . URL_PAGE . '=' . (int) $page : '';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
       },
       {
         "offset": 5942,
@@ -89,6 +99,18 @@
         "offset": 1984,
         "length": 0,
         "text": "\n$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n"
+      }
+    ],
+    "39ee34a8c267c1d9438d2a0ab86c2bfcd20ddeab689d9692a5cdf06305008a2c": [
+      {
+        "offset": 8409,
+        "length": 211,
+        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int) $cat_id);\n  array_pop($parents);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
+      },
+      {
+        "offset": 6776,
+        "length": 177,
+        "text": "elseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detailPage = $page > 1 ? '&amp;' . URL_PAGE . '=' . (int) $page : '';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);"
       }
     ]
   }

@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Automatic gallery breadcrumbs
+
+The public gallery renders a named navigation landmark with one current item. Category trails are checked against the viewer's grants. The album list includes the originating page in the media link so returning works even without a referrer. Search and Lightbox share the URLs used by their existing return links. A scoped ranking can appear in the detail breadcrumb only for a matching image category. Uploads from a fixed category use the visible hierarchy, while generic account and error templates link to the gallery root.
+
+Browser evidence · `.local/evidence/gallery-breadcrumbs-browser-run2.log` and `.local/evidence/gallery-breadcrumbs-navigation-run2.log`. HTTP evidence · `.local/evidence/gallery-breadcrumbs-php{84,85,86}-run4.log`. Manual screen reader and physical touch checks remain open. The administration breadcrumb is a separate surface.
+
 Spotlight badge wrapping
 
 The previous badge group used the intrinsic width of its contents. When it had one badge, the badge’s percentage width was calculated inside that narrow space and the label broke across lines. The group now uses the space between the spotlight’s side insets. The image link remains clickable through the badges.

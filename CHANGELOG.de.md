@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Automatische Navigationspfade in der Galerie
+
+Die Galerie zeigt einen geordneten Pfad zur aktuellen Seite mit einheitlichen Pfeiltrennern. Albumpfade verlinken erreichbare Oberalben. Mediendetails führen zur ursprünglichen Albumseite, Suche, Rangliste oder zum Leuchtkasten zurück. Beim Upload aus einem Album erscheint dessen Pfad. Der allgemeine Upload beginnt bei der Galerie. Die Startseitenvorlage kommt ohne den ungenutzten Platzhalter für den Navigationspfad aus.
+
+Nach einer Sicherung Galerie-Controller, Vorlagen und Stylesheet gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. Die Trennzeichen-Einstellung gilt weiterhin für ältere Vorlagen. Die Tests decken verschachtelte Alben, verborgene Ranglistenbereiche, Seitennummern, übersetzte Pfade und die bestehenden Rückwege zur Suche und zum Leuchtkasten ab.
+
 ### Zeilenumbruch beim Neu-Badge im Spotlight
 
 Ein einzelnes Neu-Badge hat jetzt denselben Platz wie ein Badge neben einer Bewertung. Die mitgelieferten Beschriftungen bleiben einzeilig. Im breiten Spotlight-Layout ist die Badge-Zeile an der Überschrift ausgerichtet. Für die Korrektur das Galerie-Stylesheet aktualisieren. Die Datenbank braucht keine Änderung.

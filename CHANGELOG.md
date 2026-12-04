@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Automatic gallery breadcrumbs
+
+The gallery shows an ordered path to the current page with consistent chevrons. Album paths link to accessible ancestors. Media details link back to the originating album page, search, ranking or Lightbox. Category-scoped uploads show the album path while the general upload starts at the gallery. The home template omits the unused breadcrumb slot.
+
+Update the gallery controllers, templates and stylesheet together after creating a backup. The database requires no changes. The separator setting continues to apply to older templates. The regression fixtures cover nested albums, hidden ranking scopes, page numbers, localized paths and the existing search and Lightbox return URLs.
+
 ### Spotlight badge wrapping
 
 A standalone New badge now has the same usable space as a badge shown beside a rating. Standard translations stay on one line and the badge row aligns with the heading in the wide spotlight layout. Update the gallery stylesheet to receive the fix. No database changes are required.

@@ -86,7 +86,11 @@ The AnkerGames game detail provides nearby content actions with distinct labels.
 
 **Return from a media detail to the selected ranking**
 
-AnkerGames collections link to individual media details. The game detail places its catalogue path above the title. PortWatch’s project documentation puts the most important status first on its leaderboard cards. The PortWatch live page and the open browser tabs were unavailable for this check. In 4cms the detail page adds the requested ranking return above the existing album path. It restores the metric and filter on the direct list-to-detail route. The direct return after saving a comment now retains the validated ranking metric and album. The authenticated reference submission paths remain unverified. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+AnkerGames collections link to individual media details. The game detail places its catalogue path above the title. PortWatch’s project documentation puts the most important status first on its leaderboard cards. The PortWatch live page and the open browser tabs were unavailable for this check. In 4cms the detail page shows the ranking return above the breadcrumb. It restores the metric and filter on the direct list-to-detail route. The direct return after saving a comment now retains the validated ranking metric and album. The authenticated reference submission paths remain unverified. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
+**Gallery navigation · automatic breadcrumbs**
+
+The observed AnkerGames detail puts the catalogue path immediately above the content. The PortWatch project documentation puts the active context alongside the item it describes. In 4cms, the breadcrumb links visible ancestors and identifies the current page. Results, rankings and saved items keep their validated return paths, while category-scoped uploads keep the album links. The separator is part of the gallery style and the path wraps on narrow screens. Direct comparisons for signed-in account and error states remain open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
 
 **Compact artwork and captions for random previews**
 

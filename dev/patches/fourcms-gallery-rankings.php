@@ -165,12 +165,7 @@ function fourcmsRenderRankings(): void
         $links .= '<a href="' . fourcmsRankingEscape($site_sess->url($path)) . '"' . $current . '>' . $labels[$key] . '</a>';
     }
 
-    $trail = '<a href="' . fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'index.php')) . '">'
-        . fourcmsRankingEscape($lang['home']) . '</a>' . $config['category_separator'];
     [$options, $allowed, $visible] = fourcmsRankingScope($category, $labels['unavailable']);
-    if ($visible) {
-        $trail .= get_category_path($category, 1) . $config['category_separator'];
-    }
     $site_template->register_vars([
         'ranking_global' => !$category,
         'ranking_scope' => !$category ? $labels['all']
@@ -179,7 +174,7 @@ function fourcmsRenderRankings(): void
             ? fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'top.php?rank=' . $metric)) : '',
         'msg' => $msg ?? '',
         'prepend_head_title' => $lang['top_images'] . ' · ' . $labels[$metric] . ' - ',
-        'clickstream' => $trail . fourcmsRankingEscape($lang['top_images']),
+        'fourcms_gallery_trail' => fourcmsGalleryTrail($lang['top_images'], $visible ? fourcmsGalleryTrailAlbums($category) : []),
         'ranking_apply' => $labels['apply'],
         'ranking_order' => $labels['order'],
         'ranking_metric' => $metric,

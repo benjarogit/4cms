@@ -199,6 +199,52 @@ def check_public_rankings(request, query):
               " UPDATE fixture_categories SET cat_parent_id=1811,auth_viewimage=0 WHERE cat_id=1814;")
 
 
+def gallery_trail(page):
+    trail = re.search(r'<nav class="fourcms-gallery-trail" aria-label="[^"]+">\s*<ol role="list">(.*?)</ol>\s*</nav>', page, re.S)
+    require(trail, "The page did not provide a named, ordered breadcrumb.")
+    current = re.search(r'<li><span aria-current="page">([^<]+)</span></li>\s*$', trail[1])
+    require(current and trail[1].count('aria-current="page"') == 1, "The breadcrumb did not mark its final item as current.")
+    links = [(html.unescape(label), html.unescape(href))
+             for href, label in re.findall(r'<li><a href="([^"]+)">([^<]+)</a></li>', trail[1])]
+    require(links and urlsplit(links[0][1]).path.endswith('/index.php'), "The breadcrumb did not start at the gallery home.")
+    return links, html.unescape(current[1])
+
+
+def check_public_breadcrumbs(request, query):
+    jar = "/tmp/public-gallery-breadcrumbs.cookies"
+    separator = query("SELECT HEX(setting_value) FROM fixture_settings WHERE setting_name='category_separator';")
+    query("UPDATE fixture_settings SET setting_value=' [fixture-separator] ' WHERE setting_name='category_separator';")
+    try:
+        require('fourcms-gallery-trail' not in request("/", jar=jar)[1], "The home page rendered a redundant breadcrumb.")
+        cases = [
+            ("/details.php?image_id=1811&page=2", ["Coastal studies"], "Harbour & light", "Breadcrumb"),
+            ("/details.php?image_id=1811&from_rank=hits&from_rank_category=1818", ["Coastal studies"], "Harbour & light", "Breadcrumb"),
+            ("/details.php?image_id=1811&from_rank=hits&from_rank_category=1811", ["Coastal studies", "Top images"], "Harbour & light", "Breadcrumb"),
+            ("/top.php?rank=hits&cat_id=1818", ["Coastal studies", "Empty inlet", "Outer bay"], "Top images", "Breadcrumb"),
+            ("/top.php?rank=hits&cat_id=1817", [], "Top images", "Breadcrumb"),
+            ("/search.php", [], "Search", "Breadcrumb"),
+            ("/lightbox.php", [], "Lightbox", "Breadcrumb"),
+            ("/member.php?action=lostpassword", [], "Forgot password", "Breadcrumb"),
+            ("/member.php?action=mailform&user_id=999999", [], "Error", "Breadcrumb"),
+            ("/categories.php?cat_id=1818&l=deutsch", ["Coastal studies", "Empty inlet"], "Outer bay", "Navigationspfad"),
+        ]
+        for route, expected, title, label in cases:
+            if label == "Breadcrumb":
+                route += ("&" if "?" in route else "?") + "l=english"
+            status, body, _ = request(route, jar=jar)
+            require(status == 200 and '[fixture-separator]' not in body
+                    and f'class="fourcms-gallery-trail" aria-label="{label}"' in body,
+                    f"The breadcrumb for {route} used the stored separator or lost its language.")
+            links, current = gallery_trail(body)
+            require([name for name, _ in links[1:]] == expected and current == title,
+                    f"The breadcrumb for {route} did not reflect the visible hierarchy and current page.")
+            if "page=2" in route:
+                require(parse_qs(urlsplit(links[-1][1]).query).get("page") == ["2"],
+                        "The album breadcrumb lost the originating page.")
+    finally:
+        query("UPDATE fixture_settings SET setting_value=UNHEX('" + separator + "') WHERE setting_name='category_separator';")
+
+
 def preview_rating(page, image_id):
     cards = re.findall(r'<article class="fourcms-gallery-image-card">.*?</article>', page, re.S)
     for card in cards:
@@ -281,6 +327,9 @@ def check_public_search(request, query):
                 and previous and 'from_search_page=2' in previous[1] and 'from_search_size=1' in previous[1],
                 "Image-detail navigation did not follow the authorized search results.")
         return_url = urlsplit(html.unescape(results_return[1]))
+        trail_links, trail_current = gallery_trail(image)
+        require(trail_current == "Tidal flats" and trail_links[-1] == ("Resultados de búsqueda", html.unescape(results_return[1])),
+                "The detail breadcrumb did not preserve the localized search result return.")
         return_params = parse_qs(return_url.query)
         require(return_params.get("page") == ["2"] and return_params.get("l") == ["spanish"]
                 and return_params.get("from_search_ref") == reference and return_params.get("from_search_size") == ["1"],
@@ -620,6 +669,11 @@ def check_public_upload(request, query, site, password, read_only):
         require(status == 403 and "Hidden upload target" not in hidden, "A hidden upload destination was disclosed.")
         status, fixed, _ = request(form_route + "&cat_id=1832", jar=jar)
         require(status == 200 and FormValue("cat_id", fixed).value == "1832", "The category's upload link lost its destination.")
+        generic_links, generic_title = gallery_trail(page)
+        fixed_links, fixed_title = gallery_trail(fixed)
+        require(len(generic_links) == 1 and generic_title == fixed_title
+                and [name for name, _ in fixed_links[1:]] == ["View only", "Review uploads"],
+                "The fixed upload breadcrumb lost its album hierarchy or included it in the generic picker.")
         require(request(send_route, jar=jar)[0] == 405, "The upload writer accepted a GET request.")
         fields = {"action": "uploadimage", "cat_id": "1832", "fourcms_upload_change_category": "1",
                   "image_name": "Fixture queued image", "image_description": "Fixture text & detail",
@@ -1136,6 +1190,9 @@ def check_public_lightbox(request, query, password):
                 and 'from_lightbox_page=3' in previous[1] and 'from_lightbox_size=1' in previous[1]
                 and 'mode=lightbox' in vote[1] and 'from_lightbox_page=3' in vote[1],
                 "The detail did not preserve the Lightbox origin for navigation or voting.")
+        trail_links, trail_current = gallery_trail(from_lightbox)
+        require(trail_current == "Tidal flats" and trail_links[-1] == ("Lightbox", html.unescape(back[1])),
+                "The detail breadcrumb did not preserve the original Lightbox page.")
         vote_url = urlsplit(html.unescape(vote[1]))
         status, voted, _ = request("/details.php?" + vote_url.query, {
             "action": "rateimage", "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote[0]).value,
@@ -1729,6 +1786,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     check_public_search(request, query)
     check_public_lightbox(request, query, admin_password)
     check_media_players(request, query, site)
+    check_public_breadcrumbs(request, query)
     query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
     status, alternate, _ = request("/", jar="/tmp/gallery-alternate-theme.cookies")
     require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,
@@ -1745,7 +1803,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         path = site / "data" / base / "1811"
         (path / "harbour.png").unlink()
         path.rmdir()
-    print("Public gallery: themes, categories, pagination, RSS, search, rankings, details, votes, comments and Lightbox passed.")
+    print("Public gallery: themes, categories, pagination, RSS, search, rankings, details, votes, comments, Lightbox and breadcrumbs passed.")
 
 
 def check_dashboard(request, query, site):

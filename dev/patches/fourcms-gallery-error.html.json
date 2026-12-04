@@ -1,8 +1,9 @@
 {
   "path": "templates/default_960px/error.html",
-  "after": "9a699b001fd3426e411f43000ee4737adebc616280191530d7474eb42f12a0ee",
+  "after": "e74a3c845ecb2d064e236d54e6192bf233184f76b439a1682c3e65e35204cd43",
   "source": "fourcms-gallery-error.html",
   "replaceInputs": [
-    "6b5a49dc5f18049bac3cfd7bc6dec74dc0b208c138f2c7dd6e43a7df069293b3"
+    "6b5a49dc5f18049bac3cfd7bc6dec74dc0b208c138f2c7dd6e43a7df069293b3",
+    "9a699b001fd3426e411f43000ee4737adebc616280191530d7474eb42f12a0ee"
   ]
 }

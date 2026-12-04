@@ -1,5 +1,9 @@
 {
   "path": "templates/default_960px/fourcms_account.html",
-  "after": "b82539a2905496077290f82a120b0837dea008f8bac9a9521e4fbe18093f8650",
-  "source": "fourcms-gallery-account.html"
+  "after": "3c08c7399ecc50a595d21c4960d3b906ee7c8fb5c7c60cb76831a621832fa69c",
+  "source": "fourcms-gallery-account.html",
+  "replaceInputs": [
+    "b82539a2905496077290f82a120b0837dea008f8bac9a9521e4fbe18093f8650"
+  ],
+  "createIfMissing": true
 }

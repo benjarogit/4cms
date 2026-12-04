@@ -39,6 +39,65 @@ $site_template->register_vars(array_combine([
 ], $galleryLabels));
 unset($galleryLabels);
 
+function fourcmsGalleryTrailLabel(): string
+{
+    global $config;
+
+    return match ($config['language_dir']) {
+        'deutsch' => 'Navigationspfad',
+        'spanish' => 'Ruta de navegación',
+        default => 'Breadcrumb',
+    };
+}
+
+function fourcmsGalleryTrailLink(string $label, string $url): string
+{
+    return '<li><a href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) . '">'
+        . format_text($label, 2) . '</a></li>';
+}
+
+/** @param array<array{string, string}> $parents Pairs of plain labels and gallery URLs. */
+function fourcmsGalleryTrail(string $current, array $parents = []): string
+{
+    global $lang, $site_sess;
+
+    $items = fourcmsGalleryTrailLink($lang['home'], $site_sess->url(ROOT_PATH . 'index.php', '&'));
+    foreach ($parents as [$label, $url]) {
+        $items .= fourcmsGalleryTrailLink($label, $url);
+    }
+
+    return '<nav class="fourcms-gallery-trail" aria-label="' . fourcmsGalleryTrailLabel() . '">'
+        . '<ol role="list">' . $items . '<li><span aria-current="page">' . format_text($current, 2)
+        . '</span></li></ol></nav>';
+}
+
+function fourcmsGalleryTrailAlbums(int $id, int $page = 1): array
+{
+    global $cat_cache, $site_sess;
+
+    $albums = [];
+    while ($id !== 0) {
+        if (isset($albums[$id]) || !isset($cat_cache[$id]['cat_parent_id']) || !check_permission('auth_viewcat', $id)) {
+            return [];
+        }
+        $album = $cat_cache[$id];
+        $path = ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id;
+        if ($albums === [] && $page > 1) {
+            $path .= '&' . URL_PAGE . '=' . $page;
+        }
+        $albums[$id] = [$album['cat_name'], $site_sess->url($path, '&')];
+        $id = (int) $album['cat_parent_id'];
+    }
+
+    return array_reverse(array_values($albums));
+}
+
+$site_template->register_vars([
+    'fourcms_gallery_trail_label' => fourcmsGalleryTrailLabel(),
+    'fourcms_gallery_trail_home' => fourcmsGalleryTrailLink($lang['home'], $site_sess->url(ROOT_PATH . 'index.php', '&')),
+    'fourcms_gallery_trail' => ($main_template ?? '') === 'lightbox' ? fourcmsGalleryTrail($lang['lightbox']) : '',
+]);
+
 function fourcmsGalleryValidRating(int $votes, float $rating): bool
 {
     return $votes > 0 && $rating >= 0 && $rating <= MAX_RATING;
@@ -88,6 +147,7 @@ function fourcmsGalleryRankingContext(mixed $metric, mixed $scope): ?array
 if (($main_template ?? '') === 'details') {
     $ranking = fourcmsGalleryRankingContext($_GET['from_rank'] ?? '', $_GET['from_rank_category'] ?? '0');
     $fourcmsRankingQuery = '';
+    $fourcmsRankingTrail = null;
     $fourcmsSearchQuery = '';
     $fourcmsSearchPage = 0;
     $fourcmsSearchOriginSize = null;
@@ -142,6 +202,7 @@ if (($main_template ?? '') === 'details') {
             $rankingPath .= '&' . URL_CAT_ID . '=' . $ranking['category'];
         }
         $rankingReturn = htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $fourcmsRankingTrail = ['category' => $ranking['category'], 'url' => $rankingReturn];
         $detailAction .= $fourcmsRankingQuery;
     }
     $site_template->register_vars([
