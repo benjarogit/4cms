@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Installationsart wählen und vorhandene Galerien im Browser vergleichen
+
+`3bacc9b`
+
+Der temporäre Assistent unterscheidet beim Einstieg zwischen einer neuen Galerie und einer vorhandenen Installation von 4images 1.11 oder 4cms. Er nennt die Originalabhängigkeit, zeigt den Sicherungshinweis vor der Auswahl und führt nur bei der Neuinstallation zur Vorbereitung eines neuen Galerieverzeichnisses.
+
+Für eine bestehende Galerie gibt der Betreiber eine isolierte Wiederherstellung über die PHP-Prozessvariable `FOURCMS_EXISTING_SITE` vor. Ohne diese Angabe erklärt der Assistent die Einrichtung und den alternativen CLI-Weg. Nach Bestätigung und Eingabe des privaten Schlüssels vergleicht er die Kopie anhand des Original-ZIP vom Rechner oder Server. Browser und `--plan-existing` verwenden denselben Vergleich. Konflikte sind aufgeklappt, geplante Ergänzungen und Ersetzungen separat einsehbar. Bei Konflikten bleiben die Zahlen vorläufig.
+
+Die Vorschau führt die Galeriekonfiguration nicht aus. Sie prüft weder Datenbank noch Medien, Konfigurationswerte oder zusätzliche Dateien. Bereitstellung, Sicherungspunkt, Aktivierung und Rücknahme bleiben auf der Kommandozeile. Die [Aktualisierungsanleitung](docs/UPDATING.de.md) beschreibt Leserechte, Sicherung und Ablauf. Bereits installierte Galerien benötigen keine Schemaänderung. Verwende das aktualisierte Paket außerhalb der Galerie und öffne den Einstieg neu, falls noch ein älteres Formular offen ist.
+
+Die Browserprüfung unter PHP 8.4.28, 8.5.13 und 8.6.0 verglich Pfade und Anzahlen mit der CLI bei unverändertem Original, aktuellem 4cms, lokaler Anpassung und fehlender Konfiguration. Dateiinhalte, Modi und Änderungszeiten blieben erhalten. Chromium und Firefox zeigten Auswahl, Formular und Bericht bei 320, 768 und 1440 CSS-Pixeln, bei 768 auch ohne JavaScript. Der externe GitHub-Abruf wurde in diesem Durchlauf nicht wiederholt.
+
 ### Paketdateien prüfen und beide Installationswege aus dem ZIP erproben
 
 `4304a53` / `0acafa1`

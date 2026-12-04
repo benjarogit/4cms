@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Installationsart wählen und vorhandene Galerien im Browser vergleichen · `3bacc9b` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/route-final{84,85,86}.txt`, `route-{visual5,cli,distribution}.txt`
+
+Siehe [Aktualisierung](UPDATING.de.md). Mit `python3 -B dev/tests/browser_integration.py /pfad/4images1.11.zip --suite /pfad/entpacktes-paket` beide Wege prüfen. Die Freigabe für echte Installationen und die Rechteprüfung bleiben offen.
+
 Paketdateien prüfen und beide Installationswege aus dem ZIP erproben · `4304a53` / `0acafa1` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/checksum-{run1-,stock,previous}{84,85,86}.txt`, `checksum-distribution2.txt`, `package-check-legacy3.txt`
 
 Siehe [Paketprüfung](DISTRIBUTION.de.md). Die Webtests verwendeten das Paket aus `4304a53`. Nach der Dokumentationsänderung die Paketprüfung wiederholen und die ZIP-Prüfsumme separat festhalten. Keine öffentliche Freigabe.

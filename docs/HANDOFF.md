@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Choose an installation route and compare installed galleries in the browser · `3bacc9b` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/route-final{84,85,86}.txt`, `route-{visual5,cli,distribution}.txt`
+
+See [updating](UPDATING.md). Run `python3 -B dev/tests/browser_integration.py /path/4images1.11.zip --suite /path/unpacked-package` for both routes. Target deployment and rights review remain open.
+
 Verify extracted files and rehearse both installation routes from the ZIP · `4304a53` / `0acafa1` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/checksum-{run1-,stock,previous}{84,85,86}.txt`, `checksum-distribution2.txt`, `package-check-legacy3.txt`
 
 See [package verification](DISTRIBUTION.md). HTTP rehearsals used the package from `4304a53`. Repeat distribution checks after documentation changes and record the ZIP digest separately. No public approval.

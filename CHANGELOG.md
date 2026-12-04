@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Choose an installation route and compare installed galleries in the browser
+
+`3bacc9b`
+
+The temporary wizard now opens with a choice between a new gallery and an installed 4images 1.11 or 4cms gallery. It explains the original dependency and backup before selection. Only fresh setup leads to preparation of a new gallery directory.
+
+For an installed gallery, the operator selects an isolated restore through the PHP process variable `FOURCMS_EXISTING_SITE`. Without it, the wizard explains configuration and the CLI alternative. After confirmation and private key entry, it compares the copy using the original ZIP from the computer or server. The browser and `--plan-existing` share one comparison. Conflicts start expanded, with proposed additions and replacements listed separately. Counts are provisional while conflicts remain.
+
+The preview never executes gallery configuration. Database, media, configuration values and additional files are outside its scope. Staging, checkpoints, activation and rollback remain CLI operations. The [update guide](docs/UPDATING.md) covers read permissions, backup and the procedure. Installed galleries need no schema change. Use the updated package outside the gallery and reopen the entry page if an older form is still open.
+
+Browser tests on PHP 8.4.28, 8.5.13 and 8.6.0 compared paths and counts with the CLI for stock files, current 4cms, a local edit and missing configuration. Contents, modes and modification times were preserved. Chromium and Firefox checks covered the chooser, form and report at 320, 768 and 1440 CSS pixels, including 768 without JavaScript. The external GitHub fetch was not repeated in this run.
+
 ### Verify extracted files and rehearse both installation routes from the ZIP
 
 `4304a53` / `0acafa1`
