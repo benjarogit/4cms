@@ -1467,7 +1467,7 @@ def check_public_postcard(request, query, web, site):
     print("Public E-Card compose, edit, CAPTCHA, mail retry, access and expiry passed.")
 
 
-def check_public_lightbox(request, query, password):
+def check_public_lightbox(request, query, site, password):
     jar = "/tmp/public-gallery-lightbox.cookies"
     query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
           "SELECT 1816,'lightboxfixture','lightbox@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;")
@@ -1582,12 +1582,43 @@ def check_public_lightbox(request, query, password):
                 "The ordinary account could not download its authorized saved images.")
         with zipfile.ZipFile(BytesIO(archive)) as bundle:
             require(bundle.namelist() == ["harbour.png"], "The Lightbox ZIP contained unexpected entries.")
+        media_directory = site / "data/media/1811"
+        unicode_file = media_directory / "Küste.png"
+        unicode_file.write_bytes((media_directory / "harbour.png").read_bytes())
+        query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+              "image_media_file,image_thumb_file,image_date) VALUES "
+              "(1825,1811,'Named archive entry','','',1,'./data/media/1811/Küste.png','',1700000051),"
+              "(1826,1811,'Duplicate archive entry','','',1,'Küste.png','',1700000052),"
+              "(1827,99999,'Detached archive entry','','',1,'./data/media/1811/harbour.png','',1700000053),"
+              "(1828,0,'Unassigned archive entry','','',1,'./data/media/1811/harbour.png','',1700000054);"
+              "UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1825 1826 1827 1828' WHERE user_id=1816;")
+        try:
+            request("/details.php?image_id=1826", jar=jar)
+            status, inline_bytes, attachment = request("/download.php?image_id=1826", jar=jar,
+                                                       binary=True, header="content-disposition")
+            require(status == 200 and inline_bytes == unicode_file.read_bytes() and "K%C3%BCste.png" in attachment,
+                    "The individual download lost the filename or file bytes.")
+            request("/lightbox.php", jar=jar)
+            status, archive, _ = request("/download.php?action=lightbox", jar=jar, binary=True)
+            require(status == 200 and zipfile.is_zipfile(BytesIO(archive)), "The expanded Lightbox ZIP was invalid.")
+            with zipfile.ZipFile(BytesIO(archive)) as bundle:
+                entries = bundle.namelist()
+                require(len(entries) == 3 and "Küste.png" in entries
+                        and any(name in entries for name in ("1825-1-Küste.png", "1826-1-Küste.png"))
+                        and "harbour.png" in entries and bundle.testzip() is None,
+                        "Lightbox ZIPs lost Unicode or duplicate names, or included an unavailable category.")
+        finally:
+            query("DELETE FROM fixture_images WHERE image_id IN (1825,1826,1827,1828);"
+                  "UPDATE fixture_lightboxes SET lightbox_image_ids='1811' WHERE user_id=1816;")
+            unicode_file.unlink(missing_ok=True)
         query("UPDATE fixture_categories SET auth_download=9 WHERE cat_id=1811;")
         status, visible, _ = request("/lightbox.php", jar=jar)
         require(status == 200 and "Harbour &amp; light" in visible and 'download.php?action=lightbox' not in visible,
                 "The Lightbox offered an archive after download permission was revoked.")
-        status, _, _ = request("/download.php?action=lightbox", jar=jar)
-        require(status in (302, 303), "The ZIP endpoint ignored revoked download permission.")
+        status, unavailable, _ = request("/download.php?action=lightbox&page=2&from_lightbox_size=6", jar=jar)
+        require(status in (403, 404) and "Download unavailable" in unavailable
+                and "lightbox.php?page=2&amp;from_lightbox_size=6" in unavailable,
+                "The ZIP endpoint ignored revoked download permission or dropped the Lightbox return.")
         query("UPDATE fixture_categories SET auth_download=0 WHERE cat_id=1811;")
         query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
               "image_media_file,image_thumb_file,image_date) VALUES "
@@ -1954,6 +1985,41 @@ def check_media_file_views(request, query, site):
                                                binary=True, header="content-disposition")
         require(status == 200 and content == archive.getvalue() and "sample.zip" in disposition,
                 "The archive download did not deliver the fixture file.")
+        downloads = "SELECT image_downloads FROM fixture_images WHERE image_id=1893;"
+        before = query(downloads)
+        status, headers, _ = request("/download.php?image_id=1893", jar="/tmp/file-download.cookies", head=True)
+        require(status == 200 and "Content-Disposition: attachment" in headers and query(downloads) == before,
+                "The downloaded file could not be inspected with HEAD without incrementing its counter.")
+        (directory / "sample.zip").unlink()
+        try:
+            status, failed, cache = request("/download.php?image_id=1893&l=deutsch&from_rank=downloads&from_rank_category=1892",
+                                            jar="/tmp/file-download.cookies")
+            require(status == 404 and "Download nicht verfügbar" in failed and "no-store" in cache
+                    and "details.php?image_id=1893&amp;from_rank=downloads&amp;from_rank_category=1892" in failed
+                    and query(downloads) == before, "A removed file lost its contextual return or incremented downloads.")
+        finally:
+            (directory / "sample.zip").write_bytes(archive.getvalue())
+        status, unavailable, _ = request("/download.php?image_id=1893", jar="/tmp/uncached-download.cookies")
+        require(status == 403 and "Open the media page" in unavailable and query(downloads) == before,
+                "A direct request without a token could not recover via the media page.")
+        request("/details.php?image_id=1892", jar="/tmp/file-download.cookies")
+        status, wrapped, disposition = request("/download.php?action=zip&image_id=1892", jar="/tmp/file-download.cookies",
+                                               binary=True, header="content-disposition")
+        require(status == 200 and "sample.zip" in disposition and zipfile.is_zipfile(BytesIO(wrapped)),
+                "A normal file could not be wrapped in a ZIP.")
+        with zipfile.ZipFile(BytesIO(wrapped)) as compressed:
+            require(compressed.namelist() == ["sample.pdf"] and compressed.read("sample.pdf") == bytes(pdf),
+                    "The ZIP contained different media bytes.")
+        zip_downloads = "SELECT image_downloads FROM fixture_images WHERE image_id=1892;"
+        counted = query(zip_downloads)
+        try:
+            with (directory / "sample.pdf").open("wb") as file:
+                file.truncate(65 * 1024 * 1024)
+            status, failed, _ = request("/download.php?action=zip&image_id=1892", jar="/tmp/file-download.cookies")
+            require(status == 503 and "The ZIP archive could not be created." in failed and query(zip_downloads) == counted,
+                    "An oversized archive source did not return a notice before counting a download.")
+        finally:
+            (directory / "sample.pdf").write_bytes(pdf)
         status, missing, _ = request("/details.php?image_id=1899&l=english", jar="/tmp/file-download.cookies")
         require(status == 200 and "Preview unavailable" in missing and 'href="./download.php' not in missing,
                 "A missing file without an alternative still offered a download.")
@@ -1974,7 +2040,8 @@ def check_media_file_views(request, query, site):
               "WHERE setting_name='allowed_mediatypes';")
         query("UPDATE fixture_categories SET auth_download=9 WHERE cat_id=1892;")
         status, content, _ = request("/download.php?image_id=1893", jar="/tmp/file-download.cookies", binary=True)
-        require(status == 302 and content != archive.getvalue(), "Revoking downloads did not protect delivery.")
+        require(status == 403 and b"do not have permission" in content and content != archive.getvalue(),
+                "Revoking downloads did not protect delivery.")
         query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
         try:
             status, classic, _ = request("/details.php?image_id=1893&l=english", jar="/tmp/file-classic.cookies")
@@ -2522,7 +2589,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 f"The shared error page lost context, navigation or the original status for {route}.")
     check_public_rankings(request, query)
     check_public_search(request, query)
-    check_public_lightbox(request, query, admin_password)
+    check_public_lightbox(request, query, site, admin_password)
     check_media_players(request, query, site)
     check_media_file_views(request, query, site)
     check_public_breadcrumbs(request, query)

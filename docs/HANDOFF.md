@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery download responses and return paths
+
+The default gallery distinguishes an unavailable item, a visible item without download rights, a request without a valid download token, a missing local file and unavailable ZIP preparation. Visible details retain the validated album, ranking, search or Lightbox origin. The Lightbox grid, pagination and archive use known permitted categories including inherited restrictions. Existing ZIP files are passed through as ordinary attachments. Local attachment responses use UTF-8 filenames and an ASCII fallback. Temporary ZIPs verify each entry and the final length before counting local delivery. The ZIP32 writer bounds total output and source memory. For each source it uses up to 64 MiB with a lower limit when PHP has less memory available. Classic routes retain their original presentation. External download compatibility remains unverified. Evidence under `.local/evidence/download-*`. [HTTP attachment filenames](https://www.rfc-editor.org/rfc/rfc6266.html)
+
 ACP email selection and confirmation
 
 Send email uses active accounts that allow administrator email and have usable addresses. The picker searches by name or address and retains selected accounts outside the displayed results. A draft can include up to 50 accounts. Its review is valid for 15 minutes. It binds the message, recipients and current mail settings, and rechecks them on confirmation. The server persists and verifies consumption of the confirmation before handing the message to the configured transport. The receipt distinguishes transport acceptance from an unconfirmed result. It does not assert mailbox delivery. Six recent results may be consulted for 30 minutes. Tests hand messages only to an isolated local mail sink. Evidence under `.local/evidence/acp-mail-*`.

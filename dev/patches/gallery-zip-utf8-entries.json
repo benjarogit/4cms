@@ -1,0 +1,23 @@
+{
+  "path": "includes/zip.php",
+  "after": "d46e2b8e7facb1a72bbf653549741eb76152893003a56a5787933ebd17022f41",
+  "inputs": {
+    "39875260b2c18658e8a8fdd36a5a17c0d5dd9f134109da8ef5dcd67a95b06f8b": [
+      {
+        "offset": 4173,
+        "length": 88,
+        "text": "        $ctrlDir .= \"\\x50\\x4b\\x01\\x02\\x00\\x00\\x14\\x00\" . ($this->utf8Names ? \"\\x00\\x08\" : \"\\x00\\x00\") . \"\\x08\\x00\\x00\\x00\\x00\\x00\";\n"
+      },
+      {
+        "offset": 2902,
+        "length": 86,
+        "text": "    fwrite($this->tmpfp, \"\\x50\\x4b\\x03\\x04\\x14\\x00\" . ($this->utf8Names ? \"\\x00\\x08\" : \"\\x00\\x00\") . \"\\x08\\x00\\x00\\x00\\x00\\x00\");\n"
+      },
+      {
+        "offset": 1923,
+        "length": 0,
+        "text": "  protected bool $utf8Names = false;\n"
+      }
+    ]
+  }
+}

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Nach einem fehlgeschlagenen Download weiterkommen
+
+Die moderne Galerie erklärt gesperrte, fehlende oder fehlgeschlagene Downloads und führt zur sichtbaren Medienseite oder zur passenden Leuchtkasten-Seite zurück. Lokale Downloads von Nicht-Administratoren zählen, sobald die Dateien zur Übergabe bereitstehen. HEAD-Abfragen lassen den lokalen Zähler unverändert. Leuchtkasten-ZIPs verwenden dieselben Berechtigungen wie die Sammlung, erhalten Unicode-Dateinamen und unterscheiden doppelte Namen. Überschreitet eine Datei das Limit für das Erstellen eines ZIPs, kann sie mit entsprechender Berechtigung weiterhin einzeln heruntergeladen werden. Download-Einstieg, ZIP-Schreiber, Hinweise und Leuchtkasten gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### E-Mails vor dem Versand im ACP prüfen
 
 Eine Nachricht verfassen und aktive Konten auswählen, die E-Mails von Administratoren erlauben. Die Empfängerauswahl beginnt leer. Filtern erhält die Auswahl und den Entwurf. Die Vorschau zeigt den genauen Nachrichtentext und die Empfängerkonten. Vor dem Versand werden E-Mail-Einstellung und Adresse erneut geprüft. Das Galerie-Postfach ist als Empfänger sichtbar. Weitere ausgewählte Adressen stehen in BCC. Die Rückmeldung zeigt, ob der Maildienst die Nachricht angenommen hat oder ob seine Annahme unbestätigt ist. Die gemeinsame Formularprüfung weist falsch formatierte Token zurück. E-Mail-Einstieg, Verarbeitung, Ansicht und Formularprüfung gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

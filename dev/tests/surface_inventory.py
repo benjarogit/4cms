@@ -26,6 +26,7 @@ HANDLERS = {
     'rss.php': ['includes/fourcms-gallery-rss.php'],
     'admin/plugins/rebuild_searchindex.php': ['admin/fourcms-admin-search-index.php', 'admin/fourcms-admin-search-index-view.php'],
     'install.php': ['fourcms-setup.php'],
+    'download.php': ['includes/fourcms-gallery-download.php', 'includes/fourcms-gallery-download-notice.php'],
     'logout.php': ['includes/fourcms-gallery-signout.php'],
     'member.php': ['includes/fourcms-gallery-contributor-route.php', 'includes/fourcms-gallery-upload.php'],
     'postcards.php': ['includes/fourcms-gallery-postcard-route.php'],

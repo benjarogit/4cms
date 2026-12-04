@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Recover from failed gallery downloads
+
+The modern gallery explains denied, unavailable or failed downloads and links back to a visible media page or the relevant Lightbox page. Local downloads by non-administrators count when ready for delivery. HEAD requests leave the local counter unchanged. Lightbox ZIPs use the same permission scope as the collection, keep Unicode filenames and distinguish duplicate names. A file that exceeds the ZIP preparation budget can still be downloaded individually when access allows it. Update the download entry, archive writer, notices and Lightbox together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Review administration email before sending
 
 Compose a message and select active accounts that allow administrator email. The recipient selection starts empty. Filtering keeps selected accounts and draft text. The review shows the exact message and recipient accounts, and checks their current email preference and address again before sending. The gallery mailbox is the visible recipient. Other selected addresses are in BCC. The receipt reports transport acceptance or an unconfirmed outcome. Malformed form tokens are rejected by the shared validation. Update the mail entry, controller, view and CSRF helper together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

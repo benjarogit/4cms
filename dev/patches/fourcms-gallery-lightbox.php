@@ -5,6 +5,20 @@ if (!defined('ROOT_PATH')) {
     exit;
 }
 
+function fourcmsLightboxCategoryIds(bool $download = false): string
+{
+    global $cat_cache;
+    $ids = [-1];
+    foreach (array_keys($cat_cache) as $category) {
+        $category = (int) $category;
+        if ($category > 0 && check_permission('auth_viewcat', $category) && check_permission('auth_viewimage', $category)
+            && (!$download || check_permission('auth_download', $category))) {
+            $ids[] = $category;
+        }
+    }
+    return implode(',', $ids);
+}
+
 function fourcmsLightboxLabels(string $language): array
 {
     return match ($language) {

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Download-Antworten und Rückwege in der Galerie
+
+Die Standardgalerie unterscheidet ein nicht erreichbares Medium, ein sichtbares Medium ohne Downloadrecht, einen Download ohne gültigen Einstieg, eine fehlende lokale Datei und ein nicht erstellbares ZIP. Sichtbare Detailseiten behalten den geprüften Rückweg zu Album, Rangliste, Suche oder Leuchtkasten. Raster, Seitennavigation und Archiv des Leuchtkastens verwenden bekannte erlaubte Kategorien und berücksichtigen geerbte Rechte. Bereits vorhandene ZIP-Dateien werden als normale Anhänge ausgeliefert. Lokale Anhänge verwenden UTF-8-Dateinamen mit einem ASCII-Ersatz. Temporäre ZIPs prüfen jeden Eintrag und die Endlänge, bevor eine lokale Übergabe gezählt wird. Der ZIP32-Schreiber begrenzt Gesamtgröße und Speicherbedarf. Pro Quelldatei stehen höchstens 64 MiB zur Verfügung, bei weniger freiem PHP-Speicher entsprechend weniger. Klassische Vorlagen behalten ihre bisherige Darstellung. Externe Downloadquellen sind noch nicht verifiziert. Nachweise unter `.local/evidence/download-*`. [Dateinamen für HTTP-Anhänge](https://www.rfc-editor.org/rfc/rfc6266.html)
+
 Empfängerauswahl und Versandbestätigung im ACP
 
 Der Versand berücksichtigt aktive Konten, die E-Mails erlauben und eine brauchbare Adresse haben. Die Suche findet Namen oder Adressen und erhält ausgewählte Konten außerhalb der dargestellten Treffer. Ein Entwurf umfasst bis zu 50 Konten. Seine Vorschau gilt 15 Minuten. Sie bindet Nachricht, Empfänger und aktuelle Versandeinstellungen und prüft sie beim Bestätigen erneut. Vor der Übergabe an den konfigurierten Maildienst speichert und prüft der Server den Verbrauch der Bestätigung. Die Rückmeldung unterscheidet die Annahme durch den Maildienst von einer unbestätigten Annahme. Der Eingang im Zielpostfach bleibt separat zu prüfen. Bis zu sechs aktuelle Ergebnisse sind 30 Minuten abrufbar. Die Tests übergeben Nachrichten ausschließlich an ein isoliertes lokales Testpostfach. Nachweise unter `.local/evidence/acp-mail-*`.

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery downloads · HTTP fixtures verify missing files, protected and direct links, HEAD counters, stable local return links, uploaded ZIP pass-through, individual ZIP creation and a size-limit failure. The Lightbox test inspects Unicode and duplicate ZIP entries and excludes detached and unassigned categories. The checks run on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard recovery at 320, 918 and 1440 pixels, including 320 pixels without scripts. External source checks and the public workflow reference comparison remain open. Evidence under `.local/evidence/download-*`.
+
 - ACP email review · Fixtures verify administrator email preferences and account eligibility, selection across filters, unchanged special characters, stale recipients, replay rejection, BCC and the transport failure receipt. The local mail sink was exercised on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard selection, the preview and draft return at 320, 918 and 1440 pixels. The 320-pixel checks used no scripts. External mail delivery and the CrozzTube and WoltLab ACP comparison remain open. Evidence under `.local/evidence/acp-mail-*`.
 
 - Gallery and ACP sign-out · Synthetic HTTP checks cover GET and HEAD, old ACP links, missing and malformed tokens, a token from another session, fixed local destinations, remembered sign-in and two sessions for the same account. Runtime checks are recorded for PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard access, cancellation and forms in three languages at 320, 918 and 1440 pixels. The 320-pixel pages used no scripts. Evidence under `.local/evidence/signout-*`.

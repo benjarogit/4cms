@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Gallery download recovery**
+
+A notice explains the failure and offers a return to the visible media item, gallery or Lightbox page. The notice uses the shared gallery account layout. A missing or hidden item yields no media-specific data. The PHP and browser checks cover both local downloads and user recovery. The equivalent public reference workflow comparison remains open.
+
 **Administration email**
 
 The compose page places the message beside the recipient chooser on wide screens. The recipient filter preserves selections and fields. The review keeps the final text, account list and send action together. A receipt reports the status from the transport. The equivalent CrozzTube and WoltLab ACP workflow comparison remains open.
@@ -353,6 +357,8 @@ The check verifies the archive digest, compares relevant integrated files agains
 ~ details.php  postcomment
     ◇ bbcode comment_bit comment_form details
 ~ download.php  lightbox zip
+    ↳ includes/fourcms-gallery-download.php, includes/fourcms-gallery-download-notice.php
+    ◇ fourcms_account
 ~ index.php  –
     ◇ home random_image thumbnail_bit
 ~ install.php  edit install preview unlock
@@ -474,19 +480,20 @@ admin/settings.php
   fourcms-category-policy.php fourcms-category-upload-guard.php fourcms-comment-storage.php
   fourcms-content-storage.php fourcms-file-audit-remote.php fourcms-gallery-account.php
   fourcms-gallery-context.php fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php
-  fourcms-gallery-lightbox.php fourcms-gallery-mail.php fourcms-gallery-postcard-route.php
-  fourcms-gallery-postcards.php fourcms-gallery-profile.php fourcms-gallery-rankings.php
-  fourcms-gallery-rss.php fourcms-gallery-signout.php fourcms-gallery-upload.php
-  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
-  fourcms-public-search.php fourcms-upload-file-limit.php
+  fourcms-gallery-download-notice.php fourcms-gallery-download.php fourcms-gallery-lightbox.php
+  fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
+  fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-rss.php
+  fourcms-gallery-signout.php fourcms-gallery-upload.php fourcms-image-deletion.php
+  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
+  fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php
-  search_utils.php template.php upload.php upload_definitions.php zip.php
+  search_utils.php template.php upload.php upload_definitions.php
 
 ~ includes/
   auth.php cache_utils.php csrf_utils.php db_mysql.php db_mysqli.php email.php functions.php
-  image_utils.php page_header.php paging.php security_utils.php sessions.php
+  image_utils.php page_header.php paging.php security_utils.php sessions.php zip.php
 
 = lang/deutsch/ lang/english/ lang/spanish/
   admin.php install.php main.php

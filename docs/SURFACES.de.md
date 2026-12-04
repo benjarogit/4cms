@@ -20,6 +20,10 @@ Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktuel
 
 Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich für freie Beschreibungen, beschriftete Auswahlen für klar unterscheidbare Werte und Schieberegler für begrenzte Bereiche, in denen eine ungefähre Wahl genügt. Wenn Genauigkeit wichtig ist, ein direktes Eingabefeld anbieten. Statustexte sichtbar halten, wenn Farben oder Symbole eine Bedeutung tragen.
 
+**Nach einem fehlgeschlagenen Galerie-Download weiterkommen**
+
+Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium, zur Galerie oder zum Leuchtkasten an. Der Hinweis nutzt das gemeinsame Kontolayout der Galerie. Für nicht sichtbare Medien werden keine medienspezifischen Daten ausgegeben. PHP- und Browserprüfungen decken lokale Downloads und Rückwege ab. Der Vergleich mit den entsprechenden Abläufen der öffentlichen Referenzen steht aus.
+
 **E-Mail-Versand im ACP**
 
 Auf breiten Bildschirmen stehen Nachricht und Empfängerauswahl nebeneinander. Der Filter erhält Auswahl und Texteingaben. In der Vorschau stehen endgültiger Nachrichtentext, Kontoliste und Versandaktion zusammen. Die Rückmeldung zeigt den Status des Maildienstes. Der Vergleich mit den entsprechenden Abläufen im CrozzTube- und WoltLab-ACP steht aus.
@@ -353,6 +357,8 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ~ details.php  postcomment
     ◇ bbcode comment_bit comment_form details
 ~ download.php  lightbox zip
+    ↳ includes/fourcms-gallery-download.php, includes/fourcms-gallery-download-notice.php
+    ◇ fourcms_account
 ~ index.php  –
     ◇ home random_image thumbnail_bit
 ~ install.php  edit install preview unlock
@@ -474,19 +480,20 @@ admin/settings.php
   fourcms-category-policy.php fourcms-category-upload-guard.php fourcms-comment-storage.php
   fourcms-content-storage.php fourcms-file-audit-remote.php fourcms-gallery-account.php
   fourcms-gallery-context.php fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php
-  fourcms-gallery-lightbox.php fourcms-gallery-mail.php fourcms-gallery-postcard-route.php
-  fourcms-gallery-postcards.php fourcms-gallery-profile.php fourcms-gallery-rankings.php
-  fourcms-gallery-rss.php fourcms-gallery-signout.php fourcms-gallery-upload.php
-  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
-  fourcms-public-search.php fourcms-upload-file-limit.php
+  fourcms-gallery-download-notice.php fourcms-gallery-download.php fourcms-gallery-lightbox.php
+  fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
+  fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-rss.php
+  fourcms-gallery-signout.php fourcms-gallery-upload.php fourcms-image-deletion.php
+  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
+  fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php
-  search_utils.php template.php upload.php upload_definitions.php zip.php
+  search_utils.php template.php upload.php upload_definitions.php
 
 ~ includes/
   auth.php cache_utils.php csrf_utils.php db_mysql.php db_mysqli.php email.php functions.php
-  image_utils.php page_header.php paging.php security_utils.php sessions.php
+  image_utils.php page_header.php paging.php security_utils.php sessions.php zip.php
 
 = lang/deutsch/ lang/english/ lang/spanish/
   admin.php install.php main.php

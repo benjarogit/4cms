@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Galerie-Downloads · HTTP-Tests prüfen fehlende Dateien, geschützte und direkte Links, Zähler bei HEAD, lokale Rückwege, vorhandene ZIP-Dateien, die Erstellung eines Einzel-ZIPs und den Fehler bei Überschreiten des Größenlimits. Der Leuchtkasten-Test liest Unicode- und doppelte ZIP-Einträge aus und schließt verwaiste sowie nicht zugewiesene Kategorien aus. Die Tests laufen auf PHP 8.4.28, 8.5.13 und 8.6.0. Chromium und Firefox prüften den Rückweg per Tastatur bei 320, 918 und 1440 Pixeln, bei 320 Pixeln ohne Skripte. Externe Quellen und der Vergleich mit den öffentlichen Referenzen stehen aus. Nachweise unter `.local/evidence/download-*`.
+
 - E-Mail-Vorschau im ACP · Die Tests prüfen, welche Konten E-Mails erlauben, Auswahl über Filtergrenzen, unveränderte Sonderzeichen, veraltete Empfänger, Wiederholschutz, BCC und Rückmeldung bei einem Transportfehler. Das lokale Testpostfach wurde unter PHP 8.4.28, 8.5.13 und 8.6.0 verwendet. Chromium und Firefox prüften Tastaturauswahl, Vorschau und Rückweg zum Entwurf bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln waren Skripte deaktiviert. Externe Zustellung und der Vergleich mit dem CrozzTube- und WoltLab-ACP stehen aus. Nachweise unter `.local/evidence/acp-mail-*`.
 
 - Abmelden in Galerie und ACP · Synthetische HTTP-Tests prüfen GET und HEAD, alte ACP-Links, fehlende und ungültige Formularkennungen, eine Kennung aus einer anderen Sitzung, feste lokale Rückziele, dauerhaftes Anmelden und zwei Sitzungen desselben Kontos. Die Laufzeitprüfungen sind für PHP 8.4.28, 8.5.13 und 8.6.0 erfasst. Chromium und Firefox prüften Tastaturzugang, Abbrechen und Formulare in drei Sprachen bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln waren Skripte deaktiviert. Nachweise unter `.local/evidence/signout-*`.
