@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Stichwort-Eingabe und Rückmeldungen
+
+ACP-Bildformulare, öffentlicher Upload und Bearbeitung eigener Medien verwenden dieselben versionierten Stil- und Skriptdateien. Nach dem Ende der Texteingabe lässt sich der aktuelle Entwurf mit „Hinzufügen“ übernehmen. Enter, Komma, Einfügen und einzelnes Entfernen arbeiten mit derselben Liste. Bedienaktionen aktualisieren einen zugehörigen Statusbereich. Für die Statusmeldung wechselt der Tastaturfokus nicht eigens. Das Formular sendet weiterhin das ursprüngliche benannte Textfeld. Unveränderte Bestandswerte behalten ihre ursprüngliche Schreibweise. Nachweise unter `.local/evidence/keyword-actions-*`.
+
 Lightbox-Rückmeldungen in getrennten Tabs
 
 Beim Hinzufügen, Entfernen und Leeren erstellt die moderne Galerie einen separaten Beleg für das aktuelle Konto und den Rückweg. Der passende GET-Aufruf liest die Rückmeldung einmalig. Andere Seiten, Parameter und HEAD-Aufrufe lassen sie verfügbar. Die Sitzung hält bis zu sechs Belege, und die Zielseite hat ein Sprungziel ohne JavaScript. Der Speichervorgang und die vorhandenen Berechtigungen bestimmen das Ergebnis. Ein Speicherfehler liefert eine übersetzte Meldung. Die internen Diagnosen bleiben außerhalb der Antwort. Nachweise unter `.local/evidence/lightbox-feedback-*`.

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Keyword entry controls and status
+
+The ACP image forms and the public upload and owner editor share one stylesheet and script, each referenced by its content revision. The Add button is available after composition ends and commits the draft when activated. Enter, comma, paste and individual removal use the same list. Explicit changes update a local status region without moving focus solely to announce the message. Native submission still uses the original named textarea. Untouched legacy entries retain the original textarea value. Evidence under `.local/evidence/keyword-actions-*`.
+
 Lightbox feedback and separate tabs
 
 On add, remove and clear the modern gallery issues a separate receipt for the active account and normalized return route. The matching GET consumes it. Other routes, parameters and HEAD requests leave it pending. The session keeps the six most recent receipts and the destination has a native fragment target. The save operation and existing permissions remain authoritative. A failed write produces a localized message without leaking the diagnostic into the response. Evidence under `.local/evidence/lightbox-feedback-*`.

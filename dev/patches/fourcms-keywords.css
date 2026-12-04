@@ -7,6 +7,12 @@
 }
 
 .fourcms-keywords {
+    display: grid;
+    gap: .375rem;
+    min-width: 0;
+}
+
+.fourcms-keywords-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -38,8 +44,39 @@
 }
 
 .fourcms-keywords-entry {
-    flex: 1 1 12rem;
+    flex: 1 1 8rem;
     min-width: 0;
+}
+
+.fourcms-keywords-add {
+    min-height: 2.75rem;
+    padding: .375rem .75rem;
+    border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+    border-radius: .375rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.fourcms-keywords-add:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.fourcms-keywords-add:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.fourcms-keywords-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
 }
 
 .fourcms-keywords li button {
@@ -59,4 +96,11 @@
 
 .fourcms-keywords li button:hover {
     background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+@media (pointer: coarse) {
+    .fourcms-keywords li button {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
 }

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Add and remove media keywords with clearer feedback
+
+The shared keyword editor now has an explicit Add button alongside Enter and comma. Screen readers can receive confirmation when a keyword is added, already present or removed. The editor keeps multiword keywords together and waits until composed text is confirmed. Touch controls and button focus remain usable on narrow forms. The existing comma-separated storage and plain textarea fallback stay in use. Update both keyword assets and their ACP and gallery includes together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep Lightbox feedback with its originating page
 
 Adding, removing and clearing saved media now return to a dedicated notice on the originating page. A different list or tab leaves that notice available. After a successful addition the notice links directly to the Lightbox when opened from elsewhere in the gallery. The existing list filters, page size and detail return stay intact. Update the Lightbox helper, the gallery header patch and template, and the compiled gallery styles together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

@@ -136,6 +136,8 @@ WoltLab's list and grid switching fits media lists. In 4cms image administration
 
 The previously inspected WoltLab ACP Media page separates upload and browsing. The CrozzTube ACP Content view keeps record actions with each item. The 4cms editor uses a removable list only for stored media metadata, in both the ACP and gallery forms. Searches keep their own text semantics. A direct keyword-entry comparison with the ACP references and equivalent public upload screens remains open. The WoltLab tab was unavailable for this check.
 
+The same control now offers an explicit Add action for touch and keyboard use. A status region reports each committed change. The WoltLab Media manual confirms that management and uploads share a media area. The public AnkerGames detail presents multiword classification as individual labels. These observations inform the compact list. The equivalent reference editors and their feedback states remain unverified. [WoltLab Media](https://manual.woltlab.com/en/media/) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [W3C status technique](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22.html)
+
 **Media metadata · visibility and discussion choices**
 
 The previously reviewed CrozzTube ACP Content list shows visibility beside each record. The previously reviewed WoltLab ACP category editor groups permissions by task. In 4cms, the image editor and batch creation use separately labelled checkboxes for the two saved binary preferences. The gallery editor for a member’s own image offers the matching discussion control. Album permissions still govern access. The CrozzTube tab was unavailable for this check, and a direct comparison with both reference edit forms remains open.

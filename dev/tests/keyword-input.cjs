@@ -18,6 +18,9 @@ async function composer(page, nth = 0) {
 async function exercise({ source, editor, entry }) {
     const original = await source.inputValue();
     const before = await editor.getByRole("listitem").count();
+    const add = editor.locator(".fourcms-keywords-add");
+    const status = editor.getByRole("status");
+    assert(await add.isDisabled());
     await source.evaluate(el => {
         el.form.dataset.submissions = "0";
         el.form.addEventListener("submit", event => {
@@ -29,6 +32,7 @@ async function exercise({ source, editor, entry }) {
     await entry.press("Enter");
     assert.equal(await source.evaluate(el => el.form.dataset.submissions), "0");
     assert.equal(await editor.getByRole("listitem").count(), before + 1);
+    assert((await status.textContent()).includes("Blaue Stunde QA"));
     assert((await source.inputValue()).split(",").includes("Blaue Stunde QA"));
     await entry.pressSequentially("Nacht am Meer QA,");
     assert((await source.inputValue()).split(",").includes("Nacht am Meer QA"));
@@ -41,12 +45,31 @@ async function exercise({ source, editor, entry }) {
         input.dispatchEvent(paste);
     });
     assert((await source.inputValue()).endsWith("Licht QA,Schatten QA,0"));
+    assert((await status.textContent()).includes("3"));
+    await entry.fill("Per Schaltfläche QA");
+    assert(await add.isEnabled());
+    await add.press("Space");
+    assert.equal(await source.evaluate(el => el.form.dataset.submissions), "0");
+    assert((await source.inputValue()).endsWith("0,Per Schaltfläche QA"));
+    assert((await status.textContent()).includes("Per Schaltfläche QA"));
+    assert(await entry.evaluate(el => el === document.activeElement));
+    await entry.fill("Per Schaltfläche QA");
+    await add.click();
+    assert.equal((await source.inputValue()).split(",").filter(value => value === "Per Schaltfläche QA").length, 1);
+    const duplicate = await status.textContent();
+    assert(duplicate && !duplicate.includes("Per Schaltfläche QA"));
     await entry.fill("Noch ohne Enter QA");
-    assert((await source.inputValue()).endsWith("0,Noch ohne Enter QA"));
+    assert((await source.inputValue()).endsWith("Per Schaltfläche QA,Noch ohne Enter QA"));
     const remove = editor.getByRole("button", { name: /Blaue Stunde QA$/ });
+    assert(await remove.evaluate(button => {
+        const bounds = button.getBoundingClientRect();
+        const minimum = matchMedia("(pointer: coarse)").matches ? 44 : 24;
+        return bounds.width >= minimum && bounds.height >= minimum;
+    }));
     await remove.focus();
     await remove.press("Enter");
     assert(!(await source.inputValue()).includes("Blaue Stunde QA"));
+    assert((await status.textContent()).includes("Blaue Stunde QA"));
     assert(await editor.getByRole("button", { name: /Nacht am Meer QA$/ }).evaluate(el => el === document.activeElement));
     await entry.fill("L".repeat(220));
     await entry.press("Enter");
@@ -54,10 +77,11 @@ async function exercise({ source, editor, entry }) {
     await source.evaluate(el => el.form.reset());
     await entry.page().waitForFunction(({ id, count }) => {
         const input = document.getElementById(id);
-        return input.value === "" && input.parentElement.querySelectorAll("li").length === count;
+        return input.value === "" && input.closest(".fourcms-keywords").querySelectorAll("li").length === count;
     }, { id: await entry.getAttribute("id"), count: before });
     assert.equal(await source.inputValue(), original);
     assert.equal(await editor.getByRole("listitem").count(), before);
+    assert.equal(await status.textContent(), "");
 }
 
 (async () => {
@@ -65,7 +89,7 @@ async function exercise({ source, editor, entry }) {
     const browser = await playwright[engine].launch({ executablePath: process.env.BROWSER_BIN });
     try {
         for (const [width, language, colorScheme] of [[320, "deutsch", "dark"], [918, "english", "light"], [1440, "spanish", "dark"]]) {
-            const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
+            const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, hasTouch: width === 320 });
             page.setDefaultTimeout(5000);
             try {
                 await signIn(page, language);
@@ -119,8 +143,28 @@ async function exercise({ source, editor, entry }) {
                 input.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
             });
             assert.equal(await source.inputValue(), raw);
+            const add = legacy.locator(".fourcms-keywords-add");
+            assert(await add.isDisabled());
+            await add.evaluate(button => button.click());
+            assert.equal(await source.inputValue(), raw);
             await entry.evaluate(input => input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
             assert.equal(await source.inputValue(), "blue hour,film,0,夜景");
+            await entry.fill("星空");
+            await add.click();
+            assert.equal(await source.inputValue(), "blue hour,film,0,夜景,星空");
+            await entry.fill("Water");
+            await entry.evaluate(input => {
+                input.value = "Provisional";
+                input.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+            });
+            await legacy.getByRole("button", { name: /星空$/ }).evaluate(button => button.click());
+            assert.equal(await source.inputValue(), "blue hour,film,0,夜景,Water");
+            await entry.evaluate(input => {
+                input.value = "水辺";
+                input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+            });
+            await add.click();
+            assert.equal(await source.inputValue(), "blue hour,film,0,夜景,水辺");
             console.log(engine, "legacy serialization with duplicate draft passed");
         } finally { await legacy.close(); }
     } finally { await browser.close(); }
