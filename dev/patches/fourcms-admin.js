@@ -86,6 +86,150 @@
         applyTheme();
     });
 
+    function enablePageSearch(sidebar) {
+        const tools = document.querySelector(".fourcms-acp-tools");
+        const nav = sidebar.querySelector("nav");
+        if (!tools || !nav) return;
+
+        const [label, countLabel, empty] = {
+            de: ["Verwaltungsseite suchen", "Seiten", "Keine passende Verwaltungsseite gefunden."],
+            es: ["Buscar en la administración", "Páginas", "No se encontró ninguna página."],
+        }[(root.lang || "").split("-")[0]] || ["Find an admin page", "Pages", "No matching admin page."];
+        const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss");
+
+        // Use only the destinations rendered for this account, including plugins.
+        // Keep group names searchable even when the corresponding menu is closed.
+        let section = "";
+        const entries = [];
+        for (const item of nav.querySelectorAll("summary, .fourcms-acp-subheading, a.fourcms-acp-link")) {
+            const name = item.textContent.trim();
+            if (!item.matches("a")) {
+                section = item.matches("summary") ? "" : name;
+                continue;
+            }
+            const group = item.closest("details.fourcms-acp-group")?.querySelector("summary");
+            const path = [group?.textContent.trim(), section].filter(Boolean).join(" › ");
+            entries.push({ item, name, path, key: fold(name), context: fold(path) });
+        }
+        if (!entries.length) return;
+
+        const box = document.createElement("div");
+        box.className = "fourcms-page-search";
+        box.setAttribute("role", "search");
+        box.setAttribute("aria-label", label);
+        const input = document.createElement("input");
+        input.type = "search";
+        input.className = "form-control";
+        input.placeholder = label;
+        input.autocomplete = "off";
+        input.setAttribute("aria-label", label);
+        input.setAttribute("aria-controls", "fourcms-page-matches");
+        const panel = document.createElement("div");
+        panel.className = "fourcms-page-results";
+        panel.hidden = true;
+        const status = document.createElement("p");
+        status.setAttribute("role", "status");
+        const list = document.createElement("ul");
+        list.id = "fourcms-page-matches";
+        panel.append(status, list);
+        box.append(input, panel);
+        const compact = window.matchMedia("(width < 980px)");
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "fourcms-page-toggle";
+        toggle.setAttribute("aria-controls", "fourcms-page-search");
+        box.id = "fourcms-page-search";
+        tools.before(toggle, box);
+        const closeLabel = { de: "Suche schließen", es: "Cerrar búsqueda" }[(root.lang || "").split("-")[0]] || "Close search";
+        function showCompact(open) {
+            const expanded = compact.matches && open;
+            box.hidden = compact.matches && !expanded;
+            toggle.hidden = !compact.matches;
+            toggle.setAttribute("aria-expanded", String(expanded));
+            toggle.setAttribute("aria-label", expanded ? closeLabel : label);
+            toggle.title = expanded ? closeLabel : label;
+            tools.parentElement.classList.toggle("fourcms-search-open", expanded);
+            if (!open) panel.hidden = true;
+        }
+        toggle.addEventListener("click", () => {
+            showCompact(box.hidden);
+            if (!box.hidden) input.focus();
+        });
+        toggle.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !box.hidden && !event.isComposing && !event.defaultPrevented) {
+                event.preventDefault();
+                showCompact(false);
+            }
+        });
+        compact.addEventListener("change", () => {
+            const transfer = document.activeElement === toggle;
+            showCompact(transfer || box.contains(document.activeElement));
+            if (transfer) input.focus();
+        });
+        showCompact(false);
+
+        function update() {
+            const query = fold(input.value.trim());
+            list.replaceChildren();
+            panel.hidden = !query;
+            status.textContent = "";
+            if (!query) return;
+            const words = query.split(/\s+/);
+            const rank = entry => entry.key === query ? 0 : entry.key.startsWith(query) ? 1 : 2;
+            const matches = entries.filter(entry =>
+                words.every(word => entry.key.includes(word) || entry.context.includes(word))
+            ).sort((a, b) => rank(a) - rank(b));
+            for (const { item, name, path } of matches) {
+                const row = document.createElement("li");
+                const link = document.createElement("a");
+                link.href = item.href;
+                link.textContent = name;
+                if (path) {
+                    const trail = document.createElement("small");
+                    trail.textContent = path;
+                    link.append(trail);
+                }
+                row.append(link);
+                list.append(row);
+            }
+            status.textContent = matches.length ? countLabel + " · " + matches.length : empty;
+            list.scrollTop = 0;
+        }
+
+        input.addEventListener("input", update);
+        input.addEventListener("click", () => { if (panel.hidden) update(); });
+        input.addEventListener("focus", update);
+        box.addEventListener("keydown", event => {
+            if (event.isComposing || event.defaultPrevented) return;
+            if (event.key === "Escape") {
+                event.preventDefault();
+                if (compact.matches) {
+                    showCompact(false);
+                    toggle.focus();
+                } else {
+                    input.focus();
+                    panel.hidden = true;
+                }
+                return;
+            }
+            if (event.target === input && ["ArrowDown", "Enter"].includes(event.key)) {
+                event.preventDefault();
+                if (panel.hidden) update();
+                list.querySelector("a")?.focus();
+            } else if (list.contains(event.target) && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+                event.preventDefault();
+                const row = event.target.closest("li");
+                if (event.key === "ArrowDown") row.nextElementSibling?.querySelector("a").focus();
+                else (row.previousElementSibling?.querySelector("a") || input).focus();
+            }
+        });
+        const dismiss = event => {
+            if (!box.contains(event.target) && !toggle.contains(event.target)) showCompact(false);
+        };
+        document.addEventListener("focusin", dismiss);
+        document.addEventListener("click", dismiss);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         appearance = document.querySelector("select[data-acp-theme]");
         if (appearance) {
@@ -105,6 +249,7 @@
 
         const sidebar = document.querySelector(".fourcms-acp-sidebar");
         if (sidebar) {
+            enablePageSearch(sidebar);
             const compact = window.matchMedia("(width < 980px)");
             const toggle = sidebar.querySelector(".fourcms-acp-menu");
 
