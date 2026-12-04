@@ -19,18 +19,77 @@ function fourcmsSettingsHelp(string $help): void
     }
 }
 
+function fourcmsSettingLabel(string $key): array
+{
+    global $setting;
+    [$title, $help] = array_pad(preg_split('~<br\s*/?>~i', $setting[$key] ?? $key, 2), 2, '');
+    return [html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $help];
+}
+
+function fourcmsSettingsFinder(array $sections, string $current, array $copy, Closure $href): void
+{
+    $escape = 'fourcmsAdminEscape';
+    $names = fourcmsSettingsNavigation();
+    [$label, $clear, $matches, $empty, $unsaved] = match (fourcmsAdminLabels()[0]) {
+        'de' => ['Alle Einstellungen durchsuchen', 'Suche löschen', 'Treffer', 'Keine passende Einstellung gefunden.',
+            'Ungespeicherte Änderungen. Speichere diesen Bereich vor dem Wechsel.'],
+        'es' => ['Buscar en todos los ajustes', 'Borrar búsqueda', 'Resultados', 'No se encontraron ajustes.',
+            'Hay cambios sin guardar. Guarda esta sección antes de cambiar.'],
+        default => ['Search all settings', 'Clear search', 'Matches', 'No matching settings.',
+            'Unsaved changes. Save this section before switching.'],
+    };
+    // Index only labels and stable field names. Never include configuration values.
+    ?>
+    <div class="fourcms-settings-finder" hidden>
+        <div role="search" aria-label="<?= $escape($label) ?>">
+            <label class="form-label" for="settings-query"><?= $escape($label) ?></label>
+            <div class="input-group">
+                <span class="input-group-text" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>
+                    </svg>
+                </span>
+                <input id="settings-query" type="text" role="searchbox" class="form-control" autocomplete="off"
+                    aria-controls="settings-matches">
+                <button type="button" class="btn btn-icon" aria-label="<?= $escape($clear) ?>" hidden>
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m6 6 12 12M18 6 6 18"/>
+                    </svg>
+                </button>
+            </div>
+            <p class="fourcms-settings-unsaved" role="status" hidden><?= $escape($unsaved) ?></p>
+            <div role="status" data-count="<?= $escape($matches) ?>" data-empty="<?= $escape($empty) ?>"></div>
+            <ul id="settings-matches" hidden>
+                <?php foreach ($sections as $section => $groups):
+                    $base = $section === $current ? '' : $href(fourcmsSettingsUrl($section === 'general' ? null : $section));
+                    foreach ($groups as $group => $items):
+                        $context = $names[$section] . ($group === '' ? '' : ' › ' . $copy[$group]);
+                        foreach (array_keys($items) as $key): ?>
+                            <li>
+                                <a href="<?= $base ?>#settings-<?= $escape($key) ?>">
+                                    <strong><?= $escape(fourcmsSettingLabel($key)[0]) ?></strong>
+                                    <span><?= $escape($context) ?></span>
+                                </a>
+                            </li>
+                        <?php endforeach;
+                    endforeach;
+                endforeach; ?>
+            </ul>
+        </div>
+    </div>
+    <?php
+}
+
 function fourcmsSettingsField(string $key, string $type, array $context): void
 {
-    global $config, $lang, $setting;
+    global $config, $lang;
     $escape = 'fourcmsAdminEscape';
     [$stored, $submitted, $options, $errors, $copy] = $context;
-    $translated = $setting[$key] ?? $key;
-    [$title, $help] = array_pad(preg_split('~<br\s*/?>~i', $translated, 2), 2, '');
+    [$title, $help] = fourcmsSettingLabel($key);
     if ($type === 'integer' && $help === '') {
         [$minimum, $maximum] = fourcmsSettingsRange($key);
         $help = $maximum < 2147483647 ? "{$minimum}–{$maximum}" : '';
     }
-    $title = html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $id = 'settings-' . $key;
     $name = 'setting_item[' . $key . ']';
     $current = (string) ($stored[$key] ?? (in_array($type, ['radio', 'select'], true) ? '' : ($config[$key] ?? '')));
@@ -176,7 +235,8 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
         $site_sess->drop_session_var('fourcms_settings_saved');
     }
 
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-settings.css">');
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-settings.css">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-settings.js"></script>');
     ?>
 <div class="fourcms-settings">
     <?php if ($result !== null): ?>
@@ -185,7 +245,7 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
             <?php if ($errors !== []): ?>
                 <ul class="mt-2 mb-0">
                     <?php foreach ($errors as $key => $error): ?>
-                        <li><a href="#settings-<?= $escape($key) ?>"><?= $escape(strip_tags(preg_split('~<br\s*/?>~i', $setting[$key] ?? $key, 2)[0])) ?></a></li>
+                        <li><a href="#settings-<?= $escape($key) ?>"><?= $escape(fourcmsSettingLabel($key)[0]) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
@@ -196,27 +256,28 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
         ) ?></p>
     <?php endif; ?>
     <?php if ($showForm): ?>
-            <form method="post" class="fourcms-settings-form" action="<?= $href('settings.php?action=updatesettings') ?>">
-                <?php if (!$csrf_protection_enable || !$csrf_protection_backend): ?><?= csrf_form_input() ?><?php endif; ?>
-                <input type="hidden" name="action" value="updatesettings">
-                <input type="hidden" name="settings_section" value="<?= $escape($section) ?>">
-                <input type="hidden" name="settings_revision" value="<?= fourcmsSettingsRevision($stored, $fields) ?>">
-                <div class="fourcms-settings-groups">
-                    <?php foreach ($allSections[$section] as $group => $items): ?>
-                        <section class="fourcms-settings-group<?= $group === '' ? ' fourcms-settings-group-wide' : '' ?>">
-                            <?php if ($group !== ''): ?><h2><?= $escape($copy[$group]) ?></h2><?php endif; ?>
-                            <div class="fourcms-settings-fields">
-                                <?php foreach ($items as $name => $type): ?>
-                                    <?php fourcmsSettingsField($name, $type, [$stored, $submitted, $options, $errors, $copy]); ?>
-                                <?php endforeach; ?>
-                            </div>
-                        </section>
-                    <?php endforeach; ?>
-                </div>
-                <footer class="fourcms-settings-actions">
-                    <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
-                </footer>
-            </form>
+        <?php fourcmsSettingsFinder($allSections, $section, $copy, $href); ?>
+        <form method="post" class="fourcms-settings-form" action="<?= $href('settings.php?action=updatesettings') ?>"<?= $submitted !== [] ? ' data-returned-input' : '' ?>>
+            <?php if (!$csrf_protection_enable || !$csrf_protection_backend): ?><?= csrf_form_input() ?><?php endif; ?>
+            <input type="hidden" name="action" value="updatesettings">
+            <input type="hidden" name="settings_section" value="<?= $escape($section) ?>">
+            <input type="hidden" name="settings_revision" value="<?= fourcmsSettingsRevision($stored, $fields) ?>">
+            <div class="fourcms-settings-groups">
+                <?php foreach ($allSections[$section] as $group => $items): ?>
+                    <section class="fourcms-settings-group<?= $group === '' ? ' fourcms-settings-group-wide' : '' ?>">
+                        <?php if ($group !== ''): ?><h2><?= $escape($copy[$group]) ?></h2><?php endif; ?>
+                        <div class="fourcms-settings-fields">
+                            <?php foreach ($items as $name => $type): ?>
+                                <?php fourcmsSettingsField($name, $type, [$stored, $submitted, $options, $errors, $copy]); ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endforeach; ?>
+            </div>
+            <footer class="fourcms-settings-actions">
+                <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
+            </footer>
+        </form>
     <?php endif; ?>
 </div>
 <?php

@@ -91,6 +91,8 @@
     "dev/patches/fourcms-admin-settings-view.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-settings.css": "suite-component",
     "dev/patches/fourcms-admin-settings.css.json": "patch-manifest",
+    "dev/patches/fourcms-admin-settings.js": "suite-component",
+    "dev/patches/fourcms-admin-settings.js.json": "patch-manifest",
     "dev/patches/fourcms-admin-settings.php": "suite-component",
     "dev/patches/fourcms-admin-settings.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-shell.php": "suite-component",

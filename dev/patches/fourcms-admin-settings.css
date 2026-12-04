@@ -2,13 +2,10 @@
     max-width: 90rem;
     overflow-wrap: anywhere;
     container-type: inline-size;
-}
-
-.fourcms-settings-form {
     --tblr-bg-forms: #f7f9fb;
 }
 
-[data-bs-theme="dark"] .fourcms-settings-form {
+[data-bs-theme="dark"] .fourcms-settings {
     --tblr-bg-forms: #172330;
 }
 
@@ -106,4 +103,76 @@
     .fourcms-settings-group-wide .fourcms-settings-fields {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+}
+
+.fourcms-settings-finder {
+    max-width: 46rem;
+    margin-bottom: 1.25rem;
+}
+
+.fourcms-settings-finder .input-group {
+    flex-wrap: nowrap;
+}
+
+.fourcms-settings-finder .form-control {
+    min-height: 2.75rem;
+    min-width: 0;
+    background-color: var(--tblr-bg-forms);
+}
+
+.fourcms-settings-finder [data-count]:not(:empty),
+.fourcms-settings-unsaved {
+    margin: .625rem 0 0;
+    color: var(--fourcms-nav-muted);
+}
+
+.fourcms-settings-unsaved {
+    border-inline-start: .2rem solid var(--tblr-warning);
+    padding-inline-start: .625rem;
+}
+
+#settings-matches {
+    max-height: min(26rem, 50vh);
+    overflow: auto;
+    margin: .375rem 0 0;
+    padding: 0;
+    list-style: none;
+    background: var(--fourcms-acp-surface);
+    border: 1px solid var(--fourcms-acp-rule);
+    border-radius: .5rem;
+}
+
+#settings-matches a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .125rem 1rem;
+    min-height: 2.75rem;
+    padding: .75rem 1rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+#settings-matches span {
+    color: var(--fourcms-nav-muted);
+    font-size: .875rem;
+}
+
+#settings-matches a:is(:hover, :focus-visible) strong {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+#settings-matches a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
+.fourcms-settings-field:has(:target) > .form-label,
+.fourcms-settings-field:target > .form-label {
+    text-decoration: underline;
+    text-decoration-color: var(--tblr-primary);
+    text-decoration-thickness: .15em;
+    text-underline-offset: .25em;
 }

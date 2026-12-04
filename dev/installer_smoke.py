@@ -3113,6 +3113,8 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
         baseline = source.read("4images/admin/settings.php").decode()
     expected = set(re.findall(r'show_setting_row\("([a-z_]+)"', baseline))
     seen = set()
+    destinations = set()
+    indexes = []
     for section in ("general", "categories", "images", "uploads", "comments", "navigation", "accounts"):
         status, page, _ = request(route + "&section=" + section)
         require(status == 200 and '<form method="post" class="fourcms-settings-form"' in page
@@ -3125,6 +3127,23 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
         group = set(re.findall(r'name="setting_item\[([a-z_]+)\]"', page))
         require(group and not seen.intersection(group), f"The {section} settings overlap another settings section.")
         seen.update(group)
+        require('fourcms-admin-settings.js' in page and 'id="settings-matches"' in page,
+                "The settings finder is missing.")
+        finder = page.split('id="settings-matches"', 1)[1].split("</ul>", 1)[0]
+        links = re.findall(r'<a href="([^"]*)#settings-([a-z_]+)">', finder)
+        require(len(links) == len(expected) and {key for _, key in links} == expected,
+                "The finder omitted or duplicated a stock setting.")
+        require(all(f'id="settings-{key}"' in page for key in group),
+                "A finder destination has no matching field.")
+        destinations.update((section, key) for key in group)
+        indexes.append((section, links))
+    for current, links in indexes:
+        targets = {field: html.unescape(url) for url, field in links}
+        for destination, key in destinations:
+            base = targets[key]
+            expected_url = route + ("&section=" + destination if destination != "general" else "")
+            require(base == "" if current == destination else ("/admin/" + base).endswith(expected_url),
+                    f"Incorrect finder link from {current} to {destination}/{key}.")
     require(seen == expected, f"The settings fields differ from the stock page: {seen.symmetric_difference(expected)}")
     status, guest, _ = request(route, jar="/tmp/settings-guest.cookies")
     require(status == 200 and 'name="loginusername"' in guest and 'name="setting_item[site_name]"' not in guest,
