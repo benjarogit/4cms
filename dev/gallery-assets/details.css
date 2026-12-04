@@ -240,7 +240,8 @@
     align-items: center;
     gap: .5rem;
     min-width: 0;
-    margin-block-end: 1.25rem;
+    padding: .625rem clamp(.75rem, 2vw, 1.25rem);
+    border-block-start: 1px solid var(--gallery-rule);
 }
 
 .fourcms-gallery-detail .fourcms-detail-actions a {
@@ -262,6 +263,36 @@
     background: var(--gallery-mat);
     color: var(--gallery-ink);
     text-decoration: underline;
+}
+
+.fourcms-gallery-detail .fourcms-detail-download a {
+    border-color: var(--gallery-action);
+    background: var(--gallery-action);
+    color: var(--gallery-action-ink);
+}
+
+.fourcms-gallery-detail .fourcms-detail-download a:hover {
+    background: var(--gallery-action-hover);
+    color: var(--gallery-action-ink);
+}
+
+.fourcms-detail-description {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+    margin-block-end: 1rem;
+    padding-block-end: 1rem;
+    border-block-end: 1px solid var(--gallery-rule);
+}
+
+.fourcms-detail-description h3 {
+    margin: 0 0 .375rem;
+    font-size: 1rem;
+    font-weight: 680;
+}
+
+.fourcms-detail-description :is(video, iframe) {
+    max-width: 100%;
 }
 
 .fourcms-detail-admin {
@@ -420,7 +451,7 @@
 }
 
 /* Imported descriptions can contain fixed-width tables or preformatted text. */
-.fourcms-detail-fact-wide dd {
+.fourcms-detail-description > div {
     overflow-x: auto;
 }
 
@@ -435,7 +466,7 @@
     overflow-wrap: anywhere;
 }
 
-.fourcms-gallery-detail :is(.fourcms-detail-fact-wide, .fourcms-comment) img {
+.fourcms-gallery-detail :is(.fourcms-detail-description, .fourcms-detail-fact-wide, .fourcms-comment) img {
     max-width: 100%;
     height: auto;
 }

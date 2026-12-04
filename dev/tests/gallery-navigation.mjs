@@ -398,6 +398,26 @@ try {
         await expect("document.querySelector('h1')?.textContent === " + JSON.stringify(title));
         console.log("Adjacent previews and return navigation passed at", width);
     }
+    // Imported descriptions may contain wide preformatted text or fixed-width tables.
+    await page("Emulation.setDeviceMetricsOverride", { width: 320, height: 850, deviceScaleFactor: 1, mobile: false });
+    await expect(`(() => {
+        const description = document.createElement('section');
+        description.className = 'fourcms-detail-description';
+        const content = document.createElement('div');
+        const pre = document.createElement('pre');
+        pre.textContent = 'W'.repeat(160);
+        const table = document.createElement('table');
+        table.style.width = '900px';
+        table.insertRow().insertCell().textContent = 'Imported data';
+        content.append(pre, table);
+        description.append(content);
+        document.querySelector('.fourcms-detail-information').prepend(description);
+        const fits = content.scrollWidth > content.clientWidth && getComputedStyle(content).overflowX === 'auto'
+            && document.documentElement.scrollWidth <= innerWidth;
+        description.remove();
+        return fits;
+    })()`);
+    console.log("Wide detail descriptions stay within the mobile page");
     // Remove optional blocks only in this disposable page. A lone related
     // preview should use the available width on both sides of the breakpoint.
     await evaluate(`document.querySelectorAll('#comments, .fourcms-detail-discussion-link, .fourcms-detail-actions')
