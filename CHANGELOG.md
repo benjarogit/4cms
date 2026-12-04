@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the thumbnail selection while correcting settings
+
+The Auto-Thumbnailer keeps selected images and valid options when a size, quality or resize mode needs correction. It marks the affected control and provides a specific correction. A write starts after the selection and all three settings pass validation. Apply the updated Auto-Thumbnailer controller and view together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Open the server import response after submission
 
 Submitting a scan or a registration opens and focuses the resulting preview, receipt or message. This also applies to an empty scan and a correction for an invalid image title. The response works without JavaScript and clears the sticky navigation in the ACP. Apply the updated import patches and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)

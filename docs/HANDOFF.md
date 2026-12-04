@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Correcting Auto-Thumbnailer settings
+
+The controller redisplays selected eligible images on a validation error or a busy writer. Invalid numeric fields are empty and marked, and an invalid resize mode leaves the radio group unselected with a correction message. Valid options remain in the form. The same preview ticket is available for resubmission. Evidence under `.local/evidence/thumbnail-settings-*`.
+
 Focus after submitting a server import form
 
 Both form actions and the POST redirect target the same response fragment. The notice, receipt or scan preview receives that ID exclusively and can take focus without becoming a tab stop. The ACP stylesheet keeps the destination below the sticky navigation. The shared request guard still handles rejected methods and invalid CSRF tokens before the import response is rendered. Evidence under `.local/evidence/import-response-*`.

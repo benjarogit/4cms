@@ -5291,9 +5291,28 @@ def check_thumbnailer(request, query, site, read_only):
         data = get_form()
         require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
                 "The thumbnail generator accepted a POST without CSRF.")
-        require(request(save, data | {"image_list[1882]": "1"})[0] == 422
-                and request(save, data | {"dimension": "8193"})[0] == 422,
-                "The thumbnail ticket accepted a different row or an out-of-range dimension.")
+        extra_rows = {f"image_list[{ident}]": "1" for ident in range(1882, 1893)}
+        status, correction, _ = request(save, data | extra_rows)
+        require(status == 422 and re.search(r'<input[^>]*id="thumbnail-select-1881"[^>]* checked>', correction)
+                and 'name="image_list[1882]"' not in correction,
+                "An oversized selection accepted an unavailable row or cleared the eligible image.")
+        status, correction, _ = request(save, data | {"dimension": "8193"})
+        require(status == 422 and "Review the marked thumbnail settings." in correction
+                and re.search(r'<input[^>]*id="thumbnail-select-1881"[^>]* checked>', correction)
+                and 'aria-describedby="thumbnail-dimension-error" required aria-invalid="true"' in correction
+                and FormValue("dimension", correction).value == ""
+                and FormValue("quality", correction).value == "0"
+                and FormValue("thumbnail_ticket", correction).value == data["thumbnail_ticket"]
+                and re.search(r'<input[^>]*id="thumbnail-resize-2"[^>]* checked', correction)
+                and query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;") == "",
+                "An invalid dimension lost the selection, changed valid settings, or wrote a thumbnail.")
+        status, correction, _ = request(save, data | {"quality": "101", "resize_type": "0"})
+        require(status == 422 and FormValue("dimension", correction).value == "1"
+                and FormValue("quality", correction).value == ""
+                and 'aria-describedby="thumbnail-quality-error" required aria-invalid="true"' in correction
+                and correction.count('aria-invalid="true" aria-describedby="thumbnail-resize-error"') == 3
+                and not re.search(r'<input[^>]*name="resize_type"[^>]* checked', correction),
+                "An invalid quality or resize mode silently acquired a valid default.")
         source.write_bytes(png + b"changed")
         require("changed since you checked it" in receipt(data)
                 and query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;") == "",

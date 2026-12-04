@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Einstellungen im Auto-Thumbnailer korrigieren
+
+Der Controller zeigt bei einem Eingabefehler oder einer belegten Schreibsperre erneut die ausgewählten, geeigneten Bilder. Ungültige Zahlenfelder sind leer und markiert. Bei einer ungültigen Größenanpassung bleibt die Auswahlgruppe leer und zeigt einen Korrekturhinweis. Gültige Einstellungen bleiben im Formular. Dasselbe Vorschau-Ticket gilt für das erneute Absenden. Nachweise unter `.local/evidence/thumbnail-settings-*`.
+
 Fokus nach dem Absenden beim Serverimport
 
 Beide Formulare und die Weiterleitung nach der Registrierung verwenden dieselbe Sprungmarke. Nur die jeweils aktive Meldung, der Beleg oder die Vorschau erhält diese ID. Das Ziel kann den Fokus aufnehmen und ist kein zusätzlicher Tabstopp. Das ACP-Stylesheet hält das Ziel unter der fixierten Navigation. Die gemeinsame Anfrageprüfung behandelt unzulässige Methoden und ungültige CSRF-Tokens vor der Importansicht. Nachweise unter `.local/evidence/import-response-*`.

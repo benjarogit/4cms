@@ -20,6 +20,9 @@ function fourcmsThumbnailViewCopy(): array
             'dimension' => 'Größe in Pixeln',
             'dimension_help' => 'Bei proportionaler Größe gilt der Wert für die längste Seite. Bei fester Breite oder Höhe gilt er für die gewählte Seite.',
             'quality_help' => 'Wert zwischen 0 und 100.',
+            'dimension_error' => 'Gib eine ganze Zahl zwischen 1 und 8192 ein.',
+            'quality_error' => 'Gib eine ganze Zahl zwischen 0 und 100 ein.',
+            'resize_error' => 'Wähle eine Größenanpassung aus.',
             'file' => 'Datei',
             'results' => 'Ergebnisse',
             'ready' => 'Erstellbar',
@@ -38,6 +41,9 @@ function fourcmsThumbnailViewCopy(): array
             'dimension' => 'Tamaño en píxeles',
             'dimension_help' => 'Con el cambio de tamaño proporcional, el valor se aplica al lado más largo. Con ancho o alto fijo, se aplica al lado elegido.',
             'quality_help' => 'Valor entre 0 y 100.',
+            'dimension_error' => 'Introduce un número entero entre 1 y 8192.',
+            'quality_error' => 'Introduce un número entero entre 0 y 100.',
+            'resize_error' => 'Selecciona un modo de cambio de tamaño.',
             'file' => 'Archivo',
             'results' => 'Resultados',
             'ready' => 'Se puede crear',
@@ -56,6 +62,9 @@ function fourcmsThumbnailViewCopy(): array
             'dimension' => 'Size in pixels',
             'dimension_help' => 'With proportional resizing, the value applies to the longest side. With a fixed width or height, it applies to the chosen side.',
             'quality_help' => 'Value from 0 to 100.',
+            'dimension_error' => 'Enter a whole number from 1 to 8192.',
+            'quality_error' => 'Enter a whole number from 0 to 100.',
+            'resize_error' => 'Choose a resize mode.',
             'file' => 'File',
             'results' => 'Results',
             'ready' => 'Ready to create',
@@ -76,6 +85,8 @@ function fourcmsThumbnailRender(
     array $results = [],
     ?string $notice = null,
     bool $isError = false,
+    array $selected = [],
+    array $invalidOptions = [],
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -190,7 +201,7 @@ function fourcmsThumbnailRender(
                                 <?php if ($canCreate && $state === 'ready'): ?>
                                     <div class="form-check mb-0">
                                         <input class="form-check-input" type="checkbox" name="image_list[<?= $id ?>]" value="1" id="thumbnail-select-<?= $id ?>"
-                                            aria-labelledby="thumbnail-label-<?= $id ?> thumbnail-image-<?= $id ?>" data-fourcms-select-row>
+                                            aria-labelledby="thumbnail-label-<?= $id ?> thumbnail-image-<?= $id ?>" data-fourcms-select-row<?= isset($selected[$id]) ? ' checked' : '' ?>>
                                         <label class="form-check-label" id="thumbnail-label-<?= $id ?>" for="thumbnail-select-<?= $id ?>"><?= $escape($copy['select']) ?></label>
                                     </div>
                                 <?php endif; ?>
@@ -204,22 +215,34 @@ function fourcmsThumbnailRender(
                                     <div class="col-sm-6 col-lg-4">
                                         <label class="form-label" for="thumbnail-dimension"><?= $escape($copy['dimension']) ?></label>
                                         <input class="form-control" type="number" name="dimension" id="thumbnail-dimension" min="1" max="8192"
-                                            value="<?= $escape((string) $options['dimension']) ?>" aria-describedby="thumbnail-dimension-help" required>
-                                        <p class="form-hint mb-0" id="thumbnail-dimension-help"><?= $escape($copy['dimension_help']) ?></p>
+                                            value="<?= $escape((string) $options['dimension']) ?>" aria-describedby="thumbnail-dimension-<?= isset($invalidOptions['dimension']) ? 'error' : 'help' ?>" required<?= isset($invalidOptions['dimension']) ? ' aria-invalid="true"' : '' ?>>
+                                        <?php if (isset($invalidOptions['dimension'])): ?>
+                                            <p class="form-hint text-danger mb-0" id="thumbnail-dimension-error"><?= $escape($copy['dimension_error']) ?></p>
+                                        <?php else: ?>
+                                            <p class="form-hint mb-0" id="thumbnail-dimension-help"><?= $escape($copy['dimension_help']) ?></p>
+                                        <?php endif; ?>
                                     </div>
                                     <div class="col-sm-6 col-lg-4">
                                         <label class="form-label" for="thumbnail-quality"><?= $escape($qualityLabel) ?></label>
                                         <input class="form-control" type="number" name="quality" id="thumbnail-quality" min="0" max="100"
-                                            value="<?= $escape((string) $options['quality']) ?>" aria-describedby="thumbnail-quality-help" required>
-                                        <p class="form-hint mb-0" id="thumbnail-quality-help"><?= $escape($copy['quality_help']) ?></p>
+                                            value="<?= $escape((string) $options['quality']) ?>" aria-describedby="thumbnail-quality-<?= isset($invalidOptions['quality']) ? 'error' : 'help' ?>" required<?= isset($invalidOptions['quality']) ? ' aria-invalid="true"' : '' ?>>
+                                        <?php if (isset($invalidOptions['quality'])): ?>
+                                            <p class="form-hint text-danger mb-0" id="thumbnail-quality-error"><?= $escape($copy['quality_error']) ?></p>
+                                        <?php else: ?>
+                                            <p class="form-hint mb-0" id="thumbnail-quality-help"><?= $escape($copy['quality_help']) ?></p>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                                 <fieldset>
                                     <legend class="h4"><?= $escape($lang['resize_proportions_desc']) ?></legend>
+                                    <?php if (isset($invalidOptions['resize_type'])): ?>
+                                        <p class="form-hint text-danger mb-1" id="thumbnail-resize-error"><?= $escape($copy['resize_error']) ?></p>
+                                    <?php endif; ?>
                                     <?php foreach ($resizeTypes as $type => $label): ?>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="resize_type" id="thumbnail-resize-<?= $type ?>" value="<?= $type ?>"
-                                                <?= (int) $options['resize_type'] === $type ? 'checked' : '' ?>>
+                                                <?= (int) $options['resize_type'] === $type ? 'checked' : '' ?><?= $type === 1 ? ' required' : '' ?>
+                                                <?= isset($invalidOptions['resize_type']) ? 'aria-invalid="true" aria-describedby="thumbnail-resize-error"' : '' ?>>
                                             <label class="form-check-label" for="thumbnail-resize-<?= $type ?>"><?= $escape($label) ?></label>
                                         </div>
                                     <?php endforeach; ?>

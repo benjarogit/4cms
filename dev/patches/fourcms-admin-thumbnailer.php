@@ -13,6 +13,7 @@ function fourcmsThumbnailCopy(): array
     return match (fourcmsAdminLabels()[0]) {
         'de' => [
             'select' => 'Wähle Bilder aus der Vorschau und prüfe Größe und Qualität.',
+            'invalid_options' => 'Prüfe die markierten Einstellungen für das Vorschaubild.',
             'empty' => 'In dieser Auswahl brauchen keine unterstützten lokalen Bilder ein Vorschaubild.',
             'expired' => 'Die Vorschau ist abgelaufen. Prüfe die Bilder erneut.',
             'changed' => 'Bild oder Vorschaubild hat sich zwischenzeitlich geändert.',
@@ -22,6 +23,7 @@ function fourcmsThumbnailCopy(): array
         ],
         'es' => [
             'select' => 'Selecciona imágenes de la vista previa y comprueba el tamaño y la calidad.',
+            'invalid_options' => 'Revisa los ajustes de miniatura marcados.',
             'empty' => 'Las imágenes locales compatibles de esta selección ya tienen miniatura.',
             'expired' => 'La vista previa caducó. Vuelve a comprobar las imágenes.',
             'changed' => 'La imagen o la miniatura cambió desde la revisión.',
@@ -31,6 +33,7 @@ function fourcmsThumbnailCopy(): array
         ],
         default => [
             'select' => 'Select images from the preview and review the size and quality.',
+            'invalid_options' => 'Review the marked thumbnail settings.',
             'empty' => 'No supported local images in this selection need a thumbnail.',
             'expired' => 'The preview expired. Check the images again.',
             'changed' => 'The image or its thumbnail changed since you checked it.',
@@ -208,33 +211,37 @@ function fourcmsThumbnailDispatch(bool $writing, array $input): never
     $rows = $entry['rows'];
     $available = array_column(array_filter($rows, static fn (array $row): bool => $row['state'] === 'ready'), null, 'image_id');
     $list = $input['image_list'] ?? null;
-    $valid = is_array($list) && $list !== [] && count($list) <= $limit;
-    if ($valid) {
-        foreach ($list as $id => $flag) {
-            if (!isset($available[$id]) || $flag !== '1') {
-                $valid = false;
-                break;
+    $selected = [];
+    if (is_array($list)) {
+        foreach (array_keys($available) as $id) {
+            if (($list[$id] ?? null) === '1') {
+                $selected[$id] = true;
             }
         }
     }
+    $selectionValid = $selected !== [] && count($selected) === count($list) && count($selected) <= $limit;
+    $invalidOptions = [];
     foreach (['dimension' => [1, 8192], 'resize_type' => [1, 3], 'quality' => [0, 100]] as $field => [$min, $max]) {
         $value = $input[$field] ?? null;
         if (!is_string($value) || !preg_match('/\A(?:0|[1-9][0-9]{0,3})\z/', $value)
             || (int) $value < $min || (int) $value > $max) {
-            $valid = false;
+            $invalidOptions[$field] = true;
+            $options[$field] = '';
         } else {
             $options[$field] = (int) $value;
         }
     }
-    if (!$valid) {
+    if (!$selectionValid || $invalidOptions !== []) {
         http_response_code(422);
-        fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['select'], isError: true);
+        fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket,
+            notice: $selectionValid ? $copy['invalid_options'] : $copy['select'], isError: true,
+            selected: $selected, invalidOptions: $invalidOptions);
     }
 
     $lock = fourcmsCategoryWriteLock();
     if ($lock === null) {
         http_response_code(503);
-        fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['busy'], isError: true);
+        fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['busy'], isError: true, selected: $selected);
     }
     unset($state[$ticket]);
     $site_sess->set_session_var('fourcms_thumbnailer', $state);

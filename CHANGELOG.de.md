@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bildauswahl bei einer Korrektur im Auto-Thumbnailer erhalten
+
+Der Auto-Thumbnailer behält ausgewählte Bilder und gültige Einstellungen, wenn Größe, Qualität oder Größenanpassung korrigiert werden müssen. Das betroffene Feld wird markiert und erhält einen konkreten Hinweis. Die Erstellung beginnt nach erfolgreicher Prüfung der Auswahl und aller drei Einstellungen. Controller und Ansicht des Auto-Thumbnailers gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Rückmeldung beim Serverimport nach dem Absenden öffnen
 
 Nach dem Scannen oder Registrieren springt der Browser zur Vorschau, zum Ergebnis oder zur Meldung und setzt dort den Fokus. Das gilt auch bei einem leeren Scan und bei der Korrektur eines ungültigen Bildtitels. Die Rückmeldung funktioniert ohne JavaScript und bleibt unter der fixierten ACP-Navigation sichtbar. Import-Patches und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
