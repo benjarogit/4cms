@@ -1,0 +1,13 @@
+{
+  "path": "admin/stats.php",
+  "after": "cc3c49f303d53afce05e7e2625bd69b675755103764bb4d819ac77e5b14c5283",
+  "inputs": {
+    "e5232f2353650ac2980f03400d1fbd36170829dd4afb479927325d4fc9377b68": [
+      {
+        "offset": 1592,
+        "length": 3223,
+        "text": "$fourcmsStatsPost = $_POST;\nrequire('admin_global.php');\nrequire_once ROOT_PATH . 'admin/fourcms-admin-stats.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-stats-view.php';\nfourcmsStatsDispatch($action, $fourcmsStatsPost);\n"
+      }
+    ]
+  }
+}

@@ -1454,6 +1454,144 @@ def check_dashboard(request, query, site):
     print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
 
 
+def check_admin_stats(request, query):
+    route = "/admin/stats.php"
+    start = route + "?action=resetstats"
+    status, guest, _ = request(start, jar="/tmp/stats-guest.cookies")
+    require(status == 200 and 'name="loginusername"' in guest and 'name="cat_hits"' not in guest,
+            "Statistics were available before administrator sign-in.")
+
+    def snapshot():
+        return query("SELECT cat_id,cat_hits FROM fixture_categories ORDER BY cat_id; "
+                     "SELECT image_id,cat_id,image_active,image_hits,image_downloads,image_rating,image_votes "
+                     "FROM fixture_images ORDER BY image_id;")
+
+    def post(action, values, expected=200):
+        status, body, location = request(route, {"action": action, "__csrf": token} | values, header="location")
+        require(status in expected if isinstance(expected, tuple) else status == expected,
+                f"Statistics {action} returned {status}, expected {expected}.")
+        if status in (302, 303):
+            require(location == "http://4cms.localhost:8411" + start, "Statistics redirected outside the overview.")
+        return body
+
+    def preview(values):
+        prior = snapshot()
+        body = post("previewstats", values)
+        nonce = FormValue("nonce", body).value
+        counts = ["2", "3"] if values["cat_id"] == "0" else ["1", "2"]
+        require(re.findall(r'<dd\b[^>]*>\s*(\d+)\s*</dd>', body)[:2] == counts,
+                "Statistics review omitted inactive images or counted the wrong category scope.")
+        require(nonce and FormValue("__csrf", body).value and 'name="confirm"' in body
+                and snapshot() == prior, "Statistics preview wrote data or omitted the confirmation controls.")
+        return {"nonce": nonce, "confirm": "1"}
+
+    # The dashboard fixtures are reused later. Swap in empty tables in this disposable
+    # database so even the all-gallery and storage engine checks leave their rows intact.
+    query("RENAME TABLE fixture_categories TO stats_prior_categories, fixture_images TO stats_prior_images;")
+    try:
+        query("""
+            CREATE TABLE fixture_categories LIKE stats_prior_categories;
+            CREATE TABLE fixture_images LIKE stats_prior_images;
+            INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,cat_hits) VALUES
+                (31,0,'Stats & parent','',14),(32,31,'Stats child','',15);
+            INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,
+                image_active,image_hits,image_downloads,image_rating,image_votes) VALUES
+                (41,31,'First','','',1,16,4,3.00,3),(42,31,'Inactive','','',0,17,5,1.00,1),
+                (43,32,'Nested','','',1,18,6,4.00,2);
+        """)
+        status, form, _ = request(start)
+        token = FormValue("__csrf", form).value
+        require(status == 200 and token and "Stats &amp; parent" in form and "Stats child" in form
+                and all(f'name="{key}"' in form for key in
+                        ("cat_id", "cat_hits", "image_hits", "image_downloads", "image_rating", "image_votes")),
+                "The statistics form omitted a category, counter or request token.")
+        values = {"cat_id": "31", "cat_hits": "0", "image_hits": "7", "image_downloads": "",
+                  "image_rating": "2,75", "image_votes": "8"}
+        original = snapshot()
+        require(request(route + "?action=updatestats")[0] == 405
+                and request(route, values | {"action": "previewstats"})[0] == 403,
+                "Statistics accepted GET for writes or preview without CSRF.")
+        post("previewstats", {"cat_id": "31"}, 422)
+        for invalid in ({"image_votes": "4294967296"}, {"image_hits": "-1"},
+                        {"image_rating": "5.01"}, {"image_rating": "2.755"}, {"cat_id": ""}):
+            post("previewstats", values | invalid, 422)
+        post("updatestats", values | {"confirm": "1"}, 409)
+        review = preview(values)
+        edit = post("editstats", {"nonce": review["nonce"]})
+        require(FormValue("cat_hits", edit).value == "0" and FormValue("image_hits", edit).value == "7"
+                and FormValue("image_rating", edit).value in ("2,75", "2.75"),
+                "Editing the statistics review lost the proposed values.")
+        unconfirmed = post("updatestats", {"nonce": preview(values)["nonce"]}, 422)
+        require('id="stats-confirm-error"' in unconfirmed, "The backup confirmation error was not linked.")
+        require(request(route, preview(values) | {"action": "updatestats"})[0] == 403
+                and snapshot() == original, "Unconfirmed or unprotected statistics requests changed counters.")
+
+        unchanged = post("previewstats", {"cat_id": "32", "image_hits": "18"})
+        require("No changes are needed" in unchanged and 'name="confirm"' not in unchanged
+                and 'value="updatestats"' not in unchanged, "An unchanged preview offered a write.")
+        moved = preview(values)
+        query("UPDATE fixture_images SET cat_id=32 WHERE image_id=42;")
+        post("updatestats", moved, 409)
+        query("UPDATE fixture_images SET cat_id=31 WHERE image_id=42;")
+        require(snapshot() == original, "A changed category membership was not respected.")
+        stale = preview(values)
+        query("UPDATE fixture_images SET image_hits=19 WHERE image_id=42;")
+        concurrent = snapshot()
+        post("updatestats", stale, 409)
+        require(snapshot() == concurrent, "Stale statistics confirmation overwrote a newer counter.")
+        review = preview(values)
+        post("updatestats", review, (302, 303))
+        require("Statistics updated." in request(start)[1], "Missing statistics completion notice.")
+        changed = snapshot()
+        require(changed.splitlines() == ["31\t0", "32\t15", "41\t31\t1\t7\t4\t2.75\t8",
+                                        "42\t31\t0\t7\t5\t2.75\t8", "43\t32\t1\t18\t6\t4.00\t2"],
+                "Exact statistics scope lost inactive images, changed a blank field or included descendants.")
+        # Recreate the exact reviewed state. A stale-data check alone must not pass this replay test.
+        query("UPDATE fixture_categories SET cat_hits=14 WHERE cat_id=31; "
+              "UPDATE fixture_images SET image_hits=16,image_rating=3,image_votes=3 WHERE image_id=41; "
+              "UPDATE fixture_images SET image_hits=19,image_rating=1,image_votes=1 WHERE image_id=42;")
+        require(snapshot() == concurrent, "Could not reconstruct the reviewed statistics state.")
+        post("updatestats", review, 409)
+        require(snapshot() == concurrent, "Replayed statistics confirmation changed counters.")
+
+        for engine, image_engine in (("InnoDB", "InnoDB"), ("MyISAM", "MyISAM"), ("InnoDB", "MyISAM")):
+            query(f"ALTER TABLE fixture_categories ENGINE={engine}; ALTER TABLE fixture_images ENGINE={image_engine};")
+            prior = snapshot()
+            review = preview({"cat_id": "0", "cat_hits": "36", "image_hits": "37"})
+            query("DELIMITER //\nCREATE TRIGGER reject_stats BEFORE UPDATE ON fixture_images FOR EACH ROW BEGIN\n"
+                  " IF OLD.image_id=42 AND NEW.image_hits=37 THEN SIGNAL SQLSTATE '45000' "
+                  "SET MESSAGE_TEXT='stats fixture'; END IF;\nEND//\nDELIMITER ;")
+            failure = post("updatestats", review, 503)
+            require("The change could not be completed." in failure,
+                    f"{engine}/{image_engine} did not verify recovery after the induced failure.")
+            require(snapshot() == prior, f"{engine}/{image_engine} retained a partial statistics write.")
+            query("DROP TRIGGER reject_stats;")
+            count = "4294967295" if engine == "InnoDB" else "0"
+            review = preview({"cat_id": "0", "cat_hits": count, "image_downloads": count})
+            post("updatestats", review, (302, 303))
+            require(query(f"SELECT COUNT(*) FROM fixture_categories WHERE cat_hits={count}; "
+                          f"SELECT COUNT(*) FROM fixture_images WHERE image_downloads={count};") == "2\n3",
+                    f"{engine} failed to update statistics across the entire gallery.")
+
+        # A nontransactional rollback can itself fail. The administrator must
+        # see the uncertain outcome, and later recoverable rows must still be restored.
+        query("ALTER TABLE fixture_categories ENGINE=MyISAM; "
+              "UPDATE fixture_images SET image_hits=41+image_id;")
+        review = preview({"cat_id": "0", "cat_hits": "55", "image_hits": "56"})
+        query("DELIMITER //\nCREATE TRIGGER interrupt_stats BEFORE UPDATE ON fixture_images FOR EACH ROW BEGIN\n"
+              " IF (OLD.image_id=43 AND NEW.image_hits=56) OR (OLD.image_id=41 AND OLD.image_hits=56) "
+              "THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture recovery failure'; END IF;\nEND//\nDELIMITER ;")
+        uncertain = post("updatestats", review, 503)
+        require("The result could not be verified." in uncertain
+                and query("SELECT image_hits FROM fixture_images ORDER BY image_id;") == "56\n83\n84",
+                "An incomplete MyISAM recovery was hidden or stopped recovery of later rows.")
+        query("DROP TRIGGER interrupt_stats;")
+    finally:
+        query("DROP TABLE IF EXISTS fixture_categories,fixture_images; "
+              "RENAME TABLE stats_prior_categories TO fixture_categories, stats_prior_images TO fixture_images;")
+    print("ACP statistics preview, exact and global scopes, stale confirmation, InnoDB and MyISAM recovery passed.")
+
+
 def check_image_review(request, query, site, read_only):
     queue = "/admin/validateimages.php"
     pending_media = site / "data/tmp_media"
@@ -3878,6 +4016,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         if read_only and recovery:
             check_public_postcard(request, query, web, site)
         check_dashboard(request, query, site)
+        check_admin_stats(request, query)
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)
         if not read_only or recovery:
