@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Mobiles Verwaltungsmenü · `464cada` · `dev/tests/acp-page-search.cjs` · `.local/evidence/drawer-{chromium,firefox}.{txt,png}`
+
+Chromium und Firefox bestanden die Prüfungen für Tastatur, Scrollen, Schließen, Größenwechsel, Navigation und Suche auf Englisch, Deutsch und Spanisch in Hell und Dunkel sowie die deutsche Navigation ohne JavaScript. Bestehende Instanz mit PHP 8.5.13. PHP 8.4 und 8.6 wurden nicht erneut getestet. Echte Mobilgeräte und Screenreader stehen noch aus.
+
 Verwaltungsseiten direkt in der Kopfzeile finden · `0702d3e` · `.local/evidence/acp-find-{chromium-4,firefox-4,plan}.txt`
 
 Die bestehende lokale Instanz mit PHP 8.5.13 diente dem Browsertest. Für diese reine CSS- und JavaScript-Änderung gab es keinen neuen PHP-8.4- oder PHP-8.6-Lauf. Für die Wiederholung benötigt `node dev/tests/acp-page-search.cjs` ein lokal auflösbares `playwright-core`, das Entwicklungskonto sowie `BROWSER` und `BROWSER_BIN` für Browser und ausführbare Datei. Der Test meldet seine eigenen Kontositzungen wieder ab.

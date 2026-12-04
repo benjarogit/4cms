@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Mobile administration menu
+
+`464cada`
+
+- Below 980 px the menu opens beside the current task without pushing the page down. The same navigation retains expanded groups, plugin links and the current location. The list scrolls independently beneath a reachable close button.
+- Escape, the close button and tapping outside return focus to the menu trigger. Switching to desktop restores the sidebar and retains a focused link. Without scripts or dialog support the inline menu remains available.
+- Back up and review local edits before deploying both admin CSS and JavaScript together. Refresh cached assets. No database, permission or PHP changes. Distribution rights still require review.
+- Chromium and Firefox passed keyboard, scrolling, dismissal, resizing, navigation and search checks in English, German and Spanish in light and dark modes, plus German navigation without scripts. Existing PHP 8.5.13 only. PHP 8.4 and 8.6 were not rerun. Physical devices and screen readers remain pending.
+
 ### Find administration pages from the header
 
 `0702d3e`

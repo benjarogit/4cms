@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Mobile administration menu · `464cada` · `dev/tests/acp-page-search.cjs` · `.local/evidence/drawer-{chromium,firefox}.{txt,png}`
+
+Chromium and Firefox passed keyboard, scrolling, dismissal, resizing, navigation and search checks in English, German and Spanish in light and dark modes, plus German navigation without scripts. Existing PHP 8.5.13 only. PHP 8.4 and 8.6 were not rerun. Physical devices and screen readers remain pending.
+
 Find administration pages from the header · `0702d3e` · `.local/evidence/acp-find-{chromium-4,firefox-4,plan}.txt`
 
 Browser tests used the existing local PHP 8.5.13 instance. No new PHP 8.4 or PHP 8.6 run for this CSS and JavaScript change. To repeat, `node dev/tests/acp-page-search.cjs` needs a locally resolvable `playwright-core`, the development account and `BROWSER` and `BROWSER_BIN` for the engine and executable. The test signs out its own account sessions.

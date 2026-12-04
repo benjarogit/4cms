@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Mobiles Verwaltungsmenü
+
+`464cada`
+
+- Unter 980 Pixeln öffnet sich das Menü seitlich, ohne die Seite nach unten zu verschieben. Dieselbe Navigation behält aufgeklappte Gruppen, Plugin-Links und die aktuelle Position bei. Die Liste scrollt unabhängig unter der erreichbaren Schließen-Schaltfläche.
+- Escape, Schließen und Tippen außerhalb führen den Fokus zurück zum Menüauslöser. Beim Wechsel zur Desktopansicht erscheint die Seitenleiste wieder und ein fokussierter Link bleibt ausgewählt. Ohne JavaScript oder Dialogunterstützung bleibt das eingebettete Menü verfügbar.
+- Vor dem Update sichern und lokale Anpassungen prüfen. CSS und JavaScript der Verwaltung gemeinsam aktualisieren und den Browser-Cache erneuern. Keine Änderungen an Datenbank, Berechtigungen oder PHP. Die Vertriebsrechte sind weiterhin zu prüfen.
+- Chromium und Firefox bestanden die Prüfungen für Tastatur, Scrollen, Schließen, Größenwechsel, Navigation und Suche auf Englisch, Deutsch und Spanisch in Hell und Dunkel sowie die deutsche Navigation ohne JavaScript. Bestehende Instanz mit PHP 8.5.13. PHP 8.4 und 8.6 wurden nicht erneut getestet. Echte Mobilgeräte und Screenreader stehen noch aus.
+
 ### Verwaltungsseiten direkt in der Kopfzeile finden
 
 `0702d3e`
