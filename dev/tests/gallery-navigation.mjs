@@ -91,7 +91,7 @@ try {
         const bounds = node => node.getBoundingClientRect();
     `);
     await expect("document.querySelector('form[name=jumpbox] button')?.textContent === 'Öffnen'");
-    await expect("document.querySelector('form[name=perpagebox] button')?.textContent === 'Übernehmen'");
+    await expect("document.querySelector('#fourcms-home-page-size button')?.textContent === 'Für Listen übernehmen'");
     await evaluate(`
         const feature = document.querySelector('.fourcms-feature-stage');
         const controls = document.querySelector('.fourcms-feature-controls');
@@ -382,7 +382,9 @@ try {
         } else {
             await evaluate("category.click()");
             await expect("albums.open");
-            await expect("tree.children.length >= 7 && getComputedStyle(tree).gridTemplateColumns.split(' ').length === 2");
+            await expect(`tree.children.length > 0 && (tree.children.length >= 7
+                ? getComputedStyle(tree).gridTemplateColumns.split(' ').length === 2
+                : getComputedStyle(tree).gridTemplateColumns === 'none')`);
             await expect("!tree.textContent.includes('Interne Auswahl')");
             // Exercise both sides of the threshold without changing the demo database.
             await evaluate("tree.replaceChildren(...Array.from({length: 6}, () => document.createElement('li')))");

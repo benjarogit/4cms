@@ -1,7 +1,7 @@
-<form class="fourcms-gallery-browse-form" method="post" action="{self}" name="perpagebox">
+<form class="fourcms-gallery-browse-form" method="post" action="{self}{fourcms_gallery_size_return}" name="perpagebox">
   {if fourcms_gallery_list_ref}<input type="hidden" name="from_search_ref" value="{fourcms_gallery_list_ref}">{endif fourcms_gallery_list_ref}
   <label>
-    <span>{lang_images_per_page}</span>
+    <span>{fourcms_gallery_size_label}</span>
     {setperpage_dropdown}
   </label>
   <button type="submit">{fourcms_gallery_apply_size}</button>

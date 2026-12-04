@@ -2682,6 +2682,34 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             ("1", ' selected="selected"'), ("3", ""), ("6", ""), ("15", ""),
         ] and 'aria-current="page">2' in one_at_a_time,
                 "The size control disagreed with the active value from the album URL.")
+        home_url = "/index.php?l=deutsch"
+        home_jar = "/tmp/acp-gallery-home-size.cookies"
+        status, initial_home, _ = request(home_url, jar=home_jar)
+        home_form = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', initial_home, re.S)
+        require(status == 200 and home_form and '#fourcms-home-page-size' in home_form[0]
+                and "Medien pro Seite in Listen" in home_form[0] and "Für Listen übernehmen" in home_form[0],
+                "The home size control did not explain its scope or return to its own form.")
+        size_token = FormValue("__csrf", home_form[0]).value
+        status, accepted_home, _ = request(home_url, {"setperpage": "1", "__csrf": size_token}, jar=home_jar)
+        require(status == 200 and 'role="status">Seitengröße für Listen übernommen: 1.' in accepted_home
+                and sizes(accepted_home)[0] == ("1", ' selected="selected"')
+                and initial_home.count('class="fourcms-gallery-image-card"')
+                == accepted_home.count('class="fourcms-gallery-image-card"'),
+                "Applying a list size on the home page changed the shelves or missed its scoped notice.")
+        status, rejected_home, _ = request(home_url, {"setperpage": "3junk", "__csrf": size_token}, jar=home_jar)
+        require(status == 200 and 'role="alert">Diese Seitengröße konnte nicht übernommen werden.' in rejected_home
+                and sizes(rejected_home)[0] == ("1", ' selected="selected"'),
+                "The home size form accepted a malformed value or lost the current preference.")
+        rejected_without_token, _, _ = request(home_url, {"setperpage": "6"}, jar=home_jar)
+        require(rejected_without_token == 403,
+                "The gallery did not reject a page-size POST without a valid form token.")
+        status, album_after_home, _ = request(category_route, jar=home_jar)
+        require(status == 200 and sizes(album_after_home)[0] == ("1", ' selected="selected"')
+                and 'aria-current="page">1' in album_after_home and 'rel="next"' in album_after_home
+                and "Seitengröße für Listen übernommen" not in album_after_home,
+                "The album failed to use the preference saved on the home page or repeated the home notice.")
+        require("Seitengröße für Listen übernommen" not in request(home_url, jar=home_jar)[1],
+                "An ordinary home GET repeated the feedback from the earlier form submission.")
         save_page_size({"custom_row_steps": "0"})
         status, no_choices, _ = request(category_route + "&from_album_size=1&page=2", jar=gallery_jar)
         require(status == 200 and 'name="perpagebox"' not in no_choices and 'aria-current="page">2' in no_choices,

@@ -88,6 +88,10 @@ Eine Kategorieauswahl grenzt den Umfang ein, Checkboxen steuern unabhängige Pr�
 
 Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.
 
+**Startseite · Seitengröße für vollständige Listen übernehmen**
+
+Das Feld am Ende der Startseite benennt den Geltungsbereich der Einstellung. Nach dem Absenden führt der Browser auch ohne Galerieskript zum Bereich mit der Rückmeldung. Die berechtigungsabhängigen Vorschauen behalten ihren Umfang. Das nächste Album verwendet die geänderte Auswahl. Der direkte Vergleich mit den aktuellen Tabs von AnkerGames und PortWatch war nicht möglich.
+
 **Seitengröße · Auswahl an die aktuelle Liste anpassen**
 
 Der ACP-Bereich „Bilder“ gruppiert die drei Zahlenfelder für Standardgröße und Auswahlstufen. In der Galerie stehen das beschriftete Auswahlfeld und „Übernehmen“ weiterhin bei der Seitennavigation. Das Feld zeigt die Größe der aktuellen Liste, auch wenn ein Link von der Detailseite einen eigenen Wert mitbringt. Die offenen ACP-Tabs von CrozzTube und WoltLab waren nicht erreichbar. Ein direkter Vergleich dieser Einstellungen steht aus.

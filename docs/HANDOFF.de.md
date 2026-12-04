@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Bestätigung der Seitengröße für Listen auf der Startseite
+
+Das Startseitenformular verwendet dieselbe native Auswahl wie die Galerie, mit eigener Beschriftung und einem Anker für die Rückkehr. Nach dem Absenden erhält der Bereich mit der Rückmeldung den Fokus. Der Umfang der Startseitenvorschauen hängt nicht von der Einstellung ab. Die Rückmeldung zeigt die Größe der aktuellen Antwort. Gültige Anfragen speichern die Einstellung erst nach der vorhandenen Formularprüfung. Abgewiesene Anfragen ändern den Sitzungswert nicht. Nachweise unter `.local/evidence/home-size-feedback-*`.
+
+Nächster vollständiger Ablauf
+
+Die Kategorieverwaltung als Ganzes durchgehen, vom Finden oder Anlegen über Reihenfolge, Oberkategorie und Sichtbarkeit bis zur Kontrolle in der Galerie. Kategoriebaum, Bearbeitung und öffentliches Album sind die Ausgangspunkte für den Vergleich mit den entsprechenden Ansichten im CrozzTube- und WoltLab-ACP. Vorher und nachher an einem verschachtelten Zweig auf breitem und schmalem Bildschirm zeigen. Verschieben per Tastatur, geerbte Berechtigungen und die Ansicht als Gast gehören zur Abnahme. Die Snackbar-Idee zuerst dort prüfen, wo sie Rückmeldung bei Kategorieänderungen verbessert. Lazyload anhand des Ladeverhaltens im Katalog bewerten. Masonry zusammen mit den vorhandenen Katalogansichten besprechen und zusätzliche Slider-Varianten zusammen mit der Startseitenkonfiguration betrachten (I-32, I-33 und I-59). Diese Erweiterungen brauchen vor der Umsetzung eine Entscheidung.
+
 Seitengröße der Galerie
 
 Der Seitenkopf ergänzt die konfigurierten Stufen der modernen Auswahl um Standardgröße und aktuelle Größe, entfernt doppelte Werte und sortiert die Optionen. Der bisherige Wertebereich, die Sitzung und der Rückweg aus der Detailseite bestimmen weiterhin die tatsächliche Seitengröße. Die Einstellungen im ACP verwenden dieselben Werte. Die Gruppe unter „Bilder“ erklärt die Auswahl für die Seiten von Medienlisten. Klassische Vorlagen behalten ihre Bedienung. Nachweise unter `.local/evidence/gallery-page-size-*`.

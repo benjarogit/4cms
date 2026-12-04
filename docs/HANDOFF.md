@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Home confirmation for list page size
+
+The home form reuses the native gallery size control with its own label and return fragment. The fragment focuses the control's feedback region after a submission. The home shelf lengths are independent of this preference. The feedback uses the size used on the current response. A valid modern request writes the preference only after the existing form-token check. Rejections leave the current session value intact. Evidence under `.local/evidence/home-size-feedback-*`.
+
+Next visible workflow review
+
+Review category management as a whole, from finding or creating a category through changing its order, parent and visibility to verifying the result in the gallery. Use the existing category tree, editor and public album as the starting point for the comparison with the matching CrozzTube and WoltLab ACP screens. The review should show before-and-after views and include a nested branch on a wide and narrow screen, keyboard placement, inherited access and a guest view. The open design questions belong with that workflow. Check whether the Snackbar idea improves feedback for category changes before turning it into a general component. Review Lazyload with measured catalogue load behaviour. Discuss masonry with the existing catalogue views and extra slider variants with the homepage layout controls (I-32, I-33 and I-59). These additions need a decision before implementation.
+
 Gallery page size
 
 The page header derives options from the configured increments, adds the default and active sizes when the modern selector is enabled, and sorts and deduplicates the result. The existing allowed interval, session behaviour and URL return context still govern the requested size. A save in the ACP Images section supplies the same values. The Images settings group explains the controls for paginated views. The classic templates retain their size controls. Evidence under `.local/evidence/gallery-page-size-*`.

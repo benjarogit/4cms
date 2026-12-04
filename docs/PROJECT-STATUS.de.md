@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Startseite mit Rückmeldung zur Seitengröße · Chromium und Firefox prüften das Absenden per Tastatur, den Fokus auf dem zurückgegebenen Hinweis, die unveränderten Vorschauen und die wirksame Größe im Album auf Deutsch, Englisch und Spanisch. Die Ansicht mit 320 Pixeln lief auch ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften erfolgreiches Speichern, ungültige Eingaben, die 403-Antwort ohne Formularfreigabe und die beibehaltene Einstellung nach einer Abweisung. Nachweise unter `.local/evidence/home-size-feedback-*`.
+
 - Seitengröße in der Galerie · PHP 8.4.28, 8.5.13 und 8.6.0 speicherten die Einstellungen im ACP und prüften die gewählte Standardgröße, einen Link mit eigener Größe außerhalb der Stufen und eine funktionierende Seitennavigation bei ausgeblendeter Auswahl. Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln Beschriftungen, Tastaturbedienung und den Rückweg von der Detailseite. Beide prüften außerdem die native Auswahl für Gäste bei 320 Pixeln. Nachweise unter `.local/evidence/gallery-page-size-*`.
 
 - Albumansicht auf der letzten Seite · Chromium und Firefox prüften bei 320, 768 und 1440 Pixeln den Tastaturwechsel, den Rückweg von der Detailseite, die Kartenbreite und die gemeinsamen Farben der Neu-Markierung. Chromium prüfte außerdem ein Album mit zehn Medien auf zwei Seiten, die Einzelansicht und die Navigation ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften den serverseitig gerenderten Katalog, Seitennavigation, Berechtigungen und den Rückweg von der Detailseite. Nachweise unter `.local/evidence/album-page-view-*`.

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Die Seitengröße für Listen auf der Startseite bestätigen
+
+Das Formular auf der Startseite benennt die Einstellung als Seitengröße für vollständige Listen. Nach dem Absenden führt der Browser zum Feld zurück und zeigt das Ergebnis an. Die Startseitenvorschauen behalten ihren Umfang. Vollständige Listen verwenden die in der Sitzung gespeicherte Größe. Die moderne Galerie prüft die Zahl und die Formularfreigabe, bevor sie die Einstellung ändert. Versionierte Galeriedateien, Kontext und Vorlagen gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Die tatsächlich verwendete Seitengröße anzeigen
 
 Die moderne Galerie zeigt im Auswahlfeld die Größe der aktuellen Liste, auch wenn ein Link einen gültigen Wert außerhalb der konfigurierten Stufen vorgibt. Die im ACP gesetzte Standardgröße bleibt wählbar. Gibt es keine Alternative, entfällt das Auswahlfeld. Im ACP sind Schrittweite, Standardzeilen und Auswahlstufen unter „Medien pro Galerieseite“ zusammengefasst und erklärt. Bestehende Einstellungen und Links funktionieren weiterhin. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

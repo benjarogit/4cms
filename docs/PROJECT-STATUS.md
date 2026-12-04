@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Home confirmation for list page size · Chromium and Firefox checked keyboard submission, focus on the returned notice, unchanged shelves and the resulting album size in German, English and Spanish. The 320-pixel layout also ran without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 verified a successful change, rejection of malformed input, a 403 without the form token and an unchanged preference after rejection. Evidence under `.local/evidence/home-size-feedback-*`.
+
 - Gallery page size · PHP 8.4.28, 8.5.13 and 8.6.0 saved size rules through the ACP and verified the selected default, an explicit size outside the increments, and a working paginated link with the selector disabled. Chromium and Firefox checked labels, keyboard navigation and detail return at 320, 918 and 1440 pixels. Both tested the native control as a guest at 320 pixels. Evidence under `.local/evidence/gallery-page-size-*`.
 
 - Album view on the last page · Chromium and Firefox checked keyboard view switching, return from media detail, card widths and shared New badge colours at 320, 768 and 1440 pixels. Chromium also checked a ten-item album across two pages, single-item layout and navigation without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 verified the server-rendered catalogue, pagination, permissions and detail returns. Evidence under `.local/evidence/album-page-view-*`.

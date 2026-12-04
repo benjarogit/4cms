@@ -281,27 +281,43 @@ if (($main_template ?? '') === 'details') {
 }
 
 $site_template->register_vars(['fourcms_gallery_rss_locale' => empty($l) ? '' : '&amp;l=' . rawurlencode($l)]);
+$fourcmsHomePageSize = defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'index.php' && ($main_template ?? '') === 'home';
+$fourcmsPageSizeCopy = match ($config['language_dir'] ?? '') {
+    'deutsch' => ['Medien pro Seite in Listen', 'Für Listen übernehmen', 'Seitengröße für Listen übernommen: %d.',
+        'Diese Seitengröße konnte nicht übernommen werden. Für Listen gilt weiterhin %d.'],
+    'spanish' => ['Archivos por página en las listas', 'Aplicar a las listas', 'Tamaño aplicado a las listas: %d por página.',
+        'No se pudo aplicar ese tamaño. Las listas siguen usando %d por página.'],
+    default => ['Media per page in lists', 'Apply to lists', 'Page size applied to lists: %d.',
+        'That page size could not be applied. Lists still use %d per page.'],
+};
+$site_template->register_vars([
+    'fourcms_gallery_size_label' => $fourcmsHomePageSize ? $fourcmsPageSizeCopy[0] : $lang['images_per_page'],
+    'fourcms_gallery_size_return' => $fourcmsHomePageSize ? '#fourcms-home-page-size' : '',
+    'fourcms_gallery_home_size_panel' => '',
+    'fourcms_gallery_home_size_status' => '',
+    'fourcms_gallery_home_size_error' => '',
+]);
 $site_template->register_vars(match ($config['language_dir'] ?? '') {
     'deutsch' => [
         'fourcms_gallery_footer_label' => 'Galerie im Überblick',
         'fourcms_gallery_back_top' => 'Nach oben',
         'fourcms_gallery_community_credit' => 'Inoffizielle Community-Erweiterung für 4images',
         'fourcms_gallery_open_category' => 'Öffnen',
-        'fourcms_gallery_apply_size' => 'Übernehmen',
+        'fourcms_gallery_apply_size' => $fourcmsHomePageSize ? $fourcmsPageSizeCopy[1] : 'Übernehmen',
     ],
     'spanish' => [
         'fourcms_gallery_footer_label' => 'Explorar la galería',
         'fourcms_gallery_back_top' => 'Volver arriba',
         'fourcms_gallery_community_credit' => 'Extensión no oficial de la comunidad para 4images',
         'fourcms_gallery_open_category' => 'Abrir',
-        'fourcms_gallery_apply_size' => 'Aplicar',
+        'fourcms_gallery_apply_size' => $fourcmsHomePageSize ? $fourcmsPageSizeCopy[1] : 'Aplicar',
     ],
     default => [
         'fourcms_gallery_footer_label' => 'Browse the gallery',
         'fourcms_gallery_back_top' => 'Back to top',
         'fourcms_gallery_community_credit' => 'Unofficial community extension for 4images',
         'fourcms_gallery_open_category' => 'Open',
-        'fourcms_gallery_apply_size' => 'Apply',
+        'fourcms_gallery_apply_size' => $fourcmsHomePageSize ? $fourcmsPageSizeCopy[1] : 'Apply',
     ],
 });
 

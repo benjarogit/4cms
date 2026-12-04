@@ -1839,6 +1839,17 @@ html:has(.fourcms-search-dialog[open]) {
     min-width: 0;
 }
 
+.fourcms-home-page-size {
+    display: grid;
+    gap: .5rem;
+    min-width: 0;
+    scroll-margin-block-start: 1rem;
+}
+
+.fourcms-home-page-size .fourcms-gallery-message[role="alert"] {
+    border-inline-start-color: var(--gallery-alert);
+}
+
 .fourcms-gallery-browse-form {
     display: flex;
     flex-wrap: wrap;

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Confirm a list page-size change on the home page
+
+The home form identifies the preference as a size for full lists. It brings the visitor back to the control after submission and explains whether the change took effect. Home shelves keep their preview lengths, and subsequent lists use the saved session preference. The modern gallery validates the submitted number and checks the form token before changing the preference. Update the versioned gallery assets, context and templates together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show the page size currently used by the gallery
 
 The modern gallery selects the size actually used by the list, including when a link carries a size outside the configured increments. The ACP default stays available even when it exceeds those increments. The selector is omitted when visitors have no alternative. The Images settings now group the increment, default rows and visitor choices with explanations. Existing settings and links continue to work. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

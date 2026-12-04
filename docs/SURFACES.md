@@ -88,6 +88,10 @@ Use category selection for scope, independent checkboxes for optional checks, an
 
 Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.
 
+**Home · apply a size to the full lists**
+
+The choice at the bottom of the home page now names the lists it affects. The explicit Apply action returns to a named feedback area with or without gallery scripts. The existing permission-filtered shelves keep their length, and the next album uses the changed preference. Direct comparison with the current AnkerGames and PortWatch tabs was unavailable.
+
 **Page size · match the active catalogue**
 
 The ACP Images section groups the three numeric inputs that set the default and the available increments. The gallery keeps its native labelled selector and explicit Apply action alongside pagination. The rendered choice matches the size on the current list, including an explicit size carried by a detail link. The current CrozzTube and WoltLab ACP tabs could not be reopened, so a direct comparison of these settings remains open.
