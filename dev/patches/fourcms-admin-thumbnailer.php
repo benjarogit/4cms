@@ -89,6 +89,7 @@ function fourcmsThumbnailCandidate(array $row): array
 function fourcmsThumbnailScan(array $categories, int $category, int $limit): array
 {
     $ready = $skipped = [];
+    $limited = false;
     // Read bounded windows so large galleries do not load all their image rows into PHP.
     $lastId = 0;
     do {
@@ -106,15 +107,18 @@ function fourcmsThumbnailScan(array $categories, int $category, int $limit): arr
             if ($state === 'ready') {
                 $ready[] = $row;
                 if (count($ready) === $limit) {
+                    $limited = true;
                     break 2;
                 }
             } elseif (count($skipped) < $limit) {
                 $skipped[] = $row;
+            } else {
+                $limited = true;
             }
         }
     } while (count($records) === 100);
 
-    return [...$ready, ...$skipped];
+    return [[...$ready, ...$skipped], $limited];
 }
 
 function fourcmsThumbnailGenerate(array $row, array $proof, array $options): string
@@ -188,16 +192,16 @@ function fourcmsThumbnailDispatch(bool $writing, array $input): never
             fourcmsThumbnailRender($categories, $category, $limit, $options, notice: $copy['select'], isError: true);
         }
 
-        $rows = fourcmsThumbnailScan($categories, $category, $limit);
+        [$rows, $limited] = fourcmsThumbnailScan($categories, $category, $limit);
         $ready = array_filter($rows, static fn (array $row): bool => $row['state'] === 'ready');
         $ticket = null;
         if ($ready !== []) {
             $ticket = bin2hex(random_bytes(24));
-            $state[$ticket] = ['rows' => $rows, 'owner' => $owner, 'category' => $category, 'limit' => $limit, 'expires' => time() + 1800];
+            $state[$ticket] = ['rows' => $rows, 'owner' => $owner, 'category' => $category, 'limit' => $limit, 'limited' => $limited, 'expires' => time() + 1800];
             $site_sess->set_session_var('fourcms_thumbnailer', array_slice($state, -6, null, true));
         }
         fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket,
-            notice: $ticket === null ? $copy['empty'] : null);
+            notice: $ticket === null ? $copy['empty'] : null, limited: $limited);
     }
 
     $ticket = $input['thumbnail_ticket'] ?? null;
@@ -209,6 +213,7 @@ function fourcmsThumbnailDispatch(bool $writing, array $input): never
     $category = $entry['category'];
     $limit = $entry['limit'];
     $rows = $entry['rows'];
+    $limited = $entry['limited'] ?? false;
     $available = array_column(array_filter($rows, static fn (array $row): bool => $row['state'] === 'ready'), null, 'image_id');
     $list = $input['image_list'] ?? null;
     $selected = [];
@@ -235,13 +240,13 @@ function fourcmsThumbnailDispatch(bool $writing, array $input): never
         http_response_code(422);
         fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket,
             notice: $selectionValid ? $copy['invalid_options'] : $copy['select'], isError: true,
-            selected: $selected, invalidOptions: $invalidOptions);
+            selected: $selected, invalidOptions: $invalidOptions, limited: $limited);
     }
 
     $lock = fourcmsCategoryWriteLock();
     if ($lock === null) {
         http_response_code(503);
-        fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['busy'], isError: true, selected: $selected);
+        fourcmsThumbnailRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['busy'], isError: true, selected: $selected, limited: $limited);
     }
     unset($state[$ticket]);
     $site_sess->set_session_var('fourcms_thumbnailer', $state);
@@ -269,6 +274,6 @@ function fourcmsThumbnailDispatch(bool $writing, array $input): never
     $receipt = bin2hex(random_bytes(24));
     $state[$receipt] = ['category' => $category, 'limit' => $limit, 'results' => $results, 'owner' => $owner, 'expires' => time() + 1800];
     $site_sess->set_session_var('fourcms_thumbnailer', array_slice($state, -6, null, true));
-    header('Location: ' . $site_sess->url('thumbnailer.php?action=checkthumbnails&thumbnail_receipt=' . $receipt, '&'), true, 303);
+    header('Location: ' . $site_sess->url('thumbnailer.php?action=checkthumbnails&thumbnail_receipt=' . $receipt . '#thumbnail-response', '&'), true, 303);
     exit;
 }

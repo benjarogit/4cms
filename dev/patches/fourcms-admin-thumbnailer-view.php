@@ -13,7 +13,8 @@ function fourcmsThumbnailViewCopy(): array
             'intro' => 'Vorschaubilder werden aus lokalen Bilddateien erzeugt. Vorhandene Vorschaubilder bleiben erhalten. Externe Dateien werden nicht abgerufen.',
             'all' => 'Alle Kategorien',
             'find' => 'Bilder prüfen',
-            'limit' => 'Bilder pro Prüfung',
+            'limit' => 'Maximal neue Vorschaubilder',
+            'limited' => 'Das Limit von %d gilt jeweils für geeignete und für übrige Bilder. Die Zahlen beziehen sich auf die angezeigten Bilder.',
             'review' => 'Geprüfte Bilder',
             'select' => 'Vorschaubild für dieses Bild erstellen',
             'select_all' => 'Alle verfügbaren Bilder auswählen',
@@ -34,7 +35,8 @@ function fourcmsThumbnailViewCopy(): array
             'intro' => 'Las miniaturas se crean a partir de archivos de imagen locales. Las miniaturas existentes se conservan. No se accede a archivos externos.',
             'all' => 'Todas las categorías',
             'find' => 'Revisar imágenes',
-            'limit' => 'Imágenes por revisión',
+            'limit' => 'Máximo de miniaturas nuevas',
+            'limited' => 'El límite de %d se aplica por separado a las imágenes aptas y a las demás. Los recuentos se refieren a las imágenes mostradas.',
             'review' => 'Imágenes revisadas',
             'select' => 'Crear una miniatura para esta imagen',
             'select_all' => 'Seleccionar todas las imágenes disponibles',
@@ -55,7 +57,8 @@ function fourcmsThumbnailViewCopy(): array
             'intro' => 'Thumbnails are created from local image files. Existing thumbnails are kept. Remote files are never fetched.',
             'all' => 'All categories',
             'find' => 'Check images',
-            'limit' => 'Images to check',
+            'limit' => 'Maximum new thumbnails',
+            'limited' => 'A limit of %d applies separately to eligible images and other images. The counts apply to the images shown.',
             'review' => 'Checked images',
             'select' => 'Create a thumbnail for this image',
             'select_all' => 'Select all eligible images',
@@ -87,11 +90,15 @@ function fourcmsThumbnailRender(
     bool $isError = false,
     array $selected = [],
     array $invalidOptions = [],
+    bool $limited = false,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsThumbnailViewCopy();
-    $canCreate = $ticket !== null && in_array('ready', array_column($rows, 'state'), true);
+    $counts = array_count_values(array_column($rows, 'state'));
+    $canCreate = $ticket !== null && ($counts['ready'] ?? 0) > 0;
+    $hasNotice = $notice !== null && $notice !== '';
+    $responseTarget = ' id="thumbnail-response" tabindex="-1"';
     $statuses = [
         'ready' => 'bg-green-lt',
         'existing' => 'bg-secondary-lt',
@@ -107,7 +114,7 @@ function fourcmsThumbnailRender(
     show_admin_header('');
     ?>
     <div class="d-grid gap-3">
-        <form class="card" method="get" action="<?= fourcmsImagesHref('thumbnailer.php') ?>" aria-labelledby="thumbnail-scan">
+        <form class="card" method="get" action="<?= fourcmsImagesHref('thumbnailer.php#thumbnail-response') ?>" aria-labelledby="thumbnail-scan">
             <input type="hidden" name="action" value="checkthumbnails">
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
@@ -140,12 +147,12 @@ function fourcmsThumbnailRender(
             </div>
         </form>
 
-        <?php if ($notice !== null && $notice !== ''): ?>
-            <p class="alert <?= $isError ? 'alert-danger' : 'alert-info' ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>"><?= $escape($notice) ?></p>
+        <?php if ($hasNotice): ?>
+            <p class="alert <?= $isError ? 'alert-danger' : 'alert-info' ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>"<?= $responseTarget ?>><?= $escape($notice) ?></p>
         <?php endif; ?>
 
         <?php if ($results !== []): ?>
-            <section class="card" aria-labelledby="thumbnail-results">
+            <section class="card" aria-labelledby="thumbnail-results"<?= !$hasNotice ? $responseTarget : '' ?>>
                 <div class="card-header">
                     <h2 class="card-title" id="thumbnail-results"><?= $escape($copy['results']) ?></h2>
                 </div>
@@ -165,15 +172,25 @@ function fourcmsThumbnailRender(
         <?php endif; ?>
 
         <?php if ($rows !== [] || $ticket !== null): ?>
-            <section class="card" aria-labelledby="thumbnail-review">
+            <section class="card" aria-labelledby="thumbnail-review"<?= !$hasNotice && $results === [] ? $responseTarget : '' ?>>
                 <div class="card-header">
                     <h2 class="card-title" id="thumbnail-review"><?= $escape($copy['review']) ?></h2>
                 </div>
                 <?php if ($rows === []): ?>
                     <p class="card-body mb-0"><?= $escape($lang['no_search_results']) ?></p>
                 <?php else: ?>
+                    <div class="card-body d-grid gap-2">
+                        <?php if ($limited): ?>
+                            <p class="alert alert-info mb-0" id="thumbnail-preview-limit"><?= $escape(sprintf($copy['limited'], $limit)) ?></p>
+                        <?php endif; ?>
+                        <dl class="d-flex flex-wrap gap-3 mb-0">
+                            <?php foreach (array_keys($statuses) as $state): ?>
+                                <div><dt><?= $escape($copy[$state]) ?></dt><dd class="mb-0"><?= $counts[$state] ?? 0 ?></dd></div>
+                            <?php endforeach; ?>
+                        </dl>
+                    </div>
                     <?php if ($canCreate): ?>
-                        <form method="post" action="<?= fourcmsImagesHref('thumbnailer.php?action=createthumbnails') ?>" aria-labelledby="thumbnail-review" data-fourcms-bulk>
+                        <form method="post" action="<?= fourcmsImagesHref('thumbnailer.php?action=createthumbnails#thumbnail-response') ?>" aria-labelledby="thumbnail-review" data-fourcms-bulk>
                             <?php fourcmsImagesToken(); ?>
                             <input type="hidden" name="thumbnail_ticket" value="<?= $escape($ticket) ?>">
                             <label class="form-check mx-3 my-3" hidden>

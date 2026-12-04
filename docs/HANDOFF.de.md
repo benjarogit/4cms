@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Vorschau und Rückmeldung im Auto-Thumbnailer
+
+Der Scan stoppt, sobald er die gewählte Anzahl geeigneter Bilder erreicht. Er zeigt höchstens dieselbe Anzahl übersprungener Einträge. Die Vorschau wird gekennzeichnet, wenn durch eine der beiden Grenzen weitere Einträge fehlen können. Die Kennzeichnung aus dem Vorschau-Ticket bleibt bei Eingabefehlern und belegter Schreibsperre sichtbar. Scan, Erstellungsformular und Weiterleitung zum Beleg verwenden dieselbe Sprungmarke. Die erste Meldung oder das erste Ergebnis in der Thumbnailer-Ansicht erhält sie. Die gemeinsame Anfrageprüfung behandelt unzulässige Methoden und ungültige CSRF-Tokens vor dieser Ansicht. Nachweise unter `.local/evidence/thumbnail-preview-*`.
+
 Einstellungen im Auto-Thumbnailer korrigieren
 
 Der Controller zeigt bei einem Eingabefehler oder einer belegten Schreibsperre erneut die ausgewählten, geeigneten Bilder. Ungültige Zahlenfelder sind leer und markiert. Bei einer ungültigen Größenanpassung bleibt die Auswahlgruppe leer und zeigt einen Korrekturhinweis. Gültige Einstellungen bleiben im Formular. Dasselbe Vorschau-Ticket gilt für das erneute Absenden. Nachweise unter `.local/evidence/thumbnail-settings-*`.

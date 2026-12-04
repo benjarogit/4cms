@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Explain thumbnail preview counts and open the response
+
+The Auto-Thumbnailer labels the limit as the maximum number of new thumbnails. The preview shows the number of displayed images in each state and explains its separate limits for eligible and other images. After a scan or thumbnail generation the browser focuses the preview, receipt or Auto-Thumbnailer message, including without JavaScript. Apply the updated Auto-Thumbnailer patches and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the thumbnail selection while correcting settings
 
 The Auto-Thumbnailer keeps selected images and valid options when a size, quality or resize mode needs correction. It marks the affected control and provides a specific correction. A write starts after the selection and all three settings pass validation. Apply the updated Auto-Thumbnailer controller and view together. [Verification](docs/PROJECT-STATUS.md)

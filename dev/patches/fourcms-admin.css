@@ -669,7 +669,8 @@
     }
 
     .fourcms-acp-main,
-    #image-import-response {
+    #image-import-response,
+    #thumbnail-response {
         scroll-margin-block-start: 4.75rem;
     }
 }
@@ -706,7 +707,8 @@
     }
 
     .fourcms-acp-sidebar:has(> .fourcms-acp-drawer) + .fourcms-acp-main,
-    #image-import-response {
+    #image-import-response,
+    #thumbnail-response {
         scroll-margin-block-start: 4rem;
     }
 

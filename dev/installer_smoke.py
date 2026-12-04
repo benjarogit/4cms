@@ -5270,7 +5270,9 @@ def check_thumbnailer(request, query, site, read_only):
         status, body, _ = request(scan)
         form = {key: FormValue(key, body).value for key in ("__csrf", "thumbnail_ticket")}
         require(status == 200 and all(form.values()) and 'data-fourcms-media-pending=' in body
-                and 'name="image_list[1881]"' in body
+                and 'name="image_list[1881]"' in body and 'id="thumbnail-preview-limit"' not in body
+                and body.count('id="thumbnail-response"') == 1
+                and 'action=createthumbnails#thumbnail-response' in body
                 and all(f'name="image_list[{ident}]"' not in body for ident in (1882,1883,1884,1885,1886))
                 and 'src="https://fixture.invalid/unfetched.png"' not in body,
                 "Thumbnail preview did not restrict selection to verified local sources without thumbnails.")
@@ -5280,14 +5282,38 @@ def check_thumbnailer(request, query, site, read_only):
         status, _, location = request(save, data, header="location")
         require(status == 303, f"The thumbnail generator returned HTTP {status} instead of a receipt.")
         target = urlsplit(urljoin(save, location))
-        require(target.path == route and "thumbnail_receipt=" in target.query, "Thumbnail receipt redirected outside the ACP.")
+        require(target.path == route and "thumbnail_receipt=" in target.query
+                and target.fragment == "thumbnail-response", "The redirect did not point to the thumbnail result.")
         destination = target.path + "?" + target.query
         status, body, _ = request(destination)
-        require(status == 200 and request(destination)[0] == 409, "A thumbnail receipt could be reused.")
+        require(status == 200 and body.count('id="thumbnail-response"') == 1 and request(destination)[0] == 409,
+                "The thumbnail receipt lacked a unique jump target or could be reused.")
         return body
 
     try:
         require(request(save)[0] == 405, "The thumbnail writer accepted GET.")
+        status, limited, _ = request(scan.replace("num_newimages=10", "num_newimages=1"))
+        require(status == 200 and limited.count('name="image_list[') == 1
+                and 'id="thumbnail-preview-limit"' in limited
+                and '<dt>Ready to create</dt><dd class="mb-0">1</dd>' in limited,
+                "The preview did not describe its eligible image limit or show the visible counts.")
+        limit_form = {key: FormValue(key, limited).value for key in ("__csrf", "thumbnail_ticket")}
+        status, correction, _ = request(save, limit_form)
+        require(status == 422 and 'id="thumbnail-preview-limit"' in correction
+                and 'role="alert" id="thumbnail-response" tabindex="-1"' in correction,
+                "Validation lost the preview limit or jump target.")
+        query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) "
+              "VALUES (1887,'Skipped thumbnail fixture','');"
+              "INSERT INTO fixture_images (cat_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) "
+              "VALUES (1887,'Remote first','','','https://fixture.invalid/first.png',''),"
+              "(1887,'Remote second','','','https://fixture.invalid/second.png','');")
+        try:
+            status, limited, _ = request(route + "?action=checkthumbnails&cat_id=1887&num_newimages=1")
+            require(status == 200 and 'name="image_list[' not in limited and 'id="thumbnail-preview-limit"' in limited
+                    and '<dt>File reference</dt><dd class="mb-0">1</dd>' in limited,
+                    "The preview did not describe the limit when only skipped images were displayed.")
+        finally:
+            query("DELETE FROM fixture_images WHERE cat_id=1887;DELETE FROM fixture_categories WHERE cat_id=1887;")
         data = get_form()
         require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
                 "The thumbnail generator accepted a POST without CSRF.")

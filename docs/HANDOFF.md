@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Auto-Thumbnailer preview and response
+
+The scanner stops when it reaches the selected number of eligible images and displays at most that many skipped entries. It marks a limited preview when either bound is reached and more results can be absent. The preview ticket carries that flag through validation and a busy writer response. The scan, creation form and receipt redirect share a native fragment. The first notice or result in the Thumbnailer view receives it. The shared request guard handles rejected methods and invalid CSRF tokens before this view. Evidence under `.local/evidence/thumbnail-preview-*`.
+
 Correcting Auto-Thumbnailer settings
 
 The controller redisplays selected eligible images on a validation error or a busy writer. Invalid numeric fields are empty and marked, and an invalid resize mode leaves the radio group unselected with a correction message. Valid options remain in the form. The same preview ticket is available for resubmission. Evidence under `.local/evidence/thumbnail-settings-*`.

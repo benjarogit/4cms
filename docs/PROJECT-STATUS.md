@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Thumbnail preview counts and focus · PHP 8.4.28, 8.5.13 and 8.6.0 check the eligible and skipped limits, count labels, retained notice after validation and the receipt redirect. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard submission and focus on empty and populated scans, validation and the receipt. Firefox runs with scripts disabled. Evidence under `.local/evidence/thumbnail-preview-*`.
+
 - Thumbnail settings correction · PHP 8.4.28, 8.5.13 and 8.6.0 check rejected dimensions, quality and resize modes, retained selections and untouched media before correction. Chromium at 918 pixels and Firefox at 360 pixels check the response on PHP 8.5.13. Firefox runs with scripts disabled. Evidence under `.local/evidence/thumbnail-settings-*`.
 
 - Focus after server import submission · PHP 8.4.28, 8.5.13 and 8.6.0 check the form destinations, a unique response anchor after validation and the receipt redirect. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard submission, focus and visibility for empty and populated scans, validation and the receipt. Firefox runs with scripts disabled. Evidence under `.local/evidence/import-response-*`.
