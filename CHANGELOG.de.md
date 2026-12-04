@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Paketdateien prüfen und beide Installationswege aus dem ZIP erproben
+
+`4304a53` / `0acafa1`
+
+Das lokale Prüfpaket enthält jetzt `SHA256SUMS`. Nach dem Vergleich des gesamten ZIP mit einer unabhängig bezogenen Prüfsumme lassen sich die 314 Nutzdateien und das Manifest vor dem ersten Skriptaufruf mit `sha256sum --check --strict SHA256SUMS` prüfen. Fehlende oder veränderte Einträge führen zum Fehler. Zusätzliche Dateien erfasst die Liste nicht. Deshalb in ein leeres privates Verzeichnis entpacken. Die [Paketanleitung](docs/PACKAGE.de.md) trennt Neuinstallation und Aktualisierung einer bestehenden Galerie.
+
+Der Pakettest vergleicht Vorschau und bereitgestellte Änderungen, anschließend den gesamten aktivierten Dateibestand mit einer frischen Integration. Lokale Konfiguration, Testmedien, eine eigene Datei und das entfernte Installationsskript werden dabei berücksichtigt. Nach der Rücknahme müssen Inhalte und Dateimodi wieder dem Ausgangszustand entsprechen. Beide Webtests akzeptieren ein konkretes ZIP und lehnen Abweichungen vom gewählten Build vor der Einrichtung ab.
+
+Mit dem Paket aus `4304a53` wurden Neuinstallation sowie Rücknahme und Wiederherstellung auf einem neuen Datenbankserver geprüft. Ausgehend von 4images 1.11 gab es 90 neue und 83 ersetzte Dateien. Ausgehend von 4cms `a72f5c4` änderten sich vier Dateien. SQL, Medien und ACP-Anmeldung wurden mit synthetischen Daten geprüft. Web-PHP 8.4.28, 8.5.13 und 8.6.0, Kommandozeile 8.5.13.
+
+Keine Änderung an laufenden Galerien oder am Datenbankschema. Der vorherige Paketstand `3de3d50` bleibt bytegleich reproduzierbar. Eigene Anpassungen, Wiederherstellung im Zielsystem, Vertriebsrechte und Veröffentlichung bleiben separat zu prüfen beziehungsweise freizugeben.
+
 ### Die vorderen Plätze der Bilderrangliste auf einen Blick
 
 `a75c952`

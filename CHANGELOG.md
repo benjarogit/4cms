@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Verify extracted files and rehearse both installation routes from the ZIP
+
+`4304a53` / `0acafa1`
+
+Local rehearsal packages now include `SHA256SUMS`. After comparing the complete ZIP with an independently obtained digest, run `sha256sum --check --strict SHA256SUMS` before executing scripts to check the 314 payload files and manifest. Missing or altered entries fail verification. Extra files are ignored, so extract into an empty private directory. The [package guide](docs/PACKAGE.md) separates fresh setup from updating an installed gallery.
+
+The package test compares preview and staging, then checks the entire activated file set against fresh integration, accounting for local configuration, sample media, a custom file and the removed installer. After rollback, contents and file modes must match the starting inventory. Both HTTP test tools accept a specific ZIP and reject differences from the selected build before setup.
+
+Tests using the package from `4304a53` covered fresh setup, rollback and recovery on a new database server. Starting from 4images 1.11 added 90 files and replaced 83. Starting from 4cms `a72f5c4` changed four files. Synthetic fixtures covered SQL, media and ACP sign-in. Web PHP 8.4.28, 8.5.13 and 8.6.0, CLI PHP 8.5.13.
+
+No running gallery or database schema changes are required. The previous package at `3de3d50` still reproduces byte for byte. Customizations, target recovery, distribution rights and publication approval remain separate checks.
+
 ### See the leading images at a glance
 
 `a75c952`

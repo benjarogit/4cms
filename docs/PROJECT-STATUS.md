@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Verify extracted files and rehearse both installation routes from the ZIP · `4304a53` / `0acafa1` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/checksum-{run1-,stock,previous}{84,85,86}.txt`, `checksum-distribution2.txt`, `package-check-legacy3.txt`
+
 - See the leading images at a glance · `a75c952` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/ranks-run1-{84,85,86}.txt`, `ranks-{nav,cross,cli,distribution}.txt`
 
 - Find the right parent when adding or moving categories · `a42a40b` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/placement-run1-{84,85,86}.txt`, `placement-{browser,cross,cli,distribution}.txt`

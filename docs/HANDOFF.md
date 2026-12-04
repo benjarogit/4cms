@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Verify extracted files and rehearse both installation routes from the ZIP · `4304a53` / `0acafa1` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/checksum-{run1-,stock,previous}{84,85,86}.txt`, `checksum-distribution2.txt`, `package-check-legacy3.txt`
+
+See [package verification](DISTRIBUTION.md). HTTP rehearsals used the package from `4304a53`. Repeat distribution checks after documentation changes and record the ZIP digest separately. No public approval.
+
 See the leading images at a glance · `a75c952` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/ranks-run1-{84,85,86}.txt`, `ranks-{nav,cross,cli,distribution}.txt`
 
 Run `node dev/tests/gallery-navigation.mjs --discussion` on the populated demo. The test trims only the browser document. Check on physical touch devices before release.

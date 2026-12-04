@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Paketdateien prüfen und beide Installationswege aus dem ZIP erproben · `4304a53` / `0acafa1` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/checksum-{run1-,stock,previous}{84,85,86}.txt`, `checksum-distribution2.txt`, `package-check-legacy3.txt`
+
+Siehe [Paketprüfung](DISTRIBUTION.de.md). Die Webtests verwendeten das Paket aus `4304a53`. Nach der Dokumentationsänderung die Paketprüfung wiederholen und die ZIP-Prüfsumme separat festhalten. Keine öffentliche Freigabe.
+
 Die vorderen Plätze der Bilderrangliste auf einen Blick · `a75c952` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/ranks-run1-{84,85,86}.txt`, `ranks-{nav,cross,cli,distribution}.txt`
 
 Auf der befüllten Demo `node dev/tests/gallery-navigation.mjs --discussion` ausführen. Die Prüfung verkürzt die Liste nur im Browser. Vor Veröffentlichung auf echten Touchgeräten prüfen.
