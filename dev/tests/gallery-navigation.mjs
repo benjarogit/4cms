@@ -189,9 +189,17 @@ try {
                 || getComputedStyle(label).clipPath !== 'none')) return false;
             if (grids.length !== 2 || switches.length !== 2) return false;
             const stage = document.querySelector('.fourcms-feature-stage');
-            const featureBadges = [...stage.querySelectorAll('.fourcms-gallery-new')];
-            if (!featureBadges.length || featureBadges.some(badge => !badge.parentElement.matches('.fourcms-gallery-spotlight-media')
-                || getComputedStyle(badge.parentElement).maskImage !== 'none')) return false;
+            const featureBadges = [...stage.querySelectorAll('.fourcms-gallery-new, .fourcms-gallery-preview-rating')];
+            if (!featureBadges.some(badge => badge.matches('.fourcms-gallery-new'))
+                || !featureBadges.some(badge => badge.matches('.fourcms-gallery-preview-rating'))
+                || featureBadges.some(badge => {
+                    const group = badge.parentElement;
+                    const media = group.parentElement;
+                    return !group.matches('.fourcms-gallery-spotlight-badges')
+                        || !media.matches('.fourcms-gallery-spotlight-media')
+                        || getComputedStyle(group).pointerEvents !== 'none'
+                        || getComputedStyle(media).maskImage !== 'none';
+                })) return false;
             const samples = grids.flatMap(grid => {
                 const cards = grid.querySelectorAll('.fourcms-gallery-image-card');
                 return [...cards[0].querySelectorAll('h3, .fourcms-gallery-image-album, .fourcms-gallery-image-author'),

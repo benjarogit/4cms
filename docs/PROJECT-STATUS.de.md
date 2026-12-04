@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bewertungen auf hervorgehobenen Bildern und in weiteren Ranglisten · Der Durchschnitt steht im Spotlight auf dem Bild. In der Aufruf- und Download-Rangliste steht eine gültige Bewertung bei der Hauptkennzahl. Chromium und Firefox prüften die Bewertung auf dem Bild bei aktivem Slider sowie ohne Skripte den Badge-Bereich, die Kacheln und die Ranglisten. Beide Prüfungen umfassten 320, 390 und 1440 Pixel in Hell und Dunkel. Lokale Nachweise unter `.local/evidence/ratings-coverage-*`.
+
 - Rückweg zum Leuchtkasten · Chromium und Firefox prüften Tastaturbedienung, die ursprüngliche Seitengröße und das Formular zum Entfernen bei 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 deckten Navigation, eine Bewertung, die letzte verfügbare Seite und die leere Merkliste ab. Nachweise unter `.local/evidence/gallery-lightbox-return-*`.
 
 - Rückweg zur Suche und zu neuen Bildern · Chromium und Firefox prüften Herkunftsseite und Seitengröße, eine Änderung im zweiten Tab sowie den Hinweis nach einer neuen Suche. HTTP-Prüfungen auf PHP 8.4.28, 8.5.13 und 8.6.0 deckten Suche, alte Links, eine Bewertung und die Validierung eines Kommentars ab. Nachweise unter `.local/evidence/gallery-search-return-*`.

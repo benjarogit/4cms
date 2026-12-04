@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ratings on featured media and additional rankings
+
+The featured artwork and the standalone random preview put the same star and average on the image. They share the badge area with the New indicator, above the artwork and separate from the click target. Home shelves, albums, search and Lightbox use the existing thumbnail badge. Views and downloads keep their leading metric with a valid average beside it. Update both spotlight templates, the stylesheet and ranking renderer together.
+
+The public gallery checkpoint passed on PHP 8.4.28 and 8.6.0 with a read-only application root and on PHP 8.5.13 with a writable application root. The fixture checks the placement of the rating once on the artwork and the exclusion of scores without votes or outside the scale in both rankings. Local evidence · `.local/evidence/ratings-coverage-*`. Screen readers and physical touch devices remain open.
+
 Lightbox return path
 
 The media detail links to the signed-in user’s Lightbox and retains the page size used at entry. The Lightbox clamps an outdated page number to the last available page. Removing an item from its media detail keeps the return. When the saved list becomes empty, album neighbours no longer appear as saved media. Vote and comment forms retain the origin, and the Remove form preserves it through the redirect. Search uses the same server-side page-size validation.

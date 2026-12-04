@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bewertungen auf hervorgehobenen Bildern und in weiteren Ranglisten
+
+Der Startseiten-Slider und einzelne Zufallsbilder zeigen den Durchschnitt direkt auf dem Bild. Wenn vorhanden, steht das Neu-Badge daneben. Die Ranglisten für Aufrufe und Downloads zeigen eine gültige Bewertung bei der Hauptkennzahl. Die gewählte Sortierung bleibt erhalten. Eine Bewertung braucht mindestens eine Stimme und einen Wert innerhalb der Galerieskala. Die Ranglisten für Bewertungen und Stimmen zeigen ihre Kennzahlen weiterhin jeweils einmal.
+
+Nach einer Sicherung das Stylesheet, beide Vorlagen für hervorgehobene Bilder und die Ranglistenausgabe gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. Die Testdaten decken die hervorgehobene Vorschau, die Rangfolge und das Ausblenden von Werten ohne Stimmen oder außerhalb der Skala ab.
+
 ### Rückweg von der Mediendetailseite zum Leuchtkasten
 
 Eine aus dem Leuchtkasten geöffnete Mediendetailseite zeigt einen beschrifteten Rücklink. Seite und Seitengröße bleiben beim Blättern zwischen Bildern, Bewerten, Kommentieren und Entfernen aus dem Leuchtkasten erhalten. Fällt beim Entfernen die letzte Seite weg, öffnet der Rücklink die letzte Seite mit Einträgen. Nach dem Entfernen des letzten Eintrags bleibt der Rücklink sichtbar. Die Detailseite zeigt dann keine gespeicherten Nachbarn mehr.

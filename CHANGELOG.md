@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Ratings on featured media and additional rankings
+
+The featured artwork and standalone random previews place the average directly on the image alongside the New badge when both apply. The views and downloads rankings show a valid average beside their primary metric, preserving the selected order. A score needs at least one vote and must fit the gallery scale. The rating and votes rankings continue to display their respective measures once.
+
+After backup, update the stylesheet, both spotlight templates and the ranking renderer together. No database changes are required. The regression fixtures cover the spotlight, the ranking order and the exclusion of scores without votes or outside the scale.
+
 ### Return from media details to the Lightbox
 
 Media details opened from the Lightbox show a named return link. The originating page and page size survive adjacent browsing, voting, commenting and removing the item from the Lightbox. If removal eliminates the last page, the return opens the last page with items. After removing the final item, the detail still links to the Lightbox and stops showing adjacent saved media.

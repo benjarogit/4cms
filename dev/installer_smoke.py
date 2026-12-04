@@ -132,6 +132,10 @@ def check_public_rankings(request, query):
             if metric in ("rating", "votes"):
                 require('image_id=1910' in rows[1] and '<dt>Votos</dt>' in rows[0] and '<dt>Puntuación</dt>' in rows[0],
                         "Rating and vote rankings lost tie order or their complementary metric.")
+            else:
+                require('<dt>Puntuación</dt><dd>1.00 / 5</dd>' in rows[0]
+                        and all(card.count('<dt>Puntuación</dt>') == 1 for card in rows),
+                        f"The {metric} ranking lost the comparable rating alongside its primary metric.")
             link = re.search(r'class="fourcms-ranking-detail" href="([^"]+)"', rows[0])
             require(link, "A ranking result lost its detail URL.")
             detail_url = urlsplit(html.unescape(link[1]))
@@ -144,9 +148,9 @@ def check_public_rankings(request, query):
             require(destination.path.endswith('/top.php') and params.get('rank') == [metric]
                     and params.get('cat_id') == ['1814'] and params.get('l') == ['spanish'],
                     "The ranking return link lost its metric, album or locale.")
-        query("UPDATE fixture_images SET image_rating=8 WHERE image_id=1911;"
-              "UPDATE fixture_images SET image_rating=-1 WHERE image_id=1912;"
-              "UPDATE fixture_images SET image_rating=4,image_votes=0 WHERE image_id=1910;")
+        query("UPDATE fixture_images SET image_rating=8,image_hits=20 WHERE image_id=1911;"
+              "UPDATE fixture_images SET image_rating=-1,image_hits=21 WHERE image_id=1912;"
+              "UPDATE fixture_images SET image_rating=4,image_votes=0,image_hits=22 WHERE image_id=1910;")
         comparable = cards(rankings("?rank=rating&cat_id=1814&l=spanish"))
         require(len(comparable) == 8 and '<dd>1.00 / 5</dd>' in comparable[0]
                 and all(not any(f"image_id={image_id}" in card for image_id in (1910, 1911, 1912))
@@ -156,6 +160,14 @@ def check_public_rankings(request, query):
         require('image_id=1912' in vote_rows[0] and 'Valoración no disponible' in vote_rows[0]
                 and '<dd>20</dd>' in vote_rows[0],
                 "The votes ranking lost a real vote count or rendered an out-of-scale average.")
+        for metric in ("hits", "downloads"):
+            query_rows = cards(rankings(f"?rank={metric}&cat_id=1814&l=spanish"))
+            unchecked = {int(link[1]): card for card in query_rows
+                         if (link := re.search(r'image_id=(191[012])(?:[&"])', card))}
+            require(set(unchecked) == {1910, 1911, 1912}
+                    and any('<dt>Puntuación</dt>' in card for card in query_rows)
+                    and all('<dt>Puntuación</dt>' not in card for card in unchecked.values()),
+                    f"The {metric} ranking displayed an unrated or incompatible average.")
         unavailable = rankings("?rank=rating&cat_id=1811&l=spanish")
         require(cards(unavailable), "The album's known comparable ratings were no longer ranked.")
         query("UPDATE fixture_images SET image_rating=8 WHERE cat_id=1814 AND image_votes > 0;")
@@ -1623,6 +1635,14 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         rated = preview_rating(catalogue, 1811)
         require(status == 200 and rated and float(rated[1]) == 5 and not preview_rating(catalogue, 1813),
                 "The gallery did not distinguish rated and unrated thumbnails.")
+        if route == "/":
+            slides = re.findall(r'<div class="fourcms-gallery-spotlight">.*?</div>\s*</div>\s*</div>', catalogue, re.S)
+            rated_slides = [slide for slide in slides if re.search(r'details\.php\?image_id=1811(?:[&"])', slide)]
+            require(rated_slides and all(
+                re.search(r'fourcms-gallery-spotlight-media.*fourcms-gallery-spotlight-badges.*'
+                          r'fourcms-gallery-preview-rating.*Rating </span>5(?:\.00)?', slide, re.S)
+                and slide.count('fourcms-gallery-preview-rating') == 1 for slide in rated_slides),
+                "The featured preview did not display the documented rating once on the image.")
     query("UPDATE fixture_images SET image_rating=8 WHERE image_id=1811;")
     try:
         for route in ("/", "/categories.php?cat_id=1811"):

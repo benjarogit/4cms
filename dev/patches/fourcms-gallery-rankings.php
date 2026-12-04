@@ -112,18 +112,20 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
     $origin = '&from_rank=' . $metric . ($category > 0 ? '&from_rank_category=' . $category : '');
     $cutoff = time() - 86400 * $config['new_cutoff'];
     while ($image = $site_db->fetch_array($result)) {
-        $metrics = [$metric];
-        if ($metric === 'rating' || $metric === 'votes') {
-            $metrics[] = $metric === 'rating' ? 'votes' : 'rating';
-        }
+        $votes = (int) $image['image_votes'];
+        $validRating = fourcmsGalleryValidRating($votes, (float) $image['image_rating']);
+        $metrics = match (true) {
+            $metric === 'rating' => ['rating', 'votes'],
+            $metric === 'votes' || $validRating => [$metric, 'rating'],
+            default => [$metric],
+        };
         $values = '';
         foreach ($metrics as $key) {
             $value = $image['image_' . $key];
             if ($key === 'rating') {
-                $votes = (int) $image['image_votes'];
                 $value = match (true) {
                     $votes === 0 => fourcmsGalleryDetailLabels($config['language_dir'])['unrated'],
-                    fourcmsGalleryValidRating($votes, (float) $value) => $value . ' / ' . MAX_RATING,
+                    $validRating => $value . ' / ' . MAX_RATING,
                     default => fourcmsGalleryRatingUnavailableLabel($config['language_dir']),
                 };
             }

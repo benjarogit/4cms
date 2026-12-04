@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Bewertungen auf hervorgehobenen Bildern und in weiteren Ranglisten
+
+Der Startseiten-Slider und die einzelne Zufallsvorschau zeigen denselben Stern mit Durchschnitt auf dem Bild. Beide teilen sich den Bereich über dem Motiv mit dem Neu-Badge, ohne den Bildlink zu blockieren. Startseiten-Kacheln, Alben, Suche und Leuchtkasten verwenden das bisherige Thumbnail-Badge. Aufrufe und Downloads behalten ihre Hauptkennzahl mit einem gültigen Durchschnitt daneben. Beide Vorschauvorlagen, das Stylesheet und die Ranglistenausgabe gemeinsam aktualisieren.
+
+Die Galerieprüfung bestand unter PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Anwendungsverzeichnis und unter PHP 8.5.13 mit schreibbarem Anwendungsverzeichnis. Sie prüft die einmalige Anzeige auf dem Bild sowie das Ausblenden von Werten ohne Stimmen oder außerhalb der Skala in beiden Ranglisten. Lokale Nachweise · `.local/evidence/ratings-coverage-*`. Screenreader und echte Touchgeräte bleiben offen.
+
 Rückweg zum Leuchtkasten
 
 Die Mediendetailseite verlinkt auf den eigenen Leuchtkasten des angemeldeten Kontos und behält die beim Einstieg verwendete Seitengröße bei. Der Leuchtkasten begrenzt eine veraltete Seitennummer auf die letzte verfügbare Seite. Nach dem Entfernen aus der Detailseite bleibt der Rückweg erhalten. Ein leerer Leuchtkasten zeigt keine Albumnachbarn als gespeicherte Medien. Bewertung und Kommentar behalten die Herkunft, und das Entfernen trägt sie durch die Weiterleitung. Die Suche nutzt dieselbe serverseitige Prüfung der Seitengröße.

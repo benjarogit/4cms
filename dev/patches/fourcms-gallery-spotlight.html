@@ -5,11 +5,13 @@
       {if cat_url}<a href="{cat_url}">{cat_name}</a>{endif cat_url}
       <span>{user_name}</span>
       {if allow_comments}<span>{lang_comments} {image_comments}</span>{endif allow_comments}
-      {if fourcms_gallery_rating_valid}<span class="fourcms-gallery-preview-rating"><span aria-hidden="true">★</span> <span class="sr-only">{fourcms_gallery_rating_label} </span>{image_rating}<span class="sr-only"> / {fourcms_gallery_rating_max}</span></span>{endif fourcms_gallery_rating_valid}
     </div>
   </div>
   <div class="fourcms-gallery-spotlight-media">
     {thumbnail}
-    {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
+    <div class="fourcms-gallery-spotlight-badges">
+      {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
+      {if fourcms_gallery_rating_valid}<span class="fourcms-gallery-preview-rating"><span aria-hidden="true">★</span> <span class="sr-only">{fourcms_gallery_rating_label} </span>{image_rating}<span class="sr-only"> / {fourcms_gallery_rating_max}</span></span>{endif fourcms_gallery_rating_valid}
+    </div>
   </div>
 </div>

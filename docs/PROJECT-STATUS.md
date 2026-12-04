@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Ratings on featured media and additional rankings · The spotlight average is on the artwork. Views and downloads show a valid average beside their primary metric. Chromium and Firefox checked the overlay with the slider active and the initial badge region, shelf badges and rankings without scripts. Both checks covered 320, 390 and 1440 pixels in light and dark. Local evidence under `.local/evidence/ratings-coverage-*`.
+
 - Lightbox return path · Chromium and Firefox checked keyboard activation, the saved page size and the Remove form from 320 to 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 exercised navigation, a vote, page clamping and the empty saved list. Evidence under `.local/evidence/gallery-lightbox-return-*`.
 
 - Search and New Images return path · Chromium and Firefox checked origin page and page size, including a change in a second tab, and the message shown after criteria were replaced. HTTP fixtures cover the search, stale links, a vote and comment validation on PHP 8.4.28, 8.5.13 and 8.6.0. Evidence under `.local/evidence/gallery-search-return-*`.
