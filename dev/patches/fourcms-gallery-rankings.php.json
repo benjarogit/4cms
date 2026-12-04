@@ -1,6 +1,6 @@
 {
   "path": "includes/fourcms-gallery-rankings.php",
-  "after": "3f7806038ed7e405beae48f6adc7f99ffd7a7b149e460fcaabd1517e2e7b9395",
+  "after": "a8423ea5b1f853a5c3108e8760f489ac3cb981f4a5c7bd9ccc3d850dcfa6b748",
   "source": "fourcms-gallery-rankings.php",
   "createIfMissing": true,
   "replaceInputs": [
@@ -12,6 +12,7 @@
     "ce982695715ebb2c4746f906e160c1c10f925b03b7510f534139951f97e78262",
     "a9820bf3a865665d14f876e653f0a54754a5e33e6ee1879f5b9a4781a0aa0844",
     "ad117328fe81fe59a2814b3649177b2629604149be1386a4b2e94f77fc005a21",
-    "c5ed8acd1b94fe673521207db7d215c65dffb362eddc9639eee513018405c6d6"
+    "c5ed8acd1b94fe673521207db7d215c65dffb362eddc9639eee513018405c6d6",
+    "3f7806038ed7e405beae48f6adc7f99ffd7a7b149e460fcaabd1517e2e7b9395"
   ]
 }

@@ -18,11 +18,6 @@ function fourcmsRankingLabels(string $language): array
     return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty', 'rating_empty'], $labels);
 }
 
-function fourcmsRankingEscape(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
-}
-
 function fourcmsRankingAuthor(array $image): string
 {
     global $lang, $site_sess, $url_show_profile, $user_table_fields;
@@ -48,41 +43,6 @@ function fourcmsRankingPreview(array $image): string
     return get_file_path($image['image_thumb_file'], 'thumb', (int)$image['cat_id'], 0, 0, false) ?: '';
 }
 
-function fourcmsRankingScope(int $category, string $unavailable): array
-{
-    global $cat_cache, $cat_parent_cache;
-
-    // Traverse only visible branches. The selector and query must agree even with nested group grants.
-    $options = '';
-    $allowed = [];
-    $seen = [];
-    $stack = [[0, 0]];
-    while ($stack) {
-        [$id, $depth] = array_pop($stack);
-        if ($id !== 0) {
-            if (isset($seen[$id]) || !check_permission('auth_viewcat', $id)) {
-                continue;
-            }
-            $seen[$id] = true;
-            $selected = $id === $category ? ' selected' : '';
-            $options .= '<option value="' . $id . '"' . $selected . '>' . str_repeat('– ', $depth - 1)
-                . fourcmsRankingEscape($cat_cache[$id]['cat_name']) . '</option>';
-            if ((!$category || $id === $category) && check_permission('auth_viewimage', $id)) {
-                $allowed[] = $id;
-            }
-        }
-        foreach (array_reverse($cat_parent_cache[$id] ?? []) as $child) {
-            if ((int)$child > 0) {
-                $stack[] = [(int)$child, $depth + 1];
-            }
-        }
-    }
-    if ($category && !isset($seen[$category])) {
-        $options .= '<option value="' . $category . '" selected>' . $unavailable . '</option>';
-    }
-    return [$options, $allowed, isset($seen[$category])];
-}
-
 function fourcmsRankingCards(array $allowed, string $metric, int $category, array $labels): string
 {
     global $config, $lang, $site_db, $site_template, $site_sess, $user_info;
@@ -90,21 +50,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
     if (!$allowed) {
         return '';
     }
-    $categories = implode(',', $allowed);
-    $column = match ($metric) {
-        'hits' => 'image_hits',
-        'rating' => 'image_rating',
-        'votes' => 'image_votes',
-        'downloads' => 'image_downloads',
-    };
-    $ratingFilter = $metric === 'rating' ? ' AND i.image_votes > 0 AND i.image_rating BETWEEN 0 AND ' . MAX_RATING : '';
-    $result = $site_db->query('SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_thumb_file,
-        i.image_media_file, i.image_date, i.image_hits, i.image_downloads, i.image_rating, i.image_votes, c.cat_name'
-        . get_user_table_field(', u.', 'user_name')
-        . ' FROM ' . IMAGES_TABLE . ' i JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
-        . ' LEFT JOIN ' . USERS_TABLE . ' u ON ' . get_user_table_field('u.', 'user_id') . ' = i.user_id'
-        . " WHERE i.image_active = 1 AND i.cat_id IN ($categories)" . $ratingFilter
-        . " ORDER BY i.$column DESC, i.image_name ASC, i.image_id ASC LIMIT 10");
+    $result = $site_db->query(fourcmsGalleryRankingQuery($allowed, $metric));
 
     $cards = '';
     $rank = 0;

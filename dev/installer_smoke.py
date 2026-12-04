@@ -90,6 +90,15 @@ def check_public_rankings(request, query):
     def cards(page):
         return re.findall(r'<li class="fourcms-ranking-card">.*?</li>', page, re.DOTALL)
 
+    def detail_path(card):
+        link = re.search(r'class="fourcms-ranking-detail" href="([^"]+)"', card)
+        require(link, "A ranking result lost its detail URL.")
+        return "/details.php?" + urlsplit(html.unescape(link[1])).query
+
+    def neighbor_paths(page):
+        return {direction: "/details.php?" + urlsplit(html.unescape(href)).query
+                for direction, href in re.findall(r'<a class="fourcms-detail-(previous|next)" href="([^"]+)"', page)}
+
     page = rankings("")
     rows = cards(page)
     require(len(rows) == 2 and "Tidal flats" in rows[0] and "Harbour &amp; light" in rows[1]
@@ -137,10 +146,8 @@ def check_public_rankings(request, query):
                 require('<dt>Puntuación</dt><dd>1.00 / 5</dd>' in rows[0]
                         and all(card.count('<dt>Puntuación</dt>') == 1 for card in rows),
                         f"The {metric} ranking lost the comparable rating alongside its primary metric.")
-            link = re.search(r'class="fourcms-ranking-detail" href="([^"]+)"', rows[0])
-            require(link, "A ranking result lost its detail URL.")
-            detail_url = urlsplit(html.unescape(link[1]))
-            status, detail, _ = request("/details.php?" + detail_url.query, jar=jar)
+            paths = [detail_path(row) for row in rows]
+            status, detail, _ = request(paths[0], jar=jar)
             back = re.search(r'class="fourcms-detail-ranking-return" href="([^"]+)"', detail)
             require(status == 200 and back and 'Volver a la clasificación' in detail,
                     "The detail page lost its localized ranking return link.")
@@ -149,19 +156,26 @@ def check_public_rankings(request, query):
             require(destination.path.endswith('/top.php') and params.get('rank') == [metric]
                     and params.get('cat_id') == ['1814'] and params.get('l') == ['spanish'],
                     "The ranking return link lost its metric, album or locale.")
-            adjacent = re.findall(r'<a class="fourcms-detail-(?:previous|next)" href="([^"]+)"', detail)
-            require(adjacent, "The ranked detail did not provide adjacent media.")
-            for link in adjacent:
-                neighbor = urlsplit(html.unescape(link))
-                neighbor_params = parse_qs(neighbor.query)
-                require(neighbor_params.get('from_rank') == [metric]
-                        and neighbor_params.get('from_rank_category') == ['1814']
-                        and neighbor_params.get('l') == ['spanish'],
-                        "A neighboring detail link lost its active ranking.")
-                neighbor_status, neighbor_page, _ = request("/details.php?" + neighbor.query, jar=jar)
-                neighbor_back = re.search(r'class="fourcms-detail-ranking-return" href="([^"]+)"', neighbor_page)
-                require(neighbor_status == 200 and neighbor_back and neighbor_back[1] == back[1],
-                        "The neighboring detail did not provide the same ranking return.")
+            require(neighbor_paths(detail) == {"next": paths[1]},
+                    f"The first ranked detail did not open the next {metric} result.")
+            status, neighbor, _ = request(paths[1], jar=jar)
+            require(status == 200 and neighbor_paths(neighbor) == {"previous": paths[0], "next": paths[2]}
+                    and re.search(r'class="fourcms-detail-ranking-return" href="' + re.escape(back[1]) + '"', neighbor),
+                    f"Navigation did not follow both {metric} neighbors or keep the ranking return.")
+            status, last_detail, _ = request(paths[-1], jar=jar)
+            require(status == 200 and neighbor_paths(last_detail) == {"previous": paths[-2]},
+                    f"The last {metric} result continued beyond the ranking window.")
+        original_downloads = int(query("SELECT image_downloads FROM fixture_images WHERE image_id=1811;"))
+        query("UPDATE fixture_images SET image_downloads=25 WHERE image_id=1811;")
+        try:
+            global_paths = [detail_path(row) for row in cards(rankings("?rank=downloads"))]
+            require("image_id=1913&" in global_paths[0] and "image_id=1811&" in global_paths[1],
+                    "The global ranking fixture did not put neighbors in different albums.")
+            status, global_start, _ = request(global_paths[0], jar=jar)
+            require(status == 200 and neighbor_paths(global_start) == {"next": global_paths[1]},
+                    "Global ranking navigation stopped at the album boundary.")
+        finally:
+            query(f"UPDATE fixture_images SET image_downloads={original_downloads} WHERE image_id=1811;")
         query("UPDATE fixture_images SET image_rating=8,image_hits=20 WHERE image_id=1911;"
               "UPDATE fixture_images SET image_rating=-1,image_hits=21 WHERE image_id=1912;"
               "UPDATE fixture_images SET image_rating=4,image_votes=0,image_hits=22 WHERE image_id=1910;")
@@ -197,9 +211,8 @@ def check_public_rankings(request, query):
         global_return = re.search(r'class="fourcms-detail-ranking-return" href="([^"]+)"', global_detail)
         require(status == 200 and global_return and "rank=rating" in global_return[1] and "cat_id=" not in global_return[1],
                 "The global ranking return incorrectly selected an album.")
-        global_neighbor = re.search(r'<a class="fourcms-detail-(?:previous|next)" href="([^"]+)"', global_detail)
-        require(global_neighbor and "from_rank=rating" in global_neighbor[1] and "from_rank_category=" not in global_neighbor[1],
-                "The neighboring detail lost the global ranking or acquired an album scope.")
+        require(not neighbor_paths(global_detail),
+                "A media item outside the comparable ranking acquired unrelated neighbors.")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1814;")
         require(not cards(rankings("?rank=downloads&cat_id=1814&l=spanish"))
                 and 'Rank fixture' not in rankings(""),

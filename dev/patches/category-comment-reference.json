@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "e914bdf01239c348452b537ea20a1c73c9707fc6f46afb602e3b637fe77d691f",
+  "after": "c35c3d2303049bed118bffb80457e685d1d97e5f6f37010f6c55ce87023ff39c",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -137,6 +137,11 @@
         "offset": 7319,
         "length": 0,
         "text": "  if ($fourcms_detail && (!check_permission('auth_viewcat', $row['cat_id']) || !check_permission('auth_viewimage', $row['cat_id']))) {\n    continue;\n  }\n"
+      },
+      {
+        "offset": 6848,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
       },
       {
         "offset": 6475,
@@ -366,6 +371,11 @@
         "text": "  if ($fourcms_detail && (!check_permission('auth_viewcat', $row['cat_id']) || !check_permission('auth_viewimage', $row['cat_id']))) {\n    continue;\n  }\n"
       },
       {
+        "offset": 6848,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 6475,
         "length": 367,
         "text": "    if (!empty($sql_where_query)) {\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1\n              $sql_where_query\n              $cat_id_sql\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n"
@@ -588,6 +598,11 @@
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
       },
       {
+        "offset": 7055,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 6682,
         "length": 367,
         "text": "    if (!empty($sql_where_query)) {\n      $sql = \"SELECT image_id, cat_id, image_name, image_media_file, image_thumb_file\n              FROM \".IMAGES_TABLE.\"\n              WHERE image_active = 1\n              $sql_where_query\n              $cat_id_sql\n              ORDER BY \".$config['image_order'].\" \".$config['image_sort'].\", image_id \".$config['image_sort'];\n      $in_mode = 1;\n    }\n"
@@ -805,6 +820,11 @@
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
       },
       {
+        "offset": 7780,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 4520,
         "length": 134,
         "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids ?: [0])\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
@@ -970,6 +990,11 @@
         "offset": 9429,
         "length": 31,
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+      },
+      {
+        "offset": 7985,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
       },
       {
         "offset": 4741,
@@ -1154,6 +1179,11 @@
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
       },
       {
+        "offset": 7985,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 4741,
         "length": 45,
         "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
@@ -1331,6 +1361,11 @@
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
       },
       {
+        "offset": 7985,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 4741,
         "length": 45,
         "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
@@ -1501,6 +1536,11 @@
         "offset": 9429,
         "length": 31,
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+      },
+      {
+        "offset": 7985,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
       },
       {
         "offset": 4741,
@@ -1675,6 +1715,11 @@
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
       },
       {
+        "offset": 8103,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 4859,
         "length": 45,
         "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
@@ -1845,6 +1890,11 @@
         "offset": 9547,
         "length": 31,
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
+      },
+      {
+        "offset": 8103,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
       },
       {
         "offset": 4859,
@@ -2024,6 +2074,11 @@
         "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);\n}\n"
       },
       {
+        "offset": 8103,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 4859,
         "length": 45,
         "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
@@ -2201,6 +2256,11 @@
         "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
       },
       {
+        "offset": 8103,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 4859,
         "length": 45,
         "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
@@ -2368,6 +2428,11 @@
         "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
       },
       {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 3847,
         "length": 116,
         "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
@@ -2508,6 +2573,11 @@
         "offset": 9833,
         "length": 45,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
+      },
+      {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
       },
       {
         "offset": 3847,
@@ -2652,6 +2722,11 @@
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
       },
       {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 3847,
         "length": 116,
         "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
@@ -2779,6 +2854,11 @@
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
       },
       {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 3847,
         "length": 116,
         "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
@@ -2836,6 +2916,11 @@
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery);"
       },
       {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 3847,
         "length": 116,
         "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
@@ -2878,6 +2963,11 @@
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 3847,
         "length": 116,
         "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
@@ -2910,6 +3000,11 @@
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 3847,
         "length": 116,
         "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
@@ -2931,6 +3026,11 @@
       }
     ],
     "33f4dc4ac03851e4fed6abc1273d5a93d6b3f91a3739b086d40b649b72cb5df9": [
+      {
+        "offset": 8134,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
       {
         "offset": 3847,
         "length": 116,
@@ -2954,9 +3054,21 @@
     ],
     "883f76d427ff42802a3737d4f70e4febcf97ccacb9b8d93a060452a557783963": [
       {
+        "offset": 8884,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
+      },
+      {
         "offset": 4232,
         "length": 59,
         "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
+      }
+    ],
+    "e914bdf01239c348452b537ea20a1c73c9707fc6f46afb602e3b637fe77d691f": [
+      {
+        "offset": 9067,
+        "length": 0,
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank']);\n  $in_mode = 1;\n}\n"
       }
     ]
   }

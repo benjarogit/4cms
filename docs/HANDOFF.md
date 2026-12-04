@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Neighbors in the selected public ranking
+
+The ranking cards and details share the ranking scope, sort order and ten-result query. Ranking navigation uses the current query when the detail opens. A changed score or visibility can reorder the results between requests. Search and Lightbox retain their own neighbor ordering. Evidence under `.local/evidence/ranking-neighbor-*`.
+
 Gallery contributor field feedback
 
 The validated input returns a field-to-error map with the retained values. The controller resolves the current language and renders accessible descriptions beside standard and custom inputs. Keyword and comment-visibility fields keep their help text. The existing permission, revision and persistence checks govern every save. Evidence under `.local/evidence/contributor-errors-*`.

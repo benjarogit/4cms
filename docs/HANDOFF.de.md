@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Nachbarmedien aus der gewählten Galerierangliste
+
+Ranglistenkarten und Mediendetails nutzen dieselbe Albumauswahl, Sortierung und Abfrage für bis zu zehn Treffer. Beim Öffnen der Detailseite gilt die aktuelle Reihenfolge der Liste. Veränderte Werte oder Berechtigungen können die Reihenfolge zwischen zwei Aufrufen ändern. Suche und Leuchtkasten behalten ihre eigene Navigation. Nachweise unter `.local/evidence/ranking-neighbor-*`.
+
 Feldhinweise beim Bearbeiten in der Galerie
 
 Die Eingabeprüfung liefert die Zuordnung zwischen Feldern und Fehlergründen zusammen mit dem erhaltenen Entwurf. Die Ansicht zeigt in der aktuellen Sprache Hinweise zu Standardfeldern und Zusatzfeldern. Tags und Sichtbarkeit der Kommentare behalten ihre Bedienhilfe. Berechtigungen, Revisionsprüfung und Speicherprüfung gelten weiterhin bei jedem Speicherversuch. Nachweise unter `.local/evidence/contributor-errors-*`.

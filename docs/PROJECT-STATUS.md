@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Ranking detail navigation · PHP 8.4.28, 8.5.13 and 8.6.0 run the public gallery suite. The ranking fixture checks all four metrics, first and last of ten results from eleven eligible media, and a global ranking with neighbors in separate albums. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard navigation and return to the selected ranking. Firefox runs with scripts disabled. The detail patch composition was checked against all 21 previous edit sets using synthetic replacement bytes. Evidence under `.local/evidence/ranking-neighbor-*`.
+
 - Gallery editor field feedback · PHP 8.4.28, 8.5.13 and 8.6.0 check required titles, excessive title and stored comment lengths, draft preservation, and gallery return paths. Chromium at 1200 pixels checks feedback on the enhanced keyword field. Firefox at 360 pixels checks the same drafts and descriptions without JavaScript. A renderer check on all three PHP versions verifies escaped messages and their associations for a custom text area and radio group. Evidence under `.local/evidence/contributor-errors-*`.
 
 - Comment moderation confirmations · PHP 8.4.28, 8.5.13 and 8.6.0 check independent confirmations for two actions from one list, rejection of unrelated return URLs, single use and pagination after deletion. Chromium at 1200 pixels and Firefox at 360 pixels check focus after saving and follow the exact comment link to the gallery. Firefox runs with scripts disabled. Source review found no issues. A directly comparable return on the reference ACPs remains open. Evidence under `.local/evidence/comment-moderation-*`.

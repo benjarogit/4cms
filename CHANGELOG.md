@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Follow the selected ranking between media details
+
+Opening a result from Top images now makes the Previous and Next links follow the selected live ranking. They use the same metric, album scope, visibility checks and ten-result window as its cards. A global ranking can lead to the next eligible item in another album. If a detail has moved out of the ranking, the list return remains available. Update the detail patch, gallery context and ranking renderer together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show field-specific feedback in gallery editors
 
 The gallery image and comment editors identify the inputs to correct after an unsuccessful save. They distinguish missing values, invalid choices and excessive lengths, retain the draft and associate each message with its field. The keywords editor preserves both its existing help and the new validation message. The feedback also works without JavaScript. Apply the updated gallery templates, validation, shared field renderer and rebuilt stylesheet together. [Verification](docs/PROJECT-STATUS.md)

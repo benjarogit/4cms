@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medien aus „Top-Bilder“ in ihrer Rangfolge durchblättern
+
+Nach dem Einstieg über „Top-Bilder“ folgen die Blätterlinks auf der Mediendetailseite der gewählten Rangliste. Sie verwenden dieselbe Rangfolge, Albumauswahl, Sichtbarkeitsprüfung und Grenze von zehn Treffern wie die Ranglistenkarten. In der Gesamtliste kann der nächste Treffer in einem anderen Album liegen. Fällt ein Medium aus der Rangliste, bleibt der Rücklink zur Liste erreichbar. Detailpatch, Galeriekontext und Ranglistenansicht zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Eingabefehler direkt im Galerieformular erklären
 
 Beim Bearbeiten von Bildern und Kommentaren zeigt die Galerie, welche Eingaben korrigiert werden müssen. Die Hinweise unterscheiden unter anderem leere Pflichtfelder, ungültige Auswahlen und zu lange Texte. Der Entwurf bleibt im Formular. Die Tag-Eingabe verbindet ihre Bedienhilfe mit dem Fehlerhinweis. Die Rückmeldung funktioniert auch ohne JavaScript. Galerietemplates, Validierung, gemeinsame Feldausgabe und neu gebautes Stylesheet zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
