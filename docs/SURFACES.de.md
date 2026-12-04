@@ -20,6 +20,14 @@ Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktuel
 
 Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich für freie Beschreibungen, beschriftete Auswahlen für klar unterscheidbare Werte und Schieberegler für begrenzte Bereiche, in denen eine ungefähre Wahl genügt. Wenn Genauigkeit wichtig ist, ein direktes Eingabefeld anbieten. Statustexte sichtbar halten, wenn Farben oder Symbole eine Bedeutung tragen.
 
+**Gemeinsame Durchsicht · Stichwörter bei Bildern**
+
+1. **Eingeben und entfernen · Entscheidung des Eigentümers offen.** Vorschlag: entfernbare Chips beibehalten, Stichwörter mit Enter oder Komma abschließen und Leerzeichen für Begriffe wie „Blaue Stunde“ erhalten. Chromium bestätigte die Eingabe bei veröffentlichten und wartenden Bildern im ACP, bei der Stapelanlage, beim Galerie-Upload und beim Bearbeiten eigener Bilder bei 320, 918 und 1440 Pixeln. Beim Galerie-Upload funktionierte auch das Kommafeld mit deaktiviertem JavaScript. Die Browserprüfungen speicherten keine Medienänderungen.
+2. **Darstellung auf der Detailseite · Besprechung offen.** Aktuell zeigt die Seite eine kommaseparierte Linkliste. Platzierung und Darstellung einzeln bewerten.
+3. **Suche von der Detailseite · Besprechung offen.** Die Links öffnen derzeit die allgemeine Galeriesuche. Die erweiterte Suche bietet zusätzlich einen Suchbereich für Stichwörter. Gemeinsam entscheiden, ob ein Klick auf ein Stichwort gezielt Medien mit diesem zugewiesenen Stichwort finden soll.
+
+Der Vorschlag zur Eingabe stammt aus der [Ideenliste](IDEEN.md). Vor der Planung einer Umsetzung je Punkt die Entscheidung des Eigentümers und den Grund festhalten.
+
 **Nach einem fehlgeschlagenen Galerie-Download weiterkommen**
 
 Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium, zur Galerie oder zum Leuchtkasten an. Der Hinweis nutzt das gemeinsame Kontolayout der Galerie. Für nicht sichtbare Medien werden keine medienspezifischen Daten ausgegeben. PHP- und Browserprüfungen decken lokale Downloads und Rückwege ab. Der Vergleich mit den entsprechenden Abläufen der öffentlichen Referenzen steht aus.

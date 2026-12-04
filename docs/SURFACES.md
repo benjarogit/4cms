@@ -20,6 +20,14 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Joint review · image keywords**
+
+1. **Entry and removal · owner decision open.** Keep removable chips and confirm that Enter or a comma completes a keyword while spaces preserve phrases such as “blue hour”. Chromium verified published and pending ACP edits, batch creation, gallery upload and contributor edits at 320, 918 and 1440 pixels. The gallery upload also passed the comma-separated fallback check with JavaScript disabled. These browser checks submitted no media changes.
+2. **Detail page presentation · discussion pending.** The current page shows a comma-separated list of links. Review its placement and presentation as their own decision.
+3. **Search from the detail page · discussion pending.** The current links open the general gallery search. Advanced search also offers a keyword scope. Decide whether selecting a displayed keyword should find media assigned that keyword.
+
+The entry proposal comes from the owner's [ideas list](IDEEN.md). Record the owner's decision and rationale per item before scheduling any resulting implementation.
+
 **Gallery search · refine an empty result**
 
 AnkerGames distinguishes direct search by title or Steam ID from its filter action, and its company directory puts the criteria before the result list. The WoltLab Plugin Store states the search scope. PortWatch's project documentation associates status with the corresponding entry. In 4cms the search shows the criteria before results and opens the same form when correction is possible. Profile searches offer a scope-preserving reset when relevant. The allowed album selection follows ACP category permissions. Direct comparison with the live PortWatch view and empty results on the reference sites remains open. [AnkerGames search](https://ankergames.net/) · [AnkerGames directory](https://ankergames.net/companies) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
