@@ -18,7 +18,9 @@ function fourcmsImageDeleteViewCopy(): array
             'keep_files' => 'Alle Dateien behalten',
             'files_help' => 'Gemeinsam genutzte Dateien und Dateien, deren Zuordnung nicht geprüft werden kann, bleiben erhalten. Externe Dateien werden nicht abgerufen.',
             'ecards' => 'Postkarten',
+            'selected' => 'Ausgewählte Bilder',
             'cancel' => 'Abbrechen',
+            'back_to_batch' => 'Zurück zum Stapel',
             'back' => 'Zurück zur Bildsuche',
         ],
         'spanish' => [
@@ -30,7 +32,9 @@ function fourcmsImageDeleteViewCopy(): array
             'keep_files' => 'Conservar todos los archivos',
             'files_help' => 'Se conservarán los archivos compartidos y los archivos cuya relación no se pueda verificar. No se accederá a archivos externos.',
             'ecards' => 'Postales',
+            'selected' => 'Imágenes seleccionadas',
             'cancel' => 'Cancelar',
+            'back_to_batch' => 'Volver al lote',
             'back' => 'Volver a la búsqueda de imágenes',
         ],
         default => [
@@ -42,7 +46,9 @@ function fourcmsImageDeleteViewCopy(): array
             'keep_files' => 'Keep all files',
             'files_help' => 'Shared files and files that cannot be verified as belonging to these images will be kept. Remote files will not be fetched.',
             'ecards' => 'E-cards',
+            'selected' => 'Selected images',
             'cancel' => 'Cancel',
+            'back_to_batch' => 'Back to batch',
             'back' => 'Return to image search',
         ],
     };
@@ -65,21 +71,31 @@ function fourcmsImageDeleteRender(
     $confirming = $revision !== null && $rows !== [];
     $backRoute = $back === 'images.php' || str_starts_with($back, 'images.php?')
         ? $back : 'images.php?action=modifyimages';
+    if ($confirming && count($rows) === 1 && $source !== null) {
+        $rowRoute = fourcmsImagesBack($source, (int) $rows[0]['image_id']);
+        if (str_contains($rowRoute, '#')) {
+            $backRoute = $rowRoute;
+        }
+    }
+    if (!str_contains($backRoute, '#')) {
+        $backRoute .= '#image-search-results';
+    }
     $backHref = fourcmsImagesHref($backRoute);
+    $fromBatch = fourcmsImagesIsBatchRoute($backRoute);
     $noticeStyle = $isError ? 'alert-danger' : ($isWarning ? 'alert-warning' : 'alert-success');
     show_admin_header('', [
         'title' => $copy['title'],
-        'parents' => [[$lang['nav_images_edit'], $backRoute]],
+        'parents' => [[$fromBatch ? $copy['back_to_batch'] : $lang['nav_images_edit'], $backRoute]],
     ]);
     ?>
     <div class="d-grid gap-3">
         <?php if ($notice !== null && $notice !== ''): ?>
-            <p class="alert <?= $noticeStyle ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>">
+            <p class="alert <?= $noticeStyle ?> mb-0 text-break" id="image-delete-response" tabindex="-1" role="<?= $isError ? 'alert' : 'status' ?>">
                 <?= $escape($notice) ?>
             </p>
         <?php endif; ?>
         <?php if ($confirming): ?>
-            <form class="card" method="post" action="<?= fourcmsImagesHref(fourcmsImagesActionRoute('deleteimage', $source)) ?>" aria-labelledby="image-delete-title">
+            <form class="card" method="post" action="<?= fourcmsImagesHref(fourcmsImagesActionRoute('deleteimage', $source)) ?>#image-delete-response" aria-labelledby="image-delete-title">
                 <?php fourcmsImagesToken(); ?>
                 <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
                 <div class="card-header">
@@ -87,6 +103,11 @@ function fourcmsImageDeleteRender(
                 </div>
                 <div class="card-body d-grid gap-3">
                     <p class="alert alert-warning mb-0"><?= $escape($copy['impact']) ?></p>
+                    <dl class="d-flex flex-wrap column-gap-4 row-gap-2 mb-0" id="image-delete-totals">
+                        <div><dt><?= $escape($copy['selected']) ?></dt><dd class="mb-0"><?= count($rows) ?></dd></div>
+                        <div><dt><?= $escape($lang['nav_comments_main']) ?></dt><dd class="mb-0"><?= array_sum(array_column($rows, 'delete_comments')) ?></dd></div>
+                        <div><dt><?= $escape($copy['ecards']) ?></dt><dd class="mb-0"><?= array_sum(array_column($rows, 'delete_ecards')) ?></dd></div>
+                    </dl>
                     <ul class="list-group" role="list">
                         <?php foreach ($rows as $row): ?>
                             <?php
@@ -133,7 +154,7 @@ function fourcmsImageDeleteRender(
                 </div>
             </form>
         <?php else: ?>
-            <div><a class="btn" href="<?= $backHref ?>"><?= $escape($copy['back']) ?></a></div>
+            <div><a class="btn" href="<?= $backHref ?>"><?= $escape($copy[$fromBatch ? 'back_to_batch' : 'back']) ?></a></div>
         <?php endif; ?>
     </div>
     <?php

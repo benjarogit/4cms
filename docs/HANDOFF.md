@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Review and return for ACP image deletion
+
+The confirmation renders its totals from the existing deletion plan. Canceling a confirmation for one selected image uses the existing row target when available. Reviews for several images and completed deletions use the existing list or batch destination. Successful POST redirects and rejected confirmations use a shared focus fragment. HEAD can inspect the receipt without consuming it. The exact plan check and file handling retain their existing behavior. Evidence under `.local/evidence/acp-image-delete-review-*`.
+
 Error navigation in the ACP image editor
 
 The form action and save redirect use the same response fragment. The editor renders one target for validation, saved feedback or an IPTC preview. Known errors link to the IDs of their controls using the same display labels as the form. General errors remain text. Revision conflicts and missing images expose the response target in their notices. Evidence under `.local/evidence/acp-image-error-navigation-*`.

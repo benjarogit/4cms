@@ -1,10 +1,11 @@
 {
   "path": "admin/fourcms-admin-image-delete.php",
-  "after": "ea3fc13ffe1c66df3c47150fdb883eeac3d9fc513357c9c3566d8a23380f484c",
+  "after": "5046f6e97d6dc08ad9fa2444d375d234f1c4a2dbb7ccf7421c4701366ed3e885",
   "source": "fourcms-admin-image-delete.php",
   "replaceInputs": [
     "78a87b786b4ad689b74b57b9e60bf6827a79be2331961d6c2d2b165703230046",
-    "63b8acd32b619ff5c253892398e82285d35879e61856ea664b8ef54fdf8fba7b"
+    "63b8acd32b619ff5c253892398e82285d35879e61856ea664b8ef54fdf8fba7b",
+    "ea3fc13ffe1c66df3c47150fdb883eeac3d9fc513357c9c3566d8a23380f484c"
   ],
   "createIfMissing": true
 }

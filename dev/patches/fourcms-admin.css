@@ -669,6 +669,7 @@
     }
 
     .fourcms-acp-main,
+    #image-delete-response,
     #image-import-response,
     #image-review-response,
     #comment-moderation-response,
@@ -715,6 +716,7 @@
     }
 
     .fourcms-acp-sidebar:has(> .fourcms-acp-drawer) + .fourcms-acp-main,
+    #image-delete-response,
     #image-import-response,
     #image-review-response,
     #comment-moderation-response,

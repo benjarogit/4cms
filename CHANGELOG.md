@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the scope of ACP image deletion and focus the result
+
+Deletion review shows totals for selected images, comments and e-cards before the individual entries. Canceling a review of one selected image returns to its row. With several images selected, it returns to the filtered list. Successful deletion focuses its confirmation and provides a link to the original list or batch. Update the deletion controller, deletion view, media list view and shared administration stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Link image editor errors to the affected fields
 
 A rejected save now focuses the error summary. Each known field has a labelled link to its control, including fields in the expanded statistics section. The draft stays in the editor. Correcting the fields and saving leads to the existing save confirmation. Update the image editor, view and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

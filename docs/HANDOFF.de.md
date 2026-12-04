@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Prüfung und Rückweg bei der ACP-Bildlöschung
+
+Die Löschprüfung berechnet ihre Summen aus dem vorhandenen Löschplan. Ist ein Bild ausgewählt, führt „Abbrechen“ zur ursprünglichen Zeile, sofern sie erreichbar ist. Bei mehreren Bildern und nach dem Löschen führt der Rückweg zur ursprünglichen Liste oder zum Stapel. Erfolgreiche Weiterleitungen und abgelehnte Bestätigungen verwenden dieselbe Sprungmarke. HEAD prüft den Beleg, ohne ihn zu verbrauchen. Die Überprüfung des konkreten Löschplans und der Umgang mit Dateien folgen den bestehenden Regeln. Nachweise unter `.local/evidence/acp-image-delete-review-*`.
+
 Fehlerführung im ACP-Bildeditor
 
 Formular und Speicherweiterleitung verwenden dieselbe Sprungmarke. Der Editor rendert dafür ein Ziel bei der Validierung, der Speicherbestätigung oder der IPTC-Vorschau. Die Fehlerübersicht nutzt für bekannte Felder dieselben Beschriftungen wie das Formular und verlinkt deren IDs. Allgemeine Fehler erscheinen als Text. Bei einem Versionskonflikt oder einem fehlenden Bild steht das Sprungziel am jeweiligen Hinweis. Nachweise unter `.local/evidence/acp-image-error-navigation-*`.

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- ACP-Bildlöschung · Die isolierte Browserprüfung deckt Summen, Abbrechen einer Einzelprüfung, Fokus auf die Bestätigung und Rückweg zur gefilterten Liste ohne JavaScript in Chromium und Firefox bei 320 und 1280 Pixeln ab. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen veraltete Auswahlen, HEAD und einmalige Belege, Rücklinks, Wiederherstellung und den bestehenden Umgang mit Dateien. PHP 8.5.13 prüft zusätzlich die Warnung bei einem schreibgeschützten Webverzeichnis. Nachweise unter `.local/evidence/acp-image-delete-review-*`.
+
 - Fehlerführung im ACP-Bildeditor · Chromium und Firefox prüfen bei 320 und 1280 Pixeln ohne JavaScript den Fokus nach HTTP 422, getrennte Links zu zwei ungültigen Feldern, erhaltene Entwurfswerte und das korrigierte Speichern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Feldlinks, sichtbare Statistikfehler, Uploadhinweise, Versionskonflikte und die vorhandenen Speicher- und Stapelfunktionen. Nachweise unter `.local/evidence/acp-image-error-navigation-*`.
 
 - Speicherbestätigung im ACP-Bildeditor · Chromium und Firefox prüfen in der isolierten Testinstallation bei 320 und 1280 Pixeln ohne JavaScript den Fokus nach dem Speichern, den Rückweg zur ursprünglichen Zeile und den einmaligen Beleg. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennte Belege für dasselbe Bild, Ursprung und Bild-ID, HEAD-Anfragen, erneuten Aufruf, Indexhinweise, den Rückweg bei abgelaufenem Listenkontext und Rückwege zu offenen und abgeschlossenen Stapeln. Nachweise unter `.local/evidence/acp-image-save-receipt-*`.

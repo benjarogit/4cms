@@ -5185,7 +5185,7 @@ def check_published_image_delete(request, query, site, read_only):
 
     def follow(location):
         target = urlsplit(urljoin(remove, location))
-        require(target.path == route and "delete_receipt" in target.query,
+        require(target.path == route and "delete_receipt" in target.query and target.fragment == "image-delete-response",
                 "The deletion did not direct the administrator to its receipt.")
         return target.path + "?" + target.query
 
@@ -5197,16 +5197,28 @@ def check_published_image_delete(request, query, site, read_only):
                 "The selected images were not reachable through the existing search.")
         action = re.search(r'<form class="fourcms-images-results"[^>]+action="([^"]+)"', page)
         require(action and "source=" in action[1], "The batch form did not identify its source list.")
+        single_link = re.search(r'href="([^"]*action=removeimage&amp;image_id=1857&amp;source=[a-f0-9]{32})"', page)
+        require(single_link, "The single-image action did not identify its source list.")
+        _, single_confirmation, _ = request(urljoin(route, html.unescape(single_link[1])))
+        require('return_image=1857#image-search-return">Cancel</a>' in single_confirmation,
+                "Canceling a single-image confirmation did not link back to its exact row.")
         filtered_prepare = urljoin(route, html.unescape(action[1]))
+        status, one_selected, _ = request(filtered_prepare, {"__csrf": token, "deleteimages[]": ["1857"]})
+        require(status == 200 and 'return_image=1857#image-search-return">Cancel</a>' in one_selected,
+                "A one-image selection from the bulk action did not return to its row.")
         require("Removal fixture preserve" in request(route + "?action=findimages&image_name=preserve")[1],
                 "The second image search was unavailable.")
         status, confirmation, _ = request(filtered_prepare, {"__csrf": token, "deleteimages[]": ["1857", "1858"]})
         data = tokens(confirmation)
+        totals = confirmation.partition('id="image-delete-totals"')[2].partition('</dl>')[0]
         require(status == 200 and data["revision"] and data["__csrf"]
                 and "Removal fixture &amp; first" in confirmation and "Removal fixture second" in confirmation
                 and "data/thumbnails/1857/unique.png" in confirmation and "external.png" not in confirmation
                 and 'image_name=Removal%20fixture' in confirmation
-                and 'name="delfromserver"' in confirmation and "Keep all files" in confirmation,
+                and 'name="delfromserver"' in confirmation and "Keep all files" in confirmation
+                and re.findall(r'<dt>([^<]+)</dt><dd class="mb-0">(\d+)</dd>', totals) == [
+                    ("Selected images", "2"), ("Comments", "2"), ("E-cards", "2"),
+                ] and '#image-search-results">Cancel</a>' in confirmation,
                 "The batch did not produce an exact, local-preview-only confirmation with both file choices.")
         trail, current = acp_trail(confirmation)
         filters = parse_qs(urlsplit(trail[-1][1]).query)
@@ -5220,6 +5232,7 @@ def check_published_image_delete(request, query, site, read_only):
         query("UPDATE fixture_comments SET comment_headline='Changed first comment' WHERE comment_id=1857;")
         status, stale, _ = request(remove, data | {"delete_receipt[]": "unrelated-fixture"})
         require(status == 409 and "selection changed" in stale
+                and 'id="image-delete-response" tabindex="-1" role="alert"' in stale
                 and query("SELECT COUNT(*) FROM fixture_images WHERE image_id IN (1857,1858);") == "2",
                 "The administrator could delete after the confirmed dependencies changed.")
         data = tokens(stale)
@@ -5245,6 +5258,7 @@ def check_published_image_delete(request, query, site, read_only):
         status, _, location = request(remove, data, header="location")
         require(status == 303, "The confirmed deletion did not redirect to its result.")
         target = follow(location)
+        require(request(target, head=True)[0] == 200, "HEAD could not check the deletion receipt.")
         status, receipt, _ = request(target)
         receipt_trail, _ = acp_trail(receipt)
         repeat_status, _, repeat_location = request(target, header="location")
@@ -5252,8 +5266,10 @@ def check_published_image_delete(request, query, site, read_only):
         require(status == 200 and "The selected images were deleted" in receipt
                 and parse_qs(urlsplit(receipt_trail[-1][1]).query).get("image_name") == ["Removal fixture"]
                 and ("Some files require manual review" in receipt) == read_only
-                and ('class="alert alert-warning mb-0 text-break" role="status"' in receipt) == read_only
-                and repeat_status == 302 and repeated_filters.get("image_name") == ["Removal fixture"]
+                and 'id="image-delete-response" tabindex="-1" role="status"' in receipt
+                and ('class="alert alert-warning mb-0 text-break" id="image-delete-response"' in receipt) == read_only
+                and repeat_status == 302 and urlsplit(repeat_location).fragment == "image-search-results"
+                and repeated_filters.get("image_name") == ["Removal fixture"]
                 and request(remove, data)[0] == 409,
                 "The deletion receipt did not reflect the filesystem outcome or was reusable.")
         for table in ("images", "comments", "postcards", "wordmatch"):
@@ -5901,7 +5917,7 @@ def check_published_image_edit(request, query, site, web, read_only):
                 "The success screen did not retain the same return target.")
         _, fallback, _ = request(return_path)
         require(fallback.count('id="image-search-return"') == 1
-                and 'tabindex="-1">The edited image is no longer on this results page.' in fallback
+                and 'tabindex="-1">This image is no longer on this results page.' in fallback
                 and 'action=editimage&amp;image_id=1911' in fallback,
                 "A result that left the search did not return to the remaining results and a clear hint.")
     finally:

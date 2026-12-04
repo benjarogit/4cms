@@ -135,7 +135,8 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
 {
     global $site_sess, $user_info;
     header('Cache-Control: no-store');
-    if ($writing || ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    if ($writing || $method === 'POST') {
         fourcmsReviewRequirePost();
     }
     $copy = fourcmsImageDeleteCopy();
@@ -146,14 +147,17 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
     $back = fourcmsImagesBack($source);
     $receipt = $input['delete_receipt'] ?? null;
     if (!$writing && $receipt !== null) {
-        if (is_string($receipt) && isset($state[$receipt]['notice'])
+        if (in_array($method, ['GET', 'HEAD'], true) && is_string($receipt) && isset($state[$receipt]['notice'])
             && $state[$receipt]['owner'] === $owner && $state[$receipt]['expires'] >= time()) {
             $result = $state[$receipt];
-            unset($state[$receipt]);
-            $site_sess->set_session_var('fourcms_image_delete', $state);
+            if ($method === 'GET') {
+                unset($state[$receipt]);
+                $site_sess->set_session_var('fourcms_image_delete', $state);
+            }
             fourcmsImageDeleteRender([], [], $result['back'], notice: $result['notice'], isWarning: $result['warning'] ?? false);
         }
-        header('Location: ' . $site_sess->url($back, '&'), true, 302);
+        $target = $back . (str_contains($back, '#') ? '' : '#image-search-results');
+        header('Location: ' . $site_sess->url($target, '&'), true, 302);
         exit;
     }
 
@@ -276,7 +280,7 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
     }
 
     if ($newReceipt !== null) {
-        $receiptRoute = fourcmsImagesActionRoute('removeimage', $source) . '&delete_receipt=' . $newReceipt;
+        $receiptRoute = fourcmsImagesActionRoute('removeimage', $source) . '&delete_receipt=' . $newReceipt . '#image-delete-response';
         header('Location: ' . $site_sess->url($receiptRoute, '&'), true, 303);
         exit;
     }

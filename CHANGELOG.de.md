@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Umfang und Ergebnis der ACP-Bildlöschung klar anzeigen
+
+Die Löschprüfung zeigt vor den einzelnen Einträgen die Gesamtzahl ausgewählter Bilder, Kommentare und Postkarten. Ist ein Bild ausgewählt, führt „Abbrechen“ zurück zu seiner Zeile. Bei mehreren Bildern führt der Rückweg zur gefilterten Liste. Nach dem Löschen erhält die Bestätigung den Fokus und bietet den Rückweg zur Liste oder zum Bilderstapel. Löschcontroller, Löschvorlage, Medienlistenvorlage und gemeinsames ACP-Stylesheet zusammen aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Fehler im Bildeditor mit den betroffenen Feldern verlinken
 
 Nach einer abgelehnten Speicherung erhält die Fehlerübersicht den Fokus. Bei Fehlern mit zugeordnetem Feld führt dessen Beschriftung direkt zur Eingabe. Das gilt auch für Felder im geöffneten Statistikabschnitt. Der Entwurf bleibt im Editor. Nach der Korrektur führt das Speichern zur vorhandenen Bestätigung. Bildeditor, Vorlage und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
