@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep category drafts available when the saved state changes
+
+The editor shows saved and proposed visibility together when they differ. If the record or a relevant category visibility level changed while the editor was open, the save is rejected and the draft stays visible. The current record can be opened in a new tab to reconcile the changes. The warning identifies a proposed parent or position that can no longer be selected. Saving an unrelated edit preserves gallery views recorded since the editor opened. Update the category view, controller and versioned assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Preview category visibility before moving to a new parent
 
 The move dialog shows the current visibility level and the level at the selected destination. It explains that subcategories also recalculate inherited visibility. The server asks for a fresh preview if the moved category's rule or a source or destination ancestor rule changes between opening the dialog and saving. The dialog keeps its actions in view on narrow screens while the contents scroll. Update the category view, controller and versioned assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

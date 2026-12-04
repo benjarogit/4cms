@@ -616,6 +616,11 @@
     font-weight: 650;
 }
 
+.fourcms-category-saved-visibility {
+    flex-basis: 100%;
+    font-size: .875rem;
+}
+
 .fourcms-category-permission-links {
     display: flex;
     flex-wrap: wrap;

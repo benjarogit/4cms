@@ -100,6 +100,10 @@ The ACP Images section groups the three numeric inputs that set the default and 
 
 The public AnkerGames catalogue places browsing options at the top of its results. In 4cms the selected view stays available across the server-generated pages, including after a return from media detail. A short last page keeps the chosen card proportions. The public catalogue markup was accessible, while the open AnkerGames and PortWatch tabs could not be inspected in this pass. [AnkerGames catalogue](https://ankergames.net/games-list)
 
+**Category editing · compare saved visibility and keep the draft**
+
+The editor displays the saved category visibility alongside a different draft proposal. A separate link opens the current record after a conflict. The rejected draft stays visible, including the previous placement choice if its target or position disappeared. The native form carries the same saved-state check. Current CrozzTube and WoltLab ACP comparison tabs could not be reached for this pass.
+
 **Category placement · preview visibility at the destination**
 
 The existing ordering handle and destination picker stay as documented in the earlier category review. The dialog adds labelled current and destination levels when the parent changes and keeps the confirmation controls in view while the content scrolls. A move uses the same inherited category rule as the gallery and requires a fresh preview after changes to the underlying rules. A direct comparison with the current CrozzTube and WoltLab ACP dialogs remains open.

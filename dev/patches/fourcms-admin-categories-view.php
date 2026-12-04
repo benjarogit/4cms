@@ -25,6 +25,9 @@ function fourcmsCategoryViewLabels(): array
             'view_levels' => ['Öffentlich', 'Nur angemeldet', 'Gruppenfreigabe', 'Nur Administration'],
             'view_unknown' => 'Zugriff prüfen', 'view_inherited' => 'geerbt',
             'view_saved' => 'Gespeicherte Sichtbarkeit', 'view_initial' => 'Sichtbarkeit der Startwerte',
+            'edit_conflict' => 'Die Kategorie oder ihre Platzierung hat sich seit dem Öffnen geändert. Dein Entwurf steht unten.',
+            'edit_latest' => 'Aktuellen Stand bearbeiten (neuer Tab)',
+            'edit_draft_placement' => 'Gewählte Platzierung im Entwurf',
             'view_preview' => 'Vorschau der Sichtbarkeit', 'view_limited' => 'Durch die Oberkategorie begrenzt',
             'view_parent' => 'Oberkategorie bearbeiten (neuer Tab)',
             'view_edit_rule' => 'Sichtbarkeitsregel ändern',
@@ -82,6 +85,9 @@ function fourcmsCategoryViewLabels(): array
             'view_levels' => ['Pública', 'Solo usuarios registrados', 'Acceso por grupo', 'Solo administración'],
             'view_unknown' => 'Revisar acceso', 'view_inherited' => 'heredada',
             'view_saved' => 'Visibilidad guardada', 'view_initial' => 'Visibilidad inicial',
+            'edit_conflict' => 'La categoría o su ubicación han cambiado desde que abriste el formulario. Tu borrador sigue disponible abajo.',
+            'edit_latest' => 'Editar la versión actual (nueva pestaña)',
+            'edit_draft_placement' => 'Ubicación seleccionada en el borrador',
             'view_preview' => 'Vista previa de visibilidad', 'view_limited' => 'Limitada por la categoría superior',
             'view_parent' => 'Editar categoría superior (nueva pestaña)',
             'view_edit_rule' => 'Cambiar la regla de visibilidad',
@@ -139,6 +145,9 @@ function fourcmsCategoryViewLabels(): array
             'view_levels' => ['Public', 'Signed-in users only', 'Group access', 'Administrators only'],
             'view_unknown' => 'Review access', 'view_inherited' => 'inherited',
             'view_saved' => 'Saved visibility', 'view_initial' => 'Initial visibility',
+            'edit_conflict' => 'The category or its placement changed while this form was open. Your draft is still shown below.',
+            'edit_latest' => 'Edit the current version (new tab)',
+            'edit_draft_placement' => 'Placement selected in the draft',
             'view_preview' => 'Visibility preview', 'view_limited' => 'Restricted by the parent category',
             'view_parent' => 'Edit parent category (opens in a new tab)',
             'view_edit_rule' => 'Change visibility rule',
@@ -660,7 +669,16 @@ function fourcmsCategoryParentOptions(array $rows, array $children, array $exclu
     return $options;
 }
 
-function fourcmsCategoryForm(array $rows, array $children, array $values, bool $editing, array $errors = []): never
+function fourcmsCategoryForm(
+    array $rows,
+    array $children,
+    array $values,
+    bool $editing,
+    array $errors = [],
+    ?int $originalHits = null,
+    bool $conflict = false,
+    array $lostPlacement = [],
+): never
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -668,6 +686,16 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
     $id = (int) $values['cat_id'];
     $selectedParent = (int) $values['cat_parent_id'];
     $levels = fourcmsCategoryViewLevels($rows);
+    $lostParent = fourcmsCategoryId($lostPlacement['cat_parent_id'] ?? null, true);
+    $lostPosition = $lostPlacement['cat_position'] ?? '';
+    $lostSibling = is_string($lostPosition) && str_starts_with($lostPosition, 'after:')
+        ? fourcmsCategoryId(substr($lostPosition, 6)) : null;
+    $lostPositionLabel = match ($lostPosition) {
+        'keep' => $labels['keep'],
+        'first' => $lang['at_beginning'],
+        'last' => $lang['at_end'],
+        default => $lostSibling === null ? '' : $lang['after'] . ' ' . trim(($rows[$lostSibling]['cat_name'] ?? '') . ' #' . $lostSibling),
+    };
     $excluded = $editing ? array_fill_keys(fourcmsCategoryBranch($children, $id), true) : [];
     $parents = fourcmsCategoryParentOptions($rows, $children, $excluded, $lang['main_category']);
     $positions = $editing ? ['keep' => $labels['keep']] : [];
@@ -718,12 +746,33 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
     }
     ?>
     <div class="fourcms-categories">
-        <?php if ($errors !== []): ?>
-            <div class="alert alert-danger mb-0" role="alert">
-                <p class="mb-1 fw-bold"><?= $escape($labels['review']) ?></p>
-                <ul class="mb-0">
-                    <?php foreach ($errors as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
-                </ul>
+        <?php if ($conflict || $errors !== []): ?>
+            <div class="alert alert-<?= $conflict ? 'warning' : 'danger' ?> mb-0" role="alert">
+                <?php if ($conflict): ?>
+                    <p class="mb-1 fw-bold"><?= $escape($labels['edit_conflict']) ?></p>
+                    <a class="alert-link" target="_blank" rel="noopener" href="<?= fourcmsCategoryHref('categories.php?action=editcat&cat_id=' . $id) ?>">
+                        <?= $escape($labels['edit_latest']) ?>
+                    </a>
+                <?php else: ?>
+                    <p class="mb-1 fw-bold"><?= $escape($labels['review']) ?></p>
+                <?php endif; ?>
+                <?php if ($errors !== []): ?>
+                    <ul class="mb-0">
+                        <?php foreach ($errors as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+                <?php if ($lostParent !== null || $lostPositionLabel !== ''): ?>
+                    <p class="mt-2 mb-1 fw-bold"><?= $escape($labels['edit_draft_placement']) ?></p>
+                    <ul class="mb-0">
+                        <?php if ($lostParent !== null): ?>
+                            <li><?= $escape($lang['field_parent']) ?> · <?= $escape($lostParent === 0 ? $lang['main_category']
+                                : trim(($rows[$lostParent]['cat_name'] ?? '') . ' #' . $lostParent)) ?></li>
+                        <?php endif; ?>
+                        <?php if ($lostPositionLabel !== ''): ?>
+                            <li><?= $escape($lang['cat_order'] . ' · ' . $lostPositionLabel) ?></li>
+                        <?php endif; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
         <?php if ($editing): ?>
@@ -746,6 +795,12 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
             <?php if ($editing): ?>data-category-original-parent="<?= (int) $rows[$id]['cat_parent_id'] ?>"<?php endif; ?>>
             <?php fourcmsCategoryToken(); ?>
             <?php if ($editing): ?><input type="hidden" name="cat_id" value="<?= $id ?>"><?php endif; ?>
+            <?php if ($editing && !$conflict): ?>
+                <input type="hidden" name="category_edit_revision" value="<?= fourcmsCategoryEditRevision($rows[$id], $levels[$id]) ?>">
+                <input type="hidden" name="category_parent_views"
+                    value="<?= $escape(json_encode([0 => AUTH_ALL] + array_intersect_key($levels, $parents), JSON_THROW_ON_ERROR)) ?>">
+                <input type="hidden" name="category_hits_at_open" value="<?= $originalHits ?? (int) $rows[$id]['cat_hits'] ?>">
+            <?php endif; ?>
             <section class="card" aria-labelledby="category-details-heading">
                 <div class="card-header">
                     <h2 class="card-title" id="category-details-heading"><?= $escape($labels['details']) ?></h2>
@@ -781,6 +836,10 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
                         <output aria-live="polite">
                             <span class="fourcms-category-visibility<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>"><?= $escape($visibilityNames[$visibility ?? -1] ?? $labels['view_unknown']) ?></span>
                             <span data-visibility-limited<?= !$limited ? ' hidden' : '' ?>><?= $escape($labels['view_limited']) ?></span>
+                            <?php if ($editing): ?>
+                                <span class="fourcms-category-saved-visibility" data-saved-visibility="<?= $visibility ?>"
+                                    hidden><?= $escape($labels['view_saved']) ?> · <?= $escape($visibilityNames[$visibility] ?? $labels['view_unknown']) ?></span>
+                            <?php endif; ?>
                         </output>
                         <div class="fourcms-category-permission-links">
                             <a href="#category-auth_viewcat"><?= $escape($labels['view_edit_rule']) ?></a>
@@ -830,7 +889,7 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
                     </div>
                 <?php endif; ?>
                 <a class="btn" href="<?= fourcmsCategoryHref(fourcmsCategoryOutlineRoute($returnId)) ?>"><?= $escape($labels['cancel']) ?></a>
-                <button class="btn btn-primary" type="submit"><?= $escape($editing ? $lang['save_changes'] : $lang['nav_categories_add']) ?></button>
+                <button class="btn btn-primary" type="submit"<?= $conflict ? ' disabled' : '' ?>><?= $escape($editing ? $lang['save_changes'] : $lang['nav_categories_add']) ?></button>
             </div>
         </form>
     </div>

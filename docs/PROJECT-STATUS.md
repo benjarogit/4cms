@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Category editor draft · Chromium and Firefox checked that a draft parent selection shows its effect alongside the saved visibility at 320 and 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 exercised category changes made in parallel, altered visibility at the proposed parent, retained draft choices and visits recorded while the editor was open. Rendered fixtures also checked the native form. Evidence under `.local/evidence/category-editor-draft-*`.
+
 - Visibility before category placement · Chromium and Firefox checked keyboard selection, current and prospective visibility, cancellation and keeping Save reachable at 320 × 600 and 1440 × 900. Rendered fixtures also checked drag placement and the no-change state for sibling ordering. PHP 8.4.28, 8.5.13 and 8.6.0 exercised rejected placements after a rule changed and the public album under inherited permissions. Evidence under `.local/evidence/category-move-access-*`.
 
 - Saved category context · Chromium and Firefox checked keyboard return to the same nested category at 320 and 1440 pixels and opening the saved album beside an unsaved draft. Rendered fixtures checked the receipt focus and revealing a filtered row. PHP 8.4.28, 8.5.13 and 8.6.0 exercised category creation, editing, nested moves and the public breadcrumb under inherited permissions. Evidence under `.local/evidence/category-saved-context-*`.

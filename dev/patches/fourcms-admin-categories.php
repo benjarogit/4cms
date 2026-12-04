@@ -101,8 +101,8 @@ function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $
         'title' => $title,
         'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=9abbbedeec76">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=a15d0fa2ca56"></script>', $page);
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=eda44ee7c06a">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=787a7457e5c1"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void
@@ -146,6 +146,35 @@ function fourcmsCategoryState(): array
         $children[(int) $row['cat_parent_id']][] = $id;
     }
     return [$rows, $children];
+}
+
+function fourcmsCategoryEditRevision(array $row, int $visibility): string
+{
+    $snapshot = array_intersect_key($row, [
+        'cat_id' => 1,
+        'cat_parent_id' => 1,
+        'cat_order' => 1,
+        'cat_name' => 1,
+        'cat_description' => 1,
+    ] + fourcmsCategoryPermissions());
+    return hash('sha256', serialize([$snapshot, $visibility]));
+}
+
+function fourcmsCategoryEditConflict(array $input, array $rows, int $id, array $errors): bool
+{
+    $levels = fourcmsCategoryViewLevels($rows);
+    if (($input['category_edit_revision'] ?? null) !== fourcmsCategoryEditRevision($rows[$id], $levels[$id])) {
+        return true;
+    }
+
+    $parent = fourcmsCategoryId($input['cat_parent_id'] ?? null, true);
+    $postedViews = $input['category_parent_views'] ?? null;
+    $parentViews = is_string($postedViews) ? json_decode($postedViews, true) : null;
+    $expected = is_array($parentViews) && $parent !== null ? ($parentViews[$parent] ?? null) : null;
+    if ($expected === null && isset($errors['cat_parent_id'])) {
+        return false;
+    }
+    return $expected !== ($parent === 0 ? AUTH_ALL : ($levels[$parent] ?? null)) || !is_int($expected);
 }
 
 // Match the two destination lists exactly. Do not include descendants or
@@ -645,8 +674,23 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
                 }
                 $editing = $action === 'updatecat';
                 [$values, $errors, $siblings] = fourcmsCategoryValues($rawPost, $rows, $children, $editing ? $id : 0);
+                $originalHits = $editing ? fourcmsCategoryId($rawPost['category_hits_at_open'] ?? null, true) : null;
+                $lostPlacement = array_intersect_key($rawPost, $errors, ['cat_parent_id' => true, 'cat_position' => true]);
+                if ($editing && ($originalHits === null || fourcmsCategoryEditConflict($rawPost, $rows, $id, $errors))) {
+                    if (($rawPost['cat_position'] ?? null) === 'keep' && $values['cat_position'] !== 'keep') {
+                        $lostPlacement['cat_position'] = 'keep';
+                    }
+                    return ['conflict', $rows, $children, $values, true, $errors, $originalHits, true, $lostPlacement];
+                }
                 if ($errors !== []) {
-                    return ['form', $rows, $children, $values, $editing, $errors];
+                    if ($editing && isset($errors['cat_hits'])) {
+                        $originalHits = (int) $rows[$id]['cat_hits'];
+                    }
+                    return ['form', $rows, $children, $values, $editing, $errors, $originalHits, false, $lostPlacement];
+                }
+                if ($editing && $values['cat_hits'] === $originalHits) {
+                    // Gallery visits can advance the counter while the editor is open.
+                    unset($values['cat_hits']);
                 }
                 return fourcmsCategorySave($rows, $values, $siblings, $editing ? $id : 0);
             });
@@ -654,8 +698,8 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
             fourcmsCategoryFail('uncertain', 503);
         }
         $code = array_shift($result);
-        if ($code === 'form') {
-            http_response_code(422);
+        if ($code === 'form' || $code === 'conflict') {
+            http_response_code($code === 'conflict' ? 409 : 422);
             fourcmsCategoryForm(...$result);
         }
         $status = match ($code) {

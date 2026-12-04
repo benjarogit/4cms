@@ -19,6 +19,7 @@ $lang = array_combine($keys, $keys);
 function fourcmsAdminEscape($text) { return htmlspecialchars($text); }
 function fourcmsCategoryHref($url) { return fourcmsAdminEscape($url); }
 function fourcmsCategoryOutlineRoute($id) { return "categories.php?action=modifycats&opencat=$id#category-$id"; }
+function fourcmsCategoryEditRevision($row) { return hash('sha256', serialize($row)); }
 function fourcmsCategoryId($value) { return null; }
 function fourcmsCategoryToken() {}
 function fourcmsCategoryHeader() {}
@@ -59,6 +60,7 @@ for ($id = 20; $id < 65; $id++) {
     $children[0][] = $id;
 }
 $rows[2]['auth_download'] = 7;
+$rows[2]['cat_hits'] = 0;
 $rows[1]['auth_viewcat'] = AUTH_USER;
 fourcmsCategoryForm($rows, $children, [
     'auth_download' => 7, 'auth_viewcat' => AUTH_ADMIN, 'auth_vote' => AUTH_ALL,
@@ -295,14 +297,18 @@ const preview = form.querySelector('[data-visibility-preview]');
 const access = form.elements.auth_viewcat;
 const limit = preview.querySelector('[data-visibility-limited]');
 const badge = preview.querySelector('.fourcms-category-visibility');
+const savedVisibility = preview.querySelector('[data-saved-visibility]');
 const parentEditor = preview.querySelector('[data-visibility-parent]');
 check(badge.textContent === 'Zugriff prüfen', 'An invalid parent produced a definite preview');
 form.elements.cat_parent_id.dispatchEvent(new Event('change'));
 check(badge.textContent === 'Nur Administration' && limit.hidden, 'The stricter local setting determines visibility');
+check(savedVisibility.checkVisibility() && savedVisibility.textContent.includes('Nur angemeldet'),
+    'The saved visibility was not available alongside the changed draft');
 const adminTone = getComputedStyle(access).borderInlineStartColor;
 access.value = '0';
 access.dispatchEvent(new Event('change'));
 check(badge.textContent === 'Nur angemeldet' && !limit.hidden, 'The parent restriction was lost');
+check(savedVisibility.hidden, 'Identical saved and draft visibility should be shown once');
 check(adminTone !== getComputedStyle(access).borderInlineStartColor, 'Permission colors were not updated');
 check(parentEditor.getAttribute('href').endsWith('cat_id=1') && !parentEditor.hidden && parentEditor.target === '_blank',
     'The preview does not link to the limiting parent');

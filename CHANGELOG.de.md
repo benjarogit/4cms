@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorieentwürfe bei einem geänderten Stand erhalten
+
+Der Editor zeigt gespeicherte und geplante Sichtbarkeit zusammen, sobald sie sich unterscheiden. Hat sich die Kategorie oder eine für ihre Platzierung relevante Sichtbarkeitsstufe geändert, bleibt der Entwurf bei der abgewiesenen Speicherung sichtbar. Der aktuelle Stand lässt sich zum Abgleich in einem neuen Tab öffnen. Der Hinweis nennt eine Oberkategorie oder Position, die inzwischen nicht mehr gewählt werden kann. Beim Speichern anderer Änderungen bleiben die seit dem Öffnen gezählten Galerieaufrufe erhalten. Kategorieansicht, Steuerung und versionierte Dateien gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Sichtbarkeit vor dem Wechsel der Oberkategorie prüfen
 
 Der Verschieben-Dialog zeigt die bisherige Sichtbarkeit und die Stufe am gewählten Ziel. Ein Hinweis erklärt die Neuberechnung geerbter Sichtbarkeit für Unterkategorien. Ändert sich die Regel der verschobenen Kategorie oder einer Quell- oder Zieloberkategorie vor dem Speichern, fordert der Server eine neue Prüfung. Auf schmalen Bildschirmen bleiben die Dialogaktionen sichtbar, während der Inhalt scrollt. Kategorieansicht, Steuerung und versionierte Dateien gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

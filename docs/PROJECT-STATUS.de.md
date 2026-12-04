@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Entwurf im Kategorieeditor · Chromium und Firefox prüften bei 320 und 1440 Pixeln, dass die Auswahl einer neuen Oberkategorie ihre Auswirkung neben der gespeicherten Sichtbarkeit zeigt. PHP 8.4.28, 8.5.13 und 8.6.0 prüften parallele Änderungen, eine geänderte Sichtbarkeit am vorgeschlagenen Ziel, erhaltene Entwurfsangaben und zwischenzeitlich gezählte Aufrufe. Gerenderte Testdaten prüften zusätzlich das native Formular. Nachweise unter `.local/evidence/category-editor-draft-*`.
+
 - Sichtbarkeit vor dem Verschieben · Chromium und Firefox prüften Tastaturauswahl, bisherige und erwartete Sichtbarkeit, Abbruch und die erreichbare Speicheraktion bei 320 × 600 und 1440 × 900 Pixeln. Gerenderte Testdaten prüften zusätzlich die Auswahl per Ziehen und die unveränderte Sichtbarkeit beim Sortieren auf derselben Ebene. PHP 8.4.28, 8.5.13 und 8.6.0 prüften abgelehnte Verschiebungen nach einer Regeländerung sowie das Album mit geerbten Berechtigungen. Nachweise unter `.local/evidence/category-move-access-*`.
 
 - Gespeicherte Kategorie im Zusammenhang · Chromium und Firefox prüften bei 320 und 1440 Pixeln den Rückweg per Tastatur zur selben verschachtelten Kategorie und das Öffnen des gespeicherten Albums neben dem Entwurf. Gerenderte Testdaten prüften den Fokus der Rückmeldung und das Freilegen einer ausgefilterten Zeile. PHP 8.4.28, 8.5.13 und 8.6.0 prüften Anlegen, Bearbeiten, Verschachteln und den Galerienavigationspfad mit geerbten Berechtigungen. Nachweise unter `.local/evidence/category-saved-context-*`.

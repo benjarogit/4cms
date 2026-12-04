@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Reconcile a category editor draft
+
+Under the category lock, the editor compares the stored record revision and the effective visibility of the selected parent with the submitted snapshot. The native form carries that snapshot as well. A conflict response keeps the draft visible, identifies a lost placement, and offers the current editor separately. The saved visibility is added when the client-side proposal differs. The hits baseline distinguishes an explicit counter change from visits logged while the editor was open. A replacement counter value on a validation response becomes the new baseline. Evidence under `.local/evidence/category-editor-draft-*`.
+
 Visibility in the category move dialog
 
 The dialog uses the same visibility levels as the category tree and gallery. For a different parent, the displayed level is the stricter of the category's own rule and the destination's effective rule. The preview describes the category access level. Account-specific grants and media permissions continue to apply in the gallery. Before writing, category moves compare the submitted rule and the revisions for the source and destination chains under the existing lock. A stale snapshot requires reopening the list. Evidence under `.local/evidence/category-move-access-*`.

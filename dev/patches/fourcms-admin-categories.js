@@ -55,6 +55,7 @@ function enableCategoryVisibility(form, parent) {
     const limited = preview.querySelector("[data-visibility-limited]");
     const parentLink = preview.querySelector("[data-visibility-parent]");
     const rootLevel = Number(preview.dataset.rootLevel);
+    const saved = preview.querySelector("[data-saved-visibility]");
     let parentConfirmed = !parent.hasAttribute("aria-invalid");
     caption.textContent = preview.dataset.previewLabel;
 
@@ -66,6 +67,7 @@ function enableCategoryVisibility(form, parent) {
         const effective = valid ? Math.max(inherited, Number(local)) : null;
         badge.textContent = names[effective] ?? preview.dataset.unknown;
         badge.classList.toggle("fourcms-category-restricted", effective !== rootLevel);
+        if (saved) saved.hidden = Number(saved.dataset.savedVisibility) === effective;
         limited.hidden = !valid || inherited <= Number(local);
         const parentUrl = selectedParent?.dataset.parentEditor;
         parentLink.hidden = limited.hidden || !parentUrl;

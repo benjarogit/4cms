@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kategorieentwurf mit dem aktuellen Stand abgleichen
+
+Innerhalb der Kategoriesperre vergleicht der Editor den Datensatzstand und die wirksame Sichtbarkeit der gewählten Oberkategorie mit dem Formularstand. Auch das native Formular enthält diese Vergleichswerte. Bei einem Konflikt bleibt der Entwurf sichtbar und verlorene Platzierungswerte werden genannt. Die aktuelle Bearbeitung lässt sich separat öffnen. Die gespeicherte Sichtbarkeit erscheint neben der Vorschau, sobald sie abweicht. Der anfängliche Aufrufwert unterscheidet bewusste Zähleränderungen von zwischenzeitlichen Galerieaufrufen. Zeigt das Formular nach einer ungültigen Eingabe einen Ersatzwert, dient dieser als neue Vergleichsbasis. Nachweise unter `.local/evidence/category-editor-draft-*`.
+
 Sichtbarkeit im Verschieben-Dialog
 
 Der Dialog verwendet dieselben Sichtbarkeitsstufen wie der Kategoriebaum und die Galerie. Bei einer anderen Oberkategorie zeigt er die strengere Stufe aus der eigenen Regel und der wirksamen Zielregel. Die Vorschau beschreibt die Zugriffsstufe der Kategorie. Kontobezogene Freigaben und eigene Medienberechtigungen gelten weiterhin in der Galerie. Vor dem Speichern vergleicht der Server innerhalb der bestehenden Sperre die eigene Regel sowie die Regelstände der Quell- und Zieloberkategorien. Bei einem veralteten Stand ist die Liste erneut zu öffnen. Nachweise unter `.local/evidence/category-move-access-*`.

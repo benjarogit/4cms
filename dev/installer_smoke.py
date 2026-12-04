@@ -5645,7 +5645,11 @@ def check_categories(request, query, site, web, database, read_only):
         state = request(form)[1]
         token = FormValue("__csrf", state).value
         require(token, f"Missing CSRF input for {action}.")
-        status, body, location = request(route + "?action=" + action, fields | {"__csrf": token}, header="location")
+        snapshot = {key: FormValue(key, state).value for key in
+                    ("category_edit_revision", "category_hits_at_open", "category_parent_views")} \
+            if action == "updatecat" else {}
+        status, body, location = request(route + "?action=" + action, snapshot | fields | {"__csrf": token},
+                                         header="location")
         require(status == expected, f"Category action {action} returned HTTP {status}, expected {expected}.")
         if expected == 302:
             require(location == "http://4cms.localhost:8411" + route + "?action=modifycats",
@@ -5847,14 +5851,53 @@ def check_categories(request, query, site, web, database, read_only):
     status, nested, _ = request(add + f"&cat_parent_id={child}")
     require(status == 200 and re.search(r'name="auth_download"[^>]* required[^>]*>\s*<option value="" selected', nested),
             "An unsupported inherited permission needs an explicit choice.")
-    post("updatecat", fields | {"cat_id": str(child), "cat_name": "Renamed child", "cat_parent_id": str(alpha),
+    def edit_snapshot(page):
+        return {key: FormValue(key, page).value for key in
+                ("category_edit_revision", "category_hits_at_open", "category_parent_views")}
+
+    original_edit = edit_snapshot(custom)
+    query(f"UPDATE fixture_categories SET cat_hits=17 WHERE cat_id={child};")
+    post("updatecat", fields | original_edit | {"cat_id": str(child), "cat_name": "Renamed child", "cat_parent_id": str(alpha),
                                "cat_hits": "0", "cat_position": "keep", "auth_viewcat": "3", "auth_download": "7"},
          edit_child)
-    require(query(f"SELECT auth_download FROM fixture_categories WHERE cat_id={child};") == "7",
-            "Renaming changed the stored custom permission.")
+    require(query(f"SELECT auth_download,cat_hits FROM fixture_categories WHERE cat_id={child};") == "7\t17",
+            "Renaming changed the stored custom permission or reset concurrent gallery views.")
     renamed = request(route)[1]
     require("Renamed child" in renamed and f'#category-{child}"' in renamed and "Category saved." in renamed,
             "The edit receipt did not identify the saved name and permit inspection in the tree.")
+    conflict = post("updatecat", fields | original_edit | {"cat_id": str(child), "cat_name": "Earlier draft",
+                    "cat_parent_id": str(beta), "cat_hits": "0", "cat_position": "last", "auth_viewcat": "0"},
+                    edit_child, 409)
+    require(FormValue("cat_name", conflict).value == "Earlier draft"
+            and 'Edit the current version (new tab)' in conflict
+            and re.search(r'<button[^>]+type="submit" disabled>Save changes</button>', conflict)
+            and query(f"SELECT cat_name,cat_parent_id,auth_viewcat FROM fixture_categories WHERE cat_id={child};")
+            == f"Renamed child\t{alpha}\t3",
+            "A stale editor lost its draft or overwrote the latest category.")
+    proposed = fields | {"cat_id": str(child), "cat_name": "Draft with a new parent",
+                         "cat_parent_id": str(beta), "cat_hits": "17", "cat_position": "last", "auth_viewcat": "0"}
+    snapshot = edit_snapshot(request(edit_child)[1])
+    query(f"UPDATE fixture_categories SET auth_viewcat=2 WHERE cat_id={beta};")
+    conflict = post("updatecat", proposed | snapshot, edit_child, 409)
+    require(re.search(rf'<option value="{beta}" selected(?:\s|>)', conflict)
+            and query(f"SELECT cat_parent_id FROM fixture_categories WHERE cat_id={child};") == str(alpha),
+            "The editor saved a draft against a destination whose visibility changed.")
+    query(f"UPDATE fixture_categories SET auth_viewcat=0 WHERE cat_id={beta};"
+          "INSERT INTO fixture_categories (cat_name,cat_parent_id,cat_description) "
+          "VALUES ('Temporary destination',0,'');")
+    temporary_parent = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Temporary destination';"))
+    snapshot = edit_snapshot(request(edit_child)[1])
+    query(f"DELETE FROM fixture_categories WHERE cat_id={temporary_parent};")
+    conflict = post("updatecat", proposed | snapshot | {"cat_parent_id": str(temporary_parent)}, edit_child, 409)
+    require(f"#{temporary_parent}" in conflict and FormValue("cat_name", conflict).value == "Draft with a new parent",
+            "The editor hid the proposed parent after that parent was removed.")
+    snapshot = edit_snapshot(request(edit_child)[1])
+    query(f"UPDATE fixture_categories SET cat_parent_id={beta} WHERE cat_id={child};")
+    conflict = post("updatecat", proposed | snapshot | {"cat_parent_id": str(alpha), "cat_position": "keep"},
+                    edit_child, 409)
+    require(re.search(r'<li>[^<]+ · Keep position</li>', conflict),
+            "The conflict replaced the previous position without identifying the draft's selection.")
+    query(f"UPDATE fixture_categories SET cat_parent_id={alpha} WHERE cat_id={child};")
 
     query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (9,{child},1);")
     draft = "Unsaved name after validation"
@@ -5869,7 +5912,8 @@ def check_categories(request, query, site, web, database, read_only):
                                              "cat_hits": "invalid", "cat_position": "last", "auth_viewcat": "3"},
                         edit_child, 422)
     links, current = acp_trail(unsaved_move)
-    require(current == "Renamed child" and links[-1][0] == title and FormValue("cat_name", unsaved_move).value == draft,
+    require(current == "Renamed child" and links[-1][0] == title and FormValue("cat_name", unsaved_move).value == draft
+            and FormValue("cat_hits", unsaved_move).value == FormValue("category_hits_at_open", unsaved_move).value,
             "The breadcrumb presented a rejected name or parent as a saved location.")
     post("updatecat", fields | {"cat_id": str(child), "cat_name": "Category child", "cat_parent_id": str(beta),
                                 "cat_hits": "12", "cat_position": "keep", "auth_viewcat": "3"},
