@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Wiederherstellungsvoraussetzung in der Größenänderungsvorschau
+
+Die Vorschau verwendet dieselbe Prüfung des privaten Wiederherstellungsverzeichnisses wie der Schreibvorgang. Bei ungeeignetem Verzeichnis bleiben die ursprünglichen und geplanten Maße geeigneter Dateien sichtbar. Die Seite erklärt die Voraussetzung und gibt bei erfolgreicher Prüfung eine neue Bestätigung aus. Liegt bereits eine gültige Bestätigung vor und ist das Wiederherstellungsverzeichnis vorübergehend nicht verfügbar oder die Schreibsperre belegt, bleibt die Auswahl geeigneter Dateien erhalten. Beim finalen Austausch prüft und schreibt der Resizer die Wiederherstellungsdaten, bevor er das Original ändert. Nachweise unter `.local/evidence/resizer-recovery-preview-*`.
+
 Vorschau und Rückmeldung im Auto-Thumbnailer
 
 Der Scan stoppt, sobald er die gewählte Anzahl geeigneter Bilder erreicht. Er zeigt höchstens dieselbe Anzahl übersprungener Einträge. Die Vorschau wird gekennzeichnet, wenn durch eine der beiden Grenzen weitere Einträge fehlen können. Die Kennzeichnung aus dem Vorschau-Ticket bleibt bei Eingabefehlern und belegter Schreibsperre sichtbar. Scan, Erstellungsformular und Weiterleitung zum Beleg verwenden dieselbe Sprungmarke. Die erste Meldung oder das erste Ergebnis in der Thumbnailer-Ansicht erhält sie. Die gemeinsame Anfrageprüfung behandelt unzulässige Methoden und ungültige CSRF-Tokens vor dieser Ansicht. Nachweise unter `.local/evidence/thumbnail-preview-*`.

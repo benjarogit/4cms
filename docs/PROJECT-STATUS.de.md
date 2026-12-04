@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Wiederherstellungsvoraussetzung beim Verkleinern · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Vorschau mit ungeeigneten Verzeichnisrechten, die erhaltene Dateiauswahl bei Ablehnung und den unveränderten Dateibestand bei gesperrtem Austausch. Sie prüfen auch Maße und Wiederherstellungsdaten eines bestätigten Austauschs. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Hinweis und die sichtbaren Maße. Firefox läuft mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/resizer-recovery-preview-*`.
+
 - Vorschauzahlen und Fokus im Auto-Thumbnailer · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Grenzen für geeignete und übersprungene Bilder, die Zähler, den erhaltenen Hinweis nach einem Eingabefehler und die Weiterleitung zum Beleg. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturbedienung und Fokus bei leerem und befülltem Scan, Eingabefehler und Beleg. Firefox läuft mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/thumbnail-preview-*`.
 
 - Einstellungen im Auto-Thumbnailer korrigieren · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen ungültige Größe, Qualität und Größenanpassung, die erhaltene Auswahl und den Medienbestand vor der Korrektur. Chromium bei 918 Pixeln und Firefox bei 360 Pixeln prüfen die Rückmeldung auf PHP 8.5.13. Firefox läuft mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/thumbnail-settings-*`.

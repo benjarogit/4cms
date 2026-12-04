@@ -316,6 +316,11 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
         $rows = fourcmsResizerScan($categories, $category, $limit, $options);
         $ready = array_filter($rows, static fn (array $row): bool => $row['state'] === 'ready');
         $ticket = null;
+        if ($ready !== [] && fourcmsResizerRecoveryRoot() === null) {
+            http_response_code(503);
+            fourcmsResizerRender($categories, $category, $limit, $options, $rows,
+                notice: $copy['recovery'], isError: true, recoveryBlocked: true);
+        }
         if ($ready !== []) {
             $ticket = bin2hex(random_bytes(24));
             $state[$ticket] = ['rows' => $rows, 'owner' => $owner, 'category' => $category, 'limit' => $limit,
@@ -338,29 +343,31 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
     $options = $entry['options'];
     $available = array_column(array_filter($rows, static fn (array $row): bool => $row['state'] === 'ready'), null, 'image_id');
     $list = $input['image_list'] ?? null;
-    $valid = is_array($list) && $list !== [] && count($list) <= $limit;
-    if ($valid) {
-        foreach ($list as $id => $flag) {
-            if (!isset($available[$id]) || $flag !== '1') {
-                $valid = false;
-                break;
+    $selectedIds = [];
+    if (is_array($list)) {
+        foreach (array_keys($available) as $id) {
+            if (($list[$id] ?? null) === '1') {
+                $selectedIds[$id] = true;
             }
         }
     }
-    if (!$valid) {
+    if ($selectedIds === [] || count($selectedIds) !== count($list) || count($selectedIds) > $limit) {
         http_response_code(422);
-        fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['select'], isError: true);
+        fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket,
+            notice: $copy['select'], isError: true, selectedIds: $selectedIds);
     }
 
     $recoveryRoot = fourcmsResizerRecoveryRoot();
     if ($recoveryRoot === null) {
         http_response_code(503);
-        fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['recovery'], isError: true);
+        fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket,
+            notice: $copy['recovery'], isError: true, selectedIds: $selectedIds);
     }
     $lock = fourcmsCategoryWriteLock();
     if ($lock === null) {
         http_response_code(503);
-        fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket, notice: $copy['busy'], isError: true);
+        fourcmsResizerRender($categories, $category, $limit, $options, $rows, $ticket,
+            notice: $copy['busy'], isError: true, selectedIds: $selectedIds);
     }
     unset($state[$ticket]);
     $site_sess->set_session_var('fourcms_resizer', $state);

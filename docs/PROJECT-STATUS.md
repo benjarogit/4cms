@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Resize recovery prerequisite · PHP 8.4.28, 8.5.13 and 8.6.0 check a preview with unsuitable recovery permissions, retention of the selected file on rejection, no writes while blocked, and the dimensions and recovery metadata of a verified replacement. Chromium at 1200 pixels and Firefox at 360 pixels check the warning and visible dimensions. Firefox runs with scripts disabled. Evidence under `.local/evidence/resizer-recovery-preview-*`.
+
 - Thumbnail preview counts and focus · PHP 8.4.28, 8.5.13 and 8.6.0 check the eligible and skipped limits, count labels, retained notice after validation and the receipt redirect. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard submission and focus on empty and populated scans, validation and the receipt. Firefox runs with scripts disabled. Evidence under `.local/evidence/thumbnail-preview-*`.
 
 - Thumbnail settings correction · PHP 8.4.28, 8.5.13 and 8.6.0 check rejected dimensions, quality and resize modes, retained selections and untouched media before correction. Chromium at 918 pixels and Firefox at 360 pixels check the response on PHP 8.5.13. Firefox runs with scripts disabled. Evidence under `.local/evidence/thumbnail-settings-*`.

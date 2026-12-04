@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Check recovery availability in the resize preview
+
+The Auto-Image-Resizer still shows the original and proposed dimensions when the private recovery directory is unavailable. It marks files that need a recovery copy and offers the resize action when that prerequisite is in place. If the directory becomes unavailable after the preview, the selected files stay checked and the existing confirmation remains available for retry. The write still checks recovery before attempting replacement. Apply both resizer patches together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Explain thumbnail preview counts and open the response
 
 The Auto-Thumbnailer labels the limit as the maximum number of new thumbnails. The preview shows the number of displayed images in each state and explains its separate limits for eligible and other images. After a scan or thumbnail generation the browser focuses the preview, receipt or Auto-Thumbnailer message, including without JavaScript. Apply the updated Auto-Thumbnailer patches and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)

@@ -5446,9 +5446,30 @@ def check_resizer(request, query, site, web, read_only):
         require(status == 200 and FormValue("quality", initial).value == "100",
                 "The resizer did not retain the default JPEG quality.")
         data = get_form("media")
-        require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403
-                and request(save, data | {"image_list[1892]": "1"})[0] == 422,
-                "A resize accepted a missing CSRF token or an unconfirmed file.")
+        require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
+                "A resize accepted a missing CSRF token.")
+        status, correction, _ = request(save, data | {"image_list[1892]": "1"})
+        require(status == 422 and re.search(r'<input[^>]*id="image-resizer-select-1891"[^>]* checked>', correction)
+                and 'name="image_list[1892]"' not in correction,
+                "An unconfirmed file was accepted or the valid selection disappeared.")
+        recovery = "/var/www/fourcms-resize-backups"
+        execute(["docker", "exec", web, "chmod", "0755", recovery])
+        try:
+            status, unavailable, _ = request(scan + "media")
+            require(status == 503 and "Recovery copy required" in unavailable
+                    and "Configure a private recovery directory" in unavailable
+                    and "6 × 4 px" in unavailable and "3 × 2 px" in unavailable
+                    and 'name="resize_ticket"' not in unavailable and 'name="image_list[1891]"' not in unavailable,
+                    "The resizer handed out a write ticket without a private recovery destination or hid the dimensions.")
+            status, retry, _ = request(save, data)
+            require(status == 503 and "Configure a private recovery directory" in retry
+                    and FormValue("resize_ticket", retry).value == data["resize_ticket"]
+                    and re.search(r'<input[^>]*id="image-resizer-select-1891"[^>]* checked>', retry)
+                    and source.read_bytes() == png
+                    and not execute(["docker", "exec", web, "ls", "-A", recovery]).strip(),
+                    "A recovery directory change wrote a file, lost the selection or consumed the preview.")
+        finally:
+            execute(["docker", "exec", web, "chmod", "0700", recovery])
         changed = png + b"changed"
         source.write_bytes(changed)
         require("changed after the preview" in receipt(data) and source.read_bytes() == changed,

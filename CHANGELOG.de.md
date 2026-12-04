@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Wiederherstellung bereits in der Größenänderungsvorschau prüfen
+
+Wenn das private Wiederherstellungsverzeichnis fehlt oder ungeeignet ist, zeigt der Auto-Image-Resizer weiterhin die ursprünglichen und geplanten Maße. Er markiert Dateien, die eine Wiederherstellungskopie benötigen. Die Aktion zum Verkleinern erscheint bei erfüllter Voraussetzung. Wird das Verzeichnis nach der Vorschau unbrauchbar, bleiben die ausgewählten Dateien markiert und die Bestätigung kann erneut verwendet werden. Vor dem Austausch prüft der Resizer die Wiederherstellung erneut. Beide Resizer-Patches gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Vorschauzahlen im Auto-Thumbnailer erklären und Rückmeldung öffnen
 
 Der Auto-Thumbnailer bezeichnet die Obergrenze als maximale Anzahl neuer Vorschaubilder. Die Vorschau zeigt für jeden Zustand die Zahl der angezeigten Bilder und erklärt die getrennten Grenzen für geeignete und übrige Bilder. Nach der Prüfung oder Erstellung setzt der Browser den Fokus auf die Vorschau, den Beleg oder die Meldung des Auto-Thumbnailers, auch ohne JavaScript. Auto-Thumbnailer-Patches und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

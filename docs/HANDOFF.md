@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Recovery prerequisite in the resize preview
+
+The preview uses the same private recovery directory check as the write path. Suitable files still show their before and after dimensions when recovery fails the check. The response explains the prerequisite and issues a new confirmation only when it passes. If a valid ticket already exists and recovery or the writer is temporarily unavailable, eligible selections are retained. The final replacement still verifies and writes its recovery data before the original changes. Evidence under `.local/evidence/resizer-recovery-preview-*`.
+
 Auto-Thumbnailer preview and response
 
 The scanner stops when it reaches the selected number of eligible images and displays at most that many skipped entries. It marks a limited preview when either bound is reached and more results can be absent. The preview ticket carries that flag through validation and a busy writer response. The scan, creation form and receipt redirect share a native fragment. The first notice or result in the Thumbnailer view receives it. The shared request guard handles rejected methods and invalid CSRF tokens before this view. Evidence under `.local/evidence/thumbnail-preview-*`.

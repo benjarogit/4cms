@@ -28,6 +28,7 @@ function fourcmsResizerViewCopy(): array
             'backup' => 'Wiederherstellungskopie',
             'file' => 'Datei',
             'ready' => 'Auswählbar',
+            'recovery_blocked' => 'Wiederherstellungskopie erforderlich',
             'unchanged' => 'Bereits innerhalb der Maße',
             'reference' => 'Dateiverweis',
             'unavailable' => 'Datei nicht verfügbar',
@@ -52,6 +53,7 @@ function fourcmsResizerViewCopy(): array
             'backup' => 'Copia de recuperación',
             'file' => 'Archivo',
             'ready' => 'Se puede reducir',
+            'recovery_blocked' => 'Requiere una copia de recuperación',
             'unchanged' => 'Ya está dentro de las dimensiones',
             'reference' => 'Referencia a un archivo',
             'unavailable' => 'Archivo no disponible',
@@ -76,6 +78,7 @@ function fourcmsResizerViewCopy(): array
             'backup' => 'Recovery copy',
             'file' => 'File',
             'ready' => 'Ready to resize',
+            'recovery_blocked' => 'Recovery copy required',
             'unchanged' => 'Already within dimensions',
             'reference' => 'File reference',
             'unavailable' => 'File unavailable',
@@ -94,6 +97,8 @@ function fourcmsResizerRender(
     array $results = [],
     ?string $notice = null,
     bool $isError = false,
+    array $selectedIds = [],
+    bool $recoveryBlocked = false,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -101,6 +106,7 @@ function fourcmsResizerRender(
     $canResize = $ticket !== null && in_array('ready', array_column($rows, 'state'), true);
     $statuses = [
         'ready' => 'bg-green-lt',
+        'recovery_blocked' => 'bg-warning-lt',
         'unchanged' => 'bg-secondary-lt',
         'reference' => 'bg-secondary-lt',
         'unavailable' => 'bg-warning-lt',
@@ -243,7 +249,7 @@ function fourcmsResizerRender(
                         <?php foreach ($rows as $row): ?>
                             <?php
                             $id = (int) $row['image_id'];
-                            $state = $row['state'];
+                            $state = $row['state'] === 'ready' && $recoveryBlocked ? 'recovery_blocked' : $row['state'];
                             $categoryId = (int) $row['cat_id'];
                             $categoryLabel = $categories[$categoryId] ?? ($categoryId > 0 ? 'ID ' . $categoryId : $lang['no_category']);
                             ?>
@@ -265,7 +271,7 @@ function fourcmsResizerRender(
                                 <?php if ($canResize && $state === 'ready'): ?>
                                     <div class="form-check mb-0">
                                         <input class="form-check-input" type="checkbox" name="image_list[<?= $id ?>]" value="1" id="image-resizer-select-<?= $id ?>"
-                                            aria-labelledby="image-resizer-label-<?= $id ?> image-resizer-image-<?= $id ?>" data-fourcms-select-row>
+                                            aria-labelledby="image-resizer-label-<?= $id ?> image-resizer-image-<?= $id ?>" data-fourcms-select-row<?= isset($selectedIds[$id]) ? ' checked' : '' ?>>
                                         <label class="form-check-label" id="image-resizer-label-<?= $id ?>" for="image-resizer-select-<?= $id ?>"><?= $escape($copy['select']) ?></label>
                                     </div>
                                 <?php endif; ?>
