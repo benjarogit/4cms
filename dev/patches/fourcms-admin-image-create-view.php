@@ -233,7 +233,7 @@ function fourcmsImageCreateRender(
                             <span class="text-break"><?= $escape($result['message']) ?></span>
                             <?php if ($result['id'] !== null): ?>
                                 <a class="btn btn-sm ms-lg-auto" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . (int) $result['id']) ?>"
-                                    aria-label="<?= $escape($lang['edit'] . ' · ' . $lang['image'] . ' ' . (int) $result['id']) ?>"><?= $escape($lang['edit']) ?></a>
+                                    aria-label="<?= $escape($lang['edit'] . ' · ' . $lang['image'] . ' ' . (int) $number) ?>"><?= $escape($lang['edit']) ?></a>
                             <?php endif; ?>
                         </li>
                     <?php endforeach; ?>

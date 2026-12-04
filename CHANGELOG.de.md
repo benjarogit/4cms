@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bearbeiten-Link dem Bild im Stapel zuordnen
+
+Der Screenreader-Name des Bearbeiten-Links verwendet jetzt dieselbe Bildnummer wie der Beleg. Die interne ID bestimmt weiterhin, welches gespeicherte Bild der Editor öffnet. Die aktualisierte ACP-Belegansicht einspielen. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Bildnummern beim erneuten Speichern eines Stapels erhalten
 
 Wenn ein ACP-Stapel teilweise gespeichert wird, behalten die offenen Bilder ihre ursprüngliche Nummer bei der Eingabeprüfung und auf dem späteren Speicherbeleg. So kann der Administrator die Bilder dem geöffneten Stapel zuordnen. Beide aktualisierten PHP-Patches zusammen einspielen. Zuvor geöffnete Stapel lassen sich weiterhin absenden. [Prüfung](docs/PROJECT-STATUS.de.md)

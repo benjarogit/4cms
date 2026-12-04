@@ -4691,6 +4691,17 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 f"The batch redirected outside the ACP creation receipt. {location}")
         return target.path + "?" + target.query
 
+    def check_receipt_editor(page, position, title):
+        link = re.search(r'<a [^>]*href="([^"]*)"\s+aria-label="Edit · Image ' + str(position) + r'"', page)
+        require(link is not None, f"The edit link did not identify batch image {position}.")
+        target = urlsplit(urljoin(route, html.unescape(link[1])))
+        params = parse_qs(target.query)
+        require(target.path == route and params.get("action") == ["editimage"],
+                f"The edit link for batch image {position} did not point to the ACP editor.")
+        status, editor, _ = request(target.path + "?" + target.query)
+        require(status == 200 and FormValue("image_name", editor).value == title,
+                f"The link for batch image {position} did not open the corresponding saved image.")
+
     try:
         require(request(save_route)[0] == 405, "Direct creation accepted GET.")
         require(request(route + "?action=addimages&num_newimages=11")[0] == 400,
@@ -4772,6 +4783,7 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 and 'name="cat_id" value="1851"' in body
                 and 'name="image_name_2"' not in body and query("SELECT COUNT(*) " + rows) == "1",
                 "The receipt did not separate the successful row from the safely rejected row.")
+        check_receipt_editor(body, 1, name)
         require(request(receipt)[0] == 302 and request(save_route, posted, uploads=uploads)[0] == 409,
                 "A receipt or stale batch ticket could be reused.")
         require(query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
@@ -4795,6 +4807,7 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 and query("SELECT CONCAT(user_id, ':', image_active, ':', image_allow_comments) "
                           + rows + " AND image_name='Batch evening';") == "-1:0:0",
                 "Retry did not preserve the owner and visibility choices.")
+        check_receipt_editor(body, 2, second)
     finally:
         query("DELETE m FROM fixture_wordmatch m JOIN fixture_images i USING (image_id) WHERE i.cat_id=1851;"
               "DELETE FROM fixture_wordlist WHERE word_text='batchtestingword';"

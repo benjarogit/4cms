@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bearbeiten-Links im Stapelbeleg · Die Integrationsprüfung öffnet die benannten Bearbeiten-Links nach einem Teilerfolg und nach dem erneuten Speichern auf PHP 8.4.28, 8.5.13 und 8.6.0. Sie gleicht den zugänglichen Linknamen und den genauen geladenen Titel mit dem jeweiligen Stapeleintrag ab. Nachweise unter `.local/evidence/batch-receipt-link-*`.
+
 - Bildnummern beim erneuten Speichern eines Stapels · Die Integrationsprüfung deckt Teilerfolg, einen Eingabefehler im offenen Eintrag, erfolgreiches erneutes Speichern und den Erhalt der Angaben zu Eigentümer und Sichtbarkeit ab. Sie war auf PHP 8.4.28, 8.5.13 und 8.6.0 jeweils erfolgreich. Chromium und Firefox prüfen auf der Entwicklungsinstanz mit PHP 8.5.13 die Navigation im Stapel, erhaltene Dateiauswahl, Bedienung per Tastatur, den Fokus bei Eingabefehlern und den Ablauf ohne JavaScript. Das unabhängige Quellreview prüfte die Zuordnung zwischen ursprünglichen Positionen und Formularfeldern. Nachweise unter `.local/evidence/batch-positions-*`.
 
 - Kompakte Tag-Anzeige in der Galerie · PHP 8.4.28, 8.5.13 und 8.6.0 prüften die kurze Vorschau, die Entfernung von Duplikaten, einen langen Tag am Anfang der gespeicherten Liste und die taggenauen Links. Chromium und Firefox prüften das Aufklappen per Tastatur, lange Begriffe und die Suchlinks bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln funktionierte der Ablauf auch ohne Skripte. Der Chromium-Galerielauf prüfte auch breite importierte Beschreibungen nach der Bereinigung des alten Bildinfo-Selektors. Nachweise unter `.local/evidence/public-tag-disclosure-*`.

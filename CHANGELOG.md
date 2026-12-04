@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Identify the matching batch image in the edit link
+
+The screen-reader name of each Edit link now uses the same image number as the receipt row. The link still opens the saved record by its internal ID. Apply the updated ACP receipt view. [Verification](docs/PROJECT-STATUS.md)
+
 ### Preserve image numbers when retrying a batch
 
 When part of an ACP batch saves, the remaining images keep their original numbers through validation and subsequent save confirmations. This matches the images on screen to the batch the administrator opened. Apply the two updated PHP patches together. Batches opened with earlier code can still be submitted. [Verification](docs/PROJECT-STATUS.md)

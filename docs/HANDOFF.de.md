@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bearbeiten-Links im ACP-Stapelbeleg
+
+Der zugängliche Name des Links verwendet die ursprüngliche Stapelposition. Das Linkziel verwendet die ID des gespeicherten Bildes. Die Integrationsprüfung öffnet die Links nach einem Teilerfolg und nach dem erneuten Speichern. Sie prüft den geladenen Titel im Editor und ob der offene Eintrag nach dem Besuch des ersten Editors noch gespeichert werden kann. Nachweise unter `.local/evidence/batch-receipt-link-*`.
+
 Bildnummern beim erneuten Speichern eines ACP-Stapels
 
 Der Controller übernimmt ursprüngliche Bildpositionen aus dem Sitzungsbeleg in das nächste Formular-Ticket. Feldnamen, DOM-IDs und Fehlerzuordnungen verwenden weiterhin lückenlose Indizes. Tickets und Belege ohne Positionsangaben verwenden ihre bisherige Nummerierung. Der Smoke-Test deckt Teilerfolg, anschließende Eingabefehler und erfolgreiches erneutes Speichern ab. Nachweise unter `.local/evidence/batch-positions-*`.

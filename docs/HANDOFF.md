@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Edit links in the ACP batch receipt
+
+The result link takes its accessible name from the original batch position and its destination from the persisted image ID. The integration check follows links after both a partial save and a retry. It verifies the title loaded in the editor and that the pending entry can still be saved after visiting the first editor. Evidence under `.local/evidence/batch-receipt-link-*`.
+
 ACP batch retry numbers
 
 The controller keeps original image positions in the session receipt and carries them into the next form ticket. Form field names, DOM IDs and error associations remain consecutive. Tickets and receipts without position metadata fall back to their existing numbering. The smoke check covers a partial save, a subsequent invalid submission and a successful retry. Evidence under `.local/evidence/batch-positions-*`.
