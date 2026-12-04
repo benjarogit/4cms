@@ -22,6 +22,7 @@ function fourcmsCommentsViewCopy(): array
             'page' => 'Seite %d von %d',
             'previous' => 'Vorherige Seite',
             'cancel' => 'Abbrechen',
+            'view_comment' => 'Kommentar in der Galerie ansehen',
         ],
         'spanish' => [
             'advanced' => 'Más filtros y orden',
@@ -36,6 +37,7 @@ function fourcmsCommentsViewCopy(): array
             'page' => 'Página %d de %d',
             'previous' => 'Página anterior',
             'cancel' => 'Cancelar',
+            'view_comment' => 'Ver comentario en la galería',
         ],
         default => [
             'advanced' => 'More filters and sorting',
@@ -50,8 +52,22 @@ function fourcmsCommentsViewCopy(): array
             'page' => 'Page %d of %d',
             'previous' => 'Previous page',
             'cancel' => 'Cancel',
+            'view_comment' => 'View comment in gallery',
         ],
     };
+}
+
+function fourcmsCommentsRenderImageContext(int $imageId, int $commentId, array $image, string $linkLabel): void
+{
+    $escape = 'fourcmsAdminEscape';
+    $imageName = (string) ($image['image_name'] ?? '');
+    $route = fourcmsCommentsGalleryRoute($imageId, $commentId, $image);
+    ?>
+    <span><?= $escape($imageName) ?> <span class="text-secondary">ID <?= $imageId ?></span></span>
+    <?php if ($route !== null): ?>
+        <a class="d-block" href="<?= fourcmsCommentsHref($route) ?>" aria-label="<?= $escape($linkLabel . ' · ' . $commentId) ?>"><?= $escape($linkLabel) ?></a>
+    <?php endif; ?>
+    <?php
 }
 
 function fourcmsCommentsErrorSummary(array $errors, string $title): void
@@ -231,10 +247,7 @@ function fourcmsCommentsRenderList(array $filters, array $orderBy, array $rows, 
                                     <div>
                                         <dt><?= $escape($lang['image']) ?></dt>
                                         <dd>
-                                            <?php if ($row['image_name'] !== null): ?>
-                                                <a href="<?= fourcmsCommentsHref('../details.php?' . URL_IMAGE_ID . '=' . $imageId) ?>"><?= $escape((string) $row['image_name']) ?></a>
-                                            <?php endif; ?>
-                                            <span class="text-secondary">ID <?= $imageId ?></span>
+                                            <?php fourcmsCommentsRenderImageContext($imageId, $id, $row, $copy['view_comment']); ?>
                                         </dd>
                                     </div>
                                     <div>
@@ -275,6 +288,8 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
     global $lang;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsCommentsViewCopy();
+    $imageId = (int) $row['image_id'];
+    $image = fourcmsCommentsImageContexts([$row])[$imageId] ?? [];
     fourcmsCommentsHeader();
     ?>
     <div class="fourcms-comments">
@@ -283,6 +298,10 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
             <?php fourcmsCommentsToken(); ?>
             <input type="hidden" name="comment_id" value="<?= (int) $row['comment_id'] ?>">
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
+            <div class="card-header d-block text-break">
+                <h2 class="card-title"><?= $escape($lang['image']) ?></h2>
+                <?php fourcmsCommentsRenderImageContext($imageId, (int) $row['comment_id'], $image, $copy['view_comment']); ?>
+            </div>
             <div class="card-body fourcms-comments-fields">
                 <?php
                 fourcmsCommentsField('user_name', $lang['field_username'], (string) $row['user_name'], $errors, required: true);
@@ -309,6 +328,7 @@ function fourcmsCommentsRenderDelete(array $rows, string $revision): never
     global $lang;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsCommentsViewCopy();
+    $images = fourcmsCommentsImageContexts($rows);
     fourcmsCommentsHeader();
     ?>
     <div class="fourcms-comments">
@@ -321,10 +341,14 @@ function fourcmsCommentsRenderDelete(array $rows, string $revision): never
             <div class="card-body">
                 <ul class="fourcms-comments-delete-list" role="list">
                     <?php foreach ($rows as $row): ?>
-                        <li>
+                        <li class="text-break">
                             <input type="hidden" name="deletecomments[]" value="<?= (int) $row['comment_id'] ?>">
                             <strong><?= $escape((string) $row['comment_headline']) ?></strong>
                             <span class="text-secondary"><?= $escape((string) $row['user_name']) ?> · ID <?= (int) $row['comment_id'] ?></span>
+                            <div>
+                                <span class="text-secondary"><?= $escape($lang['image']) ?></span>
+                                <?php fourcmsCommentsRenderImageContext((int) $row['image_id'], (int) $row['comment_id'], $images[$row['image_id']] ?? [], $copy['view_comment']); ?>
+                            </div>
                         </li>
                     <?php endforeach; ?>
                 </ul>

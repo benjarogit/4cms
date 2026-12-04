@@ -84,6 +84,10 @@ Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen F
 
 Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
 
+**Kommentarmoderation · ursprüngliche Diskussion prüfen**
+
+Das zuvor betrachtete CrozzTube-ACP ordnet in Content und Reports die Aktionen den jeweiligen Einträgen zu. Der zuvor betrachtete WoltLab-Kategorieeditor benennt den gespeicherten Eintrag oberhalb des Formulars. In 4cms steht das zugehörige Bild im Kommentarformular und in der Löschvorschau. Die Galerieaktion führt zur Moderation des einzelnen Kommentars. Das ACP verlinkt den Kommentar, wenn die Diskussion erreichbar ist. Ein erneuter Vergleich mit den Moderationsansichten von CrozzTube und WoltLab steht aus.
+
 **Galeriekommentare · Rückmeldung und Rücksprung**
 
 Die öffentliche Detailseite bei AnkerGames führt direkt zu den Bewertungen des aktuellen Eintrags. Die PortWatch-Projektdokumentation ordnet Aktualisierungen dem zugehörigen Eintrag zu. In 4cms erscheinen Eingabe- und Speicherfehler am Kommentarformular. Erfolgreiche Einsendungen führen zum neuen Beitrag. Die Rückmeldung erscheint serverseitig an der jeweiligen Stelle. Die Kommentarbearbeitung im ACP bleibt für die Moderation verfügbar. Ein direkter Vergleich der Einsendeabläufe steht aus. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)

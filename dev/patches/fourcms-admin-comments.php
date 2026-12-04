@@ -162,10 +162,36 @@ function fourcmsCommentsList(array $input): never
     $total = (int) fourcmsCommentsQuery('SELECT COUNT(*)' . $from . $condition, $parameters)->fetch_row()[0];
     $page = min($page, intdiv(max(0, $total - 1), $limit) + 1);
     $rows = fourcmsCommentsQuery('SELECT c.comment_id,c.image_id,c.user_id,c.user_name,c.comment_headline,'
-        . 'LEFT(c.comment_text, 241) AS comment_text,c.comment_date,i.image_name' . $from . $condition
+        . 'LEFT(c.comment_text, 241) AS comment_text,c.comment_date,i.image_name,i.cat_id,i.image_active,i.image_allow_comments'
+        . $from . $condition
         . ' ORDER BY ' . $filters['orderby'] . ' ' . $filters['direction'] . ', c.comment_id DESC LIMIT ? OFFSET ?',
         [...$parameters, $limit, ($page - 1) * $limit])->fetch_all(MYSQLI_ASSOC);
     fourcmsCommentsRenderList($filters, $orderBy, $rows, $total, $page);
+}
+
+function fourcmsCommentsImageContexts(array $rows): array
+{
+    $imageIds = array_values(array_unique(array_map('intval', array_column($rows, 'image_id'))));
+    $placeholders = implode(',', array_fill(0, count($imageIds), '?'));
+    $images = fourcmsCommentsQuery('SELECT image_id,image_name,cat_id,image_active,image_allow_comments FROM '
+        . IMAGES_TABLE . ' WHERE image_id IN (' . $placeholders . ')', $imageIds)->fetch_all(MYSQLI_ASSOC);
+    return array_column($images, null, 'image_id');
+}
+
+function fourcmsCommentsGalleryRoute(int $imageId, int $commentId, array $image): ?string
+{
+    if ((int) ($image['image_active'] ?? 0) !== 1 || (int) ($image['image_allow_comments'] ?? 0) !== 1) {
+        return null;
+    }
+
+    $categoryId = (int) $image['cat_id'];
+    if (!check_permission('auth_viewcat', $categoryId)
+        || !check_permission('auth_viewimage', $categoryId)
+        || !check_permission('auth_readcomment', $categoryId)) {
+        return null;
+    }
+
+    return '../details.php?' . URL_IMAGE_ID . '=' . $imageId . '#comment' . $commentId;
 }
 
 function fourcmsCommentsRevision(array $rows, string $action): string

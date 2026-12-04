@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Comment moderation links · Chromium and Firefox checked keyboard navigation from the ACP list to a specific gallery comment, through its moderation link to the edit form, and back to the same comment. The checks cover 320 to 1440 pixels, three languages, light and dark modes and the narrow view without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 exercised available, inactive and missing images, a hidden discussion, form validation and both ACP destinations. Both previous modules upgrade to the current checksums, and an unknown local file is preserved. Evidence in `.local/evidence/moderation-link-*`.
+
 - Gallery comment feedback · Chromium and Firefox checked that a rejected submission lands on the form with its draft intact from 320 to 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 checked rejected validation, failed persistence and a successful redirect to the saved comment. The receipt appears only on its image and only once in the tested workflow. Sixteen recognized detail-controller inputs converge from the original archive and Git history. Evidence in `.local/evidence/comment-feedback-*`.
 
 - Discussion access · PHP 8.4.28, 8.5.13 and 8.6.0 checked submission after read access was revoked and withholding the comment feed after the image owner hid the discussion. Chromium and Firefox checked the linked permission hint in three languages on category creation and editing. Fifteen recognized detail-controller inputs converge from the original archive and Git history. Evidence in `.local/evidence/comment-access-*`.

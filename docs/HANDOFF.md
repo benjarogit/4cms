@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Comment moderation and gallery links
+
+The comment list reads image context with the result rows. The edit form and deletion preview look up the image context separately from the stored comment revision. A gallery link requires an existing active image with comments enabled and the same category, image and read permissions as the gallery. The localized link targets the existing comment fragment. The gallery’s existing administrator actions open the ACP editor or deletion preview for that comment. The deletion still requires confirmation. Automated browser evidence is in `.local/evidence/moderation-link-browser.txt`. Targeted fixtures in `check_comments` cover image visibility, hidden discussions, missing images, both moderation destinations and validation errors.
+
 Gallery comment feedback
 
 Validation and write failures display an escaped, localized message above the existing form fields when the form remains available. The form’s fragment brings the response back to the draft without scripts. On success, the redirect keeps the active gallery context and targets the new comment. The session keeps up to eight pending confirmations keyed by comment ID and bound to the corresponding image. The matching GET consumes its confirmation. Classic templates use the existing page message.

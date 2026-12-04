@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Direct links between comment moderation and the gallery
+
+The ACP comment list, edit form and deletion preview identify the associated image and link to the exact gallery comment when its discussion is available to the administrator. Comments on inactive or missing images, or on images with discussions disabled, remain manageable in the ACP. The link still works after a form validation error. Update both ACP comment modules together. This update needs no database changes. See the project status for verification and the release requirements above.
+
 ### Feedback at the comment form and saved comment
 
 The modern gallery returns to the comment form after validation or a database write fails and shows the reason alongside the retained draft. A successful submission opens the new comment and shows a one-time confirmation there. The image and its original search, ranking or Lightbox links are retained. Update the detail patch, both comment templates and the gallery context and stylesheet together.

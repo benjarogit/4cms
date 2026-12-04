@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kommentarmoderation und Galerielinks
+
+Die Kommentarliste liest den Bildkontext mit den Suchergebnissen. Bearbeitung und Löschvorschau laden ihn getrennt von der gespeicherten Kommentarrevision. Ein Galerielink setzt ein vorhandenes, aktives Bild mit eingeschalteten Kommentaren und dieselben Kategorie-, Bild- und Leserechte wie in der Galerie voraus. Der übersetzte Link führt zum vorhandenen Kommentaranker. Über die bestehenden Administratoraktionen in der Galerie gelangt man zur Bearbeitung oder Löschvorschau für diesen Kommentar. Das Löschen erfordert weiterhin eine Bestätigung. Automatisierte Browserprüfungen stehen in `.local/evidence/moderation-link-browser.txt`. Die Prüfungen in `check_comments` decken Bildsichtbarkeit, ausgeblendete Diskussionen, fehlende Bilder, beide Moderationsziele und Eingabefehler ab.
+
 Rückmeldung zu Galeriekommentaren
 
 Bei Eingabe- und Speicherfehlern steht die übersetzte, als Text ausgegebene Meldung oberhalb der vorhandenen Felder, sofern das Formular verfügbar bleibt. Der Formularanker führt auch ohne Skripte zum Entwurf. Nach dem Speichern erhält die Weiterleitung den Galeriekontext und führt zum neuen Kommentar. Die Sitzung hält bis zu acht ausstehende Bestätigungen nach Kommentar-ID und zugehörigem Bild vor. Der passende Aufruf verbraucht seine Bestätigung. Klassische Vorlagen verwenden die bisherige Seitenmeldung.

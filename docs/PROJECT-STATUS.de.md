@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Links zur Kommentarmoderation · Chromium und Firefox prüften per Tastatur den Weg von der ACP-Liste zum einzelnen Galeriekommentar, über dessen Moderationslink zur Bearbeitung und zurück zum selben Kommentar. Die Prüfungen decken 320 bis 1440 Pixel, drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. PHP 8.4.28, 8.5.13 und 8.6.0 prüften erreichbare, inaktive und fehlende Bilder, eine ausgeblendete Diskussion, Formularfehler und beide Moderationsziele. Beide bisherigen Module lassen sich auf die neuen Prüfsummen aktualisieren. Eine unbekannte lokale Datei bleibt erhalten. Nachweise in `.local/evidence/moderation-link-*`.
+
 - Rückmeldung zu Galeriekommentaren · Chromium und Firefox prüften von 320 bis 1440 Pixeln, dass abgelehnte Eingaben zum Formular mit erhaltenem Entwurf zurückführen. PHP 8.4.28, 8.5.13 und 8.6.0 prüften ungültige Eingaben, einen fehlgeschlagenen Schreibzugriff und die erfolgreiche Weiterleitung zum gespeicherten Kommentar. Die Bestätigung erscheint im geprüften Ablauf nur beim zugehörigen Bild und nur einmal. Aus Originalarchiv und Git-Historie führen 16 erkannte Stände des Detailcontrollers zum selben Ergebnis. Nachweise in `.local/evidence/comment-feedback-*`.
 
 - Diskussionsrechte · PHP 8.4.28, 8.5.13 und 8.6.0 prüften das Absenden nach dem Entzug des Leserechts und den Kommentar-Feed nach Ausblenden der Diskussion durch den Eigentümer. Chromium und Firefox prüften den zugeordneten Rechtehinweis beim Anlegen und Bearbeiten von Kategorien in drei Sprachen. Aus Originalarchiv und Git-Historie führen 15 erkannte Stände des Detailcontrollers zum selben Ergebnis. Nachweise in `.local/evidence/comment-access-*`.

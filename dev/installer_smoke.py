@@ -3409,8 +3409,9 @@ def check_comments(request, query):
           "(902,1901,1,'fixtureadmin','Moderation beta','Comment body two',1700000001),"
           "(903,998,1,'fixtureadmin','Moderation orphan','Comment body three',1700000002);")
     category = int(query("SELECT MIN(cat_id) FROM fixture_categories;"))
-    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_comments) "
-          f"VALUES (1901,{category},'Moderation photo','','',2);")
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,"
+          "image_comments,image_active,image_allow_comments) "
+          f"VALUES (1901,{category},'Moderation photo','','',2,1,1);")
     status, guest, _ = request(route, jar="/tmp/comments-guest.cookies")
     require(status == 200 and 'name="loginusername"' in guest, "Guest reached ACP comment management.")
     require(request("/admin/fourcms-admin-comments.php")[0] == 404
@@ -3424,7 +3425,11 @@ def check_comments(request, query):
     status, older, _ = request(search + "&page=2")
     require(status == 200 and "Moderation alpha" in older and "Moderation beta" not in older,
             "Comment pagination did not preserve the image filter.")
-    require("Moderation orphan" in request(route)[1], "An orphaned comment could not be moderated.")
+    gallery_link = "../details.php?image_id=1901#comment"
+    listing = request(route)[1]
+    require("Moderation orphan" in listing and "#comment903" not in listing
+            and gallery_link + "901" in listing and gallery_link + "902" in listing,
+            "The ACP did not link each available comment or offered a dead link for an orphan.")
     require(request(route + "?action=findcomments&dateafter=2024-02-31")[0] == 422,
             "An impossible date was accepted by comment search.")
 
@@ -3432,7 +3437,30 @@ def check_comments(request, query):
     status, form, _ = request(edit)
     revision = FormValue("revision", form).value
     token = FormValue("__csrf", form).value
-    require(status == 200 and revision and token, "The comment edit form lacks its confirmation inputs.")
+    require(status == 200 and revision and token and "Moderation photo" in form and gallery_link + "901" in form,
+            "The comment edit form lacks its confirmation inputs or exact gallery link.")
+    status, gallery, _ = request("/details.php?image_id=1901")
+    require(status == 200 and re.search(r'(?:id|name)="comment901"', gallery),
+            "The discussion did not render the targeted comment.")
+    for action in ("editcomment", "removecomment"):
+        links = (urlsplit(html.unescape(link)) for link in re.findall(r'href="([^"]+)"', gallery))
+        target = next((link for link in links if link.path.endswith("admin/index.php")
+                       and parse_qs(link.query).get("goto", [""])[0] == f"comments.php?action={action}&amp;comment_id=901"), None)
+        require(target is not None, f"The gallery lacks the ACP {action} link for the selected comment.")
+        status, _, location = request("/" + target.path.lstrip("/") + "?" + target.query, header="location")
+        destination = urlsplit(location)
+        require(status == 302 and destination.path.endswith("comments.php")
+                and parse_qs(destination.query) == {"action": [action], "comment_id": ["901"]},
+                f"The ACP gateway discarded the gallery comment or its {action} destination.")
+    for field in ("image_active", "image_allow_comments"):
+        query(f"UPDATE fixture_images SET {field}=0 WHERE image_id=1901;")
+        try:
+            for path in (route, edit, route + "?action=removecomment&comment_id=901"):
+                status, unavailable, _ = request(path)
+                require(status == 200 and "Moderation photo" in unavailable and gallery_link not in unavailable,
+                        f"ACP route {path} offered a gallery discussion while {field} was disabled.")
+        finally:
+            query(f"UPDATE fixture_images SET {field}=1 WHERE image_id=1901;")
     update = route + "?action=updatecomment"
     headline = "Nord's \"Licht\" \\ Äpfel"
     values = {"comment_id": "901", "revision": revision, "user_name": "fixtureadmin", "comment_headline": headline,
@@ -3442,8 +3470,9 @@ def check_comments(request, query):
     delete = route + "?action=deletecomment"
     require(request(delete, {"deletecomments[]": "901", "revision": revision, "__csrf": token})[0] == 409,
             "An edit revision also authorized comment deletion.")
-    status, _, _ = request(update, values | {"__csrf": token, "comment_date": "2025-02-30"})
-    require(status == 422, f"Comment edit with impossible date returned HTTP {status}, expected 422.")
+    status, invalid, _ = request(update, values | {"__csrf": token, "comment_date": "2025-02-30"})
+    require(status == 422 and gallery_link + "901" in invalid,
+            "An impossible date was accepted or the validation form lost the comment context.")
     query("CREATE TRIGGER alter_comment_edit BEFORE UPDATE ON fixture_comments FOR EACH ROW "
           "SET NEW.comment_text = IF(NEW.comment_text='Requested edit', 'Adjusted by fixture', NEW.comment_text);")
     status, rejected, _ = request(update, values | {"__csrf": token, "comment_text": "Requested edit"})
@@ -3474,7 +3503,9 @@ def check_comments(request, query):
     form = {"deletecomments[]": ["901", "902"], "__csrf": token}
     status, confirm, _ = request(remove, form)
     revision = FormValue("revision", confirm).value
-    require(status == 200 and revision and "Second Nord" in confirm, "Bulk removal did not preview its selection.")
+    require(status == 200 and revision and "Second Nord" in confirm
+            and gallery_link + "901" in confirm and gallery_link + "902" in confirm,
+            "Bulk removal did not preview its selection with an exact link for each comment.")
     query("UPDATE fixture_comments SET comment_headline='Changed after preview' WHERE comment_id=902;")
     require(request(delete, form | {"revision": revision})[0] == 409
             and query("SELECT COUNT(*) " + rows) == "3", "A stale selection removed comments.")
