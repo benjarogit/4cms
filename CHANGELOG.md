@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Full gallery lists and ranking scope · `bf2af78`
+
+Links to the complete latest and popular lists retain visible labels on narrow screens. Populated albums link directly to their own rankings. The heading names the active scope. All categories clears the scope and keeps the selected metric. An unavailable scope exposes neither protected album names nor images. Back up first, update the ranking and album templates, ranking module and gallery stylesheet together and refresh browser caches.
+
+Chromium and Firefox covered links, scope selection, clearing and back navigation at 320, 390 and 1440 pixels in German, English and Spanish, including the narrow layout without scripts. Independent review prompted a more precise check of the reset link for empty or restricted albums. Integration and recovery passed under PHP 8.4.28, 8.5.13 and 8.6.0. Physical touch devices and screen readers still need verification.
+
 ### Media actions and description on gallery detail pages · `dfb1343`
 
 Authorized actions sit immediately below images, audio and video, before the adjacent items. Direct download is the primary action when the category allows it. A supplied description has its own section above metadata. Wide tables and preformatted text scroll inside the description. Embedded images scale proportionally. Back up first, update the detail template and gallery stylesheet together, reconcile custom templates and refresh browser caches.

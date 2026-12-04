@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Vollständige Galerielisten und Albumauswahl in der Rangliste · `bf2af78`
+
+Beschriftete Links zu den neuen und beliebtesten Bildern sind auch auf schmalen Bildschirmen sichtbar. Befüllte Alben verlinken direkt zu ihrer Rangliste. Die aktuelle Auswahl steht unter der Überschrift. „Alle Kategorien“ hebt die Auswahl auf und behält die aktive Kennzahl. Eine unverfügbare Auswahl zeigt keine geschützten Albumnamen oder Bilder. Nach der Sicherung Ranglisten- und Albumvorlage, Ranglistenmodul und Galerie-Stylesheet gemeinsam aktualisieren und Browsercaches erneuern.
+
+Chromium und Firefox prüften Links, Albumauswahl, Zurücksetzen und Rücknavigation bei 320, 390 und 1440 Pixeln auf Deutsch, Englisch und Spanisch, einschließlich der schmalen Ansicht ohne Skript. Die unabhängige Prüfung führte zu einem präziseren Test des Rücksetzlinks für leere oder gesperrte Alben. Die Integration mit Wiederherstellung bestand unter PHP 8.4.28, 8.5.13 und 8.6.0. Echte Touchgeräte und Screenreader bleiben offen.
+
+Lokale Nachweise unter `.local/evidence/` · `ranking-scope-browser.txt`, `ranking-scope-navigation.txt`, `ranking-scope-final-php*.txt`, `4cms-gallery-ranking-scope-*.png`, `ranking-scope-distribution.txt`.
+
 Medienaktionen und Beschreibung auf der Galeriedetailseite · `dfb1343`
 
 Berechtigte Aktionen stehen direkt unter Bild, Audio oder Video, gefolgt von den Nachbarmotiven. Der direkte Download ist als Hauptaktion hervorgehoben, wenn die Kategorie ihn erlaubt. Eine vorhandene Beschreibung steht als eigener Abschnitt über den Metadaten. Breite Tabellen und vorformatierter Text bleiben im Beschreibungsbereich horizontal scrollbar. Eingebettete Bilder skalieren proportional. Nach einer Sicherung Detailvorlage und Galerie-Stylesheet gemeinsam aktualisieren, eigene Vorlagen abgleichen und Browsercaches erneuern.

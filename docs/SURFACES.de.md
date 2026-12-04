@@ -12,6 +12,10 @@ Je Aktion die Aufgabe des Nutzers, die tatsächlich betrachtete Referenzansicht 
 
 Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP mit der Trennung von Seiten- und Eintragsaktionen aus CrozzTube. Die Positionswahl ergänzt das Ziehen für Tastatur und Touch. Auf der Bildseite stehen Bewertung und Diskussion wie bei der Detailansicht von AnkerGames nahe am Titel. Die knappe Zusammenfassung greift die Gewichtung von PortWatch auf. Die kompaktere Rangliste bleibt erhalten. Bei weiteren Ansichten einzeln prüfen, ob Bildvergleich Kacheln, exakter Wertevergleich eine Liste oder selten benötigte Details einen aufklappbaren Abschnitt erfordern. Fehler und Hauptaktionen müssen erreichbar bleiben.
 
+**Startseitenrubriken, Alben und Ranglisten**
+
+AnkerGames und der öffentliche WoltLab Plugin-Store führen von Startseitenrubriken zu vollständigen Listen. WoltLab hält Auswahl und Kategorien beim Katalog. 4cms benennt beide Listenlinks auch auf schmalen Ansichten. Die Rangliste macht das aktuelle Album und die Rückkehr zur Gesamtauswahl direkt sichtbar. Die kurze Statuszeile knüpft an PortWatch an.
+
 **Galeriedetail · Aktionen und Beschreibung**
 
 Die zuvor betrachtete Detailseite von AnkerGames bündelt die Hauptaktion beim Inhalt, die Statusansicht von PortWatch gruppiert entscheidende Informationen vor den ergänzenden Daten. Die 4cms-Detailseite setzt das mit Aktionen am Medium, einem eigenständigen Beschreibungsabschnitt und nachgeordneten Metadaten um. Für Medien ohne Beschreibung oder ohne erlaubte Aktionen entfallen die betreffenden Bereiche.
