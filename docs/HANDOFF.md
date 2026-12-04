@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Image visibility and comments
+
+The two ACP forms and the gallery own-image editor send the same numeric values as before. A hidden `0` precedes each checkbox. When checked, `1` follows `0` in the submitted form, and PHP keeps the last value. Existing permission, revision and persistence checks are shared with the original submission paths. Album permissions still govern access. Hidden discussions keep their stored comments.
+
+Evidence · `.local/evidence/image-checkboxes-browser-final.log`, `image-checkboxes-php{84,85,86}-final.log`.
+
 Ranking selection through the media detail
 
 The detail builds adjacent URLs and Lightbox actions from the existing validated ranking query. The media previews keep their album order. The selected ranking remains available after either action. Direct return URLs still validate the metric and album visibility. On a manually assembled URL, that establishes access to the ranking, while the breadcrumb only uses a scoped ranking if it matches the image’s album.

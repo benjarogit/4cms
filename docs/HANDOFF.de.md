@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Bildsichtbarkeit und Kommentare
+
+Die beiden ACP-Formulare und der Editor für eigene Galeriebilder senden die bisherigen Zahlenwerte. Vor jedem Kontrollkästchen steht ein verborgenes Feld mit dem Wert `0`. Bei gesetztem Häkchen folgt `1`, und PHP übernimmt den letzten Wert. Die bisherigen Rechte-, Versions- und Speicherprüfungen bleiben wirksam. Die Albumrechte bestimmen weiterhin den Zugang. Kommentare einer ausgeblendeten Diskussion bleiben gespeichert.
+
+Nachweise · `.local/evidence/image-checkboxes-browser-final.log`, `image-checkboxes-php{84,85,86}-final.log`.
+
 Ranglistenauswahl auf der Mediendetailseite
 
 Die Detailseite baut die Links zu Nachbarmedien und die Leuchtkasten-Aktionen aus der bereits geprüften Ranglistenauswahl. Die Medienvorschauen folgen der Reihenfolge des Albums. Die gewählte Rangliste bleibt nach beiden Aktionen erreichbar. Direkte Rücklinks prüfen weiterhin die Kennzahl und die Sichtbarkeit des Albums. Bei einer manuell zusammengestellten URL prüft das den Zugriff auf die Rangliste. Der Navigationspfad verwendet eine Rangliste mit Albumfilter nur, wenn sie zum Album des Bildes gehört.

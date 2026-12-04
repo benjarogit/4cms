@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Sichtbarkeit und Kommentare mit Kontrollkästchen
+
+Die Bildbearbeitung im ACP und jeder Eintrag der Stapelanlage verwenden Kontrollkästchen für Sichtbarkeit und Kommentare. Im Galerie-Editor für eigene Bilder ist die Kommentaroption ebenfalls ein Kontrollkästchen. Gesetzte und leere Kästchen werden auch ohne JavaScript übermittelt und erst beim Speichern wirksam. Die Albumrechte gelten weiterhin. Ohne Häkchen ist die öffentliche Diskussion ausgeblendet. Vorhandene Kommentare bleiben gespeichert. Die ACP-Ansichten, das Galerieformular mit seinem Controller und das gebaute Galerie-Stylesheet werden zusammen aktualisiert.
+
 ### Rückweg zur Rangliste beim Blättern und Speichern
 
 Die Vorschauen für das vorherige und nächste Medium geben die geprüfte Ranglistenauswahl an die geöffnete Detailseite weiter. Wer dort einen Eintrag im Leuchtkasten speichert oder entfernt, kehrt mit derselben Auswahl zur Detailseite zurück. Über Rücklink und Navigationspfad lässt sich die gewählte Kennzahl mit oder ohne Albumfilter wieder öffnen. Die Detailintegration und der Leuchtkasten-Helfer werden zusammen aktualisiert.

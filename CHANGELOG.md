@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Image visibility and comments as saved choices
+
+The ACP editor and each entry in batch creation use checkboxes for visibility and comments. The gallery editor for a member’s own image uses the same comment choice. Both checked and cleared choices are submitted without JavaScript and take effect on save. Album access rules still apply. Clearing the comments choice hides the public discussion and keeps the existing comments stored. Update the two ACP views, gallery contributor template and route, and built gallery stylesheet together.
+
 ### Ranking return after moving between media or saving an item
 
 The previous and next media previews carry the validated ranking selection to the open detail. Saving or removing an item in the Lightbox from a ranked detail also returns to that detail with the same selection. The return link and breadcrumb can still reopen the selected metric with or without an album filter. Update the detail controller patch and Lightbox helper together.

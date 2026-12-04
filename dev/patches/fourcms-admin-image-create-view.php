@@ -117,8 +117,8 @@ function fourcmsImageCreateRow(int $number, array $values, array $categories, ar
                         <legend><?= $escape($copy['visibility']) ?></legend>
                         <div class="fourcms-image-edit-fields">
                             <?php
-                            $renderField('image_active', $edit['visible'], options: $yesNo);
-                            $renderField('image_allow_comments', $lang['field_allow_comments'], options: $yesNo);
+                            $renderField('image_active', $edit['visible'], 'checkbox', hint: $edit['visible_hint']);
+                            $renderField('image_allow_comments', $lang['field_allow_comments'], 'checkbox', hint: $edit['comments_hint']);
                             ?>
                         </div>
                     </fieldset>

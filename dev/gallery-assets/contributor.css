@@ -21,13 +21,7 @@
     overflow-wrap: anywhere;
 }
 
-.fourcms-contributor-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .375rem .875rem;
-}
-
-.fourcms-contributor-options .fourcms-account-choice {
+.fourcms-contributor-choice .fourcms-account-choice {
     align-items: center;
     min-height: 2rem;
     color: var(--gallery-ink);

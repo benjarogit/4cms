@@ -19,6 +19,9 @@ function fourcmsImageEditViewCopy(): array
             'reference' => 'Dateiverweis', 'reference_hint' => 'Alternativ zum Hochladen einer Ersatzdatei.',
             'keywords_hint' => 'Trenne Schlüsselwörter durch Kommas.',
             'remove_thumb' => 'Aktuelles Vorschaubild entfernen', 'visible' => 'In der Galerie sichtbar',
+            'visible_hint' => 'Die Zugriffsrechte des Albums gelten weiterhin.',
+            'comments_hint' => 'Ohne Häkchen blendet die Galerie die Diskussion aus.',
+            'visibility_save' => 'Beide Einstellungen werden erst beim Speichern übernommen.',
             'apply_iptc' => 'IPTC-Vorschlag übernehmen', 'iptc_suggestion' => 'Vorschlag aus IPTC-Metadaten',
             'review' => 'Prüfe die markierten Felder.', 'cancel' => 'Abbrechen',
         ],
@@ -32,6 +35,9 @@ function fourcmsImageEditViewCopy(): array
             'reference' => 'Referencia a archivo', 'reference_hint' => 'Alternativa a subir un archivo de reemplazo.',
             'keywords_hint' => 'Separa las palabras clave con comas.',
             'remove_thumb' => 'Eliminar la miniatura actual', 'visible' => 'Visible en la galería',
+            'visible_hint' => 'Los permisos del álbum siguen aplicándose.',
+            'comments_hint' => 'Al desmarcar la casilla, la galería oculta la conversación.',
+            'visibility_save' => 'Los cambios se aplican al guardar.',
             'apply_iptc' => 'Usar sugerencia IPTC', 'iptc_suggestion' => 'Sugerencia de los metadatos IPTC',
             'review' => 'Revisa los campos marcados.', 'cancel' => 'Cancelar',
         ],
@@ -45,6 +51,9 @@ function fourcmsImageEditViewCopy(): array
             'reference' => 'File reference', 'reference_hint' => 'An alternative to uploading a replacement file.',
             'keywords_hint' => 'Separate keywords with commas.',
             'remove_thumb' => 'Remove current thumbnail', 'visible' => 'Visible in the gallery',
+            'visible_hint' => 'The album’s access rules still apply.',
+            'comments_hint' => 'Clearing this checkbox hides the discussion in the gallery.',
+            'visibility_save' => 'Both settings take effect when you save.',
             'apply_iptc' => 'Use IPTC suggestion', 'iptc_suggestion' => 'Suggestion from IPTC metadata',
             'review' => 'Review the marked fields.', 'cancel' => 'Cancel',
         ],
@@ -83,7 +92,16 @@ function fourcmsImageEditField(
     $invalid = $error !== null ? ' is-invalid' : '';
     ?>
     <div<?= $type === 'textarea' ? ' class="fourcms-image-edit-wide"' : '' ?>>
-        <label class="form-label" for="<?= $id ?>"><?= $escape($label) ?></label>
+        <?php if ($type === 'checkbox'): ?>
+            <input type="hidden" name="<?= $name ?>" value="0">
+            <label class="form-check">
+                <input class="form-check-input<?= $invalid ?>" type="checkbox" id="<?= $id ?>" name="<?= $name ?>" value="1"
+                    <?= $value === '1' ? 'checked' : '' ?><?= $attributes ?>>
+                <span class="form-check-label"><?= $escape($label) ?></span>
+            </label>
+        <?php else: ?>
+            <label class="form-label" for="<?= $id ?>"><?= $escape($label) ?></label>
+        <?php endif; ?>
         <?php if ($options !== null): ?>
             <select class="form-select<?= $invalid ?>" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
                 <?php foreach ($options as $key => $title): ?>
@@ -94,7 +112,7 @@ function fourcmsImageEditField(
             <textarea class="form-control<?= $invalid ?>" id="<?= $id ?>" name="<?= $name ?>" rows="4"<?= $attributes ?>><?= $escape($value) ?></textarea>
         <?php elseif ($type === 'file'): ?>
             <input class="form-control<?= $invalid ?>" type="file" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
-        <?php else: ?>
+        <?php elseif ($type !== 'checkbox'): ?>
             <input class="form-control<?= $invalid ?>" type="text" id="<?= $id ?>" name="<?= $name ?>" value="<?= $escape($value) ?>"<?= $attributes ?>
                 <?= in_array($type, ['numeric', 'decimal'], true) ? 'inputmode="' . $type . '"' : '' ?>>
         <?php endif; ?>
@@ -188,11 +206,14 @@ function fourcmsImageEditRender(
                     <div class="card-header">
                         <h3 class="card-title" id="image-edit-visibility"><?= $escape($copy['visibility']) ?></h3>
                     </div>
-                    <div class="card-body fourcms-image-edit-fields">
-                        <?php
-                        fourcmsImageEditField('image_active', $copy['visible'], $values['image_active'], $errors, options: $yesNo);
-                        fourcmsImageEditField('image_allow_comments', $lang['field_allow_comments'], $values['image_allow_comments'], $errors, options: $yesNo);
-                        ?>
+                    <div class="card-body">
+                        <p class="form-hint mt-0 mb-3"><?= $escape($copy['visibility_save']) ?></p>
+                        <div class="fourcms-image-edit-fields">
+                            <?php
+                            fourcmsImageEditField('image_active', $copy['visible'], $values['image_active'], $errors, 'checkbox', hint: $copy['visible_hint']);
+                            fourcmsImageEditField('image_allow_comments', $lang['field_allow_comments'], $values['image_allow_comments'], $errors, 'checkbox', hint: $copy['comments_hint']);
+                            ?>
+                        </div>
                     </div>
                 </section>
                 <details class="card fourcms-image-edit-counters"<?= $statisticsOpen ? ' open' : '' ?>>

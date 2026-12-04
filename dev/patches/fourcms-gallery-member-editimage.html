@@ -31,11 +31,13 @@
   </div>
 
   <fieldset class="fourcms-contributor-choice">
-    <legend>{lang_allow_comments}</legend>
-    <div class="fourcms-contributor-options">
-      <label class="fourcms-account-choice"><input type="radio" name="image_allow_comments" value="1" {image_allow_comments_yes}> <span>{lang_yes}</span></label>
-      <label class="fourcms-account-choice"><input type="radio" name="image_allow_comments" value="0" {image_allow_comments_no}> <span>{lang_no}</span></label>
-    </div>
+    <legend>{fourcms_gallery_contributor_comments}</legend>
+    <input type="hidden" name="image_allow_comments" value="0">
+    <label class="fourcms-account-choice">
+      <input type="checkbox" name="image_allow_comments" value="1" {image_allow_comments_checked} aria-describedby="fourcms-contributor-comments-help">
+      <span>{fourcms_gallery_contributor_allow_comments}</span>
+    </label>
+    <small class="fourcms-account-help" id="fourcms-contributor-comments-help">{fourcms_gallery_contributor_comments_hint}</small>
   </fieldset>
 
   {if fourcms_gallery_contributor_extra_fields}

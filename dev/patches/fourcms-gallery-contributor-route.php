@@ -136,7 +136,7 @@ if ($receipt) {
         $values ??= fourcmsContributorValues($isComment ? $item['comment'] : $image, $isComment, $extra);
         $site_template->register_vars(array_map('fourcmsContributorEscape', $values));
         $site_template->register_vars('lang_submit', $lang['save']);
-        foreach (['reset', 'headline', 'comment', 'image_name', 'description', 'keywords', 'allow_comments', 'yes', 'no'] as $label) {
+        foreach (['reset', 'headline', 'comment', 'image_name', 'description', 'keywords'] as $label) {
             $site_template->register_vars('lang_' . $label, $lang[$label]);
         }
         if ($isComment) {
@@ -152,8 +152,14 @@ if ($receipt) {
         } else {
             $markup = fourcmsGalleryUploadExtraMarkup($extra, array_map('addslashes', array_intersect_key($values, $extra)));
             $site_template->register_vars([
-                'image_allow_comments_yes' => $values['image_allow_comments'] === '1' ? 'checked' : '',
-                'image_allow_comments_no' => $values['image_allow_comments'] === '0' ? 'checked' : '',
+                'image_allow_comments_checked' => $values['image_allow_comments'] === '1' ? 'checked' : '',
+                'fourcms_gallery_contributor_comments' => rtrim($lang['comments'], ': '),
+                'fourcms_gallery_contributor_allow_comments' => rtrim($lang['allow_comments'], ': '),
+                'fourcms_gallery_contributor_comments_hint' => match ($config['language_dir']) {
+                    'deutsch' => 'Ohne Häkchen blendet die Galerie die Diskussion nach dem Speichern aus.',
+                    'spanish' => 'Al guardar con la casilla desmarcada, la galería oculta la conversación.',
+                    default => 'Saving with this checkbox cleared hides the discussion in the gallery.',
+                },
                 'fourcms_gallery_contributor_keywords_hint' => fourcmsGalleryUploadLabels()['keywords_hint'],
                 'fourcms_gallery_contributor_extra_fields' => strtr($markup, ['{' => '&#123;', '}' => '&#125;']),
             ]);

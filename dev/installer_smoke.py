@@ -846,7 +846,9 @@ def check_public_contributor(request, query, site, password, read_only):
         edit = route + "?action=editimage&image_id=1841"
         status, editor, _ = request(edit, jar=owner)
         require(status == 200 and 'data-fourcms-keywords="fourcms-contributor-keywords-help"' in editor
-                and 'templates/fourcms-keywords.js' in editor,
+                and 'templates/fourcms-keywords.js' in editor
+                and 'type="hidden" name="image_allow_comments" value="0"' in editor
+                and re.search(r'type="checkbox" name="image_allow_comments" value="1" checked\b', editor),
                 "The own-image editor did not provide the shared keyword composer or its textarea.")
         query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;")
         try:
@@ -866,7 +868,7 @@ def check_public_contributor(request, query, site, password, read_only):
             query("UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1841;")
         image = get_form("editimage", "image_id") | {
             "action": "updateimage", "image_name": "Member's north {header}", "image_description": "<em>New field</em>",
-            "image_keywords": "membertestingterm, Blue hour, membertestingterm", "image_allow_comments": "1",
+            "image_keywords": "membertestingterm, Blue hour, membertestingterm", "image_allow_comments": ["0", "1"],
         }
         require(request(route + "?action=deleteimage&image_id=1841", jar=owner)[0] == 405,
                 "Deleting a public image accepted GET.")
@@ -877,8 +879,13 @@ def check_public_contributor(request, query, site, password, read_only):
                 and query("SELECT image_description FROM fixture_images WHERE image_id=1841;") == "Someone updated this",
                 "Saving an older contributor form overwrote an intervening change.")
         image |= get_form("editimage", "image_id")
-        status, body, _ = request(route, image | {"image_name": "", "image_description": "Keep this draft"}, jar=owner)
-        require(status == 422 and "Keep this draft" in body, "Invalid images lost the draft.")
+        status, body, _ = request(route, image | {"image_name": "", "image_description": "Keep this draft",
+                                                  "image_allow_comments": "0"}, jar=owner)
+        require(status == 422 and "Keep this draft" in body
+                and 'type="checkbox" name="image_allow_comments" value="1"' in body
+                and not re.search(r'type="checkbox" name="image_allow_comments" value="1" checked\b', body)
+                and query("SELECT image_allow_comments FROM fixture_images WHERE image_id=1841;") == "1",
+                "The invalid contributor form lost its draft comment choice or saved it prematurely.")
         query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='user_edit_image';")
         require(request(route, image, jar=owner)[0] == 404, "Disabling edits did not revoke the existing image form.")
         get_form("removeimage", "image_id")
@@ -889,6 +896,20 @@ def check_public_contributor(request, query, site, password, read_only):
                         "WHERE image_id=1841 AND keys_match=1 AND word_text IN ('membertestingterm','blue hour');")
         require(stored == "Member's north {header}|&lt;em&gt;New field&lt;/em&gt;|membertestingterm,Blue hour" and indexed == "2",
                 f"The contributor image update lost literal text or its index: {stored!r}, index count {indexed}.")
+
+        discussion = "/details.php?image_id=1841"
+        require('class="fourcms-detail-comments"' in request(discussion, jar=visitor)[1],
+                "Submitting a checked comments box did not keep the discussion visible.")
+        image |= get_form("editimage", "image_id")
+        receipt(image | {"image_allow_comments": "0"}, "Image edited")
+        status, hidden, _ = request(discussion, jar=visitor)
+        require(status == 200 and 'class="fourcms-detail-comments"' not in hidden
+                and query("SELECT image_allow_comments,image_comments FROM fixture_images WHERE image_id=1841;") == "0\t2",
+                "Clearing the checkbox exposed the discussion or changed its stored comments.")
+        image |= get_form("editimage", "image_id")
+        receipt(image, "Image edited")
+        require('class="fourcms-detail-comments"' in request(discussion, jar=visitor)[1],
+                "Re-enabling comments did not restore the discussion.")
 
         comment = get_form("editcomment", "comment_id") | {
             "action": "updatecomment", "comment_headline": "Updated by the image owner", "comment_text": "[b]Updated[/b] <em>literal</em>",
@@ -2649,7 +2670,8 @@ def check_published_image_create(request, query, site, read_only, database=None)
         require(status == 200 and "no-store" in cache and all(initial.values())
                 and initial["num_newimages"] == "2" and 'name="file_2"' in form
                 and 'name="remote_thumb_file_2"' in form and '<table' not in form
-                and form.count('data-fourcms-keywords="image-edit-image_keywords_') == 2,
+                and form.count('data-fourcms-keywords="image-edit-image_keywords_') == 2
+                and len(re.findall(r'type="checkbox" id="image-edit-image_(?:active|allow_comments)_[12]"', form)) == 4,
                 "The ACP did not render two modern and protected image forms.")
         posted = fields(scoped) | {
             "image_name_1": name, "image_name_2": second, "cat_id_1": category, "cat_id_2": category,
@@ -2766,8 +2788,11 @@ def check_published_image_delete(request, query, site, read_only):
           "(1858,1858,1857,'removalfixture','Second comment','Fixture');"
           "INSERT INTO fixture_postcards (postcard_id,image_id,postcard_message) "
           "VALUES (REPEAT('b',32),1857,'First card'),(REPEAT('c',32),1858,'Second card');"
-          "INSERT INTO fixture_wordlist (word_id,word_text) VALUES (1857,'removableword'),(1858,'sharedfixtureword');"
-          "INSERT INTO fixture_wordmatch (image_id,word_id,name_match) VALUES (1857,1857,1),(1858,1858,1),(1859,1858,1);"
+          "INSERT INTO fixture_wordlist (word_text) VALUES ('removableword'),('sharedfixtureword');"
+          "INSERT INTO fixture_wordmatch (image_id,word_id,name_match) "
+          "SELECT 1857,word_id,1 FROM fixture_wordlist WHERE word_text='removableword' "
+          "UNION ALL SELECT 1858,word_id,1 FROM fixture_wordlist WHERE word_text='sharedfixtureword' "
+          "UNION ALL SELECT 1859,word_id,1 FROM fixture_wordlist WHERE word_text='sharedfixtureword';"
           "INSERT INTO fixture_lightboxes (lightbox_id,user_id,lightbox_lastaction,lightbox_image_ids) "
           "VALUES ('removal-lightbox',1857,1700000000,'01857 1859 1858'),"
           "('removal-lightbox',1857,1700000000,'01857 1859 1858'),"
@@ -2846,8 +2871,8 @@ def check_published_image_delete(request, query, site, read_only):
             require(query(f"SELECT COUNT(*) FROM fixture_{table} WHERE image_id IN (1857,1858);") == "0",
                     f"The deleted images retained rows in {table}.")
         require(query("SELECT user_comments FROM fixture_users WHERE user_id=1857;") == "0"
-                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_id=1857;") == "0"
-                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_id=1858;") == "1"
+                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_text='removableword';") == "0"
+                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_text='sharedfixtureword';") == "1"
                 and query("SELECT lightbox_image_ids FROM fixture_lightboxes WHERE lightbox_id='removal-lightbox' "
                           "ORDER BY lightbox_image_ids;") == "1859\n1859\n1860"
                 and query("SELECT lightbox_image_ids FROM fixture_lightboxes WHERE lightbox_id='removal-unrelated';")
@@ -2866,7 +2891,7 @@ def check_published_image_delete(request, query, site, read_only):
                 "The keep-files option did not preserve the file after deleting its record.")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 1857 AND 1860;"
-              "DELETE FROM fixture_wordlist WHERE word_id IN (1857,1858);"
+              "DELETE FROM fixture_wordlist WHERE word_text IN ('removableword','sharedfixtureword');"
               "DELETE FROM fixture_lightboxes WHERE user_id=1857;"
               "DELETE FROM fixture_postcards WHERE image_id IN (1857,1858);"
               "DELETE FROM fixture_comments WHERE comment_id IN (1857,1858);"
@@ -3225,6 +3250,8 @@ def check_published_image_edit(request, query, site, web, read_only):
             and 'name="update_counters" value="1" checked' not in default_editor
             and 'The gallery displays values from 0 to 5 when votes exist.' in default_editor,
             "The image editor did not start with manual statistics collapsed and unselected.")
+    require(len(re.findall(r'type="checkbox" id="image-edit-image_(?:active|allow_comments)"', default_editor)) == 2,
+            "The image editor did not render independent visibility and comment checkboxes.")
     title = 'Mosaic "after" \\ Nord'
     require(request(update + "&image_id=1911")[0] == 405 and request(update, {"image_id": "1911"})[0] == 403,
             "Image edit accepted GET or a missing form token.")
@@ -3265,6 +3292,8 @@ def check_published_image_edit(request, query, site, web, read_only):
             and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
                       "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
             "Image editing failed to preserve literal fields, ignore client paths or update the search index.")
+    require(request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] in (302, 303),
+            "Clearing image visibility in the ACP still left the public detail directly reachable.")
     require(request(update, form | {"image_name": "Old form"})[0] == 409,
             "An outdated image form overwrote current values.")
     form = inputs()

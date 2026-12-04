@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bildsichtbarkeit und Kommentaroption · Chromium und Firefox prüften Tastaturbedienung, Beschriftungen und beide übermittelten Werte von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Wirkung der ACP-Sichtbarkeit auf die öffentliche Detailseite und das Aus- und Einblenden der Diskussion beim Bearbeiten eigener Bilder. Nachweise in `.local/evidence/image-checkboxes-*`.
+
 - Ranglistenkontext bei Nachbarmedien und Leuchtkasten-Aktionen · Chromium und Firefox prüften die Tastaturbedienung von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften alle vier Kennzahlen, Ranglisten mit und ohne Albumfilter sowie das Speichern von der Detailseite. Vierzehn erkannte Stände des Detailcontrollers führen aus dem Originalarchiv und der Git-Historie zum selben Ergebnis. Nachweise in `.local/evidence/ranking-journey-*`.
 
 - Datumsprüfung für wartende Bilder · PHP 8.4.28, 8.5.13 und 8.6.0 prüften den Erhalt des ersten Zeitpunkts der wiederholten Stunde in der Zeitzone Europe/Berlin, ungültige Kalendertage und Werte außerhalb des Datenbankbereichs, die übersprungene Stunde und einen gültigen Schalttag. Chromium und Firefox prüften die Rückmeldung am Feld auf Deutsch, Englisch und Spanisch. Nachweise in `.local/evidence/pending-date-*`.

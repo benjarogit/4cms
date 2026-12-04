@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Image visibility and comment controls · Chromium and Firefox checked keyboard operation, labelled checkboxes and both submitted values at widths from 320 to 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verified ACP visibility in the public detail and discussion changes from a member’s own editor. Evidence in `.local/evidence/image-checkboxes-*`.
+
 - Ranking context on related media and Lightbox actions · Chromium and Firefox checked keyboard navigation at widths from 320 to 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 checked all four metrics, album and global scope, and saving from the detail. Fourteen recognized detail-controller inputs converge from the original archive and Git history. Evidence in `.local/evidence/ranking-journey-*`.
 
 - Pending image date validation · PHP 8.4.28, 8.5.13 and 8.6.0 checked retention of the first occurrence of the repeated Berlin hour, invalid calendar and out-of-range dates, the skipped hour and a valid leap day. Chromium and Firefox checked field feedback in German, English and Spanish. Evidence in `.local/evidence/pending-date-*`.
