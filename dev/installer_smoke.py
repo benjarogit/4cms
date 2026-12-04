@@ -1195,9 +1195,10 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     detail_body = detail.split('<article class="fourcms-gallery-detail">', 1)[1]
     account_panel = re.search(r'<details class="fourcms-gallery-account-disclosure">.*?</details>', detail_body, re.DOTALL)
     adjacent = re.search(r'<nav class="fourcms-detail-adjacent"[^>]*>.*?</nav>', detail_body, re.DOTALL)
-    require(detail_body.index('class="fourcms-detail-viewer"') < detail_body.index('class="fourcms-detail-media"')
+    require(detail_body.index('href="#comments"') < detail_body.index('class="fourcms-detail-layout"')
+            < detail_body.index('class="fourcms-detail-viewer"') < detail_body.index('class="fourcms-detail-media"')
             < detail_body.index('class="fourcms-detail-actions"') < detail_body.index('class="fourcms-detail-adjacent"')
-            < detail_body.index('class="fourcms-detail-layout"') < detail_body.index('id="comments"')
+            < detail_body.index('class="fourcms-detail-information"') < detail_body.index('id="comments" tabindex="-1"')
             < detail_body.index('class="fourcms-detail-tools"')
             and adjacent and re.search(r'href="[^"]*details\.php\?image_id=1813[^"]*" rel="(?:prev|next)"', adjacent[0])
             and 'src="./data/thumbnails/1811/harbour.png"' in adjacent[0] and 'alt=""' in adjacent[0]
@@ -1246,6 +1247,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         query("UPDATE fixture_categories SET auth_readcomment=9 WHERE cat_id=1811;")
         status, restricted = request(detail_route, jar=jar)[:2]
         require(status == 200 and '<h1>Harbour &amp; light</h1>' in restricted and not discussion(restricted)
+                and 'href="#comments"' not in restricted
                 and 'Harbour notes' not in restricted, "Restricted discussion or missing image page.")
     finally:
         query("DELETE FROM fixture_comments WHERE comment_id=1814;"

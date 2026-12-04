@@ -193,6 +193,9 @@ try {
         const posts = "Array.from(document.querySelectorAll('#comments .fourcms-comment'))";
         await expect(posts + ".length === 2");
         await expect("document.querySelector('#fourcms-detail-comments span').textContent === '2'");
+        await expect("document.querySelector('.fourcms-detail-discussion-link')?.textContent.includes('(2)')");
+        await evaluate("document.querySelector('.fourcms-detail-discussion-link').click()");
+        await expect("location.hash === '#comments' && document.activeElement === document.getElementById('comments')");
         await expect(posts + ".every(p => p.querySelector('time[datetime]') && p.querySelector('.fourcms-comment-date').hash === '#' + p.id)");
         await evaluate(posts + "[1].querySelector('.fourcms-comment-date').click()");
         await expect("document.querySelector(':target') === " + posts + "[1]");
@@ -201,6 +204,36 @@ try {
             await page("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: width < 500 ? "light" : "dark" }] });
             await evaluate("document.querySelector('#comments').scrollIntoView()");
             await expect("document.documentElement.scrollWidth <= innerWidth");
+            await expect(`(() => {
+                const viewer = document.querySelector('.fourcms-detail-viewer').getBoundingClientRect();
+                const facts = document.querySelector('.fourcms-detail-information').getBoundingClientRect();
+                const discussion = document.querySelector('#comments').getBoundingClientRect();
+                const image = document.querySelector('.fourcms-detail-media img');
+                const preview = document.querySelector('.fourcms-gallery-related-preview .fourcms-gallery-spotlight');
+                if (preview) {
+                    const links = [...preview.querySelectorAll('a[href]')];
+                    const media = preview.querySelector('.fourcms-gallery-spotlight-media a[href]');
+                    if (media && links[0] !== media &&
+                        media.getBoundingClientRect().top < links[0].getBoundingClientRect().top) return false;
+                }
+                return (innerWidth >= 928 ? facts.left >= viewer.right && facts.top === viewer.top
+                    : facts.top >= viewer.bottom) && discussion.top >= Math.max(viewer.bottom, facts.bottom)
+                    && getComputedStyle(image).objectFit === 'contain';
+            })()`);
+            // Imported descriptions can contain tables wider than the information column.
+            await expect(`(() => {
+                const row = document.createElement('div');
+                row.className = 'fourcms-detail-fact-wide';
+                row.innerHTML = '<dt>Description</dt><dd><table style="min-width:1600px"><tbody><tr><td>Wide</td></tr></tbody></table></dd>';
+                document.querySelector('.fourcms-detail-facts').append(row);
+                try {
+                    const value = row.querySelector('dd');
+                    value.scrollLeft = 50;
+                    return value.scrollLeft > 0 && document.documentElement.scrollWidth <= innerWidth;
+                } finally {
+                    row.remove();
+                }
+            })()`);
             // Stress unbroken guest names, subjects and text without changing stored comments.
             await evaluate("for (const e of document.querySelectorAll('.fourcms-comment-guest strong, .fourcms-comment h3, .fourcms-comment-body')) e.append('x'.repeat(200))");
             await expect(posts + ".every(p => p.scrollWidth <= p.clientWidth && p.querySelector('.fourcms-comment-body').scrollWidth <= p.querySelector('.fourcms-comment-body').clientWidth)");

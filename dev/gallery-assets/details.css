@@ -21,11 +21,21 @@
 .fourcms-detail-title h1 {
     margin: 0;
     color: var(--gallery-ink);
-    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
     font-weight: 720;
     line-height: 1.08;
     letter-spacing: -.035em;
     overflow-wrap: anywhere;
+}
+
+.fourcms-detail-discussion-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    margin-inline-start: auto;
+    font-size: .9375rem;
+    font-weight: 600;
 }
 
 .fourcms-detail-viewer {
@@ -188,7 +198,7 @@
 .fourcms-detail-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 3rem);
+    gap: 2rem clamp(1.5rem, 2.5vw, 2.5rem);
     align-items: start;
 }
 
@@ -198,8 +208,34 @@
     border-block-start: 1px solid var(--gallery-rule);
 }
 
-.fourcms-detail-layout > .fourcms-detail-information:only-child {
-    max-width: 62rem;
+.fourcms-detail-comments {
+    scroll-margin-block-start: 6rem;
+}
+
+.fourcms-detail-layout .fourcms-gallery-related-preview {
+    margin: 0;
+}
+
+.fourcms-detail-layout .fourcms-gallery-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.fourcms-detail-layout .fourcms-gallery-spotlight-caption {
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-detail-layout .fourcms-gallery-spotlight-caption h3 {
+    font-size: 1.25rem;
+}
+
+.fourcms-detail-layout .fourcms-gallery-spotlight-media {
+    border: 0;
+    border-radius: 0 0 .75rem .75rem;
+}
+
+.fourcms-detail-layout .fourcms-gallery-spotlight-media img:not([src*="/icons/"]) {
+    height: clamp(10rem, 17vw, 15rem);
 }
 
 .fourcms-detail-layout h2 {
@@ -213,7 +249,7 @@
 
 .fourcms-detail-facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     gap: .875rem 1.25rem;
     margin: 0;
 }
@@ -226,6 +262,11 @@
 
 .fourcms-detail-fact-wide {
     grid-column: 1 / -1;
+}
+
+/* Imported descriptions can contain fixed-width tables or preformatted text. */
+.fourcms-detail-fact-wide dd {
+    overflow-x: auto;
 }
 
 .fourcms-detail-facts dt {
@@ -437,8 +478,17 @@
 }
 
 @media (min-width: 58rem) {
-    .fourcms-detail-layout:has(.fourcms-detail-comments) {
-        grid-template-columns: minmax(17rem, 2fr) minmax(0, 3fr);
+    .fourcms-detail-layout {
+        grid-template-columns: minmax(0, 1fr) clamp(19rem, 29vw, 26rem);
+    }
+
+    .fourcms-detail-layout > .fourcms-detail-information {
+        border: 0;
+        padding: 0;
+    }
+
+    .fourcms-detail-media :is(img, video) {
+        max-height: min(57svh, 46rem);
     }
 }
 
