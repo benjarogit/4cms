@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Alle 62 Einstellungen im ACP durchsuchen
+
+`2199109`
+
+Die sieben Einstellungsbereiche teilen sich eine Suche. Begriffe lassen sich kombinieren, etwa „Uploads Breite“. Auch technische Feldnamen wie `max_thumb_width` funktionieren. Jeder Treffer zeigt seinen Bereich und gegebenenfalls die Gruppe. Die Suche läuft lokal und berücksichtigt ausschließlich Bezeichnungen, Gruppen, Bereiche und Feldnamen. Konfigurationswerte und Eingaben bleiben außen vor.
+
+Die Eingabetaste im Suchfeld fokussiert den ersten Treffer. Escape leert die Suche. Ein gewählter Treffer führt zum Feld oder zur ausgewählten Option. Sprünge im selben Bereich behalten den Entwurf. Auch Fehlerverweise verwenden jetzt dieselben übersetzten Bezeichnungen wie die Felder.
+
+Bei Änderungen erscheint ein Hinweis. Beim Verlassen kann der Browser zusätzlich nachfragen. Speichere vor dem Bereichswechsel, da Browser die Rückfrage unterdrücken können und kein Entwurf dauerhaft gespeichert wird. Ohne JavaScript bleiben die sieben Bereiche über die Hauptnavigation erreichbar.
+
+Beim Aktualisieren die ACP-Ansicht, das Stylesheet und das neue Skript gemeinsam übernehmen. Keine Schemaänderung. Die HTTP-Tests prüfen alle Ziele aus jedem Bereich unter PHP 8.4.28, 8.5.13 und 8.6.0. Chromium und Firefox prüften mit Testdaten die Tastaturbedienung, die Rückfrage und das Beibehalten von Eingaben in Hell und Dunkel bei 320 und 1100 CSS-Pixeln. Prüfungen mit Screenreader und auf Touchgeräten stehen aus.
+
 ### Installationsart wählen und vorhandene Galerien im Browser vergleichen
 
 `3bacc9b`

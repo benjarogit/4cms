@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Search all 62 ACP settings
+
+`2199109`
+
+The seven settings sections share a search field. Combine terms such as “uploads width” or use an internal field name such as `max_thumb_width`. Each match identifies its section and group where applicable. Search runs locally over labels, groups, sections and field names only. Stored values and edits are excluded.
+
+Enter in the search field focuses the first result. Escape clears the search. Following a match takes focus to the field or selected option. Jumps within a section preserve edits. Validation links now use the same translated labels as the fields.
+
+An inline notice flags unsaved changes. The browser can also prompt before leaving. Save before switching sections because browsers can suppress the prompt and drafts are not persisted. Without JavaScript all seven sections remain available through the main navigation.
+
+Update the ACP view, stylesheet and new script together. No schema change is needed. HTTP tests cover every destination from every section on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox fixtures exercised keyboard navigation, the leave prompt and edit retention in light and dark modes at 320 and 1100 CSS pixels. Screen reader and physical touch checks remain open.
+
 ### Choose an installation route and compare installed galleries in the browser
 
 `3bacc9b`

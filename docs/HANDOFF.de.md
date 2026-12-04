@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Alle 62 Einstellungen im ACP durchsuchen · `2199109` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/finder-package{84,85,86}.txt`, `finder-{browser,cross,cli,distribution}.txt`
+
+Mit `python3 -B dev/tests/settings_finder.py` die Bedienung prüfen. Der HTTP-Test in `dev/installer_smoke.py` gleicht die Ziele mit dem Original ab. Vor Freigabe mit Screenreader und Touchgerät prüfen.
+
 Installationsart wählen und vorhandene Galerien im Browser vergleichen · `3bacc9b` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/route-final{84,85,86}.txt`, `route-{visual5,cli,distribution}.txt`
 
 Siehe [Aktualisierung](UPDATING.de.md). Mit `python3 -B dev/tests/browser_integration.py /pfad/4images1.11.zip --suite /pfad/entpacktes-paket` beide Wege prüfen. Die Freigabe für echte Installationen und die Rechteprüfung bleiben offen.

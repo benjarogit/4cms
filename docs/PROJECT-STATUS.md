@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Search all 62 ACP settings · `2199109` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/finder-package{84,85,86}.txt`, `finder-{browser,cross,cli,distribution}.txt`
+
 - Choose an installation route and compare installed galleries in the browser · `3bacc9b` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/route-final{84,85,86}.txt`, `route-{visual5,cli,distribution}.txt`
 
 - Verify extracted files and rehearse both installation routes from the ZIP · `4304a53` / `0acafa1` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/checksum-{run1-,stock,previous}{84,85,86}.txt`, `checksum-distribution2.txt`, `package-check-legacy3.txt`

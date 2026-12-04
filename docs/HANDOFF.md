@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Search all 62 ACP settings · `2199109` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/finder-package{84,85,86}.txt`, `finder-{browser,cross,cli,distribution}.txt`
+
+Run `python3 -B dev/tests/settings_finder.py` for interaction checks. The HTTP fixture in `dev/installer_smoke.py` compares destinations with stock fields. Check with a screen reader and touch device before release.
+
 Choose an installation route and compare installed galleries in the browser · `3bacc9b` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/route-final{84,85,86}.txt`, `route-{visual5,cli,distribution}.txt`
 
 See [updating](UPDATING.md). Run `python3 -B dev/tests/browser_integration.py /path/4images1.11.zip --suite /path/unpacked-package` for both routes. Target deployment and rights review remain open.
