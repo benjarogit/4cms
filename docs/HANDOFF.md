@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Rating action on media details
+
+The detail template places a labelled jump link next to the read-only average and count. The target retains the existing rating fragment and comes before file facts and optional EXIF and IPTC sections. Voting permission and available feedback determine when the link appears. Vote submission still uses the native radio group and explicit button. The browser test checks the link and target order. Evidence under `.local/evidence/detail-rating-position-*`.
+
 Keyboard navigation in the settings finder
 
 The finder moves focus between native links for visible results and the search input. Native link activation retains same-section fragment handling, selected radio focus and cross-section navigation. Browser coverage exercises both destinations and the existing synthetic finder test covers unsaved changes. The manifest creates the original 4cms asset on fresh installations and recognizes the previous installed digest. Evidence under `.local/evidence/settings-keyboard-*`.

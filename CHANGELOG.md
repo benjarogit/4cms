@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Make the rating action visible on media details
+
+The media title area shows the available average and vote count. A separate **Your rating** link appears when voting or feedback is available. The link opens the form or the vote receipt before the file facts and metadata. It works with the keyboard and without JavaScript. Apply the detail template and compiled gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Navigate settings search results with the keyboard
 
 Use Down from the search field to reach the first match, then Up and Down to move through visible results. Up from the first match returns to the field. Enter opens the focused setting, including in another section. Escape clears the search and returns focus to the field. This matches the main ACP page search. Update the original 4cms settings script via its versioned integration manifest. [Validation](docs/PROJECT-STATUS.md)

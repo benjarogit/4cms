@@ -457,7 +457,17 @@ try {
         assert.deepEqual(Object.fromEntries(bothPages), expected);
         // Verify the actual second-page return destination without casting a demo vote.
         await evaluate(images + "[0].closest('a').click()");
-        await expect("document.querySelector('.fourcms-score-jump')");
+        await expect(`(() => {
+            const action = document.querySelector('.fourcms-score-jump');
+            const average = document.querySelector('.fourcms-detail-average');
+            const rating = document.querySelector('#fourcms-gallery-rating');
+            const facts = document.querySelector('.fourcms-detail-facts');
+            return action?.textContent.trim()
+                && action.getBoundingClientRect().height >= 44
+                && getComputedStyle(action).textDecorationLine === 'underline'
+                && action.parentElement === average?.parentElement
+                && rating?.nextElementSibling === facts;
+        })()`);
         await expect(`(() => {
             const nav = document.querySelector('.fourcms-detail-adjacent');
             const next = nav?.querySelector('[rel=next]');

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bewertungsaktion auf Mediendetailseiten sichtbar machen
+
+Beim Medientitel stehen der verfügbare Durchschnitt und die Stimmenzahl. Der Link **Deine Bewertung** erscheint, wenn man abstimmen kann oder eine Rückmeldung vorliegt. Der Link führt zum Formular oder zur Rückmeldung vor den Dateiangaben und Metadaten. Das funktioniert mit der Tastatur und ohne JavaScript. Detailvorlage und kompiliertes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Treffer der Einstellungssuche mit der Tastatur durchgehen
 
 Mit Pfeil nach unten gelangt man aus dem Suchfeld zum ersten Treffer. Die Pfeiltasten wechseln zwischen sichtbaren Treffern. Pfeil nach oben führt vom ersten Treffer zurück ins Suchfeld. Enter öffnet das gewählte Feld auch in einem anderen Abschnitt. Escape leert die Suche und setzt den Fokus zurück. Damit lässt sich die Einstellungssuche wie die ACP-Seitensuche bedienen. Das versionierte Integrationsmanifest aktualisiert das 4cms-Einstellungsskript. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

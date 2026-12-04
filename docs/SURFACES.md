@@ -50,7 +50,9 @@ The public AnkerGames detail puts the favourite action next to the item controls
 
 **Media detail · rating feedback and return**
 
-The public AnkerGames detail shows the rating summary and the applicable next action at the title. PortWatch's project documentation places status and current blockers with the corresponding entry. In 4cms the summary opens the dedicated rating section. It shows the saved score, an existing vote or the reason the visitor can or cannot retry. Album, search, ranking and Lightbox origins remain attached to the detail while category voting permission determines eligibility. The signed-in reference submission and the live PortWatch view remain unverified. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+The signed-in AnkerGames detail makes score actions visible beside the title and keeps review filters further down. PortWatch places the score and its meaning together and labels related actions separately, as seen in the live Race section. 4cms keeps the average and count readable beside an explicit link to the form or receipt. The target comes before file facts. The signed-in comparison inspected the displayed controls. External votes were left untouched. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
+The rating section shows the saved score, an existing vote or why a retry is available or why voting is unavailable. Album, search, ranking and Lightbox retain their return paths. Category permissions determine who can vote.
 
 **User directory · return after editing a record**
 

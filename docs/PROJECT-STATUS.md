@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Rating action on media details · Chromium and Firefox verify the labelled action, panel order, focus and native score selection at 320 pixels in dark German and 1280 pixels in light English with JavaScript disabled. The gallery fixture on PHP 8.4.28, 8.5.13 and 8.6.0 checks vote submissions, scoped receipts, denied voting and the rendered action. Evidence under `.local/evidence/detail-rating-position-*`.
+
 - Settings search keyboard navigation · Chromium and Firefox at 320 and 1080 pixels exercise the arrow keys, clearing the search, focusing the selected radio in the same section and opening the exact field in another section with the locale retained. The synthetic finder checks unsaved input at 320 and 1100 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 serve the settings routes and verified asset. Evidence under `.local/evidence/settings-keyboard-*`.
 
 - Active desktop ACP navigation · Chromium and Firefox reproduce the previously offscreen Accounts and sessions link at 1080 × 360 pixels and verify its visibility without moving page scroll or focus. The same test verifies unchanged document scroll offsets in both directions of the compact breakpoint after scrolling the work area. The existing navigation suite checks compact drawer restoration and native navigation without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 check the shared administration entry points. Evidence under `.local/evidence/acp-nav-current-*`.

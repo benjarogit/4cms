@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bewertungsaktion auf Mediendetailseiten
+
+Die Detailvorlage setzt einen beschrifteten Sprunglink neben den Durchschnitt und die Stimmenzahl. Das Ziel behält seine Sprungmarke und steht vor Dateiangaben sowie optionalen EXIF- und IPTC-Abschnitten. Stimmrecht und verfügbare Rückmeldung bestimmen, wann der Link erscheint. Die Bewertung erfolgt weiterhin über die native Optionsgruppe und die Schaltfläche zum Absenden. Der Browsertest prüft Link und Reihenfolge. Nachweise unter `.local/evidence/detail-rating-position-*`.
+
 Tastaturbedienung der Einstellungssuche
 
 Die Suche verschiebt den Fokus zwischen den sichtbaren Trefferlinks und dem Suchfeld. Die normalen Links behalten den Sprung zum Feld im selben oder in einem anderen Abschnitt bei. Bei einer Optionsgruppe erhält die ausgewählte Option den Fokus. Die Browsertests prüfen beide Wege. Der synthetische Suchtest prüft außerdem ungespeicherte Eingaben. Das Manifest legt die von 4cms stammende Datei bei einer frischen Installation an und erkennt den Hash der vorherigen Fassung. Nachweise unter `.local/evidence/settings-keyboard-*`.

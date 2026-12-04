@@ -54,7 +54,9 @@ Die öffentliche AnkerGames-Detailseite platziert die Favoritenaktion bei den Ak
 
 **Mediendetail · Rückmeldung zur Bewertung**
 
-Die öffentliche AnkerGames-Detailseite zeigt die Bewertungsübersicht und die verfügbare Aktion beim Titel. Die PortWatch-Dokumentation ordnet Status und offene Hindernisse dem jeweiligen Eintrag zu. In 4cms führt die Übersicht zum Bewertungsabschnitt. Dort stehen die gespeicherte Punktzahl, der Hinweis auf eine bestehende Stimme oder der Grund, warum ein neuer Versuch möglich ist oder ausbleibt. Album, Suche, Rangliste und Lightbox behalten den Rückweg. Das Kategoriestimmrecht bestimmt, wer bewerten darf. Die angemeldete Abgabe in der Referenz und die Live-Ansicht von PortWatch bleiben ungeprüft. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
+Im angemeldeten AnkerGames-Detail stehen die Bewertungsaktionen beim Titel und die Filter für Rezensionen weiter unten. PortWatch zeigt im live betrachteten Bereich „The race“ den Wert mit seiner Bedeutung und beschriftet die zugehörigen Aktionen separat. In 4cms bleiben Durchschnitt und Stimmenzahl neben einem ausdrücklichen Link zum Formular oder Beleg lesbar. Das Ziel steht vor den Dateiangaben. Der Referenzvergleich erfasste die angezeigten Bedienelemente im angemeldeten Zustand. Externe Bewertungen blieben unverändert. [AnkerGames-Detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch-Rangliste](https://portwatch-vi.xyz/#race)
+
+Der Bewertungsabschnitt zeigt die gespeicherte Punktzahl, den Hinweis auf eine bestehende Stimme oder den Grund, warum ein neuer Versuch möglich ist oder ausbleibt. Album, Suche, Rangliste und Lightbox behalten den Rückweg. Das Kategoriestimmrecht bestimmt, wer bewerten darf.
 
 **Benutzerverzeichnis · Rückkehr nach der Bearbeitung**
 
