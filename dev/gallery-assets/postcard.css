@@ -5,6 +5,31 @@
     min-width: 0;
 }
 
+.fourcms-postcard-preview > h2 {
+    margin: 0;
+    color: var(--gallery-ink);
+    font-size: 1.25rem;
+    font-weight: 680;
+}
+
+.fourcms-postcard-feedback[role="alert"] {
+    border-inline-start-color: var(--gallery-alert);
+}
+
+.fourcms-postcard-feedback ul {
+    margin-block: .375rem 0;
+    padding-inline-start: 1.125rem;
+    list-style: disc;
+}
+
+.fourcms-postcard-feedback + :is(.fourcms-postcard-compose, .fourcms-postcard-preview) {
+    margin-block-start: 1rem;
+}
+
+:is(.fourcms-postcard-compose, .fourcms-postcard-preview) :is(input, textarea, select)[aria-invalid="true"] {
+    border-color: var(--gallery-alert);
+}
+
 .fourcms-postcard-compose-image,
 .fourcms-postcard-media {
     display: grid;

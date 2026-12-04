@@ -1,6 +1,7 @@
 <div class="fourcms-postcard-preview">
+  <h2{if postcard_step_target} id="fourcms-postcard-step" tabindex="-1"{endif postcard_step_target}>{lang_preview_postcard}</h2>
   {postcard_card}
-  <form class="fourcms-account-form" method="post" action="{postcard_action_url}">
+  <form class="fourcms-account-form" method="post" action="{postcard_action_url}#fourcms-postcard-step">
     <input type="hidden" name="action" value="sendcard">
     <input type="hidden" name="postcard_draft" value="{postcard_draft}">
     {if captcha_postcards}
@@ -10,9 +11,10 @@
         <button class="fourcms-account-button" type="button" data-gallery-captcha-refresh hidden>{fourcms_gallery_detail_refresh}</button>
       </div>
       <label class="fourcms-account-field" for="captcha_input">
-        <span>{lang_captcha}</span>
-        <input id="captcha_input" type="text" name="captcha" aria-describedby="fourcms-postcard-captcha-help"
+        <span id="captcha_input-label">{lang_captcha}</span>
+        <input id="captcha_input" type="text" name="captcha" aria-labelledby="captcha_input-label"{postcard_captcha_attrs}
           autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        {postcard_captcha_error}
       </label>
       <p class="fourcms-account-help" id="fourcms-postcard-captcha-help">{fourcms_gallery_detail_captcha_help}</p>
     </div>

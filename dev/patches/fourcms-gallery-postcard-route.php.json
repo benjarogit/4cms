@@ -1,11 +1,12 @@
 {
   "path": "includes/fourcms-gallery-postcard-route.php",
-  "after": "9bb0e65b2dd179d8a704f99efb15646a74c168e436dbc27e348144b7d83fb4ac",
+  "after": "787b0014f0756370bea78d00afe33b126745fe8a979f9b1d73bf521cfe051d0f",
   "source": "fourcms-gallery-postcard-route.php",
   "replaceInputs": [
     "09ff870490a4ff5aedad164d883e1f7463a4b362269c5b87aa85edaa2e6ba6a8",
     "1f09ef93fe3aff80f53ad801cb9be22fecc04fffe8f9831ba8114acc50cee8c5",
-    "3548396c14e35564fe0d391dbcdc3f780788cb50882de980ab5f28d22a39c241"
+    "3548396c14e35564fe0d391dbcdc3f780788cb50882de980ab5f28d22a39c241",
+    "9bb0e65b2dd179d8a704f99efb15646a74c168e436dbc27e348144b7d83fb4ac"
   ],
   "createIfMissing": true
 }

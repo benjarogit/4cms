@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- eCard correction and confirmation · Chromium and Firefox verify error links, draft recovery, preview and edit focus, CAPTCHA correction and receipt focus at 320 pixels in dark German and 1280 pixels in light English without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify field-specific errors, contrast, current permissions, CAPTCHA, a busy write, delivery retries, receipt ownership and expiry. Evidence under `.local/evidence/postcard-feedback-*`.
+
 - Published image dates · PHP 8.4.28, 8.5.13 and 8.6.0 verify both occurrences of a repeated hour, the skipped hour and skipped midnight, the unsigned timestamp range, matching list filters, a nonzero display offset, stale forms, batch creation and pending moderation. Chromium and Firefox verify the time-zone hint, rejected time, field focus, retained draft and corrected save at 320 and 1280 pixels without JavaScript. Evidence under `.local/evidence/published-date-*`.
 
 - Featured media return · Chromium and Firefox verify the chosen slide, return focus and unavailable notice at 1280 pixels with JavaScript and 360 pixels without it. Both engines verify that the restored slide stays put through a rotation interval. PHP 8.4.28, 8.5.13 and 8.6.0 verify the three entry links, album neighbors, locale, restricted media, invalid input and the editing receipt after unpublishing. PHP 8.5.13 also checks revocation with global caching enabled. Evidence under `.local/evidence/spotlight-return-*`.

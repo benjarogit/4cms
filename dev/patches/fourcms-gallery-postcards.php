@@ -14,23 +14,30 @@ function fourcmsPostcardEscape(string $text): string
 function fourcmsPostcardLabels(): array
 {
     global $config;
-    $keys = ['received', 'unavailable', 'draft_expired', 'invalid_style', 'low_contrast', 'mail_failed', 'sender_notice', 'back'];
+    $keys = ['received', 'unavailable', 'draft_expired', 'invalid_color', 'invalid_font', 'low_contrast',
+        'mail_failed', 'sender_notice', 'back', 'review', 'save_failed', 'verification', 'edit'];
     $labels = match ($config['language_dir']) {
         'deutsch' => ['E-Card lesen', 'Diese E-Card oder das zugehörige Bild ist nicht verfügbar.',
-            'Die Vorschau ist abgelaufen. Öffne eine neue Vorschau.', 'Wähle gültige Farben und eine der angebotenen Schriften.',
+            'Die Vorschau ist abgelaufen. Öffne eine neue Vorschau.', 'Wähle eine gültige Farbe.', 'Wähle eine der angebotenen Schriften.',
             'Text und Hintergrund sind zu ähnlich. Wähle einen stärkeren Kontrast.',
             'Der Mailversand konnte nicht bestätigt werden. Frage beim Empfänger nach, bevor du dieselbe Karte erneut sendest.',
-            'Der Empfänger sieht deine E-Mail-Adresse in der Nachricht und kann dir antworten.', 'Zurück zum Bild'],
+            'Der Empfänger sieht deine E-Mail-Adresse in der Nachricht und kann dir antworten.', 'Zurück zum Bild',
+            'Prüfe die markierten Felder.', 'Die E-Card konnte nicht für den Versand bestätigt werden. Versuche es in dieser Vorschau erneut.',
+            'Prüfe den Bestätigungscode und gib ihn erneut ein.', 'E-Card bearbeiten'],
         'spanish' => ['Leer la postal', 'La postal o la imagen asociada no está disponible.',
-            'La vista previa ha caducado. Abre otra vista previa.', 'Elige colores válidos y una de las fuentes disponibles.',
+            'La vista previa ha caducado. Abre otra vista previa.', 'Elige un color válido.', 'Elige una de las fuentes disponibles.',
             'El texto y el fondo son demasiado parecidos. Elige un contraste mayor.',
             'No se pudo confirmar el envío. Consulta con el destinatario antes de volver a enviar la misma postal.',
-            'El destinatario verá tu dirección de correo en el mensaje y podrá responderte.', 'Volver a la imagen'],
+            'El destinatario verá tu dirección de correo en el mensaje y podrá responderte.', 'Volver a la imagen',
+            'Revisa los campos marcados.', 'No se pudo confirmar que la postal estuviera lista para enviarse. Vuelve a intentarlo en esta vista previa.',
+            'Revisa el código de verificación y vuelve a introducirlo.', 'Modificar postal'],
         default => ['Read eCard', 'This eCard or its image is unavailable.',
-            'The preview has expired. Open a new preview.', 'Choose valid colours and one of the available fonts.',
+            'The preview has expired. Open a new preview.', 'Choose a valid colour.', 'Choose one of the available fonts.',
             'Text and background are too similar. Choose a stronger contrast.',
             'Mail delivery could not be confirmed. Check with the recipient before sending the same card again.',
-            'The recipient will see your email address in the message and can reply to you.', 'Back to image'],
+            'The recipient will see your email address in the message and can reply to you.', 'Back to image',
+            'Check the marked fields.', 'The eCard could not be confirmed as ready to send. Try again from this preview.',
+            'Check the verification code and enter it again.', 'Edit eCard'],
     };
     return array_combine($keys, $labels);
 }
@@ -86,11 +93,11 @@ function fourcmsPostcardValidate(array $input): array
     global $lang;
     $labels = fourcmsPostcardLabels();
     $values = fourcmsPostcardDefaults();
-    $textError = false;
+    $errors = [];
     foreach (['sender_name', 'sender_email', 'recipient_name', 'recipient_email', 'headline', 'message'] as $name) {
         $value = $input[$name] ?? '';
         if (!is_string($value) || !preg_match('//u', $value)) {
-            $textError = true;
+            $errors[$name] = $lang['lostfield_error'];
             continue;
         }
         $value = trim(str_replace(["\r\n", "\r"], "\n", $value));
@@ -98,40 +105,70 @@ function fourcmsPostcardValidate(array $input): array
         $controls = $name === 'message' ? '/[\x00-\x08\x0b-\x1f\x7f]/' : '/[\x00-\x1f\x7f]/';
         if ($value === '' || preg_match($controls, $value)
             || ($name === 'message' ? strlen($value) > 65535 : preg_match_all('/./us', $value) > 255)) {
-            $textError = true;
+            $errors[$name] = $lang['lostfield_error'];
+        } elseif (str_ends_with($name, '_email') && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+            $errors[$name] = $lang['invalid_email_format'];
         }
     }
-    $styleError = false;
     foreach (['bg_color', 'border_color', 'font_color'] as $name) {
         $value = $input[$name] ?? $values[$name];
         $color = is_string($value) ? fourcmsPostcardColor($value) : null;
         if ($color === null) {
-            $styleError = true;
+            $errors[$name] = $labels['invalid_color'];
         } else {
             $values[$name] = $color;
         }
     }
     $font = $input['font_face'] ?? $values['font_face'];
     if (!is_string($font) || !isset(fourcmsPostcardFonts()[strtolower(trim($font))])) {
-        $styleError = true;
+        $errors['font_face'] = $labels['invalid_font'];
     } else {
         $values['font_face'] = strtolower(trim($font));
     }
 
-    $errors = [];
-    if ($textError) {
-        $errors[] = $lang['lostfield_error'];
-    }
-    if (!filter_var($values['sender_email'], FILTER_VALIDATE_EMAIL) || !filter_var($values['recipient_email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = $lang['invalid_email_format'];
-    }
-    if ($styleError) {
-        $errors[] = $labels['invalid_style'];
-    }
-    if (fourcmsPostcardContrast($values['bg_color'], $values['font_color']) < 4.5) {
-        $errors[] = $labels['low_contrast'];
+    if (!isset($errors['bg_color']) && !isset($errors['font_color'])
+        && fourcmsPostcardContrast($values['bg_color'], $values['font_color']) < 4.5) {
+        $errors['bg_color'] = $errors['font_color'] = $labels['low_contrast'];
     }
     return [$values, $errors];
+}
+
+function fourcmsPostcardFeedback(array $errors, string $reviewLabel): string
+{
+    global $lang, $site_template;
+    $fields = [
+        'sender_name' => $lang['sender'] . ' · ' . $lang['name'],
+        'sender_email' => $lang['sender'] . ' · ' . $lang['email'],
+        'recipient_name' => $lang['recipient'] . ' · ' . $lang['name'],
+        'recipient_email' => $lang['recipient'] . ' · ' . $lang['email'],
+        'headline' => $lang['headline'], 'message' => $lang['message'],
+        'bg_color' => $lang['bg_color'], 'border_color' => $lang['border_color'],
+        'font_color' => $lang['font_color'], 'font_face' => $lang['font_face'], 'captcha' => $lang['captcha'],
+    ];
+    $links = '';
+    foreach ($fields as $field => $label) {
+        $id = $field === 'captcha' ? 'captcha_input' : 'fourcms-postcard-' . $field;
+        $description = match ($field) {
+            'sender_email' => ['fourcms-postcard-sender-notice'],
+            'captcha' => ['fourcms-postcard-captcha-help'],
+            default => [],
+        };
+        $error = $errors[$field] ?? null;
+        $inline = '';
+        if ($error !== null) {
+            $description[] = $id . '-error';
+            $inline = '<span class="fourcms-account-field-error" id="' . $id . '-error">'
+                . fourcmsPostcardEscape($error) . '</span>';
+            $links .= '<li><a href="#' . $id . '">' . fourcmsPostcardEscape(rtrim($label, ' :')) . '</a></li>';
+        }
+        $site_template->register_vars([
+            'postcard_' . $field . '_attrs' => ($description ? ' aria-describedby="' . implode(' ', $description) . '"' : '')
+                . ($error !== null ? ' aria-invalid="true"' : ''),
+            'postcard_' . $field . '_error' => $inline,
+        ]);
+    }
+    return $links === '' ? '' : '<div class="fourcms-gallery-message fourcms-postcard-feedback" role="alert" id="fourcms-postcard-step" tabindex="-1">'
+        . '<p>' . fourcmsPostcardEscape($reviewLabel) . '</p><ul>' . $links . '</ul></div>';
 }
 
 function fourcmsPostcardCanView(array $image, bool $send): bool

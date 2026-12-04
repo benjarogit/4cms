@@ -38,15 +38,17 @@ $site_template->register_vars([
     'clickstream' => '<a href="' . fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'index.php', '&')) . '">'
         . fourcmsPostcardEscape($lang['home']) . '</a>',
     'lang_back' => $labels['back'],
+    'lang_edit_postcard' => $labels['edit'],
     'postcard_sender_notice' => $labels['sender_notice'],
 ]);
 foreach (['sender', 'recipient', 'name', 'email', 'headline', 'message', 'bg_color', 'border_color', 'font_color',
-    'font_face', 'preview_postcard', 'captcha', 'edit_postcard', 'send_postcard'] as $label) {
+    'font_face', 'preview_postcard', 'captcha', 'send_postcard'] as $label) {
     $site_template->register_vars('lang_' . $label, $lang[$label]);
 }
 
 $db = $site_db->connection;
 $content = $msg = '';
+$errors = [];
 if ($action === 'showcard') {
     $row = null;
     if (preg_match('/\A[a-f0-9]{32}\z/i', $cardId)) {
@@ -92,13 +94,16 @@ if ($action === 'showcard') {
     if (!is_int($imageId)) {
         redirect('index.php');
     }
-    $msg = fourcmsPostcardEscape($lang['send_postcard_success']);
+    $msg = '<p>' . fourcmsPostcardEscape($lang['send_postcard_success']) . '</p>';
     $image = fourcmsPostcardImage($db, $imageId);
     if ($image && fourcmsPostcardCanView($image, false)) {
         $detailPath = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId . fourcmsGalleryReturnOrigin($origin)['query'];
-        $msg .= '<br><a href="'
+        $msg .= '<a href="'
             . fourcmsPostcardEscape($site_sess->url($detailPath, '&')) . '">'
             . fourcmsPostcardEscape($labels['back']) . '</a>';
+    } else {
+        $msg .= '<a href="' . fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'index.php', '&')) . '">'
+            . fourcmsPostcardEscape($lang['back_to_gallery']) . '</a>';
     }
 } elseif (in_array($action, ['createcard', 'previewcard', 'sendcard', 'modifycard'], true)) {
     $imageId = (int)$image_id;
@@ -115,7 +120,6 @@ if ($action === 'showcard') {
             [$values, $errors] = fourcmsPostcardValidate($fourcmsPostcardInput);
             if ($errors) {
                 http_response_code(422);
-                $msg = implode('<br>', array_map('fourcmsPostcardEscape', $errors));
             } else {
                 $draftNonce = bin2hex(random_bytes(16));
                 $drafts = array_slice($_SESSION['fourcms_postcard_drafts'] ?? [], -4, null, true);
@@ -141,10 +145,10 @@ if ($action === 'showcard') {
                     $captcha = $fourcmsPostcardInput['captcha'] ?? '';
                     if ($captcha_enable_postcards && (!is_string($captcha) || !captcha_validate(trim($captcha)))) {
                         http_response_code(422);
-                        $msg = $lang['captcha_required'];
+                        $errors['captcha'] = $labels['verification'];
                     } elseif (($date = fourcmsPostcardStore($draft, $image)) === null) {
                         http_response_code(409);
-                        $msg = $lang['general_error'];
+                        $msg = $labels['save_failed'];
                     } elseif ($date === false) {
                         http_response_code(404);
                         unset($_SESSION['fourcms_postcard_drafts'][$nonce]);
@@ -160,7 +164,7 @@ if ($action === 'showcard') {
                         $receipts[$nonce] = ['image' => $imageId, 'expires' => time() + 1800, 'origin' => $draft['origin'] ?? []];
                         $_SESSION['fourcms_postcard_receipts'] = $receipts;
                         http_response_code(303);
-                        redirect('postcards.php?action=receipt&receipt=' . $nonce);
+                        redirect('postcards.php?action=receipt&receipt=' . $nonce . '#fourcms-postcard-step');
                     }
                 }
             }
@@ -174,7 +178,10 @@ if ($action === 'showcard') {
             'postcard_image_name' => '<a href="' . $back . '">' . fourcmsPostcardEscape($image['image_name']) . '</a>',
             'postcard_action_url' => fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'postcards.php' . $detailQuery, '&')),
             'postcard_back_url' => $back,
+            'postcard_compose_label' => fourcmsPostcardEscape($action === 'modifycard' ? $labels['edit'] : $lang['send_postcard']),
+            'postcard_step_target' => $msg === '' && $errors === [],
         ]);
+        $feedback = fourcmsPostcardFeedback($errors, $labels['review']);
 
         if ($draftNonce !== '') {
             $site_template->register_vars([
@@ -182,7 +189,7 @@ if ($action === 'showcard') {
                 'postcard_draft' => $draftNonce,
                 'captcha_postcards' => (bool)$captcha_enable_postcards,
             ]);
-            $content = $site_template->parse_template('fourcms_postcard_preview');
+            $content = $feedback . $site_template->parse_template('fourcms_postcard_preview');
         } elseif ($offerForm) {
             $site_template->register_vars(array_map('fourcmsPostcardEscape', $values));
             $options = '';
@@ -191,7 +198,7 @@ if ($action === 'showcard') {
                     . ($values['font_face'] === $key ? ' selected' : '') . '>' . fourcmsPostcardEscape($name) . '</option>';
             }
             $site_template->register_vars('postcard_font_options', $options);
-            $content = $site_template->parse_template('fourcms_postcard_compose');
+            $content = $feedback . $site_template->parse_template('fourcms_postcard_compose');
         }
     }
 } else {
@@ -199,6 +206,11 @@ if ($action === 'showcard') {
     $msg = $labels['unavailable'];
 }
 
-$site_template->register_vars(['msg' => $msg, 'content' => $content]);
+if ($msg !== '') {
+    $receipt = $action === 'receipt';
+    $content = '<div class="fourcms-gallery-message fourcms-postcard-feedback" role="' . ($receipt ? 'status' : 'alert')
+        . '" id="fourcms-postcard-step" tabindex="-1">' . ($receipt ? $msg : fourcmsPostcardEscape($msg)) . '</div>' . $content;
+}
+$site_template->register_vars(['msg' => '', 'content' => $content]);
 $site_template->print_template($site_template->parse_template($main_template));
 include ROOT_PATH . 'includes/page_footer.php';

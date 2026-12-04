@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### E-Card-Fehler direkt am betroffenen Feld korrigieren
+
+Die fokussierte Fehlerübersicht verlinkt auf jedes betroffene Feld und die Eingaben bleiben erhalten. Bei zu geringem Kontrast sind Hintergrund- und Textfarbe markiert. Ein abgelehnter Prüfcode führt zurück zur selben Vorschau mit einem Link zum Codefeld. Vorschau, Bearbeitungsformular und Versandbeleg erhalten nach der jeweiligen Aktion den Fokus. Bei belegter Schreibsperre bleibt die Vorschau mit einem Hinweis zum erneuten Versuch geöffnet. E-Card-Route, Validierung, Vorlagen, Galeriekopf und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Veröffentlichte Bilder nach der Galeriezeitzone datieren
 
 Der Bildeditor und die Datumsfilter verwenden die Zeitzone und den eingestellten Anzeigeversatz der Galerie. Beim Speichern unveränderter Bilddaten bleibt auch in der wiederholten Stunde der ursprüngliche Zeitpunkt erhalten. Eine bei der Uhrumstellung übersprungene Uhrzeit wird am Feld markiert. Der Entwurf bleibt sichtbar. Bildeditor, Datumsfilter und gemeinsamen Prüfcode zusammen aktualisieren. Bei einem vor dem Update oder einem Zeitzonenwechsel geöffneten Editor fordert das ACP ein neues Formular an. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

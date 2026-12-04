@@ -1,9 +1,10 @@
 {
   "path": "templates/default_960px/fourcms_postcard_compose.html",
-  "after": "20d1210ef1e1724b54ed6ed33e7a95e5148e9de55ddd7e95c3acd77292c23b2e",
+  "after": "5b2e130d3d1f8e0f2908e7a6e38a31524371fbe5b0c94cbcfae42c979fc3faab",
   "source": "fourcms-gallery-postcard-compose.html",
   "replaceInputs": [
-    "bd07a8f543d3114a553547e20abf8baffdb09daad7a98e04dc5b54c1bdcaa740"
+    "bd07a8f543d3114a553547e20abf8baffdb09daad7a98e04dc5b54c1bdcaa740",
+    "20d1210ef1e1724b54ed6ed33e7a95e5148e9de55ddd7e95c3acd77292c23b2e"
   ],
   "createIfMissing": true
 }

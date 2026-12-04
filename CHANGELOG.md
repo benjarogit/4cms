@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep eCard corrections at the affected fields
+
+The eCard form links from a focused error summary to each affected field and keeps the entered draft. A contrast error identifies the background and text colors. A rejected CAPTCHA leads to the same preview with a link to the code field. The preview, returned form and delivery receipt receive focus after their respective actions. A busy write keeps the preview available with a clear retry message. Apply the eCard route, validation, templates, gallery header and stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Use the gallery time zone for published image dates
 
 The published image editor and date filters use the gallery time zone and its configured display offset. Saving unchanged metadata preserves either occurrence of a repeated local time. A time skipped during the clock change is rejected at the field and the draft stays visible. Update the published-image editor, filters and shared review code together. Editors opened before the update or a time zone change ask for a fresh form. [Verification](docs/PROJECT-STATUS.md)

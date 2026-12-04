@@ -1546,7 +1546,7 @@ def check_public_postcard(request, query, web, site):
         return execute(["docker", "exec", web, "find", mail_root, "-maxdepth", "1", "-name", "mail-*"]).splitlines()
 
     def destination(body, script, image_id, *, attribute="href"):
-        link = re.search(rf'{attribute}="([^"]*{script}\.php\?image_id={image_id}(?:&[^"]*)?)"', body)
+        link = re.search(rf'{attribute}="([^"]*{script}\.php\?image_id={image_id}(?:&[^"#]*)?(?:#[^"]*)?)"', body)
         require(link, f"The E-Card flow did not render a {script} destination for image {image_id}.")
         params = parse_qsl(urlsplit(html.unescape(link[1])).query)
         return f"/{script}.php?" + urlencode([(key, value) for key, value in params if key != "sessionid"])
@@ -1601,16 +1601,25 @@ def check_public_postcard(request, query, web, site):
                 "An old E-Card return picked up an unrelated search.")
 
         route = ranked_route
-        status, invalid, _ = request(route, fields | {"recipient_email": "wrong"}, jar=jar)
-        require(status == 422, "The E-Card preview accepted a malformed address.")
+        status, invalid, _ = request(route, fields | {"recipient_email": "wrong", "headline": ""}, jar=jar)
+        require(status == 422 and invalid.count('id="fourcms-postcard-step"') == 1
+                and 'role="alert" id="fourcms-postcard-step" tabindex="-1"' in invalid
+                and 'href="#fourcms-postcard-recipient_email"' in invalid
+                and 'href="#fourcms-postcard-headline"' in invalid
+                and 'aria-describedby="fourcms-postcard-recipient_email-error" aria-invalid="true"' in invalid
+                and FormValue("recipient_email", invalid).value == "wrong",
+                "The E-Card form did not identify both invalid fields and preserve the address.")
         require(destination(invalid, "details", 1838) == ranked_detail,
                 "The invalid E-Card form lost its ranking context.")
-        require(request(route, fields | {"font_color": "#ffffff"}, jar=jar)[0] == 422,
-                "The E-Card preview accepted an unreadable colour combination.")
+        status, contrast, _ = request(route, fields | {"font_color": "#ffffff"}, jar=jar)
+        require(status == 422 and all(f'href="#fourcms-postcard-{field}"' in contrast
+                    for field in ("bg_color", "font_color")) and 'href="#fourcms-postcard-border_color"' not in contrast,
+                "The E-Card form did not identify the two colors that caused low contrast.")
         status, preview, _ = request(route, fields, jar=jar)
         draft = FormValue("postcard_draft", preview).value
         token = FormValue("__csrf", preview).value
-        require(status == 200 and draft and token and '<em>word</em>' not in preview and '&lt;em&gt;word&lt;/em&gt;' in preview
+        require(status == 200 and draft and token and '<h2 id="fourcms-postcard-step" tabindex="-1">' in preview
+                and '<em>word</em>' not in preview and '&lt;em&gt;word&lt;/em&gt;' in preview
                 and "&#123;header&#125;" in preview
                 and 'postcard-review@example.invalid' not in preview and "Grüße aus der Galerie" in preview
                 and re.search(r'href="[^"]*details\.php\?image_id=1838[^"]*">Back to image</a>', preview)
@@ -1629,11 +1638,25 @@ def check_public_postcard(request, query, web, site):
         send["postcard_draft"] = FormValue("postcard_draft", preview).value
         send["__csrf"] = FormValue("__csrf", preview).value
         require(status == 200 and send["postcard_draft"], "The edited card could not be previewed again.")
-        require(request(route, send, jar=jar)[0] == 422
+        status, invalid_captcha, _ = request(route, send, jar=jar)
+        require(status == 422 and 'href="#captcha_input"' in invalid_captcha
+                and 'aria-describedby="fourcms-postcard-captcha-help captcha_input-error" aria-invalid="true"' in invalid_captcha
+                and invalid_captcha.count('id="fourcms-postcard-step"') == 1
                 and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id=1838;") == "0",
-                "The E-Card sender accepted missing CAPTCHA.")
+                "The E-Card sender accepted missing CAPTCHA or lost the target for correction.")
         require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The E-Card CAPTCHA image failed.")
         send["captcha"] = "bbbbbb"
+        lock = hashlib.sha256(b"fresh_setup:4cms-review:fixture_images_temp").hexdigest()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            held = pool.submit(query, f"SELECT GET_LOCK('{lock}', 0); DO SLEEP(4);")
+            wait_for(lambda: query(f"SELECT IS_USED_LOCK('{lock}') IS NOT NULL") == "1", "the E-Card write lock")
+            status, busy, _ = request(route, send, jar=jar)
+            require(status == 409 and "Try again from this preview" in busy and "&lt;a href=javascript:" not in busy
+                    and FormValue("postcard_draft", busy).value == send["postcard_draft"]
+                    and query("SELECT COUNT(*) FROM fixture_postcards WHERE image_id=1838;") == "0",
+                    "The E-Card write lock lost the preview, displayed markup or stored a card.")
+            held.result()
+        require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The CAPTCHA could not be reloaded after a busy write.")
         template = site / "lang/english/email/postcard_message.html"
         hidden_template = template.with_suffix(".missing-fixture")
         template.rename(hidden_template)
@@ -1659,7 +1682,7 @@ def check_public_postcard(request, query, web, site):
             execute(["docker", "exec", web, "rm", "-f", marker])
         require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The retry CAPTCHA could not be loaded.")
         status, _, location = request(route, send, jar=jar, header="location")
-        require(status == 303 and "action=receipt" in location
+        require(status == 303 and "action=receipt" in location and urlsplit(location).fragment == "fourcms-postcard-step"
                 and query("SELECT postcard_id FROM fixture_postcards WHERE image_id=1838;") == initial,
                 "A successful retry did not reuse the original E-Card.")
         received = set(find_mail()) - before_mail
@@ -1694,6 +1717,7 @@ def check_public_postcard(request, query, web, site):
                 "The E-Card receipt did not accept a header-only request.")
         status, receipt, _ = request(first_receipt, jar=jar)
         require(status == 200 and "Your eCard has been sent" in receipt and destination(receipt, "details", 1838) == ranked_detail
+                and 'role="status" id="fourcms-postcard-step" tabindex="-1"' in receipt
                 and "details.php?image_id=1839" not in receipt and request(first_receipt, jar=jar)[0] == 302,
                 "The first E-Card receipt had the wrong image or could be reused.")
         query("UPDATE fixture_images SET image_active=0 WHERE image_id=1839;")

@@ -1,4 +1,5 @@
-<form class="fourcms-account-form fourcms-postcard-compose" method="post" action="{postcard_action_url}">
+<form class="fourcms-account-form fourcms-postcard-compose" method="post" action="{postcard_action_url}#fourcms-postcard-step"
+  {if postcard_step_target}id="fourcms-postcard-step" tabindex="-1" aria-label="{postcard_compose_label}"{endif postcard_step_target}>
   <input type="hidden" name="action" value="previewcard">
   <input type="hidden" name="image_id" value="{image_id}">
 
@@ -11,13 +12,15 @@
     <fieldset class="fourcms-postcard-address">
       <legend>{lang_sender}</legend>
       <label class="fourcms-account-field">
-        <span>{lang_name}</span>
-        <input type="text" name="sender_name" value="{sender_name}" autocomplete="section-postcard-sender name" maxlength="255" required>
+        <span id="fourcms-postcard-sender_name-label">{lang_name}</span>
+        <input type="text" id="fourcms-postcard-sender_name" name="sender_name" aria-labelledby="fourcms-postcard-sender_name-label"{postcard_sender_name_attrs} value="{sender_name}" autocomplete="section-postcard-sender name" maxlength="255" required>
+        {postcard_sender_name_error}
       </label>
       <label class="fourcms-account-field">
-        <span>{lang_email}</span>
-        <input type="email" name="sender_email" value="{sender_email}" autocomplete="section-postcard-sender email" maxlength="255" spellcheck="false"
-          {if postcard_sender_notice}aria-describedby="fourcms-postcard-sender-notice"{endif postcard_sender_notice} required>
+        <span id="fourcms-postcard-sender_email-label">{lang_email}</span>
+        <input type="email" id="fourcms-postcard-sender_email" name="sender_email" aria-labelledby="fourcms-postcard-sender_email-label"{postcard_sender_email_attrs} value="{sender_email}" autocomplete="section-postcard-sender email" maxlength="255" spellcheck="false"
+          required>
+        {postcard_sender_email_error}
       </label>
       {if postcard_sender_notice}
       <p class="fourcms-account-help" id="fourcms-postcard-sender-notice">{postcard_sender_notice}</p>
@@ -26,41 +29,49 @@
     <fieldset class="fourcms-postcard-address">
       <legend>{lang_recipient}</legend>
       <label class="fourcms-account-field">
-        <span>{lang_name}</span>
-        <input type="text" name="recipient_name" value="{recipient_name}" autocomplete="section-postcard-recipient name" maxlength="255" required>
+        <span id="fourcms-postcard-recipient_name-label">{lang_name}</span>
+        <input type="text" id="fourcms-postcard-recipient_name" name="recipient_name" aria-labelledby="fourcms-postcard-recipient_name-label"{postcard_recipient_name_attrs} value="{recipient_name}" autocomplete="section-postcard-recipient name" maxlength="255" required>
+        {postcard_recipient_name_error}
       </label>
       <label class="fourcms-account-field">
-        <span>{lang_email}</span>
-        <input type="email" name="recipient_email" value="{recipient_email}" autocomplete="section-postcard-recipient email" maxlength="255" spellcheck="false" required>
+        <span id="fourcms-postcard-recipient_email-label">{lang_email}</span>
+        <input type="email" id="fourcms-postcard-recipient_email" name="recipient_email" aria-labelledby="fourcms-postcard-recipient_email-label"{postcard_recipient_email_attrs} value="{recipient_email}" autocomplete="section-postcard-recipient email" maxlength="255" spellcheck="false" required>
+        {postcard_recipient_email_error}
       </label>
     </fieldset>
   </div>
 
   <label class="fourcms-account-field">
-    <span>{lang_headline}</span>
-    <input type="text" name="headline" value="{headline}" maxlength="255" required>
+    <span id="fourcms-postcard-headline-label">{lang_headline}</span>
+    <input type="text" id="fourcms-postcard-headline" name="headline" aria-labelledby="fourcms-postcard-headline-label"{postcard_headline_attrs} value="{headline}" maxlength="255" required>
+    {postcard_headline_error}
   </label>
   <label class="fourcms-account-field">
-    <span>{lang_message}</span>
-    <textarea name="message" rows="6" required>{message}</textarea>
+    <span id="fourcms-postcard-message-label">{lang_message}</span>
+    <textarea id="fourcms-postcard-message" name="message" aria-labelledby="fourcms-postcard-message-label"{postcard_message_attrs} rows="6" required>{message}</textarea>
+    {postcard_message_error}
   </label>
 
   <div class="fourcms-postcard-palette">
     <label class="fourcms-account-field">
-      <span>{lang_bg_color}</span>
-      <input type="color" name="bg_color" value="{bg_color}">
+      <span id="fourcms-postcard-bg_color-label">{lang_bg_color}</span>
+      <input type="color" id="fourcms-postcard-bg_color" name="bg_color" aria-labelledby="fourcms-postcard-bg_color-label"{postcard_bg_color_attrs} value="{bg_color}">
+      {postcard_bg_color_error}
     </label>
     <label class="fourcms-account-field">
-      <span>{lang_border_color}</span>
-      <input type="color" name="border_color" value="{border_color}">
+      <span id="fourcms-postcard-border_color-label">{lang_border_color}</span>
+      <input type="color" id="fourcms-postcard-border_color" name="border_color" aria-labelledby="fourcms-postcard-border_color-label"{postcard_border_color_attrs} value="{border_color}">
+      {postcard_border_color_error}
     </label>
     <label class="fourcms-account-field">
-      <span>{lang_font_color}</span>
-      <input type="color" name="font_color" value="{font_color}">
+      <span id="fourcms-postcard-font_color-label">{lang_font_color}</span>
+      <input type="color" id="fourcms-postcard-font_color" name="font_color" aria-labelledby="fourcms-postcard-font_color-label"{postcard_font_color_attrs} value="{font_color}">
+      {postcard_font_color_error}
     </label>
     <label class="fourcms-account-field">
-      <span>{lang_font_face}</span>
-      <select name="font_face">{postcard_font_options}</select>
+      <span id="fourcms-postcard-font_face-label">{lang_font_face}</span>
+      <select id="fourcms-postcard-font_face" name="font_face" aria-labelledby="fourcms-postcard-font_face-label"{postcard_font_face_attrs}>{postcard_font_options}</select>
+      {postcard_font_face_error}
     </label>
   </div>
 

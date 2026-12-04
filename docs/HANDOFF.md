@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+eCard feedback and focus
+
+The validator reports errors by field. The controller renders a focusable summary and the input keeps its original label and help text alongside the error. A native fragment targets the summary, the preview heading, the returned form or the one-time receipt. If the image is unavailable when the receipt is opened, the receipt offers a link to the gallery. Card ownership, delivery and retry behavior follow the existing checks. Evidence is under `.local/evidence/postcard-feedback-*`.
+
 Local dates for published images
 
 The editor formats the stored instant with the configured PHP time zone and the gallery display offset and uses the same round-trip validation as pending moderation. The edit revision binds the form to both values. A value that matches the stored instant's displayed clock time preserves that instant. A date alone is accepted as local midnight where that midnight exists. Date filters use the same time zone and retain their strict before and after comparisons. The form hints identify the zone. Existing timestamps require no conversion. Evidence is under `.local/evidence/published-date-*`.
