@@ -1,0 +1,18 @@
+{
+  "path": "logout.php",
+  "after": "e1fc40878eb58d00367c7b93458c219688ac579ec84b9db5ccf7ff73bb377250",
+  "inputs": {
+    "430d2fd7bfa23e600a3ea03bc879dfa8a1969c568bcd81049301c819eeccc6c2": [
+      {
+        "offset": 1668,
+        "length": 391,
+        "text": "define('FOURCMS_SIGNOUT_ROUTE', true);\nrequire ROOT_PATH . 'includes/fourcms-gallery-signout.php';\n"
+      },
+      {
+        "offset": 1563,
+        "length": 0,
+        "text": "define('GET_CACHES', 1);\ndefine('MAIN_SCRIPT', __FILE__);\n"
+      }
+    ]
+  }
+}

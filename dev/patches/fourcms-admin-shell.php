@@ -169,7 +169,7 @@ function fourcmsAdminIcon(string $name): void
 /** @param array{title: string, parents?: list<array{string, string}>, parentLabel?: string, parentRoute?: string}|null $page */
 function fourcmsAdminOpen(?array $page = null): void
 {
-    global $action, $lang, $site_sess, $user_info, $fourcmsSettingsPost;
+    global $action, $lang, $site_sess, $user_info, $fourcmsSettingsPost, $csrf_protection_enable, $csrf_protection_backend;
 
     [$locale, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel, $system, $light, $dark] = fourcmsAdminLabels();
     $breadcrumb = match ($locale) {
@@ -241,6 +241,7 @@ function fourcmsAdminOpen(?array $page = null): void
             </label>
             <?php if ($signedIn): ?>
                 <form method="post" action="<?= $escape($site_sess->url(ROOT_PATH . 'admin/index.php', '&')) ?>">
+                    <?php if (!$csrf_protection_enable || !$csrf_protection_backend) { echo csrf_form_input(); } ?>
                     <button class="btn btn-ghost-secondary" type="submit" name="logout" value="1"><?= $escape($lang['logout'] ?? 'Sign out') ?></button>
                 </form>
             <?php endif; ?>

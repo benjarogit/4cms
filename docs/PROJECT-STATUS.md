@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery and ACP sign-out · Synthetic HTTP checks cover GET and HEAD, old ACP links, missing and malformed tokens, a token from another session, fixed local destinations, remembered sign-in and two sessions for the same account. Runtime checks are recorded for PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard access, cancellation and forms in three languages at 320, 918 and 1440 pixels. The 320-pixel pages used no scripts. Evidence under `.local/evidence/signout-*`.
+
 - Gallery image and comment feeds · HTTP fixtures verified encoding, stable links and identifiers, precise preview metadata, private email handling, unavailable discussions and revoked album or comment access on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked that the visible link and feed discovery match on home, album and detail pages, and parsed the localized feeds at 320, 918 and 1440 pixels. The 320-pixel pages used no scripts. Evidence under `.local/evidence/gallery-rss-*`. A dedicated subscription screen and its reference comparison remain open.
 
 - ACP gallery file audit · Synthetic HTTP checks cover nested scope, stale cursors, missing and unassigned media, blocked private links, a report of 501 findings with a 500-entry limit, and the protected handoff to image removal. Restoring a file before or after opening the confirmation invalidates the selection. Runtime results are recorded separately for PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard operation, locale, system palette and the form at 320, 918 and 1440 pixels. Successful requests to external hosts and the equivalent maintenance screens in the ACP references remain unverified. Evidence under `.local/evidence/acp-file-audit-*`.

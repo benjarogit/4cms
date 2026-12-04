@@ -20,6 +20,10 @@ Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktuel
 
 Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich für freie Beschreibungen, beschriftete Auswahlen für klar unterscheidbare Werte und Schieberegler für begrenzte Bereiche, in denen eine ungefähre Wahl genügt. Wenn Genauigkeit wichtig ist, ein direktes Eingabefeld anbieten. Statustexte sichtbar halten, wenn Farben oder Symbole eine Bedeutung tragen.
 
+**Abmelden in Galerie und ACP**
+
+Das Galeriemenü bietet angemeldeten Besuchern einen sichtbaren Einstieg. Die Kontoseite erklärt den Umfang und bietet die Möglichkeit abzubrechen. Der vorhandene ACP-Button führt zurück zur ACP-Anmeldung. Die verlinkte Bestätigung und die direkte ACP-Aktion wurden getrennt geprüft. Der Referenzvergleich für den Ablauf bleibt offen.
+
 **Galerie-Feeds**
 
 Fußzeile und automatische Feed-Erkennung führen auf Startseite, Album und Mediendetail dieselbe sprachabhängige Adresse. Der Feed behält den Kategorieumfang bei und verlinkt auf das jeweilige Album, Medium oder den Kommentar. Dieser Stand deckt die bestehenden RSS-Antworten und ihre Einstiege ab. Eine eigene Abonnementansicht braucht den Vergleich mit öffentlichen Referenzen.
@@ -352,7 +356,9 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
     ◇ lightbox thumbnail_bit
 ~ login.php  –
     ◇ error fourcms_account user_loginform
-= logout.php  –
+~ logout.php  –
+    ↳ includes/fourcms-gallery-signout.php
+    ◇ error fourcms_account
 ~ member.php  contributorreceipt deletecomment deleteimage editcomment editimage editprofile
     emailuser lostpassword mailform passwordreset profileupdated removecomment removeimage
     sendpassword showprofile updatecomment updateimage updatepassword updateprofile uploadform
@@ -465,9 +471,9 @@ admin/settings.php
   fourcms-gallery-context.php fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php
   fourcms-gallery-lightbox.php fourcms-gallery-mail.php fourcms-gallery-postcard-route.php
   fourcms-gallery-postcards.php fourcms-gallery-profile.php fourcms-gallery-rankings.php
-  fourcms-gallery-rss.php fourcms-gallery-upload.php fourcms-image-deletion.php
-  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
-  fourcms-upload-file-limit.php
+  fourcms-gallery-rss.php fourcms-gallery-signout.php fourcms-gallery-upload.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
+  fourcms-public-search.php fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

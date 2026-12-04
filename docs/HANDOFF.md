@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery and ACP sign-out
+
+The modern gallery exposes the existing logout route in the signed-in menu and uses the account panel for its confirmation. Classic templates render the confirmation through their existing page wrapper. GET and HEAD leave the session active. The ACP form submits directly to the ACP entry. Old ACP links lead to the gallery confirmation with a fixed return to ACP sign-in. Both POST paths require the current session's token. The sign-out clears this gallery’s authenticated session state and remembered-login cookie in the current browser and scopes online-list cleanup to its session ID and account. Evidence under `.local/evidence/signout-*`.
+
 Gallery feeds and language-aware links
 
 The default gallery uses a dedicated RSS 2.0 serializer after the existing feed query and permission checks. Its links use raw query separators before XML escaping, and retain the established item GUIDs and comment fragments. The header advertises the same localized feed URL that visitors can open in the footer. The serializer sends private no-store headers. Local JPEG, PNG, GIF and WebP previews need a matching type and byte length for an enclosure. Comment channels use JPEG, PNG or GIF for their optional channel image. Remote and unverifiable previews omit the attachment. Existing alternate templates use their own renderer. Evidence under `.local/evidence/gallery-rss-*`. [RSS 2.0 specification](https://www.rssboard.org/rss-specification)

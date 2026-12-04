@@ -12,6 +12,7 @@ $site_template->register_vars([
     // The template engine keeps conditional content for unregistered variables.
     // show_error_page supplies the localized title only when rendering an error.
     'lang_error' => '',
+    'fourcms_gallery_nav_initial' => defined('FOURCMS_SIGNOUT_ROUTE') ? '' : 'open',
     'fourcms_gallery_detail_action' => '',
     'fourcms_gallery_keyword_input' => ($main_template ?? '') === 'fourcms_account'
         && in_array($action ?? '', ['editimage', 'updateimage', 'uploadform', 'uploadimage'], true),

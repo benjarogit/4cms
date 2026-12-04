@@ -1,0 +1,6 @@
+{
+  "path": "includes/fourcms-gallery-signout.php",
+  "after": "0afa002bf77fe21b9becc9de0fa83d3401f4626b23ea31871d92eb1bc110fc20",
+  "source": "fourcms-gallery-signout.php",
+  "createIfMissing": true
+}

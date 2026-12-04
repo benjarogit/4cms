@@ -479,6 +479,69 @@ def check_public_search(request, query):
               f" UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 
 
+def check_signout(request, query, password):
+    main = "/tmp/gallery-signout-main.cookies"
+    other = "/tmp/gallery-signout-other.cookies"
+    route = "/logout.php?l=deutsch"
+    acp = "/admin/index.php"
+
+    def sign_in(jar, remember=False):
+        token = FormValue("__csrf", request("/login.php", jar=jar)[1]).value
+        fields = {"user_name": "fixtureadmin", "user_password": password, "__csrf": token,
+                  "auto_login": "1" if remember else "0"}
+        require(request("/login.php", fields, jar=jar)[0] in (302, 303), "The sign-out fixture could not sign in.")
+
+    def signed_in(jar):
+        status, page, _ = request("/", jar=jar)
+        require(status == 200 and 'id="fourcms-gallery-content"' in page, "The sign-out fixture could not open the gallery.")
+        return bool(re.search(r'<a href="[^"]*logout\.php(?:\?[^"]*)?">', page)) and "fourcms-nav-login" not in page
+
+    def online_ids():
+        return set(query("SELECT session_id FROM fixture_sessions WHERE session_user_id=1;").splitlines())
+
+    before = online_ids()
+    sign_in(main, remember=True)
+    with_main = online_ids()
+    sign_in(other)
+    with_other = online_ids()
+    main_session = with_main - before
+    require(len(main_session) == 1 and len(with_other - with_main) == 1,
+            "The fixture did not establish two separate online sessions.")
+    headers = request(route, jar=main, head=True)
+    status, page, cache = request(route, jar=main)
+    token = FormValue("__csrf", page).value
+    require(headers[0] == 200 and status == 200 and "no-store" in cache and token and "Angemeldet bleiben" in page
+            and signed_in(main) and signed_in(other), "A read request failed to expose a protected form or changed the session.")
+    require(request(route, {"logout": "1"}, jar=main)[0] == 403
+            and request(route, {"logout": "1", "__csrf[]": token}, jar=main)[0] == 403,
+            "The gallery sign-out accepted a missing or malformed form token.")
+    status, _, location = request(acp + "?logout=1", jar=main, header="location")
+    target = urlsplit(urljoin(acp, location))
+    require(status == 302 and target.path == "/logout.php" and "from=acp" in target.query and signed_in(main),
+            "An old ACP link ended the session or skipped the confirmation.")
+    foreign = FormValue("__csrf", request(route, jar=other)[1]).value
+    require(request(route, {"logout": "1", "__csrf": foreign}, jar=main)[0] == 403
+            and signed_in(main), "The gallery accepted a token from a different session.")
+    status, _, location = request(route, {"logout": "1", "__csrf": token,
+                                        "url": "https://example.invalid/unrelated"}, jar=main, header="location")
+    target = urlsplit(urljoin(route, location))
+    require(status == 303 and not target.netloc and target.path == "/index.php" and target.query == "l=deutsch"
+            and online_ids() == with_other - main_session and not signed_in(main) and signed_in(other),
+            "The gallery sign-out lost its local return or changed the wrong session.")
+    sign_in(main)
+    status, overview, _ = request("/admin/home.php", jar=main)
+    token = FormValue("__csrf", overview).value
+    require(status == 200 and token and 'name="logout"' in overview,
+            "The ACP did not expose a protected sign-out button.")
+    require(request(acp, {"logout": "1"}, jar=main)[0] == 403 and signed_in(main),
+            "The ACP accepted a sign-out without a valid form token.")
+    status, _, location = request(acp, {"logout": "1", "__csrf": token}, jar=main, header="location")
+    target = urlsplit(urljoin(acp, location))
+    require(status == 303 and not target.netloc and target.path == acp and online_ids() == with_other - main_session
+            and not signed_in(main) and signed_in(other),
+            "The ACP sign-out failed to return to the ACP sign-in page.")
+
+
 def check_public_account(request, password):
     jar = "/tmp/public-gallery-account.cookies"
     status, sign_in, _ = request("/login.php?url=search.php%3Fshow_result%3D1", jar=jar)
@@ -6601,6 +6664,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         check_admin_search_index(request, query, admin_password)
         check_admin_keyword_migration(request, query)
         check_admin_file_audit(request, query, site)
+        check_signout(request, query, admin_password)
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
         # Only the four warnings from the deliberately oversized requests are expected.

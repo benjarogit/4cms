@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Abmelden in Galerie und ACP
+
+Die moderne Galerie zeigt den bestehenden Abmeldeweg im Menü für angemeldete Besucher. Die Bestätigung verwendet das Kontolayout. Klassische Vorlagen verwenden ihren bestehenden Seitenrahmen. GET und HEAD lassen die Sitzung aktiv. Das ACP-Formular sendet direkt an den ACP-Einstieg. Alte ACP-Links öffnen die Bestätigung mit festem Rückweg zur ACP-Anmeldung. Beide Formulare prüfen ein an die aktuelle Sitzung gebundenes Formular-Token. Die Abmeldung löscht den Anmeldestatus dieser Galerie und das Cookie für die dauerhafte Anmeldung in diesem Browser. Die Online-Liste wird anhand von Sitzungs-ID und Konto bereinigt. Nachweise unter `.local/evidence/signout-*`.
+
 Galerie-Feeds und sprachabhängige Links
 
 Die Standardgalerie erzeugt RSS 2.0 nach den vorhandenen Datenbankabfragen und Berechtigungsprüfungen. Die XML-Ausgabe maskiert die URL-Trenner und behält bisherige Beitragskennungen und Kommentaranker bei. Der Kopf der Galerie meldet dieselbe sprachabhängige Feed-Adresse, die Besucher in der Fußzeile öffnen können. Die Antwort ist privat und vom Zwischenspeichern ausgeschlossen. Lokale JPEG-, PNG-, GIF- und WebP-Vorschauen benötigen einen bestätigten Dateityp und eine gültige Dateigröße als Anhang. Der Kommentarfeed verwendet für das optionale Kanalbild JPEG, PNG oder GIF. Bei externen oder nicht prüfbaren Vorschauen entfällt der Anhang. Andere Vorlagen nutzen weiterhin ihre eigene Ausgabe. Nachweise unter `.local/evidence/gallery-rss-*`. [RSS-2.0-Spezifikation](https://www.rssboard.org/rss-specification)

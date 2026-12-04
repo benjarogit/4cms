@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Abmelden aus dem Galeriemenü
+
+Angemeldete Besucher können die Abmeldebestätigung im Galeriemenü öffnen. Beim Abbrechen bleibt die Sitzung aktiv. Galerie und ACP verlangen einen geschützten Formularversand und führen zur jeweiligen Start- oder Anmeldeseite zurück. Alte ACP-Abmeldelinks öffnen die Bestätigung. Die Online-Liste entfernt die Sitzung des abgemeldeten Browsers und behält andere Sitzungen desselben Kontos. Sitzungscode, Galerie-Route und Vorlagen sowie Dateien der ACP-Anmeldung gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Verlässliche Bild- und Kommentarfeeds
 
 Die RSS-Links auf Startseite, Album und Detailseite übernehmen die gewählte Sprache. Die Feeds verwenden UTF-8-XML, erhalten die bisherigen Beitragskennungen und verlinken Kommentare beim jeweiligen Eintrag und Album. Feedreader erhalten Vorschaudaten für geprüfte lokale Vorschaubilder. Bei externen, fehlenden oder nicht prüfbaren Vorschauen entfällt der Anhang. Bei ausgeblendeter E-Mail-Adresse liefert der Feed den Anzeigenamen separat. Beschreibungen erscheinen als Textzusammenfassung. Ist eine Diskussion unerreichbar, liefert der Feed ein gültiges leeres Dokument. RSS-Route, XML-Ausgabe, gemeinsamen Galeriekontext und Galerievorlagen gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Sign out from gallery navigation
+
+Signed-in visitors can open the sign-out confirmation from the gallery menu. Cancellation keeps their session active. Gallery and ACP sign-out accept a protected POST and return to the corresponding home or sign-in page. Old ACP sign-out links open the confirmation. The online list removes the signed-out browser's session and retains the other sessions of that account. Update the session code, gallery route and templates, and ACP sign-in files together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Reliable image and comment feeds
 
 The RSS links on the gallery home, album and detail pages carry the selected language. The feeds use UTF-8 XML, keep existing item identifiers and point comments back to the exact entry and album. Feed readers receive preview metadata for verified local thumbnails. Remote, missing or unverifiable previews omit the attachment. When an author's email is hidden, the feed carries their display name separately. Descriptions are plain summaries, and an unavailable discussion yields a valid empty feed. Update the RSS route, renderer, gallery context and gallery templates together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

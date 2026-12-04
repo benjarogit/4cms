@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Gallery and ACP sign-out**
+
+The gallery menu gives signed-in users an explicit entry. Its account panel explains the scope and offers cancellation. The existing ACP button uses its own sign-in destination. The linked confirmation and the direct ACP action were exercised separately. The reference workflow comparison remains open.
+
 **Gallery feeds**
 
 The footer and feed discovery advertise the same language-aware URL on the home, album and media detail pages. The feed keeps the current category scope and links back to the matching album, media item or comment. This work covers the existing RSS responses and their entry points. A dedicated subscription view would need comparison with public references.
@@ -352,7 +356,9 @@ The check verifies the archive digest, compares relevant integrated files agains
     ◇ lightbox thumbnail_bit
 ~ login.php  –
     ◇ error fourcms_account user_loginform
-= logout.php  –
+~ logout.php  –
+    ↳ includes/fourcms-gallery-signout.php
+    ◇ error fourcms_account
 ~ member.php  contributorreceipt deletecomment deleteimage editcomment editimage editprofile
     emailuser lostpassword mailform passwordreset profileupdated removecomment removeimage
     sendpassword showprofile updatecomment updateimage updatepassword updateprofile uploadform
@@ -465,9 +471,9 @@ admin/settings.php
   fourcms-gallery-context.php fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php
   fourcms-gallery-lightbox.php fourcms-gallery-mail.php fourcms-gallery-postcard-route.php
   fourcms-gallery-postcards.php fourcms-gallery-profile.php fourcms-gallery-rankings.php
-  fourcms-gallery-rss.php fourcms-gallery-upload.php fourcms-image-deletion.php
-  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
-  fourcms-upload-file-limit.php
+  fourcms-gallery-rss.php fourcms-gallery-signout.php fourcms-gallery-upload.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
+  fourcms-public-search.php fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

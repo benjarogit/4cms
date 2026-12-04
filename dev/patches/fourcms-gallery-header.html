@@ -53,7 +53,7 @@
         </svg>
         <span>4images</span>
       </a>
-      <details class="fourcms-gallery-nav" open>
+      <details class="fourcms-gallery-nav" {fourcms_gallery_nav_initial}>
         <summary>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
             <path class="fourcms-menu-open" d="M3 6h18M3 12h18M3 18h18"/>
@@ -83,6 +83,7 @@
           <a href="{url_top_images}">{lang_top_images}</a>
           {if user_loggedin}<a href="{url_lightbox}">{fourcms_gallery_lightbox_label}</a>{endif user_loggedin}
           {if user_loggedin}<a href="{url_control_panel}">{lang_control_panel}</a>{endif user_loggedin}
+          {if user_loggedin}<a href="{url_logout}">{lang_logout}</a>{endif user_loggedin}
           {if user_loggedout}
           <div class="fourcms-nav-account">
             <a class="fourcms-nav-login" href="{url_login}">{lang_login}</a>
