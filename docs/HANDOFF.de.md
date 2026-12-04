@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Informationshierarchie auf Ranglistenkarten
+
+Im Renderer bleibt die gewählte Kennzahl der erste Eintrag der Definitionsliste. Das Galerie-Stylesheet gibt dieser Zeile und dem Rang-Badge feste Positionen. Im Raster richtet es die Herkunftsangaben unter den Kennzahlen aus und zeigt den Medientyp auf der Vorschau. Der zugängliche Name des Detail-Links enthält den lokalisierten Rang. Liste, Raster und große Vorschau verwenden dieselbe Vorlage. Nachweise unter `.local/evidence/ranking-card-metrics-*`.
+
 Leuchtkasten-Rückmeldung an der Startseitenrubrik
 
 Nur die Startseite berücksichtigt die beiden Rubriken aus dem Kartenformular. Die Berechtigungsprüfung und CSRF-Validierung gelten für den POST. Sein Beleg ist an Zieladresse und Konto gebunden. Ein passender Beleg zeigt die Rückmeldung an der Rubrik statt im Kopfbereich. Ist die Top-Rubrik inzwischen leer, erscheint ihre Rückmeldung bei der Startseitennavigation. Der Sprunganker setzt den Fokus auch ohne JavaScript auf die Meldung. Nachweise unter `.local/evidence/home-card-lightbox-*`.

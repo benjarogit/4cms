@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ranking card hierarchy
+
+The renderer keeps the selected metric first in the definition list. The gallery styles give that row and the rank badge fixed visual positions. The grid aligns attribution below the metrics and overlays the media type on the preview. The rank includes a localized prefix in the detail link's accessible name. The existing list, grid and large preview use the same markup. Evidence under `.local/evidence/ranking-card-metrics-*`.
+
 Lightbox feedback on home shelves
 
 Only the home route accepts the two shelf values from the card form. The POST uses the existing permissions and CSRF validation. Its receipt remains keyed to the exact destination and account. A matched receipt sends the status to the home template and suppresses the generic header message. The popular shelf status stays near the discovery navigation if the shelf has emptied. The fragment focuses the status without JavaScript. Evidence under `.local/evidence/home-card-lightbox-*`.

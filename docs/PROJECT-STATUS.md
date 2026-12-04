@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Ranking card hierarchy · PHP 8.4.28, 8.5.13 and 8.6.0 run the public gallery checks for rankings and detail navigation. Chromium and Firefox verify the accessible rank, primary metric and all three views at 320, 768 and 1280 pixels, plus the download ranking without scripts. The demo navigation test exercises ranked views and sparse lists up to 1440 pixels. Evidence under `.local/evidence/ranking-card-metrics-*`.
+
 - Lightbox feedback on home shelves · PHP 8.4.28, 8.5.13 and 8.6.0 exercise both card actions, receipt scoping and independent single-use notices, with the existing Lightbox permission and feedback flows. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard submission, focus beside the right shelf and no repeated receipt after reload. Firefox runs with scripts disabled. Evidence under `.local/evidence/home-card-lightbox-*`.
 
 - Direct links from home shelves · PHP 8.4.28, 8.5.13 and 8.6.0 check visibility, shelf-specific detail links, the empty popular shelf anchor and add/remove Lightbox redirects. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard navigation between albums and focus on the correct home heading. Firefox runs with scripts disabled. The contributor fixture on PHP 8.5.13 checks the receipt after a medium becomes unavailable. Evidence under `.local/evidence/home-card-origin-*`.

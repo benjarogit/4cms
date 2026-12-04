@@ -2712,7 +2712,7 @@ html:has(.fourcms-search-dialog[open]) {
 
 .fourcms-gallery .fourcms-ranking-detail {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 2rem minmax(0, 1fr);
     align-items: baseline;
     gap: .75rem .625rem;
     color: var(--gallery-ink);
@@ -2735,8 +2735,13 @@ html:has(.fourcms-search-dialog[open]) {
 }
 
 .fourcms-ranking-position {
-    color: var(--gallery-muted);
-    font-size: 1.125rem;
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 1.75rem;
+    border-radius: .375rem;
+    background: var(--gallery-mat);
+    color: var(--gallery-ink);
+    font-size: .9375rem;
     font-weight: 750;
     line-height: 1;
 }
@@ -2744,8 +2749,6 @@ html:has(.fourcms-search-dialog[open]) {
 .fourcms-ranking-card:first-child .fourcms-ranking-position {
     background: var(--gallery-action);
     color: var(--gallery-action-ink);
-    padding: .2em .42em;
-    border-radius: .25rem;
 }
 
 .fourcms-ranking-name {
@@ -2760,8 +2763,7 @@ html:has(.fourcms-search-dialog[open]) {
     margin: 0;
 }
 
-.fourcms-ranking-card dl,
-.fourcms-ranking-card dl > div,
+.fourcms-ranking-values > div,
 .fourcms-ranking-credit {
     display: flex;
     flex-wrap: wrap;
@@ -2771,8 +2773,26 @@ html:has(.fourcms-search-dialog[open]) {
     font-size: .875rem;
 }
 
-.fourcms-ranking-card dl > div {
-    column-gap: .375rem;
+.fourcms-ranking-values {
+    display: grid;
+    align-content: start;
+    gap: .1875rem;
+    min-inline-size: 0;
+}
+
+.fourcms-ranking-values > div {
+    justify-content: space-between;
+    gap: .125rem .375rem;
+}
+
+.fourcms-ranking-values > div:first-child {
+    padding: .25rem .5rem;
+    border-radius: .375rem;
+    background: var(--gallery-mat);
+}
+
+.fourcms-ranking-values > div + div {
+    padding-inline: .5rem;
 }
 
 .fourcms-ranking-card dd {
@@ -2780,8 +2800,9 @@ html:has(.fourcms-search-dialog[open]) {
     font-weight: 700;
 }
 
-.fourcms-ranking-card dl > div:first-child dd {
-    font-size: 1rem;
+.fourcms-ranking-values > div:first-child dd {
+    font-size: 1.0625rem;
+    font-weight: 750;
 }
 
 .fourcms-ranking-credit a {
@@ -2810,6 +2831,23 @@ html:has(.fourcms-search-dialog[open]) {
 
 .fourcms-ranking-grid[data-view="grid"] .fourcms-ranking-card {
     grid-column: auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: stretch;
+}
+
+.fourcms-ranking-grid[data-view="grid"] .fourcms-ranking-detail {
+    position: relative;
+}
+
+.fourcms-ranking-grid[data-view="grid"] .fourcms-gallery-media-kind {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: .375rem;
+    inset-inline-end: .375rem;
+}
+
+.fourcms-ranking-grid[data-view="grid"] .fourcms-ranking-values {
+    min-block-size: 3.75rem;
 }
 
 @container rankings (max-width: 32rem) {

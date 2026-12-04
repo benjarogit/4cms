@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Highlight the rank and selected metric on ranking cards
+
+Each ranking card gives the rank a consistent badge and the selected measure its own row. Screen readers hear the localized rank with the detail link. Grid cards align the metadata below the metrics, and media type badges sit on the preview to leave room for the title. Update the ranking template, ranking renderer and compiled gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Show home-card Lightbox feedback beside the originating shelf
 
 Saving or removing a media item on **Top images** or **New images** returns to a status message beside that shelf and focuses it. Confirmation remains associated with the submitted action and appears once, including when multiple actions are pending. The add confirmation can open the Lightbox directly. Update the home and media-rendering patches, the home template and the Lightbox handler together. [Validation](docs/PROJECT-STATUS.md)

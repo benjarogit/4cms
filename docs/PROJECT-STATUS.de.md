@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Hierarchie auf Ranglistenkarten · PHP 8.4.28, 8.5.13 und 8.6.0 führen die Galerieprüfung einschließlich Ranglisten und Detailnavigation aus. Chromium und Firefox prüfen den zugänglichen Rang, die Hauptkennzahl und alle drei Ansichten bei 320, 768 und 1280 Pixeln sowie die Download-Rangliste ohne JavaScript. Der Demo-Navigationstest deckt die Ranglistenansichten und Listen mit wenigen Einträgen bis 1440 Pixel ab. Nachweise unter `.local/evidence/ranking-card-metrics-*`.
+
 - Leuchtkasten-Rückmeldung auf der Startseite · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen beide Kartenaktionen, die Zuordnung zur Rubrik und unabhängige einmalige Meldungen sowie die vorhandenen Leuchtkasten-Berechtigungen und Rückmeldungen. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen das Absenden per Tastatur, den Fokus an der passenden Rubrik und das Ausbleiben einer Wiederholung nach Neuladen. Firefox läuft ohne JavaScript. Nachweise unter `.local/evidence/home-card-lightbox-*`.
 
 - Direktlinks aus Startseitenrubriken · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Sichtbarkeit, Detailverlinkung je Rubrik, den Sprunganker bei leerer Top-Rubrik und die Weiterleitungen beim Hinzufügen und Entfernen im Leuchtkasten. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Tastaturwechsel zwischen Alben und den Fokus auf der passenden Überschrift. Firefox läuft ohne JavaScript. Der Beitragsablauf auf PHP 8.5.13 prüft den Beleg, nachdem ein Medium unsichtbar geworden ist. Nachweise unter `.local/evidence/home-card-origin-*`.

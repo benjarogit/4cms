@@ -9,13 +9,13 @@ function fourcmsRankingLabels(string $language): array
 {
     $labels = match ($language) {
         'deutsch' => ['Alle Kategorien', 'Anzeigen', 'Rangfolge', 'Aufrufe', 'Bewertung', 'Stimmen', 'Downloads',
-            'Kategorie nicht verfügbar', 'Für diese Auswahl sind keine Bilder verfügbar.', 'Keine vergleichbaren Bewertungen für diese Auswahl.'],
+            'Kategorie nicht verfügbar', 'Für diese Auswahl sind keine Bilder verfügbar.', 'Keine vergleichbaren Bewertungen für diese Auswahl.', 'Rang'],
         'spanish' => ['Todas las categorías', 'Mostrar', 'Clasificación', 'Visitas', 'Puntuación', 'Votos', 'Descargas',
-            'Categoría no disponible', 'No hay imágenes disponibles para esta selección.', 'No hay valoraciones comparables para esta selección.'],
+            'Categoría no disponible', 'No hay imágenes disponibles para esta selección.', 'No hay valoraciones comparables para esta selección.', 'Puesto'],
         default => ['All categories', 'Show', 'Rank by', 'Views', 'Rating', 'Votes', 'Downloads',
-            'Category unavailable', 'No images are available for this selection.', 'No comparable ratings are available for this selection.'],
+            'Category unavailable', 'No images are available for this selection.', 'No comparable ratings are available for this selection.', 'Rank'],
     };
-    return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty', 'rating_empty'], $labels);
+    return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty', 'rating_empty', 'position'], $labels);
 }
 
 function fourcmsRankingAuthor(array $image): string
@@ -87,6 +87,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
         $preview = fourcmsRankingPreview($image);
         $site_template->register_vars([
             'ranking_position' => ++$rank,
+            'ranking_position_label' => $labels['position'],
             'ranking_image' => fourcmsRankingEscape($image['image_name']),
             'ranking_media_kind' => fourcmsGalleryMediaPresentation((string)$image['image_media_file'])['fourcms_gallery_media_kind'],
             'ranking_preview' => fourcmsRankingEscape($preview),

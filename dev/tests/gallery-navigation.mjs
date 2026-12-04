@@ -849,6 +849,23 @@ try {
                 const frames = [...grid.querySelectorAll('.fourcms-gallery-image-frame')];
                 if (view === 'grid' && frames.some(frame => Math.abs(frame.offsetWidth - frame.offsetHeight) > 1)) return false;
                 if (view === 'grid' && [...grid.children].some(card => Math.abs(card.offsetHeight - grid.firstElementChild.offsetHeight) > 1)) return false;
+                if (view === 'grid' && [...grid.children].some(card => {
+                    const kind = card.querySelector('.fourcms-gallery-media-kind');
+                    if (!kind) return false;
+                    const badge = kind.getBoundingClientRect();
+                    const preview = card.querySelector('.fourcms-gallery-image-frame').getBoundingClientRect();
+                    return badge.top < preview.top || badge.bottom > preview.bottom || badge.right > preview.right;
+                })) return false;
+                if ([...grid.children].some(card => {
+                    const rank = card.querySelector('.fourcms-ranking-position');
+                    const values = card.querySelector('.fourcms-ranking-values');
+                    const selected = values.firstElementChild;
+                    return rank.previousElementSibling.textContent.trim() !== 'Rang'
+                        || rank.getBoundingClientRect().width !== 32
+                        || selected.querySelector('dt').textContent !== 'Stimmen'
+                        || parseFloat(getComputedStyle(selected.querySelector('dd')).fontSize) <= parseFloat(getComputedStyle(selected.querySelector('dt')).fontSize)
+                        || values.scrollWidth > values.clientWidth + 1;
+                })) return false;
                 if (!frames.some(frame => {
                     const badge = frame.querySelector('.fourcms-gallery-new');
                     return badge?.offsetParent === frame && badge.textContent.trim();
