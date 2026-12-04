@@ -101,11 +101,15 @@
   </div>
   {endif captcha_upload}
 
-  <div class="fourcms-account-actions flex flex-wrap">
-    <button class="fourcms-account-button fourcms-account-primary" type="submit" name="uploadbutton" value="{lang_submit}">{lang_submit}</button>
-    <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+  <div>
+    <div class="fourcms-account-actions flex flex-wrap">
+      <button class="fourcms-account-button fourcms-account-primary" type="submit" name="uploadbutton" value="{lang_submit}">{lang_submit}</button>
+      <button class="fourcms-account-button" type="reset">{lang_reset}</button>
+    </div>
+    <div role="status" data-fourcms-upload-status="{fourcms_gallery_upload_submitting}"></div>
   </div>
 </form>
+<script defer src="./templates/fourcms-upload-status.js"></script>
 {endif fourcms_gallery_upload_has_categories}
 {ifnot fourcms_gallery_upload_has_categories}
 <p class="fourcms-gallery-message">{fourcms_gallery_upload_no_categories}</p>

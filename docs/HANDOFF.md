@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Submission feedback for image uploads
+
+The ACP batch creation and modern gallery upload load `templates/fourcms-upload-status.js`. It fills the existing status region after native validation accepts a submission. The browser sends the original multipart request. The server still determines the validation result, batch receipt or moderation state. On a return from browser cache, the status region is empty again. The old progress window has no caller in either current form. Evidence under `.local/evidence/upload-status-*`.
+
 PHP runtime overview in the ACP
 
 The `admin/phpinfo.php` entry keeps the original administrator bootstrap. The summary reads only the displayed PHP settings and capability flags. Upload values describe PHP itself. Web-server and gallery limits can apply separately. The existing full native report requires an authenticated administrator, POST, and the session’s CSRF token. It sends a no-store response. Visual checks use only the summary, and raw report tests run in disposable fixture containers without retaining the report body. Evidence uses the `acp-runtime-` prefix under `.local/evidence/`.

@@ -84,6 +84,10 @@ The date keeps its typed format and shows validation beside the affected field. 
 
 The previously reviewed WoltLab ACP category form groups access choices separately. The previously reviewed CrozzTube ACP keeps actions and status attached to the record. In 4cms, the posting and reading fields remain adjacent, with the read requirement described on the posting field. The modern gallery applies the same condition to the editor and save path. The check covers the image-level discussion flag and the public comment feed. A live comparison of these permission controls remains open.
 
+**Image upload · submission and waiting state**
+
+The ACP batch and public gallery place feedback beside their submit actions. Their original form submission leads to the server's receipt or errors. The older ACP popup has no caller in these forms. Earlier ACP reference inspections cover WoltLab's separate upload action and the task-local feedback patterns in CrozzTube. A direct waiting-state comparison in the two ACPs and the public AnkerGames and PortWatch references remains open.
+
 **Media review · from upload receipt to published detail**
 
 The CrozzTube ACP review previously showed record-specific actions in Reports, and the WoltLab ACP media overview separated uploading from the list of existing items. The AnkerGames detail previously showed item context with the available actions. In 4cms, the upload receipt describes the remaining review. The ACP result places the gallery action next to the confirmed record and follows its current visibility. A direct comparison with moderation outcomes in the reference ACPs and an authenticated upload flow in the public references remains open.
@@ -446,7 +450,7 @@ admin/settings.php
   register_activation_none.html
 
 + templates/
-  fourcms-keywords.css fourcms-keywords.js
+  fourcms-keywords.css fourcms-keywords.js fourcms-upload-status.js
 
 = templates/default/ templates/default_full/
   bbcode.html categories.html category_bit.html category_dropdown_form.html comment_bit.html

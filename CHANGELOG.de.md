@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückmeldung beim Absenden von Bildern
+
+Die Stapelanlage im ACP und der Upload der modernen Galerie melden nach der Formularprüfung durch den Browser, dass das Formular übermittelt wird und das Ergebnis folgt. Das Formular verwendet weiterhin seine reguläre Übermittlung, Prüfung und Ergebnisanzeige, auch bei deaktiviertem JavaScript. Bei der Rückkehr über den Browserverlauf verschwindet die Statusmeldung. Upload-Formulare und gemeinsames Skript zusammen aktualisieren. Das Datenbankschema bleibt gleich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### PHP-Umgebung im ACP auf einen Blick
 
 Der PHP-Eintrag öffnet eine responsive Übersicht über die aktive PHP-Version, die Server-Schnittstelle, Speicher- und Uploadgrenzen sowie relevante Erweiterungen. Administratoren können den vollständigen nativen PHP-Bericht bewusst in einem neuen Tab öffnen. Beim normalen Seitenaufruf bleibt es bei der Übersicht. PHP-Einstieg und Laufzeitmodul gemeinsam aktualisieren. Die Datenbankstruktur und PHP-Konfiguration bleiben unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

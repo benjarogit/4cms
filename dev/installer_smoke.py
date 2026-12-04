@@ -681,6 +681,8 @@ def check_public_upload(request, query, site, password, read_only):
                 and 'value="1831"' not in selector[0] and 'value="1833"' not in selector[0]
                 and 'enctype="multipart/form-data"' in page and 'name="remote_thumb_file"' in page
                 and 'data-fourcms-keywords="fourcms-upload-keywords-help"' in page
+                and 'role="status" data-fourcms-upload-status="Submitting the image.' in page
+                and 'templates/fourcms-upload-status.js' in page
                 and 'templates/fourcms-keywords.js' in page,
                 "The upload form did not restrict its picker to authorized destinations.")
         status, hidden, _ = request(form_route + "&cat_id=1833", jar=jar)
@@ -3310,6 +3312,8 @@ def check_published_image_create(request, query, site, read_only, database=None)
         require(status == 200 and "no-store" in cache and all(initial.values())
                 and initial["num_newimages"] == "2" and 'name="file_2"' in form
                 and 'name="remote_thumb_file_2"' in form and '<table' not in form
+                and 'data-fourcms-upload-status="Submitting images.' in form
+                and 'templates/fourcms-upload-status.js' in form
                 and form.count('data-fourcms-keywords="image-edit-image_keywords_') == 2
                 and len(re.findall(r'type="checkbox" id="image-edit-image_(?:active|allow_comments)_[12]"', form)) == 4,
                 "The ACP did not render two modern and protected image forms.")

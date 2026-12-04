@@ -20,6 +20,7 @@ function fourcmsImageCreateViewCopy(): array
             'results' => 'Ergebnis der Stapelanlage', 'reselect' => 'Wähle die lokalen Dateien für die noch offenen Bilder erneut aus.',
             'visibility' => 'Sichtbarkeit', 'optional' => 'optional', 'local_file' => 'Lokale Datei',
             'source' => 'Wähle eine lokale Datei oder gib einen Dateiverweis an.',
+            'submitting' => 'Bilder werden übermittelt. Das Ergebnis erscheint auf der nächsten Seite.',
         ],
         'spanish' => [
             'empty' => 'Crea primero una categoría.',
@@ -30,6 +31,7 @@ function fourcmsImageCreateViewCopy(): array
             'results' => 'Resultado de la carga por lotes', 'reselect' => 'Vuelve a seleccionar los archivos locales de las imágenes pendientes.',
             'visibility' => 'Visibilidad', 'optional' => 'opcional', 'local_file' => 'Archivo local',
             'source' => 'Selecciona un archivo local o indica una referencia a un archivo.',
+            'submitting' => 'Enviando imágenes. El resultado aparecerá en la siguiente página.',
         ],
         default => [
             'empty' => 'Create a category before adding images.',
@@ -40,6 +42,7 @@ function fourcmsImageCreateViewCopy(): array
             'results' => 'Batch results', 'reselect' => 'Select the local files again for the remaining images.',
             'visibility' => 'Visibility', 'optional' => 'optional', 'local_file' => 'Local file',
             'source' => 'Choose a local file or enter a file reference.',
+            'submitting' => 'Submitting images. The result will appear on the next page.',
         ],
     };
 }
@@ -183,6 +186,7 @@ function fourcmsImageCreateRender(
     $overallErrors = $errors[0] ?? [];
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">'
         . '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-create.js') . '"></script>'
+        . '<script defer src="' . $escape(ROOT_PATH . 'templates/fourcms-upload-status.js') . '"></script>'
         . fourcmsAdminKeywordAssets());
     ?>
     <div class="fourcms-image-edit">
@@ -286,12 +290,15 @@ function fourcmsImageCreateRender(
                 <?php foreach ($rows as $number => $values): ?>
                     <?php fourcmsImageCreateRow((int) $number, $values, $categories, $owners, $additional, $errors[$number] ?? []); ?>
                 <?php endforeach; ?>
-                <div class="fourcms-image-edit-actions">
-                    <?php if ($count > 1): ?>
-                        <a class="btn" href="#image-create-batch"><?= $escape($copy['back_to_entries']) ?></a>
-                    <?php endif; ?>
-                    <a class="btn" href="<?= fourcmsImagesHref('images.php?action=modifyimages') ?>"><?= $escape($edit['cancel']) ?></a>
-                    <button class="btn btn-primary" type="submit"><?= $escape($lang['nav_images_add']) ?></button>
+                <div>
+                    <div class="fourcms-image-edit-actions">
+                        <?php if ($count > 1): ?>
+                            <a class="btn" href="#image-create-batch"><?= $escape($copy['back_to_entries']) ?></a>
+                        <?php endif; ?>
+                        <a class="btn" href="<?= fourcmsImagesHref('images.php?action=modifyimages') ?>"><?= $escape($edit['cancel']) ?></a>
+                        <button class="btn btn-primary" type="submit"><?= $escape($lang['nav_images_add']) ?></button>
+                    </div>
+                    <div role="status" class="text-secondary" data-fourcms-upload-status="<?= $escape($copy['submitting']) ?>"></div>
                 </div>
             </form>
         <?php endif; ?>

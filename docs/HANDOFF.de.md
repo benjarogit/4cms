@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückmeldung beim Absenden von Bildern
+
+Die Stapelanlage im ACP und der Upload der modernen Galerie laden `templates/fourcms-upload-status.js`. Das Skript befüllt die vorhandene Statusregion, sobald die Formularprüfung des Browsers das Absenden zulässt. Der Browser übermittelt die ursprüngliche Multipart-Anfrage. Der Server bestimmt weiterhin das Prüfergebnis, den Stapelbeleg oder den Moderationsstatus. Bei der Rückkehr aus dem Browsercache ist die Statusregion wieder leer. Beide heutigen Formulare haben keinen Aufruf des alten Fortschrittsfensters. Nachweise unter `.local/evidence/upload-status-*`.
+
 PHP-Umgebung im ACP
 
 Der Einstieg über `admin/phpinfo.php` verwendet weiterhin die bestehende ACP-Anmeldung. Die Übersicht liest nur die angezeigten PHP-Einstellungen und Funktionsmerkmale. Uploadwerte beschreiben PHP selbst. Webserver und Galerie können weitere Grenzen setzen. Der vollständige native Bericht erfordert eine Administratorsitzung, einen POST und den CSRF-Token der Sitzung. Die Antwort darf nicht zwischengespeichert werden. Browseraufnahmen zeigen nur die Übersicht. Tests des Rohberichts laufen in temporären Testcontainern und speichern dessen Inhalt nicht. Nachweise unter `.local/evidence/` beginnen mit `acp-runtime-`.

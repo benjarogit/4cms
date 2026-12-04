@@ -84,6 +84,10 @@ Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen F
 
 Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
 
+**Bilder hochladen · Absenden und Warten**
+
+Stapel im ACP und Upload in der Galerie zeigen die Rückmeldung bei der Absendeaktion. Die bestehende Formularübermittlung führt zum serverseitigen Beleg oder zu den Fehlerhinweisen. Beide Formulare rufen das alte ACP-Fortschrittsfenster nicht auf. Frühere Vergleiche der ACPs erfassten WoltLabs eigenständige Upload-Aktion und aufgabenbezogene Rückmeldungen in CrozzTube. Der direkte Vergleich des Wartestatus in beiden ACPs und den öffentlichen Referenzen AnkerGames und PortWatch ist offen.
+
 **Medienfreigabe · von der Upload-Bestätigung zur veröffentlichten Detailseite**
 
 Im zuvor betrachteten CrozzTube-ACP lagen Aktionen in „Reports“ am Eintrag. Die Medienübersicht im WoltLab-ACP trennte den Upload vom vorhandenen Bestand. Die zuvor betrachtete AnkerGames-Detailseite zeigte den Kontext und die verfügbaren Aktionen am Eintrag. In 4cms beschreibt die Upload-Bestätigung die ausstehende Prüfung. Das ACP zeigt den Galerielink beim bestätigten Eintrag und berücksichtigt dessen aktuelle Sichtbarkeit. Der direkte Vergleich mit Freigabeergebnissen in den Referenz-ACPs und einem angemeldeten Upload-Ablauf in den öffentlichen Referenzen steht aus.
@@ -446,7 +450,7 @@ admin/settings.php
   register_activation_none.html
 
 + templates/
-  fourcms-keywords.css fourcms-keywords.js
+  fourcms-keywords.css fourcms-keywords.js fourcms-upload-status.js
 
 = templates/default/ templates/default_full/
   bbcode.html categories.html category_bit.html category_dropdown_form.html comment_bit.html

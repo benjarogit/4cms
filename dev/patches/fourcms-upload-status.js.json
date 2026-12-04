@@ -1,0 +1,6 @@
+{
+  "path": "templates/fourcms-upload-status.js",
+  "after": "4b3dc36687922dc266e094c7c70c584b03aa4714c0f312ba1200a6b9404b282b",
+  "source": "fourcms-upload-status.js",
+  "createIfMissing": true
+}

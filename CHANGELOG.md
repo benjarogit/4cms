@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Submission feedback for image uploads
+
+The ACP image batch and the modern gallery upload show an inline status after browser validation. The status announces that the form is being sent and that the result will follow. The form keeps its ordinary submission, validation and receipt, including when JavaScript is disabled. Returning through browser history clears the live status. Update the upload forms and shared script together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### PHP runtime overview in the ACP
 
 The PHP entry opens a responsive overview of the active PHP version, server interface, memory and upload settings, and relevant extensions. The full native PHP report remains available through an explicit administrator action and opens in a new tab. Looking up the overview or following a link does not open the raw diagnostics. Update the PHP entry patch and runtime module together. No schema or PHP configuration changes are required. [Verification](docs/PROJECT-STATUS.md)
