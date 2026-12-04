@@ -1455,6 +1455,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             < home.index('id="fourcms-gallery-account"')
             and "thumbnails/1811/harbour.png" in home and "details.php?image_id=1811" in home,
             "The public spotlight, image grid, category grid or account area did not preserve the expected content and order.")
+    original_credit = re.compile(r'<p id="copyright"[^>]*>\s*Powered by <b>4images</b> 1\.11\b.*?'
+                                 r'Copyright &copy; 2002-\d{4} <a href="http://www\.4homepages\.de"[^>]*>4homepages\.de</a>', re.S)
     for path in ("/categories.php?cat_id=1811", "/details.php?image_id=1811", "/search.php", "/top.php"):
         status, page, _ = request(path, jar="/tmp/modern-gallery.cookies")
         require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', page) and 'id="copyright"' in page,
@@ -1464,7 +1466,10 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 and 'Hidden inlet' not in footer and 'Behind closed inlet' not in footer,
                 f"The footer lost visible roots or included a hidden branch on {path}.")
         require(page.count('id="fourcms-gallery-start"') == 1 and 'href="#fourcms-gallery-start"' in footer
-                and 'Unofficial community extension for 4images' in footer and 'id="copyright"' in footer
+                and 'Unofficial community extension for 4images' in footer
+                and original_credit.search(footer)
+                and '<p><strong>4cms</strong> · Development build</p>' in footer
+                and '<p>Copyright © 2026 Sunny C.</p>' in footer
                 and all(target in footer for target in ('index.php', 'search_new_images=1', 'top.php', 'Advanced search')),
                 f"The gallery footer lost navigation or attribution on {path}.")
     category_route = "/categories.php?cat_id=1811"
@@ -1774,6 +1779,20 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(status == 200 and '<html lang="es"' in spanish
             and re.search(r'class="fourcms-gallery-brand [^"]*" href="[^"]*index\.php\?[^"]*l=spanish', spanish),
             "The gallery did not expose or preserve the selected language on its home link.")
+    for locale, build in (("deutsch", "Entwicklungsversion"), ("spanish", "Versión de desarrollo")):
+        status, localized, _ = request("/?l=" + locale, jar="/tmp/footer-gallery.cookies")
+        status_admin, signin, _ = request("/admin/index.php?l=" + locale, jar="/tmp/footer-admin.cookies")
+        signin_footer = re.search(r'<footer class="fourcms-acp-footer">(.*?)</footer>', signin, re.S)
+        require(status == status_admin == 200 and f'<p><strong>4cms</strong> · {build}</p>' in localized
+                and signin_footer and f'<span><strong>4cms</strong> · {build}</span>' in signin_footer[1]
+                and '<span>4images 1.11</span>' in signin_footer[1]
+                and 'Copyright © 2026 Sunny C.' in signin_footer[1],
+                f"The {locale} development marker or underlying product version did not render.")
+    status_admin, admin_home, _ = request("/admin/home.php")
+    admin_footer = re.search(r'<footer class="fourcms-acp-footer">(.*?)</footer>', admin_home, re.S)
+    require(status_admin == 200 and admin_footer and '<strong>4cms</strong> · Development build' in admin_footer[1]
+            and 'Copyright © 2026 Sunny C.' in admin_footer[1] and '<span>4images 1.11</span>' in admin_footer[1],
+            "The signed-in ACP did not distinguish the suite credit from the underlying product.")
     for route, expected in (("uploadform&cat_id=1811", 403), ("editprofile", 200)):
         status, error, _ = request("/member.php?action=" + route + "&l=deutsch", jar="/tmp/gallery-error.cookies")
         require(status == expected and '<title>Fehler · ' in error and '<h1>Fehler</h1>' in error and 'erforderlichen Rechte' in error
@@ -1789,7 +1808,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     check_public_breadcrumbs(request, query)
     query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
     status, alternate, _ = request("/", jar="/tmp/gallery-alternate-theme.cookies")
-    require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,
+    require(status == 200 and 'fourcms-gallery.css' not in alternate and original_credit.search(alternate)
+            and 'fourcms-footer-suite' not in alternate and 'Copyright © 2026 Sunny C.' not in alternate,
             "The alternate installed template did not keep its own assets.")
     status, alternate_top, _ = request("/top.php", jar="/tmp/gallery-alternate-theme.cookies")
     require(status == 200 and 'class="fourcms-ranking-grid"' not in alternate_top

@@ -1,0 +1,6 @@
+{
+  "path": "includes/fourcms-product.php",
+  "after": "3330d2cf0223e846030e8c45bd67b3392f110fa71e6c044571ef539d41a25c57",
+  "source": "fourcms-product.php",
+  "createIfMissing": true
+}

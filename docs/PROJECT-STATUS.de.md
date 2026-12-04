@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- 4cms-Produktangaben im Footer · Chromium und Firefox prüften die übersetzte Entwicklungskennzeichnung und das Copyright für Sunny C. in Galerie und ACP von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften beide Hinweise, das ACP mit und ohne Anmeldung sowie den ursprünglichen Hinweis klassischer Vorlagen. Nachweise in `.local/evidence/footer-identity-{chromium,firefox}-run2.log` und `footer-identity-php{84,85,86}-run2.log`.
+
 - Slider-Steuerung · Chromium und Firefox prüften mittige Pfeile, die ausgewählte Vorschau und den unabhängigen Tastaturfokus. Bei 918 Pixeln umfasste der Test auch erzwungene Farben. Die öffentliche Galerieprüfung bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. Nachweise in `.local/evidence/spotlight-controls-{chromium,firefox}-verified.log` und `spotlight-controls-php{84,85,86}.log`.
 
 - ACP-Navigationspfade und Navigationseinstellungen · Chromium und Firefox prüften Kategoriehierarchie, Rückwege, Einstellungen und Bilddetails von 320 bis 1440 Pixeln. Das Trennzeichenfeld fehlt im Navigationsformular und in der Einstellungssuche. HTTP-Prüfungen auf PHP 8.4.28, 8.5.13 und 8.6.0 lehnen eine veraltete Anfrage ab und prüfen das Speichern der verbleibenden Seitennavigation. Browser-Nachweise in `.local/evidence/acp-breadcrumbs-{chromium,firefox}-run2.log`. HTTP-Nachweise in `acp-breadcrumbs-php{84,85,86}-run2.log`.

@@ -6,6 +6,7 @@ if (!defined('IN_CP')) {
 }
 
 require_once __DIR__ . '/fourcms-admin-settings.php';
+require_once ROOT_PATH . 'includes/fourcms-product.php';
 
 function fourcmsAdminEscape(string $text): string
 {
@@ -300,5 +301,16 @@ function fourcmsAdminOpen(?array $page = null): void
 
 function fourcmsAdminClose(): void
 {
-    echo '</main><footer class="fourcms-acp-footer">4images ', fourcmsAdminEscape(SCRIPT_VERSION), '</footer></div>';
+    global $config;
+    ?>
+    </main>
+    <footer class="fourcms-acp-footer">
+        <div>
+            <span><strong>4cms</strong> · <?= fourcmsAdminEscape(fourcmsBuildLabel($config['language_dir'] ?? '')) ?></span>
+            <div><?= fourcmsAdminEscape(fourcmsCopyrightNotice()) ?></div>
+        </div>
+        <span>4images <?= fourcmsAdminEscape(SCRIPT_VERSION) ?></span>
+    </footer>
+</div>
+<?php
 }

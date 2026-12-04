@@ -6,6 +6,7 @@ if (!defined('ROOT_PATH') || !isset($site_template)) {
 }
 require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';
 require_once ROOT_PATH . 'includes/fourcms-gallery-account.php';
+require_once ROOT_PATH . 'includes/fourcms-product.php';
 $site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);
 $site_template->register_vars([
     // The template engine keeps conditional content for unregistered variables.
@@ -20,6 +21,8 @@ $site_template->register_vars([
     'fourcms_mail_label' => rtrim($lang['email'], ': '),
     'fourcms_homepage_label' => rtrim($lang['homepage'], ': '),
     'fourcms_gallery_home_label' => fourcmsLightboxLabels($config['language_dir'])[1],
+    'fourcms_build_label' => fourcmsBuildLabel($config['language_dir']),
+    'fourcms_copyright_notice' => fourcmsCopyrightNotice(),
     'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
     'fourcms_gallery_login_destination' => htmlspecialchars(
         $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),

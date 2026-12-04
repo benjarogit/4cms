@@ -1907,9 +1907,18 @@ html:has(.fourcms-search-dialog[open]) {
 }
 
 .fourcms-footer-credits {
+    align-items: start;
     padding-block-start: 1rem;
     border-block-start: 1px solid var(--gallery-rule);
     gap: .75rem 1.25rem;
+}
+
+.fourcms-footer-suite {
+    min-width: 0;
+}
+
+.fourcms-footer-suite strong {
+    color: var(--gallery-ink);
 }
 
 #fourcms-gallery-start {

@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+4cms development label in the footers
+
+The gallery footer and ACP, including sign-in, show the localized 4cms development label and the owner-approved copyright for Sunny C. The gallery keeps the original 4images credit and copyright. The 4images version is separately visible in both surfaces. Install the shared product label with the shell, context and footer template. An official release number is assigned when publication is approved.
+
+Browser evidence · `.local/evidence/footer-identity-{chromium,firefox}-run2.log`. The ACP sign-in and public gallery render without script.
+
 Spotlight navigation icons and active preview
 
 The Previous and Next chevrons use the existing localized button names and keep the full button as a hit target. A selected artwork preview has a tint and marker. The focus ring follows the keyboard target, and the marker uses a system colour in forced-colour mode. The script-free home still links the initial preview. Update the home template and gallery stylesheet together.

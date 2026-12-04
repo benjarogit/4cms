@@ -252,6 +252,8 @@
     "dev/patches/fourcms-image-review.php.json": "patch-manifest",
     "dev/patches/fourcms-image-storage.php": "suite-component",
     "dev/patches/fourcms-image-storage.php.json": "patch-manifest",
+    "dev/patches/fourcms-product.php": "suite-component",
+    "dev/patches/fourcms-product.php.json": "patch-manifest",
     "dev/patches/fourcms-public-search.php": "suite-component",
     "dev/patches/fourcms-public-search.php.json": "patch-manifest",
     "dev/patches/fourcms-setup-storage.php": "suite-component",

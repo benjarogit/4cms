@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+4cms-Entwicklungsversion in den Fußzeilen
+
+Die Galerie und das ACP einschließlich Anmeldung zeigen die übersetzte 4cms-Entwicklungskennzeichnung und den freigegebenen Copyright-Hinweis für Sunny C. In der Galerie bleibt der Originalhinweis von 4images samt Copyright erhalten. Die 4images-Version steht in beiden Bereichen separat. Die gemeinsame Produktkennzeichnung zusammen mit Verwaltung, Galeriekontext und Fußzeilenvorlage installieren. Eine eigene Versionsnummer wird bei der Freigabe zur Veröffentlichung vergeben.
+
+Browser-Nachweise · `.local/evidence/footer-identity-{chromium,firefox}-run2.log`. ACP-Anmeldung und Galerie werden serverseitig gerendert.
+
 Pfeile und aktive Vorschau im Startseiten-Slider
 
 Die Pfeile verwenden die vorhandenen übersetzten Schaltflächennamen. Die gesamte Schaltfläche bleibt anklickbar. Die ausgewählte Bildvorschau hat eine dezente Fläche und eine Markierung. Der Fokusrahmen folgt der Tastatur. Bei erzwungenen Farben verwendet die Markierung eine Systemfarbe. Ohne Skripte führt die anfängliche Vorschau weiterhin zum Bild. Startseitenvorlage und Galerie-Stylesheet gemeinsam aktualisieren.

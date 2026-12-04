@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### 4cms-Entwicklungsversion in den Fußzeilen
+
+Galerie und Verwaltung kennzeichnen 4cms als Entwicklungsversion und zeigen den eigenen Copyright-Hinweis für Sunny C. Die Angabe steht getrennt von der installierten 4images-Version. Die Galerie behält den Originalhinweis und das Copyright von 4images. Die gemeinsame Kennzeichnung ist auf Deutsch, Englisch und Spanisch verfügbar und wird mit beiden Fußzeilen installiert. Die Datenbank braucht keine Änderung.
+
 ### Pfeile und aktive Vorschau im Startseiten-Slider
 
 „Vorheriges Bild“ und „Nächstes Bild“ verwenden mittig ausgerichtete Pfeil-Icons mit übersetzten Beschriftungen. Auf breiten Bildschirmen markieren eine dezente Hintergrundfläche und ein kurzer Strich die aktive Vorschau. Der Tastaturfokus hat einen eigenen Ring. Die Auswahlmarkierung bleibt auch im Modus für erzwungene Farben sichtbar. Die kompakte Ansicht behält ihre Positionspunkte.

@@ -94,6 +94,10 @@ The AnkerGames game detail provides nearby content actions with distinct labels.
 
 AnkerGames collections link to individual media details. The game detail places its catalogue path above the title. PortWatch’s project documentation puts the most important status first on its leaderboard cards. The PortWatch live page and the open browser tabs were unavailable for this check. In 4cms the detail page shows the ranking return above the breadcrumb. It restores the metric and filter on the direct list-to-detail route. The direct return after saving a comment now retains the validated ranking metric and album. The authenticated reference submission paths remain unverified. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
 
+**Gallery and ACP · product identification in the footer**
+
+The supplied AnkerGames home screenshot places site credits after navigation. In 4cms, the public credit for the 4images base and the suite’s development label and copyright occupy separate blocks. The ACP uses the same translated label and shows the installed 4images version beside it. Direct verification of footer versions in CrozzTube and WoltLab administration remains open.
+
 **Gallery navigation · automatic breadcrumbs**
 
 The observed AnkerGames detail puts the catalogue path immediately above the content. The PortWatch project documentation puts the active context alongside the item it describes. In 4cms, the breadcrumb links visible ancestors and identifies the current page. Results, rankings and saved items keep their validated return paths, while category-scoped uploads keep the album links. The separator is part of the gallery style and the path wraps on narrow screens. Direct comparisons for signed-in account and error states remain open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
@@ -344,7 +348,7 @@ admin/settings.php
   fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php fourcms-gallery-lightbox.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
-  fourcms-image-deletion.php fourcms-image-storage.php fourcms-public-search.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-product.php fourcms-public-search.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

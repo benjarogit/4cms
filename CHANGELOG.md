@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### 4cms development label in the footers
+
+The gallery and administration identify the suite as a development build and display Sunny C.’s 4cms copyright. Their displays distinguish the suite from the installed 4images version, and the gallery preserves the original 4images credit and copyright. The shared label is available in English, German and Spanish. The integration installs it with both footers. No database changes are required.
+
 ### Spotlight navigation icons and active preview
 
 Previous and Next use centred chevrons with localized button names. On wide screens a subtle background and a short marker identify the active preview. Keyboard focus has its own ring, and the marker remains visible in forced-colour mode. Compact previews keep their existing position indicators.

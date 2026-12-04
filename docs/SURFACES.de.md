@@ -102,6 +102,10 @@ Die Spielseite bei AnkerGames beschriftet die Aktionen direkt beim Inhalt. Die P
 
 Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den Katalogpfad über dem Titel. Laut PortWatch-Projektdokumentation steht der wichtigste Status auf den Ranglistenkarten zuerst. Die Live-Seite von PortWatch und die geöffneten Browser-Tabs waren bei dieser Prüfung nicht erreichbar. In 4cms steht der Rücklink zur konkreten Rangliste über dem Navigationspfad. Beim direkten Weg über die Rangliste bleiben Rangfolge und Filter erhalten. Nach dem Speichern eines Kommentars bleiben die geprüfte Rangfolge und das Album im Rücklink erhalten. Die angemeldeten Abläufe zum Speichern eines Kommentars bei den Referenzen bleiben ungeprüft. [AnkerGames-Sammlung](https://ankergames.net/collection/subnautica-series) · [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
 
+**Galerie und ACP · Produktangaben in der Fußzeile**
+
+Der bereitgestellte Screenshot von AnkerGames zeigt die Angaben zur Website nach der Navigation. In der 4cms-Galerie stehen der Hinweis zur 4images-Basis und die Angaben zur 4cms-Entwicklungsversion samt Copyright in getrennten Blöcken. Das ACP verwendet dieselbe Übersetzung und nennt daneben die installierte 4images-Version. Ein direkter Vergleich der Versionsangaben in den Fußzeilen von CrozzTube und WoltLab steht noch aus.
+
 **Galerienavigation · automatische Navigationspfade**
 
 Die betrachtete AnkerGames-Detailseite zeigt den Katalogpfad unmittelbar über dem Inhalt. Laut PortWatch-Projektdokumentation steht der aktuelle Kontext beim jeweiligen Eintrag. In 4cms verlinkt der Navigationspfad erreichbare Oberseiten und markiert die aktuelle Seite. Suche, Ranglisten und Leuchtkasten behalten ihre geprüften Rückwege. Beim Upload aus einem Album bleiben die Albumlinks sichtbar. Der Trenner ist Teil des Galerie-Designs. Auf schmalen Bildschirmen bricht der Pfad um. Direkte Vergleiche für angemeldete Kontoseiten und Fehlerzustände bleiben offen. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
@@ -344,7 +348,7 @@ admin/settings.php
   fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php fourcms-gallery-lightbox.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
-  fourcms-image-deletion.php fourcms-image-storage.php fourcms-public-search.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-product.php fourcms-public-search.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php
