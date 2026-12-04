@@ -125,6 +125,38 @@
         disclosure.replaceWith(trigger);
     }
 
+    function enableAlbumBranches(tree) {
+        const language = root.lang.toLowerCase().split("-")[0];
+        const label = language === "de" ? "Unteralben von" : language === "es" ? "Subálbumes de" : "Subalbums of";
+        // Index the original paths first. Reuse the server link so its URL,
+        // current-page marker and permission scope survive the layout change.
+        for (const branch of tree.querySelectorAll("details.fourcms-gallery-category-branch")) {
+            const toggle = branch.querySelector(":scope > summary");
+            const row = branch.querySelector(":scope > ul > li:first-child");
+            const link = row?.querySelector(":scope > a");
+            if (!toggle || !link) continue;
+            const name = toggle.textContent.trim();
+            link.textContent = name;
+            link.removeAttribute("aria-label");
+            branch.before(link);
+            row.remove();
+            const caption = document.createElement("span");
+            caption.textContent = label + " " + name;
+            toggle.replaceChildren(caption);
+            toggle.title = caption.textContent;
+            branch.parentElement.classList.add("fourcms-album-parent");
+        }
+        tree.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+            const branch = event.target.closest(".fourcms-album-parent")
+                ?.querySelector(":scope > details[open]") || event.target.closest(".fourcms-gallery-category-branch[open]");
+            if (!branch) return;
+            event.preventDefault();
+            branch.open = false;
+            branch.querySelector("summary").focus();
+        });
+    }
+
     function enableAlbumFilter(panel, entries) {
         const filter = panel?.querySelector(".fourcms-album-filter");
         const tree = panel?.querySelector(".fourcms-gallery-category-tree");
@@ -559,6 +591,7 @@
         const panel = document.querySelector(".fourcms-gallery-category-panel");
         const tree = panel?.querySelector(".fourcms-gallery-category-tree");
         const entries = tree ? albumEntries(tree) : [];
+        if (tree) enableAlbumBranches(tree);
         enableSearchDialog(entries);
         enableAlbumFilter(panel, entries);
         const disclosures = [...document.querySelectorAll(".fourcms-gallery-header-search, .fourcms-gallery-category-nav")];

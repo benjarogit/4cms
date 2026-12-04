@@ -368,7 +368,7 @@ html.dark .fourcms-gallery {
     width: .4375rem;
     height: .4375rem;
     margin-inline-start: auto;
-    border-inline-end: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
     border-block-end: 1.5px solid currentColor;
     transform: translateY(-.1rem) rotate(45deg);
 }
@@ -465,6 +465,43 @@ html.dark .fourcms-gallery {
 
 .fourcms-gallery-category-tree a {
     overflow-wrap: anywhere;
+}
+
+.fourcms-gallery-category-tree .fourcms-album-parent {
+    position: relative;
+}
+
+.fourcms-gallery-category-tree .fourcms-album-parent > a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-inline-end: 3rem;
+}
+
+.fourcms-album-parent > details > summary {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+}
+
+.fourcms-album-parent > details > summary::after {
+    margin-inline-start: 0;
+}
+
+.fourcms-album-parent > details > summary > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.fourcms-gallery-category-tree ul ul ul {
+    margin-inline-start: 0;
+    padding-inline-start: .25rem;
 }
 
 .fourcms-gallery-header-tools {

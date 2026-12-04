@@ -84,6 +84,9 @@ try {
             query.value = value;
             query.dispatchEvent(new Event('input', { bubbles: true }));
         };
+        const parentAlbum = [...tree.querySelectorAll('a')].find(a => a.textContent === 'Stadt und Wege');
+        const outerBranch = parentAlbum.nextElementSibling;
+        const innerBranch = outerBranch.querySelector('details');
         const originalRows = [...tree.children];
         const bounds = node => node.getBoundingClientRect();
     `);
@@ -219,6 +222,22 @@ try {
         await expect("!searchDialog.open && document.activeElement === search");
         await evaluate("if (!menu.open) toggle.click(); category.click()");
         await expect("albums.open && !filter.hidden");
+        await expect(`!outerBranch.open && bounds(parentAlbum).width > 0
+            && bounds(parentAlbum).right <= bounds(outerBranch.firstElementChild).left
+            && bounds(outerBranch.firstElementChild).width >= 44
+            && outerBranch.firstElementChild.textContent === 'Unteralben von Stadt und Wege'`);
+        for (const branch of ["outerBranch", "innerBranch"]) {
+            await evaluate(branch + ".firstElementChild.focus()");
+            for (const type of ["keyDown", "keyUp"]) {
+                await page("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: type === "keyDown" ? "\r" : "" });
+            }
+            await expect(branch + ".open");
+        }
+        await evaluate("innerBranch.querySelector('a').focus()");
+        await escape();
+        await expect("!innerBranch.open && outerBranch.open && document.activeElement === innerBranch.firstElementChild");
+        await escape();
+        await expect("!outerBranch.open && albums.open && document.activeElement === outerBranch.firstElementChild");
         await evaluate("findAlbum('PASSSTRASSEN stadt')");
         await expect(`matches.childElementCount === 1 && !bounds(tree).width
             && matches.querySelector('small').textContent === 'Stadt und Wege › Fernwege'
