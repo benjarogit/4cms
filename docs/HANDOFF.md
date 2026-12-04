@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Images and pending reviews in the ACP category tree · `d71d181` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/tree-{run2,write1}-{84,85,86}.txt`, `tree-{browser,cross,cli,distribution,upgrade}.txt`
+
+Run `python3 -B dev/tests/category_filter.py` for tree interactions. HTTP tests in `dev/installer_smoke.py` follow both links. Measure query time on large collections before release.
+
 Artwork grids and full previews · `919e321` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/layout-run2-{84,85,86}.txt`, `layout-{nav,cross,albums,cli,distribution,upgrade}.txt`
 
 Run `node dev/tests/gallery-navigation.mjs --discussion` and `python3 -B dev/tests/category_layout.py`. Include the signed-in Lightbox in physical touch and screen reader checks before release.

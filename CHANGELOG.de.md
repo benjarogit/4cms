@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder und offene Freigaben im ACP-Kategoriebaum
+
+`d71d181`
+
+Die Bildzahl öffnet die Bildverwaltung für genau diese Kategorie. Sie enthält auch inaktive Bilder und weist deren Anzahl separat aus. Ein eigener Link führt bei offenen Uploads direkt zur gefilterten Freigabe. Beide Links funktionieren ohne JavaScript. Fehlt die gewählte Kategorie in der Auswahlliste der Freigabe, bleibt ihre ID ausgewählt.
+
+Der neue Filter lässt sich mit Name, Pfad oder ID kombinieren. Er findet Kategorien ohne eigene Bilder und Uploads, mit inaktiven Bildern, mit offenen Freigaben oder mit einer eigenen Einschränkung der Kategorieansicht. Die Zahlen in der Auswahl gelten für den gesamten Baum. Die Trefferzahl berücksichtigt zusätzlich den Suchtext. Übergeordnete Kategorien bleiben zur Orientierung sichtbar. Zurücksetzen stellt die zuvor aufgeklappten Zweige wieder her.
+
+Die Zählung berücksichtigt nur direkt zugeordnete Einträge. Eine Kategorie ohne eigene Bilder kann gefüllte Unterkategorien haben. Der Sichtbarkeitsfilter prüft die lokale Einstellung. Er berechnet keine effektiven Benutzerrechte. Die Übersicht liest beide Bildtabellen in einer gemeinsamen gruppierten Abfrage. Beim Öffnen eines Links kann sich der Bestand inzwischen geändert haben.
+
+Beim Update Kategorieverwaltung, Ansicht, CSS, JavaScript und Freigabeliste gemeinsam übernehmen. Keine Änderung an Datenbankschema, Medien oder Rechten. Die HTTP-Tests prüfen Zählung und Linkziele unter PHP 8.4.28, 8.5.13 und 8.6.0. Chromium und Firefox prüften die Filter mit Beispieldaten bei vier Breiten von 320 bis 1200 CSS-Pixeln in Hell und Dunkel. Prüfungen mit Screenreader, echten Touchgeräten und großen produktionsnahen Beständen stehen aus.
+
 ### Bildraster und vollständige Vorschauen
 
 `919e321`

@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Images and pending reviews in the ACP category tree
+
+`d71d181`
+
+The image count opens image management for that category. It includes inactive images and shows their subtotal. A separate link opens the filtered review queue when uploads are pending. Both links work without JavaScript. If the selected category is absent from the review dropdown, its numeric ID remains selected.
+
+Combine the new filter with a name, path or ID. Find categories with no direct images or uploads, inactive images, pending reviews or a local restriction on category visibility. Option counts cover the whole tree. The result count also accounts for the search text. Ancestors remain visible for context. Reset restores previously expanded branches.
+
+Counts cover direct assignments only. A category with no images of its own can have populated children. The visibility filter checks the local setting and does not calculate effective user permissions. The listing reads both image tables in one grouped statement. Counts can change between loading the tree and following a link.
+
+Update category management, its view, CSS, JavaScript and the review queue together. No schema, media or permission changes are needed. HTTP tests cover counts and link destinations on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox exercised fixture filters at four widths from 320 to 1200 CSS pixels in light and dark modes. Screen readers, physical touch devices and production-scale collections still need verification.
+
 ### Artwork grids and full previews
 
 `919e321`

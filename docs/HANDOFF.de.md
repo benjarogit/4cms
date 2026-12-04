@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bilder und offene Freigaben im ACP-Kategoriebaum · `d71d181` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/tree-{run2,write1}-{84,85,86}.txt`, `tree-{browser,cross,cli,distribution,upgrade}.txt`
+
+Mit `python3 -B dev/tests/category_filter.py` den Baum prüfen. Die HTTP-Tests in `dev/installer_smoke.py` folgen beiden Links. Vor Freigabe die Abfragezeit bei großen Beständen messen.
+
 Bildraster und vollständige Vorschauen · `919e321` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/layout-run2-{84,85,86}.txt`, `layout-{nav,cross,albums,cli,distribution,upgrade}.txt`
 
 Mit `node dev/tests/gallery-navigation.mjs --discussion` und `python3 -B dev/tests/category_layout.py` prüfen. Vor Freigabe auch die angemeldete Lightbox auf Touchgeräten und mit Screenreader testen.
