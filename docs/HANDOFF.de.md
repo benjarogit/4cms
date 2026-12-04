@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Rückweg zum Leuchtkasten
+
+Die Mediendetailseite verlinkt auf den eigenen Leuchtkasten des angemeldeten Kontos und behält die beim Einstieg verwendete Seitengröße bei. Der Leuchtkasten begrenzt eine veraltete Seitennummer auf die letzte verfügbare Seite. Nach dem Entfernen aus der Detailseite bleibt der Rückweg erhalten. Ein leerer Leuchtkasten zeigt keine Albumnachbarn als gespeicherte Medien. Bewertung und Kommentar behalten die Herkunft, und das Entfernen trägt sie durch die Weiterleitung. Die Suche nutzt dieselbe serverseitige Prüfung der Seitengröße.
+
+Die Galerieprüfung lief auf PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Anwendungsverzeichnis und auf PHP 8.5.13 mit schreibbarem Anwendungsverzeichnis. PHP-Nachweise unter `.local/evidence/gallery-lightbox-return-php{84,85,86}-verified.log`. Browser-Nachweise unter `.local/evidence/gallery-lightbox-return-{chromium,firefox}.log`. Screenreader und echte Touchgeräte bleiben offen.
+
 Rückweg zur Suche und zu neuen Bildern
 
 Die Mediendetailseite zeigt je nach Herkunft den Rücklink zur Suche oder zu „Neue Bilder“. Trefferlinks enthalten eine interne Kennung der aktuellen Suche in der Sitzung sowie Seite und Seitengröße. Die aktuellen Berechtigungen bestimmen weiterhin die Treffer. Nach einer neuen Suche führen alte Blätter- und Rücklinks mit einem Hinweis zum leeren Suchformular. Detailseiten mit abgelaufener Kennung nutzen den Albumkontext. Kommentare und Bewertungen verwenden dasselbe Formularziel der Detailseite.

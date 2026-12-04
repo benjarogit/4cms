@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zum Leuchtkasten · Chromium und Firefox prüften Tastaturbedienung, die ursprüngliche Seitengröße und das Formular zum Entfernen bei 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 deckten Navigation, eine Bewertung, die letzte verfügbare Seite und die leere Merkliste ab. Nachweise unter `.local/evidence/gallery-lightbox-return-*`.
+
 - Rückweg zur Suche und zu neuen Bildern · Chromium und Firefox prüften Herkunftsseite und Seitengröße, eine Änderung im zweiten Tab sowie den Hinweis nach einer neuen Suche. HTTP-Prüfungen auf PHP 8.4.28, 8.5.13 und 8.6.0 deckten Suche, alte Links, eine Bewertung und die Validierung eines Kommentars ab. Nachweise unter `.local/evidence/gallery-search-return-*`.
 
 - Systemdarstellung in Verwaltung und Einrichtung · Chromium und Firefox prüften den Systemwechsel ohne Skripte, die ausdrückliche Auswahl und die Farben der Bedienelemente in Verwaltung, Archivassistent und Installer. Installationsprüfungen decken PHP 8.4.28, 8.5.13 und 8.6.0 ab. Nachweise unter `.local/evidence/acp-system-theme-*`.

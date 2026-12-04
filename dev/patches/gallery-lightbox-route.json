@@ -1,6 +1,6 @@
 {
   "path": "lightbox.php",
-  "after": "6f528a3d7d79bcf2bb881eec22ed78081bb56c8172bae8f8b2ae5558c4a60105",
+  "after": "113d4499bb393ed8c0c811152a71c5d99b3a6aa9744294aa0d05b5d0ca477130",
   "inputs": {
     "d400c6d7debfb267d37f6b1b66cb6c2d21e212277fe466c32ff4dc9a1b54c58a": [
       {
@@ -21,7 +21,7 @@
       {
         "offset": 4611,
         "length": 90,
-        "text": "  if ($modern_lightbox) {\n    $notice = $can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : $lang['lightbox_register'];\n    $msg .= ($msg !== '' ? '<br>' : '') . $site_template->parse_array(['notice' => $notice])['notice'];\n  } else {\n    $msg .= ($msg != \"\") ? \"<p>\".$lang['lightbox_no_images'] : $lang['lightbox_no_images'];\n  }\n}\nelseif ($modern_lightbox) {\n  if ($download_allowed) {\n    set_download_token(implode(' ', $saved_ids));\n  }\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, 'lightbox');\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+        "text": "  if ($modern_lightbox) {\n    $notice = $can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : $lang['lightbox_register'];\n    $msg .= ($msg !== '' ? '<br>' : '') . $site_template->parse_array(['notice' => $notice])['notice'];\n  } else {\n    $msg .= ($msg != \"\") ? \"<p>\".$lang['lightbox_no_images'] : $lang['lightbox_no_images'];\n  }\n}\nelseif ($modern_lightbox) {\n  if ($download_allowed) {\n    set_download_token(implode(' ', $saved_ids));\n  }\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, 'lightbox', 1, 0, $detail_args);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
       },
       {
         "offset": 4179,
@@ -44,6 +44,16 @@
         "text": "  \"paging\" => $modern_lightbox ? $getpaging->get_gallery_paging(fourcmsGalleryCategoryLabels($config['language_dir'])) : $getpaging->get_paging(),\n  \"paging_stats\" => $modern_lightbox\n    ? $getpaging->get_gallery_paging_summary(fourcmsGalleryCategoryLabels($config['language_dir'])['summary'])\n    : $getpaging->get_paging_stats()\n"
       },
       {
+        "offset": 2909,
+        "length": 67,
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n}\n$getpaging = new Paging($page, $perpage, $num_rows_all, $link_arg);"
+      },
+      {
+        "offset": 2812,
+        "length": 54,
+        "text": "$link_arg = $site_sess->url(ROOT_PATH.\"lightbox.php\".($modern_lightbox ? \"?from_lightbox_size=\".(int)$perpage : \"\"));"
+      },
+      {
         "offset": 2595,
         "length": 133,
         "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($viewable_categories, $viewable_images)\";\n"
@@ -62,6 +72,11 @@
         "offset": 1847,
         "length": 86,
         "text": "$modern_lightbox = $config['template_dir'] === 'default_960px';\n$can_use_lightbox = $user_info['user_level'] >= USER;\nif (!$can_use_lightbox && !$modern_lightbox) {\n"
+      },
+      {
+        "offset": 1799,
+        "length": 46,
+        "text": "if ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_lightbox_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
       }
     ],
     "e18422113fbff78d1e47e698009267a64a0cfab9e62352ea69790150733ae037": [
@@ -76,9 +91,61 @@
         "text": "  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label,"
       },
       {
+        "offset": 5850,
+        "length": 39,
+        "text": "    show_image($image_row, 'lightbox', 1, 0, $detail_args);"
+      },
+      {
+        "offset": 5729,
+        "length": 65,
+        "text": "  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n"
+      },
+      {
         "offset": 5329,
         "length": 76,
         "text": "$can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : $lang['lightbox_register']"
+      },
+      {
+        "offset": 3220,
+        "length": 67,
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n}\n$getpaging = new Paging($page, $perpage, $num_rows_all, $link_arg);"
+      },
+      {
+        "offset": 3123,
+        "length": 54,
+        "text": "$link_arg = $site_sess->url(ROOT_PATH.\"lightbox.php\".($modern_lightbox ? \"?from_lightbox_size=\".(int)$perpage : \"\"));"
+      },
+      {
+        "offset": 1799,
+        "length": 46,
+        "text": "if ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_lightbox_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
+      }
+    ],
+    "6f528a3d7d79bcf2bb881eec22ed78081bb56c8172bae8f8b2ae5558c4a60105": [
+      {
+        "offset": 5904,
+        "length": 39,
+        "text": "    show_image($image_row, 'lightbox', 1, 0, $detail_args);"
+      },
+      {
+        "offset": 5783,
+        "length": 65,
+        "text": "  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n"
+      },
+      {
+        "offset": 3220,
+        "length": 67,
+        "text": "if ($modern_lightbox) {\n  $last_page = max(1, (int)ceil($num_rows_all / $perpage));\n  $page = min($page, $last_page);\n}\n$getpaging = new Paging($page, $perpage, $num_rows_all, $link_arg);"
+      },
+      {
+        "offset": 3123,
+        "length": 54,
+        "text": "$link_arg = $site_sess->url(ROOT_PATH.\"lightbox.php\".($modern_lightbox ? \"?from_lightbox_size=\".(int)$perpage : \"\"));"
+      },
+      {
+        "offset": 1799,
+        "length": 46,
+        "text": "if ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_lightbox_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
       }
     ]
   }

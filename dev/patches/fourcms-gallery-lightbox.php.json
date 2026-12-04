@@ -1,11 +1,12 @@
 {
   "path": "includes/fourcms-gallery-lightbox.php",
-  "after": "a13b8f4205ba19ca7eaa32dc45d8c98dbe8741122877b7bad41f639fb7ace127",
+  "after": "39596f85bf2020ec1b4822d54f071677ff417c97489d3097edef5e16bc4e0e10",
   "source": "fourcms-gallery-lightbox.php",
   "replaceInputs": [
     "43107994500270441c33028843f71e855c0b27773a51f85692c284a4fd69ca42",
     "232ca7aa939a07945a871ffdb0bdd37149f05d0a8ace5f6182658f3874aca26c",
-    "7f3fd8eee433da454629c5a8cbbdfa886f1f95ee2e5b8c8d54fc168f3999e9cf"
+    "7f3fd8eee433da454629c5a8cbbdfa886f1f95ee2e5b8c8d54fc168f3999e9cf",
+    "a13b8f4205ba19ca7eaa32dc45d8c98dbe8741122877b7bad41f639fb7ace127"
   ],
   "createIfMissing": true
 }

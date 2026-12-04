@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückweg von der Mediendetailseite zum Leuchtkasten
+
+Eine aus dem Leuchtkasten geöffnete Mediendetailseite zeigt einen beschrifteten Rücklink. Seite und Seitengröße bleiben beim Blättern zwischen Bildern, Bewerten, Kommentieren und Entfernen aus dem Leuchtkasten erhalten. Fällt beim Entfernen die letzte Seite weg, öffnet der Rücklink die letzte Seite mit Einträgen. Nach dem Entfernen des letzten Eintrags bleibt der Rücklink sichtbar. Die Detailseite zeigt dann keine gespeicherten Nachbarn mehr.
+
+Nach einer Sicherung Leuchtkasten, gemeinsame Bildausgabe, Seitengrößenlogik, Detailseite und betroffene Vorlagen zusammen aktualisieren. Die HTTP-Prüfung deckt Gästesicht, Anmeldung, eine Bewertung, Entfernen von Seite drei und Entfernen des letzten Eintrags ab. Sichtbarkeits- und Downloadrechte bestimmen weiterhin den Zugriff.
+
 ### Rückweg von der Mediendetailseite zu neuen Bildern oder zur Suche
 
 Bilder, die über „Neue Bilder“ oder eine Suche geöffnet wurden, haben jetzt einen beschrifteten Rücklink. Ergebnisseite, Seitengröße und Sprache bleiben beim Blättern zwischen Bildern, Bewerten und Kommentieren erhalten. Ersetzt eine neue Suche die gespeicherten Kriterien, führen alte Rück- und Blätterlinks mit einem Hinweis zum Suchformular. Die Galerie verwendet beim Anzeigen der Treffer die aktuellen Zugriffsrechte.

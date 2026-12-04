@@ -70,6 +70,10 @@ Der öffentliche WoltLab Plugin-Store zeigt Titel und Datei-Informationen als ge
 
 Der öffentliche WoltLab Plugin-Store hält die Auswahl beim Katalog. 4cms zeigt die Suchkriterien auch bei eingeklapptem Formular. Die Zusammenfassung beschreibt die gespeicherten Formularwerte, damit ein Sprachwechsel die vorherige Verknüpfung nicht nachträglich neu bewertet. Die neue Suche verwendet ein gewöhnliches Linkziel und eignet sich auch für die Bedienung ohne JavaScript.
 
+**Leuchtkasten · Rückweg von der Mediendetailseite**
+
+Der Rücklink zu den gespeicherten Medien steht an derselben Stelle wie der Rücklink zu Listen oder Ranglisten. Der Rücklink behält die ursprüngliche Seite und Seitengröße bei. Fällt diese Seite nach dem Entfernen weg, öffnet er die letzte verfügbare Seite. Sind keine Medien mehr gespeichert, öffnet er den Leerzustand. Ein direkter Vergleich mit einer entsprechenden Detailseite der Referenzangebote steht noch aus.
+
 **Suche und neue Bilder · Rückweg von der Mediendetailseite**
 
 AnkerGames verlinkt von den Startseitenrubriken zu vollständigen Listen. Im öffentlichen WoltLab Plugin-Store bleiben die Seitenkontrollen beim Katalog. In 4cms öffnet „Neue Bilder“ den vollständigen gefilterten Katalog, und die Detailseite nennt ihn im Rücklink. Rückweg und Blätterlinks erhalten Seitengröße und Seite innerhalb derselben aktiven Suche. Eine neue Suche setzt ältere Trefferlinks außer Kraft. Das Suchformular erklärt den Rücksprung.

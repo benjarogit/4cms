@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return from media details to the Lightbox
+
+Media details opened from the Lightbox show a named return link. The originating page and page size survive adjacent browsing, voting, commenting and removing the item from the Lightbox. If removal eliminates the last page, the return opens the last page with items. After removing the final item, the detail still links to the Lightbox and stops showing adjacent saved media.
+
+After backup, update the Lightbox, shared renderer, page-size handling, detail page and affected templates together. The HTTP fixture covers a signed-in and a guest view, a vote, removal from page three, and removal of the final item. Gallery visibility and download rules continue to govern access.
+
 ### Return from media details to New Images or a search
 
 Media details opened from New Images or search now show a labelled return link. It keeps the result page, page size and language during adjacent browsing, voting and commenting. If another search replaces the saved criteria, old pagination and return links lead to the search form with an explanation. The gallery applies current access rules when showing results.

@@ -91,13 +91,16 @@ if (($main_template ?? '') === 'details') {
     $fourcmsSearchQuery = '';
     $fourcmsSearchPage = 0;
     $fourcmsSearchOriginSize = null;
+    $fourcmsLightboxQuery = '';
+    $fourcmsLightboxPage = 0;
+    $fourcmsLightboxOriginSize = null;
     if ($mode === 'search' && (isset($_GET['from_search_ref']) || isset($_GET['from_search_page']) || isset($_GET['from_search_size']))) {
         require_once ROOT_PATH . 'includes/fourcms-public-search.php';
         $reference = $_GET['from_search_ref'] ?? null;
         $originPage = filter_var($_GET['from_search_page'] ?? null, FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1, 'max_range' => 2147483647],
         ]);
-        $originSize = fourcmsPublicSearchPageSize($_GET['from_search_size'] ?? null);
+        $originSize = fourcmsGalleryPageSize($_GET['from_search_size'] ?? null);
         if ($originPage !== false && $originSize !== null && fourcmsPublicSearchReferenceMatches($reference)) {
             $fourcmsSearchPage = $originPage;
             $fourcmsSearchOriginSize = $originSize;
@@ -106,11 +109,30 @@ if (($main_template ?? '') === 'details') {
             $mode = '';
         }
     }
+    if ($mode === 'lightbox') {
+        if ($user_info['user_level'] < USER) {
+            $mode = '';
+        } elseif (isset($_GET['from_lightbox_page']) || isset($_GET['from_lightbox_size'])) {
+            $originPage = filter_var($_GET['from_lightbox_page'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1, 'max_range' => 2147483647],
+            ]);
+            $originSize = fourcmsGalleryPageSize($_GET['from_lightbox_size'] ?? null);
+            if ($originPage !== false && $originSize !== null) {
+                $fourcmsLightboxPage = $originPage;
+                $fourcmsLightboxOriginSize = $originSize;
+                $fourcmsLightboxQuery = fourcmsLightboxDetailQuery($originPage, $originSize);
+            } else {
+                $mode = '';
+            }
+        }
+    }
     $rankingReturn = '';
     $detailAction = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image_id
         . ($page > 1 ? '&' . URL_PAGE . '=' . (int)$page : '');
     if ($mode === 'search') {
         $detailAction .= '&mode=search' . $fourcmsSearchQuery;
+    } elseif ($mode === 'lightbox') {
+        $detailAction .= '&mode=lightbox' . $fourcmsLightboxQuery;
     }
     if ($ranking !== null) {
         $fourcmsRankingQuery = '&from_rank=' . $ranking['rank'];
@@ -124,7 +146,7 @@ if (($main_template ?? '') === 'details') {
     }
     $site_template->register_vars([
         'fourcms_gallery_ranking_return' => $rankingReturn,
-        'fourcms_gallery_search_return' => '',
+        'fourcms_gallery_list_return' => '',
         'fourcms_gallery_detail_action' => htmlspecialchars($site_sess->url($detailAction, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'fourcms_gallery_ranking_return_label' => match ($config['language_dir']) {
             'deutsch' => 'Zurück zu den Top-Bildern',

@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "be6591148a9891f8156310ec393229df4c963a22e2460b206fdb9a65715a14ba",
+  "after": "b62eb7db7841f9a48cb75cc72d407ad6566f98d25192584801109ec6cfaa89fa",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -51,7 +51,7 @@
       {
         "offset": 11358,
         "length": 112,
-        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       },
       {
         "offset": 11280,
@@ -158,7 +158,7 @@
       {
         "offset": 11725,
         "length": 112,
-        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       },
       {
         "offset": 11647,
@@ -260,7 +260,7 @@
       {
         "offset": 12227,
         "length": 112,
-        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       },
       {
         "offset": 12149,
@@ -347,7 +347,7 @@
       {
         "offset": 12227,
         "length": 112,
-        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       },
       {
         "offset": 12149,
@@ -429,7 +429,7 @@
       {
         "offset": 12733,
         "length": 112,
-        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       },
       {
         "offset": 10359,
@@ -466,7 +466,7 @@
       {
         "offset": 12733,
         "length": 112,
-        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       },
       {
         "offset": 10359,
@@ -503,7 +503,14 @@
       {
         "offset": 12824,
         "length": 112,
-        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+      }
+    ],
+    "be6591148a9891f8156310ec393229df4c963a22e2460b206fdb9a65715a14ba": [
+      {
+        "offset": 12862,
+        "length": 110,
+        "text": "isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;"
       }
     ]
   }

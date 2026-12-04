@@ -70,16 +70,6 @@ function fourcmsPublicSearchReferenceMatches(mixed $reference): bool
         && preg_match('/\A[0-9a-f]{24}\z/', $reference) === 1 && hash_equals($current, $reference);
 }
 
-function fourcmsPublicSearchPageSize(mixed $value): ?int
-{
-    global $config;
-
-    $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),
-        $config['image_cells'] * $config['custom_row_steps']);
-    $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);
-    return $size === false ? null : $size;
-}
-
 function fourcmsPublicSearchListQuery(int $size, string $reference): string
 {
     return '&from_search_size=' . $size . '&from_search_ref=' . $reference;

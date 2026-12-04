@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "b5c31de6b6ab0edf8b631019f99f495bc79c9d7f4794784fdd635fec83f8d6b0",
+  "after": "b82d1b0105ad56f5640e5d1854ca3686f8b46a9c1ddcaf08c1e33922e91f56ea",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -196,7 +196,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "f7b506232be2e13b8976f4694253c455337a8f95e0b015515dc74ab7acafe6cb": [
@@ -378,7 +378,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "51843a36c93ccab38c13d3eb764dfe5c7e14ca41db58e3da3f21af4d8496eb8d": [
@@ -480,7 +480,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "ff76aa681f6ed0b79d148cddfbe75fb9d554957dd926532ab25f3f672be66435": [
@@ -562,7 +562,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "77e3f40a15c3609a9ed3c81b1c56ef545178be150034e2e40ea4a1a3f8a3ef6b": [
@@ -619,7 +619,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "4c4a893e5a2b38265fe946c696019c2efbb6613d85fcadbc0a98124b42106f33": [
@@ -671,7 +671,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "d54c475f4ae3c786febe24e2f57ed4b19cede81b0e2bf7928afed674f6c5ac57": [
@@ -723,7 +723,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "dd2fdd4834bc603300f2784c52262ab0431d08a3cda351c39ecffe11aff39af7": [
@@ -760,7 +760,7 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "0840a8b5fee68c92d9def6c834fd7603bd799a654c4b760079ea4686e8b6ff91": [
@@ -792,7 +792,14 @@
       {
         "offset": 10985,
         "length": 81,
-        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+      }
+    ],
+    "b5c31de6b6ab0edf8b631019f99f495bc79c9d7f4794784fdd635fec83f8d6b0": [
+      {
+        "offset": 10985,
+        "length": 100,
+        "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ]
   }

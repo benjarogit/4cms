@@ -7,11 +7,11 @@
     </a>
     {endif fourcms_gallery_ranking_return}
     {ifnot fourcms_gallery_ranking_return}
-    {if fourcms_gallery_search_return}
-    <a class="fourcms-detail-search-return" href="{fourcms_gallery_search_return}">
-      <span aria-hidden="true">←</span> {fourcms_gallery_search_return_label}
+    {if fourcms_gallery_list_return}
+    <a class="{fourcms_gallery_list_return_class}" href="{fourcms_gallery_list_return}">
+      <span aria-hidden="true">←</span> {fourcms_gallery_list_return_label}
     </a>
-    {endif fourcms_gallery_search_return}
+    {endif fourcms_gallery_list_return}
     {endifnot fourcms_gallery_ranking_return}
     <div class="fourcms-gallery-trail">{clickstream}</div>
   </div>

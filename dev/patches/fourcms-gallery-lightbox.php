@@ -14,6 +14,37 @@ function fourcmsLightboxLabels(string $language): array
     };
 }
 
+function fourcmsLightboxReturnLabel(string $language): string
+{
+    return match ($language) {
+        'deutsch' => 'Zurück zum Leuchtkasten',
+        'spanish' => 'Volver a las imágenes guardadas',
+        default => 'Back to lightbox',
+    };
+}
+
+function fourcmsLightboxDetailQuery(int $page, int $size): string
+{
+    return '&from_lightbox_page=' . $page . '&from_lightbox_size=' . $size;
+}
+
+function fourcmsLightboxActionQuery(string $path): string
+{
+    global $mode, $fourcmsSearchQuery, $fourcmsLightboxQuery, $perpage;
+
+    if (str_starts_with($path, 'details.php?')) {
+        return match ($mode) {
+            'search' => 'mode=search' . ($fourcmsSearchQuery ?? ''),
+            'lightbox' => 'mode=lightbox' . ($fourcmsLightboxQuery ?? ''),
+            default => '',
+        };
+    }
+    if ($path === 'lightbox.php' || str_starts_with($path, 'lightbox.php?')) {
+        return 'from_lightbox_size=' . (int)$perpage;
+    }
+    return '';
+}
+
 function fourcmsLightboxClearLabels(string $language): array
 {
     return match ($language) {
@@ -57,10 +88,16 @@ function fourcmsLightboxIds(string $ids): array
 
 function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $saved, string $label): string
 {
+    global $self_url;
+
     $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
     $action = $saved ? 'removefromlightbox' : 'addtolightbox';
     $caption = $escape($label);
     $symbol = $saved ? 'M15 5h6' : 'M15 5h6m-3-3v6';
+    $context = fourcmsLightboxActionQuery($self_url);
+    if ($context !== '') {
+        $url .= (str_contains($url, '?') ? '&' : '?') . $context;
+    }
     return '<form class="fourcms-gallery-lightbox-action" method="post" action="' . $escape($url) . '">'
         . '<input type="hidden" name="action" value="' . $action . '">'
         . '<input type="hidden" name="id" value="' . $imageId . '">'
@@ -130,7 +167,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
 
 function fourcmsLightboxHandleAction(): void
 {
-    global $action, $mode, $self_url, $site_sess, $user_info, $HTTP_POST_VARS;
+    global $action, $self_url, $site_sess, $user_info, $HTTP_POST_VARS;
 
     $messages = [
         'addtolightbox' => ['lightbox_add_error', 'lightbox_add_success'],
@@ -155,8 +192,9 @@ function fourcmsLightboxHandleAction(): void
     if (!preg_match('/\A(?:index|categories|search|top|lightbox|details|member)\.php(?:\?[a-zA-Z0-9_=&]*)?\z/', $returnUrl)) {
         $returnUrl = 'lightbox.php';
     }
-    if (str_starts_with($returnUrl, 'details.php?') && in_array($mode, ['lightbox', 'search'], true)) {
-        $returnUrl .= '&mode=' . $mode;
+    $context = fourcmsLightboxActionQuery($returnUrl);
+    if ($context !== '') {
+        $returnUrl .= (str_contains($returnUrl, '?') ? '&' : '?') . $context;
     }
     redirect($returnUrl);
 }

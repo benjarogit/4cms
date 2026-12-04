@@ -100,6 +100,10 @@ AnkerGames shows the average and review count beside the title on the Subnautica
 
 The rating ranking keeps the existing disclosure. Each row shows the average and vote count next to the media detail link. Scores within the gallery scale include the denominator. A gallery with media and no votes has its own empty state. Older stored scores outside the scale have a written label. The ACP image library also exposes vote counts and older out-of-scale values. The chat could not access the CrozzTube ACP tab. A direct WoltLab comparison of this ranking is still open.
 
+**Lightbox · return from a media detail**
+
+The detail page provides a named return to saved media. It uses the same placement as the existing links to lists and rankings. The return retains the original page and size. If removal eliminates that page, the return opens the last available page. When no saved media remain, the return leads to the empty state. A direct comparison with a saved-items detail in the reference sites remains open.
+
 **Search and New Images · return from a media detail**
 
 AnkerGames links its home shelves to full lists. The public WoltLab Plugin-Store keeps page controls with its catalogue. In 4cms, the New Images shelf opens the full filtered catalogue and its details link back by name. The return and pagination retain page size and page within the same active search. A new search expires old result links and displays an explanation.

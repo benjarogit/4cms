@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Lightbox return path
+
+The media detail links to the signed-in user’s Lightbox and retains the page size used at entry. The Lightbox clamps an outdated page number to the last available page. Removing an item from its media detail keeps the return. When the saved list becomes empty, album neighbours no longer appear as saved media. Vote and comment forms retain the origin, and the Remove form preserves it through the redirect. Search uses the same server-side page-size validation.
+
+The public gallery check ran on PHP 8.4.28 and 8.6.0 with a read-only application root and on PHP 8.5.13 with a writable application root. PHP evidence · `.local/evidence/gallery-lightbox-return-php{84,85,86}-verified.log`. Browser evidence · `.local/evidence/gallery-lightbox-return-{chromium,firefox}.log`. Screen readers and physical touch devices remain open.
+
 Search and New Images return path
 
 The media detail shows a matching return label from Search or New Images. Result links carry an opaque reference to the current session search, the result page, and the page size. Current permission checks still govern results. A replacement search expires old paging and return links, with an explanation on the blank search form. Detail links with an expired reference use the album context. Comments and votes use the same detail form destination.

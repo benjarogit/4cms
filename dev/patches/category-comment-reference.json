@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "344ae43bd0492b49793e87a39655c80971ded650aec848cd404becad488fd117",
+  "after": "a14df5c7d66e797d34ade4b8134b6933004cc62ee3da4d34ce900787a36be65c",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -11,7 +11,12 @@
       {
         "offset": 27252,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 26867,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 25371,
@@ -31,7 +36,7 @@
       {
         "offset": 13622,
         "length": 539,
-        "text": "        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
+        "text": "        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
       },
       {
         "offset": 13474,
@@ -61,7 +66,7 @@
       {
         "offset": 8053,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -126,7 +131,7 @@
       {
         "offset": 4313,
         "length": 134,
-        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids ?: [0])\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
         "offset": 3639,
@@ -153,7 +158,12 @@
       {
         "offset": 27375,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 26990,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 25494,
@@ -173,7 +183,7 @@
       {
         "offset": 14194,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 13474,
@@ -203,7 +213,7 @@
       {
         "offset": 8053,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -268,7 +278,7 @@
       {
         "offset": 4313,
         "length": 134,
-        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids ?: [0])\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
         "offset": 3639,
@@ -295,7 +305,12 @@
       {
         "offset": 27965,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 27580,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 26084,
@@ -315,7 +330,7 @@
       {
         "offset": 14784,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 14064,
@@ -340,7 +355,7 @@
       {
         "offset": 8499,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
       },
       {
         "offset": 6682,
@@ -395,7 +410,7 @@
       {
         "offset": 4520,
         "length": 134,
-        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids ?: [0])\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
         "offset": 3846,
@@ -407,7 +422,12 @@
       {
         "offset": 28690,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 28305,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 26809,
@@ -427,7 +447,7 @@
       {
         "offset": 15509,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 14789,
@@ -452,12 +472,12 @@
       {
         "offset": 9224,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
       },
       {
         "offset": 4520,
         "length": 134,
-        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? (bool)$lightbox_ids : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids)\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+        "text": "  $lightbox_ids = $fourcms_detail ? fourcmsLightboxIds((string)($user_info['lightbox_image_ids'] ?? '')) : [];\n  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {\n    $image_id_sql = $fourcms_detail ? implode(',', $lightbox_ids ?: [0])\n      : str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
         "offset": 3846,
@@ -469,7 +489,12 @@
       {
         "offset": 28895,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 28510,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 27014,
@@ -489,7 +514,7 @@
       {
         "offset": 15714,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 14994,
@@ -514,7 +539,17 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+      },
+      {
+        "offset": 4741,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4631,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
       },
       {
         "offset": 3846,
@@ -526,7 +561,12 @@
       {
         "offset": 29751,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 29366,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 27870,
@@ -546,7 +586,7 @@
       {
         "offset": 16570,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 11897,
@@ -566,7 +606,17 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+      },
+      {
+        "offset": 4741,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4631,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
       },
       {
         "offset": 3846,
@@ -578,7 +628,12 @@
       {
         "offset": 29993,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 29608,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 28112,
@@ -598,7 +653,7 @@
       {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 10871,
@@ -613,7 +668,17 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+      },
+      {
+        "offset": 4741,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4631,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
       },
       {
         "offset": 3846,
@@ -625,7 +690,12 @@
       {
         "offset": 30507,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 30122,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 28626,
@@ -635,7 +705,7 @@
       {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 10871,
@@ -650,7 +720,17 @@
       {
         "offset": 9429,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+      },
+      {
+        "offset": 4741,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4631,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
       },
       {
         "offset": 3846,
@@ -662,7 +742,12 @@
       {
         "offset": 30625,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 30240,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 28744,
@@ -672,7 +757,7 @@
       {
         "offset": 16930,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 10989,
@@ -687,14 +772,29 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+      },
+      {
+        "offset": 4859,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4749,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
       }
     ],
     "7e6d2ecf64818173faab300d395b1371ec73113f8d32d9eaa9e0be5616e29eea": [
       {
         "offset": 30654,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 30269,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 28773,
@@ -704,7 +804,7 @@
       {
         "offset": 16966,
         "length": 30,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 10989,
@@ -719,19 +819,34 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+      },
+      {
+        "offset": 4859,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4749,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
       }
     ],
     "0412c8c5adaca0e45af4f4f151353fc7ec5501165384017ea5e98aef6ce03a0f": [
       {
         "offset": 30894,
         "length": 41,
-        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n    'fourcms_gallery_list_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 30509,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 16966,
         "length": 30,
-        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
         "offset": 10989,
@@ -746,7 +861,54 @@
       {
         "offset": 9547,
         "length": 31,
-        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);\n}\n"
+      },
+      {
+        "offset": 4859,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4749,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
+      }
+    ],
+    "344ae43bd0492b49793e87a39655c80971ded650aec848cd404becad488fd117": [
+      {
+        "offset": 31990,
+        "length": 37,
+        "text": "'fourcms_gallery_list_return_label'"
+      },
+      {
+        "offset": 31934,
+        "length": 52,
+        "text": "    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',\n"
+      },
+      {
+        "offset": 30646,
+        "length": 38,
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($lang['lightbox'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+      },
+      {
+        "offset": 17104,
+        "length": 29,
+        "text": "($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+      },
+      {
+        "offset": 9665,
+        "length": 69,
+        "text": "$detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery);"
+      },
+      {
+        "offset": 4859,
+        "length": 45,
+        "text": "$fourcms_detail ? implode(',', $lightbox_ids ?: [0])"
+      },
+      {
+        "offset": 4749,
+        "length": 89,
+        "text": "  if ($fourcms_detail ? ($lightbox_ids || $fourcmsLightboxPage > 0) : !empty($user_info['lightbox_image_ids'])) {"
       }
     ]
   }
