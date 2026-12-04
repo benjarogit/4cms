@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Hervorgehobene Bilder auf der Startseite durchblättern · `e8c51ca` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/feature-run4-{84,85,86}.txt`, `feature-{nav,cross,gtk,theme,cli,distribution}.txt`
+
 - Eingerichtete Galerie auf einem leeren Server wiederherstellen · `f48bc33` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/restore-{stock,suite}{84,85,86}-2.txt`, `restore-media.txt`
 
 - Dateiänderungen vor einem Update prüfen · `8d76d44` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/update-{84,85,86,distribution}.txt`, `update-demo.json`

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Browse featured artwork from the gallery home page · `e8c51ca` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/feature-run4-{84,85,86}.txt`, `feature-{nav,cross,gtk,theme,cli,distribution}.txt`
+
 - Recover an installed gallery on a clean server · `f48bc33` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/restore-{stock,suite}{84,85,86}-2.txt`, `restore-media.txt`
 
 - Preview file changes before an update · `8d76d44` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/update-{84,85,86,distribution}.txt`, `update-demo.json`

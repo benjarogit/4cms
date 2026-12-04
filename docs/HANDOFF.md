@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Browse featured artwork from the gallery home page · `e8c51ca` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/feature-run4-{84,85,86}.txt`, `feature-{nav,cross,gtk,theme,cli,distribution}.txt`
+
+Run `node dev/tests/gallery-navigation.mjs --discussion` on the populated demo. The regression includes 320 CSS pixels with a 32px default font. Verify announcements and touch controls on devices before release.
+
 Recover an installed gallery on a clean server · `f48bc33` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/restore-{stock,suite}{84,85,86}-2.txt`, `restore-media.txt`
 
 Repeat both README rehearsals with the chosen web image. The clean rebuild closes the earlier synthetic recovery gap. Next validate each deployment’s custom files, database grants, ownership, external state and post-backup writes before considering production use.

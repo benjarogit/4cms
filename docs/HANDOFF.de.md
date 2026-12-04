@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Hervorgehobene Bilder auf der Startseite durchblättern · `e8c51ca` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/feature-run4-{84,85,86}.txt`, `feature-{nav,cross,gtk,theme,cli,distribution}.txt`
+
+Führe `node dev/tests/gallery-navigation.mjs --discussion` mit der befüllten Demo aus. Der Test enthält 320 CSS-Pixel Breite mit 32 Pixeln Standardschrift. Prüfe vor Veröffentlichung Ansagen und Touch-Bedienung auf Geräten.
+
 Eingerichtete Galerie auf einem leeren Server wiederherstellen · `f48bc33` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/restore-{stock,suite}{84,85,86}-2.txt`, `restore-media.txt`
 
 Wiederhole beide Proben aus der README mit dem jeweiligen Web-Image. Der Neuaufbau schließt die bisherige Lücke für synthetische Daten. Vor Produktiveinsatz bleiben eigene Dateien, Datenbankrechte, Eigentümer, externer Zustand und Änderungen seit der Sicherung je Installation zu prüfen.

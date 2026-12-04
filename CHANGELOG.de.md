@@ -8,6 +8,20 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Hervorgehobene Bilder auf der Startseite durchblättern
+
+`e8c51ca`
+
+Das hervorgehobene Bild bleibt vollständig sichtbar. Ein kleines dekoratives Canvas erzeugt aus der bereits geladenen Vorschau einen weichen Hintergrund in den Bildfarben. Dafür braucht es weder einen weiteren Medienabruf noch eine zusätzliche Bilddatei. Unterstützte Browser blenden den Hintergrund bei erzwungenen Farben oder reduzierter Transparenz aus. Ohne JavaScript bleiben das erste Bild und die Verweise erreichbar.
+
+Die Steuerung steht unter dem Bild. Die Position ist auf breiten Bildschirmen sichtbar und bleibt auf schmalen für Hilfstechnologien verfügbar. Liegt der Fokus auf einem Auswahlpunkt, wechseln die Pfeiltasten nach links und rechts auch über das Listenende hinaus. Pos1 und Ende wählen das erste und letzte Bild. Der Wechsel erfolgt ausschließlich auf Wunsch. Symbole unterscheiden Rangliste, neue Bilder, Kategorien und erweiterte Suche.
+
+Bei großer Standardschrift auf kleinen Bildschirmen rückt die Farbauswahl unter Menü und Suche. Die Schnellzugriffe stehen untereinander und die Bildauswahl bleibt zusammen. Das behebt zwei im Review beobachtete Probleme. Die Kopfzeile ragte über den Bildschirm hinaus und die Auswahlpunkte bildeten eine lange senkrechte Reihe.
+
+Gleiche eigene Änderungen an Startseitenvorlage, Galerie-CSS und JavaScript gemeinsam ab und aktualisiere zwischengespeicherte Dateien. Medien, Datenbank und Zugriffsrechte bleiben unverändert.
+
+Chromium und Firefox deckten 66 Kombinationen ab, darunter Einzelbild, deaktiviertes JavaScript, erzwungene Farben und vergrößerte Schrift. WebKitGTK 2.54 prüfte den Bildwechsel bei 320, 768 und 1440 Pixeln. HTTP-Prüfungen bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Safari auf Geräten und die Ansagen von Screenreadern bleiben ungeprüft.
+
 ### Eingerichtete Galerie auf einem leeren Server wiederherstellen
 
 `f48bc33`

@@ -8,6 +8,20 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Browse featured artwork from the gallery home page
+
+`e8c51ca`
+
+The featured image stays uncropped. Its already loaded preview supplies a soft background through a small decorative canvas. This requires no extra media request or stored derivative. Forced colours and reduced transparency suppress the backdrop in supporting browsers. Without scripts the initial image and links remain usable.
+
+The controls now sit below the artwork. The position appears on wider screens and remains available to assistive technology on narrow ones. With focus on a selector, Left and Right wrap through the choices. Home and End select the first and last image. The gallery advances only on request. Icons distinguish rankings, recent images, categories and advanced search.
+
+At large default font sizes on small screens, appearance moves below the menu and search. Discovery links stack and the image selectors stay together. This fixes horizontal header overflow and a tall column of individual selectors identified during review.
+
+Reconcile local edits to the home template, gallery CSS and JavaScript together. Refresh cached assets. Media files, database and access rules are unchanged.
+
+Chromium and Firefox covered 66 combinations including single-image, script-free, forced-colour and enlarged-text cases. WebKitGTK 2.54 exercised switching at 320, 768 and 1440 pixels. HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0. Safari devices and screen reader announcements remain unverified.
+
 ### Recover an installed gallery on a clean server
 
 `f48bc33`
