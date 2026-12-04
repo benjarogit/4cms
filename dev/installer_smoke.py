@@ -898,14 +898,21 @@ def check_public_contributor(request, query, site, password, read_only):
                 f"The contributor image update lost literal text or its index: {stored!r}, index count {indexed}.")
 
         discussion = "/details.php?image_id=1841"
+        discussion_feed = "/rss.php?action=comments&image_id=1841"
         require('class="fourcms-detail-comments"' in request(discussion, jar=visitor)[1],
                 "Submitting a checked comments box did not keep the discussion visible.")
+        status, feed, _ = request(discussion_feed, jar=visitor)
+        require(status == 200 and ElementTree.fromstring(feed).find(".//item") is not None,
+                "The visible discussion did not have an accessible comment feed.")
         image |= get_form("editimage", "image_id")
         receipt(image | {"image_allow_comments": "0"}, "Image edited")
         status, hidden, _ = request(discussion, jar=visitor)
         require(status == 200 and 'class="fourcms-detail-comments"' not in hidden
                 and query("SELECT image_allow_comments,image_comments FROM fixture_images WHERE image_id=1841;") == "0\t2",
                 "Clearing the checkbox exposed the discussion or changed its stored comments.")
+        status, feed, _ = request(discussion_feed, jar=visitor)
+        require(status == 200 and ElementTree.fromstring(feed).find(".//item") is None,
+                "The comment feed stayed available after the image owner hid the discussion.")
         image |= get_form("editimage", "image_id")
         receipt(image, "Image edited")
         require('class="fourcms-detail-comments"' in request(discussion, jar=visitor)[1],
@@ -1721,11 +1728,21 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         mixed = discussion(request(detail_route, jar=jar)[1])
         require('action=mailform' in mixed and 'action=mailform' not in mixed.split('id="comment1811"')[1],
                 "The member contact action was missing or carried over to a guest.")
-        query("UPDATE fixture_categories SET auth_readcomment=9 WHERE cat_id=1811;")
+        query("UPDATE fixture_categories SET auth_readcomment=9,auth_postcomment=0 WHERE cat_id=1811;")
         status, restricted = request(detail_route, jar=jar)[:2]
         require(status == 200 and '<h1>Harbour &amp; light</h1>' in restricted and not discussion(restricted)
                 and 'href="#comments"' not in restricted
                 and 'Harbour notes' not in restricted, "Restricted discussion or missing image page.")
+        open_comment = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', detail, re.S)
+        require(open_comment and FormValue("__csrf", open_comment[0]).value, "The original comment form was unavailable.")
+        status, denied, _ = request(detail_route, {
+            "action": "postcomment", "id": "1811", "user_name": "Guest check",
+            "comment_headline": "Discussion permission changed", "comment_text": "The original form was open.",
+            "__csrf": FormValue("__csrf", open_comment[0]).value,
+        }, jar=jar)
+        require(status == 200 and "Comment deactivated!" in denied and not discussion(denied)
+                and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=1811;") == "2",
+                "The original comment form continued into submission after its read permission was revoked.")
     finally:
         query("DELETE FROM fixture_comments WHERE comment_id=1814;"
               "UPDATE fixture_images SET image_allow_comments=0 WHERE image_id=1813;"
@@ -3500,6 +3517,9 @@ def check_categories(request, query, site, web, database, read_only):
             and re.search(r'<a href="[^"]*categories\.php\?action=modifycats[^"]*">Edit categories</a>', heading[1])
             and 'id="category-details-heading">Name and description</h2>' in editor,
             "The category editor lost its escaped record heading, overview breadcrumb or form section heading.")
+    require(re.search(r'<select[^>]*id="category-auth_postcomment"[^>]*aria-describedby="category-auth_postcomment-hint"', editor)
+            and 'In the modern gallery, posting comments requires permission to read them.' in editor,
+            "The category editor did not associate the reading requirement with the posting field.")
     parent = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Fixture & albums';"))
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_parent_id,cat_description) "
           f"VALUES (1791,'Breadcrumb & branch',{parent},''),(1792,'Breadcrumb leaf',1791,'');")

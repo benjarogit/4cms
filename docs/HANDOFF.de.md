@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Kommentarrechte der Galerie
+
+Die Detailseite in `default_960px` prüft vor dem Speichern das Leserecht, das auch die Anzeige der Diskussion steuert. Der Schreibvorgang prüft im selben Datenbankbefehl, ob das Bild aktiv ist und zum geprüften Album gehört. Kategorie- und Gruppenrechte stammen aus dem Berechtigungsstand der laufenden Anfrage. Im ACP erklärt das Feld für das Schreibrecht die Voraussetzung für die modernisierte Galerie. Der Kommentar-Feed berücksichtigt weiterhin die gespeicherte Diskussionseinstellung und das Leserecht.
+
+Nachweise · `.local/evidence/comment-access-php{84,85,86}-final.log`, `comment-access-browser-final.log` und `comment-access-history.log`.
+
 Bildsichtbarkeit und Kommentare
 
 Die beiden ACP-Formulare und der Editor für eigene Galeriebilder senden die bisherigen Zahlenwerte. Vor jedem Kontrollkästchen steht ein verborgenes Feld mit dem Wert `0`. Bei gesetztem Häkchen folgt `1`, und PHP übernimmt den letzten Wert. Die bisherigen Rechte-, Versions- und Speicherprüfungen bleiben wirksam. Die Albumrechte bestimmen weiterhin den Zugang. Kommentare einer ausgeblendeten Diskussion bleiben gespeichert.

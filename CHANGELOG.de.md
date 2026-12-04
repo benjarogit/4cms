@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kommentarrechte in Galerie und ACP
+
+In der modernisierten Galerie werden zum Schreiben sowohl das Lese- als auch das Schreibrecht für Kommentare benötigt. Im ACP steht diese Abhängigkeit direkt am Schreibrecht der Kategorie. Wird das Leserecht zwischen Öffnen und Absenden entzogen, weist die Galerie das Formular zurück. Beim Speichern wird außerdem geprüft, ob das Bild noch aktiv ist und zu dem Album gehört, dessen Rechte geprüft wurden. Detailintegration und Kategorieansicht werden zusammen aktualisiert.
+
 ### Sichtbarkeit und Kommentare mit Kontrollkästchen
 
 Die Bildbearbeitung im ACP und jeder Eintrag der Stapelanlage verwenden Kontrollkästchen für Sichtbarkeit und Kommentare. Im Galerie-Editor für eigene Bilder ist die Kommentaroption ebenfalls ein Kontrollkästchen. Gesetzte und leere Kästchen werden auch ohne JavaScript übermittelt und erst beim Speichern wirksam. Die Albumrechte gelten weiterhin. Ohne Häkchen ist die öffentliche Diskussion ausgeblendet. Vorhandene Kommentare bleiben gespeichert. Die ACP-Ansichten, das Galerieformular mit seinem Controller und das gebaute Galerie-Stylesheet werden zusammen aktualisiert.

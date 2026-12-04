@@ -80,6 +80,10 @@ Die zuvor betrachtete Inhaltsliste im CrozzTube-ACP zeigt die Sichtbarkeit beim 
 
 Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen Feld. Der Server erhält ein unverändertes lokales Datum auch dann, wenn die Uhr eine Stunde wiederholt. Die Korrektur nutzt die bestehende Tabler-Formularrückmeldung. Der direkte Vergleich mit der Datumseingabe im WoltLab-ACP und CrozzTube-ACP steht aus. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar.
 
+**Diskussionsrechte in ACP und Galerie**
+
+Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
+
 **Eigene Bilder bearbeiten und löschen**
 
 Der öffentliche WoltLab Plugin-Store zeigt Titel und Datei-Informationen als getrennte Orientierungspunkte. Die Galerie verwendet diese Hierarchie auch in Beitragshandlungen, bei denen Nutzer prüfen müssen, welches Bild betroffen ist. Vor der Bestätigung stehen Vorschau und eindeutige Textangaben zusammen. Der bestehenden Löschprüfung gehen die Informationen über den Beitrag und die Folgen voraus.

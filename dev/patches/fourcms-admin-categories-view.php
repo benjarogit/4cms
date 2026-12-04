@@ -42,6 +42,7 @@ function fourcmsCategoryViewLabels(): array
             'after_item' => 'Nach',
             'save_order' => 'Speichern',
             'permission_groups' => ['Sichtbarkeit und Download', 'Beiträge und Versand', 'Kommentare und Bewertungen', 'Weitere Rechte'],
+            'comment_post_hint' => 'In der modernisierten Galerie ist zum Schreiben auch das Leserecht nötig.',
             'list_help' => 'Hinweise zur Kategorieübersicht',
             'help_topics' => ['Bildbestand', 'Sichtbarkeit', 'Reihenfolge'],
             'counts_hint' => 'Gezählt werden die Bilder dieser Kategorie einschließlich inaktiver Bilder. Offene Freigaben stehen separat. Bilder aus Unterkategorien zählen dort.',
@@ -95,6 +96,7 @@ function fourcmsCategoryViewLabels(): array
             'after_item' => 'Después de',
             'save_order' => 'Guardar',
             'permission_groups' => ['Visibilidad y descarga', 'Subidas y envíos', 'Comentarios y votos', 'Otros permisos'],
+            'comment_post_hint' => 'En la galería modernizada, publicar comentarios requiere permiso para leerlos.',
             'list_help' => 'Ayuda de la lista de categorías',
             'help_topics' => ['Número de imágenes', 'Visibilidad', 'Orden'],
             'counts_hint' => 'Las cifras solo incluyen imágenes asignadas directamente. Las inactivas cuentan en el total. Las pendientes se indican aparte.',
@@ -148,6 +150,7 @@ function fourcmsCategoryViewLabels(): array
             'after_item' => 'After',
             'save_order' => 'Save',
             'permission_groups' => ['Visibility and downloads', 'Uploads and sharing', 'Comments and ratings', 'Other permissions'],
+            'comment_post_hint' => 'In the modern gallery, posting comments requires permission to read them.',
             'list_help' => 'About this category list',
             'help_topics' => ['Image counts', 'Visibility', 'Ordering'],
             'counts_hint' => 'Counts cover directly assigned images only. Totals include inactive images. Uploads awaiting review are listed separately.',
@@ -751,7 +754,8 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
                                     $options = ['' => $labels['choose_access']] + $options;
                                     $value = '';
                                 }
-                                fourcmsCategoryField($field, 'select', $lang[$field], $value, $errors, $options, required: $choose, accessKinds: $accessKinds);
+                                $hint = $field === 'auth_postcomment' ? $labels['comment_post_hint'] : '';
+                                fourcmsCategoryField($field, 'select', $lang[$field], $value, $errors, $options, hint: $hint, required: $choose, accessKinds: $accessKinds);
                                 ?>
                             <?php endforeach; ?>
                         </fieldset>

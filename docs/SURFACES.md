@@ -80,6 +80,10 @@ The previously reviewed CrozzTube ACP Content list shows visibility beside each 
 
 The date keeps its typed format and shows validation beside the affected field. The server preserves an unchanged local date even when the clock repeats an hour. This correction uses the existing Tabler form feedback. A direct date-control comparison with WoltLab ACP and CrozzTube ACP remains open. The WoltLab tab was unavailable for this check.
 
+**Discussion permissions across the ACP and gallery**
+
+The previously reviewed WoltLab ACP category form groups access choices separately. The previously reviewed CrozzTube ACP keeps actions and status attached to the record. In 4cms, the posting and reading fields remain adjacent, with the read requirement described on the posting field. The modern gallery applies the same condition to the editor and save path. The check covers the image-level discussion flag and the public comment feed. A live comparison of these permission controls remains open.
+
 **Editing and deleting gallery contributions**
 
 The public WoltLab Plugin Store gives the title and file information distinct places. The gallery applies this hierarchy to contributor actions where people need to verify the targeted image. The preview and identifying text sit together. Record details and consequences precede the deletion confirmation.

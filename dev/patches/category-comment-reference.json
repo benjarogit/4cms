@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "73895404500b04dd85b0c9911d9faf10f1564b7003575a8a5b6197dc1d12e43a",
+  "after": "0c9be3dce013f8ab05142e87912a24ba574fce096cbef1d03cd8e0e8cbc00fd7",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -51,12 +51,12 @@
       {
         "offset": 13474,
         "length": 148,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
         "offset": 11388,
         "length": 109,
-        "text": "  if (($fourcms_detail && (int)$id !== (int)$image_id)\n      || !$row || $row['image_allow_comments'] == 0 || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
       },
       {
         "offset": 10521,
@@ -208,12 +208,12 @@
       {
         "offset": 13474,
         "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
       },
       {
         "offset": 11388,
         "length": 109,
-        "text": "  if (($fourcms_detail && (int)$id !== (int)$image_id)\n      || !$row || $row['image_allow_comments'] == 0 || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {\n"
       },
       {
         "offset": 10521,
@@ -365,7 +365,12 @@
       {
         "offset": 14064,
         "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+      },
+      {
+        "offset": 11920,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
       },
       {
         "offset": 10967,
@@ -492,7 +497,12 @@
       {
         "offset": 14789,
         "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+      },
+      {
+        "offset": 12645,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
       },
       {
         "offset": 11692,
@@ -569,7 +579,12 @@
       {
         "offset": 14994,
         "length": 476,
-        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+        "text": "      $account = (int) $user_info['user_id'];\n      $values = [$account, stripslashes($user_name), stripslashes($comment_headline), stripslashes($comment_text),\n          $session_info['session_ip'], time(), $id];\n      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';\n      if ($account !== GUEST) {\n        $fields = [];\n        foreach (['user_id', 'user_level', 'user_password'] as $key) {\n          $field = get_user_table_field('', $key);\n          if ($field !== '') {\n            $fields[] = '`' . str_replace('`', '``', $field) . '`';\n          }\n        }\n        if (count($fields) === 3) {\n          [$author, $level, $password] = $fields;\n          $identity = ' AND EXISTS (SELECT 1 FROM ' . USERS_TABLE\n              . \" WHERE $author = ? AND $level = ? AND BINARY $password = BINARY ?)\";\n          array_push($values, $account, (int) $user_info['user_level'], (string) $user_info['user_password']);\n        } else {\n          $identity = ' AND 1 = 0';\n        }\n      }\n      $sql = \"INSERT INTO \" . COMMENTS_TABLE . \"\n          (image_id, user_id, user_name, comment_headline, comment_text, comment_ip, comment_date)\n          SELECT image_id, ?, ?, ?, ?, ?, ? FROM \" . IMAGES_TABLE . \" WHERE image_id = ? AND image_allow_comments = 1\" . $currentImageCondition . $identity;\n      if ($site_db->connection->execute_query($sql, $values) && $site_db->affected_rows() === 1) {\n"
+      },
+      {
+        "offset": 12850,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
       },
       {
         "offset": 11897,
@@ -649,6 +664,21 @@
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
+        "offset": 16184,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15208,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 12850,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
         "offset": 11897,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
@@ -726,6 +756,21 @@
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
+        "offset": 16426,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15450,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13092,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
         "offset": 10871,
         "length": 60,
         "text": "$prev_image_id.$detail_mode_query);"
@@ -786,6 +831,21 @@
         "offset": 16812,
         "length": 37,
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+      },
+      {
+        "offset": 16426,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15450,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13092,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
       },
       {
         "offset": 10871,
@@ -850,6 +910,21 @@
         "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
+        "offset": 16544,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15568,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13210,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
         "offset": 10989,
         "length": 60,
         "text": "$prev_image_id.$detail_mode_query);"
@@ -907,6 +982,21 @@
         "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
+        "offset": 16544,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15568,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13210,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
         "offset": 10989,
         "length": 60,
         "text": "$prev_image_id.$detail_mode_query);"
@@ -957,6 +1047,21 @@
         "offset": 16966,
         "length": 30,
         "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
+      },
+      {
+        "offset": 16544,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15568,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13210,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
       },
       {
         "offset": 10989,
@@ -1021,6 +1126,21 @@
         "text": "($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\"));"
       },
       {
+        "offset": 16653,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15677,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13319,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
         "offset": 9665,
         "length": 69,
         "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);"
@@ -1058,6 +1178,21 @@
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
       },
       {
+        "offset": 16708,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15732,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13374,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
         "offset": 9696,
         "length": 93,
         "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);"
@@ -1065,9 +1200,41 @@
     ],
     "7e89b9197c159a1919ffa9a073741e5af83179f15b71d981c2623022c1314448": [
       {
+        "offset": 16797,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15821,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13463,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
+      },
+      {
         "offset": 9833,
         "length": 45,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery);"
+      }
+    ],
+    "73895404500b04dd85b0c9911d9faf10f1564b7003575a8a5b6197dc1d12e43a": [
+      {
+        "offset": 16820,
+        "length": 42,
+        "text": "AND image_allow_comments = 1\" . $currentImageCondition . $identity;"
+      },
+      {
+        "offset": 15844,
+        "length": 21,
+        "text": "      $currentImageCondition = '';\n      if ($fourcms_detail) {\n        $currentImageCondition = ' AND image_active = 1 AND cat_id = ?';\n        $values[] = (int)$cat_id;\n      }\n      $identity = '';"
+      },
+      {
+        "offset": 13486,
+        "length": 166,
+        "text": "  if (!$row || $row['image_allow_comments'] == 0\n      || ($fourcms_detail && ((int)$id !== (int)$image_id || (int)$row['cat_id'] !== (int)$cat_id || $image_allow_comments != 1))\n      || !check_permission(\"auth_postcomment\", $row['cat_id'])) {"
       }
     ]
   }

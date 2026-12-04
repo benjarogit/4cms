@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Consistent comment access in the gallery and ACP
+
+In the modern gallery, posting requires permission both to read and to post comments. The ACP explains this beside the category’s posting setting. The gallery rejects a submission if reading permission was revoked after the form was opened. The save also checks that the image is still active and belongs to the album used for the permission check. Update the detail controller patch and category view together.
+
 ### Image visibility and comments as saved choices
 
 The ACP editor and each entry in batch creation use checkboxes for visibility and comments. The gallery editor for a member’s own image uses the same comment choice. Both checked and cleared choices are submitted without JavaScript and take effect on save. Album access rules still apply. Clearing the comments choice hides the public discussion and keeps the existing comments stored. Update the two ACP views, gallery contributor template and route, and built gallery stylesheet together.

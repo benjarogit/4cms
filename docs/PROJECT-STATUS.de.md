@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Diskussionsrechte · PHP 8.4.28, 8.5.13 und 8.6.0 prüften das Absenden nach dem Entzug des Leserechts und den Kommentar-Feed nach Ausblenden der Diskussion durch den Eigentümer. Chromium und Firefox prüften den zugeordneten Rechtehinweis beim Anlegen und Bearbeiten von Kategorien in drei Sprachen. Aus Originalarchiv und Git-Historie führen 15 erkannte Stände des Detailcontrollers zum selben Ergebnis. Nachweise in `.local/evidence/comment-access-*`.
+
 - Bildsichtbarkeit und Kommentaroption · Chromium und Firefox prüften Tastaturbedienung, Beschriftungen und beide übermittelten Werte von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Wirkung der ACP-Sichtbarkeit auf die öffentliche Detailseite und das Aus- und Einblenden der Diskussion beim Bearbeiten eigener Bilder. Nachweise in `.local/evidence/image-checkboxes-*`.
 
 - Ranglistenkontext bei Nachbarmedien und Leuchtkasten-Aktionen · Chromium und Firefox prüften die Tastaturbedienung von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften alle vier Kennzahlen, Ranglisten mit und ohne Albumfilter sowie das Speichern von der Detailseite. Vierzehn erkannte Stände des Detailcontrollers führen aus dem Originalarchiv und der Git-Historie zum selben Ergebnis. Nachweise in `.local/evidence/ranking-journey-*`.

@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery comment permissions
+
+The `default_960px` detail checks the read permission that controls discussion rendering before saving a comment. The write checks the target image’s active flag and album in the same statement. Category and group permissions come from the request’s permission snapshot. The ACP posting field explains the requirement for the modern gallery. The comment feed continues to follow the saved discussion and read access.
+
+Evidence · `.local/evidence/comment-access-php{84,85,86}-final.log`, `comment-access-browser-final.log` and `comment-access-history.log`.
+
 Image visibility and comments
 
 The two ACP forms and the gallery own-image editor send the same numeric values as before. A hidden `0` precedes each checkbox. When checked, `1` follows `0` in the submitted form, and PHP keeps the last value. Existing permission, revision and persistence checks are shared with the original submission paths. Album permissions still govern access. Hidden discussions keep their stored comments.
