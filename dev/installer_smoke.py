@@ -3184,6 +3184,17 @@ def check_categories(request, query, site, web, database, read_only):
                 "Category inventory links did not open the corresponding image and review lists.")
         # An unlisted category must not silently turn into "all" on the next submit.
         missing = 4294967294
+        expected = int(query("SELECT COUNT(*) FROM fixture_images_temp;")) + 1
+        query(f"INSERT INTO fixture_images_temp (image_id,cat_id,image_name,image_description,image_keywords) "
+              f"VALUES (803,{missing},'Unassigned review fixture','','');")
+        try:
+            status, unassigned, _ = request(route)
+            totals = re.search(r'<dl class="fourcms-category-totals">.*?</dl>', unassigned, re.S)
+            require(status == 200 and totals and re.search(
+                rf'href="[^"]*validateimages[.]php[?]action=validateimages[^"]*">{expected}<span', totals[0]),
+                "The global review count omitted an upload with no available category.")
+        finally:
+            query("DELETE FROM fixture_images_temp WHERE image_id=803;")
         status, unlisted, _ = request(f"/admin/validateimages.php?action=validateimages&cat_id={missing}")
         require(status == 200 and f'<option value="{missing}" selected>#{missing}</option>' in unlisted
                 and 'Pending category fixture' not in unlisted, "Review filter lost an unlisted category.")

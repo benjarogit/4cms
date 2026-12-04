@@ -134,11 +134,9 @@ function fourcmsCategoryState(): array
 
 // Match the two destination lists exactly. Do not include descendants or
 // use public gallery counters, which omit inactive and unreviewed images.
-function fourcmsCategoryInventory(array &$rows): void
+function fourcmsCategoryInventory(array &$rows): int
 {
-    if (!$rows) {
-        return;
-    }
+    $awaiting = 0;
     // Read both sides of a review transfer in the same statement.
     $inventory = fourcmsCategoryQuery(
         'SELECT cat_id, COUNT(*) AS total, SUM(CASE WHEN image_active = 1 THEN 0 ELSE 1 END) AS inactive, 0 AS queued'
@@ -147,16 +145,22 @@ function fourcmsCategoryInventory(array &$rows): void
     );
     while ($counts = $inventory->fetch_assoc()) {
         $id = (int) $counts['cat_id'];
+        $queued = (int) $counts['queued'] === 1;
+        if ($queued) {
+            // The global review queue also includes unassigned uploads.
+            $awaiting += (int) $counts['total'];
+        }
         if (!isset($rows[$id])) {
             continue;
         }
-        if ((int) $counts['queued'] === 1) {
+        if ($queued) {
             $rows[$id]['pending_images'] = (int) $counts['total'];
         } else {
             $rows[$id]['num_images'] = (int) $counts['total'];
             $rows[$id]['inactive_images'] = (int) $counts['inactive'];
         }
     }
+    return $awaiting;
 }
 
 function fourcmsCategoryBranch(array $children, int $id): array
@@ -618,9 +622,7 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
 
     try {
         [$rows, $children] = fourcmsCategoryState();
-        if ($action === '' || $action === 'modifycats') {
-            fourcmsCategoryInventory($rows);
-        }
+        $awaiting = $action === '' || $action === 'modifycats' ? fourcmsCategoryInventory($rows) : 0;
         if ($action === 'removecat' && isset($rows[$id])) {
             $plan = fourcmsCategoryDeletePlan($children, $id);
             $problem = $plan[4] === null ? fourcmsCategoryCopy()['untracked'] : null;
@@ -646,5 +648,5 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
     }
     $flash = $site_sess->get_session_var('fourcms_category_result');
     $site_sess->drop_session_var('fourcms_category_result');
-    fourcmsCategoryList($rows, $children, is_array($flash) ? $flash : null);
+    fourcmsCategoryList($rows, $children, is_array($flash) ? $flash : null, $awaiting);
 }

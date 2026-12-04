@@ -11,7 +11,7 @@ VIEW = r"""<?php
 const IN_CP = true, AUTH_ALL = 0, AUTH_USER = 2, AUTH_ACL = 3, AUTH_ADMIN = 9;
 require 'fourcms-admin-categories-view.php';
 $config = ['language_dir' => 'deutsch'];
-$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add images auth_viewcat add_subcategory delete sub_categories');
+$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add no_categories images auth_viewcat add_subcategory delete sub_categories');
 $lang = array_combine($keys, $keys);
 function fourcmsAdminEscape($text) { return htmlspecialchars($text); }
 function fourcmsCategoryHref($url) { return fourcmsAdminEscape($url); }
@@ -33,7 +33,7 @@ $rows[3]['inactive_images'] = 1;
 $rows[3]['pending_images'] = 1;
 $rows[11]['pending_images'] = 2;
 $rows[12]['auth_viewcat'] = AUTH_USER;
-fourcmsCategoryList($rows, $children, null);
+fourcmsCategoryList($rows, $children, null, 4);
 """
 EDITOR = VIEW + r"""
 function fourcmsCategoryPermissions() {
@@ -64,6 +64,11 @@ fourcmsCategoryForm($rows, $children, [
 
 CHECKS = r"""
 const input = document.querySelector('#category-filter');
+const totals = [...document.querySelectorAll('.fourcms-category-totals dd')];
+if (totals.map(node => node.textContent.trim().split(' · ')[0]).join(',') !== '8,2,4'
+    || !totals[2].querySelector('a[href*="validateimages.php"]')) {
+    throw new Error('Overview counted nested entries twice or lost the review link');
+}
 const reset = document.querySelector('.fourcms-category-filter button');
 const branches = [...document.querySelectorAll('.fourcms-category-branch')];
 function check(ok, reason) {
@@ -302,9 +307,18 @@ def exercise(name, source, checks, enhance=True):
 
 if __name__ == "__main__":
     exercise("filter", LIST, CHECKS)
+    no_categories = VIEW + "\nfourcmsCategoryList([], [], null, 2);"
+    exercise("empty inventory", no_categories, r"""
+        const panel = document.querySelector('.fourcms-category-empty');
+        if (panel.querySelector('a[href*="addcat"]').checkVisibility()
+            && panel.querySelector('a[href*="validateimages.php"]').textContent.includes('2')
+            && !document.querySelector('.fourcms-category-totals')) {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """, enhance=False)
     saved = LIST.replace("$_GET['closeall'] = '1';", "").replace(
-        "fourcmsCategoryList($rows, $children, null);",
-        "fourcmsCategoryList($rows, $children, ['success', 'Saved', 4]);",
+        "fourcmsCategoryList($rows, $children, null, 4);",
+        "fourcmsCategoryList($rows, $children, ['success', 'Saved', 4], 4);",
     )
     exercise("saved position", saved, r"""
         const grip = document.querySelector('[data-category-id="4"] .fourcms-sort-handle');

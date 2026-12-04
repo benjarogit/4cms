@@ -16,19 +16,60 @@
     box-shadow: none;
 }
 
-.fourcms-categories :is(.fourcms-categories-toolbar, .fourcms-category-footer) {
+.fourcms-categories :is(.fourcms-category-toolbar-summary, .fourcms-category-toolbar-controls, .fourcms-category-footer) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .5rem;
+    gap: .75rem 1rem;
     min-width: 0;
 }
 
-.fourcms-categories .fourcms-categories-toolbar {
-    gap: .75rem 1rem;
+.fourcms-categories-toolbar {
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface);
 }
 
-.fourcms-categories-toolbar .fourcms-category-expand {
+.fourcms-category-toolbar-summary,
+.fourcms-category-toolbar-controls {
+    justify-content: space-between;
+    padding: clamp(.75rem, 2vw, 1rem);
+}
+
+.fourcms-category-toolbar-controls {
+    border-block-start: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-category-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .625rem 1.5rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.fourcms-category-totals dt {
+    color: var(--tblr-secondary-color);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.fourcms-category-totals dd {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 720;
+    font-variant-numeric: tabular-nums;
+}
+
+.fourcms-category-totals a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    text-underline-offset: .15em;
+}
+
+.fourcms-category-toolbar-controls .fourcms-category-expand {
     margin-inline-start: auto;
 }
 
@@ -81,6 +122,7 @@
     outline-offset: .2rem;
 }
 
+.fourcms-categories .fourcms-sort-hint,
 .fourcms-categories .fourcms-category-path-hint {
     font-size: .875rem;
 }
@@ -482,6 +524,13 @@
 }
 
 @media (max-width: 480px) {
+    .fourcms-category-totals {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .75rem;
+    }
+
     .fourcms-category-expand svg {
         display: block;
     }

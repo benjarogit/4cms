@@ -17,6 +17,7 @@ function fourcmsCategoryViewLabels(): array
             'clear' => 'Filter zurücksetzen',
             'scope' => 'Kategorie filtern',
             'all_categories' => 'Alle Kategorien',
+            'category_total' => 'Kategorien gesamt', 'image_total' => 'Zugeordnete Bilder',
             'without' => 'Ohne Bilder und Uploads',
             'inactive_filter' => 'Mit inaktiven Bildern',
             'pending_filter' => 'Mit offenen Freigaben',
@@ -57,6 +58,7 @@ function fourcmsCategoryViewLabels(): array
             'clear' => 'Restablecer filtros',
             'scope' => 'Filtrar categorías',
             'all_categories' => 'Todas las categorías',
+            'category_total' => 'Categorías en total', 'image_total' => 'Imágenes asignadas',
             'without' => 'Sin contenido propio',
             'inactive_filter' => 'Con imágenes inactivas',
             'pending_filter' => 'Con revisiones pendientes',
@@ -97,6 +99,7 @@ function fourcmsCategoryViewLabels(): array
             'clear' => 'Reset filters',
             'scope' => 'Filter categories',
             'all_categories' => 'All categories',
+            'category_total' => 'Total categories', 'image_total' => 'Assigned images',
             'without' => 'No direct images or uploads',
             'inactive_filter' => 'With inactive images',
             'pending_filter' => 'Awaiting review',
@@ -143,12 +146,13 @@ function fourcmsCategoryAccessLabels(): array
     ];
 }
 
-function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
+function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $awaiting): never
 {
     global $lang;
     $labels = fourcmsCategoryViewLabels();
     $escape = 'fourcmsAdminEscape';
     $add = fourcmsCategoryHref('categories.php?action=addcat');
+    $review = fourcmsCategoryHref('validateimages.php?action=validateimages');
     $seen = [];
     $closeId = fourcmsCategoryId($_GET['closecat'] ?? null);
     $openId = fourcmsCategoryId($_GET['opencat'] ?? null);
@@ -170,40 +174,68 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
             <div class="card card-body fourcms-category-empty">
                 <h2><?= $escape($lang['no_categories']) ?></h2>
                 <p><?= $escape($labels['empty']) ?></p>
-                <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
+                <div class="fourcms-category-footer">
+                    <?php if ($awaiting > 0): ?>
+                        <a class="btn btn-outline-secondary" href="<?= $review ?>"><?= $escape($labels['awaiting']) ?> · <?= $awaiting ?></a>
+                    <?php endif; ?>
+                    <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
+                </div>
             </div>
         <?php else: ?>
+            <?php
+            $images = array_sum(array_column($rows, 'num_images'));
+            ?>
             <div class="fourcms-categories-toolbar">
-                <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
-                <div class="fourcms-category-expand d-flex flex-wrap gap-2">
-                    <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&openall=1') ?>" title="<?= $escape($labels['open_all']) ?>">
-                        <span><?= $escape($labels['open_all']) ?></span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6-6 6 6M6 15l6 6 6-6"/></svg>
-                    </a>
-                    <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&closeall=1') ?>" title="<?= $escape($labels['close_all']) ?>">
-                        <span><?= $escape($labels['close_all']) ?></span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 3 6 6 6-6M6 21l6-6 6 6"/></svg>
-                    </a>
+                <div class="fourcms-category-toolbar-summary">
+                    <dl class="fourcms-category-totals">
+                        <div>
+                            <dt><?= $escape($labels['category_total']) ?></dt>
+                            <dd><?= count($rows) ?></dd>
+                        </div>
+                        <div>
+                            <dt><?= $escape($labels['image_total']) ?></dt>
+                            <dd><?= $images ?></dd>
+                        </div>
+                        <div>
+                            <dt><?= $escape($labels['awaiting']) ?></dt>
+                            <dd><?php if ($awaiting > 0): ?>
+                                <a href="<?= $review ?>"><?= $awaiting ?><span class="visually-hidden"> · <?= $escape($labels['awaiting']) ?></span></a>
+                            <?php else: ?>0<?php endif; ?></dd>
+                        </div>
+                    </dl>
+                    <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
                 </div>
-                <div class="fourcms-category-filter" hidden>
-                    <label class="visually-hidden" for="category-filter"><?= $escape($labels['filter']) ?></label>
-                    <input class="form-control" type="search" id="category-filter" autocomplete="off"
-                        placeholder="<?= $escape($labels['filter']) ?>" aria-describedby="category-path-hint">
-                    <label class="visually-hidden" for="category-scope"><?= $escape($labels['scope']) ?></label>
-                    <select class="form-select" id="category-scope" aria-describedby="category-counts-hint">
-                        <?php foreach (['' => 'all_categories', 'without' => 'without', 'inactive' => 'inactive_filter',
-                            'pending' => 'pending_filter', 'restricted' => 'restricted_filter'] as $value => $label): ?>
-                            <option value="<?= $value ?>"><?= $escape($labels[$label]) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button class="btn btn-outline-secondary" type="button" hidden
-                        aria-label="<?= $escape($labels['clear']) ?>" title="<?= $escape($labels['clear']) ?>">
-                        <span><?= $escape($labels['clear']) ?></span>
-                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
-                            stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
-                            <path d="m4 4 10 10M14 4 4 14"/>
-                        </svg>
-                    </button>
+                <div class="fourcms-category-toolbar-controls">
+                    <div class="fourcms-category-filter" hidden>
+                        <label class="visually-hidden" for="category-filter"><?= $escape($labels['filter']) ?></label>
+                        <input class="form-control" type="search" id="category-filter" autocomplete="off"
+                            placeholder="<?= $escape($labels['filter']) ?>" aria-describedby="category-path-hint">
+                        <label class="visually-hidden" for="category-scope"><?= $escape($labels['scope']) ?></label>
+                        <select class="form-select" id="category-scope" aria-describedby="category-counts-hint">
+                            <?php foreach (['' => 'all_categories', 'without' => 'without', 'inactive' => 'inactive_filter',
+                                'pending' => 'pending_filter', 'restricted' => 'restricted_filter'] as $value => $label): ?>
+                                <option value="<?= $value ?>"><?= $escape($labels[$label]) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn-outline-secondary" type="button" hidden
+                            aria-label="<?= $escape($labels['clear']) ?>" title="<?= $escape($labels['clear']) ?>">
+                            <span><?= $escape($labels['clear']) ?></span>
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
+                                stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+                                <path d="m4 4 10 10M14 4 4 14"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="fourcms-category-expand d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&openall=1') ?>" title="<?= $escape($labels['open_all']) ?>">
+                            <span><?= $escape($labels['open_all']) ?></span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6-6 6 6M6 15l6 6 6-6"/></svg>
+                        </a>
+                        <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&closeall=1') ?>" title="<?= $escape($labels['close_all']) ?>">
+                            <span><?= $escape($labels['close_all']) ?></span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 3 6 6 6-6M6 21l6-6 6 6"/></svg>
+                        </a>
+                    </div>
                 </div>
             </div>
             <p class="fourcms-sort-hint mb-0" hidden><?= $escape($labels['move_hint']) ?></p>
