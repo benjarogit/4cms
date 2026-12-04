@@ -8,9 +8,43 @@ if (!defined('ROOT_PATH')) {
 function fourcmsLightboxLabels(string $language): array
 {
     return match ($language) {
-        'deutsch' => ['Seiten der Merkliste', 'Galerie ansehen', 'Gespeicherte Bilder als ZIP herunterladen'],
+        'deutsch' => ['Seiten des Leuchtkastens', 'Galerie ansehen', 'Gespeicherte Bilder als ZIP herunterladen'],
         'spanish' => ['Páginas de imágenes guardadas', 'Ver la galería', 'Descargar imágenes guardadas en ZIP'],
         default => ['Saved image pages', 'Browse the gallery', 'Download saved images as ZIP'],
+    };
+}
+
+function fourcmsLightboxClearLabels(string $language): array
+{
+    return match ($language) {
+        'deutsch' => [
+            'Leuchtkasten leeren',
+            'Alle Einträge aus dem Leuchtkasten entfernen, auch derzeit nicht sichtbare? Die Originaldateien bleiben erhalten.',
+        ],
+        'spanish' => [
+            'Vaciar caja de favoritos',
+            '¿Quitar todos los favoritos, incluidos los que no están visibles? Se conservarán los archivos originales.',
+        ],
+        default => [
+            'Clear lightbox',
+            'Remove all entries from your lightbox, including any that are currently hidden? The original files will be kept.',
+        ],
+    };
+}
+
+function fourcmsLightboxEmptyNotice(string $language, bool $hasSaved): string
+{
+    // An unavailable selection may still be cleared. Keep item details private.
+    return match ($language) {
+        'deutsch' => $hasSaved
+            ? 'Ihre gespeicherten Medien sind hier derzeit nicht sichtbar.'
+            : 'Ihr Leuchtkasten ist leer. Öffnen Sie ein Medium in der Galerie und fügen Sie es dem Leuchtkasten hinzu.',
+        'spanish' => $hasSaved
+            ? 'Sus favoritos no están visibles aquí en este momento.'
+            : 'Su caja de favoritos está vacía. Abra un elemento en la galería y añádalo a sus favoritos.',
+        default => $hasSaved
+            ? 'Your saved items are not visible here right now.'
+            : 'Your lightbox is empty. Open an item in the gallery and add it to your lightbox.',
     };
 }
 

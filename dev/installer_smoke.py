@@ -844,6 +844,7 @@ def check_public_lightbox(request, query, password):
         status, guest, _ = request("/lightbox.php", jar=jar)
         require(status == 200 and 'class="fourcms-gallery-lightbox-page"' in guest
                 and 'class="fourcms-account-panel fourcms-lightbox-login"' in guest
+                and 'fourcms-lightbox-mark' not in guest and 'fourcms-lightbox-toolbar' not in guest
                 and guest.count('name="user_name"') == 1 and 'fourcms-lightbox-sidebar' not in guest
                 and "In order to use the lightbox" in guest, "The Lightbox did not explain how guests can sign in.")
         token = FormValue("__csrf", guest).value
@@ -852,6 +853,11 @@ def check_public_lightbox(request, query, password):
             "user_name": "lightboxfixture", "user_password": password, "__csrf": token,
         }, jar=jar)
         require(status in (302, 303), "The ordinary Lightbox test account could not sign in.")
+        status, empty, _ = request("/lightbox.php", jar=jar)
+        require(status == 200 and 'fourcms-lightbox-mark' in empty and 'fourcms-lightbox-browse"' in empty
+                and 'Your lightbox is empty.' in empty
+                and 'name="perpagebox"' not in empty and 'fourcms-lightbox-toolbar' not in empty and 'fourcms-lightbox-clear' not in empty
+                and 'download.php?action=lightbox' not in empty, "Empty saved items offered unavailable actions.")
         status, denied, _ = request("/member.php?action=uploadform&cat_id=1812", jar=jar)
         require(status == 403 and '<title>Error · ' in denied and '<h1>Error</h1>' in denied
                 and denied.count('class="fourcms-gallery-header"') == 1
@@ -879,10 +885,10 @@ def check_public_lightbox(request, query, password):
         status, page, _ = request("/lightbox.php", jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' in page and "Harbour &amp; light" in page
                 and "Restricted fixture image" not in page and 'name="action" value="removefromlightbox"' in page
-                and page.count('name="perpagebox"') == 1
-                and page.index('name="perpagebox"') < page.index('class="fourcms-gallery-grid"')
-                < page.index('class="fourcms-gallery-account-disclosure"')
-                and 'download.php?action=lightbox' in page, "The Lightbox did not filter saved images or show available actions.")
+                and page.count('name="perpagebox"') == 1 and 'fourcms-lightbox-empty' not in page
+                and page.index('download.php?action=lightbox') < page.index('fourcms-lightbox-toolbar')
+                < page.index('name="perpagebox"') < page.index('class="fourcms-gallery-grid"')
+                < page.index('class="fourcms-gallery-account-disclosure"'), "The Lightbox did not filter saved images or show available actions.")
         status, archive, disposition = request("/download.php?action=lightbox", jar=jar,
                                                header="content-disposition", binary=True)
         require(status == 200 and ".zip" in disposition and zipfile.is_zipfile(BytesIO(archive)),
@@ -905,6 +911,10 @@ def check_public_lightbox(request, query, password):
         clear_form = re.search(r'<form[^>]*>[^<]*(?:<input[^>]*>\s*)+<p>[^<]*</p>.*?</form>', hidden, re.DOTALL)
         token = FormValue("__csrf", clear_form[0]).value if clear_form else None
         require(status == 200 and token and 'name="action" value="clearlightbox"' in clear_form[0]
+                and 'Your saved items are not visible here' in hidden and 'Your lightbox is empty.' not in hidden
+                and 'Clear lightbox' in hidden and 'including any that are currently hidden' in hidden
+                and 'The original files will be kept.' in hidden and 'name="perpagebox"' not in hidden
+                and 'Restricted fixture image' not in hidden
                 and 'class="fourcms-gallery-grid"' not in hidden and 'download.php?action=lightbox' not in hidden,
                 "A Lightbox with only hidden entries did not offer just the permitted clear action.")
         status, _, _ = request("/lightbox.php", {"action": "clearlightbox", "__csrf": token}, jar=jar)

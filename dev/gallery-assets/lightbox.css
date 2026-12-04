@@ -12,6 +12,18 @@
     border-block-end: 1px solid var(--gallery-rule);
 }
 
+.fourcms-lightbox-heading {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.fourcms-lightbox-heading .fourcms-lightbox-updated {
+    margin-block-start: .5rem;
+}
+
 .fourcms-lightbox-intro h1 {
     margin: 0;
     color: var(--gallery-ink);
@@ -62,11 +74,14 @@
 }
 
 .fourcms-lightbox-toolbar {
-    align-items: end;
-    justify-content: space-between;
+    align-items: center;
 }
 
-.fourcms-lightbox-toolbar:not(:has(.fourcms-gallery-browse-form, .fourcms-lightbox-paging-stats, .fourcms-lightbox-download, .fourcms-lightbox-clear)),
+.fourcms-lightbox-paging-stats {
+    margin-inline-end: auto;
+    font-variant-numeric: tabular-nums;
+}
+
 .fourcms-lightbox-actions:not(:has(.fourcms-lightbox-download, .fourcms-lightbox-clear)) {
     display: none;
 }
@@ -108,6 +123,47 @@
 
 .fourcms-gallery .fourcms-lightbox-browse {
     justify-self: start;
+    gap: .625rem;
+    min-height: 2.75rem;
+}
+
+.fourcms-lightbox-browse:dir(rtl) span {
+    transform: scaleX(-1);
+}
+
+.fourcms-lightbox-empty {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.fourcms-lightbox-empty:has(.fourcms-lightbox-mark) {
+    justify-items: center;
+    padding-block: clamp(1rem, 5vw, 4rem);
+    text-align: center;
+}
+
+.fourcms-lightbox-mark {
+    box-sizing: content-box;
+    padding: 1rem;
+    border-radius: 50%;
+    background: var(--gallery-mat);
+    color: var(--gallery-link);
+}
+
+.fourcms-lightbox-mark + .fourcms-gallery-message {
+    max-width: 42ch;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--gallery-ink);
+    font-size: 1.125rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-gallery .fourcms-lightbox-mark ~ .fourcms-lightbox-browse {
+    justify-self: center;
 }
 
 .fourcms-gallery :is(.fourcms-lightbox-browse, .fourcms-lightbox-download a):hover {
@@ -223,4 +279,16 @@
     .fourcms-gallery .fourcms-lightbox-images .fourcms-gallery-grid {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
     }
+}
+
+/* Removing one item is secondary to opening it. */
+.fourcms-lightbox-images .fourcms-gallery-lightbox-action button.fourcms-gallery-detail-action:not([hidden]) {
+    border-color: var(--gallery-rule);
+    background: transparent;
+    color: var(--gallery-link);
+}
+
+.fourcms-lightbox-images .fourcms-gallery-lightbox-action button.fourcms-gallery-detail-action:not([hidden]):hover {
+    background: var(--gallery-mat);
+    text-decoration: underline;
 }

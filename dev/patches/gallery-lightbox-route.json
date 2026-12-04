@@ -1,12 +1,12 @@
 {
   "path": "lightbox.php",
-  "after": "e18422113fbff78d1e47e698009267a64a0cfab9e62352ea69790150733ae037",
+  "after": "6f528a3d7d79bcf2bb881eec22ed78081bb56c8172bae8f8b2ae5558c4a60105",
   "inputs": {
     "d400c6d7debfb267d37f6b1b66cb6c2d21e212277fe466c32ff4dc9a1b54c58a": [
       {
         "offset": 7799,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  [$page_label, $browse_label, $zip_label] = fourcmsLightboxLabels($config['language_dir']);\n  $zip = $download_allowed && function_exists('gzcompress') && function_exists('crc32')\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox'), $zip_label)\n    : '';\n  $site_template->register_vars([\n    'fourcms_gallery_lightbox_has_saved' => (bool)$saved_ids,\n    'fourcms_gallery_lightbox_pages' => $page_label,\n    'fourcms_gallery_lightbox_browse' => $browse_label,\n    'download_button' => $zip,\n    'prepend_head_title' => format_text($lang['lightbox'], 2) . ' - ',\n  ]);\n}\n"
+        "text": "if ($modern_lightbox) {\n  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label, $browse_label, $zip_label] = fourcmsLightboxLabels($config['language_dir']);\n  $zip = $download_allowed && function_exists('gzcompress') && function_exists('crc32')\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox'), $zip_label)\n    : '';\n  $site_template->register_vars([\n    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_has_saved' => (bool)$saved_ids,\n    'fourcms_gallery_lightbox_pages' => $page_label,\n    'fourcms_gallery_lightbox_browse' => $browse_label,\n    'download_button' => $zip,\n    'prepend_head_title' => format_text($lang['lightbox'], 2) . ' - ',\n  ]);\n}\n"
       },
       {
         "offset": 6162,
@@ -21,7 +21,7 @@
       {
         "offset": 4611,
         "length": 90,
-        "text": "  if ($modern_lightbox) {\n    $notice = $can_use_lightbox ? $lang['lightbox_no_images'] : $lang['lightbox_register'];\n    $msg .= ($msg !== '' ? '<br>' : '') . $site_template->parse_array(['notice' => $notice])['notice'];\n  } else {\n    $msg .= ($msg != \"\") ? \"<p>\".$lang['lightbox_no_images'] : $lang['lightbox_no_images'];\n  }\n}\nelseif ($modern_lightbox) {\n  if ($download_allowed) {\n    set_download_token(implode(' ', $saved_ids));\n  }\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, 'lightbox');\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+        "text": "  if ($modern_lightbox) {\n    $notice = $can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : $lang['lightbox_register'];\n    $msg .= ($msg !== '' ? '<br>' : '') . $site_template->parse_array(['notice' => $notice])['notice'];\n  } else {\n    $msg .= ($msg != \"\") ? \"<p>\".$lang['lightbox_no_images'] : $lang['lightbox_no_images'];\n  }\n}\nelseif ($modern_lightbox) {\n  if ($download_allowed) {\n    set_download_token(implode(' ', $saved_ids));\n  }\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, 'lightbox');\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
       },
       {
         "offset": 4179,
@@ -62,6 +62,23 @@
         "offset": 1847,
         "length": 86,
         "text": "$modern_lightbox = $config['template_dir'] === 'default_960px';\n$can_use_lightbox = $user_info['user_level'] >= USER;\nif (!$can_use_lightbox && !$modern_lightbox) {\n"
+      }
+    ],
+    "e18422113fbff78d1e47e698009267a64a0cfab9e62352ea69790150733ae037": [
+      {
+        "offset": 9489,
+        "length": 40,
+        "text": "    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_has_saved'"
+      },
+      {
+        "offset": 9158,
+        "length": 15,
+        "text": "  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label,"
+      },
+      {
+        "offset": 5329,
+        "length": 76,
+        "text": "$can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : $lang['lightbox_register']"
       }
     ]
   }

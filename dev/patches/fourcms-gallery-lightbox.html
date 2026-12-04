@@ -2,41 +2,56 @@
 <div class="fourcms-gallery-lightbox-page">
   <header class="fourcms-lightbox-intro">
     <div class="fourcms-gallery-trail">{clickstream}</div>
-    <h1>{lang_lightbox}</h1>
-    {if lightbox_lastaction}
-    <dl class="fourcms-lightbox-updated">
-      <div><dt>{lang_lightbox_lastaction}</dt><dd>{lightbox_lastaction}</dd></div>
-    </dl>
-    {endif lightbox_lastaction}
+    <div class="fourcms-lightbox-heading">
+      <div>
+        <h1>{lang_lightbox}</h1>
+        {if lightbox_lastaction}
+        <dl class="fourcms-lightbox-updated">
+          <div><dt>{lang_lightbox_lastaction}</dt><dd>{lightbox_lastaction}</dd></div>
+        </dl>
+        {endif lightbox_lastaction}
+      </div>
+      <div class="fourcms-lightbox-actions flex flex-wrap">
+        {if download_button}<div class="fourcms-lightbox-download">{download_button}</div>{endif download_button}
+        {if fourcms_gallery_lightbox_has_saved}
+        <details class="fourcms-lightbox-clear">
+          <summary>{fourcms_gallery_clear}</summary>
+          <form method="post" action="{self}">
+            <input type="hidden" name="action" value="clearlightbox">
+            <p>{fourcms_gallery_clear_confirm}</p>
+            <button type="submit">{fourcms_gallery_clear}</button>
+          </form>
+        </details>
+        {endif fourcms_gallery_lightbox_has_saved}
+      </div>
+    </div>
   </header>
 
+  {if thumbnails}
   <div class="fourcms-lightbox-toolbar flex flex-wrap">
     {if paging_stats}<div class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
-    {if thumbnails}{setperpage_dropdown_form}{endif thumbnails}
-    <div class="fourcms-lightbox-actions flex flex-wrap">
-      {if download_button}<div class="fourcms-lightbox-download">{download_button}</div>{endif download_button}
-      {if fourcms_gallery_lightbox_has_saved}
-      <details class="fourcms-lightbox-clear">
-        <summary>{lang_delete_lightbox}</summary>
-        <form method="post" action="{self}">
-          <input type="hidden" name="action" value="clearlightbox">
-          <p>{lang_delete_lightbox_confirm}</p>
-          <button type="submit">{lang_delete_lightbox}</button>
-        </form>
-      </details>
-      {endif fourcms_gallery_lightbox_has_saved}
-    </div>
+    {setperpage_dropdown_form}
   </div>
-
   {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
-  {if user_loggedout}
-  <section class="fourcms-account-panel fourcms-lightbox-login" aria-labelledby="fourcms-lightbox-login">
-    <h2 id="fourcms-lightbox-login">{lang_login}</h2>
-    {user_box}
-  </section>
-  {endif user_loggedout}
-  {if thumbnails}<div class="fourcms-lightbox-images">{thumbnails}</div>{endif thumbnails}
-  {ifnot thumbnails}<a class="fourcms-lightbox-browse" href="{url_home}">{fourcms_gallery_lightbox_browse}</a>{endifnot thumbnails}
+  <div class="fourcms-lightbox-images">{thumbnails}</div>
+  {endif thumbnails}
+  {ifnot thumbnails}
+  <div class="fourcms-lightbox-empty">
+    {if user_loggedin}
+    <svg class="fourcms-lightbox-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/>
+    </svg>
+    {endif user_loggedin}
+    {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
+    {if user_loggedout}
+    <section class="fourcms-account-panel fourcms-lightbox-login" aria-labelledby="fourcms-lightbox-login">
+      <h2 id="fourcms-lightbox-login">{lang_login}</h2>
+      {user_box}
+    </section>
+    {endif user_loggedout}
+    <a class="fourcms-lightbox-browse" href="{url_home}">{fourcms_gallery_lightbox_browse}<span aria-hidden="true">→</span></a>
+  </div>
+  {endifnot thumbnails}
   {if paging}
   <nav class="fourcms-lightbox-pagination" aria-label="{fourcms_gallery_lightbox_pages}">{paging}</nav>
   {endif paging}
@@ -49,7 +64,6 @@
   {endif random_image}
   <div class="fourcms-gallery-browse-tools fourcms-lightbox-browse-tools">
     {category_dropdown_form}
-    {ifnot thumbnails}{setperpage_dropdown_form}{endifnot thumbnails}
     {if user_loggedin}
     <details class="fourcms-gallery-account-disclosure">
       <summary>{lang_registered_user}</summary>
