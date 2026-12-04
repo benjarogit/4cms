@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückwege im ACP-Benutzerverzeichnis
+
+Jede administrative Zeilenaktion und das Formular zur Sammellöschung tragen die Ergebnisseite und bei gefilterten Suchen deren undurchsichtige Sitzungsreferenz. Kontobearbeitung, Gruppenmitgliedschaften und persönliche Rechte reichen die Herkunft in ihren nativen Formularen weiter. Die Löschprüfung speichert den Weg zusammen mit den ausgewählten Konten. Der Löschbeleg behält ihn auch, wenn die einmalige Meldung gelesen wurde. Das Verzeichnis liest nur Suchen der aktuellen Sitzung, hält bis zu acht, lässt sie nach 30 Minuten ablaufen und korrigiert die Seitennummer nach dem Löschen. Ein direkter Aufruf führt beim Zurückgehen zum allgemeinen Verzeichnis. Nachweise unter `.local/evidence/directory-origin-*`.
+
 Kategoriekarten, Unterkategorien und sichtbare Medienzahlen
 
 Die öffentlichen Kategoriekarten sammeln Nachfahren nach den bestehenden Sichtbarkeitsregeln. Die Berechtigung zum Anzeigen der Medien gilt für die Anzahl aktiver Medien und das Neu-Badge. Die Gesamtzahl auf der Startseite nutzt dieselben Rechte. Die moderne Liste und ihre Zahlen werden mit den aktuellen Berechtigungen aufgebaut, auch wenn andere Seiten zwischengespeichert werden. Die Vorschaugrenze beschränkt die direkten Links in der bestehenden Reihenfolge. Der Wert 0 blendet die Vorschau-Links aus. Die Seite der übergeordneten Kategorie listet alle sichtbaren direkten Unterkategorien unabhängig von dieser Grenze. Der Link am Ende der Vorschau nennt die Anzahl der übrigen Unterkategorien und führt zum Abschnitt. Nachweise unter `.local/evidence/album-card-*`.

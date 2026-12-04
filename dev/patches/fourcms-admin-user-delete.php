@@ -60,16 +60,6 @@ function fourcmsUserDeleteMessage(string $code): string
     return $translations[$code];
 }
 
-function fourcmsUserDeleteBack(): string
-{
-    global $site_sess;
-    $route = $site_sess->get_session_var('back_url');
-    if (is_string($route) && preg_match('/\Ausers\.php\?action=findusers&page=[1-9][0-9]*(?:&user_search=[a-f0-9]{32})?\z/', $route) === 1) {
-        return $route;
-    }
-    return 'users.php?action=modifyusers';
-}
-
 function fourcmsUserDeleteIds(mixed $selected): array
 {
     if (!is_array($selected) || !array_is_list($selected) || $selected === [] || count($selected) > 100) {
@@ -112,7 +102,8 @@ function fourcmsUserDeleteDispatch(string $action, array $post, array $query): n
     global $site_sess, $user_info, $csrf_protection_enable, $csrf_protection_backend;
     $writer = $action === 'deleteuser';
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
-    $back = fourcmsUserDeleteBack();
+    $origin = fourcmsUsersDirectoryOrigin($post + $query);
+    $back = fourcmsUsersDirectoryReturn($origin);
     if ($writer && $method !== 'POST') {
         header('Allow: POST');
         fourcmsUserDeletePage($back, fourcmsUserDeleteMessage('method'), 405, 'danger');
@@ -134,6 +125,12 @@ function fourcmsUserDeleteDispatch(string $action, array $post, array $query): n
         }
         fourcmsUserDeletePage($back, fourcmsUserDeleteMessage('invalidated'), 409, 'warning');
     }
+    $revision = $post['revision'] ?? null;
+    $confirmed = $writer && is_string($revision) ? ($state[$revision] ?? []) : [];
+    if (($confirmed['actor'] ?? null) === $actor && isset($confirmed['version'])) {
+        $origin = $confirmed['origin'] ?? [];
+        $back = $confirmed['back'];
+    }
     $input = $method === 'POST' ? $post : $query;
     $ids = fourcmsUserDeleteIds(!$writer && isset($input['user_id']) ? [$input['user_id']] : ($input['deleteusers'] ?? null));
     $selection = array_intersect_key($post, ['delimages' => true, 'delcomments' => true]);
@@ -144,8 +141,6 @@ function fourcmsUserDeleteDispatch(string $action, array $post, array $query): n
     if (in_array($actor, $ids, true)) {
         fourcmsUserDeletePage($back, fourcmsUserDeleteMessage('self'), 403, 'danger');
     }
-    $revision = $post['revision'] ?? null;
-    $confirmed = is_string($revision) ? ($state[$revision] ?? []) : [];
     if ($writer && (!isset($confirmed['version']) || $confirmed['actor'] !== $actor || $confirmed['ids'] !== $ids)) {
         fourcmsUserDeletePage($back, fourcmsUserDeleteMessage('invalidated'), 409, 'warning');
     }
@@ -201,11 +196,12 @@ function fourcmsUserDeleteDispatch(string $action, array $post, array $query): n
         $notice = fourcmsUserDeleteMessage($external ? 'external' : 'deleted');
         $media = $result === 'media';
         $receipt = bin2hex(random_bytes(24));
-        $state[$receipt] = ['actor' => $actor, 'expires' => time() + 1800, 'back' => $confirmed['back'],
+        $state[$receipt] = ['actor' => $actor, 'expires' => time() + 1800, 'back' => $back,
             'notice' => $media ? $notice . ' ' . fourcmsUserDeleteMessage('media') : $notice, 'kind' => $media ? 'warning' : 'success'];
         $site_sess->set_session_var('fourcms_user_delete', array_slice($state, -6, null, true));
         header('Cache-Control: no-store');
-        header('Location: ' . $site_sess->url('users.php?action=removeuser&delete_receipt=' . $receipt, '&'), true, 303);
+        $route = 'users.php?' . http_build_query(['action' => 'removeuser', 'delete_receipt' => $receipt] + $origin, '', '&', PHP_QUERY_RFC3986);
+        header('Location: ' . $site_sess->url($route, '&'), true, 303);
         exit;
     }
     $status = match ($result) {
@@ -219,7 +215,7 @@ function fourcmsUserDeleteDispatch(string $action, array $post, array $query): n
     $notice = $result === '' ? null : fourcmsUserDeleteMessage($result);
     if ($plan !== null && in_array($result, ['', 'changed', 'restored'], true)) {
         $ticket = bin2hex(random_bytes(24));
-        $state[$ticket] = ['expires' => time() + 1800, 'actor' => $actor, 'ids' => $ids, 'back' => $back,
+        $state[$ticket] = ['expires' => time() + 1800, 'actor' => $actor, 'ids' => $ids, 'back' => $back, 'origin' => $origin,
             'version' => fourcmsUserDeleteVersion($plan)];
         $site_sess->set_session_var('fourcms_user_delete', array_slice($state, -6, null, true));
         fourcmsUserDeletePage($back, $notice, $status, $result === '' ? 'success' : 'warning', $plan, $ticket, $selection);

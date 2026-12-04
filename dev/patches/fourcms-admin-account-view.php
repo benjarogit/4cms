@@ -232,13 +232,14 @@ function fourcmsAccountView(
     bool $notify = false,
     string $revision = '',
     string $seenLastAction = '',
+    array $origin = [],
 ): void {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsAccountViewCopy();
     $count = count($rows);
     $roles = ['' => $copy['select_role']] + array_diff_key(fourcmsUsersRoles(), [GUEST => true]);
-    $directory = fourcmsUsersHref('users.php?action=modifyusers');
+    $directory = fourcmsUsersHref(fourcmsUsersDirectoryReturn($origin));
     ?>
     <div class="d-grid gap-3">
         <?php if ($notice !== []): ?>
@@ -292,6 +293,7 @@ function fourcmsAccountView(
                 <?php if ($create): ?>
                     <input type="hidden" name="num_newusers" value="<?= $count ?>">
                 <?php else: ?>
+                    <?php fourcmsUsersDirectoryOriginFields($origin); ?>
                     <input type="hidden" name="user_id" value="<?= $id ?>">
                     <input type="hidden" name="edit_revision" value="<?= $escape($revision) ?>">
                     <input type="hidden" name="seen_lastaction" value="<?= $escape($seenLastAction) ?>">
@@ -300,7 +302,7 @@ function fourcmsAccountView(
                     <?php fourcmsAccountViewRow($create, $offset + 1, $row, $roles, $extra, $errors, $copy, $offerActivation, $notify); ?>
                 <?php endforeach; ?>
                 <div class="d-flex gap-2 flex-wrap justify-content-end">
-                    <a class="btn" href="<?= $directory ?>"><?= $escape($copy['cancel']) ?></a>
+                    <a class="btn" href="<?= $directory ?>"><?= $escape($notice === [] ? $copy['cancel'] : $copy['back']) ?></a>
                     <button class="btn btn-primary" type="submit"><?= $escape($create ? $copy['add'] : $lang['save_changes']) ?></button>
                 </div>
             </form>

@@ -114,7 +114,7 @@ function fourcmsGroupsViewCopy(): array
     };
 }
 
-function fourcmsGroupsPicker(string $action, array $subject, string $field, string $label, string $placeholder, array $options, int $selection, string $submit): void
+function fourcmsGroupsPicker(string $action, array $subject, string $field, string $label, string $placeholder, array $options, int $selection, string $submit, array $origin = []): void
 {
     global $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -127,6 +127,7 @@ function fourcmsGroupsPicker(string $action, array $subject, string $field, stri
         <?php if (is_string($l) && $l !== ''): ?>
             <input type="hidden" name="l" value="<?= $escape($l) ?>">
         <?php endif; ?>
+        <?php fourcmsUsersDirectoryOriginFields($origin); ?>
         <?php foreach ($subject as $name => $id): ?>
             <input type="hidden" name="<?= $escape($name) ?>" value="<?= (int) $id ?>">
         <?php endforeach; ?>
@@ -229,7 +230,7 @@ function fourcmsGroupsChangeView(bool $remove, array $data, array $copy): void
     <?php
 }
 
-function fourcmsGroupsMembershipView(array $data, array $copy): void
+function fourcmsGroupsMembershipView(array $data, array $copy, array $origin): void
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -241,10 +242,11 @@ function fourcmsGroupsMembershipView(array $data, array $copy): void
     <?php if ($data['groups'] === []): ?>
         <p class="card card-body mb-0"><?= $escape($copy['empty']) ?></p>
     <?php else: ?>
-        <?php fourcmsGroupsPicker('edituser', ['user_id' => $userId], 'group_id', $copy['group'], $copy['choose_group'], $data['groups'], $groupId, $copy['open']); ?>
+        <?php fourcmsGroupsPicker('edituser', ['user_id' => $userId], 'group_id', $copy['group'], $copy['choose_group'], $data['groups'], $groupId, $copy['open'], $origin); ?>
         <?php if (isset($data['groups'][$groupId])): ?>
             <form class="card" method="post" action="<?= fourcmsUsersHref('usergroups.php?action=updateuser') ?>" aria-labelledby="acp-groups-member">
                 <?php fourcmsUsersToken(); ?>
+                <?php fourcmsUsersDirectoryOriginFields($origin); ?>
                 <input type="hidden" name="user_id" value="<?= $userId ?>">
                 <input type="hidden" name="group_id" value="<?= $groupId ?>">
                 <input type="hidden" name="revision" value="<?= $escape($data['revision']) ?>">
@@ -304,7 +306,7 @@ function fourcmsGroupsMembershipView(array $data, array $copy): void
     <?php
 }
 
-function fourcmsGroupsPermissionsView(array $data, array $copy): void
+function fourcmsGroupsPermissionsView(array $data, array $copy, array $origin): void
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -322,7 +324,7 @@ function fourcmsGroupsPermissionsView(array $data, array $copy): void
     <?php if ($data['categories'] === []): ?>
         <p class="card card-body mb-0"><?= $escape($copy['no_categories']) ?></p>
     <?php else: ?>
-        <?php fourcmsGroupsPicker('editpermissions', $subject, 'cat_id', $lang['field_category'], $copy['choose_category'], $data['categories'], $category, $copy['open']); ?>
+        <?php fourcmsGroupsPicker('editpermissions', $subject, 'cat_id', $lang['field_category'], $copy['choose_category'], $data['categories'], $category, $copy['open'], $origin); ?>
         <?php if (isset($data['categories'][$category])): ?>
             <?php if (!empty($data['ambiguous'])): ?>
                 <p class="alert alert-warning mb-0" role="alert"><?= $escape($copy['ambiguous']) ?></p>
@@ -331,6 +333,7 @@ function fourcmsGroupsPermissionsView(array $data, array $copy): void
             <?php else: ?>
                 <form class="card" method="post" action="<?= fourcmsUsersHref('usergroups.php?action=updatepermissions') ?>" aria-labelledby="acp-groups-permissions">
                     <?php fourcmsUsersToken(); ?>
+                    <?php fourcmsUsersDirectoryOriginFields($origin); ?>
                     <?php foreach ($subject as $field => $id): ?>
                         <input type="hidden" name="<?= $escape($field) ?>" value="<?= (int) $id ?>">
                     <?php endforeach; ?>
@@ -364,7 +367,7 @@ function fourcmsGroupsPermissionsView(array $data, array $copy): void
     <?php
 }
 
-function fourcmsGroupsView(string $screen, array $data, array $notice = []): void
+function fourcmsGroupsView(string $screen, array $data, array $notice = [], array $origin = []): void
 {
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsGroupsViewCopy();
@@ -378,15 +381,15 @@ function fourcmsGroupsView(string $screen, array $data, array $notice = []): voi
         match ($screen) {
             'list' => fourcmsGroupsListView($data, $copy),
             'edit', 'remove' => fourcmsGroupsChangeView($screen === 'remove', $data, $copy),
-            'members' => fourcmsGroupsMembershipView($data, $copy),
-            'permissions' => fourcmsGroupsPermissionsView($data, $copy),
+            'members' => fourcmsGroupsMembershipView($data, $copy, $origin),
+            'permissions' => fourcmsGroupsPermissionsView($data, $copy, $origin),
             default => null,
         };
         ?>
         <?php if (in_array($screen, ['members', 'permissions', 'error'], true)): ?>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn" href="<?= fourcmsUsersHref('usergroups.php?action=modifygroups') ?>"><?= $escape($copy['groups']) ?></a>
-                <a class="btn" href="<?= fourcmsUsersHref('users.php?action=modifyusers') ?>"><?= $escape($copy['directory']) ?></a>
+                <a class="btn" href="<?= fourcmsUsersHref(fourcmsUsersDirectoryReturn($origin)) ?>"><?= $escape($copy['directory']) ?></a>
             </div>
         <?php endif; ?>
     </div>

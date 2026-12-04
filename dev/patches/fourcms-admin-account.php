@@ -397,7 +397,7 @@ function fourcmsAccountMail(array $saved): bool
     }
 }
 
-function fourcmsAccountPage(bool $create, array $rows, array $extra, array $errors = [], array $notice = [], ?array $current = null,
+function fourcmsAccountPage(array $origin, bool $create, array $rows, array $extra, array $errors = [], array $notice = [], ?array $current = null,
     bool $notify = false, int $status = 200, ?string $seen = null): never
 {
     global $action, $config;
@@ -410,7 +410,8 @@ function fourcmsAccountPage(bool $create, array $rows, array $extra, array $erro
     http_response_code($status);
     show_admin_header();
     fourcmsAccountView($create, $rows, $extra, $errors, $notice, (int) ($current['user_id'] ?? 0), $pending, $notify,
-        $current === null ? '' : fourcmsAccountRevision($current), $seen ?? ($current === null ? '' : fourcmsAccountDisplay($current)['user_lastaction']));
+        $current === null ? '' : fourcmsAccountRevision($current),
+        $seen ?? ($current === null ? '' : fourcmsAccountDisplay($current)['user_lastaction']), $origin);
     show_admin_footer();
     exit;
 }
@@ -425,6 +426,7 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
     global $csrf_protection_enable, $csrf_protection_backend, $lang, $config;
     $create = $action === 'addusers' || $action === 'saveusers';
     $save = $action === 'saveusers' || $action === 'updateuser';
+    $origin = $create ? [] : fourcmsUsersDirectoryOrigin($post + $query);
     if ($save && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
         header('Allow: POST');
         http_response_code(405);
@@ -434,7 +436,7 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
         csrf_check();
     }
     if (defined('USER_INTEGRATION') && strtolower((string) USER_INTEGRATION) !== 'none') {
-        fourcmsAccountPage($create, [], [], notice: fourcmsAccountNotice('unavailable'), status: 403);
+        fourcmsAccountPage($origin, $create, [], [], notice: fourcmsAccountNotice('unavailable'), status: 403);
     }
     $input = $save ? $post + $query : $query + $post;
     $idValue = $input['user_id'] ?? '';
@@ -446,16 +448,16 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
         [$columns, $collations, $extra] = fourcmsAccountFields();
         $current = !$create && $id > 0 ? fourcmsAccountRecord($columns, $id) : null;
         if (!$create && $current === null) {
-            fourcmsAccountPage(false, [], [], notice: fourcmsAccountNotice('missing'), status: 404);
+            fourcmsAccountPage($origin, false, [], [], notice: fourcmsAccountNotice('missing'), status: 404);
         }
         $notify = ($input['activation'] ?? ($save ? '0' : '1')) === '1';
         if (!$save) {
             $rows = $create ? array_fill(0, $count, fourcmsAccountDefaults($extra)) : [fourcmsAccountDisplay($current)];
-            fourcmsAccountPage($create, $rows, $extra, current: $current, notify: $notify);
+            fourcmsAccountPage($origin, $create, $rows, $extra, current: $current, notify: $notify);
         }
         $revision = $post['edit_revision'] ?? '';
         if ($current !== null && (!is_string($revision) || !hash_equals(fourcmsAccountRevision($current), $revision))) {
-            fourcmsAccountPage(false, [fourcmsAccountDisplay($current)], $extra,
+            fourcmsAccountPage($origin, false, [fourcmsAccountDisplay($current)], $extra,
                 notice: fourcmsAccountNotice('stale'), current: $current, notify: $notify, status: 409);
         }
         $lastAction = $post['seen_lastaction'] ?? null;
@@ -485,7 +487,7 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
             }
         }
         if ($errors !== []) {
-            fourcmsAccountPage($create, $rows, $extra, $errors, current: $current, notify: $notify, status: 422, seen: $seen);
+            fourcmsAccountPage($origin, $create, $rows, $extra, $errors, current: $current, notify: $notify, status: 422, seen: $seen);
         }
         foreach ($rows as $index => &$row) {
             if ($row['user_password'] !== '') {
@@ -542,11 +544,11 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
             }
         }
         if ($result === 'stale') {
-            fourcmsAccountPage(false, $current === null ? [] : [fourcmsAccountDisplay($current)], $extra,
+            fourcmsAccountPage($origin, false, $current === null ? [] : [fourcmsAccountDisplay($current)], $extra,
                 notice: fourcmsAccountNotice($current === null ? 'missing' : 'stale'), current: $current, status: $current === null ? 404 : 409);
         }
         if ($errors !== []) {
-            fourcmsAccountPage($create, $rows, $extra, $errors, current: $current, notify: $notify, status: 422, seen: $seen);
+            fourcmsAccountPage($origin, $create, $rows, $extra, $errors, current: $current, notify: $notify, status: 422, seen: $seen);
         }
         if ($create) {
             $summary = sprintf(fourcmsAccountCopy('created'), $created, $count);
@@ -554,15 +556,15 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
             if ($result !== 'saved') {
                 $notice['text'] = $summary . ' ' . $notice['text'];
             }
-            fourcmsAccountPage(true, [], $extra, notice: $notice, status: $result === 'saved' ? 200 : 409);
+            fourcmsAccountPage($origin, true, [], $extra, notice: $notice, status: $result === 'saved' ? 200 : 409);
         }
         if ($result === 'saved' && $mailed && !fourcmsAccountMail($current)) {
             $result = 'mail';
         }
         $notice = $result === 'saved' ? ['type' => 'success', 'text' => $lang['user_edit_success']] : fourcmsAccountNotice($result);
-        fourcmsAccountPage(false, $result === 'partial' ? [] : [fourcmsAccountDisplay($current)], $extra, notice: $notice, current: $current,
+        fourcmsAccountPage($origin, false, $result === 'partial' ? [] : [fourcmsAccountDisplay($current)], $extra, notice: $notice, current: $current,
             status: in_array($result, ['saved', 'mail'], true) ? 200 : 409);
     } catch (RuntimeException) {
-        fourcmsAccountPage($create, [], [], notice: fourcmsAccountNotice('unavailable'), status: 503);
+        fourcmsAccountPage($origin, $create, [], [], notice: fourcmsAccountNotice('unavailable'), status: 503);
     }
 }

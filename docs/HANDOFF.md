@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return paths in the ACP user directory
+
+Each administrative row action and the bulk removal form carry the directory page and, for a filtered search, its opaque session reference. The account editor and the membership and personal-permission selectors pass that origin through their native forms. The removal confirmation binds the return path to the selected IDs, and its receipt retains it even when the one-time message has been consumed. The existing directory reads only searches held by the current session, keeps up to eight, expires them after 30 minutes and clamps the result page after deletion. A direct link without an origin returns to the general directory. Evidence under `.local/evidence/directory-origin-*`.
+
 Category cards, child links and visible media totals
 
 The public category cards use the existing category visibility rules to collect descendants and the media-view rule to count active media and compute the New indicator. The home total uses the same permissions. The modern list and its totals are rendered with live permissions, including when caching is enabled for other pages. The category preview limit caps the direct child links in existing order. A value of zero hides the preview links. The parent album lists all visible direct children regardless of the limit. The preview suffix gives their remaining count and takes the reader to the section. Evidence under `.local/evidence/album-card-*`.

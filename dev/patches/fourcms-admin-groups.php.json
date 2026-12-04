@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-groups.php",
-  "after": "422f9a3f8f90c2774c0f5dff5f758385f1a90d5b474b14487d19462b93f00bad",
-  "source": "fourcms-admin-groups.php"
+  "after": "0e790a3db02f2ba49a4aa63dd8aa3b20426e8d60b0e405e390418cafd10e590f",
+  "source": "fourcms-admin-groups.php",
+  "replaceInputs": [
+    "422f9a3f8f90c2774c0f5dff5f758385f1a90d5b474b14487d19462b93f00bad"
+  ],
+  "createIfMissing": true
 }

@@ -298,17 +298,18 @@ function fourcmsGroupsDispatch(string $action, array $post, array $query): never
     $screens = ['' => 'list', 'modifygroups' => 'list', 'addgroup' => 'list', 'editgroup' => 'edit', 'updategroup' => 'edit',
         'removegroup' => 'remove', 'deletegroup' => 'remove', 'edituser' => 'members', 'updateuser' => 'members',
         'editpermissions' => 'permissions', 'updatepermissions' => 'permissions'];
+    $screen = $screens[$action] ?? 'error';
+    $origin = in_array($screen, ['members', 'permissions'], true) ? fourcmsUsersDirectoryOrigin($post + $query) : [];
     $write = in_array($action, ['addgroup', 'updategroup', 'deletegroup', 'updateuser', 'updatepermissions'], true);
     if ($write && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
         header('Allow: POST');
-        fourcmsGroupsPage('error', [], 'method', 405);
+        fourcmsGroupsPage($origin, 'error', [], 'method', 405);
     }
     if ($write && (!$csrf_protection_enable || !$csrf_protection_backend)) {
         csrf_check();
     }
-    $screen = $screens[$action] ?? 'error';
     if ($screen === 'error') {
-        fourcmsGroupsPage('error', [], 'missing', 404);
+        fourcmsGroupsPage($origin, 'error', [], 'missing', 404);
     }
     $input = $write ? $post : $query + $post;
     $outcome = '';
@@ -346,7 +347,7 @@ function fourcmsGroupsDispatch(string $action, array $post, array $query): never
                 return [fourcmsGroupsSavePermissions($data, $snapshot['rows'], $input), []];
             });
             if ($outcome === 'missing' || $outcome === 'busy' || $outcome === 'partial') {
-                fourcmsGroupsPage('error', [], $outcome, $outcome === 'missing' ? 404 : 503);
+                fourcmsGroupsPage($origin, 'error', [], $outcome, $outcome === 'missing' ? 404 : 503);
             }
             if (in_array($action, ['updategroup', 'deletegroup'], true) && in_array($outcome, ['saved', 'unchanged'], true)) {
                 $screen = 'list';
@@ -357,24 +358,24 @@ function fourcmsGroupsDispatch(string $action, array $post, array $query): never
         }
         [$state, $data] = fourcmsGroupsDescribe($screen, $input);
         if ($state !== '') {
-            fourcmsGroupsPage('error', [], $state, 404);
+            fourcmsGroupsPage($origin, 'error', [], $state, 404);
         }
         $status = match ($outcome) {
             'invalid', 'confirm' => 422,
             'stale', 'duplicate', 'ambiguous', 'orphaned', 'restored' => 409,
             default => 200,
         };
-        fourcmsGroupsPage($screen, $draft + $data, $outcome, $status);
+        fourcmsGroupsPage($origin, $screen, $draft + $data, $outcome, $status);
     } catch (RuntimeException) {
-        fourcmsGroupsPage('error', [], 'busy', 503);
+        fourcmsGroupsPage($origin, 'error', [], 'busy', 503);
     }
 }
 
-function fourcmsGroupsPage(string $screen, array $data, string $outcome, int $status): never
+function fourcmsGroupsPage(array $origin, string $screen, array $data, string $outcome, int $status): never
 {
     http_response_code($status);
     show_admin_header();
-    fourcmsGroupsView($screen, $data, fourcmsGroupsNotice($outcome));
+    fourcmsGroupsView($screen, $data, fourcmsGroupsNotice($outcome), $origin);
     show_admin_footer();
     exit;
 }

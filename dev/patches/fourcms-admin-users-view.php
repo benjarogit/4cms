@@ -101,7 +101,7 @@ function fourcmsUsersDirectoryDate(int $timestamp): void
     <?php
 }
 
-function fourcmsUsersDirectoryRow(array $row, array $roles, array $copy, bool $editable, bool $profile): void
+function fourcmsUsersDirectoryRow(array $row, array $roles, array $copy, bool $editable, bool $profile, string $originQuery): void
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
@@ -110,7 +110,7 @@ function fourcmsUsersDirectoryRow(array $row, array $roles, array $copy, bool $e
     $email = (string) $row['user_email'];
     $level = $row['user_level'] === null ? GUEST : (int) $row['user_level'];
     $role = $level === GUEST ? null : ($roles[$level] ?? 'ID ' . $level);
-    $userId = '&user_id=' . $id;
+    $userId = '&user_id=' . $id . $originQuery;
     ?>
     <li class="list-group-item d-grid gap-2">
         <div class="d-flex align-items-baseline gap-2 flex-wrap">
@@ -157,6 +157,8 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsUsersDirectoryCopy();
     $roles = fourcmsUsersRoles();
+    $origin = ['directory_page' => (string) $page] + array_intersect_key($filters, ['user_search' => true]);
+    $originQuery = '&' . http_build_query($origin, '', '&', PHP_QUERY_RFC3986);
     $sort = [
         'user_name' => $lang['field_username'],
         'user_email' => $lang['field_email'],
@@ -225,6 +227,7 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
         <?php elseif ($rows !== []): ?>
             <form class="card" method="post" action="<?= fourcmsUsersHref('users.php?action=removeuser') ?>" aria-labelledby="user-directory-result" data-fourcms-bulk>
                 <?php fourcmsUsersToken(); ?>
+                <?php fourcmsUsersDirectoryOriginFields($origin); ?>
                 <div class="card-header d-flex flex-wrap gap-2 justify-content-between">
                     <h2 class="card-title" id="user-directory-result"><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
                     <label class="form-check mb-0" hidden>
@@ -235,7 +238,7 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
                 </div>
                 <ul class="list-group list-group-flush" role="list">
                     <?php foreach ($rows as $row): ?>
-                        <?php fourcmsUsersDirectoryRow($row, $roles, $copy, $editable, $profile); ?>
+                        <?php fourcmsUsersDirectoryRow($row, $roles, $copy, $editable, $profile, $originQuery); ?>
                     <?php endforeach; ?>
                 </ul>
             </form>

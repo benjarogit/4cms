@@ -20,6 +20,30 @@ function fourcmsUsersListRoute(array $filters, int $page): string
     return 'users.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 }
 
+function fourcmsUsersDirectoryOrigin(array $input): array
+{
+    $page = $input['directory_page'] ?? '';
+    $ticket = $input['user_search'] ?? null;
+    if (!is_string($page) || preg_match('/\A[1-9][0-9]{0,8}\z/', $page) !== 1
+        || ($ticket !== null && (!is_string($ticket) || preg_match('/\A[a-f0-9]{32}\z/', $ticket) !== 1))) {
+        return [];
+    }
+    return ['directory_page' => $page] + ($ticket === null ? [] : ['user_search' => $ticket]);
+}
+
+function fourcmsUsersDirectoryReturn(array $origin): string
+{
+    return $origin === [] ? 'users.php?action=modifyusers'
+        : fourcmsUsersListRoute($origin, (int) $origin['directory_page']);
+}
+
+function fourcmsUsersDirectoryOriginFields(array $origin): void
+{
+    foreach ($origin as $name => $value) {
+        echo '<input type="hidden" name="', fourcmsAdminEscape($name), '" value="', fourcmsAdminEscape($value), '">';
+    }
+}
+
 function fourcmsUsersToken(): void
 {
     global $csrf_protection_enable, $csrf_protection_backend;

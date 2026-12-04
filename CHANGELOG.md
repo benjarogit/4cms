@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the originating user search in the ACP
+
+Account editing, memberships, personal permissions and removal review return to the search and page from which the user was selected. Switching groups or categories keeps that return path. The return path is available after saving and after validation errors or conflicts within a still-valid form. A deletion receipt retains the original path when reopened. If deletion removed the last result on a page, the directory opens the last available page. The existing search expiry still applies. Update the account, group, directory and removal modules together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show the visible contents and children of an album
 
 Category cards count media the current visitor can open, including permitted descendants. The New badge uses the same visibility rule. A public album remains reachable when access to its media is restricted, and the gallery home total excludes media hidden by category or media permissions. Direct child links form a list. A link states how many additional children are available and opens the complete section in the parent album. The category settings explain the preview limit and what zero does. Upgrade the owned templates, styles and PHP patches together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

@@ -6038,6 +6038,53 @@ def check_admin_users(request, query):
         status, _, _ = list_users(invalid)
         require(status == 422, 'Invalid directory filters were silently accepted.')
 
+    def row_action(path, body=second):
+        match = re.search(r'href="([^"]*' + re.escape(path) + r'&amp;user_id=12184[^"]*)"', body)
+        require(match, f'The directory row omitted {path}.')
+        target = urlsplit(urljoin(route, html.unescape(match[1])))
+        return target.path + '?' + target.query
+
+    return_link = 'href="' + html.escape(next_page.removeprefix('/admin/')) + '"'
+    held = {'directory_page': '2', 'user_search': next_page[-32:]}
+    status, edit, _ = request(row_action('users.php?action=edituser'))
+    require(status == 200 and return_link in edit
+            and all(FormValue(key, edit).value == value for key, value in held.items()),
+            'The account editor lost the original search after another search opened.')
+    keys = ('__csrf', 'user_id', 'edit_revision', 'seen_lastaction')
+    update = {key: FormValue(key, edit).value for key in keys} | held
+    status, invalid, _ = request(route + '?action=updateuser', update | {'user_email': 'invalid'})
+    require(status == 422 and return_link in invalid, 'A rejected account edit lost its original directory.')
+    status, saved, _ = request(route + '?action=updateuser', update | {'user_homepage': 'https://example.invalid/updated'})
+    require(status == 200 and return_link in saved and 'https://example.invalid/updated' in saved,
+            f'The edit receipt lost its original directory or saved field (HTTP {status}).')
+
+    query("INSERT INTO fixture_groups (group_id,group_name,group_type) VALUES (12184,'Directory workflow group',1);"
+          "INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_download) "
+          "VALUES (12184,'Directory workflow album','',0,3);")
+    try:
+        for action, update_action, field, choices in (
+            ('edituser', 'updateuser', 'group_id', {'member': '0'}),
+            ('editpermissions', 'updatepermissions', 'cat_id', {}),
+        ):
+            target = row_action('usergroups.php?action=' + action)
+            status, configured, _ = request(target + '&' + field + '=12184')
+            require(status == 200 and return_link in configured
+                    and configured.count('name="directory_page" value="2"') == 2
+                    and configured.count('name="user_search" value="' + held['user_search'] + '"') == 2,
+                    f'The {action} picker or save form lost the directory origin.')
+            token_fields = {key: FormValue(key, configured).value for key in ('__csrf', 'revision')}
+            form = token_fields | held | {field: '12184', 'user_id': '12184'} | choices
+            status, saved, _ = request('/admin/usergroups.php?action=' + update_action, form)
+            require(status == 200 and return_link in saved, f'The {action} receipt lost the original results.')
+    finally:
+        query("DELETE FROM fixture_groups WHERE group_id=12184;"
+              "DELETE FROM fixture_categories WHERE cat_id=12184;")
+
+    status, forged, _ = request(route + '?action=edituser&user_id=12184&directory_page=2&user_search%5B%5D=invalid')
+    require(status == 200 and 'href="users.php?action=modifyusers"' in forged
+            and FormValue('user_search', forged).value is None,
+            'An invalid return reference was kept in the account form.')
+
     status, confirm, _ = request(route, {'action': 'removeuser', 'deleteusers[]': ['12183', '12184'], '__csrf': token})
     require(status == 200 and 'name="deleteusers[]" value="12183"' in confirm
             and 'name="deleteusers[]" value="12184"' in confirm
@@ -6053,6 +6100,26 @@ def check_admin_users(request, query):
             and request(route, {'action': 'deleteuser', 'deleteusers[]': '12181'})[0] == 403
             and query('SELECT COUNT(*) FROM fixture_users WHERE user_id BETWEEN 12181 AND 12184') == '4',
             'The original account delete handler received an invalid or unauthorized selection.')
+    status, preview, _ = request(row_action('users.php?action=removeuser'))
+    require(status == 200 and return_link in preview, 'The row removal preview changed the original search.')
+    status, preview, _ = request(route + '?action=removeuser', held | {'deleteusers[]': '12184', '__csrf': token})
+    require(status == 200 and return_link in preview, 'The bulk form changed the original search.')
+    status, _, _ = list_users({'user_name': "o'HARA <team>"})
+    require(status == 200, 'A second open search could not be established.')
+    csrf, revision = (FormValue(key, preview).value for key in ('__csrf', 'revision'))
+    status, _, location = request(route + '?action=deleteuser', {
+        '__csrf': csrf, 'revision': revision, 'delimages': '0', 'delcomments': '0', 'deleteusers[]': '12184',
+    }, header='location')
+    require(status == 303, 'Removing a selected fixture account failed.')
+    target = urlsplit(urljoin(route, location))
+    require(target.path == route and 'delete_receipt=' in target.query, 'Removal did not open a local receipt.')
+    status, receipt, _ = request(target.path + '?' + target.query)
+    require(status == 200 and return_link in receipt, 'The removal receipt retained the search from another tab.')
+    status, read_receipt, _ = request(target.path + '?' + target.query)
+    require(status == 409 and return_link in read_receipt, 'Repeating a removal receipt discarded the originating directory.')
+    status, remaining, _ = request(next_page)
+    require(status == 200 and routes_in(remaining, 12183) and not routes_in(remaining, 12184),
+            'The directory did not return to the last surviving page after removal.')
     query('DELETE FROM fixture_users WHERE user_id BETWEEN 12181 AND 12184')
 
 

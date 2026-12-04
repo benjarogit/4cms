@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-user-delete.php",
-  "after": "a709bfc092901e8ae7cf2873cf7b370e374241d344f335f718b5fd7a733fe99a",
-  "source": "fourcms-admin-user-delete.php"
+  "after": "c4aedfb46ab6a27664dbb1deba2d08928a591f5596dd9621f0b2c5534183dafd",
+  "source": "fourcms-admin-user-delete.php",
+  "replaceInputs": [
+    "a709bfc092901e8ae7cf2873cf7b370e374241d344f335f718b5fd7a733fe99a"
+  ],
+  "createIfMissing": true
 }

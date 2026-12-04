@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-account-view.php",
-  "after": "32c372d3a6c65418690d4ede2cb81aac677c5047704410ff5366d7f0e3bf7c95",
-  "source": "fourcms-admin-account-view.php"
+  "after": "9d599b31d8eaeea82e5a88b819256133656c70c2f422e07f34902949994ce01d",
+  "source": "fourcms-admin-account-view.php",
+  "replaceInputs": [
+    "32c372d3a6c65418690d4ede2cb81aac677c5047704410ff5366d7f0e3bf7c95"
+  ],
+  "createIfMissing": true
 }

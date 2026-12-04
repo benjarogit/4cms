@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg im Benutzerverzeichnis · PHP 8.4.28, 8.5.13 und 8.6.0 prüften parallele Suchen, Bearbeitung und Eingabeprüfung, Auswahl und Speichern von Mitgliedschaften und Rechten, Einzel- und Sammellöschung, erneut geöffnete Belege und nach einer Löschung leere Ergebnisseiten. Chromium und Firefox prüften den Rückweg per Tastatur aus gerenderten Testformularen für Kontobearbeitung und Löschung bei 320, 918 und 1440 Pixeln. Die schmale Ansicht lief ohne Skripte. Nachweise unter `.local/evidence/directory-origin-*`.
+
 - Kategoriekarten und Vorschau-Links · PHP 8.4.28, 8.5.13 und 8.6.0 prüften Startseiten-Gesamtzahl, erlaubte und gesperrte Medien, einen durch Vererbung ausgeblendeten Zweig, das Neu-Badge, die vollständige Unterkategorienliste sowie die Vorschaugrenzen. Unter PHP 8.5.13 war zusätzlich der Cache aktiviert. Chromium und Firefox öffneten einen Unterkategorie-Link von der gerenderten Karte per Tastatur auf Deutsch, Englisch und Spanisch bei 320, 918 und 1440 Pixeln. Die schmale Ansicht lief ohne Skripte. Nachweise unter `.local/evidence/album-card-*`.
 
 - Direktwahl im Startseiten-Slider · Chromium und Firefox prüften den einzelnen Tabstopp der Auswahl, den direkten Tastaturweg zum aktiven Medienlink, Hell- und Dunkelmodus, erzwungene Farben und die statische Vorschau ohne Skripte. Der Navigationstest prüft zusätzlich Wiedergabe, reduzierte Bewegung, schmales Touch-Layout, die Pfeilsteuerung bei Leserichtung von rechts nach links und die aktive Markierung. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die eingebaute Vorlage und die Galerieberechtigungen. Nachweise unter `.local/evidence/spotlight-tablist-*`.

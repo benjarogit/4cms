@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Im ACP zur ursprünglichen Benutzersuche zurückkehren
+
+Kontobearbeitung, Gruppenmitgliedschaften, persönliche Rechte und Löschprüfung führen zur Suche und Ergebnisseite zurück, von der aus das Konto gewählt wurde. Die Auswahl einer Gruppe oder Kategorie erhält diesen Rückweg. Nach dem Speichern sowie bei Eingabefehlern oder Konflikten in noch gültigen Formularen bleibt der Rückweg verfügbar. Auch ein erneut geöffneter Löschbeleg führt zur ursprünglichen Suche. Wenn nach dem Löschen eine Seite leer ist, öffnet das Verzeichnis die letzte verfügbare Seite. Die Suchgültigkeit bleibt wie bisher begrenzt. Konto-, Gruppen-, Verzeichnis- und Löschmodule gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Sichtbare Medien und Unterkategorien auf Kategoriekarten anzeigen
 
 Kategoriekarten zählen die Medien, die der Besucher öffnen darf, einschließlich erlaubter Nachfahren. Das Neu-Badge folgt derselben Berechtigungsprüfung. Ein öffentlich erreichbares Album bleibt auch bei beschränktem Medienzugriff erreichbar. Die Gesamtzahl auf der Galeriestartseite berücksichtigt die Kategorie- und Medienrechte. Direkte Links auf Unterkategorien stehen in einer Liste. Ein Link nennt die Anzahl der weiteren Unterkategorien und führt zum vollständigen Abschnitt im übergeordneten Album. Das ACP erklärt die Vorschaugrenze und den Wert 0. Vorlagen, Stile und PHP-Patches gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
