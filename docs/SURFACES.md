@@ -12,6 +12,12 @@ For each action record the user’s task, the actual reference screen and intera
 
 The category hierarchy combines WoltLab ACP handles with CrozzTube’s separation of page and row actions. Explicit placement complements dragging for keyboard and touch. Image ratings and discussion sit near the title as on the AnkerGames detail page. The brief summary follows PortWatch’s emphasis on immediate status. Retain the compact rankings. For each remaining view, assess tiles for visual comparison, lists for comparing precise values and disclosures for occasional detail. Keep errors and primary actions reachable.
 
+**Gallery detail · actions and description**
+
+The previously reviewed AnkerGames detail page groups the primary action with the content. PortWatch places the information needed first before supporting data. The 4cms detail page puts actions alongside the media and gives the description a separate section before metadata. Each section appears only when the corresponding content or action is available.
+
+The public [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) complements the gallery references. Its home page offers separate entry points for new, popular and updated items with links to full lists. The catalogue keeps categories and filters close to results. The reviewed Saison-Stile detail page separates the primary action, description, images and file information. For 4cms, the relevant patterns are moving from previews to a complete media list and grouping file facts for scanning.
+
 **Gallery home · slider and direct selection**
 
 In the supplied screenshot of AnkerGames’ home page, slide selection, progress and arrows sit below the main artwork. PortWatch places its current status and numeric context next to the content. The 4cms controls sit directly below the artwork and show each slide’s preview on wider screens. The narrow layout uses dots with a position counter. The direct selectors retain the full portrait and landscape artwork.

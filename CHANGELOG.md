@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Media actions and description on gallery detail pages · `dfb1343`
+
+Authorized actions sit immediately below images, audio and video, before the adjacent items. Direct download is the primary action when the category allows it. A supplied description has its own section above metadata. Wide tables and preformatted text scroll inside the description. Embedded images scale proportionally. Back up first, update the detail template and gallery stylesheet together, reconcile custom templates and refresh browser caches.
+
+Chromium and Firefox covered audio, portrait and landscape video at 320, 390, 928 and 1440 pixels, including the narrow layout without scripts. The navigation test covers tables and preformatted text at 320 pixels. Independent review identified the missing overflow protection for older descriptions. Integration and recovery passed under PHP 8.4.28, 8.5.13 and 8.6.0. Physical touch devices and screen readers still need verification.
+
 ### Slide previews on the gallery home page · `1bcdb6e`
 
 At widths of 768 pixels and above, the slide buttons show uncropped artwork previews. A border marks the current item. Buttons show dots on narrow screens and when artwork is unavailable. The previews use previously loaded thumbnails. The accessible name gives the title and position. Update the gallery JavaScript and stylesheet together and refresh browser caches. The change requires no database migration.

@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Medienaktionen und Beschreibung auf der Galeriedetailseite · `dfb1343`
+
+Berechtigte Aktionen stehen direkt unter Bild, Audio oder Video, gefolgt von den Nachbarmotiven. Der direkte Download ist als Hauptaktion hervorgehoben, wenn die Kategorie ihn erlaubt. Eine vorhandene Beschreibung steht als eigener Abschnitt über den Metadaten. Breite Tabellen und vorformatierter Text bleiben im Beschreibungsbereich horizontal scrollbar. Eingebettete Bilder skalieren proportional. Nach einer Sicherung Detailvorlage und Galerie-Stylesheet gemeinsam aktualisieren, eigene Vorlagen abgleichen und Browsercaches erneuern.
+
+Chromium und Firefox prüften Audio und Video in Hoch- und Querformat bei 320, 390, 928 und 1440 Pixeln einschließlich der schmalen Ansicht ohne Skript. Der Navigationstest deckt Tabellen und vorformatierten Text bei 320 Pixeln ab. Die unabhängige Prüfung identifizierte den fehlenden Überlaufschutz für ältere Beschreibungen. Die Integrations- und Wiederherstellungsläufe bestanden unter PHP 8.4.28, 8.5.13 und 8.6.0. Echte Touchgeräte und Screenreader bleiben offen.
+
+Lokale Nachweise unter `.local/evidence/` · `detail-action-browser.txt`, `detail-action-nav.txt`, `detail-action-php*.txt`, `4cms-gallery-detail-actions-*.png`, `detail-action-distribution.txt`.
+
 Motivvorschauen im Startseiten-Slider · `1bcdb6e`
 
 Ab 768 Pixeln zeigen die Direktwahltasten unbeschnittene Motivvorschauen. Ein Rahmen markiert den aktuellen Beitrag. Auf schmalen Ansichten und bei fehlender Vorschau zeigen die Tasten Punkte. Die Darstellung verwendet bereits geladene Vorschaubilder und der zugängliche Name enthält weiterhin Titel und Position. Bei einer Aktualisierung Galerie-JavaScript und Stylesheet gemeinsam ersetzen und Browsercaches erneuern. Die Änderung benötigt keine Datenbankmigration.

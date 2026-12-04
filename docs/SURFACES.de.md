@@ -12,6 +12,12 @@ Je Aktion die Aufgabe des Nutzers, die tatsächlich betrachtete Referenzansicht 
 
 Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP mit der Trennung von Seiten- und Eintragsaktionen aus CrozzTube. Die Positionswahl ergänzt das Ziehen für Tastatur und Touch. Auf der Bildseite stehen Bewertung und Diskussion wie bei der Detailansicht von AnkerGames nahe am Titel. Die knappe Zusammenfassung greift die Gewichtung von PortWatch auf. Die kompaktere Rangliste bleibt erhalten. Bei weiteren Ansichten einzeln prüfen, ob Bildvergleich Kacheln, exakter Wertevergleich eine Liste oder selten benötigte Details einen aufklappbaren Abschnitt erfordern. Fehler und Hauptaktionen müssen erreichbar bleiben.
 
+**Galeriedetail · Aktionen und Beschreibung**
+
+Die zuvor betrachtete Detailseite von AnkerGames bündelt die Hauptaktion beim Inhalt, die Statusansicht von PortWatch gruppiert entscheidende Informationen vor den ergänzenden Daten. Die 4cms-Detailseite setzt das mit Aktionen am Medium, einem eigenständigen Beschreibungsabschnitt und nachgeordneten Metadaten um. Für Medien ohne Beschreibung oder ohne erlaubte Aktionen entfallen die betreffenden Bereiche.
+
+Der öffentliche [WoltLab Plugin-Store](https://www.woltlab.com/pluginstore/) ergänzt die Frontend-Referenzen. Seine Startseite bietet eigene Einstiege für neue, beliebte und aktualisierte Einträge, jeweils mit Link zur vollständigen Liste. Der Katalog hält Kategorien und Filter bei der Ergebnisliste. Die betrachtete Detailseite „Saison-Stile“ trennt die Hauptaktion, Beschreibung, Bilder und Datei-Informationen. Für 4cms eignen sich der Wechsel von Auszügen zur vollständigen Medienliste und eine eigene, scanbare Gruppe für Metadaten.
+
 **Startseite · Slider und Direktwahl**
 
 Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl, Fortschritt und Pfeile unter dem großen Motiv. PortWatch stellt den laufenden Status und die numerische Orientierung unmittelbar beim Inhalt dar. 4cms belässt die Steuerung direkt unter dem Motiv und zeigt auf breiten Ansichten das jeweilige Bild als Auswahlhilfe. Die Mobilansicht verwendet Punkte mit Positionsangabe. Hochformate und Querformate werden in der Direktwahl vollständig gezeigt.
