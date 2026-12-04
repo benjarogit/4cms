@@ -137,7 +137,7 @@ function fourcmsCommentsRenderList(
     int $page,
     array $errors = [],
     ?string $listContext = null,
-    ?string $noticeKey = null,
+    ?string $result = null,
 ): never {
     global $lang, $config, $url_show_profile, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -153,23 +153,18 @@ function fourcmsCommentsRenderList(
     $pageHref = static fn (int $number): string => fourcmsCommentsHref(
         'comments.php?' . http_build_query(['action' => 'findcomments'] + $filters + ['page' => $number], '', '&', PHP_QUERY_RFC3986),
     );
-    $notices = $site_sess->get_session_var('fourcms_comment_result');
-    $notices = is_array($notices) ? $notices : ['overview' => $notices];
-    $result = $noticeKey !== null ? ($notices[$noticeKey] ?? null) : null;
     $status = match ($result) {
         'updated' => $lang['comment_edit_success'],
         'deleted' => $lang['comment_delete_success'],
         default => null,
     };
-    if ($status !== null) {
-        unset($notices[$noticeKey]);
-        $site_sess->set_session_var('fourcms_comment_result', $notices);
-    }
     fourcmsCommentsHeader();
     ?>
     <div class="fourcms-comments">
         <?php if ($status !== null): ?>
-            <p class="alert alert-success mb-0" role="status"><?= $escape($status) ?></p>
+            <div id="comment-moderation-response" class="alert alert-success mb-0" role="region" aria-label="<?= $escape($status) ?>" tabindex="-1">
+                <?= $escape($status) ?>
+            </div>
         <?php endif; ?>
         <?php fourcmsCommentsErrorSummary($errors, $copy['review']); ?>
         <form class="card fourcms-comments-search" method="get" action="<?= fourcmsCommentsHref('comments.php') ?>">

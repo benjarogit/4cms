@@ -671,6 +671,7 @@
     .fourcms-acp-main,
     #image-import-response,
     #image-review-response,
+    #comment-moderation-response,
     #thumbnail-response,
     #resizer-response {
         scroll-margin-block-start: 4.75rem;
@@ -711,6 +712,7 @@
     .fourcms-acp-sidebar:has(> .fourcms-acp-drawer) + .fourcms-acp-main,
     #image-import-response,
     #image-review-response,
+    #comment-moderation-response,
     #thumbnail-response,
     #resizer-response {
         scroll-margin-block-start: 4rem;

@@ -137,7 +137,23 @@ function fourcmsCommentsRememberList(array $filters, int $page): string
     return $key;
 }
 
-function fourcmsCommentsList(array $input, bool $isSearch, ?string $returningContext): never
+function fourcmsCommentsTakeResult(mixed $receipt, ?string $listContext): ?string
+{
+    global $site_sess;
+    if (!is_string($receipt) || preg_match('/\A[a-f0-9]{32}\z/', $receipt) !== 1) {
+        return null;
+    }
+    $notices = (array) $site_sess->get_session_var('fourcms_comment_result');
+    $notice = $notices[$receipt] ?? null;
+    if (!is_array($notice) || $notice['context'] !== $listContext) {
+        return null;
+    }
+    unset($notices[$receipt]);
+    $site_sess->set_session_var('fourcms_comment_result', $notices);
+    return $notice['code'];
+}
+
+function fourcmsCommentsList(array $input, bool $isSearch, ?string $returningContext, mixed $receipt): never
 {
     global $lang;
     $orderBy = [
@@ -203,7 +219,7 @@ function fourcmsCommentsList(array $input, bool $isSearch, ?string $returningCon
         [...$parameters, $limit, ($page - 1) * $limit])->fetch_all(MYSQLI_ASSOC);
     $listContext = $isSearch && $rows !== [] ? fourcmsCommentsRememberList($filters, $page) : null;
     fourcmsCommentsRenderList($filters, $orderBy, $rows, $total, $page,
-        listContext: $listContext, noticeKey: $returningContext ?? ($isSearch ? null : 'overview'));
+        listContext: $listContext, result: fourcmsCommentsTakeResult($receipt, $returningContext));
 }
 
 function fourcmsCommentsImageContexts(array $rows): array
@@ -322,7 +338,11 @@ function fourcmsCommentsDispatch(string $action, array $input, array $query): ne
             $criteria = $listContext !== null
                 ? $site_sess->get_session_var('fourcms_comment_lists')[$listContext]
                 : ($method === 'POST' ? $input : $query);
-            fourcmsCommentsList($isSearch ? $criteria : [], $isSearch, $listContext);
+            // Attribute results only to the same return route and search context as the write.
+            $returnAction = $listContext === null ? 'modifycomments' : 'findcomments';
+            $receipt = $action === $returnAction && ($query['results'] ?? null) === $listContext
+                ? ($query['receipt'] ?? null) : null;
+            fourcmsCommentsList($isSearch ? $criteria : [], $isSearch, $listContext, $receipt);
         }
         $ids = [];
         $single = ($method === 'POST' ? $input : $query)['comment_id'] ?? null;
@@ -358,13 +378,11 @@ function fourcmsCommentsDispatch(string $action, array $input, array $query): ne
             if (!in_array($code, ['updated', 'deleted'], true)) {
                 fourcmsCommentsFail($code, $code === 'stale' ? 409 : 500, $listContext);
             }
-            $notices = $site_sess->get_session_var('fourcms_comment_result');
-            $notices = is_array($notices) ? $notices : [];
-            $noticeKey = $listContext ?? 'overview';
-            unset($notices[$noticeKey]);
-            $notices[$noticeKey] = $code;
+            $receipt = bin2hex(random_bytes(16));
+            $notices = (array) $site_sess->get_session_var('fourcms_comment_result');
+            $notices[$receipt] = ['context' => $listContext, 'code' => $code];
             $site_sess->set_session_var('fourcms_comment_result', array_slice($notices, -12, null, true));
-            redirect(fourcmsCommentsRoute('modifycomments', $listContext));
+            redirect(fourcmsCommentsRoute('modifycomments', $listContext) . '&receipt=' . $receipt . '#comment-moderation-response');
         }
         $rows = fourcmsCommentsRows($ids);
         if (count($rows) !== count($ids)) {

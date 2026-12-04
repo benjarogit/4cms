@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep comment moderation confirmations with their own actions
+
+Saving or deleting a comment returns to the originating list and focuses its confirmation, including without JavaScript. Each submission has its own one-time confirmation. Two actions from the same list can therefore report their own outcomes, and opening that list from the menu leaves those confirmations available. Update the comment controller, view and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Open the moderation result after submitting
 
 Saving a pending image or submitting review decisions returns to a named, keyboard-focusable result in the original queue, including with JavaScript disabled. The result remains specific to that submission and puts any available gallery link next to its image. Update the queue, review labels and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)

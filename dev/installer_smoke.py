@@ -5799,6 +5799,18 @@ def check_comments(request, query):
                 return target.path + "?" + target.query
         raise AssertionError(f"Missing {attribute} for comment action {action}.")
 
+    notice = 'id="comment-moderation-response"'
+
+    def receipt_return(location, expected):
+        target = urlsplit(location)
+        parameters = parse_qs(target.query)
+        receipt = parameters.pop("receipt", [""])[0]
+        require(target.path == route and re.fullmatch(r"[a-f0-9]{32}", receipt)
+                and parameters == parse_qs(urlsplit(expected).query)
+                and target.fragment == "comment-moderation-response",
+                "The comment confirmation did not preserve its return route and focus target.")
+        return target.path + "?" + target.query, receipt
+
     rows = "FROM fixture_comments WHERE comment_id IN (901,902,903,904)"
     query("INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
           "VALUES (901,1901,1,'fixtureadmin','Moderation alpha','Comment body one',1700000000),"
@@ -5891,15 +5903,17 @@ def check_comments(request, query):
             == "Moderation alpha\tComment body one\t1700000000",
             "An unexpected database rewrite was not reversed.")
     status, _, location = request(filtered_update, values | {"__csrf": token}, header="location")
-    require(status == 302 and location.endswith(primary_return)
+    require(status == 302
             and query("SELECT HEX(comment_headline),HEX(comment_text),FROM_UNIXTIME(comment_date) "
                       "FROM fixture_comments WHERE comment_id=901;")
             == headline.encode().hex().upper() + "\t" + values["comment_text"].encode().hex().upper() + "\t2025-02-21 09:30:01",
             "The comment edit did not preserve literal text and the database date.")
-    require('role="status"' not in request(secondary_return)[1]
-            and 'role="status"' in request(primary_return)[1]
-            and 'role="status"' not in request(primary_return)[1],
-            "The edit confirmation appeared outside its search or more than once.")
+    primary_receipt, token_for_primary = receipt_return(location, primary_return)
+    require(notice not in request(secondary_return + "&receipt=" + token_for_primary)[1]
+            and notice not in request(primary_return)[1]
+            and notice in request(primary_receipt)[1]
+            and notice not in request(primary_receipt)[1],
+            "The edit confirmation appeared outside its return URL or more than once.")
     require(request(update, values | {"__csrf": token, "comment_headline": "Stale edit"})[0] == 409,
             "An old edit form could overwrite a changed comment.")
     updated = request(edit)[1]
@@ -5950,8 +5964,9 @@ def check_comments(request, query):
     filtered_delete = page_route(confirm, "action", "deletecomment")
     status, _, location = request(filtered_delete, single | {"revision": FormValue("revision", confirm).value},
                                   header="location")
-    returned = request(last_page_return)[1]
-    require(status == 302 and location.endswith(last_page_return) and 'role="status"' in returned
+    delete_receipt, _ = receipt_return(location, last_page_return)
+    returned = request(delete_receipt)[1]
+    require(status == 302 and notice in returned
             and "Changed after preview" not in returned and "Nord" in returned and "Moderation orphan" not in returned,
             "Deleting the last result on a page did not return to the nearest filtered page with confirmation.")
 
@@ -5960,12 +5975,27 @@ def check_comments(request, query):
           "UPDATE fixture_images SET image_comments=image_comments+1 WHERE image_id=1901;")
     batch = {"deletecomments[]": ["901", "904"], "__csrf": token}
     revision = FormValue("revision", request(remove, batch)[1]).value
-    require(request(delete, batch | {"revision": revision})[0] == 302
-            and query("SELECT COUNT(*) " + rows) == "1"
+    status, _, first_location = request(delete, batch | {"revision": revision}, header="location")
+    require(status == 302 and query("SELECT COUNT(*) " + rows) == "1"
             and query("SELECT image_comments FROM fixture_images WHERE image_id=1901;") == "0"
             and query("SELECT user_comments FROM fixture_users WHERE user_id=1;")
             == query("SELECT COUNT(*) FROM fixture_comments WHERE user_id=1;"),
             "Confirmed deletion did not refresh the image and account counters.")
+    orphan = request(route + "?action=editcomment&comment_id=903")[1]
+    status, _, second_location = request(update, values | {
+        "comment_id": "903", "comment_headline": "Orphan updated",
+        "revision": FormValue("revision", orphan).value, "__csrf": token,
+    }, header="location")
+    overview = route + "?action=modifycomments"
+    first_receipt, _ = receipt_return(first_location, overview)
+    second_receipt, _ = receipt_return(second_location, overview)
+    require(status == 302 and first_receipt != second_receipt
+            and notice not in request(overview)[1]
+            and 'aria-label="Comment edited" tabindex="-1"' in request(second_receipt)[1]
+            and 'aria-label="Comment deleted" tabindex="-1"' in request(first_receipt)[1]
+            and notice not in request(first_receipt)[1]
+            and notice not in request(second_receipt)[1],
+            "Two writes to the same comment list did not retain independent, single-use confirmations.")
     print("ACP comments: protected search, exact gallery links, filter return, pagination, verified edits and compensated deletes passed.")
 
 

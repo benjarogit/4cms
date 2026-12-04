@@ -258,6 +258,8 @@ The previously viewed CrozzTube ACP attaches actions to the corresponding record
 
 The previously viewed CrozzTube ACP Content separates filters from row actions. The previously viewed WoltLab ACP identifies the saved record and shows a way back near the editor heading. For 4cms, cancelling, saving and confirming deletion lead back to the corresponding filtered list and page. The gallery still opens the selected comment directly in the ACP. The WoltLab tab was unavailable for this check. Direct comparison of return after a moderated deletion in the reference ACPs remains open.
 
+Every save and confirmed deletion has its own confirmation. The originating list can be open in several tabs. The browser focuses the confirmation belonging to each submission, including without JavaScript.
+
 **Gallery comments · feedback and return position**
 
 The public AnkerGames detail links readers directly to the reviews for the current item. The PortWatch project documentation groups updates with their corresponding item. 4cms keeps validation and save feedback at the comment form and opens the new comment after success. Both use server-rendered feedback where the reader lands. The admin comment editor remains available for moderation. A direct reference comparison of the post-and-return interaction remains open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)

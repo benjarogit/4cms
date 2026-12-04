@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Comment moderation confirmations
+
+Each successful mutation stores a bounded, single-use receipt with the originating list context. Only the matching redirect consumes it after the list query succeeds. The native fragment focuses the status, including after a deletion that shortens the last page. The gallery links continue to target the individual comment where available. Evidence under `.local/evidence/comment-moderation-*`.
+
 Moderation receipt focus
 
 The shared redirect for review decisions and pending-image edits appends the result fragment after the receipt query. The named region is focusable on arrival and includes the per-image action when a gallery link is available. The response still uses its original filters and a one-time receipt. The directly comparable batch outcome in the reference ACPs remains open. Evidence under `.local/evidence/review-response-*`.

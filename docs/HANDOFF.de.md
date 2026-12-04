@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bestätigungen in der Kommentarmoderation
+
+Für jede erfolgreiche Aktion entsteht ein einmaliger Beleg mit der ursprünglichen Trefferliste. Die Zahl gespeicherter Belege ist begrenzt. Der passende Rücksprung liest ihn nach erfolgreicher Abfrage der Liste. Die Sprungmarke fokussiert die Bestätigung auch dann, wenn nach dem Löschen die letzte Seite entfällt. Verfügbare Galerielinks führen weiterhin zum einzelnen Kommentar. Nachweise unter `.local/evidence/comment-moderation-*`.
+
 Fokus auf das Ergebnis der Bildprüfung
 
 Die gemeinsame Weiterleitung nach Freigabeentscheidungen und nach der Bearbeitung ausstehender Bilder hängt die Sprungmarke an die Beleg-URL. Der benannte Abschnitt erhält den Fokus und zeigt einen verfügbaren Galerielink direkt beim jeweiligen Bild. Die ursprünglichen Filter und der einmalige Beleg gelten weiterhin. Der direkte Vergleich der Stapelergebnisse in den Referenz-ACPs steht aus. Nachweise unter `.local/evidence/review-response-*`.

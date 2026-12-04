@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bestätigungen den jeweiligen Kommentaraktionen zuordnen
+
+Nach dem Speichern oder Löschen eines Kommentars kehrt das ACP zur ursprünglichen Liste zurück und setzt den Fokus auf die Bestätigung. Das funktioniert auch ohne JavaScript. Jede übermittelte Aktion erhält ihren eigenen einmaligen Beleg, auch bei mehreren Aktionen aus derselben Liste. Beim Öffnen der Liste über das Menü bleiben diese Belege verfügbar. Kommentar-Controller, Ansicht und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Ergebnis der Bildprüfung nach dem Absenden öffnen
 
 Nach dem Bearbeiten eines ausstehenden Bildes oder dem Absenden von Freigabeentscheidungen öffnet das ACP das zugehörige Ergebnis in der ursprünglichen Warteschlange und setzt den Fokus darauf. Das funktioniert auch ohne JavaScript. Ein verfügbarer Galerielink steht direkt beim Bild. Warteschlange, Beschriftungen der Bildprüfung und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
