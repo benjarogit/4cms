@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Leuchtkasten, Gestaltungsvorgaben und Testbereinigung · `bf42a62` · `ccb9bf3`
+
+Installation und Wiederherstellung bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Chromium und Firefox zeigten die englischen Testfälle für Gäste, leere, nicht verfügbare und gefüllte Sammlungen bei 320, 390, 768 und 1440 Pixeln in Hell und Dunkel. Echte Geräte, Screenreader und die Layoutprüfung der Übersetzungen stehen noch aus. Die Browsertests verwendeten minimalistische Ersatzbilder. Die PHP-Prüfungen umfassten die Leuchtkasten-Änderung vor der separaten Anpassung der Testbereinigung. Paketprüfung und Rechteprüfung für jeden Veröffentlichungskandidaten wiederholen.
+
+`.local/evidence/saved-{release84,release85,86,browser,cleanup,distribution,plan,navigation}.txt`
+
 Mobiles Verwaltungsmenü · `464cada` · `dev/tests/acp-page-search.cjs` · `.local/evidence/drawer-{chromium,firefox}.{txt,png}`
 
 Chromium und Firefox bestanden die Prüfungen für Tastatur, Scrollen, Schließen, Größenwechsel, Navigation und Suche auf Englisch, Deutsch und Spanisch in Hell und Dunkel sowie die deutsche Navigation ohne JavaScript. Bestehende Instanz mit PHP 8.5.13. PHP 8.4 und 8.6 wurden nicht erneut getestet. Echte Mobilgeräte und Screenreader stehen noch aus.

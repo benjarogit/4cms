@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Saved items, interface guidance and test cleanup · `bf42a62` · `ccb9bf3`
+
+Installer and recovery checks passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. Chromium and Firefox rendered English guest, empty, unavailable and populated fixtures at 320, 390, 768 and 1440 px in light and dark modes. Physical devices, screen readers and translated layout checks remain open. The browser fixtures used minimal replacement artwork. The runtime matrix covered the lightbox revision before the separate cleanup change. Repeat packaging and rights review for any release candidate.
+
+`.local/evidence/saved-{release84,release85,86,browser,cleanup,distribution,plan,navigation}.txt`
+
 Mobile administration menu · `464cada` · `dev/tests/acp-page-search.cjs` · `.local/evidence/drawer-{chromium,firefox}.{txt,png}`
 
 Chromium and Firefox passed keyboard, scrolling, dismissal, resizing, navigation and search checks in English, German and Spanish in light and dark modes, plus German navigation without scripts. Existing PHP 8.5.13 only. PHP 8.4 and 8.6 were not rerun. Physical devices and screen readers remain pending.

@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Leuchtkasten, Gestaltungsvorgaben und Testbereinigung
+
+`bf42a62` · `ccb9bf3`
+
+- Aktionen für die gesamte Sammlung stehen beim Titel des Leuchtkastens. Seitengröße und Ansicht stehen bei sichtbaren Ergebnissen. Das Entfernen einzelner Einträge ist optisch zurückgenommen. Gäste behalten das Anmeldeformular.
+- Ein leerer Leuchtkasten erklärt das Speichern und führt zurück zur Galerie. Sind gespeicherte Einträge nicht sichtbar, erklärt ein eigener Hinweis die Verfügbarkeit, ohne verborgene Titel oder Anzahlen anzuzeigen. Die Bestätigung zum Leeren schließt unsichtbare Einträge ein und erläutert den Erhalt der Originaldateien. Die neuen Texte liegen auf Deutsch, Englisch und Spanisch vor.
+- Die [Architekturübersicht](docs/ARCHITECTURE.de.md) hält fest, wie CrozzTube, WoltLab, AnkerGames und PortWatch die eigenen Komponenten, Prüfungen der Barrierefreiheit sowie öffentliche und private Navigation prägen.
+- Installationstests warten jetzt, bis Docker jeden temporären Container entfernt hat. Zuvor konnte die sofortige Bereinigung eines Testabbilds trotz erfolgreichem Stopp fehlschlagen. Verzögerte Entfernung, Zeitüberschreitung, Ausfall des Docker-Dienstes und ein temporärer Offline-Prozess wurden gesondert geprüft.
+- Vor dem Update sichern. Lokale Unterschiede prüfen und Leuchtkasten-Route, Hilfsdatei, Vorlage und neu erstelltes Galerie-CSS gemeinsam aktualisieren. Caches erneuern. Datenbankschema und gespeicherte Auswahl bleiben unverändert. Original 1.11 und die bisherige Suite-Route ergeben dieselbe Zieldatei. Vertriebsrechte und Veröffentlichung sind noch zu klären.
+- Installation und Wiederherstellung bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Chromium und Firefox zeigten die englischen Testfälle für Gäste, leere, nicht verfügbare und gefüllte Sammlungen bei 320, 390, 768 und 1440 Pixeln in Hell und Dunkel. Echte Geräte, Screenreader und die Layoutprüfung der Übersetzungen stehen noch aus.
+
 ### Mobiles Verwaltungsmenü
 
 `464cada`

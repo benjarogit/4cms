@@ -40,7 +40,22 @@ Use the owner’s CrozzTube design as a visual reference for color, typography a
 
 [AnkerGames](https://ankergames.net/) is the structural reference for the entire public frontend. The home page leads from featured artwork to collections and categories. Listings, search and nested categories should support discovery and comparison. Detail pages prioritize the work, its information and permitted actions. Implement these patterns with original gallery components.
 
-CrozzTube guides the visual language of both surfaces. The ACP takes its structure from WoltLab administration and the CrozzTube backend, with dedicated administrative navigation. Both surfaces support System, Light and Dark.
+### Applying the references to individual screens
+
+These are design requirements for ongoing work. Track implementation and outstanding checks separately in the [surface inventory](SURFACES.md) and [project status](PROJECT-STATUS.md).
+
+- **Administration.** Combine the task hierarchy of the WoltLab 6.3 ACP with CrozzTube’s compact header, search and editing workflows. Keep one navigation tree. Group destinations by what an editor wants to do. A parent with its own destination needs a separate, named expansion control. Show the current branch and page. Keep plugin destinations discoverable. On narrow screens the same tree opens over the task.
+- **Gallery.** Use AnkerGames for the relationship between discovery, results, details and personal collections. Keep the public contributor profile distinct from private saved items and account settings. Retain context when switching views. Show filters and counts only where they describe accessible results.
+- **Interaction.** [PortWatch](https://portwatch-vi.xyz/) and its [repository](https://github.com/4lwayz/portwatch-vi) illustrate how a short status can lead to supporting detail. For gallery activity or processing jobs, show what changed, when and what the user can do next. Only display progress against a known total. Provide text equivalents for visual indicators. Implement independently and review distribution rights before any reuse.
+
+### Shared presentation and interaction rules
+
+1. Use CrozzTube as the visual reference across both surfaces. Map canvas, raised surface, text, muted text, divider, action, focus and warning to the existing palette variables in each bundle. Reserve the warm accent for selection and high-priority actions. Indicate state with text, shape or an icon as well as colour.
+2. Use scalable type, one page title and ordered section headings. Keep labels close to fields. Start with half a rem between related controls, one rem inside groups and more space between tasks. Allow long translations to wrap. Limit reading and form widths while letting grids and tables use available space.
+3. Give each card one clear destination. Keep secondary actions independently focusable. Preserve the full work on detail pages. Provide artwork or a labelled fallback for audio, video and files. Featured slides need named controls, keyboard access and a way to stop automatic movement. Respect reduced motion.
+4. Place collection actions near the title, view controls above results and item actions beside their item. Explain the scope of destructive operations before confirmation. Tables need associated headers and usable narrow layouts. Use consistent outline icons, hide decorative icons from assistive technology and name icon-only buttons.
+5. Prefer links and native forms for navigation and changes. Enhance dialogs with initial focus, Escape, an accessible close control and focus return. Keep focus visible and distinct from selection. Preserve input after recoverable errors. Distinguish sign-in, empty, filtered, unavailable, pending, success and failure wherever relevant.
+6. Reuse server templates, component styles and behaviour within each bundle. Check keyboard operation, zoom, long labels, nested albums, missing artwork, restricted roles and script-free paths. Compare narrow and wide layouts in System, Light and Dark against WCAG 2.2 AA. Record actual coverage and unresolved differences.
 
 ## Prioritized delivery
 

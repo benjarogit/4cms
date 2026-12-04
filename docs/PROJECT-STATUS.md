@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Saved items, interface guidance and test cleanup · `bf42a62` · `ccb9bf3` · Installer and recovery checks passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. Chromium and Firefox rendered English guest, empty, unavailable and populated fixtures at 320, 390, 768 and 1440 px in light and dark modes. Physical devices, screen readers and translated layout checks remain open.
+
 - Mobile administration menu · `464cada` · `.local/evidence/drawer-plan.txt` · Chromium and Firefox passed keyboard, scrolling, dismissal, resizing, navigation and search checks in English, German and Spanish in light and dark modes, plus German navigation without scripts. Existing PHP 8.5.13 only. PHP 8.4 and 8.6 were not rerun. Physical devices and screen readers remain pending.
 
 - Find administration pages from the header · `0702d3e` · `.local/evidence/acp-find-{chromium-4,firefox-4,plan}.txt`

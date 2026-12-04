@@ -40,7 +40,22 @@ Das CrozzTube-Design des Eigentümers dient als visuelle Referenz für Farben, T
 
 [AnkerGames](https://ankergames.net/) ist die strukturelle Referenz für das gesamte öffentliche Frontend. Die Startseite führt vom hervorgehobenen Bild zu Sammlungen und Kategorien. Listen, Suche und Unterkategorien sollen das Entdecken und Vergleichen erleichtern. Auf Detailseiten stehen das Werk, seine Daten und erlaubte Aktionen im Mittelpunkt. 4cms setzt diese Muster mit eigenen Komponenten für Galerien um.
 
-CrozzTube gibt die visuelle Richtung für Galerie und Verwaltung vor. Das ACP orientiert sich beim Aufbau am WoltLab-ACP und am Backend von CrozzTube. Es hat eine eigene Verwaltungsnavigation. Beide Oberflächen unterstützen System, Hell und Dunkel.
+### Anwendung der Referenzen auf einzelne Seiten
+
+Diese Gestaltungsregeln gelten für die weitere Arbeit. Umsetzung und offene Prüfungen werden getrennt in der [Seitenübersicht](SURFACES.de.md) und im [Projektstatus](PROJECT-STATUS.de.md) festgehalten.
+
+- **Verwaltung.** Verbinde die Aufgabengliederung des WoltLab-6.3-ACP mit der kompakten Kopfzeile, Suche und den Bearbeitungsabläufen von CrozzTube. Verwende einen Navigationsbaum. Gruppiere Ziele nach den Aufgaben der Redaktion. Hat ein übergeordneter Punkt ein eigenes Ziel, braucht er daneben ein beschriftetes Bedienelement zum Aufklappen. Zeige den aktuellen Zweig und die aktuelle Seite. Plugin-Ziele bleiben auffindbar. Auf schmalen Bildschirmen öffnet sich derselbe Baum über dem Arbeitsbereich.
+- **Galerie.** AnkerGames dient als Vorbild für den Zusammenhang zwischen Entdecken, Ergebnissen, Details und persönlichen Sammlungen. Trenne öffentliche Autorenprofile von privaten Merklisten und Kontoeinstellungen. Erhalte den Kontext beim Ansichtswechsel. Zeige Filter und Anzahlen nur für zugängliche Ergebnisse.
+- **Interaktion.** [PortWatch](https://portwatch-vi.xyz/) und das [Repository](https://github.com/4lwayz/portwatch-vi) zeigen, wie eine kurze Statusangabe zu erklärenden Details führt. Zeige bei Galerieaktivitäten oder Verarbeitungsvorgängen, was sich wann geändert hat und welcher nächste Schritt möglich ist. Zeige anteiligen Fortschritt nur bei bekannter Gesamtmenge. Ergänze grafische Anzeigen um Text. Setze die Ideen eigenständig um und prüfe vor jeder Übernahme die Vertriebsrechte.
+
+### Gemeinsame Regeln für Gestaltung und Bedienung
+
+1. CrozzTube ist die optische Referenz für beide Oberflächen. Verwende die vorhandenen Farbvariablen des jeweiligen Pakets für Hintergrund, hervorgehobene Fläche, Text, Begleittext, Trennlinie, Aktion, Fokus und Warnung. Reserviere den warmen Akzent für Auswahl und wichtige Aktionen. Kennzeichne Zustände zusätzlich zur Farbe durch Text, Form oder Symbol.
+2. Verwende skalierbare Schrift, einen Seitentitel und geordnete Abschnittsüberschriften. Halte Beschriftungen nah am Feld. Beginne mit einem halben rem zwischen zusammengehörigen Bedienelementen, einem rem Innenabstand in Gruppen und mehr Platz zwischen Aufgaben. Lange Übersetzungen dürfen umbrechen. Begrenze Lese- und Formularbreiten. Raster und Tabellen dürfen die verfügbare Breite nutzen.
+3. Gib jeder Karte ein eindeutiges Ziel. Weitere Aktionen müssen separat fokussierbar sein. Zeige das vollständige Werk auf der Detailseite. Biete für Audio, Video und Dateien ein Vorschaubild oder einen beschrifteten Ersatz. Bildwechsler brauchen benannte Bedienelemente, Tastaturbedienung und eine Möglichkeit, automatische Bewegung anzuhalten. Beachte die Einstellung für reduzierte Bewegung.
+4. Platziere Sammlungsaktionen beim Titel, die Ansichtssteuerung über den Ergebnissen und Einzelaktionen beim jeweiligen Eintrag. Erkläre vor der Bestätigung den Umfang löschender Aktionen. Tabellen brauchen zugeordnete Überschriften und eine schmal nutzbare Darstellung. Verwende einheitliche Kontursymbole, blende rein dekorative Symbole für Hilfstechniken aus und benenne reine Symbolschaltflächen.
+5. Bevorzuge Links und native Formulare für Navigation und Änderungen. Dialoge benötigen einen sinnvollen Anfangsfokus, Escape, eine zugängliche Schließen-Schaltfläche und die Rückgabe des Fokus. Halte Fokus und Auswahl sichtbar unterscheidbar. Erhalte Eingaben bei korrigierbaren Fehlern. Unterscheide je nach Aufgabe Anmeldung, leere oder gefilterte Ergebnisse, fehlende Verfügbarkeit, laufende Vorgänge, Erfolg und Fehler.
+6. Verwende Vorlagen, Komponentenstile und Verhalten innerhalb jedes Pakets wieder. Prüfe Tastatur, Zoom, lange Texte, verschachtelte Alben, fehlende Vorschaubilder, eingeschränkte Rollen und Wege ohne JavaScript. Vergleiche schmale und breite Ansichten in System, Hell und Dunkel anhand der WCAG 2.2 AA. Dokumentiere tatsächliche Prüfabdeckung und offene Abweichungen.
 
 ## Priorisierte Umsetzung
 

@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Saved items, interface guidance and test cleanup
+
+`bf42a62` · `ccb9bf3`
+
+- Collection actions now sit beside the lightbox title. Page size and view controls belong with visible results. Removing an individual entry has less visual emphasis. Guests retain the sign-in form.
+- An empty lightbox explains how to save media and links back to the gallery. A collection with no visible entries explains availability without listing hidden titles or counts. Clearing warns that it covers hidden entries too and preserves original files. New text covers English, German and Spanish.
+- The [architecture guide](docs/ARCHITECTURE.md) records how CrozzTube, WoltLab, AnkerGames and PortWatch inform original components, accessibility checks and public versus private navigation.
+- Installer tests now wait for Docker to remove each temporary container. Previously an immediate image cleanup could fail after a successful stop. Delayed removal, timeout, daemon failure and a disposable offline process were checked separately.
+- Back up before updating. Review local differences and deploy the lightbox route, helper, template and rebuilt gallery CSS together. Refresh caches. No schema or stored selection changes. Original 1.11 and the previous suite route converge on identical output. Distribution rights and release approval remain open.
+- Installer and recovery checks passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. Chromium and Firefox rendered English guest, empty, unavailable and populated fixtures at 320, 390, 768 and 1440 px in light and dark modes. Physical devices, screen readers and translated layout checks remain open.
+
 ### Mobile administration menu
 
 `464cada`
