@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Versandbestätigungen für E-Cards getrennt halten
+
+Für jede erfolgreich versendete E-Card gibt es eine eigene Bestätigung in der Sitzung des Absenders. Eine zweite Karte in einem anderen Tab überschreibt die erste Bestätigung nicht mehr. Die Vorschau bietet einen beschrifteten Rückweg zum Bild und mindestens 44 Pixel hohe Schaltflächen. Ist das Bild inzwischen nicht mehr sichtbar, zeigt die Bestätigung weiterhin den erfolgreichen Versand und blendet den Bildlink aus. E-Card-Route, Hilfsfunktionen, Eingabe- und Vorschauvorlagen sowie Galerie-Stylesheet gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. Die Prüfnachweise stehen im [Projektstatus](docs/PROJECT-STATUS.de.md).
+
 ### Bilder direkt aus einer Rangliste im Leuchtkasten speichern
 
 Mitglieder können ein Bild direkt auf seiner Ranglistenkarte im Leuchtkasten speichern oder daraus entfernen. Kennzahl und Album bleiben nach der Aktion ausgewählt. Wurde der Zugriff auf das Album entzogen, zeigt die Galerie die ungefilterte Rangliste derselben Kennzahl und belässt die Auswahl im Leuchtkasten. In kompakten Ansichten hat die beschriftete Symbolschaltfläche eine 44 Pixel große Bedienfläche. Controller und Karte der Rangliste, Galeriekontext, Leuchtkasten und Galerie-Stylesheet gemeinsam aktualisieren. Die Datenbank bleibt beim Update unverändert. Laufzeit- und Browserprüfungen stehen im [Projektstatus](docs/PROJECT-STATUS.de.md).

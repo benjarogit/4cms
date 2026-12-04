@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep eCard confirmations separate
+
+Each successfully sent eCard has its own confirmation in the sender's session. Sending a second card in another tab no longer replaces the first confirmation. The preview has a labelled return to the image, and its actions have a 44-pixel minimum height. A confirmation still records the completed send if the image has since become unavailable. In that case it omits the image link. Update the eCard route, helper, compose and preview templates and gallery stylesheet together. No schema change is required. Verification is recorded in the [project status](docs/PROJECT-STATUS.md).
+
 ### Save images to the Lightbox from a ranking
 
 Members can save or remove an image directly on its ranking card. The same ranking metric and album remain selected after the action. If access to the album was withdrawn, the gallery opens the unfiltered ranking for that metric and leaves the saved selection intact. The compact layouts use a named icon button with a 44-pixel target. Update the ranking controller, card, gallery context, Lightbox helper and gallery stylesheet together. No database changes are required. Runtime and browser checks are recorded in the [project status](docs/PROJECT-STATUS.md).

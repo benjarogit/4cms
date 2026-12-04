@@ -1051,7 +1051,8 @@ def check_public_postcard(request, query, web, site):
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_sendpostcard) "
           "VALUES (1838,'Card collection','',0,0,0); INSERT INTO fixture_images "
           "(image_id,cat_id,user_id,image_name,image_description,image_keywords,image_thumb_file,image_active) "
-          "VALUES (1838,1838,1,'Card image','','','postcard.png',1);")
+          "VALUES (1838,1838,1,'Card image','','','postcard.png',1),"
+          "(1839,1838,1,'Second card image','','','postcard.png',1);")
     mail_root = "/run/fourcms-recovery"
 
     def find_mail():
@@ -1079,7 +1080,8 @@ def check_public_postcard(request, query, web, site):
         token = FormValue("__csrf", preview).value
         require(status == 200 and draft and token and '<em>word</em>' not in preview and '&lt;em&gt;word&lt;/em&gt;' in preview
                 and "&#123;header&#125;" in preview
-                and 'postcard-review@example.invalid' not in preview and "Grüße aus der Galerie" in preview,
+                and 'postcard-review@example.invalid' not in preview and "Grüße aus der Galerie" in preview
+                and re.search(r'href="[^"]*details\.php\?image_id=1838[^"]*">Back to image</a>', preview),
                 "The preview lost the draft or showed markup or addresses.")
         send = {"action": "sendcard", "image_id": "1838", "postcard_draft": draft, "__csrf": token}
         require(request(route, {key: value for key, value in send.items() if key != "__csrf"}, jar=jar)[0] == 403,
@@ -1137,8 +1139,40 @@ def check_public_postcard(request, query, web, site):
         require(set(find_mail()) == before_mail | {delivered}, "Replaying an E-Card draft sent another email.")
         execute(["docker", "exec", web, "rm", "-f", delivered])
         target = urlsplit(location)
-        require("Your eCard has been sent" in request(target.path + "?" + target.query, jar=jar)[1],
-                "The E-Card receipt did not confirm delivery.")
+        first_receipt = target.path + "?" + target.query
+        second_route = "/postcards.php?image_id=1839"
+        status, second_preview, _ = request(second_route, fields | {"image_id": "1839"}, jar=jar)
+        require(status == 200 and FormValue("postcard_draft", second_preview).value,
+                "The second E-Card draft did not open.")
+        require(request("/captcha.php", jar=jar, binary=True)[0] == 200, "The second E-Card CAPTCHA failed.")
+        before_second_send = set(find_mail())
+        status, _, location = request(second_route, send | {"image_id": "1839",
+            "postcard_draft": FormValue("postcard_draft", second_preview).value,
+            "__csrf": FormValue("__csrf", second_preview).value}, jar=jar, header="location")
+        target = urlsplit(location)
+        second_receipt = target.path + "?" + target.query
+        require(status == 303 and second_receipt != first_receipt
+                and request(first_receipt, jar=viewer)[0] == 302,
+                "Receipt destinations were shared across drafts or sessions.")
+        require(request(first_receipt, jar=jar, head=True)[0] == 200,
+                "The E-Card receipt did not accept a header-only request.")
+        status, receipt, _ = request(first_receipt, jar=jar)
+        require(status == 200 and "Your eCard has been sent" in receipt and "details.php?image_id=1838" in receipt
+                and "details.php?image_id=1839" not in receipt and request(first_receipt, jar=jar)[0] == 302,
+                "The first E-Card receipt had the wrong image or could be reused.")
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=1839;")
+        status, receipt, _ = request(second_receipt, jar=jar)
+        require(status == 200 and "Your eCard has been sent" in receipt and "details.php?image_id=1839" not in receipt
+                and "details.php?image_id=1838" not in receipt,
+                "The second receipt was lost or offered a return to the inactive image.")
+        second_card_id = query("SELECT postcard_id FROM fixture_postcards WHERE image_id=1839;")
+        second_messages = set(find_mail()) - before_second_send
+        require(len(second_messages) == 1 and len(second_card_id) == 32, "The second card did not produce one email.")
+        delivered = second_messages.pop()
+        message = execute(["docker", "exec", web, "cat", delivered])
+        require("To: postcard-review@example.invalid" in message and "postcards.php?postcard_id=" + second_card_id in message,
+                "The second email did not identify its recipient and card.")
+        execute(["docker", "exec", web, "rm", "-f", delivered])
         card_route = "/postcards.php?postcard_id=" + initial
         status, card, referrer = request(card_route, jar=viewer, header="referrer-policy")
         require(status == 200 and referrer == "no-referrer" and "Card image" in card
@@ -1170,8 +1204,8 @@ def check_public_postcard(request, query, web, site):
                 "The E-Card view did not recognize a previously stored card.")
         check_smtp_acceptance(web)
     finally:
-        query("DELETE FROM fixture_postcards WHERE image_id=1838;"
-              " DELETE FROM fixture_images WHERE image_id=1838; DELETE FROM fixture_categories WHERE cat_id=1838;")
+        query("DELETE FROM fixture_postcards WHERE image_id IN (1838,1839);"
+              " DELETE FROM fixture_images WHERE image_id IN (1838,1839); DELETE FROM fixture_categories WHERE cat_id=1838;")
         shutil.rmtree(thumbnail)
     print("Public E-Card compose, edit, CAPTCHA, mail retry, access and expiry passed.")
 
@@ -5228,13 +5262,16 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
 
         web = start_web(read_only)
 
-        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None, binary=False, palette=None):
+        def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None, binary=False,
+                    palette=None, head=False):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
                     "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80",
                     "--cookie", jar, "--cookie-jar", jar,
                     "--write-out", "\n%{http_code}\t%header{" + header + "}", "http://4cms.localhost:8411" + route]
             if palette is not None:
                 args.extend(["--cookie", "fourcms_gallery_palette=" + palette])
+            if head:
+                args.append("--head")
             data = None
             # An explicit empty mapping exercises multipart text fields without a file.
             if uploads is not None:

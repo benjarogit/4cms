@@ -1,5 +1,9 @@
 {
   "path": "includes/fourcms-gallery-postcards.php",
-  "after": "644e952e4c594adb5f4e2a3d01b5feb38501a31ca57df3e4e2b81027f92f72d8",
-  "source": "fourcms-gallery-postcards.php"
+  "after": "274c5b106645ca79db68ce2f8e5113c026812ead0d3e3b97d445138b1b05eb3c",
+  "source": "fourcms-gallery-postcards.php",
+  "replaceInputs": [
+    "644e952e4c594adb5f4e2a3d01b5feb38501a31ca57df3e4e2b81027f92f72d8"
+  ],
+  "createIfMissing": true
 }

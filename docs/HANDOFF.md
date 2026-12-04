@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+eCard preview and confirmations
+
+The draft reference also identifies the single-use confirmation after mail handoff. The sender's session keeps up to twelve confirmations, each valid for thirty minutes. Only a GET consumes the requested confirmation. A header-only request leaves it available. A pending receipt created before the update can still be opened once through the old URL. The receipt checks current image visibility before offering a return. A preview returns directly to the image detail. Forwarding the source album, search or ranking through the eCard workflow remains open. Evidence uses the `postcard-receipts-` prefix under `.local/evidence/`.
+
 Ranking card actions in the Lightbox
 
 Ranking cards use the existing server-rendered Lightbox form for eligible members. Both the renderer and the handler use the shared metric and URL helpers. The handler takes the album from the action URL and checks the ranking scope before any write. If the member lost access, it returns to the unfiltered ranking for the same metric. The media title is part of the button's accessible name. The compact icon shares its style with album rows. The narrow grid stacks category and contributor credits next to the button. Evidence uses the `ranking-actions-` prefix under `.local/evidence/`.

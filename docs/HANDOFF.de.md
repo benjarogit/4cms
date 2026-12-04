@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+E-Card-Vorschau und Versandbestätigungen
+
+Der Verweis auf den Entwurf kennzeichnet nach der Mailübergabe auch die einmalig abrufbare Bestätigung. Die Sitzung des Absenders hält bis zu zwölf Bestätigungen, jeweils bis zu dreißig Minuten. Nur ein GET verbraucht die angeforderte Bestätigung. Beim Abruf der HTTP-Kopfzeilen bleibt sie verfügbar. Eine vor dem Update ausgestellte Bestätigung lässt sich über den bisherigen Link noch einmal öffnen. Vor Ausgabe des Bildlinks prüft der Rückweg die aktuelle Sichtbarkeit des Bildes. Die Vorschau führt direkt zur Bilddetailseite. Die Weitergabe des ursprünglichen Albums, der Suche oder Rangliste durch den E-Card-Ablauf bleibt offen. Die Nachweise beginnen mit `postcard-receipts-` unter `.local/evidence/`.
+
 Leuchtkasten-Aktionen auf Ranglistenkarten
 
 Ranglistenkarten verwenden das vorhandene serverseitige Leuchtkasten-Formular für berechtigte Mitglieder. Ausgabe und Verarbeitung verwenden dieselben Hilfsfunktionen für Kennzahl und URL. Die Verarbeitung liest das Album aus der Aktions-URL und prüft den Ranglistenbereich vor jeder Änderung. Bei entzogenem Zugriff führt der Rückweg zur ungefilterten Rangliste derselben Kennzahl. Der Bildtitel ist Teil der für Hilfstechnik lesbaren Schaltflächenbeschriftung. Die kompakte Symbolschaltfläche übernimmt die Gestaltung der Albumliste. Im schmalen Raster stehen Album und Name des Beitragenden untereinander neben der Schaltfläche. Die Nachweise beginnen mit `ranking-actions-` unter `.local/evidence/`.

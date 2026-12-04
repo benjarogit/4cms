@@ -138,6 +138,10 @@ AnkerGames collections link to individual media details. The game detail places 
 
 The supplied AnkerGames home screenshot places site credits after navigation. In 4cms, the public credit for the 4images base and the suite’s development label and copyright occupy separate blocks. The ACP uses the same translated label and shows the installed 4images version beside it. Direct verification of footer versions in CrozzTube and WoltLab administration remains open.
 
+**eCards · preview, back link and confirmation**
+
+The observed AnkerGames details keep the item's title and origin nearby. PortWatch's project documentation describes item-level status. In 4cms, the eCard preview provides a text link back to its media, separate from editing or sending. The confirmation belongs to the individual draft and checks the current visibility of the media before showing a return link. The ACP has separate category permissions for viewing images and sending eCards. Direct comparison with the authenticated reference flows for sharing media is open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Ranking cards · save an image while browsing**
 
 Past reference observations show item-level actions beside catalogue entries in AnkerGames and relevant status on the leaderboard card in PortWatch's project documentation. 4cms places the Lightbox action on the ranked item itself and keeps the selected metric and album. The short icon control stays visible to members and keeps its label for keyboard and assistive technology. The action follows category visibility as configured in the ACP. The open AnkerGames tab was unavailable. Direct comparison with the signed-in saving workflows remains open. [AnkerGames catalogue](https://ankergames.net/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)

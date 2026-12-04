@@ -18,8 +18,14 @@ if ($action === '') {
 if ($action === 'sendcard' && ($fourcmsPostcardInput['modifycard'] ?? '') === '1') {
     $action = 'modifycard';
 }
-if (in_array($action, ['previewcard', 'sendcard', 'modifycard'], true) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+$method = $_SERVER['REQUEST_METHOD'] ?? '';
+if (in_array($action, ['previewcard', 'sendcard', 'modifycard'], true) && $method !== 'POST') {
     header('Allow: POST');
+    http_response_code(405);
+    exit;
+}
+if ($action === 'receipt' && !in_array($method, ['GET', 'HEAD'], true)) {
+    header('Allow: GET, HEAD');
     http_response_code(405);
     exit;
 }
@@ -67,19 +73,33 @@ if ($action === 'showcard') {
         $msg = $labels['unavailable'];
     }
 } elseif ($action === 'receipt') {
-    $receipt = $_SESSION['fourcms_postcard_receipt'] ?? null;
-    unset($_SESSION['fourcms_postcard_receipt']);
-    if (!is_int($receipt)) {
+    $reference = $HTTP_GET_VARS['receipt'] ?? null;
+    $imageId = null;
+    if ($reference === null) {
+        $imageId = $_SESSION['fourcms_postcard_receipt'] ?? null;
+        if ($method === 'GET') {
+            unset($_SESSION['fourcms_postcard_receipt']);
+        }
+    } elseif (is_string($reference) && preg_match('/\A[a-f0-9]{32}\z/', $reference)) {
+        $receipt = $_SESSION['fourcms_postcard_receipts'][$reference] ?? null;
+        if ($method === 'GET') {
+            unset($_SESSION['fourcms_postcard_receipts'][$reference]);
+        }
+        $imageId = $receipt && $receipt['expires'] >= time() ? $receipt['image'] : null;
+    }
+    if (!is_int($imageId)) {
         redirect('index.php');
     }
-    $msg = fourcmsPostcardEscape($lang['send_postcard_success']) . '<br><a href="'
-        . fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $receipt, '&')) . '">'
-        . fourcmsPostcardEscape($labels['back']) . '</a>';
+    $msg = fourcmsPostcardEscape($lang['send_postcard_success']);
+    $image = fourcmsPostcardImage($db, $imageId);
+    if ($image && fourcmsPostcardCanView($image, false)) {
+        $msg .= '<br><a href="'
+            . fourcmsPostcardEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId, '&')) . '">'
+            . fourcmsPostcardEscape($labels['back']) . '</a>';
+    }
 } elseif (in_array($action, ['createcard', 'previewcard', 'sendcard', 'modifycard'], true)) {
     $imageId = (int)$image_id;
-    $result = $db->execute_query('SELECT image_id,cat_id,image_name,image_media_file,image_thumb_file FROM '
-        . IMAGES_TABLE . ' WHERE image_id=? AND image_active=1', [$imageId]);
-    $image = $result instanceof mysqli_result ? $result->fetch_assoc() : null;
+    $image = fourcmsPostcardImage($db, $imageId);
     if (!$image || !fourcmsPostcardCanView($image, true)) {
         http_response_code(404);
         $msg = $labels['unavailable'];
@@ -139,9 +159,11 @@ if ($action === 'showcard') {
                         $msg = $labels['mail_failed'];
                     } else {
                         unset($_SESSION['fourcms_postcard_drafts'][$nonce]);
-                        $_SESSION['fourcms_postcard_receipt'] = $imageId;
+                        $receipts = array_slice($_SESSION['fourcms_postcard_receipts'] ?? [], -11, null, true);
+                        $receipts[$nonce] = ['image' => $imageId, 'expires' => time() + 1800];
+                        $_SESSION['fourcms_postcard_receipts'] = $receipts;
                         http_response_code(303);
-                        redirect('postcards.php?action=receipt');
+                        redirect('postcards.php?action=receipt&receipt=' . $nonce);
                     }
                 }
             }

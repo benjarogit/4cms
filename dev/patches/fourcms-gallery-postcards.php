@@ -13,26 +13,26 @@ function fourcmsPostcardEscape(string $text): string
 
 function fourcmsPostcardLabels(): array
 {
-    global $config, $lang;
-    $keys = ['received', 'unavailable', 'draft_expired', 'invalid_style', 'low_contrast', 'mail_failed', 'sender_notice'];
+    global $config;
+    $keys = ['received', 'unavailable', 'draft_expired', 'invalid_style', 'low_contrast', 'mail_failed', 'sender_notice', 'back'];
     $labels = match ($config['language_dir']) {
         'deutsch' => ['E-Card lesen', 'Diese E-Card oder das zugehörige Bild ist nicht verfügbar.',
             'Die Vorschau ist abgelaufen. Öffne eine neue Vorschau.', 'Wähle gültige Farben und eine der angebotenen Schriften.',
             'Text und Hintergrund sind zu ähnlich. Wähle einen stärkeren Kontrast.',
             'Der Mailversand konnte nicht bestätigt werden. Frage beim Empfänger nach, bevor du dieselbe Karte erneut sendest.',
-            'Der Empfänger sieht deine E-Mail-Adresse in der Nachricht und kann dir antworten.'],
+            'Der Empfänger sieht deine E-Mail-Adresse in der Nachricht und kann dir antworten.', 'Zurück zum Bild'],
         'spanish' => ['Leer la postal', 'La postal o la imagen asociada no está disponible.',
             'La vista previa ha caducado. Abre otra vista previa.', 'Elige colores válidos y una de las fuentes disponibles.',
             'El texto y el fondo son demasiado parecidos. Elige un contraste mayor.',
             'No se pudo confirmar el envío. Consulta con el destinatario antes de volver a enviar la misma postal.',
-            'El destinatario verá tu dirección de correo en el mensaje y podrá responderte.'],
+            'El destinatario verá tu dirección de correo en el mensaje y podrá responderte.', 'Volver a la imagen'],
         default => ['Read eCard', 'This eCard or its image is unavailable.',
             'The preview has expired. Open a new preview.', 'Choose valid colours and one of the available fonts.',
             'Text and background are too similar. Choose a stronger contrast.',
             'Mail delivery could not be confirmed. Check with the recipient before sending the same card again.',
-            'The recipient will see your email address in the message and can reply to you.'],
+            'The recipient will see your email address in the message and can reply to you.', 'Back to image'],
     };
-    return array_combine($keys, $labels) + ['back' => $lang['back_to_gallery']];
+    return array_combine($keys, $labels);
 }
 
 function fourcmsPostcardFonts(): array
@@ -139,6 +139,13 @@ function fourcmsPostcardCanView(array $image, bool $send): bool
     $category = (int)$image['cat_id'];
     return check_permission('auth_viewcat', $category) && check_permission('auth_viewimage', $category)
         && (!$send || check_permission('auth_sendpostcard', $category));
+}
+
+function fourcmsPostcardImage(mysqli $db, int $imageId): ?array
+{
+    $result = $db->execute_query('SELECT image_id,cat_id,image_name,image_media_file,image_thumb_file FROM '
+        . IMAGES_TABLE . ' WHERE image_id=? AND image_active=1', [$imageId]);
+    return $result instanceof mysqli_result ? $result->fetch_assoc() : null;
 }
 
 function fourcmsPostcardImageMarkup(array $image): string

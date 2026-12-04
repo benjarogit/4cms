@@ -154,6 +154,10 @@ Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den 
 
 Der bereitgestellte Screenshot von AnkerGames zeigt die Angaben zur Website nach der Navigation. In der 4cms-Galerie stehen der Hinweis zur 4images-Basis und die Angaben zur 4cms-Entwicklungsversion samt Copyright in getrennten Blöcken. Das ACP verwendet dieselbe Übersetzung und nennt daneben die installierte 4images-Version. Ein direkter Vergleich der Versionsangaben in den Fußzeilen von CrozzTube und WoltLab steht noch aus.
 
+**E-Cards · Vorschau, Rückweg und Versandbestätigung**
+
+Die betrachtete AnkerGames-Detailseite zeigt Titel und Herkunft beim Eintrag. Die PortWatch-Projektdokumentation beschreibt Statusinformationen am einzelnen Eintrag. In 4cms bietet die E-Card-Vorschau neben Bearbeiten und Senden einen beschrifteten Rücklink zum Bild. Die Bestätigung gehört zum einzelnen Entwurf und prüft vor Ausgabe eines Rücklinks die aktuelle Bildsichtbarkeit. Bildansicht und E-Card-Versand sind im ACP getrennte Kategorierechte. Der direkte Vergleich mit den Abläufen zum Teilen von Medien in angemeldeten Referenzansichten bleibt offen. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
+
 **Ranglistenkarten · Bilder beim Stöbern speichern**
 
 Die bisherigen Referenzbeobachtungen zeigen Aktionen am jeweiligen Katalogeintrag bei AnkerGames und den relevanten Status auf der Ranglistenkarte in der PortWatch-Projektdokumentation. 4cms platziert die Leuchtkasten-Aktion direkt am Ranglisteneintrag und behält Kennzahl und Album bei. Die kompakte Symbolschaltfläche bleibt für Mitglieder sichtbar und ist per Tastatur und mit Hilfstechnik bedienbar. Die Aktion berücksichtigt die im ACP eingestellte Kategoriesichtbarkeit. Der offene AnkerGames-Tab war nicht erreichbar. Ein direkter Vergleich der Speicherfunktion im angemeldeten Zustand bleibt offen. [AnkerGames-Katalog](https://ankergames.net/) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)

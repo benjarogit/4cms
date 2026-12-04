@@ -1,5 +1,9 @@
 {
   "path": "templates/default_960px/fourcms_postcard_preview.html",
-  "after": "59e7cbc2be7ade55406ec6c174d477f616b25afa356b4c349d26b3acff7e28a2",
-  "source": "fourcms-gallery-postcard-preview.html"
+  "after": "b556fac1d8c02866e25a4f23f7878c272f5d4eabaff5174b469f019586d894f1",
+  "source": "fourcms-gallery-postcard-preview.html",
+  "replaceInputs": [
+    "59e7cbc2be7ade55406ec6c174d477f616b25afa356b4c349d26b3acff7e28a2"
+  ],
+  "createIfMissing": true
 }
