@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Preserve image numbers when retrying a batch
+
+When part of an ACP batch saves, the remaining images keep their original numbers through validation and subsequent save confirmations. This matches the images on screen to the batch the administrator opened. Apply the two updated PHP patches together. Batches opened with earlier code can still be submitted. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep tags compact on gallery details
 
 The detail page groups tags after the core media facts. It shows up to three short, distinct tags as links. A counted disclosure opens the remaining tags, including with JavaScript disabled. Long tags stay in the disclosure and wrap within the page, and the block is omitted on media without tags. The links keep the same exact tag filter. Update the detail template, tag renderer and built gallery stylesheet together. [Verification](docs/PROJECT-STATUS.md)

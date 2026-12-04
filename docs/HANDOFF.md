@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP batch retry numbers
+
+The controller keeps original image positions in the session receipt and carries them into the next form ticket. Form field names, DOM IDs and error associations remain consecutive. Tickets and receipts without position metadata fall back to their existing numbering. The smoke check covers a partial save, a subsequent invalid submission and a successful retry. Evidence under `.local/evidence/batch-positions-*`.
+
 Compact gallery tag disclosure
 
 The detail template puts the tag group after the core media facts. The shared renderer shows up to three distinct tags of at most 48 characters. Longer labels and any other tags are available in full in the native disclosure. Search destinations, tag escaping and text-only display for oversized values use the existing tag handling. The current demo has three tags on image 13 and six on image 16. The gallery asset build regenerated the CSS from `dev/gallery-assets/details.css`. Evidence under `.local/evidence/public-tag-disclosure-*`.

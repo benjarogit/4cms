@@ -214,6 +214,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
         $defaults[$field] = $definition[1] === 'radio' ? '1' : '';
     }
     $rows = array_fill(1, (int) $count, $defaults);
+    $positions = $writing ? ($batches[$ticket]['positions'] ?? []) : [];
 
     if (!$writing && $receipt !== null) {
         if (!is_string($receipt) || !isset($batches[$receipt]['receipt'])
@@ -222,6 +223,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
         }
         [$rows, $errors, $results] = $batches[$receipt]['receipt'];
         $destination = $batches[$receipt]['destination'] ?? null;
+        $positions = $batches[$receipt]['positions'] ?? [];
         unset($batches[$receipt]);
     }
     if ($destination !== null && !isset($categories[$destination])) {
@@ -235,7 +237,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
             if ($lock === null) {
                 http_response_code(503);
                 fourcmsImageCreateRender($rows, $categories, $owners, $additional,
-                    [0 => ['general' => fourcmsReviewLabels()['busy']]], [], $ticket, $destination);
+                    [0 => ['general' => fourcmsReviewLabels()['busy']]], [], $ticket, $destination, $positions);
             }
             // The native PHP session lock serializes submissions of the same ticket.
             unset($batches[$ticket]);
@@ -275,7 +277,8 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
                             'index' => fourcmsImageEditCopy()['index'],
                             default => $copy['attention'],
                         };
-                        $results[$number] = ['id' => $id, 'message' => $message];
+                        $position = $positions[$number - 1] ?? $number;
+                        $results[$position] = ['id' => $id, 'message' => $message];
                         unset($rows[$number]);
                     }
                 } finally {
@@ -287,18 +290,20 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
             } finally {
                 fourcmsUploadCategoryRelease($lock);
             }
-            $retryRows = $retryErrors = [];
+            // Form fields use consecutive indexes even when retry entries keep their original labels.
+            $retryRows = $retryErrors = $retryPositions = [];
             foreach ($rows as $number => $row) {
                 $newNumber = count($retryRows) + 1;
                 $retryRows[$newNumber] = $row;
                 $retryErrors[$newNumber] = $errors[$number];
+                $retryPositions[] = $positions[$number - 1] ?? $number;
             }
             if (isset($errors[0])) {
                 $retryErrors[0] = $errors[0];
             }
             $receipt = bin2hex(random_bytes(16));
             $batches[$receipt] = ['owner' => (int) $user_info['user_id'], 'expires' => time() + 1800,
-                'receipt' => [$retryRows, $retryErrors, $results], 'destination' => $destination];
+                'receipt' => [$retryRows, $retryErrors, $results], 'destination' => $destination, 'positions' => $retryPositions];
             $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
             fourcmsImageCreateRedirect($receipt);
         }
@@ -308,7 +313,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
 
     $ticket = bin2hex(random_bytes(16));
     $batches[$ticket] = ['count' => count($rows), 'expires' => time() + 1800,
-        'owner' => (int) $user_info['user_id'], 'destination' => $destination];
+        'owner' => (int) $user_info['user_id'], 'destination' => $destination, 'positions' => $positions];
     $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
-    fourcmsImageCreateRender($rows, $categories, $owners, $additional, $errors, $results, $ticket, $destination);
+    fourcmsImageCreateRender($rows, $categories, $owners, $additional, $errors, $results, $ticket, $destination, $positions);
 }

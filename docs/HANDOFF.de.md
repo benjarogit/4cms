@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bildnummern beim erneuten Speichern eines ACP-Stapels
+
+Der Controller übernimmt ursprüngliche Bildpositionen aus dem Sitzungsbeleg in das nächste Formular-Ticket. Feldnamen, DOM-IDs und Fehlerzuordnungen verwenden weiterhin lückenlose Indizes. Tickets und Belege ohne Positionsangaben verwenden ihre bisherige Nummerierung. Der Smoke-Test deckt Teilerfolg, anschließende Eingabefehler und erfolgreiches erneutes Speichern ab. Nachweise unter `.local/evidence/batch-positions-*`.
+
 Kompakte Tag-Anzeige in der Galerie
 
 Die Detailvorlage zeigt den Tag-Bereich nach den zentralen Bildinfos. Die gemeinsame Ausgabe zeigt bis zu drei unterschiedliche Tags mit höchstens 48 Zeichen. Längere und weitere Tags erscheinen vollständig im nativen Aufklappelement. Suchziele, Maskierung und die Textanzeige für überlange Tags verwenden die bestehende Tag-Logik. In der laufenden Demo hat Bild 13 drei Tags und Bild 16 sechs. Das Galeriestylesheet wurde aus `dev/gallery-assets/details.css` neu gebaut. Nachweise unter `.local/evidence/public-tag-disclosure-*`.

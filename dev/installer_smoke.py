@@ -4767,6 +4767,7 @@ def check_published_image_create(request, query, site, read_only, database=None)
         status, body, _ = request(receipt)
         retry = fields(body)
         require(status == 200 and "Image added" in body and "The image was not created" in body
+                and '<strong>Image 1</strong>' in body and 'id="create-image-row-1">Image 2</h2>' in body
                 and retry['num_newimages'] == '1' and FormValue("image_name_1", body).value == second
                 and 'name="cat_id" value="1851"' in body
                 and 'name="image_name_2"' not in body and query("SELECT COUNT(*) " + rows) == "1",
@@ -4783,10 +4784,14 @@ def check_published_image_create(request, query, site, read_only, database=None)
                     and not (media / second_source.name).exists() and not (thumbs / second_source.name).exists(),
                     "The local batch altered the original, mismatched paired filenames, or left files for a rejected row.")
         retry |= {key[:-1] + "1": value for key, value in posted.items() if key.endswith("_2")}
+        status, invalid, _ = request(save_route, retry | {"image_name_1": ""}, uploads=retry_uploads)
+        require(status == 422 and 'id="create-image-row-1">Image 2</h2>' in invalid,
+                "Validation renumbered the remaining image.")
+        retry["batch_ticket"] = fields(invalid)["batch_ticket"]
         status, _, location = request(save_route, retry, uploads=retry_uploads, header="location")
         require(status == 303, "The remaining row could not be saved as a new verified batch.")
         _, body, _ = request(follow(location))
-        require("Image added" in body and 'name="batch_ticket"' not in body and 'name="cat_id" value="1851"' in body
+        require("Image added" in body and '<strong>Image 2</strong>' in body and 'name="batch_ticket"' not in body and 'name="cat_id" value="1851"' in body
                 and query("SELECT CONCAT(user_id, ':', image_active, ':', image_allow_comments) "
                           + rows + " AND image_name='Batch evening';") == "-1:0:0",
                 "Retry did not preserve the owner and visibility choices.")

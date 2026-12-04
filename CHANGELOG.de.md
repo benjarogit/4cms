@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bildnummern beim erneuten Speichern eines Stapels erhalten
+
+Wenn ein ACP-Stapel teilweise gespeichert wird, behalten die offenen Bilder ihre ursprüngliche Nummer bei der Eingabeprüfung und auf dem späteren Speicherbeleg. So kann der Administrator die Bilder dem geöffneten Stapel zuordnen. Beide aktualisierten PHP-Patches zusammen einspielen. Zuvor geöffnete Stapel lassen sich weiterhin absenden. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Tags auf der Bilddetailseite kompakt anzeigen
 
 Die Detailseite bündelt Tags unterhalb der zentralen Bildinfos. Bis zu drei kurze, unterschiedliche Tags sind als Links sichtbar. Ein Aufklappelement mit Anzahl zeigt weitere Tags, auch ohne JavaScript. Lange Begriffe stehen im aufklappbaren Bereich und brechen dort innerhalb der Seite um. Bei Bildern ohne Tags entfällt der Bereich. Die Links führen weiterhin zur taggenauen Trefferliste. Detailvorlage, Tag-Ausgabe und gebautes Galeriestylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

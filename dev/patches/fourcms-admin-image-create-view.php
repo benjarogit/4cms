@@ -47,7 +47,7 @@ function fourcmsImageCreateViewCopy(): array
     };
 }
 
-function fourcmsImageCreateRow(int $number, array $values, array $categories, array $owners, array $additional, array $errors): void
+function fourcmsImageCreateRow(int $number, int $position, array $values, array $categories, array $owners, array $additional, array $errors): void
 {
     global $lang, $config;
     $escape = 'fourcmsAdminEscape';
@@ -86,7 +86,7 @@ function fourcmsImageCreateRow(int $number, array $values, array $categories, ar
     <section class="card" id="image-create-entry-<?= $number ?>" aria-labelledby="create-image-row-<?= $number ?>"
         data-image-create-entry<?= $errors !== [] ? ' data-entry-error' : '' ?>>
         <div class="card-header">
-            <h2 class="card-title" id="create-image-row-<?= $number ?>"><?= $escape($lang['image']) ?> <?= $number ?></h2>
+            <h2 class="card-title" id="create-image-row-<?= $number ?>"><?= $escape($lang['image']) ?> <?= $position ?></h2>
         </div>
         <div class="card-body fourcms-image-edit-stack">
             <?php if ($errors !== []): ?>
@@ -177,6 +177,7 @@ function fourcmsImageCreateRender(
     array $results = [],
     string $ticket = '',
     ?int $destination = null,
+    array $positions = [],
 ): never {
     global $lang, $site_sess, $l, $config;
     $escape = 'fourcmsAdminEscape';
@@ -282,7 +283,7 @@ function fourcmsImageCreateRender(
                                 <div class="fourcms-image-create-tabs" data-image-create-tabs>
                                     <?php foreach (array_keys($rows) as $number): ?>
                                         <a class="btn" href="#image-create-entry-<?= $number ?>" id="image-create-tab-<?= $number ?>">
-                                            <?= $escape($lang['image']) ?> <?= $number ?>
+                                            <?= $escape($lang['image']) ?> <?= $positions[$number - 1] ?? $number ?>
                                             <?php if (isset($errors[$number])): ?>
                                                 <span class="badge fourcms-image-create-error"><?= $escape($copy['entry_error']) ?></span>
                                             <?php endif; ?>
@@ -294,7 +295,7 @@ function fourcmsImageCreateRender(
                     </div>
                 </section>
                 <?php foreach ($rows as $number => $values): ?>
-                    <?php fourcmsImageCreateRow((int) $number, $values, $categories, $owners, $additional, $errors[$number] ?? []); ?>
+                    <?php fourcmsImageCreateRow($number, $positions[$number - 1] ?? $number, $values, $categories, $owners, $additional, $errors[$number] ?? []); ?>
                 <?php endforeach; ?>
                 <div>
                     <div class="fourcms-image-edit-actions">
