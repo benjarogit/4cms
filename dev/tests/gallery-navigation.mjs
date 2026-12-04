@@ -75,6 +75,60 @@ try {
     `);
     await expect("document.querySelector('form[name=jumpbox] button')?.textContent === 'Öffnen'");
     await expect("document.querySelector('form[name=perpagebox] button')?.textContent === 'Übernehmen'");
+    await evaluate(`
+        const feature = document.querySelector('.fourcms-feature-stage');
+        const controls = document.querySelector('.fourcms-feature-controls');
+        const choices = [...controls.querySelectorAll('.fourcms-feature-picker button')];
+        const activeSlide = () => feature.querySelector('.fourcms-gallery-spotlight:not([inert])');
+        const selected = index => choices[index].getAttribute('aria-current') === 'true'
+            && choices.filter(b => b.getAttribute('aria-current') === 'true').length === 1
+            && feature.querySelectorAll('.fourcms-gallery-spotlight:not([inert])').length === 1
+            && activeSlide() === feature.children[index]
+            && controls.querySelector('[role=status]').textContent.includes(activeSlide().querySelector('h3').textContent)
+            && activeSlide().querySelector('.fourcms-feature-view').href === activeSlide().querySelector('h3 a').href;
+    `);
+    await expect("choices.length === 6 && selected(0) && !controls.hidden");
+    await expect("[...feature.children].every(slide => slide.querySelector('canvas[aria-hidden=true]'))");
+    await evaluate("choices[0].focus()");
+    for (const [key, index] of [["ArrowLeft", 5], ["ArrowRight", 0], ["End", 5], ["Home", 0]]) {
+        await page("Input.dispatchKeyEvent", { type: "keyDown", key, code: key });
+        await page("Input.dispatchKeyEvent", { type: "keyUp", key, code: key });
+        await expect("selected(" + index + ") && document.activeElement === choices[" + index + "]");
+    }
+    for (const width of [320, 512, 768, 1440]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        await expect(`(() => {
+            const buttons = [...controls.querySelectorAll('button')];
+            controls.scrollIntoView({block: 'center'});
+            const top = bounds(controls).top;
+            for (const [index, choice] of choices.entries()) {
+                choice.click();
+                if (!selected(index) || bounds(controls).top !== top) return false;
+            }
+            controls.querySelector('[data-step="1"]').click();
+            if (!selected(0)) return false;
+            controls.querySelector('[data-step="-1"]').click();
+            if (!selected(5)) return false;
+            choices[0].click();
+            return document.documentElement.scrollWidth <= innerWidth && buttons.every(button => {
+                const box = bounds(button);
+                return box.width >= 24 && box.height >= 24
+                    && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === button;
+            });
+        })()`);
+        console.log("Feature choices, wrapping and hit targets passed at", width);
+    }
+    await page("Emulation.setDeviceMetricsOverride", { width: 320, height: 900, deviceScaleFactor: 1, mobile: false });
+    await page("Page.setFontSizes", { fontSizes: { standard: 32 } });
+    try {
+        await expect("getComputedStyle(document.documentElement).fontSize === '32px'");
+        await expect("document.documentElement.scrollWidth <= innerWidth && bounds(controls).height < 220");
+        await expect("bounds(choices[0]).top === bounds(choices[5]).top");
+        await expect("bounds(document.querySelector('.fourcms-gallery-discovery a')).height < 200");
+    } finally {
+        await page("Page.setFontSizes", { fontSizes: { standard: 16 } });
+    }
+    await evaluate("scrollTo(0, 0)");
     for (const width of [320, 390, 959, 960, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 600, deviceScaleFactor: 1, mobile: false });
         await expect("menu.open === (innerWidth >= 960)");

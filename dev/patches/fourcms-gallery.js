@@ -89,6 +89,28 @@
         }
     });
 
+    // Reuse the decoded thumbnail. A small decorative canvas needs no second
+    // image request, pixel readback or original-file access.
+    function frameArtwork(item) {
+        const media = item.querySelector(".fourcms-gallery-spotlight-media");
+        const image = media?.querySelector('img:not([src*="/icons/"])');
+        if (!image) return;
+        function paint() {
+            if (!image.naturalWidth || !image.naturalHeight) return;
+            const canvas = document.createElement("canvas");
+            canvas.width = 96;
+            canvas.height = 64;
+            canvas.className = "fourcms-feature-backdrop";
+            canvas.setAttribute("aria-hidden", "true");
+            const context = canvas.getContext("2d");
+            if (!context) return;
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            media.prepend(canvas);
+        }
+        if (image.complete && image.naturalWidth) paint();
+        else image.addEventListener("load", paint, { once: true });
+    }
+
     function enablePreview() {
         const stage = document.querySelector(".fourcms-feature-stage");
         const options = document.querySelector("#fourcms-feature-options");
@@ -115,12 +137,17 @@
             slides.set(id, item);
             if (slides.size === 6) break;
         }
-        if (slides.size < 2) return;
+        if (slides.size < 2) {
+            if (stage.firstElementChild) frameArtwork(stage.firstElementChild);
+            return;
+        }
 
         const items = [...slides.values()];
         heading.textContent = label;
         // Reserve space for the longest caption so the controls stay under the pointer.
         stage.replaceChildren(...items);
+        // Images in template content only begin loading after insertion.
+        items.forEach(frameArtwork);
         const picker = document.createElement("div");
         picker.className = "fourcms-feature-picker";
         const choices = items.map((item, index) => {
@@ -133,8 +160,23 @@
             picker.append(button);
             return button;
         });
-        status.classList.add("sr-only");
-        status.before(picker);
+        status.after(picker);
+        picker.addEventListener("keydown", event => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const index = choices.indexOf(event.target);
+            if (index < 0) return;
+            let target;
+            switch (event.key) {
+                case "ArrowLeft": target = index - 1; break;
+                case "ArrowRight": target = index + 1; break;
+                case "Home": target = 0; break;
+                case "End": target = items.length - 1; break;
+                default: return;
+            }
+            event.preventDefault();
+            show(target);
+            choices[current].focus();
+        });
         let current = 0;
         function show(index) {
             current = (index + items.length) % items.length;
