@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Server import title validation
+
+The controller keeps display errors and selections on the request’s copy of the scanned rows. Corrections preserve titles for selected, importable rows. If an invalid title cannot be displayed safely, the marked field is left empty so the file’s suggested title cannot be saved by mistake. The preview ticket remains valid for the corrected submission, and original file checks stay in place. Evidence under `.local/evidence/import-title-*`.
+
 Continue pending images after a partial save
 
 The batch context stays constant. Input errors rotate the submission ticket, and a completed write consumes it. A busy writer preserves the ticket. The PHP session binds the context to the administrator and validates its timeout. The existing limit of six recent batches and 30-minute lifetime apply. The image editor recognizes the receipt directly in the session, so it remains reachable independently of image-list navigation. The form stays open when a saved record opens in another tab. The return link and a refresh restore the most recent server-received fields and errors. Select local files again after a failed upload. After a successful retry, the same receipt shows the accumulated results. Evidence under `.local/evidence/batch-resume-final-*`.

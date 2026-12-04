@@ -5121,6 +5121,25 @@ def check_published_image_import(request, query, site):
                 and preview.count('name="selected[]"') == 2
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
                 "The scan did not distinguish existing, invalid and linked files from its ready set.")
+        parent_index = index(preview, "parent-ready")
+        child_index = index(preview, "child-ready")
+        invalid = form(preview, {"parent-ready": "Parent & editable", "child-ready": ""})
+        status, correction, _ = request(save, invalid)
+        require(status == 422 and "Review the marked image titles." in correction
+                and f'aria-invalid="true" aria-describedby="image-import-title-error-{child_index}"' in correction
+                and f'id="image-import-title-error-{child_index}"' in correction
+                and FormValue(f"title[{parent_index}]", correction).value == "Parent & editable"
+                and FormValue(f"title[{child_index}]", correction).value == ""
+                and FormValue("import_ticket", correction).value == invalid["import_ticket"]
+                and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
+                "A title error discarded valid edits, lost its field association or wrote part of the selection.")
+        for selected_index in (parent_index, child_index):
+            require(re.search(r'<input[^>]*id="image-import-select-' + selected_index + r'"[^>]* checked>', correction),
+                    "A title error cleared an import selection.")
+        unusable = invalid | {f"title[{child_index}]": "Title with\x01 a control character"}
+        status, correction, _ = request(save, unusable)
+        require(status == 422 and FormValue(f"title[{child_index}]", correction).value == "",
+                "An unusable title was replaced with a valid default instead of requesting a correction.")
         stale = form(preview, {"parent-ready": "importfixtureunique"})
         require(request(save, {key: value for key, value in stale.items() if key != "__csrf"})[0] == 403,
                 "The media import accepted a POST without CSRF.")

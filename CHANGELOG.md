@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Retain server import selections after a title error
+
+The ACP server import keeps the checked files and entered titles when a selected title needs correction. It marks the affected field and associates the correction with that field for assistive technology. Correct the title and submit the same preview. A request with any invalid selection or title is rejected before registration. Apply the updated import controller and view together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Resume pending images after a partial batch save
 
 The receipt opens at the first pending image and keeps the original image numbers. Saved items appear below the pending form with their titles and the action for each record. While work remains, Edit opens a separate tab and the editor links back to the same batch. The receipt keeps the latest fields received by the server, including after validation or a busy writer. An oversized request links back to the prior receipt because PHP has discarded its body. The receipt and its active form stay tied to the administrator’s session, and the server rejects submissions with superseded tickets. Apply the updated ACP patches together. [Verification](docs/PROJECT-STATUS.md)

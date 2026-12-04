@@ -13,6 +13,7 @@ function fourcmsImageImportCopy(): array
         'de' => [
             'empty' => 'In dieser Auswahl wurden keine importierbaren Dateien gefunden.',
             'select' => 'Wähle Dateien aus der aktuellen Vorschau aus.',
+            'title_error' => 'Prüfe die markierten Bildtitel.',
             'expired' => 'Die Vorschau ist abgelaufen. Scanne das Verzeichnis erneut.',
             'changed' => 'Datei oder Kategorie hat sich geändert. Prüfe die nächste Vorschau.',
             'busy' => 'Der Bildbestand wird gerade geändert. Versuche es erneut.',
@@ -24,6 +25,7 @@ function fourcmsImageImportCopy(): array
         'es' => [
             'empty' => 'No se encontraron archivos importables en esta selección.',
             'select' => 'Selecciona archivos de la vista previa actual.',
+            'title_error' => 'Revisa los títulos de imagen marcados.',
             'expired' => 'La vista previa caducó. Vuelve a examinar el directorio.',
             'changed' => 'El archivo o la categoría cambió. Revisa la próxima vista previa.',
             'busy' => 'El catálogo de imágenes se está actualizando. Inténtalo de nuevo.',
@@ -35,6 +37,7 @@ function fourcmsImageImportCopy(): array
         default => [
             'empty' => 'No importable files were found in this selection.',
             'select' => 'Select files from the current preview.',
+            'title_error' => 'Review the marked image titles.',
             'expired' => 'The preview expired. Scan the directory again.',
             'changed' => 'The file or category changed. Review it in the next scan.',
             'busy' => 'The image catalogue is being updated. Try again.',
@@ -224,21 +227,34 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
     $ordered = $input['selected'] ?? null;
     $titles = $input['title'] ?? null;
     $chosen = [];
-    if (is_array($ordered) && array_is_list($ordered) && count($ordered) <= 50 && is_array($titles)) {
+    $invalidSelection = !is_array($ordered) || !array_is_list($ordered) || count($ordered) > 50 || !is_array($titles);
+    $invalidTitle = false;
+    if (!$invalidSelection) {
         foreach ($ordered as $key) {
-            $title = is_string($key) ? ($titles[$key] ?? null) : null;
-            if (!is_string($key) || !preg_match('/\A[0-9]{1,2}\z/', $key) || ($rows[$key]['state'] ?? '') !== 'ready'
-                || !is_string($title) || !preg_match('/\A[^\x00-\x1f\x7f]{1,255}\z/u', trim($title))) {
-                $chosen = [];
-                break;
+            if (!is_string($key) || !preg_match('/\A[0-9]{1,2}\z/', $key) || ($rows[$key]['state'] ?? '') !== 'ready') {
+                $invalidSelection = true;
+                continue;
             }
-            $chosen[$key] = trim($title);
-            $rows[$key]['title'] = trim($title);
+
+            $rows[$key]['selected'] = true;
+            $title = $titles[$key] ?? null;
+            $normalized = is_string($title) ? trim($title) : '';
+            if (preg_match('/\A[^\x00-\x1f\x7f]{1,255}\z/u', $normalized)) {
+                $chosen[$key] = $normalized;
+                $rows[$key]['title'] = $normalized;
+                continue;
+            }
+
+            $rows[$key]['title'] = is_string($title) && strlen($title) <= 1020
+                && preg_match('/\A[^\x00-\x1f\x7f]*\z/u', $title) ? $title : '';
+            $rows[$key]['title_error'] = true;
+            $invalidTitle = true;
         }
     }
-    if ($chosen === []) {
+    if ($invalidSelection || $invalidTitle || $chosen === []) {
         http_response_code(422);
-        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $copy['select'], isError: true, subcats: $subcats);
+        fourcmsImageImportRender($categories, $category, $rows, $ticket,
+            notice: $copy[$invalidSelection || !$invalidTitle ? 'select' : 'title_error'], isError: true, subcats: $subcats);
     }
 
     $lock = fourcmsCategoryWriteLock();

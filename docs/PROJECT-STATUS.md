@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Server import title correction · Integration checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover a mixed-validity selection, the retained title and field hint, and no registration on validation error. Chromium at 918 pixels and Firefox at 360 pixels check the response on PHP 8.5.13, with scripts disabled in Firefox. Evidence under `.local/evidence/import-title-*`.
+
 - Batch receipt resume · PHP 8.4.28, 8.5.13 and 8.6.0 check partial and completed receipts, both editor return targets, validation and ticket rotation, blocked writers and oversized requests. Chromium at 918 pixels and Firefox at 360 pixels check the pending entry, the saved editor in a separate tab, the original tab’s draft and the return and refresh. Firefox exercises the path without JavaScript. Evidence under `.local/evidence/batch-resume-final-*`.
 
 - Batch receipt return-path check · An isolated browser test on PHP 8.5.13 and revision `d0c1fab` found different Back behaviour in Chromium and Firefox after opening the editor. Reload opens a fresh batch in both browsers. The result order and explicit return path remain open for joint review. Evidence under `.local/evidence/batch-return-browser-run3.log`.

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Auswahl beim Serverimport nach einem Titelfehler erhalten
+
+Der ACP-Serverimport behält die ausgewählten Dateien und eingegebenen Titel, wenn ein ausgewählter Titel korrigiert werden muss. Das betroffene Feld wird markiert und der Hinweis ist für assistierende Technik mit dem Feld verknüpft. Nach der Korrektur lässt sich dieselbe Vorschau absenden. Bei einer fehlerhaften Auswahl oder einem Titelfehler weist der Server den gesamten Vorgang vor der Registrierung ab. Controller und Ansicht des Imports gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Offene Bilder nach einem Teilerfolg weiterbearbeiten
 
 Der Stapelbeleg öffnet beim ersten offenen Bild und erhält die ursprünglichen Bildnummern. Gespeicherte Einträge erscheinen unter dem Formular mit Titel und Bearbeiten-Link. Solange Bilder offen sind, öffnet sich die Bearbeitung in einem separaten Tab. Der Editor verlinkt zurück zum selben Stapel. Der Beleg erhält die zuletzt am Server angekommenen Eingaben, auch bei Eingabefehlern und belegter Schreibsperre. Bei einem zu großen Upload führt der Link zum vorigen Beleg, weil PHP den Anfrageinhalt verworfen hat. Beleg und aktives Formular gehören zur Administratorsitzung. Der Server lehnt Schreibversuche mit einem abgelösten Ticket ab. Die aktualisierten ACP-Patches gemeinsam einspielen. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -17,6 +17,7 @@ function fourcmsImageImportViewCopy(): array
             'preview' => 'Geprüfte Dateien',
             'empty' => 'In den ausgewählten Ordnern wurden keine Dateien gefunden.',
             'select' => 'Für den Import auswählen',
+            'title_error' => 'Gib einen Bildtitel mit 1 bis 255 Zeichen ein.',
             'instructions' => 'Wähle die Dateien aus, die du registrieren möchtest. Bei Bedarf kannst du ihre Bildtitel ändern.',
             'register' => 'Ausgewählte Bilder registrieren',
             'results' => 'Importergebnisse',
@@ -35,6 +36,7 @@ function fourcmsImageImportViewCopy(): array
             'preview' => 'Archivos revisados',
             'empty' => 'No se encontraron archivos en las carpetas seleccionadas.',
             'select' => 'Seleccionar para importar',
+            'title_error' => 'Introduce un título de entre 1 y 255 caracteres.',
             'instructions' => 'Selecciona los archivos que quieras registrar. Puedes cambiar sus títulos si lo necesitas.',
             'register' => 'Registrar las imágenes seleccionadas',
             'results' => 'Resultados de la importación',
@@ -53,6 +55,7 @@ function fourcmsImageImportViewCopy(): array
             'preview' => 'Checked files',
             'empty' => 'No files were found in the selected directories.',
             'select' => 'Select for import',
+            'title_error' => 'Enter an image title between 1 and 255 characters.',
             'instructions' => 'Select the files to register. You can change their image titles before submitting.',
             'register' => 'Register selected images',
             'results' => 'Import results',
@@ -186,13 +189,17 @@ function fourcmsImageImportRender(
                                 <?php if ($canRegister && $state === 'ready'): ?>
                                     <div class="form-check mb-0">
                                         <input class="form-check-input" type="checkbox" name="selected[]" value="<?= $id ?>"
-                                            id="image-import-select-<?= $id ?>" aria-labelledby="image-import-label-<?= $id ?> image-import-name-<?= $id ?>">
+                                            id="image-import-select-<?= $id ?>" aria-labelledby="image-import-label-<?= $id ?> image-import-name-<?= $id ?>"<?= !empty($row['selected']) ? ' checked' : '' ?>>
                                         <label class="form-check-label" id="image-import-label-<?= $id ?>" for="image-import-select-<?= $id ?>"><?= $escape($copy['select']) ?></label>
                                     </div>
                                     <div>
                                         <label class="form-label" for="image-import-title-<?= $id ?>" id="image-import-title-label-<?= $id ?>"><?= $escape($lang['field_image_name']) ?></label>
                                         <input class="form-control" type="text" name="title[<?= $id ?>]" id="image-import-title-<?= $id ?>"
-                                            value="<?= $escape($row['title']) ?>" maxlength="255" aria-labelledby="image-import-title-label-<?= $id ?> image-import-name-<?= $id ?>">
+                                            value="<?= $escape($row['title']) ?>" maxlength="255" aria-labelledby="image-import-title-label-<?= $id ?> image-import-name-<?= $id ?>"
+                                            <?= !empty($row['title_error']) ? 'aria-invalid="true" aria-describedby="image-import-title-error-' . $id . '"' : '' ?>>
+                                        <?php if (!empty($row['title_error'])): ?>
+                                            <p class="form-hint text-danger mb-0" id="image-import-title-error-<?= $id ?>"><?= $escape($copy['title_error']) ?></p>
+                                        <?php endif; ?>
                                     </div>
                                 <?php endif; ?>
                             </li>

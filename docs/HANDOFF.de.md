@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Titelprüfung beim Serverimport
+
+Der Controller ergänzt die Kopie der geprüften Dateien für die aktuelle Anfrage um die Auswahl und Feldfehler. Bei einer Korrektur übernimmt er die eingegebenen Titel der ausgewählten, importierbaren Dateien. Lässt sich ein ungültiger Titel nicht sicher anzeigen, bleibt das markierte Feld leer. So wird der vorgeschlagene Dateititel nicht versehentlich gespeichert. Das Vorschau-Ticket gilt für das erneute Absenden. Die bestehende Prüfung der Originaldateien gilt weiterhin. Nachweise unter `.local/evidence/import-title-*`.
+
 Offene Bilder nach einem Teilerfolg weiterbearbeiten
 
 Der Stapel behält seinen Belegschlüssel. Eingabefehler erzeugen ein neues Formular-Ticket, ein abgeschlossener Schreibversuch verbraucht es. Bei belegter Schreibsperre gilt das Ticket weiter. Die PHP-Sitzung bindet ihn an den Administrator und prüft die Ablaufzeit. Die bestehenden Grenzen von sechs jüngsten Stapeln und 30 Minuten gelten weiter. Der Bildeditor erkennt den Beleg direkt in der Sitzung. Die Navigation durch die Bildliste beeinflusst diesen Rückweg daher nicht. Das Formular bleibt offen, wenn ein gespeicherter Eintrag in einem anderen Tab geöffnet wird. Der Rücklink und Neuladen stellen die zuletzt am Server angekommenen Eingaben und Fehler wieder her. Lokale Dateien nach einem fehlgeschlagenen Upload erneut auswählen. Nach erfolgreicher Nachbearbeitung zeigt derselbe Beleg alle Ergebnisse. Nachweise unter `.local/evidence/batch-resume-final-*`.
