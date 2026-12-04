@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Media operations · waiting and results**
+
+The import, thumbnail and resize forms report a pending submission beside the confirmation. The operation's receipt carries the result. The previous window remains a compact fallback and explains the return path. Direct comparison with the corresponding CrozzTube and WoltLab ACP workflows remains open.
+
 **ACP database backups**
 
 The backup inventory and creation form share one workspace. The full selection is preselected. An expandable area lists the tables with plain-language labels and their technical names. The choice uses labelled checkboxes. Gzip is an optional checkbox. Restore shows the affected tables and row counts with a maintenance confirmation. Deletion confirms the exact file. An unavailable private directory has its own recovery message. The matching CrozzTube and WoltLab ACP screens remain open for direct comparison.
@@ -296,7 +300,7 @@ For every interactive surface record the route, fixture, role, locale, viewport,
 
 1. The modern gallery targets `default_960px`. The other two families retain most original views. A template may remain for an alternate branch even when the modern route uses a replacement. Verify the active branch before changing or removing anything.
 2. Seven default_960px media templates use native playback and seven use file cards. The three still-image templates remain unchanged, as do all 17 in each other family. Check real rendering and fallback separately for still images, portrait and landscape video, audio, documents, archives and unsupported formats. A file extension in this list says nothing about decoder support, upload policy or a working preview.
-3. Backup, bulk mail, PHP information, progress and the bundled maintenance scripts retain their original entry files. Shared shell changes may affect them. Inspect their inner forms, tables, notices, progress and return paths directly.
+3. Maintenance retains its original entry URLs, including the compact media progress fallback. Inspect the remaining interruption, partial failure and recovery states directly, including the classic advanced import route.
 4. A gallery feature area, the ACP shell and the installer are separate contexts. Verify common typography, spacing, focus and actions across them while keeping their navigation task-specific. Dynamic extensions, third-party templates and deployment-specific permissions require a separate run against the actual installation.
 
 ## Reproduce and interpret the source list
@@ -342,7 +346,8 @@ The check verifies the archive digest, compares relevant integrated files agains
     ↳ admin/fourcms-admin-keyword-migration.php, admin/fourcms-admin-keyword-migration-view.php
 ~ admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex
     ↳ admin/fourcms-admin-search-index.php, admin/fourcms-admin-search-index-view.php
-= admin/progress.php  –
+~ admin/progress.php  –
+    ↳ admin/fourcms-admin-progress.php
 ~ admin/resizer.php  resizeimages selectoptions
 ~ admin/settings.php  modifysettings updatesettings
     ↳ admin/fourcms-admin-settings-view.php
@@ -465,14 +470,14 @@ admin/settings.php
   fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
   fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
   fourcms-admin-keyword-migration-view.php fourcms-admin-keyword-migration.php
-  fourcms-admin-mail-view.php fourcms-admin-mail.php fourcms-admin-raster.php
-  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-runtime.php
-  fourcms-admin-search-index-view.php fourcms-admin-search-index.js fourcms-admin-search-index.php
-  fourcms-admin-settings-view.php fourcms-admin-settings.css fourcms-admin-settings.js
-  fourcms-admin-settings.php fourcms-admin-shell.php fourcms-admin-stats-view.php
-  fourcms-admin-stats.php fourcms-admin-templates-view.php fourcms-admin-templates.js
-  fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
-  fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
+  fourcms-admin-mail-view.php fourcms-admin-mail.php fourcms-admin-progress.php
+  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
+  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
+  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
+  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
+  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
+  fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
+  fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
   fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
   fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
   fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css

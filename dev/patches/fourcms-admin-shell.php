@@ -13,6 +13,16 @@ function fourcmsAdminEscape(string $text): string
     return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function fourcmsAdminMediaPending(): void
+{
+    $message = match (fourcmsAdminLabels()[0]) {
+        'de' => 'Anfrage gesendet. Bei einem Abbruch öffne das Werkzeug erneut und prüfe das Ergebnis vor einem neuen Versuch.',
+        'es' => 'Solicitud enviada. Si se interrumpe, vuelve a abrir la herramienta y comprueba el resultado antes de reintentar.',
+        default => 'Request submitted. If interrupted, reopen the tool and check the result before retrying.',
+    };
+    echo '<span class="text-secondary" role="status" data-fourcms-media-pending="' . fourcmsAdminEscape($message) . '"></span>';
+}
+
 function fourcmsAdminKeywordAssets(): string
 {
     $base = fourcmsAdminEscape(ROOT_PATH . 'templates/fourcms-keywords');
@@ -109,6 +119,7 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
 
     $routes = [
         'home.php' => ['home'],
+        'progress.php' => [''],
         'images.php' => ['editimage', 'removeimage'],
         'comments.php' => ['editcomment', 'removecomment'],
         'users.php' => ['edituser'],

@@ -4346,6 +4346,22 @@ def check_published_image_delete(request, query, site, read_only):
         thumbs.rmdir()
 
 
+def check_media_progress_window(request):
+    route = "/admin/progress.php"
+    status, guest, _ = request(route, jar="/tmp/acp-progress-guest.cookies")
+    require(status == 200 and FormValue("redirect", guest).value == "progress.php"
+            and "The result appears" not in guest, "The progress route skipped the ACP sign-in.")
+    status, body, cache = request(route)
+    require(status == 200 and 'no-store' in cache and 'The result appears on the page' in body
+            and 'images.php?action=modifyimages' in body and 'cpstyle.css' not in body,
+            "The compatible progress window did not explain where to find real results.")
+    token = FormValue("__csrf", request("/admin/home.php")[1]).value
+    status, _, allow = request(route, {"__csrf": token}, header="allow")
+    require(status == 405 and allow == "GET, HEAD", "The progress route accepted a write.")
+    require(request("/admin/fourcms-admin-progress.php")[0] == 404,
+            "The progress renderer responded without the ACP entry.")
+
+
 def check_published_image_import(request, query, site):
     route = "/admin/checkimages.php"
     scan = route + "?action=checkimages&cat_id=1871&subcats=1"
@@ -4415,7 +4431,8 @@ def check_published_image_import(request, query, site):
                                                          "image_media_file_1": " parent-ready.png"})[0] == 400,
                 "The advanced importer accepted a source name with leading whitespace.")
         status, parent_scan, _ = request(route + "?action=checkimages&cat_id=1871")
-        require(status == 200 and "parent-ready.png" in parent_scan and "child-ready.png" not in parent_scan,
+        require(status == 200 and 'data-fourcms-media-pending=' in parent_scan
+                and "parent-ready.png" in parent_scan and "child-ready.png" not in parent_scan,
                 "A single-category scan included child files.")
         status, preview, _ = request(scan)
         require(status == 200 and all(name in preview for name in ("registered.png", "invalid.png", "alias.png", "shared alias.png"))
@@ -4497,7 +4514,8 @@ def check_thumbnailer(request, query, site, read_only):
     def get_form():
         status, body, _ = request(scan)
         form = {key: FormValue(key, body).value for key in ("__csrf", "thumbnail_ticket")}
-        require(status == 200 and all(form.values()) and 'name="image_list[1881]"' in body
+        require(status == 200 and all(form.values()) and 'data-fourcms-media-pending=' in body
+                and 'name="image_list[1881]"' in body
                 and all(f'name="image_list[{ident}]"' not in body for ident in (1882,1883,1884,1885,1886))
                 and 'src="https://fixture.invalid/unfetched.png"' not in body,
                 "Thumbnail preview did not restrict selection to verified local sources without thumbnails.")
@@ -4588,7 +4606,8 @@ def check_resizer(request, query, site, web, read_only):
     def get_form(kind):
         status, body, _ = request(scan + kind)
         fields = {name: FormValue(name, body).value for name in ("__csrf", "resize_ticket")}
-        require(status == 200 and all(fields.values()) and 'name="image_list[1891]"' in body
+        require(status == 200 and all(fields.values()) and 'data-fourcms-media-pending=' in body
+                and 'name="image_list[1891]"' in body
                 and all(f'name="image_list[{ident}]"' not in body for ident in (1892, 1893, 1894, 1895)),
                 f"The resize preview for {kind} did not restrict the selected rows.")
         return fields | {"image_list[1891]": "1"}
@@ -6667,6 +6686,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         print("ACP direct image creation: batch validation, duplicate prevention, confirmed inserts, indexing and partial recovery passed.")
         check_published_image_delete(request, query, site, read_only)
         print("ACP image deletion: exact confirmation, batch rollback, counters, Lightboxes and shared-media protection passed.")
+        check_media_progress_window(request)
         check_published_image_import(request, query, site)
         print("ACP server media import: scan classification, exact identity, duplicate prevention, rollback and indexing passed.")
         check_thumbnailer(request, query, site, read_only)

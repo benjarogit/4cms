@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show media request feedback beside the confirmation
+
+Import, thumbnail and resize forms announce submission and prevent repeat submissions from the waiting page. The old progress URL explains where to find the result and links to the media library. Each tool returns its own result, and the forms submit without JavaScript. Apply the route, three forms and shared ACP files together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Create and review database backups in the ACP
 
 Select gallery tables and optional Gzip compression. The inventory shows each archive with its date, size, download and SQL preview. Restore and deletion use separate confirmations bound to the exact file revision. Database rows are read under locks across the selected tables. Restore checks the completed archive, stages its rows in the installed schema and saves the previous tables in a separate recovery archive. Configure private storage outside the web root during an upgrade. Existing SQL archives can be moved there for preview and download. The ACP restores 4cms exports with a completion checksum. When gallery caching is enabled, the restore receipt links to the existing cache maintenance page. Media and configuration require separate backups. An existing database needs no schema update. [Verification and deployment](docs/PROJECT-STATUS.md)

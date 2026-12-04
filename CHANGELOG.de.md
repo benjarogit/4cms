@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückmeldung direkt an der Medienaktion anzeigen
+
+Die Formulare für Import, Vorschaubilder und Größenänderungen melden den Versand und fangen weitere Auslösungen auf der wartenden Seite ab. Die bisherige Fortschrittsadresse erklärt, wo das Ergebnis erscheint, und verlinkt auf die Mediathek. Das jeweilige Werkzeug liefert sein eigenes Ergebnis. Die Formulare lassen sich auch ohne JavaScript absenden. Route, drei Formulare und gemeinsame ACP-Dateien zusammen aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Datenbanksicherungen im ACP erstellen und prüfen
 
 Galerietabellen und bei Bedarf Gzip-Komprimierung auswählen. Die Übersicht zeigt Datum und Größe jeder Sicherung sowie Aktionen zum Herunterladen und zur SQL-Vorschau. Wiederherstellung und Löschen haben eigene Bestätigungen, die an den geprüften Dateistand gebunden sind. Beim Export werden die ausgewählten Tabellen gemeinsam gegen Schreibzugriffe gesperrt. Die Wiederherstellung prüft die Vollständigkeit des Archivs, lädt die Datensätze in vorbereitete Tabellen mit dem installierten Schema und sichert den vorherigen Stand separat. Beim Upgrade einen privaten Speicherordner außerhalb des Webroots einrichten. Vorhandene SQL-Dateien lassen sich dorthin verschieben und dann ansehen oder herunterladen. Das ACP stellt vollständige 4cms-Exporte mit Abschlussprüfsumme wieder her. Bei aktivem Galerie-Cache führt die Rückmeldung zur bestehenden Cache-Verwaltung. Medien und Konfiguration separat sichern. Eine bestehende Datenbank benötigt keine Schemaänderung. [Prüfung und Einrichtung](docs/PROJECT-STATUS.de.md)

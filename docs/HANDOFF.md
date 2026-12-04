@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Media operations and request feedback
+
+Import, thumbnail and resize use the same live status beside their confirmation button. The shared ACP script fills it on submission. A repeated submission from that document is ignored while it waits. Native requests retain the submitter and form values. Returning from browser history clears the waiting state. If the browser stops loading and stays on the same form, the notice explains how to reopen the tool and check the result before retrying. The original progress URL remains available to authenticated administrators. The window directs them to the initiating tool for results. Evidence under `.local/evidence/acp-media-pending-*`.
+
 ACP database backup storage and restore
 
 Set `FOURCMS_DATABASE_BACKUP_DIR` to an absolute, canonical, installation-specific directory outside the web and application roots. Give the web service access and use mode `0700` on Unix. The default is a sibling of the web root named `fourcms-database-backups-…` with a suffix derived from the canonical application path. Reserve each configured path for one installation, including when several installations use the same web service account. The development Compose service mounts a dedicated persistent volume. Existing SQL files may be moved manually into private storage for preview and download. Handle old unsealed archives offline in an isolated database. Keep media, configuration and independent recent backups separately.

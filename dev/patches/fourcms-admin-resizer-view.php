@@ -273,8 +273,9 @@ function fourcmsResizerRender(
                         <?php endforeach; ?>
                     </ul>
                     <?php if ($canResize): ?>
-                            <div class="card-footer">
+                            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
                                 <button class="btn btn-primary" type="submit"><?= $escape($copy['apply']) ?></button>
+                                <?php fourcmsAdminMediaPending(); ?>
                             </div>
                         </form>
                         <script defer src="<?= $escape(ROOT_PATH . 'admin/fourcms-admin-comments.js') ?>"></script>

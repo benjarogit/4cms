@@ -1,0 +1,13 @@
+{
+  "path": "admin/progress.php",
+  "after": "d22c40854aebc596d19ec34f60de93a266e146eb7f967a6ff102f215b029eac5",
+  "inputs": {
+    "7970e8993e105ca44aad7a58adbb94eb33b212a03af9460d7b5e846e18649fe8": [
+      {
+        "offset": 1610,
+        "length": 2520,
+        "text": "require ROOT_PATH . 'admin/fourcms-admin-progress.php';\n"
+      }
+    ]
+  }
+}

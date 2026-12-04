@@ -24,6 +24,10 @@ Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich 
 
 Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium, zur Galerie oder zum Leuchtkasten an. Der Hinweis nutzt das gemeinsame Kontolayout der Galerie. Für nicht sichtbare Medien werden keine medienspezifischen Daten ausgegeben. PHP- und Browserprüfungen decken lokale Downloads und Rückwege ab. Der Vergleich mit den entsprechenden Abläufen der öffentlichen Referenzen steht aus.
 
+**Medienaktionen · Wartezeit und Ergebnis**
+
+Die Formulare für Import, Vorschaubilder und Größenänderungen zeigen den Versand neben der Bestätigung. Das Ergebnis meldet das jeweilige Werkzeug. Das bisherige Fenster bleibt als kompakte Zwischenansicht erreichbar und erklärt den Rückweg. Der direkte Vergleich mit den entsprechenden Abläufen im CrozzTube- und WoltLab-ACP steht aus.
+
 **Datenbanksicherungen im ACP**
 
 Sicherungsübersicht und Formular zum Erstellen teilen sich eine Seite. Alle Tabellen sind vorausgewählt. Ein aufklappbarer Bereich zeigt die verständlichen Bezeichnungen und technischen Namen der Tabellen. Die Auswahl und die optionale Gzip-Komprimierung verwenden beschriftete Kontrollkästchen. Die Wiederherstellung zeigt betroffene Tabellen und die Anzahl der Datensätze und erfordert eine Bestätigung der Wartungsvorbereitung. Beim Löschen wird die konkrete Datei geprüft. Für einen fehlenden privaten Ordner erscheint ein eigener Hinweis. Der direkte Vergleich mit den entsprechenden Ansichten im CrozzTube- und WoltLab-ACP steht aus.
@@ -296,7 +300,7 @@ Für jede interaktive Ansicht Route, Testbestand, Rolle, Sprache, Fenstergröße
 
 1. Die moderne Galerie zielt auf `default_960px`. Die beiden anderen Familien behalten die meisten ursprünglichen Ansichten. Eine Vorlage kann für einen alternativen Zweig erhalten bleiben, während der moderne Weg einen Ersatz nutzt. Vor Änderung oder Entfernung den aktiven Zweig prüfen.
 2. In default_960px verwenden sieben Medienvorlagen die Browserwiedergabe und sieben Medienvorlagen die Dateikarte. Die drei Bildvorlagen bleiben unverändert, ebenso alle 17 je weiterer Familie. Darstellung und Ersatzansicht für Bilder, Hoch- und Querformatvideos, Audio, Dokumente, Archive und ungeeignete Formate einzeln prüfen. Eine aufgeführte Endung sagt nichts über Decoder, Uploadregeln oder eine funktionierende Vorschau aus.
-3. Backup, Rundmail, PHP-Informationen, Fortschritt und mitgelieferte Wartungsskripte behalten ihre ursprünglichen Einstiegsdateien. Änderungen am gemeinsamen Rahmen können ihre Darstellung beeinflussen. Formulare, Tabellen, Meldungen, Fortschritt und Rückwege direkt prüfen.
+3. Die Wartungsfunktionen behalten ihre ursprünglichen Einstiegsadressen, einschließlich der kompakten Zwischenansicht für Medienaktionen. Die noch offenen Zustände bei Unterbrechungen, Teilfehlern und Wiederaufnahme direkt prüfen. Dazu gehört der klassische erweiterte Import.
 4. Hervorgehobene Galerieinhalte, ACP-Rahmen und Installer haben unterschiedliche Aufgaben. Gemeinsame Typografie, Abstände, Fokus und Aktionen durchgängig prüfen und die Navigation an der jeweiligen Aufgabe ausrichten. Dynamische Erweiterungen, fremde Vorlagen und installationsabhängige Rechte erfordern einen eigenen Durchlauf in der tatsächlichen Installation.
 
 ## Quellliste erzeugen und lesen
@@ -342,7 +346,8 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
     ↳ admin/fourcms-admin-keyword-migration.php, admin/fourcms-admin-keyword-migration-view.php
 ~ admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex
     ↳ admin/fourcms-admin-search-index.php, admin/fourcms-admin-search-index-view.php
-= admin/progress.php  –
+~ admin/progress.php  –
+    ↳ admin/fourcms-admin-progress.php
 ~ admin/resizer.php  resizeimages selectoptions
 ~ admin/settings.php  modifysettings updatesettings
     ↳ admin/fourcms-admin-settings-view.php
@@ -465,14 +470,14 @@ admin/settings.php
   fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
   fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
   fourcms-admin-keyword-migration-view.php fourcms-admin-keyword-migration.php
-  fourcms-admin-mail-view.php fourcms-admin-mail.php fourcms-admin-raster.php
-  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-runtime.php
-  fourcms-admin-search-index-view.php fourcms-admin-search-index.js fourcms-admin-search-index.php
-  fourcms-admin-settings-view.php fourcms-admin-settings.css fourcms-admin-settings.js
-  fourcms-admin-settings.php fourcms-admin-shell.php fourcms-admin-stats-view.php
-  fourcms-admin-stats.php fourcms-admin-templates-view.php fourcms-admin-templates.js
-  fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
-  fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
+  fourcms-admin-mail-view.php fourcms-admin-mail.php fourcms-admin-progress.php
+  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
+  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
+  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
+  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
+  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
+  fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
+  fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
   fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
   fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
   fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css

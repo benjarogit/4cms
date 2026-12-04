@@ -225,8 +225,9 @@ function fourcmsThumbnailRender(
                                     <?php endforeach; ?>
                                 </fieldset>
                             </fieldset>
-                            <div class="card-footer">
+                            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
                                 <button class="btn btn-primary" type="submit"><?= $escape($lang['create_thumbnails']) ?></button>
+                                <?php fourcmsAdminMediaPending(); ?>
                             </div>
                         </form>
                         <script defer src="<?= $escape(ROOT_PATH . 'admin/fourcms-admin-comments.js') ?>"></script>

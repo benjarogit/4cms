@@ -199,8 +199,9 @@ function fourcmsImageImportRender(
                         <?php endforeach; ?>
                     </ul>
                     <?php if ($canRegister): ?>
-                            <div class="card-footer">
+                            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
                                 <button class="btn btn-primary" type="submit"><?= $escape($copy['register']) ?></button>
+                                <?php fourcmsAdminMediaPending(); ?>
                             </div>
                         </form>
                     <?php endif; ?>

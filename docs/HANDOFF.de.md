@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückmeldung bei Medienaktionen
+
+Import, Vorschaubilder und Größenänderungen verwenden dieselbe Statusanzeige neben der Bestätigung. Das gemeinsame ACP-Skript füllt sie beim Absenden. Eine weitere Auslösung aus demselben Dokument wird während der Wartezeit abgefangen. Schaltfläche und Formularwerte bleiben Teil der nativen Anfrage. Die Rückkehr über den Browserverlauf setzt die Anzeige zurück. Wenn der Browser die Anfrage abbricht und das Formular geöffnet bleibt, erklärt die Meldung, wie der Nutzer das Werkzeug erneut öffnet und das Ergebnis vor einem weiteren Versuch prüft. Die bisherige Fortschrittsadresse bleibt für angemeldete Administratoren erreichbar. Das Fenster verweist für das Ergebnis auf das aufrufende Werkzeug. Nachweise unter `.local/evidence/acp-media-pending-*`.
+
 Speicher und Wiederherstellung für Datenbanksicherungen im ACP
 
 Für `FOURCMS_DATABASE_BACKUP_DIR` einen absoluten, kanonischen Ordner außerhalb von Webroot und Anwendung angeben, der nur dieser Installation dient. Dem Webdienst Zugriff geben. Unter Unix gilt Modus `0700`. Neben dem Webroot liegt der Standardordner `fourcms-database-backups-…` mit einem vom kanonischen Anwendungspfad abgeleiteten Namenszusatz. Jeder konfigurierte Pfad gehört zu genau einer Installation. Das gilt auch bei einem gemeinsamen Konto des Webdienstes. Der Compose-Webdienst für die Entwicklung bindet ein eigenes dauerhaftes Volume ein. Bestehende SQL-Dateien lassen sich für Vorschau und Download manuell in den privaten Ordner verschieben. Alte Archive ohne Abschlussprüfsumme offline in einer isolierten Datenbank verwenden. Medien, Konfiguration und eine unabhängige aktuelle Sicherung getrennt aufbewahren.

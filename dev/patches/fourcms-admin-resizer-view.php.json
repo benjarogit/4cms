@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-resizer-view.php",
-  "after": "fbae6190b2edc72835939fe286790979f17ba62e6ccc29767ea1770d2e722c2b",
-  "source": "fourcms-admin-resizer-view.php"
+  "after": "c7ca9a85cd39c841c63dae8d3db35cd4cef4fd47cec1b06adc004fee2413677a",
+  "source": "fourcms-admin-resizer-view.php",
+  "replaceInputs": [
+    "fbae6190b2edc72835939fe286790979f17ba62e6ccc29767ea1770d2e722c2b"
+  ],
+  "createIfMissing": true
 }

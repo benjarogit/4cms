@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-progress.php",
+  "after": "e1eb42440c709359a2c07aa0190822ff28283acf667916008518134bc267715d",
+  "source": "fourcms-admin-progress.php",
+  "createIfMissing": true
+}

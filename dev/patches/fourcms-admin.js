@@ -317,7 +317,32 @@
         }
     }
 
+    function enableMediaPending(status) {
+        const form = status.closest("form");
+        let submitter;
+        let pending = false;
+        form.addEventListener("submit", event => {
+            if (event.defaultPrevented) return;
+            if (pending) {
+                event.preventDefault();
+                return;
+            }
+            pending = true;
+            submitter = event.submitter;
+            submitter?.setAttribute("aria-disabled", "true");
+            status.textContent = status.dataset.fourcmsMediaPending;
+        });
+        // A back/forward restore can reuse the submitted document.
+        window.addEventListener("pageshow", () => {
+            if (!pending) return;
+            submitter?.removeAttribute("aria-disabled");
+            status.textContent = "";
+            pending = false;
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("[data-fourcms-media-pending]").forEach(enableMediaPending);
         const dashboard = document.querySelector(".fourcms-dashboard");
         if (dashboard) rememberDashboardPanels(dashboard);
         appearance = document.querySelector("select[data-acp-theme]");
