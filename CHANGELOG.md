@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Inactive images and pending reviews in the local demo
+
+`35be7da`
+
+Two new geometric illustrations exercise the ACP filters. In “Stadt und Wege → Interne Auswahl”, “Abend am Bergsee” is inactive and “Schatten im Innenhof” awaits review. The 20 public illustrations and intentionally empty albums remain available.
+
+The optional loader checks the category, filenames and checksums. Repeating the import recognizes the unchanged pair. The [demo guide](dev/demo-gallery/README.md) explains conflicts, partial imports and the limits of matching by filename. The standard local web mount is read-only, so use these examples for viewing and filtering. Static files may be directly accessible by URL.
+
+Tests cover both ACP previews, guest listings, repeated imports, edited records and a forced failure on the second MyISAM insert. Both JPEG sizes reproduce from the SVG sources. This change is for development only. Existing installations need no update and receive no demo content.
+
 ### Images and pending reviews in the ACP category tree
 
 `d71d181`

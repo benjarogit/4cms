@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Inaktive Bilder und offene Freigaben in der lokalen Demo · `35be7da` · PHP 8.5.13 · `.local/evidence/demo-{installed,repeat,art,nav,distribution}.txt`
+
 - Bilder und offene Freigaben im ACP-Kategoriebaum · `d71d181` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/tree-{run2,write1}-{84,85,86}.txt`, `tree-{browser,cross,cli,distribution,upgrade}.txt`
 
 - Bildraster und vollständige Vorschauen · `919e321` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/layout-run2-{84,85,86}.txt`, `layout-{nav,cross,albums,cli,distribution,upgrade}.txt`

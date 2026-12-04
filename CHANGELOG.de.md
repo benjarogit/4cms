@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Inaktive Bilder und offene Freigaben in der lokalen Demo
+
+`35be7da`
+
+Zwei neue geometrische Illustrationen machen die Filter im ACP mit konkreten Beispielen nutzbar. Im Unteralbum „Stadt und Wege → Interne Auswahl“ ist „Abend am Bergsee“ inaktiv. „Schatten im Innenhof“ wartet auf Freigabe. Die 20 öffentlichen Motive und die leeren Beispielalben bleiben erhalten.
+
+Der optionale Import prüft zuerst Kategorie, Dateinamen und Prüfsummen. Ein erneuter Lauf erkennt das unveränderte Paar. Die [Demoanleitung](dev/demo-gallery/README.md) beschreibt Konflikte, Teilimporte und die Grenzen der Wiedererkennung. Das reguläre lokale Webverzeichnis ist schreibgeschützt. Die Beispiele dienen dort zum Ansehen und Filtern. Die statischen Dateien können über ihre URL erreichbar sein.
+
+Die Tests prüfen beide ACP-Vorschauen, die öffentlichen Listen, Wiederholungen, bearbeitete Einträge und einen erzwungenen Fehler beim zweiten MyISAM-Eintrag. Beide JPEG-Größen lassen sich aus den SVG-Quellen reproduzieren. Die Erweiterung betrifft nur die Entwicklung. Bestehende Installationen benötigen kein Update und erhalten keine Demodaten.
+
 ### Bilder und offene Freigaben im ACP-Kategoriebaum
 
 `d71d181`

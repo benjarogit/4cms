@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Inactive images and pending reviews in the local demo · `35be7da` · PHP 8.5.13 · `.local/evidence/demo-{installed,repeat,art,nav,distribution}.txt`
+
+Preview with `python3 -B dev/demo_review.py`, add with `--apply` and verify both views with `python3 -B dev/tests/demo_review_examples.py --installed`. Public navigation passed in Chromium. Earlier writable fixtures exercised approval and rejection on the unchanged PHP code under PHP 8.4.28, 8.5.13 and 8.6.0. See `.local/evidence/tree-write1-{84,85,86}.txt`.
+
 Images and pending reviews in the ACP category tree · `d71d181` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/tree-{run2,write1}-{84,85,86}.txt`, `tree-{browser,cross,cli,distribution,upgrade}.txt`
 
 Run `python3 -B dev/tests/category_filter.py` for tree interactions. HTTP tests in `dev/installer_smoke.py` follow both links. Measure query time on large collections before release.

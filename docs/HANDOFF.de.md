@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Inaktive Bilder und offene Freigaben in der lokalen Demo · `35be7da` · PHP 8.5.13 · `.local/evidence/demo-{installed,repeat,art,nav,distribution}.txt`
+
+Mit `python3 -B dev/demo_review.py` den Bestand prüfen, mit `--apply` anlegen und mit `python3 -B dev/tests/demo_review_examples.py --installed` beide Ansichten prüfen. Die öffentliche Navigation blieb im Chromium-Test erhalten. Freigeben und Ablehnen wurden für den unveränderten PHP-Code zuvor in beschreibbaren Testinstallationen unter PHP 8.4.28, 8.5.13 und 8.6.0 geprüft. Siehe `.local/evidence/tree-write1-{84,85,86}.txt`.
+
 Bilder und offene Freigaben im ACP-Kategoriebaum · `d71d181` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/tree-{run2,write1}-{84,85,86}.txt`, `tree-{browser,cross,cli,distribution,upgrade}.txt`
 
 Mit `python3 -B dev/tests/category_filter.py` den Baum prüfen. Die HTTP-Tests in `dev/installer_smoke.py` folgen beiden Links. Vor Freigabe die Abfragezeit bei großen Beständen messen.
