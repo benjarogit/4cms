@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Category cards, child links and visible media totals
+
+The public category cards use the existing category visibility rules to collect descendants and the media-view rule to count active media and compute the New indicator. The home total uses the same permissions. The modern list and its totals are rendered with live permissions, including when caching is enabled for other pages. The category preview limit caps the direct child links in existing order. A value of zero hides the preview links. The parent album lists all visible direct children regardless of the limit. The preview suffix gives their remaining count and takes the reader to the section. Evidence under `.local/evidence/album-card-*`.
+
 Home slide selector and keyboard sequence
 
 The selector uses linked tabs and panels. The active option holds the only sequential tab stop in the selector. The previous and next buttons precede the selector in keyboard order, and the active preview follows it. The control strip stays visually beneath the artwork. Only the active slide exposes links. The server renders the initial preview and its link, including for a single preview or when scripts are disabled. The existing active-media and category visibility checks remain the source of the featured entries. Evidence under `.local/evidence/spotlight-tablist-*`.

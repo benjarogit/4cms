@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kategoriekarten, Unterkategorien und sichtbare Medienzahlen
+
+Die öffentlichen Kategoriekarten sammeln Nachfahren nach den bestehenden Sichtbarkeitsregeln. Die Berechtigung zum Anzeigen der Medien gilt für die Anzahl aktiver Medien und das Neu-Badge. Die Gesamtzahl auf der Startseite nutzt dieselben Rechte. Die moderne Liste und ihre Zahlen werden mit den aktuellen Berechtigungen aufgebaut, auch wenn andere Seiten zwischengespeichert werden. Die Vorschaugrenze beschränkt die direkten Links in der bestehenden Reihenfolge. Der Wert 0 blendet die Vorschau-Links aus. Die Seite der übergeordneten Kategorie listet alle sichtbaren direkten Unterkategorien unabhängig von dieser Grenze. Der Link am Ende der Vorschau nennt die Anzahl der übrigen Unterkategorien und führt zum Abschnitt. Nachweise unter `.local/evidence/album-card-*`.
+
 Startseiten-Slider und Tastaturreihenfolge
 
 Die Direktwahl verknüpft Tabs und Vorschauen. Das aktive Motiv erhält den einzigen Tabstopp der Auswahl. In der Tastaturreihenfolge kommen die Schaltflächen für die vorherige und die nächste Vorschau vor der Direktwahl. Direkt danach folgt der aktive Vorschaulink. Die Steuerzeile bleibt sichtbar unter dem Motiv. Nur die aktive Vorschau gibt ihre Links frei. Der Server rendert die erste Vorschau auch dann, wenn nur ein Motiv verfügbar ist oder Skripte deaktiviert sind. Für die Auswahl gelten die bestehenden Prüfungen zur Medienfreigabe und Kategoriesichtbarkeit. Nachweise unter `.local/evidence/spotlight-tablist-*`.

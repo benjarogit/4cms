@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Category cards and child previews · PHP 8.4.28, 8.5.13 and 8.6.0 verified the home total, visible and restricted media, an inherited hidden branch, the New badge, complete child navigation, and the zero and capped preview values. PHP 8.5.13 also ran with caching enabled. Chromium and Firefox opened a child link by keyboard from the rendered card in English, German and Spanish at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/album-card-*`.
+
 - Featured slide selection · Chromium and Firefox verified one tab stop in the selector, the direct keyboard path into the active media link, light and dark modes, forced colors and the static preview without scripts. The navigation test also checks rotation, reduced motion, narrow touch layout, right-to-left selector keys and the active marker. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the integrated template and gallery permissions. Evidence under `.local/evidence/spotlight-tablist-*`.
 
 - Gallery search recovery · PHP 8.4.28, 8.5.13 and 8.6.0 verified scoped filters, attempts to search restricted albums, search without criteria, missing and empty profiles and continued gallery workflows. Chromium and Firefox verified the open form and keyboard correction in English, German and Spanish at 320, 918 and 1440 pixels. The 320-pixel checks ran without scripts. Evidence under `.local/evidence/gallery-search-refine-*`.

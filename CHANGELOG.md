@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the visible contents and children of an album
+
+Category cards count media the current visitor can open, including permitted descendants. The New badge uses the same visibility rule. A public album remains reachable when access to its media is restricted, and the gallery home total excludes media hidden by category or media permissions. Direct child links form a list. A link states how many additional children are available and opens the complete section in the parent album. The category settings explain the preview limit and what zero does. Upgrade the owned templates, styles and PHP patches together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Reach the featured media directly from the slide selector
 
 The featured gallery on the home page uses a single tab stop for its slide selector. Left, Right, Home and End select a slide. Tab then reaches the active preview link. Inactive slides remain unavailable to keyboard and assistive technology. A stable SVG represents play and pause, with the current action named in the interface language. The original preview and its link remain available without scripts. Update the home and header templates with the built gallery assets. No database update is required. [Verification](docs/PROJECT-STATUS.md)

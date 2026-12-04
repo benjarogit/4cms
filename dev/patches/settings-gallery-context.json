@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "b62eb7db7841f9a48cb75cc72d407ad6566f98d25192584801109ec6cfaa89fa",
+  "after": "5e8ca5365c14cc0036c2c2f774ee0195d1d3a9af75b81763831bc2f8e06d8e4e",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -97,6 +97,11 @@
         "offset": 3049,
         "length": 48,
         "text": "  if (!$fourcmsAclLiveLists) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
+      },
+      {
+        "offset": 2507,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
       },
       {
         "offset": 2266,
@@ -201,6 +206,11 @@
         "text": "  if (!$fourcmsAclLiveLists) {\n    save_cache_file($cache_id, serialize($data));\n  }\n"
       },
       {
+        "offset": 2507,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
+      },
+      {
         "offset": 2266,
         "length": 48,
         "text": "if ($fourcmsAclLiveLists || !($data = get_cache_file($cache_id, null))) {\n"
@@ -298,6 +308,11 @@
         "text": "$fourcmsAclLiveLists"
       },
       {
+        "offset": 2734,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
+      },
+      {
         "offset": 2461,
         "length": 30,
         "text": "$fourcmsAclLiveLists"
@@ -385,6 +400,11 @@
         "text": "$fourcmsAclLiveLists"
       },
       {
+        "offset": 2734,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
+      },
+      {
         "offset": 2461,
         "length": 30,
         "text": "$fourcmsAclLiveLists"
@@ -447,6 +467,11 @@
         "text": "$fourcmsAclLiveLists"
       },
       {
+        "offset": 2734,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
+      },
+      {
         "offset": 2461,
         "length": 30,
         "text": "$fourcmsAclLiveLists"
@@ -484,6 +509,11 @@
         "text": "$fourcmsAclLiveLists"
       },
       {
+        "offset": 2734,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
+      },
+      {
         "offset": 2461,
         "length": 30,
         "text": "$fourcmsAclLiveLists"
@@ -504,6 +534,11 @@
         "offset": 12824,
         "length": 112,
         "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+      },
+      {
+        "offset": 2855,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
       }
     ],
     "be6591148a9891f8156310ec393229df4c963a22e2460b206fdb9a65715a14ba": [
@@ -511,6 +546,18 @@
         "offset": 12862,
         "length": 110,
         "text": "isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;"
+      },
+      {
+        "offset": 2855,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
+      }
+    ],
+    "b62eb7db7841f9a48cb75cc72d407ad6566f98d25192584801109ec6cfaa89fa": [
+      {
+        "offset": 2855,
+        "length": 47,
+        "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
       }
     ]
   }

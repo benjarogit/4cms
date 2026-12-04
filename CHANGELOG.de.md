@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Sichtbare Medien und Unterkategorien auf Kategoriekarten anzeigen
+
+Kategoriekarten zählen die Medien, die der Besucher öffnen darf, einschließlich erlaubter Nachfahren. Das Neu-Badge folgt derselben Berechtigungsprüfung. Ein öffentlich erreichbares Album bleibt auch bei beschränktem Medienzugriff erreichbar. Die Gesamtzahl auf der Galeriestartseite berücksichtigt die Kategorie- und Medienrechte. Direkte Links auf Unterkategorien stehen in einer Liste. Ein Link nennt die Anzahl der weiteren Unterkategorien und führt zum vollständigen Abschnitt im übergeordneten Album. Das ACP erklärt die Vorschaugrenze und den Wert 0. Vorlagen, Stile und PHP-Patches gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Direkt von der Slider-Auswahl zum Medium wechseln
 
 Die Direktwahl im Startseiten-Slider hat einen Tabstopp. Links, Rechts, Pos1 und Ende wechseln die Vorschau. Die nächste Tab-Taste führt zum aktiven Vorschaulink. Ausgeblendete Vorschauen bleiben für Tastatur und assistive Technik inaktiv. Ein festes SVG zeigt Start und Pause. Die Aktion ist in der Sprache der Oberfläche beschriftet. Ohne Skripte bleiben Vorschau und Link verfügbar. Startseiten- und Kopfvorlage gemeinsam mit den Galeriedateien aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

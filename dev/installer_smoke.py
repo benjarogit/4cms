@@ -2297,12 +2297,18 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
           "(1818,1814,'Outer bay','A third level in the public route',0,0,2,0,0,0,0,0);")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date) VALUES "
-          "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',1700000020);"
+          "(1812,1812,'Restricted fixture image','','',1,'private.png','private.png',UNIX_TIMESTAMP());"
           "UPDATE fixture_images SET image_hits=100 WHERE image_id=1812;")
     status, restricted, _ = request("/", jar="/tmp/modern-gallery.cookies")
     require(status == 200 and "Restricted studies" in restricted and "Restricted fixture image" not in restricted
             and 'id="fourcms-gallery-random"' not in restricted and 'id="fourcms-gallery-popular"' not in restricted,
             "The gallery exposed a restricted image when it was the only spotlight and ranking candidate.")
+    restricted_card = next(card for card in re.findall(r'<article class="fourcms-gallery-category">.*?</article>', restricted, re.S)
+                           if '>Restricted studies<' in card)
+    require('>Restricted media</span>' in restricted_card and 'class="fourcms-gallery-new"' not in restricted_card,
+            "The public category card disclosed the number or recency of restricted media.")
+    require('<div class="fourcms-gallery-stats"><b>0</b> images in <b>4</b> categories.</div>' in restricted,
+            "The public home total included media a visitor could not view.")
     category_header = restricted.split('<header', 1)[1].split('</header>', 1)[0]
     require('class="fourcms-album-filter" hidden' in category_header and 'Find categories' in category_header
             and 'Outer bay' in category_header and 'Hidden inlet' not in category_header
@@ -2324,6 +2330,34 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(home.count('class="fourcms-category-cover"') == 1
             and 'class="fourcms-category-cover" src="./data/thumbnails/1811/harbour.png"' in home,
             "Only the visible album with a usable thumbnail should have a cover.")
+    settings_status, settings, _ = request("/admin/settings.php?action=modifysettings&section=categories")
+    require(settings_status == 200 and "Subcategories per preview" in settings
+            and "Use 0 to hide those links" in settings and 'id="settings-num_subcats"' in settings,
+            "The ACP did not explain how the category link limit works.")
+    limit = int(query("SELECT setting_value FROM fixture_settings WHERE setting_name='num_subcats';"))
+    query("INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,auth_viewcat,auth_viewimage) "
+          "VALUES (1899,1811,'Second fixture inlet','',0,0);"
+          "UPDATE fixture_settings SET setting_value=1 WHERE setting_name='num_subcats';")
+    try:
+        status, limited, _ = request("/", jar="/tmp/modern-gallery.cookies")
+        coast = next(card for card in re.findall(r'<article class="fourcms-gallery-category">.*?</article>', limited, re.S)
+                     if '>Coastal studies<' in card)
+        require(status == 200 and 'class="fourcms-gallery-category-sub" role="list"' in coast
+                and re.search(r'cat_id=1811[^"]*#fourcms-category-children" aria-label="1 more subcategory · Coastal studies">1 more subcategory</a>', coast)
+                and 'Hidden inlet' not in coast and 'Behind closed inlet' not in coast,
+                "The category preview did not count the remaining visible children or link to their section.")
+        status, complete, _ = request("/categories.php?cat_id=1811", jar="/tmp/modern-gallery.cookies")
+        children = re.search(r'<section[^>]*aria-labelledby="fourcms-category-children">.*?</section>', complete, re.S)
+        require(status == 200 and children and "Empty inlet" in children[0] and "Second fixture inlet" in children[0]
+                and "Hidden inlet" not in children[0],
+                "The category page failed to list all visible children independently of the preview limit.")
+        query("UPDATE fixture_settings SET setting_value=0 WHERE setting_name='num_subcats';")
+        status, no_preview, _ = request("/", jar="/tmp/modern-gallery.cookies")
+        require(status == 200 and 'class="fourcms-gallery-category-sub"' not in no_preview,
+                "A zero preview limit still rendered direct child links.")
+    finally:
+        query(f"UPDATE fixture_settings SET setting_value={limit} WHERE setting_name='num_subcats';"
+              "DELETE FROM fixture_categories WHERE cat_id=1899;")
     # Exercise a three-level branch with a real local thumbnail and then revoke its visibility.
     nested = site / "data/thumbnails/1818"
     nested.mkdir()
@@ -2339,18 +2373,27 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         require(status == 200 and neighbor and 'Tidal flats' in neighbor[0] and '<img' not in neighbor[0]
                 and 'details.php?image_id=1813' in neighbor[0],
                 "A missing adjacent thumbnail must leave a working text link without a broken preview.")
-        query("UPDATE fixture_images SET cat_id=1818,image_thumb_file='nested.png' WHERE image_id=1813;")
+        query("UPDATE fixture_images SET cat_id=1818,image_thumb_file='nested.png',image_date=UNIX_TIMESTAMP() WHERE image_id=1813;")
         for route in ("/", "/categories.php?cat_id=1811"):
             status, branch, _ = request(route, jar="/tmp/modern-gallery.cookies")
             require(status == 200 and 'class="fourcms-category-cover" src="./data/thumbnails/1818/nested.png"' in branch,
                     "An accessible nested thumbnail did not reach its parent album.")
+            nested_card = next(card for card in re.findall(r'<article class="fourcms-gallery-category">.*?</article>', branch, re.S)
+                               if ('>Coastal studies<' if route == "/" else '>Empty inlet<') in card)
+            require(('>2 media items</span>' if route == "/" else '>1 media item</span>') in nested_card
+                    and 'class="fourcms-gallery-new"' in nested_card,
+                    "The visible nested item did not contribute to the branch number and new badge.")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1818;")
         status, branch, _ = request("/", jar="/tmp/modern-gallery.cookies")
         require(status == 200 and "nested.png" not in branch
                 and 'class="fourcms-category-cover" src="./data/thumbnails/1811/harbour.png"' in branch,
                 "The parent album retained a restricted cover after image visibility changed.")
+        coast = next(card for card in re.findall(r'<article class="fourcms-gallery-category">.*?</article>', branch, re.S)
+                     if '>Coastal studies<' in card)
+        require('>1 media item</span>' in coast and 'class="fourcms-gallery-new"' not in coast,
+                "The parent album still disclosed the count or recency of a restricted descendant.")
     finally:
-        query("UPDATE fixture_images SET cat_id=1811,image_thumb_file='harbour.png' WHERE image_id=1813;"
+        query("UPDATE fixture_images SET cat_id=1811,image_thumb_file='harbour.png',image_date=1700000005 WHERE image_id=1813;"
               " UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1818;")
         preview.unlink()
         nested.rmdir()
@@ -6554,6 +6597,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         private_config = hosting / 'setup-private'
         private_config.mkdir(mode=0o700)
         (hosting / 'fourcms-resize-backups').mkdir()
+        (hosting / 'fourcms-database-backups').mkdir()
         # Apache can create the config when this disposable directory is mounted writable.
         site.chmod(0o733)
         database = container(

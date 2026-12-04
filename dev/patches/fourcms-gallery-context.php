@@ -623,6 +623,48 @@ function fourcmsGalleryRegisterFilePreview(?string $extension, int $category, st
     ]);
 }
 
+function fourcmsGalleryAlbumCardLabel(int $count, bool $canViewMedia): string
+{
+    global $config;
+    [$restricted, $single, $multiple] = match ($config['language_dir']) {
+        'deutsch' => ['Medien beschränkt', '%d Medium', '%d Medien'],
+        'spanish' => ['Archivos restringidos', '%d archivo', '%d archivos'],
+        default => ['Restricted media', '%d media item', '%d media items'],
+    };
+    if (!$canViewMedia && $count === 0) {
+        return $restricted;
+    }
+    return sprintf($count === 1 ? $single : $multiple, $count);
+}
+
+function fourcmsGalleryAlbumCardChildren(int $parent, array $children, int $limit): string
+{
+    global $cat_cache, $config, $site_sess;
+    if (!$children) {
+        return '';
+    }
+    $albumUrl = static fn(int $id): string => htmlspecialchars(
+        $site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id, '&'),
+        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false
+    );
+    $links = '';
+    foreach (array_slice($children, 0, $limit) as $child) {
+        $links .= '<li><a href="' . $albumUrl($child) . '">' . format_text($cat_cache[$child]['cat_name'], 2) . '</a></li>';
+    }
+    $remaining = count($children) - $limit;
+    if ($remaining > 0) {
+        [$single, $multiple] = match ($config['language_dir']) {
+            'deutsch' => ['%d weitere Unterkategorie', '%d weitere Unterkategorien'],
+            'spanish' => ['%d subcategoría más', '%d subcategorías más'],
+            default => ['%d more subcategory', '%d more subcategories'],
+        };
+        $label = sprintf($remaining === 1 ? $single : $multiple, $remaining);
+        $links .= '<li><a class="fourcms-category-more" href="' . $albumUrl($parent) . '#fourcms-category-children" aria-label="'
+            . $label . ' · ' . format_text($cat_cache[$parent]['cat_name'], 2) . '">' . $label . '</a></li>';
+    }
+    return '<ul class="fourcms-gallery-category-sub" role="list">' . $links . '</ul>';
+}
+
 // Resolve one local preview per displayed branch including nested albums.
 function fourcmsGalleryCovers(array $roots, array $children): array
 {

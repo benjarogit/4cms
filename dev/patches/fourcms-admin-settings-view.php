@@ -22,6 +22,13 @@ function fourcmsSettingsHelp(string $help): void
 function fourcmsSettingLabel(string $key): array
 {
     global $setting;
+    if ($key === 'num_subcats') {
+        return match (fourcmsAdminLabels()[0]) {
+            'de' => ['Unterkategorien pro Vorschau', 'Legt die Zahl der direkten Links auf Kategoriekarten fest. Bei 0 entfallen diese Links. Auf der Kategorieseite sind alle sichtbaren Unterkategorien erreichbar.'],
+            'es' => ['Subcategorías por vista previa', 'Define el número de enlaces directos en las tarjetas de categoría. Con 0 se omiten los enlaces. Todas las subcategorías visibles se muestran en la página de la categoría.'],
+            default => ['Subcategories per preview', 'Sets the number of direct links on category cards. Use 0 to hide those links. The category page lists every visible subcategory.'],
+        };
+    }
     [$title, $help] = array_pad(preg_split('~<br\s*/?>~i', $setting[$key] ?? $key, 2), 2, '');
     return [html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $help];
 }

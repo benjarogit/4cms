@@ -9,9 +9,9 @@
       <img class="fourcms-category-cover" src="{fourcms_category_cover}" width="96" height="112" loading="lazy" alt="">
       {endif fourcms_category_cover}
     </span></a></h3>
-    <span class="fourcms-gallery-category-count">({num_images})</span>
+    <span class="fourcms-gallery-category-count">{fourcms_category_card_count}</span>
     {if cat_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif cat_is_new}
   </div>
   {if cat_description}<div class="fourcms-gallery-category-description">{cat_description}</div>{endif cat_description}
-  {if sub_cats}<div class="fourcms-gallery-category-sub">{sub_cats}</div>{endif sub_cats}
+  {sub_cats}
 </article>

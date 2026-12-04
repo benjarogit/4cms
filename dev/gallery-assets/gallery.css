@@ -1599,13 +1599,33 @@ html:has(.fourcms-search-dialog[open]) {
     height: auto;
 }
 
+.fourcms-gallery .fourcms-gallery-category-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .375rem;
+    margin: .5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fourcms-gallery-category-sub li {
+    min-width: 0;
+    max-width: 100%;
+}
+
 .fourcms-gallery-category-sub a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
     max-width: 100%;
-    padding-inline-start: .25rem;
+    padding: .25rem .625rem;
+    border-radius: .375rem;
+    background: var(--gallery-mat);
     font-weight: 600;
+}
+
+.fourcms-gallery-category-sub .fourcms-category-more {
+    background: transparent;
 }
 
 .fourcms-gallery-home-account {
