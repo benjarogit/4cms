@@ -55,11 +55,10 @@ function fourcmsPublicSearchLabels(string $language): array
     };
 }
 
-function fourcmsPublicSearchForm(array $values, array $fields): array
+function fourcmsPublicSearchFieldLabels(array $fields): array
 {
     global $lang;
 
-    $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $choices = [
         'all' => $lang['all_fields'],
         'image_name' => $lang['name_only'],
@@ -71,9 +70,18 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
             $choices[$field] = $lang[$field . '_only'];
         }
     }
+    return $choices;
+}
+
+function fourcmsPublicSearchForm(array $values, array $fields): array
+{
+    global $config, $lang;
+
+    $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    [$newSearch, $allWords, $anyWord, $operators] = fourcmsPublicSearchRefinementLabels($config['language_dir']);
 
     $options = '';
-    foreach ($choices as $field => $label) {
+    foreach (fourcmsPublicSearchFieldLabels($fields) as $field => $label) {
         $selected = $field === $values['fields'] ? ' selected' : '';
         $options .= '<option value="' . $escape($field) . '"' . $selected . '>' . $escape($label) . '</option>';
     }
@@ -83,6 +91,11 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
         'search_user' => $escape($values['user']),
         'category_dropdown' => get_category_dropdown($values['category']),
         'fourcms_gallery_search_new_only' => $values['new'],
+        'fourcms_gallery_search_reset_label' => $newSearch,
+        'fourcms_gallery_search_all_label' => $allWords,
+        'fourcms_gallery_search_any_label' => $anyWord,
+        'fourcms_gallery_search_can_reset' => $values['keywords'] !== '' || $values['user'] !== ''
+            || $values['category'] || $values['new'] || $values['all'] || $values['fields'] !== 'all',
         'fourcms_gallery_search_match_all' => $values['all'],
         'fourcms_gallery_search_field_options' => $options,
     ];
@@ -91,16 +104,42 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
         $form['fourcms_gallery_search_' . $field . '_label'] = $escape(rtrim(strip_tags($label), ': '));
         $form['fourcms_gallery_search_' . $field . '_hint'] = $escape(strip_tags($hint));
     }
+    $form['fourcms_gallery_search_keyword_hint'] .= ' ' . $escape($operators);
     return $form;
+}
+
+function fourcmsPublicSearchRefinementLabels(string $language): array
+{
+    return match ($language) {
+        'deutsch' => ['Neue Suche', 'Alle Wörter', 'Mindestens ein Wort',
+            'AND, OR und NOT wirken in „Mindestens ein Wort“. „Alle Wörter“ verknüpft die Suchwörter mit UND.',
+            'Standardmäßig mindestens ein Wort'],
+        'spanish' => ['Nueva búsqueda', 'Todas las palabras', 'Al menos una palabra',
+            'AND, OR y NOT se aplican con «Al menos una palabra». «Todas las palabras» combina las palabras con AND.',
+            'Al menos una palabra por defecto'],
+        default => ['New search', 'All words', 'At least one word',
+            'AND, OR and NOT apply in “At least one word” mode. “All words” combines search words with AND.',
+            'At least one word by default'],
+    };
 }
 
 function fourcmsPublicSearchCriteria(array $values): string
 {
-    global $cat_cache, $lang;
+    global $cat_cache, $config, $lang, $search_match_fields;
 
     $items = [];
     if ($values['keywords'] !== '') {
         $items[] = '“' . $values['keywords'] . '”';
+        $fields = fourcmsPublicSearchFieldLabels($search_match_fields ?? []);
+        if ($values['fields'] !== 'all' && isset($fields[$values['fields']])) {
+            $items[] = $fields[$values['fields']];
+        }
+        // Describe the saved form choice. The result IDs may have been produced
+        // using another language's stopword list and explicit word operators.
+        if ($values['all'] || preg_match('/\S\s+\S/u', trim($values['keywords']))) {
+            [, $all, , , $default] = fourcmsPublicSearchRefinementLabels($config['language_dir']);
+            $items[] = $values['all'] ? $all : $default;
+        }
     }
     if ($values['user'] !== '') {
         $items[] = '@' . $values['user'];

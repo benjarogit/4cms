@@ -31,8 +31,8 @@
     <fieldset class="fourcms-search-terms fourcms-search-field">
       <legend>{lang_search_terms}</legend>
       <div class="fourcms-search-choices flex flex-wrap">
-        <label><input type="radio" name="search_terms" value="any"{ifnot fourcms_gallery_search_match_all} checked{endifnot fourcms_gallery_search_match_all}> <span>{lang_or}</span></label>
-        <label><input type="radio" name="search_terms" value="all"{if fourcms_gallery_search_match_all} checked{endif fourcms_gallery_search_match_all}> <span>{lang_and}</span></label>
+        <label><input type="radio" name="search_terms" value="any"{ifnot fourcms_gallery_search_match_all} checked{endifnot fourcms_gallery_search_match_all}> <span>{fourcms_gallery_search_any_label}</span></label>
+        <label><input type="radio" name="search_terms" value="all"{if fourcms_gallery_search_match_all} checked{endif fourcms_gallery_search_match_all}> <span>{fourcms_gallery_search_all_label}</span></label>
       </div>
     </fieldset>
 
@@ -43,6 +43,9 @@
   </div>
 
   <div class="fourcms-search-actions">
+    {if fourcms_gallery_search_can_reset}
+    <a class="fourcms-search-reset" href="{url_search}">{fourcms_gallery_search_reset_label}</a>
+    {endif fourcms_gallery_search_can_reset}
     <button type="submit">{lang_search}</button>
   </div>
 </form>

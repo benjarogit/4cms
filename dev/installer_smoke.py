@@ -228,12 +228,30 @@ def check_public_search(request, query):
             "cat_id": "1811", "show_result": "1", "__csrf": token,
         }, jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' in scoped and "Harbour &amp; light" in scoped
+                and '“coastalquery shorequery” · Solo nombres de imágenes · Todas las palabras · Coastal studies' in scoped
+                and re.search(r'class="fourcms-search-reset" href="[^"]*search[.]php[?][^"]*l=spanish[^"]*">Nueva búsqueda', scoped)
                 and 'class="fourcms-search-pagination"' not in scoped,
                 "Search field and AND filters did not narrow the result set.")
         _, edited, _ = request(route + "&edit_search=1", jar=jar)
         require('name="search_terms" value="all" checked' in edited
                 and '<option value="image_name" selected>' in edited and 'value="1811" selected=' in edited,
                 "Editing the query lost its term, field, or category selection.")
+        _, clean, _ = request(route, jar=jar)
+        require('name="search_keywords" value=""' in clean and '<option value="all" selected>' in clean
+                and 'class="fourcms-search-reset"' not in clean, "New search did not restore the blank form.")
+        _, previous, _ = request(route + "&show_result=1", jar=jar)
+        require('value="coastalquery shorequery"' in previous, "Opening a blank form erased the previous results.")
+        for terms, expected, excluded in (
+            ("any", "Tidal flats", "Harbour &amp; light"),
+            ("all", "Harbour &amp; light", "Tidal flats"),
+        ):
+            status, modified, _ = request(route, {
+                "search_keywords": "coastalquery NOT shorequery", "search_terms": terms,
+                "show_result": "1", "__csrf": token,
+            }, jar=jar)
+            matches = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>.*?</ul>', modified, re.S)
+            require(status == 200 and matches and expected in matches[0] and excluded not in matches[0],
+                    "The described interaction between NOT and term mode did not match the results.")
         status, category, _ = request(route, {"cat_id": "1811", "search_keywords": "", "show_result": "1", "__csrf": token},
                                       jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' in category and "Harbour &amp; light" in category,
