@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Compact gallery tag display · PHP 8.4.28, 8.5.13 and 8.6.0 verified the short preview, deduplication, a long tag at the start of the stored list and exact result links. Chromium and Firefox verified keyboard disclosure, long labels and exact links at 320, 918 and 1440 pixels. The 320-pixel path also passed without scripts. The Chromium gallery run verified imported wide descriptions after removing the obsolete wide-fact selector. Evidence under `.local/evidence/public-tag-disclosure-*`.
+
 - Compact tag field · Chromium and Firefox exercised entry, direct editing, explicit removal, Escape, bulk paste, IME composition, reset and the native fallback. The browser checks covered the ACP editor, batch form and moderation, as well as gallery upload and contributor edits at 320, 918 and 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verified both deployed asset references. Independent review identified two accidental deletion paths while an edit was empty. Regression tests cover switching fields and typing a comma without confirming deletion. Evidence under `.local/evidence/compact-tag-editor-*`.
 
 - ACP tag status · isolated PHP 8.4.28, 8.5.13 and 8.6.0 checks covered tag presence, counts, separators and whitespace, duplicates, paging and malformed filters. Chromium and Firefox checked list and grid, editor return and the empty state at 320, 918 and 1440 pixels. The 320-pixel native form also worked without JavaScript. Evidence under `.local/evidence/acp-tag-filter-*`.

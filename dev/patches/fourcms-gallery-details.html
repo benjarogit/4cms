@@ -82,10 +82,10 @@
         <dl class="fourcms-detail-facts">
           <div><dt>{lang_added_by}</dt><dd>{user_name_link}</dd></div>
           <div><dt>{lang_date}</dt><dd>{image_date}</dd></div>
-          {if image_keywords}<div class="fourcms-detail-fact-wide"><dt>{lang_keywords}</dt><dd>{image_keywords}</dd></div>{endif image_keywords}
           <div><dt>{lang_file_size}</dt><dd>{image_file_size}</dd></div>
           <div><dt>{lang_hits}</dt><dd>{image_hits}</dd></div>
           <div><dt>{lang_downloads}</dt><dd>{image_downloads}</dd></div>
+          {if image_keywords}<div class="fourcms-detail-tag-group"><dt>{lang_keywords}</dt><dd>{image_keywords}</dd></div>{endif image_keywords}
         </dl>
         {if iptc_info}
         <details class="fourcms-detail-metadata">

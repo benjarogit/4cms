@@ -610,11 +610,11 @@ try {
             // Imported descriptions can contain tables wider than the information column.
             await expect(`(() => {
                 const row = document.createElement('div');
-                row.className = 'fourcms-detail-fact-wide';
-                row.innerHTML = '<dt>Description</dt><dd><table style="min-width:1600px"><tbody><tr><td>Wide</td></tr></tbody></table></dd>';
-                document.querySelector('.fourcms-detail-facts').append(row);
+                row.className = 'fourcms-detail-description';
+                row.innerHTML = '<div><table style="min-width:1600px"><tbody><tr><td>Wide</td></tr></tbody></table></div>';
+                document.querySelector('.fourcms-detail-facts').before(row);
                 try {
-                    const value = row.querySelector('dd');
+                    const value = row.querySelector('div');
                     value.scrollLeft = 50;
                     return value.scrollLeft > 0 && document.documentElement.scrollWidth <= innerWidth;
                 } finally {

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kompakte Tag-Anzeige in der Galerie
+
+Die Detailvorlage zeigt den Tag-Bereich nach den zentralen Bildinfos. Die gemeinsame Ausgabe zeigt bis zu drei unterschiedliche Tags mit höchstens 48 Zeichen. Längere und weitere Tags erscheinen vollständig im nativen Aufklappelement. Suchziele, Maskierung und die Textanzeige für überlange Tags verwenden die bestehende Tag-Logik. In der laufenden Demo hat Bild 13 drei Tags und Bild 16 sechs. Das Galeriestylesheet wurde aus `dev/gallery-assets/details.css` neu gebaut. Nachweise unter `.local/evidence/public-tag-disclosure-*`.
+
 Kompaktes Tag-Feld
 
 Das Formular übermittelt die Tags weiterhin über das ursprüngliche Kommafeld. Ohne JavaScript ist dieses Feld direkt sichtbar. Bestehende Tags stehen als auswählbare Schaltflächen im selben Feld wie die Texteingabe. Eine leere Bearbeitung erhält den vorhandenen Tag, bis Enter das Entfernen bestätigt. Ein per Tastatur fokussierter Tag lässt sich auch mit Entf oder Rücktaste entfernen. Wird ein Tag in einen bereits vorhandenen Tag geändert, bleibt der ursprüngliche erhalten. Unfertige Zeicheneingaben verändern den übertragenen Wert nicht. Beide Einbindungen verwenden die aktualisierten Datei-Prüfsummen. Nachweise unter `.local/evidence/compact-tag-editor-*`.

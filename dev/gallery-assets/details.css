@@ -541,13 +541,8 @@
     font-variant-numeric: tabular-nums;
 }
 
-.fourcms-detail-fact-wide {
-    grid-column: 1 / -1;
-    line-height: 1.65;
-}
-
 /* Imported descriptions can contain fixed-width tables or preformatted text. */
-:is(.fourcms-detail-description > div, .fourcms-detail-fact-wide > dd) {
+.fourcms-detail-description > div {
     overflow-x: auto;
 }
 
@@ -562,7 +557,87 @@
     overflow-wrap: anywhere;
 }
 
-.fourcms-gallery-detail :is(.fourcms-detail-description, .fourcms-detail-fact-wide, .fourcms-comment) img {
+.fourcms-detail-tag-group {
+    grid-column: 1 / -1;
+}
+
+.fourcms-detail-tag-group dd,
+.fourcms-detail-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .375rem;
+    min-width: 0;
+}
+
+.fourcms-detail-tag-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fourcms-detail-tag-list li,
+.fourcms-detail-tag-more {
+    max-width: 100%;
+}
+
+.fourcms-detail-tag-list :is(a, span),
+.fourcms-detail-tag-more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: .15rem .5rem;
+    border-radius: .375rem;
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-detail-tag-list :is(a, span) {
+    background: var(--gallery-mat);
+    color: var(--gallery-muted);
+}
+
+.fourcms-detail-tag-list a {
+    color: var(--gallery-link);
+    text-decoration: none;
+}
+
+.fourcms-detail-tag-list a:hover,
+.fourcms-detail-tag-more summary:hover {
+    text-decoration: underline;
+}
+
+.fourcms-detail-tag-more summary {
+    color: var(--gallery-link);
+    cursor: pointer;
+    list-style: none;
+}
+
+.fourcms-detail-tag-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.fourcms-detail-tag-more[open] {
+    flex-basis: 100%;
+}
+
+.fourcms-detail-tag-more .fourcms-detail-tag-list {
+    margin-top: .375rem;
+}
+
+.fourcms-detail-tag-more:not([open]) .fourcms-tags-less-label,
+.fourcms-detail-tag-more[open] .fourcms-tags-more-label {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .fourcms-detail-tag-list a,
+    .fourcms-detail-tag-more summary {
+        min-height: 2rem;
+    }
+}
+
+.fourcms-gallery-detail :is(.fourcms-detail-description, .fourcms-comment) img {
     max-width: 100%;
     height: auto;
 }

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep tags compact on gallery details
+
+The detail page groups tags after the core media facts. It shows up to three short, distinct tags as links. A counted disclosure opens the remaining tags, including with JavaScript disabled. Long tags stay in the disclosure and wrap within the page, and the block is omitted on media without tags. The links keep the same exact tag filter. Update the detail template, tag renderer and built gallery stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Edit tags in one field
 
 Existing tags and the typing area share one field in ACP and gallery media forms. Select a tag directly to edit it. Enter or a comma applies text, and spaces remain valid inside tags. An existing tag can be removed with the keyboard or by clearing its text and confirming. Switching away from an unconfirmed empty edit preserves the tag. Escape cancels the active edit. Comma-separated entry still works without JavaScript. Update both versioned editor assets and their ACP and gallery references together. [Verification](docs/PROJECT-STATUS.md)

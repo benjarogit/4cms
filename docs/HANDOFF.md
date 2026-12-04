@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Compact gallery tag disclosure
+
+The detail template puts the tag group after the core media facts. The shared renderer shows up to three distinct tags of at most 48 characters. Longer labels and any other tags are available in full in the native disclosure. Search destinations, tag escaping and text-only display for oversized values use the existing tag handling. The current demo has three tags on image 13 and six on image 16. The gallery asset build regenerated the CSS from `dev/gallery-assets/details.css`. Evidence under `.local/evidence/public-tag-disclosure-*`.
+
 Compact tag field
 
 The shared tag editor keeps the submitted textarea as its data source and script-free fallback. Existing entries are buttons inside the same field as the typing area. A tag can be edited directly, with focus returning to the input. An empty edit preserves the saved tag until Enter confirms removal. A keyboard-focused tag can also be removed with Delete or Backspace. Duplicate edits preserve the original tag, and unfinished input method composition does not change the submitted value. Both asset references use updated content hashes. Evidence under `.local/evidence/compact-tag-editor-*`.

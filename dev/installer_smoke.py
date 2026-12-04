@@ -527,7 +527,7 @@ def check_public_tag_search(request, query):
     require(len(original) == 3, "The tag search requires three fixture images.")
     long_tag = "Ein mehrteiliger Tag jenseits der Höchstlänge des bisherigen Suchindexes"
     tags = {
-        1811: f"KI, Licht und Schatten, Größe, A+B (100%), Form {{Linie}}, Tidal flats, {long_tag}",
+        1811: f"{long_tag}, KI, Licht und Schatten, Größe, A+B (100%), Form {{Linie}}, Tidal flats, KI, ",
         1812: "KI,Licht und Schatten,Größe,A+B (100%),Tidal flats",
         1813: "KI,Licht,Schatten,Groesse,Kino",
     }
@@ -542,8 +542,16 @@ def check_public_tag_search(request, query):
             query(f"UPDATE fixture_images SET image_keywords=UNHEX('{value.encode().hex()}') WHERE image_id={image_id};")
         status, detail, _ = request("/details.php?image_id=1811&l=deutsch", jar=jar)
         link = re.search(r'<a href="([^"]*search_tag=[^"]+)">KI</a>', detail)
+        group = re.search(r'<div class="fourcms-detail-tag-group">.*?</div>', detail, re.S)
+        downloads = re.search(r'<dt>Downloads:?</dt>', detail)
+        lists = re.findall(r'<ul class="fourcms-detail-tag-list"[^>]*>(.*?)</ul>', group[0], re.S) if group else []
         require(status == 200 and link and 'Form &#123;Linie&#125;</a>' in detail,
                 "The detail page lost a short or brace-containing tag.")
+        require(len(lists) == 2 and lists[0].count("<li>") == 3 and lists[1].count("<li>") == 4
+                and 'class="fourcms-detail-tag-more"><summary>' in group[0] and '+4 weitere Tags' in group[0]
+                and group[0].count('>KI</a>') == 1 and long_tag in lists[1] and long_tag not in lists[0]
+                and downloads and downloads.start() < group.start(),
+                "The detail did not keep its tag summary compact after the standard media facts.")
         status, results, _ = request("/" + html.unescape(link[1]).removeprefix("./"), jar=jar)
         require(status == 200 and tagged_images(results) == {1811, 1813} and 'Tag “KI”' in results,
                 "The tag link lost exact matches or included a restricted image.")

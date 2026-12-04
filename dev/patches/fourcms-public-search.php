@@ -83,24 +83,50 @@ function fourcmsPublicSearchTagFromToken(mixed $token): ?string
 
 function fourcmsPublicSearchTagLinks(string $stored): string
 {
-    global $site_sess;
+    global $config, $site_sess;
 
-    $links = [];
+    $items = [];
     foreach (preg_split('/[,\r\n]/', $stored) as $value) {
         $tag = fourcmsPublicSearchTag($value);
-        $label = htmlspecialchars(trim($value), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $text = $tag ?? trim($value);
+        $label = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         if ($label === '' || ($tag === null && preg_match('/(*UCP)\A[[:space:]]+\z/u', $value))) {
             continue;
         }
         if ($tag === null) {
-            $links[] = $label;
-            continue;
+            $item = '<li><span>' . $label . '</span></li>';
+        } else {
+            $url = $site_sess->url(ROOT_PATH . 'search.php?show_result=1&search_tag=' . bin2hex($tag), '&');
+            $item = '<li><a href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+                . $label . '</a></li>';
         }
-        $url = $site_sess->url(ROOT_PATH . 'search.php?show_result=1&search_tag=' . bin2hex($tag), '&');
-        $links[] = '<a href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
-            . htmlspecialchars($tag, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
+        $items[$item] = preg_match('/\A.{1,48}\z/su', $text) === 1;
     }
-    return strtr(implode(', ', $links), ['{' => '&#123;', '}' => '&#125;']);
+    if ($items === []) {
+        return '';
+    }
+
+    $list = static fn (array $tags): string => '<ul class="fourcms-detail-tag-list" role="list">' . implode('', $tags) . '</ul>';
+    $visible = array_slice(array_keys(array_filter($items)), 0, 3);
+    $additional = array_keys(array_diff_key($items, array_fill_keys($visible, true)));
+    $markup = $visible === [] ? '' : $list($visible);
+    if ($additional !== []) {
+        $remaining = count($additional);
+        [$more, $less, $all, $hide] = match ($config['language_dir']) {
+            'deutsch' => [$remaining === 1 ? '+1 weiterer Tag' : "+$remaining weitere Tags", 'Weniger Tags',
+                'Tags anzeigen', 'Tags ausblenden'],
+            'spanish' => [$remaining === 1 ? '+1 etiqueta más' : "+$remaining etiquetas más", 'Menos etiquetas',
+                'Mostrar etiquetas', 'Ocultar etiquetas'],
+            default => [$remaining === 1 ? '+1 more tag' : "+$remaining more tags", 'Fewer tags', 'Show tags', 'Hide tags'],
+        };
+        if ($visible === []) {
+            [$more, $less] = [$all, $hide];
+        }
+        $markup .= '<details class="fourcms-detail-tag-more"><summary><span class="fourcms-tags-more-label">' . $more
+            . '</span><span class="fourcms-tags-less-label">' . $less . '</span></summary>'
+            . $list($additional) . '</details>';
+    }
+    return strtr($markup, ['{' => '&#123;', '}' => '&#125;']);
 }
 
 function fourcmsPublicSearchProfileId(mixed $value): ?int
