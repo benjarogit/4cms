@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Tags in einem gemeinsamen Feld bearbeiten
+
+Vorhandene Tags und die Texteingabe stehen in den Medienformularen von ACP und Galerie in einem Feld. Ein Tag lässt sich direkt auswählen und bearbeiten. Enter oder Komma übernimmt die Eingabe, Leerzeichen bleiben innerhalb eines Tags möglich. Einen Tag per Tastatur entfernen oder seinen Text leeren und bestätigen. Beim Wechsel zu einem anderen Tag bleibt ein geleerter Tag bis zur Bestätigung erhalten. Escape verwirft die laufende Bearbeitung. Ohne JavaScript funktioniert die kommaseparierte Eingabe. Beide versionierten Dateien der Eingabe und ihre Verweise in ACP und Galerie gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Bilder mit oder ohne Tags im ACP finden
 
 „Bilder bearbeiten“ bietet einen Tag-Filter neben Bildname und Kategorie. Er zeigt alle Bilder, Bilder mit Tags oder Bilder ohne Tags. Liste und Raster nennen die Anzahl unterschiedlicher Tags pro Bild und zeigen „Keine Tags“ bei leeren Einträgen. Mehrteilige Tags zählen einmal. Leere Werte zwischen Trennzeichen zählen nicht. Der Filter bleibt beim Blättern und beim Rückweg aus der Bearbeitung aktiv. Bildliste, Ansicht und Stylesheet gemeinsam aktualisieren. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Kompaktes Tag-Feld · Chromium und Firefox prüften Eingeben, direktes Bearbeiten, bestätigtes Entfernen, Escape, Einfügen mehrerer Tags, Eingabemethoden für zusammengesetzte Zeichen, Zurücksetzen und das native Kommafeld. Die Tests erfassten Bildbearbeitung, Stapelanlage, Moderation, Galerie-Upload und eigene Änderungen bei 320, 918 und 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften beide eingebundenen Dateiversionen. Die unabhängige Prüfung fand zwei unbeabsichtigte Löschwege bei einer leeren Bearbeitung. Regressionstests decken den Wechsel zu einem anderen Tag und ein einzelnes Komma ohne Löschbestätigung ab. Nachweise unter `.local/evidence/compact-tag-editor-*`.
+
 - Tag-Status im ACP · isolierte Prüfungen mit PHP 8.4.28, 8.5.13 und 8.6.0 deckten Tag-Status, Anzahl, Trennzeichen und Leerraum, Duplikate, Seitenwechsel und ungültige Filter ab. Chromium und Firefox prüften Liste und Raster, den Rückweg aus der Bearbeitung und den Leerzustand bei 320, 918 und 1440 Pixeln. Das native Formular funktionierte bei 320 Pixeln auch ohne JavaScript. Nachweise unter `.local/evidence/acp-tag-filter-*`.
 
 - Taggenaue Navigation · isolierte Läufe mit PHP 8.4.28, 8.5.13 und 8.6.0 prüften vollständige Tags, verborgene Medien, Seitenwechsel, Verfeinerung, Rückweg und die normale Suche. Chromium und Firefox prüften Tastaturbedienung und Rückweg bei 320 Pixeln im Dunkelmodus und 1440 Pixeln im Hellmodus. Die unabhängige Prüfung spielte 30 historische Eingaben der Routen-Patches durch und führte zu einem Regressionstest für geschweifte Klammern in Tags. Nachweise unter `.local/evidence/tag-search-*`.

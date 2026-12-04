@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Compact tag field
+
+The shared tag editor keeps the submitted textarea as its data source and script-free fallback. Existing entries are buttons inside the same field as the typing area. A tag can be edited directly, with focus returning to the input. An empty edit preserves the saved tag until Enter confirms removal. A keyboard-focused tag can also be removed with Delete or Backspace. Duplicate edits preserve the original tag, and unfinished input method composition does not change the submitted value. Both asset references use updated content hashes. Evidence under `.local/evidence/compact-tag-editor-*`.
+
 ACP image tag status
 
 The native Tags select is part of the main image search. It combines with the existing filters and travels with the return to a filtered page. The shared list and grid card shows a neutral tag badge. Counts use distinct complete tags after trimming separator whitespace. The current Demo image “Gewebe aus Licht und Schatten” has three assigned tags. Evidence under `.local/evidence/acp-tag-filter-*`.

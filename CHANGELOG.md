@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Edit tags in one field
+
+Existing tags and the typing area share one field in ACP and gallery media forms. Select a tag directly to edit it. Enter or a comma applies text, and spaces remain valid inside tags. An existing tag can be removed with the keyboard or by clearing its text and confirming. Switching away from an unconfirmed empty edit preserves the tag. Escape cancels the active edit. Comma-separated entry still works without JavaScript. Update both versioned editor assets and their ACP and gallery references together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Find tagged and untagged images in the ACP
 
 Edit images now has a Tags filter alongside the name and category filters. It can show all images, tagged images or untagged images. List and grid cards show each image's distinct tag count, including an explicit empty state. Tags containing multiple words count once, and empty values between separators do not count. The filter stays active through paging and on returning from the editor. Update the image list, view and stylesheet together. No database migration is required. [Verification](docs/PROJECT-STATUS.md)

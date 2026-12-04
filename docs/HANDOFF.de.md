@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kompaktes Tag-Feld
+
+Das Formular übermittelt die Tags weiterhin über das ursprüngliche Kommafeld. Ohne JavaScript ist dieses Feld direkt sichtbar. Bestehende Tags stehen als auswählbare Schaltflächen im selben Feld wie die Texteingabe. Eine leere Bearbeitung erhält den vorhandenen Tag, bis Enter das Entfernen bestätigt. Ein per Tastatur fokussierter Tag lässt sich auch mit Entf oder Rücktaste entfernen. Wird ein Tag in einen bereits vorhandenen Tag geändert, bleibt der ursprüngliche erhalten. Unfertige Zeicheneingaben verändern den übertragenen Wert nicht. Beide Einbindungen verwenden die aktualisierten Datei-Prüfsummen. Nachweise unter `.local/evidence/compact-tag-editor-*`.
+
 Tag-Status in der ACP-Bildverwaltung
 
 Das native Auswahlfeld „Tags“ steht bei den Hauptfiltern und lässt sich mit den vorhandenen Kriterien kombinieren. Der Rückweg führt zur gefilterten Ergebnisseite. Dieselbe Karte zeigt in Liste und Raster ein neutrales Tag-Badge. Die Anzahl zählt unterschiedliche vollständige Tags nach dem Entfernen von Leerraum um Trennzeichen. In der laufenden Demo hat „Gewebe aus Licht und Schatten“ drei Tags. Nachweise unter `.local/evidence/acp-tag-filter-*`.
