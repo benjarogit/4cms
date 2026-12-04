@@ -5082,10 +5082,13 @@ def check_published_image_import(request, query, site):
         status, _, location = request(save, data, header="location")
         require(status == 303, f"The import returned HTTP {status} instead of its receipt.")
         target = urlsplit(urljoin(save, location))
-        require(target.path == route and "import_receipt=" in target.query, "Import receipt redirected outside the ACP.")
+        require(target.path == route and "import_receipt=" in target.query
+                and target.fragment == "image-import-response", "The redirect did not point to the import result.")
         destination = target.path + "?" + target.query
         status, body, _ = request(destination)
-        require(status == 200 and request(destination)[0] == 409, "An import receipt could be reused.")
+        require(status == 200 and body.count('id="image-import-response"') == 1
+                and request(destination)[0] == 409,
+                "The receipt lacked a unique jump target or could be reused.")
         return body
 
     try:
@@ -5094,7 +5097,9 @@ def check_published_image_import(request, query, site):
         require(request(route + "?showthumb=alias.png&cat_id=1871")[0] == 404,
                 "The classic preview followed a symbolic link.")
         status, initial, _ = request(route)
-        require(status == 200 and "classic=1" in initial and 'name="cat_id"' in initial,
+        require(status == 200 and "classic=1" in initial and 'name="cat_id"' in initial
+                and 'checkimages.php#image-import-response' in initial
+                and 'id="image-import-response"' not in initial,
                 "The Add images menu did not open the modern import scan.")
         status, classic, _ = request(route + "?classic=1")
         require(status == 200 and 'name="num_newimages"' in classic and 'name="iptc_name"' in classic,
@@ -5117,7 +5122,9 @@ def check_published_image_import(request, query, site):
                 and "parent-ready.png" in parent_scan and "child-ready.png" not in parent_scan,
                 "A single-category scan included child files.")
         status, preview, _ = request(scan)
-        require(status == 200 and all(name in preview for name in ("registered.png", "invalid.png", "alias.png", "shared alias.png"))
+        require(status == 200 and preview.count('id="image-import-response"') == 1
+                and 'action=importfiles#image-import-response' in preview
+                and all(name in preview for name in ("registered.png", "invalid.png", "alias.png", "shared alias.png"))
                 and preview.count('name="selected[]"') == 2 and 'id="image-import-preview-limit"' not in preview
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
                 "The scan did not distinguish existing, invalid and linked files from its ready set.")
@@ -5139,7 +5146,8 @@ def check_published_image_import(request, query, site):
         child_index = index(preview, "child-ready")
         invalid = form(preview, {"parent-ready": "Parent & editable", "child-ready": ""})
         status, correction, _ = request(save, invalid)
-        require(status == 422 and "Review the marked image titles." in correction
+        require(status == 422 and 'role="alert" id="image-import-response" tabindex="-1"' in correction
+                and "Review the marked image titles." in correction
                 and f'aria-invalid="true" aria-describedby="image-import-title-error-{child_index}"' in correction
                 and f'id="image-import-title-error-{child_index}"' in correction
                 and FormValue(f"title[{parent_index}]", correction).value == "Parent & editable"

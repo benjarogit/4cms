@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Focus after submitting a server import form
+
+Both form actions and the POST redirect target the same response fragment. The notice, receipt or scan preview receives that ID exclusively and can take focus without becoming a tab stop. The ACP stylesheet keeps the destination below the sticky navigation. The shared request guard still handles rejected methods and invalid CSRF tokens before the import response is rendered. Evidence under `.local/evidence/import-response-*`.
+
 Scope when opening advanced import tools
 
 The preview link passes the category and subcategory choice as GET parameters. The adapter verifies the category and sets only the classic form’s scope defaults. The classic scan and registration still run through their original POST actions. Evidence under `.local/evidence/import-classic-scope-*`.

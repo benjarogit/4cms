@@ -156,7 +156,7 @@ function fourcmsImageImportScan(array $categories, int $category, bool $subcats)
 function fourcmsImageImportRedirect(string $receipt): never
 {
     global $site_sess;
-    header('Location: ' . $site_sess->url('checkimages.php?action=checkimages&import_receipt=' . $receipt, '&'), true, 303);
+    header('Location: ' . $site_sess->url('checkimages.php?action=checkimages&import_receipt=' . $receipt . '#image-import-response', '&'), true, 303);
     exit;
 }
 

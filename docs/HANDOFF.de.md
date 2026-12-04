@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fokus nach dem Absenden beim Serverimport
+
+Beide Formulare und die Weiterleitung nach der Registrierung verwenden dieselbe Sprungmarke. Nur die jeweils aktive Meldung, der Beleg oder die Vorschau erhält diese ID. Das Ziel kann den Fokus aufnehmen und ist kein zusätzlicher Tabstopp. Das ACP-Stylesheet hält das Ziel unter der fixierten Navigation. Die gemeinsame Anfrageprüfung behandelt unzulässige Methoden und ungültige CSRF-Tokens vor der Importansicht. Nachweise unter `.local/evidence/import-response-*`.
+
 Kategorie beim Öffnen der erweiterten Importwerkzeuge
 
 Der Vorschaulink übergibt Kategorie und Auswahl der Unterkategorien als GET-Parameter. Der Adapter prüft die Kategorie und setzt nur die sichtbare Vorauswahl des klassischen Formulars. Der klassische Scan und die Registrierung laufen weiter über ihre vorhandenen POST-Aktionen. Nachweise unter `.local/evidence/import-classic-scope-*`.

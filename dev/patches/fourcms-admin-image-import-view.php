@@ -88,6 +88,8 @@ function fourcmsImageImportRender(
     $copy = fourcmsImageImportViewCopy();
     $counts = array_count_values(array_column($rows, 'state'));
     $canRegister = $ticket !== null && ($counts['ready'] ?? 0) > 0;
+    $hasNotice = $notice !== null && $notice !== '';
+    $responseTarget = ' id="image-import-response" tabindex="-1"';
     $classicRoute = 'checkimages.php?' . http_build_query([
         'classic' => '1', 'cat_id' => $category > 0 ? $category : null, 'subcats' => $category > 0 && $subcats ? '1' : null,
     ], '', '&', PHP_QUERY_RFC3986);
@@ -100,7 +102,7 @@ function fourcmsImageImportRender(
     show_admin_header('');
     ?>
     <div class="d-grid gap-3">
-        <form class="card" method="get" action="<?= fourcmsImagesHref('checkimages.php') ?>" aria-labelledby="image-import-scan">
+        <form class="card" method="get" action="<?= fourcmsImagesHref('checkimages.php#image-import-response') ?>" aria-labelledby="image-import-scan">
             <input type="hidden" name="action" value="checkimages">
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
@@ -133,12 +135,12 @@ function fourcmsImageImportRender(
             </div>
         </form>
 
-        <?php if ($notice !== null && $notice !== ''): ?>
-            <p class="alert <?= $isError ? 'alert-danger' : 'alert-info' ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>"><?= $escape($notice) ?></p>
+        <?php if ($hasNotice): ?>
+            <p class="alert <?= $isError ? 'alert-danger' : 'alert-info' ?> mb-0 text-break" role="<?= $isError ? 'alert' : 'status' ?>"<?= $responseTarget ?>><?= $escape($notice) ?></p>
         <?php endif; ?>
 
         <?php if ($results !== []): ?>
-            <section class="card" aria-labelledby="image-import-results">
+            <section class="card" aria-labelledby="image-import-results"<?= !$hasNotice ? $responseTarget : '' ?>>
                 <div class="card-header">
                     <h2 class="card-title" id="image-import-results"><?= $escape($copy['results']) ?></h2>
                 </div>
@@ -158,7 +160,7 @@ function fourcmsImageImportRender(
         <?php endif; ?>
 
         <?php if ($rows !== [] || $ticket !== null): ?>
-            <section class="card" aria-labelledby="image-import-preview">
+            <section class="card" aria-labelledby="image-import-preview"<?= !$hasNotice && $results === [] ? $responseTarget : '' ?>>
                 <div class="card-header">
                     <h2 class="card-title" id="image-import-preview"><?= $escape($copy['preview']) ?></h2>
                 </div>
@@ -177,7 +179,7 @@ function fourcmsImageImportRender(
                         <?php if ($canRegister): ?><p class="mb-0" id="image-import-instructions"><?= $escape($copy['instructions']) ?></p><?php endif; ?>
                     </div>
                     <?php if ($canRegister): ?>
-                        <form method="post" action="<?= fourcmsImagesHref('checkimages.php?action=importfiles') ?>" aria-labelledby="image-import-preview" aria-describedby="image-import-instructions">
+                        <form method="post" action="<?= fourcmsImagesHref('checkimages.php?action=importfiles#image-import-response') ?>" aria-labelledby="image-import-preview" aria-describedby="image-import-instructions">
                             <?php fourcmsImagesToken(); ?>
                             <input type="hidden" name="import_ticket" value="<?= $escape($ticket) ?>">
                     <?php endif; ?>

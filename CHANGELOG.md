@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Open the server import response after submission
+
+Submitting a scan or a registration opens and focuses the resulting preview, receipt or message. This also applies to an empty scan and a correction for an invalid image title. The response works without JavaScript and clears the sticky navigation in the ACP. Apply the updated import patches and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the category when opening advanced import tools
 
 The link from the file preview carries the selected category and the choice to include subcategories into the advanced form. Opening that form displays the selection before the administrator starts a scan. Apply the updated import controller and view together. [Verification](docs/PROJECT-STATUS.md)

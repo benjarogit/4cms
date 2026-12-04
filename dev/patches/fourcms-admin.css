@@ -668,7 +668,8 @@
         grid-column: 2;
     }
 
-    .fourcms-acp-main {
+    .fourcms-acp-main,
+    #image-import-response {
         scroll-margin-block-start: 4.75rem;
     }
 }
@@ -704,7 +705,8 @@
         padding-block: 1.25rem;
     }
 
-    .fourcms-acp-sidebar:has(> .fourcms-acp-drawer) + .fourcms-acp-main {
+    .fourcms-acp-sidebar:has(> .fourcms-acp-drawer) + .fourcms-acp-main,
+    #image-import-response {
         scroll-margin-block-start: 4rem;
     }
 

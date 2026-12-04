@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Fokus nach dem Absenden beim Serverimport · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Formularziele, einen eindeutigen Anker nach der Eingabeprüfung und die Weiterleitung zum Beleg. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturbedienung, Fokus und Sichtbarkeit bei leerem und befülltem Scan, Eingabefehler und Beleg. Firefox läuft mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/import-response-*`.
+
 - Vorauswahl für den erweiterten Import · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Vorauswahl für Kategorie und Unterkategorien, ungültige Vorgaben und den separaten Scan. Chromium bei 918 Pixeln und Firefox bei 360 Pixeln öffnen den Link aus der Vorschau auf PHP 8.5.13, Firefox mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/import-classic-scope-*`.
 
 - Grenze der Vorschau beim Serverimport · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen eine normale Vorschau, 51 importierbare und 51 übersprungene Dateien sowie den erhaltenen Hinweis nach einem Eingabefehler. Chromium bei 918 Pixeln und Firefox bei 360 Pixeln prüfen den Hinweis und die Zahl auswählbarer Dateien, Firefox mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/import-preview-limit-*`.
