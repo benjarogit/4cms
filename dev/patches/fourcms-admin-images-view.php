@@ -241,7 +241,8 @@ function fourcmsImagesRender(
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImagesViewCopy();
-    $list = fourcmsImagesHref('images.php?action=modifyimages');
+    $resultsFragment = '#image-search-results';
+    $list = fourcmsImagesHref('images.php?action=modifyimages') . $resultsFragment;
     $limit = max(1, (int) ($filters['limitnumber'] !== '' ? $filters['limitnumber'] : '50'));
     $lastPage = intdiv(max(0, $total - 1), $limit) + 1;
     $start = ($page - 1) * $limit + 1;
@@ -259,26 +260,23 @@ function fourcmsImagesRender(
         $filters['direction'] === 'ASC' ? $lang['asc'] : $lang['desc'],
         $limit,
     ]);
-    $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number));
+    $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number)) . $resultsFragment;
     $showReturnHint = $returnImage !== null && !in_array($returnImage, array_map('intval', array_column($rows, 'image_id')), true);
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=b20000db574c') . '">');
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=61eae1fac06e') . '">');
     ?>
     <div class="fourcms-images">
         <div class="fourcms-images-heading">
-            <?php if ($rows !== []): ?>
-                <h2><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
-            <?php endif; ?>
             <a class="btn btn-primary" href="<?= fourcmsImagesHref('images.php?action=addimages') ?>"><?= $escape($lang['nav_images_add']) ?></a>
         </div>
         <?php if ($errors !== []): ?>
             <div class="alert alert-danger mb-0" role="alert">
-                <p class="fw-semibold mb-1"><?= $escape($copy['review']) ?></p>
+                <p class="fw-semibold mb-1" id="image-search-results" tabindex="-1"><?= $escape($copy['review']) ?></p>
                 <ul class="mb-0">
                     <?php foreach (array_unique($errors) as $error): ?><li><?= $escape($error) ?></li><?php endforeach; ?>
                 </ul>
             </div>
         <?php endif; ?>
-        <form class="card card-body fourcms-images-search" method="get" action="<?= fourcmsImagesHref('images.php') ?>">
+        <form class="card card-body fourcms-images-search" method="get" action="<?= fourcmsImagesHref('images.php') . $resultsFragment ?>">
             <input type="hidden" name="action" value="findimages">
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
@@ -343,9 +341,10 @@ function fourcmsImagesRender(
         <?php endif; ?>
         <?php if ($rows === [] && $errors === []): ?>
             <section class="card card-body fourcms-images-empty">
-                <h2><?= $escape($lang['no_search_results']) ?></h2>
+                <h2 id="image-search-results" tabindex="-1"><?= $escape($lang['no_search_results']) ?></h2>
             </section>
         <?php elseif ($rows !== []): ?>
+            <h2 class="fourcms-images-results-title" id="image-search-results" tabindex="-1"><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
             <form class="fourcms-images-results" method="post" action="<?= fourcmsImagesHref(fourcmsImagesActionRoute('removeimage', $source)) ?>" data-fourcms-bulk>
                 <?php fourcmsImagesToken(); ?>
                 <div class="fourcms-images-results-header">

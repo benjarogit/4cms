@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Focus the ACP media list after filtering or changing pages
+
+The result count now sits directly above the media list. Search, reset and pagination focus it after the request. Empty searches focus the empty message and invalid filters focus the validation summary with the affected controls still available. The edit return continues to focus the original row where available. Update the media list view and its stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Show the full path in the album chooser
 
 The native **Select category** field shows every available album with its ancestor path. This distinguishes identically named albums on the home page and in the album tools. The current album stays selected on its own page. Opening requires a selected album and keeps the selected language. The chooser is hidden when there are no available albums. Apply the shared gallery context and chooser template together. [Validation](docs/PROJECT-STATUS.md)

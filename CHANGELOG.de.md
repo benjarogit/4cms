@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medienliste nach Suche oder Seitenwechsel fokussieren
+
+Die Trefferzahl steht direkt über der ACP-Medienliste. Suchen, Zurücksetzen und Seitenwechsel setzen den Fokus nach der Anfrage dorthin. Bei leeren Treffern erhält der Leerhinweis den Fokus. Bei ungültigen Filtern erhält ihn der Fehlerhinweis und die betroffenen Eingaben bleiben verfügbar. Beim Rückweg aus dem Editor erhält weiterhin der ursprüngliche Eintrag den Fokus, sofern er noch in der Liste steht. Medienlistenvorlage und Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Vollständige Pfade im Auswahlfeld für Alben anzeigen
 
 Das native Feld **Kategorie wählen** zeigt jedes erreichbare Album mit seinen Oberkategorien. Damit lassen sich gleichnamige Alben auf der Startseite und in den Albumwerkzeugen unterscheiden. Auf einer Albumseite bleibt das aktuelle Album vorausgewählt. Das Öffnen setzt eine gültige Auswahl voraus und behält die gewählte Sprache bei. Gibt es keine erreichbaren Alben, entfällt das Auswahlfeld. Gemeinsamen Galeriekontext und Auswahlvorlage zusammen aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

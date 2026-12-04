@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fokus nach der Navigation in der ACP-Medienliste
+
+Filterformular, Rücksetzlink und Seitennavigation verwenden dieselbe Sprungmarke. Jede Antwort liefert dafür ein Ziel bei der Trefferzahl, beim Leerhinweis oder beim Fehlerhinweis. Der Rückweg aus dem Editor verwendet weiterhin das separate Zeilenziel beziehungsweise den Hinweis auf einen fehlenden Eintrag. Filterauswertung, Sprachübernahme und Einstieg in die Sammelaktionen verwenden ihre bisherigen Routen. Nachweise unter `.local/evidence/acp-image-results-focus-*`.
+
 Native Albumauswahl mit vollständigen Pfaden
 
 Der Galeriebaum erstellt die Auswahloptionen im selben Durchlauf nach Berechtigungen. Jede Option enthält die unveränderte Kategorie-ID und den Pfad über die Oberkategorien. Die aktuelle Auswahl folgt dem Seitenkontext. Die native Pflichtfeldprüfung verhindert das Absenden einer leeren Auswahl. Das Formular verwendet dieselbe GET-Route und erhält den Sprach- und Sitzungskontext. Bestehende klassische Vorlagen behalten ihre eigene Auswahl. Nachweise unter `.local/evidence/album-jump-paths-*`.

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Focus after ACP media list navigation
+
+The GET filter, reset and pagination links share a fixed fragment. Each response renders one destination for that fragment, using the count heading, empty heading or error summary. The edit return retains its separate row target and missing-row notice. Filter parsing, locale transport and the bulk form entry point keep their existing routes. Evidence under `.local/evidence/acp-image-results-focus-*`.
+
 Native album choice with full paths
 
 The gallery tree generates the options during the same permission-filtered walk. Each option retains the stable category ID and includes the ancestor path. The current category selection follows the existing page context. Native required-field validation stops a blank submission. The form transports the same GET route, language and session context. Existing legacy templates retain their own dropdown. Evidence under `.local/evidence/album-jump-paths-*`.

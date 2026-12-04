@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Fokus auf ACP-Medientreffer · Chromium und Firefox prüfen bei 320 und 1280 Pixeln Suche, Seitenwechsel, leere Treffer, Validierung, Zurücksetzen und Rückweg aus dem Editor ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Sprungziele, gefilterte Seitenlinks, ungültige Eingaben und vorhandene Listenaktionen in der Testinstallation. Nachweise unter `.local/evidence/acp-image-results-focus-*`.
+
 - Native Albumauswahl · Chromium und Firefox prüfen bei 320 Pixeln auf Deutsch und 1280 Pixeln auf Spanisch ohne JavaScript die beiden Küstenlicht-Ziele, die Pfade, die Prüfung bei leerer Auswahl, die ausdrückliche Bestätigung und die erhaltene Sprache. Die Galerie-Testinstallation auf PHP 8.4.28, 8.5.13 und 8.6.0 prüft Pfade, aktuelle Auswahl, den leeren Katalog und ausgeblendete Zweige ohne Leserecht. Nachweise unter `.local/evidence/album-jump-paths-*`.
 
 - Tastaturbedienung der Albumtreffer · Chromium und Firefox prüfen bei 320 und 1280 Pixeln gleichnamige Alben, den Fokuswechsel zwischen Treffern und Eingabefeld, das Öffnen des verschachtelten Albums, den Fokus nach Schließen der Schnellsuche und den Aufruf der vollständigen Suche. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galeriesuche und die Sichtbarkeit von Kategorien. Nachweise unter `.local/evidence/album-result-keys-*`.

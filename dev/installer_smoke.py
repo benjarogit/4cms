@@ -4831,6 +4831,10 @@ def check_published_images(request, query, site):
             "The image list did not retain the edit and remove actions.")
     require('data-fourcms-select-all' in listing and 'fourcms-admin-comments.js' in listing,
             "Image bulk selection did not load the shared controls.")
+    require(listing.count('id="image-search-results"') == 1
+            and re.search(r'<form class="card card-body fourcms-images-search"[^>]+action="[^"]*#image-search-results"', listing)
+            and re.search(r'id="image-search-results" tabindex="-1">Images 1–4 of 4</h2>\s*<form class="fourcms-images-results"', listing),
+            "The image filter did not target the heading immediately above the results.")
 
     require('name="images_layout" value="grid"' in listing and 'data-fourcms-selected="Selected"' in listing
             and '<details class="fourcms-images-files">' in listing
@@ -4847,7 +4851,7 @@ def check_published_images(request, query, site):
         require(status == 200 and 'action=editimage&amp;image_id=1911' in nested
                 and 'Region / North &amp; coast / Albums</a>' in nested
                 and 'name="include_children" value="1" checked' in nested
-                and re.search(r'rel="next" href="[^"]*include_children=1[^"]*page=2', nested),
+                and re.search(r'rel="next" href="[^"]*include_children=1[^"]*page=2[^"]*#image-search-results"', nested),
                 "The category branch search lost the grandchild, path or page scope.")
         require('action=editimage&amp;image_id=1912' in request(branch + "&include_children=1&limitnumber=1&page=2")[1],
                 "The second branch page lost the expected image.")
@@ -4863,7 +4867,12 @@ def check_published_images(request, query, site):
             "Changing page size or order expanded unrelated filters or lost the applied summary.")
     status, invalid, _ = request(route + "?action=findimages&image_id=invalid")
     require(status == 422 and '<details class="fourcms-images-advanced" open>' in invalid
-            and 'aria-invalid="true"' in invalid, "An invalid image ID was hidden inside closed filters.")
+            and 'aria-invalid="true"' in invalid and 'id="image-search-results" tabindex="-1">Review the marked fields.</p>' in invalid,
+            "An invalid image ID was hidden inside closed filters or the response target was missing.")
+    status, empty, _ = request(route + "?action=findimages&image_name=NoMatchingImageFixture")
+    require(status == 200 and empty.count('id="image-search-results"') == 1
+            and 'id="image-search-results" tabindex="-1"' in empty.partition('class="card card-body fourcms-images-empty"')[2],
+            "An empty image search did not expose a focusable result heading.")
 
     query_values = {"action": "findimages", "cat_id": "001992", "image_name": title, "image_description": "Water & sky",
                     "image_keywords": "range", "dateafter": "2023-11-13", "datebefore": "2023-11-15",
