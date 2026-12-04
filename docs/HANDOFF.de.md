@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Leuchtkasten-Aktionen aus der Trefferliste
+
+Die Formulare der Suchkarten führen den aktiven Suchverweis, die gewählte Seitengröße und die tatsächlich angezeigte Seite mit. Die Suche prüft Suchverweis und Größe aus der Aktionsadresse, bevor der gemeinsame Leuchtkasten-Helfer Änderungen speichern kann. Eine Aktion aus der Trefferliste mit fehlendem oder ersetztem Verweis nutzt den vorhandenen Hinweis zur nicht mehr aktiven Suche. Das Formular zur Seitengröße sendet seinen Suchverweis weiterhin in den eigenen POST-Feldern. Für direkt geöffnete Bilddetails, den Leuchtkasten und Alben gelten die jeweiligen Kontextregeln. Laufzeit-, Browser- und Patchnachweise stehen in `.local/evidence/search-saved-return-*`.
+
 Rückkehr zur Albumseite
 
 Links in der modernisierten Galerie führen neben der Seite die geprüfte Seitengröße mit. Eine in einem anderen Tab gespeicherte Größe wirkt sich auf gewöhnliche Albumaufrufe ohne diesen Kontext aus. Detailaktionen und Nachbarbilder behalten die ursprüngliche Seite und Größe. Albumlinks und Weiterleitungen des Leuchtkastens verwenden die tatsächlich angezeigte Seite aus der bestehenden Seitennavigation. Für den Rückweg gelten dieselben Kategorie- und Bildrechte wie im Album. Die Prüfung historischer Patchstände steht in `.local/evidence/album-return-history.txt`. Laufzeit- und Browsernachweise beginnen mit `album-return-`.

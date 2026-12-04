@@ -1330,6 +1330,42 @@ def check_public_lightbox(request, query, password):
         require(status in (302, 303) and restored.get("image_id") == [album_image]
                 and restored.get("from_album_size") == ["1"] and restored.get("page") == ["2"]
                 and query(stored) == "1812", "Removing from the detail changed its album context or another saved item.")
+        initial_search = request("/search.php?show_result=1&cat_id=1811", jar=jar)[1]
+        size_form = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', initial_search, re.S)
+        reference = FormValue("from_search_ref", size_form[0]).value if size_form else None
+        require(reference, "The search size control did not identify its result set.")
+        search_path = f"/search.php?show_result=1&from_search_size=1&from_search_ref={reference}&page=2"
+        status, search_page, _ = request(search_path, jar=jar)
+        cards = re.findall(r'<article class="fourcms-gallery-image-card">.*?</article>', search_page, re.S)
+        require(status == 200 and len(cards) == 1 and 'aria-current="page">2' in search_page,
+                "The saved-image fixture could not open the second search page.")
+        card_action = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>',
+                                cards[0], re.S)
+        require(card_action, "The search result did not offer the Lightbox action.")
+        item = FormValue("id", card_action[0]).value
+        action_url = urlsplit(html.unescape(card_action[1]))
+        action_params = parse_qs(action_url.query)
+        require(action_params.get("from_search_ref") == [reference] and action_params.get("from_search_size") == ["1"]
+                and action_params.get("page") == ["2"], "The search action did not include its result context.")
+        fields = {"action": "addtolightbox", "id": item, "__csrf": FormValue("__csrf", card_action[0]).value}
+        status, _, location = request("/search.php?" + action_url.query, fields, jar=jar, header="location")
+        destination = urlsplit(location)
+        result = parse_qs(destination.query)
+        require(status in (302, 303) and destination.path == "/search.php" and result.get("page") == ["2"]
+                and result.get("from_search_ref") == [reference] and result.get("from_search_size") == ["1"]
+                and item in query(stored).split(), "Saving an item returned to a different search or lost its saved state.")
+        status, returned, _ = request(destination.path + "?" + destination.query, jar=jar)
+        require(status == 200 and 'aria-current="page">2' in returned and 'name="action" value="removefromlightbox"' in returned,
+                "The same result was not visibly saved on return.")
+        request("/search.php?show_result=1&search_new_images=1", jar=jar)
+        status, _, location = request("/search.php?" + action_url.query, fields | {"action": "removefromlightbox"},
+                                      jar=jar, header="location")
+        require(status == 302 and parse_qs(urlsplit(location).query).get("search_expired") == ["1"]
+                and item in query(stored).split(), "A stale search form changed the saved selection.")
+        status, _, location = request("/search.php?show_result=1", fields | {"action": "removefromlightbox"},
+                                      jar=jar, header="location")
+        require(status == 302 and parse_qs(urlsplit(location).query).get("search_expired") == ["1"]
+                and item in query(stored).split(), "A search action without a result context changed the saved selection.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")
         status, third_page, _ = request("/lightbox.php?from_lightbox_size=1&page=3", jar=jar)
         result = re.search(r'class="fourcms-gallery-image-frame">\s*<a href="([^"]*details\.php\?image_id=1813[^"]*)"', third_page)

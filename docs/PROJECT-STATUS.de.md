@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Suchergebnisse und Leuchtkasten · Die HTTP-Prüfungen speichern ein Bild von der zweiten Trefferseite und prüfen beim Rücksprung Seite, Seitengröße und Suche. Ersetzte Suchen und Formulare ohne Verweis ändern den Leuchtkasten nicht. Chromium und Firefox prüften den Kontext der Kartenaktion, den Rückweg von der Detailseite per Tastatur und den Hinweis nach einer neuen Suche. Nachweise in `.local/evidence/search-saved-return-*`.
+
 - Rückweg zum Album über Medien und Leuchtkasten · Chromium und Firefox prüften, dass die ursprünglichen Albumtreffer bei einem Wechsel der Seitengröße im zweiten Tab erhalten bleiben. Die Tests decken drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. Die HTTP-Prüfungen decken Speichern und Entfernen im Leuchtkasten, die Detailnavigation, die Formularziele für Bewertungen, eine zu große Seitengröße, eine nicht verfügbare Seite und eine für das Mitglied gesperrte Kategorie ab. Nachweise in `.local/evidence/album-return-*`.
 
 - Rückkehr zu veröffentlichten Medien · Chromium und Firefox prüften, dass die Bearbeitung und das Abbrechen der Löschvorschau zur ursprünglichen Suche führen, auch wenn ein zweiter Tab andere Ergebnisse öffnet. Die Tests decken drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. Die HTTP-Prüfungen decken Eingabefehler, Speichern, ein nicht verfügbares Bild sowie den Rückweg nach bestätigter Stapellöschung und beim Neuladen des Ergebnisses ab. Nachweise in `.local/evidence/published-return-*`.

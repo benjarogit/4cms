@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep search results when saving images to the Lightbox
+
+Saving or removing an image from Search or New Images returns to the same results, page size and page. If a newer search has replaced those results, the old action opens the search form with an explanation and leaves the saved images unchanged. An older search card left open during an update follows the same fallback. Update the search controller patch and Lightbox helper together. No database changes are required.
+
 ### Keep the original album page and page size
 
 Album pagination and image links carry their page size so a change made in another tab cannot change those results. Breadcrumbs, neighbouring images and detail forms keep the album context, including when a member adds or removes an image in the Lightbox. If the requested page is no longer available, links and action returns follow the first page the gallery actually displays. Update the category and detail patches together with the gallery context and Lightbox helpers. No database changes are required.

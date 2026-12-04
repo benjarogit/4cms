@@ -36,6 +36,7 @@ function fourcmsGalleryAlbumPagePath(int $category, int $page): string
 function fourcmsLightboxActionQuery(string $path): string
 {
     global $mode, $fourcmsSearchQuery, $fourcmsLightboxQuery, $fourcmsRankingQuery, $fourcmsAlbumQuery, $perpage;
+    global $fourcmsSearchReference;
 
     if (str_starts_with($path, 'details.php?')) {
         $context = match ($mode) {
@@ -47,6 +48,10 @@ function fourcmsLightboxActionQuery(string $path): string
     }
     if (str_starts_with($path, 'categories.php?')) {
         return 'from_album_size=' . (int)$perpage;
+    }
+    if (str_starts_with($path, 'search.php?') && isset($fourcmsSearchReference)
+        && fourcmsPublicSearchReferenceMatches($fourcmsSearchReference)) {
+        return ltrim(fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference), '&');
     }
     if ($path === 'lightbox.php' || str_starts_with($path, 'lightbox.php?')) {
         return 'from_lightbox_size=' . (int)$perpage;

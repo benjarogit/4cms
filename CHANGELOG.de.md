@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Suchtreffer beim Speichern im Leuchtkasten beibehalten
+
+Wer ein Bild aus der Suche oder aus „Neue Bilder“ im Leuchtkasten speichert oder entfernt, kehrt zu denselben Treffern, derselben Seitengröße und derselben Seite zurück. Hat eine neuere Suche die Ergebnisse ersetzt, öffnet die alte Aktion das Suchformular mit einem Hinweis. Die gespeicherten Bilder bleiben dabei unverändert. Derselbe Rückweg gilt für Suchkarten, die während einer Aktualisierung offen bleiben. Suchintegration und Leuchtkasten-Helfer werden gemeinsam aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.
+
 ### Albumseite und Seitengröße beibehalten
 
 Seitenlinks und Bildlinks eines Albums führen die Seitengröße mit. Eine Änderung in einem anderen Tab verändert diese Treffer dadurch nicht. Navigationspfad, Nachbarbilder und Detailformulare behalten den Albumkontext, auch wenn ein Mitglied ein Bild im Leuchtkasten speichert oder daraus entfernt. Ist die angeforderte Seite nicht mehr verfügbar, richten sich Links und Rückwege nach der tatsächlich angezeigten ersten Seite. Kategorie- und Detailintegration werden gemeinsam mit den Helfern für Galeriekontext und Leuchtkasten aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.

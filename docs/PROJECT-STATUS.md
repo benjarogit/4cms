@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Search results and the Lightbox · HTTP checks save an image from the second results page and verify the same page, size and search on return. Replaced searches and forms without a reference leave the saved selection intact. Chromium and Firefox checked that the card action carries its result context, that the keyboard path returns from the detail, and that a replaced search shows the expiry notice. Evidence in `.local/evidence/search-saved-return-*`.
+
 - Album return through media and Lightbox · Chromium and Firefox checked that changing the page size in a second tab keeps the originating album results. Tests cover three languages, light and dark modes and the narrow view without scripts. HTTP coverage includes adding and removing a saved item, detail navigation and voting form URLs, an excessive page size, a page beyond the available results and a category denied to the member. Evidence in `.local/evidence/album-return-*`.
 
 - Published media return · Chromium and Firefox checked that editing and cancelling deletion keep the original search after another tab loads different results. Tests cover three languages, light and dark modes and the narrow view without scripts. HTTP coverage includes validation, saving, an unavailable image, and the original return link after confirmed or refreshed batch deletion. Evidence in `.local/evidence/published-return-*`.

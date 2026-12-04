@@ -166,6 +166,10 @@ The detail page provides a named return to saved media. It uses the same placeme
 
 The previously viewed AnkerGames catalogue keeps browse controls by its media list and identifies the entry on the detail page. PortWatch’s project documentation locates changes alongside the corresponding item. 4cms uses the album breadcrumb for the return and keeps the originating page and size through media navigation and Lightbox actions. The open AnkerGames tab was unavailable for this check. Direct comparison of return after changing list size remains open.
 
+**Lightbox actions from search results**
+
+The earlier AnkerGames catalogue showed item actions beside the corresponding entry. PortWatch’s project documentation keeps the current context with the relevant entry. 4cms places the Lightbox action on the search card and returns to the same results page. An expired form goes to the existing search notice. The open AnkerGames tab was unavailable for this check. Direct comparison of a saved-item action in a paginated reference search remains open.
+
 **Search and New Images · return from a media detail**
 
 AnkerGames links its home shelves to full lists. The public WoltLab Plugin-Store keeps page controls with its catalogue. In 4cms, the New Images shelf opens the full filtered catalogue and its details link back by name. The return and pagination retain page size and page within the same active search. A new search expires old result links and displays an explanation.

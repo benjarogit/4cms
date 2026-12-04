@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Search result actions in the Lightbox
+
+Result-card forms carry the active search reference, chosen page size and effective page. Search validates the reference and size from the action URL before the shared Lightbox handler can write. A missing or replaced reference on a result-card action leads to the existing expired-search response. The page-size form still sends its search reference in its own POST fields. Direct Detail, Lightbox and album routes keep their own context rules. Runtime, browser and historical patch evidence is under `.local/evidence/search-saved-return-*`.
+
 Album browsing context
 
 Modern album links carry the validated page size in addition to the page. A size saved in another tab affects ordinary visits to an album without this context. Detail actions and neighbours keep the originating page and size. Album links and Lightbox redirects use the effective page computed by the existing pagination component. The return respects the same category and image viewing permissions as the album. Historical patch verification is in `.local/evidence/album-return-history.txt`. Runtime and browser evidence share the `album-return-` prefix.
