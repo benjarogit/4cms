@@ -167,6 +167,15 @@ $site_template->register_vars(array_combine(
     },
 ));
 
+$site_template->register_vars(array_combine(
+    ['fourcms_view_label', 'fourcms_view_grid', 'fourcms_view_full'],
+    match ($config['language_dir'] ?? '') {
+        'deutsch' => ['Bildansicht', 'Raster', 'Ganze Bilder mit Angaben'],
+        'spanish' => ['Vista de imágenes', 'Cuadrícula', 'Imágenes completas con datos'],
+        default => ['Image view', 'Grid', 'Full images with details'],
+    },
+));
+
 function fourcmsGalleryDetailLabels(string $language): array
 {
     $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download', 'zip'];

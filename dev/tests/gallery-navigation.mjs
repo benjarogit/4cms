@@ -124,6 +124,28 @@ try {
                     && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === button;
             });
         })()`);
+        await expect(`(() => {
+            const grids = [...document.querySelectorAll('.fourcms-gallery-home .fourcms-gallery-grid')];
+            const switches = [...document.querySelectorAll('.fourcms-image-views')];
+            if (grids.length !== 2 || switches.length !== 2) return false;
+            for (const view of ['grid', 'full', 'grid']) {
+                const button = switches[1].querySelector('[data-view="' + view + '"]');
+                button.scrollIntoView({block:'center'});
+                const before = bounds(button).top;
+                button.click();
+                if (Math.abs(bounds(button).top - before) > 2) return false;
+                if (!switches.every(group => group.querySelector('[aria-pressed=true]').dataset.view === view)) return false;
+                for (const grid of grids) {
+                    const image = grid.querySelector('.fourcms-gallery-image-frame img');
+                    const author = grid.querySelector('.fourcms-gallery-image-author');
+                    if (getComputedStyle(image).objectFit !== (view === 'grid' ? 'cover' : 'contain')) return false;
+                    if (Boolean(bounds(author).width) !== (view === 'full')) return false;
+                    if (view === 'grid' && bounds(grid.children[1]).top !== bounds(grid.firstElementChild).top) return false;
+                    if (view === 'grid' && innerWidth === 1440 && bounds(grid.lastElementChild).top !== bounds(grid.firstElementChild).top) return false;
+                }
+            }
+            return document.documentElement.scrollWidth <= innerWidth;
+        })()`);
         console.log("Feature choices, wrapping and hit targets passed at", width);
     }
     await page("Emulation.setDeviceMetricsOverride", { width: 320, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -224,8 +246,11 @@ try {
         await page("Page.navigate", { url: album });
         await expect(images + ".length === 9 && " + images + ".every(img => img.complete && img.naturalWidth > 0)");
         await expect("document.documentElement.scrollWidth <= innerWidth && document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth");
-        await expect(images + ".every(img => getComputedStyle(img).objectFit === 'contain')");
+        await evaluate("document.querySelector('.fourcms-image-views [data-view=grid]').click()");
+        await expect(images + ".every(img => getComputedStyle(img).objectFit === 'cover')");
         await expect("getComputedStyle(document.querySelector('.fourcms-category-images .fourcms-gallery-grid')).gridTemplateColumns.split(' ').length >= 2");
+        await evaluate("document.querySelector('.fourcms-image-views [data-view=full]').click()");
+        await expect(images + ".every(img => getComputedStyle(img).objectFit === 'contain')");
         const entries = images + ".map(img => [new URL(img.src).pathname.split('/').pop(), img.alt])";
         const firstPage = await evaluate(entries);
         if (process.argv.includes("--discussion")) {
@@ -235,11 +260,13 @@ try {
         await evaluate("document.querySelector('.fourcms-category-pagination [rel=next]').click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '2'");
         await expect(images + ".length === 1 && " + images + "[0].naturalWidth > 0");
+        await expect("!document.querySelector('.fourcms-image-views') && getComputedStyle(" + images + "[0]).objectFit === 'contain'");
         const bothPages = firstPage.concat(await evaluate(entries));
         assert.equal(bothPages.length, Object.keys(expected).length);
         assert.deepEqual(Object.fromEntries(bothPages), expected);
         await evaluate("document.querySelector('.fourcms-category-pagination [rel=prev]').click()");
         await expect("document.querySelector('.fourcms-category-pagination [aria-current]')?.textContent === '1'");
+        await expect("document.querySelector('.fourcms-image-views [data-view=full]')?.getAttribute('aria-pressed') === 'true'");
         console.log("Ten distinct album previews across two pages at", width);
 
         // Open an interior image and follow its next link back through the previous preview.
@@ -361,10 +388,40 @@ try {
     await expect(scheme + " === 'dark'");
     console.log("A regular gallery visit restores the saved palette for standalone pages");
 
+    // The selected view and keyboard focus must remain separately visible.
+    await page("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+    await page("Page.navigate", { url: home });
+    await expect("document.querySelector('.fourcms-image-views button')");
+    await evaluate("document.querySelector('.fourcms-gallery-section-heading a').focus()");
+    for (const type of ["keyDown", "keyUp"]) {
+        await page("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    }
+    await expect("document.activeElement.matches('.fourcms-image-views [data-view=grid]:focus-visible')");
+    for (const type of ["keyDown", "keyUp"]) {
+        await page("Input.dispatchKeyEvent", { type, key: " ", code: "Space", windowsVirtualKeyCode: 32 });
+    }
+    await expect(`document.activeElement.getAttribute('aria-pressed') === 'true'
+        && parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 2
+        && parseFloat(getComputedStyle(document.activeElement).borderWidth) >= 2`);
+    await page("Emulation.setEmulatedMedia", { features: [] });
+    await evaluate("document.querySelectorAll('.fourcms-gallery-section-heading a')[1].click()");
+    await expect("document.querySelector('.fourcms-search-title [data-view=grid]')?.getAttribute('aria-pressed') === 'true'");
+    await evaluate("document.querySelector('.fourcms-search-title [data-view=full]').click()");
+    await expect("document.querySelector('.fourcms-search-matches .fourcms-gallery-image-author').offsetWidth > 0");
+    console.log("Keyboard selection, forced colours and search view persistence passed");
+
     // Give two leaves the same name in this disposable document before enhancement.
     await page("Page.enable");
     const fixture = await page("Page.addScriptToEvaluateOnNewDocument", { source: `
         document.addEventListener('DOMContentLoaded', () => {
+            // Exercise saved-image actions without touching a real account.
+            const box = document.createElement('section');
+            box.className = 'fourcms-gallery-lightbox-page';
+            box.innerHTML = '<div class="fourcms-lightbox-toolbar"></div><div class="fourcms-lightbox-images"></div>';
+            const grid = document.querySelector('.fourcms-gallery-grid').cloneNode(true);
+            grid.querySelector('.fourcms-gallery-image-actions').innerHTML = '<button type="button">Aus der Lightbox entfernen</button>';
+            box.lastElementChild.append(grid);
+            document.querySelector('main').append(box);
             for (const a of document.querySelectorAll('.fourcms-gallery-category-tree a')) {
                 if (['Nahverkehr', 'Passstraßen'].includes(a.textContent)) a.textContent = 'Studien';
             }
@@ -382,6 +439,21 @@ try {
         return links.length === 2 && links[0].href !== links[1].href
             && links.map(a => a.querySelector('small').textContent).join('|') === 'Stadt und Wege|Stadt und Wege › Fernwege';
     })()`);
+    for (const width of [320, 1440]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
+        await expect(`(() => {
+            const box = document.querySelector('.fourcms-gallery-lightbox-page');
+            const action = box.querySelector('.fourcms-gallery-image-actions button');
+            const buttons = box.querySelectorAll('.fourcms-image-views button');
+            if (buttons.length !== 2) return false;
+            for (const button of buttons) {
+                button.click();
+                const rect = action.getBoundingClientRect();
+                if (!rect.width || rect.right > innerWidth || action.scrollWidth > action.clientWidth + 1) return false;
+            }
+            return true;
+        })()`);
+    }
     console.log("Identically named albums retain distinct paths and destinations");
 
     await page("Network.enable");
@@ -393,6 +465,8 @@ try {
         await expect(scheme + " === " + JSON.stringify(os));
     }
     await expect("document.querySelector('.fourcms-album-filter').hidden && document.querySelector('.fourcms-gallery-category-tree a')");
+    await expect("!document.querySelector('.fourcms-image-views') && document.querySelector('.fourcms-gallery-image-author').offsetWidth > 0");
+    await expect("getComputedStyle(document.querySelector('.fourcms-gallery-image-frame img')).objectFit === 'contain'");
     console.log("Gallery follows system changes and retains category links without its script");
 
     // The chart must work with just the server markup. Exercise sparse albums

@@ -183,6 +183,59 @@
         else image.addEventListener("load", paint, { once: true });
     }
 
+    function enableImageViews() {
+        const template = document.querySelector("#fourcms-image-views");
+        if (!template?.content) return;
+        const grids = [];
+        const switches = [];
+        const key = "fourcms.gallery.imageView";
+        function show(view) {
+            for (const grid of grids) grid.dataset.view = view;
+            for (const button of switches) {
+                button.setAttribute("aria-pressed", String(button.dataset.view === view));
+            }
+        }
+        for (const grid of document.querySelectorAll(".fourcms-gallery-grid")) {
+            if (!grid.querySelector(".fourcms-gallery-image-card")) continue;
+            // A lone album image already has a dedicated, uncropped presentation.
+            if (grid.closest(".fourcms-category-images") && grid.children.length === 1) continue;
+            const section = grid.closest(".fourcms-gallery-section, .fourcms-gallery-search-page, .fourcms-gallery-lightbox-page");
+            const heading = section?.querySelector(".fourcms-gallery-section-heading, .fourcms-category-image-heading, .fourcms-search-title, .fourcms-lightbox-toolbar");
+            if (!heading) continue;
+            const control = template.content.firstElementChild.cloneNode(true);
+            for (const button of control.querySelectorAll("button")) {
+                switches.push(button);
+                button.addEventListener("click", () => {
+                    // Changing both home shelves can move the second switch.
+                    const top = button.getBoundingClientRect().top;
+                    show(button.dataset.view);
+                    window.scrollBy(0, button.getBoundingClientRect().top - top);
+                    try {
+                        sessionStorage.setItem(key, button.dataset.view);
+                    } catch {
+                        // The current page still works with storage disabled.
+                    }
+                });
+            }
+            grids.push(grid);
+            const pageSize = heading.querySelector(":scope > .fourcms-gallery-browse-form");
+            if (pageSize && !heading.matches(".fourcms-lightbox-toolbar")) pageSize.before(control);
+            else heading.append(control);
+        }
+        if (!grids.length) return;
+        function restore() {
+            try {
+                show(sessionStorage.getItem(key) === "full" ? "full" : "grid");
+            } catch {
+                show(grids[0].dataset.view || "grid");
+            }
+        }
+        restore();
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) restore();
+        });
+    }
+
     function enablePreview() {
         const stage = document.querySelector(".fourcms-feature-stage");
         const options = document.querySelector("#fourcms-feature-options");
@@ -346,5 +399,6 @@
             refresh.addEventListener("click", () => window.new_captcha_image());
         }
         enablePreview();
+        enableImageViews();
     });
 })();
