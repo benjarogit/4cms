@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Mehr Platz für Bilder in kleinen Kategorien
+
+`b284c15`
+
+Die Galerie passt das Raster an die Anzahl der Bilder auf der aktuellen Seite an. Ein einzelnes Werk erhält eine große, unbeschnittene Vorschau. Titel und Aktionen stehen auf breiten Bildschirmen daneben und auf schmalen darunter. Zwei bis vier Bilder nutzen die verfügbaren Spalten. Vier Bilder bilden auf Tablets zwei gleichmäßige Reihen. Das Zufallsbild bleibt als kleinere Empfehlung erreichbar. Das gilt auch für die letzte Seite einer umfangreichen Kategorie.
+
+Das Update ersetzt das bekannte Galerie-Stylesheet im Set `default_960px`. Eigene CSS-Anpassungen vorher sichern und abgleichen. Datenbank, Rechte, Bilddateien und Seitenauswahl bleiben unverändert.
+
+30 Layoutfälle in Chromium prüfen unter anderem lange Titel und Aktionen. 72 Aufrufe der lokalen Demo in Chromium und Firefox deckten Hell und Dunkel bei 320, 768 und 1440 Pixeln ab, einschließlich Unterkategorien, leerer Kategorie und Folgeseite. Integration und Rücknahme bestanden den CLI-Test.
+
 ### Vorlagen finden und Änderungen vor dem Speichern prüfen
 
 `7095a90`

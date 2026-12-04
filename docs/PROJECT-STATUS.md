@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Give artwork more space in small categories · `b284c15` · Chromium / Firefox · `.local/evidence/albums-{layout,live,cli,distribution}.txt`
+
 - Find templates and check changes before saving · `7095a90` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/templates-{rw,ro}{84,85,86}-3.txt`, `templates-{text,browser,cross,gtk,inventory,cli,distribution}.txt`
 
 - Preview statistics changes before applying them · `7f17611` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/stats-{release84,release85,release86,repeat,cli,distribution}.txt` · `.local/evidence/stats-{form,review}-{320,1100}.png`

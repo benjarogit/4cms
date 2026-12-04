@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Give artwork more space in small categories · `b284c15` · Chromium / Firefox · `.local/evidence/albums-{layout,live,cli,distribution}.txt`
+
+Run `python3 -B dev/tests/category_layout.py` against the shipped CSS. Demo category 3 has children and category 10 has one image on page 2. Only CSS changed at runtime. The PHP matrix was not repeated for this step.
+
 Find templates and check changes before saving · `7095a90` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/templates-{rw,ro}{84,85,86}-3.txt`, `templates-{text,browser,cross,gtk,inventory,cli,distribution}.txt`
 
 All 195 local template sources decoded across three sets. Keep the demo read-only. Repeat write and conflict checks only on disposable fixtures. Firefox keyboard activation passed. System WebKitGTK passed after the bundled browser lacked ICU 74. Check Safari on a device. See [operator guidance](INTEGRATION.md) before updating edited files.

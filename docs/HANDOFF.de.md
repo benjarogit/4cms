@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Mehr Platz für Bilder in kleinen Kategorien · `b284c15` · Chromium / Firefox · `.local/evidence/albums-{layout,live,cli,distribution}.txt`
+
+Mit `python3 -B dev/tests/category_layout.py` das ausgelieferte CSS prüfen. Die Demo zeigt unter Kategorie 3 Unterkategorien und unter Kategorie 10 auf Seite 2 ein Einzelbild. Nur CSS geändert. Die PHP-Matrix wurde für diesen Schritt nicht wiederholt.
+
 Vorlagen finden und Änderungen vor dem Speichern prüfen · `7095a90` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/templates-{rw,ro}{84,85,86}-3.txt`, `templates-{text,browser,cross,gtk,inventory,cli,distribution}.txt`
 
 Alle 195 lokalen Vorlagendateien aus drei Sets ließen sich lesen. Die Demo bleibt schreibgeschützt. Schreib- und Konflikttests nur mit Wegwerfdaten wiederholen. Firefox bestand den Tastaturtest. Das installierte WebKitGTK bestand den Vergleich, nachdem dem mitgelieferten Browser ICU 74 fehlte. Safari auf einem Gerät prüfen. Vor Updates angepasster Dateien die [Betriebshinweise](INTEGRATION.de.md) beachten.

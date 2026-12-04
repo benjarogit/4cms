@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Give artwork more space in small categories
+
+`b284c15`
+
+The grid adapts to the number of images on the current page. A single work gets a large uncropped preview with its title and actions alongside on wide screens and underneath on narrow screens. Two to four works use the available columns. Four form two balanced rows on tablets. The random image remains available as a smaller suggestion. This also applies to the last page of a larger category.
+
+The update replaces the recognized gallery stylesheet in the `default_960px` set. Back up and reconcile local CSS edits first. Database, permissions, media files and pagination are unchanged.
+
+Thirty Chromium layout cases exercise long titles and actions. Across 72 local demo page loads, Chromium and Firefox covered light and dark at 320, 768 and 1440 pixels, including subcategories, an empty category and a subsequent page. CLI integration and rollback passed.
+
 ### Find templates and check changes before saving
 
 `7095a90`
