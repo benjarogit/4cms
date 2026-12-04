@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Mediendetails und Vorschaubilder vor der Wiedergabe
+
+`f8729c3` · `e60a9fd`
+
+- Auf breiten Seiten stehen Titel, Kommentarlink, erlaubte Aktionen und Angaben zum Medium neben der Ansicht. Auf schmalen Seiten folgen unter dem Titel zuerst das Medium und seine Nachbarn, danach die Aktionen und Details. Die Überschrift des Informationsbereichs bleibt für Bildschirmleser erhalten. Ohne Kommentarbereich nutzt der weitere Medienvorschlag auf breiten Seiten beide Spalten.
+- Die Detailseite zeigt bei WAV, AIF und AU die lokale Vorschau über den Bedienelementen. Bei MOV, AVI und MPG dient sie als Standbild vor dem Start. Das funktioniert ohne Galerieskript. Fehlt eine geeignete lokale Vorschau, bleibt bei Audio das Dateisymbol erhalten und Video verwendet die Browserdarstellung. Der Player startet weiterhin auf Wunsch. Es entstehen keine zusätzlichen Mediendateien. Eine beschädigte Datei kann im Browser weiterhin ausfallen. Die Galerie prüft Pfad und Endung und verzichtet auf das Dekodieren bei jedem Aufruf.
+- Die Galerie prüft die vorhandene Vorschau des geöffneten Eintrags. Ein optionaler Parameter erhält bestehende Aufrufe der Medienfunktion. Sichtbarkeit, Downloadrechte, erlaubte Dateitypen und Datenbankschema bleiben unverändert. Eigene Anpassungen an der Funktion und den Vorlagen vorab in der Vorschau vergleichen.
+- Vor dem Aktualisieren Dateien und Datenbank sichern. Die gemeinsame PHP-Datei, die Detailvorlage, die sechs Medienvorlagen und das Galerie-CSS für `default_960px` zusammen aktualisieren. Vorlagen-, PHP- und Browser-Caches erneuern. Ein gemischter Stand kann leere Vorschauen liefern.
+- Chromium und Firefox prüften ein Bild, Audio und zwei Videoausrichtungen bei sechs Breiten in Hell und Dunkel. Die Tastaturprüfung ohne Galerieskript umfasste 390 und 1440 Pixel. Chromium prüfte außerdem lange Texte und den Layoutwechsel bei 927 und 928 Pixeln ohne Kommentare und Aktionen. Die Galerieprüfungen bestanden separat mit PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Sie decken fehlende Vorschaudateien, Leerzeichen in Dateinamen und eingeschränkte Aktionen ab.
+- Sieben bekannte Ausgangsstände der gemeinsamen PHP-Datei führen zum gleichen Ergebnis. Paketprüfung, Rücknahme und Wiederherstellung auf einem neuen Datenbankserver bestanden. Tests mit echten Mobilgeräten und Bildschirmlesern, weitere Codecs und die Rechteprüfung vor der Veröffentlichung bleiben offen.
+
 ### Alben und Unterkategorien direkt öffnen
 
 `d072571`

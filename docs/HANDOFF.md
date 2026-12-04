@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Media details and artwork before playback · `f8729c3` · `e60a9fd` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · `.local/evidence/poster-{run1-84,run1-85,run1-86,nav,cross,key,cli,upgrade}.txt`
+
+Details reuse existing local previews. No new upload types. Check devices, screen readers, codecs and rights before release. The wider gallery and administration redesign remains open.
+
 Open albums and nested categories directly · `d072571` · `.local/evidence/tiles-{cross2,nav,skip,cli,upgrade}.txt`
 
 This changes the shared album template and gallery CSS. No new PHP code or server matrix run. The last separate checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover media playback. Detail pages and administration still need separate design work.

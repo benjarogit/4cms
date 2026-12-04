@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Media details and artwork before playback
+
+`f8729c3` · `e60a9fd`
+
+- Wide pages place the title, discussion link, permitted actions and facts beside the viewer. Narrow pages show the title, media and adjacent items before actions and details. The information heading remains available to screen readers. When comments are absent, the related suggestion uses both columns on wide screens.
+- WAV, AIF and AU details display local artwork above the controls. MOV, AVI and MPG use it as a poster before playback. This works without gallery scripts. If a suitable local preview is missing, audio retains the file icon and video uses the browser default. Playback still starts on request. No extra media files are generated. A damaged file can still fail in the browser because the gallery checks the path and extension without decoding it on each request.
+- The gallery checks the current item's existing preview. An optional parameter preserves existing media function calls. Visibility, download grants, allowed extensions and the database schema stay unchanged. Preview conflicts with custom function and template edits before updating.
+- Back up files and database. Update the shared PHP file together with the detail template, six media templates and gallery CSS for `default_960px`. Refresh template, PHP and browser caches. Mixed versions can produce empty previews.
+- Chromium and Firefox covered an image, audio and both video orientations at six widths in light and dark modes. Keyboard checks without gallery scripts covered 390 and 1440 pixels. Chromium also checked long text and the layout change at 927 and 928 pixels without comments or actions. Gallery tests passed separately on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. They cover missing previews, spaces in filenames and restricted actions.
+- Seven known versions of the shared PHP file converge on the same result. Package verification, rollback and recovery on a new database server passed. Physical devices, screen readers, additional codecs and distribution rights still need review before release.
+
 ### Open albums and nested categories directly
 
 `d072571`
