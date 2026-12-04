@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Gallery search with direct category matches
+
+`1c38414`
+
+- The magnifier opens a dialog and focuses the search field. Escape, the close button and a click outside dismiss it. Reopening on the same page retains the query. Advanced search remains directly accessible.
+- Typing suggests up to five matching categories with their parent paths. Exact names come first. When more match, the dialog shows both the displayed and total counts. Typing “strasse” also matches “Straße”. Suggestions reuse the links visible in the category menu without sending requests as you type. Enter submits the regular media search.
+- The expandable search remains available without scripting or dialog support. New labels cover English, German and Spanish.
+- Back up and preview local conflicts before updating. Deploy gallery styles and script together and refresh cached assets. Database, search index and permissions are unchanged.
+- Chromium and Firefox passed search at 320, 390, 768 and 1440 pixels in light and dark modes and without scripts at 320 pixels. Chromium also covered keyboard use, focus transitions, nested paths, hidden categories and the suggestion limit. Integration and rollback passed. Screen reader and physical mobile checks and distribution approval remain open.
+
 ### Play audio and video on gallery detail pages
 
 `424609b`

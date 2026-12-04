@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery search with direct category matches · `1c38414` · `.local/evidence/search-{nav4,cross3,cli,distribution}.txt`
+
 - Play audio and video on gallery detail pages · `424609b` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · 324 payload files · `.local/evidence/playback-{run3-84,run3-85,run3-86,cross2,nav,distribution,upgrade2}.txt`
 
 - Home slideshow prototype · `692a367` · `.local/evidence/showcase-{nav2,cross3,category}.txt`

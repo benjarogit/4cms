@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Galeriesuche mit direkten Kategorietreffern · `1c38414` · `.local/evidence/search-{nav4,cross3,cli,distribution}.txt`
+
+Nur Galerie-CSS und JavaScript ändern sich in der Installation. Keine neue PHP-Matrix für diesen Schritt. Die letzten getrennten Serverprüfungen mit PHP 8.4.28, 8.5.13 und 8.6.0 betreffen die Medienwiedergabe. Auf kleinen Geräten die Bildschirmtastatur und lange Kategoriepfade prüfen.
+
 Ton und Video direkt in der Galerie abspielen · `424609b`
 
 PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · 324 Paketdateien · `.local/evidence/playback-{run3-84,run3-85,run3-86,cross2,nav,distribution,upgrade2}.txt`

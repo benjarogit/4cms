@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Galeriesuche mit direkten Kategorietreffern
+
+`1c38414`
+
+- Die Lupe öffnet einen Dialog und setzt den Fokus ins Suchfeld. Escape, Schließen und ein Klick neben den Dialog schließen ihn. Die Eingabe bleibt beim erneuten Öffnen auf derselben Seite erhalten. Die erweiterte Suche ist direkt erreichbar.
+- Während der Eingabe erscheinen bis zu fünf passende Kategorien mit ihrem übergeordneten Pfad. Exakte Namen stehen zuerst. Bei mehr Treffern zeigt der Dialog die sichtbare und die gesamte Anzahl. Auch „strasse“ findet „Straße“. Der Dialog nutzt dieselben sichtbaren Links wie das Kategorienmenü. Beim Tippen sendet er keine Suchanfragen. Enter startet die reguläre Mediensuche.
+- Ohne Skript oder Dialogunterstützung bleibt die aufklappbare Suche erhalten. Die neuen Beschriftungen liegen auf Deutsch, Englisch und Spanisch vor.
+- Vor dem Update sichern und eigene Änderungen in der Vorschau prüfen. Galeriestile und Skript gemeinsam aktualisieren und zwischengespeicherte Dateien erneuern. Keine Änderung an Datenbank, Suchindex oder Berechtigungen.
+- Chromium und Firefox bestanden die Suche bei 320, 390, 768 und 1440 Pixeln in Hell und Dunkel sowie ohne Skript bei 320 Pixeln. Chromium prüfte zusätzlich Tastatur, Fokuswechsel, verschachtelte Pfade, ausgeblendete Kategorien und die Treffergrenze. Integration und Rücknahme bestanden. Prüfungen mit Bildschirmlesern und echten Mobilgeräten sowie die Freigabe zur Weitergabe stehen aus.
+
 ### Ton und Video direkt in der Galerie abspielen
 
 `424609b`
