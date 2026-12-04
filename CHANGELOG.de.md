@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vollständige Pfade im Auswahlfeld für Alben anzeigen
+
+Das native Feld **Kategorie wählen** zeigt jedes erreichbare Album mit seinen Oberkategorien. Damit lassen sich gleichnamige Alben auf der Startseite und in den Albumwerkzeugen unterscheiden. Auf einer Albumseite bleibt das aktuelle Album vorausgewählt. Das Öffnen setzt eine gültige Auswahl voraus und behält die gewählte Sprache bei. Gibt es keine erreichbaren Alben, entfällt das Auswahlfeld. Gemeinsamen Galeriekontext und Auswahlvorlage zusammen aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Albumtreffer mit den Pfeiltasten durchgehen
 
 Im Kategoriemenü und in der Schnellsuche führt Pfeil nach unten vom Suchfeld zum ersten Albumtreffer. Die Pfeiltasten wechseln zwischen Treffern. Pfeil nach oben führt vom ersten Treffer zurück ins Suchfeld. Der übergeordnete Pfad macht gleichnamige Alben unterscheidbar. Enter öffnet das gewählte Album. Enter im Eingabefeld der Schnellsuche führt weiterhin zur vollständigen Suche. Das gemeinsame Galerieskript aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

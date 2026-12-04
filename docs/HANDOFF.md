@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Native album choice with full paths
+
+The gallery tree generates the options during the same permission-filtered walk. Each option retains the stable category ID and includes the ancestor path. The current category selection follows the existing page context. Native required-field validation stops a blank submission. The form transports the same GET route, language and session context. Existing legacy templates retain their own dropdown. Evidence under `.local/evidence/album-jump-paths-*`.
+
 Keyboard navigation in album matches
 
 Both gallery result lists move focus between the input and existing native links. The matcher and displayed ancestor paths continue to use entries from the permission-filtered category tree. The menu clears its filter on Escape. The quick search dialog closes on Escape and retains its full-search submit path. Evidence under `.local/evidence/album-result-keys-*`.

@@ -1,6 +1,6 @@
 {
   "path": "includes/fourcms-gallery-context.php",
-  "after": "b356f04894f30c33189fa97f51d84c9be7baf4547dce1433909dd801408383e5",
+  "after": "e189dfa5db6b0fb40fced87c6e0d26f8c182357dc795c4200e88c9c151b197bb",
   "source": "fourcms-gallery-context.php",
   "replaceInputs": [
     "02f6bee030cb250a4582e21b1d57602ee1e1b416fede337cfd0441297d20a75f",
@@ -49,7 +49,8 @@
     "982b1c09bcd1de8e18fa66a0ad6dd219a790a55fdb52b1d12d2a4e55085eff1d",
     "02be045dc85ba012aef5fc4ed367a89dd975b7695d7d2041715ebbeea88112c7",
     "630c7bedd3c8c5716a698755d5ba1924d5370bb2942d5d7a29446e0d3977e8e7",
-    "5e7837f95f87d0f0adf03a3a466c1fcbc24b4a1206ff2d2fa987a5629bb7c205"
+    "5e7837f95f87d0f0adf03a3a466c1fcbc24b4a1206ff2d2fa987a5629bb7c205",
+    "b356f04894f30c33189fa97f51d84c9be7baf4547dce1433909dd801408383e5"
   ],
   "createIfMissing": true
 }

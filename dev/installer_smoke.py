@@ -2566,8 +2566,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and empty.count('id="fourcms-gallery-search"') == 1
             and 'class="fourcms-gallery-search"' not in empty[header.end():],
             "The public quick search was missing from the header or duplicated in the page body.")
-    require('class="fourcms-gallery-category-nav"' not in header[0] and 'fourcms-footer-directory' not in empty,
-            "The empty gallery offered a category menu without any links.")
+    require('class="fourcms-gallery-category-nav"' not in header[0] and 'fourcms-footer-directory' not in empty
+            and 'name="jumpbox"' not in empty, "The empty gallery offered category navigation without any destinations.")
     style_status, style, _ = request("/templates/default_960px/fourcms-gallery.css")
     require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
             "The compiled local Flowbite and Tailwind stylesheet did not load.")
@@ -2599,6 +2599,12 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'Outer bay' in category_header and 'Hidden inlet' not in category_header
             and 'Behind closed inlet' not in category_header,
             "Category filtering needs the visible tree only and must stay hidden without scripts.")
+    home_jump = re.search(r'<form [^>]*name="jumpbox"[^>]*>.*?</form>', restricted, re.DOTALL)
+    require(home_jump and '<select name="cat_id" class="categoryselect" required>' in home_jump[0]
+            and '<option value="">Select category</option>' in home_jump[0]
+            and '<option value="1818">Coastal studies › Empty inlet › Outer bay</option>' in home_jump[0]
+            and all(name not in home_jump[0] for name in ('Hidden inlet', 'Behind closed inlet')),
+            "The native category choice lost the visible hierarchy, its empty state or permission scope.")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date,image_allow_comments,image_comments) VALUES "
           "(1811,1811,'Harbour & light','Synthetic gallery fixture','coastal',1,'harbour.png','harbour.png',1700000010,1,1),"
@@ -2917,6 +2923,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     jump = re.search(r'<form [^>]*name="jumpbox"[^>]*>.*?</form>', choices, re.DOTALL)
     page_size = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', choices, re.DOTALL)
     require(jump and page_size and 'name="l" value="spanish"' in jump[0] and '<label>' in jump[0]
+            and '<option value="1811" selected>Coastal studies</option>' in jump[0]
             and '<label>' in page_size[0] and '<option value="1"' in page_size[0],
             "The category navigation forms lost their labels, locale or page-size choice.")
     token = FormValue("__csrf", page_size[0]).value

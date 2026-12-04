@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Native album choice · Chromium and Firefox verify the two Küstenlicht destinations, visible path labels, empty selection validation, explicit submission and preserved locale at 320 pixels in German and 1280 pixels in Spanish with scripts disabled. The gallery fixture on PHP 8.4.28, 8.5.13 and 8.6.0 verifies path labels, current selection, the empty catalogue and excluded restricted branches. Evidence under `.local/evidence/album-jump-paths-*`.
+
 - Album result keyboard navigation · Chromium and Firefox verify duplicate album paths, movement between matches and the input, activation of the nested album, focus after closing the quick-search dialog and full-search submission at 320 and 1280 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 run the gallery fixture for category visibility and search. Evidence under `.local/evidence/album-result-keys-*`.
 
 - Return from the discussion to the media · Chromium and Firefox verify the round trip, title focus and browser history without JavaScript at 320 pixels in dark German and 1280 pixels in light English. Both verify the Spanish return after opening the comment section directly. The gallery fixture on PHP 8.4.28, 8.5.13 and 8.6.0 checks the visible discussion, both anchor destinations and the hidden discussion after permissions change. Evidence under `.local/evidence/discussion-return-*`.

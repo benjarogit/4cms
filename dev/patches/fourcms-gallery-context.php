@@ -421,7 +421,7 @@ $site_template->register_vars(match ($config['language_dir'] ?? '') {
     ],
 });
 
-function fourcmsGalleryCategoryNavigation(array $categories, array $children, int $current, callable $categoryUrl, string $openLabel, string $moreLabel): array
+function fourcmsGalleryCategoryNavigation(array $categories, array $children, int $current, int $selected, callable $categoryUrl, string $openLabel, string $moreLabel): array
 {
     $currentTrail = [];
     for ($id = $current; isset($categories[$id]) && !isset($currentTrail[$id]); $id = (int) $categories[$id]['cat_parent_id']) {
@@ -435,7 +435,11 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
     $groups = array_fill_keys([0, $current, $parentId], []);
     $headings = [];
     $visited = [];
-    $branch = static function (int $parent) use (&$branch, &$visited, &$groups, &$headings, $children, $categories, $current, $currentTrail, $categoryUrl, $openLabel, $escape): string {
+    $options = [];
+    $branch = static function (int $parent, string $parentPath) use (
+        &$branch, &$visited, &$groups, &$headings, &$options, $children, $categories,
+        $current, $selected, $currentTrail, $categoryUrl, $openLabel, $escape
+    ): string {
         $items = '';
         foreach ($children[$parent] ?? [] as $child) {
             $id = (int) $child;
@@ -447,13 +451,15 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
             $href = $escape($categoryUrl($id));
             $active = $id === $current ? ' aria-current="page"' : '';
             $link = '<a href="' . $href . '"' . $active . '>' . $name . '</a>';
+            $path = $parentPath === '' ? $name : $parentPath . ' › ' . $name;
+            $options[] = '<option value="' . $id . '"' . ($id === $selected ? ' selected' : '') . '>' . $path . '</option>';
             if (isset($groups[$parent])) {
                 $groups[$parent][$id] = '<li>' . $link . '</li>';
             }
             if (isset($groups[$id])) {
                 $headings[$id] = $id === $current ? $name : $link;
             }
-            $nested = $branch($id);
+            $nested = $branch($id, $path);
             if ($nested === '') {
                 $items .= '<li>' . $link . '</li>';
                 continue;
@@ -468,7 +474,7 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
         return $items;
     };
 
-    $items = $branch(0);
+    $items = $branch(0, '');
     $list = static function (array $links) use ($moreLabel, $escape, $current): string {
         if (!$links) {
             return '';
@@ -496,6 +502,7 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
     }
     return [
         'fourcms_gallery_category_navigation' => $items === '' ? '' : '<ul class="fourcms-gallery-category-tree">' . $items . '</ul>',
+        'fourcms_gallery_category_options' => implode('', $options),
         'fourcms_footer_roots' => $list($groups[0]),
         'fourcms_footer_nearby' => $nearby,
     ];
@@ -511,6 +518,7 @@ $site_template->register_vars(fourcmsGalleryCategoryNavigation(
     $cat_cache ?? [],
     $cat_parent_cache ?? [],
     $galleryCurrentAlbum,
+    (int) ($cat_id ?? 0),
     static fn (int $id): string => $site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id),
     $galleryOpenAlbum,
     match ($config['language_dir'] ?? '') {
@@ -701,6 +709,7 @@ if ($site_sess->mode === 'get') {
 }
 $site_template->register_vars([
     'fourcms_gallery_category_select' => $lang['select_category'],
+    'fourcms_gallery_category_param' => URL_CAT_ID,
     'fourcms_gallery_category_query_fields' => $galleryQuery,
 ]);
 unset($galleryCategoryLabels, $galleryKey, $galleryLabel, $galleryQuery);

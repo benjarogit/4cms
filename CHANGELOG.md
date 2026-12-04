@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the full path in the album chooser
+
+The native **Select category** field shows every available album with its ancestor path. This distinguishes identically named albums on the home page and in the album tools. The current album stays selected on its own page. Opening requires a selected album and keeps the selected language. The chooser is hidden when there are no available albums. Apply the shared gallery context and chooser template together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Move through album matches with the keyboard
 
 In the catalogue menu and quick search, Down moves from the search field to the first album match. Up and Down move between results, and Up from the first returns to the field. Each match retains its parent path, so albums with the same name can be told apart. Enter on a result opens that album. Enter in the quick-search field still runs a full search. Update the shared gallery script. [Validation](docs/PROJECT-STATUS.md)

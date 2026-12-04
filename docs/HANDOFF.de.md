@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Native Albumauswahl mit vollständigen Pfaden
+
+Der Galeriebaum erstellt die Auswahloptionen im selben Durchlauf nach Berechtigungen. Jede Option enthält die unveränderte Kategorie-ID und den Pfad über die Oberkategorien. Die aktuelle Auswahl folgt dem Seitenkontext. Die native Pflichtfeldprüfung verhindert das Absenden einer leeren Auswahl. Das Formular verwendet dieselbe GET-Route und erhält den Sprach- und Sitzungskontext. Bestehende klassische Vorlagen behalten ihre eigene Auswahl. Nachweise unter `.local/evidence/album-jump-paths-*`.
+
 Tastaturbedienung der Albumtreffer
 
 Beide Trefferlisten setzen den Fokus zwischen dem Eingabefeld und den vorhandenen Links. Die Suche und die angezeigten Elternpfade nutzen weiterhin die Einträge aus dem nach Berechtigungen gefilterten Kategoriebaum. Escape leert den Filter im Menü. In der Schnellsuche schließt Escape den Dialog. Die vollständige Suche bleibt über das Eingabefeld erreichbar. Nachweise unter `.local/evidence/album-result-keys-*`.
