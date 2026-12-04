@@ -1,8 +1,9 @@
 {
   "path": "templates/default_960px/media/avi.html",
-  "after": "1428c31b55604bb176109c76073e7a739cc89717e96c6de6987c8def84d62157",
+  "after": "fe318b85147668794872b975990400fd94313168adb5c4cd693045729289aff6",
   "source": "fourcms-gallery-video.html",
   "replaceInputs": [
-    "efb5b55d7e416c0313456cde0f65054078ba130a285b81da7f4c7df1cdbd4f55"
+    "efb5b55d7e416c0313456cde0f65054078ba130a285b81da7f4c7df1cdbd4f55",
+    "1428c31b55604bb176109c76073e7a739cc89717e96c6de6987c8def84d62157"
   ]
 }

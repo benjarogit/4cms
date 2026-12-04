@@ -1,5 +1,5 @@
 <div class="fourcms-playback">
-  <video controls controlslist="nodownload" preload="none" playsinline src="{fourcms_playback_src}" aria-label="{fourcms_playback_title}">
+  <video controls controlslist="nodownload" preload="none" playsinline {if fourcms_playback_poster}poster="{fourcms_playback_poster}" {endif fourcms_playback_poster}src="{fourcms_playback_src}" aria-label="{fourcms_playback_title}">
     {fourcms_playback_unavailable}
   </video>
   <p role="status" data-playback-error="{fourcms_playback_unavailable}"></p>

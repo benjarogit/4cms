@@ -1,5 +1,6 @@
 <div class="fourcms-playback">
-  {media_icon}
+  {if fourcms_playback_poster}<img src="{fourcms_playback_poster}" alt="">{endif fourcms_playback_poster}
+  {ifnot fourcms_playback_poster}{media_icon}{endifnot fourcms_playback_poster}
   <audio controls controlslist="nodownload" preload="none" src="{fourcms_playback_src}" aria-label="{fourcms_playback_title}">
     {fourcms_playback_unavailable}
   </audio>

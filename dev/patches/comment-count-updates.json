@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "d54c475f4ae3c786febe24e2f57ed4b19cede81b0e2bf7928afed674f6c5ac57",
+  "after": "dd2fdd4834bc603300f2784c52262ab0431d08a3cda351c39ecffe11aff39af7",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -121,7 +121,17 @@
       {
         "offset": 23687,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 20807,
+        "length": 0,
+        "text": ", $preview_file = ''"
+      },
+      {
+        "offset": 19027,
+        "length": 0,
+        "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
         "offset": 14581,
@@ -258,7 +268,17 @@
       {
         "offset": 23687,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 20807,
+        "length": 0,
+        "text": ", $preview_file = ''"
+      },
+      {
+        "offset": 19027,
+        "length": 0,
+        "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
         "offset": 14581,
@@ -315,7 +335,17 @@
       {
         "offset": 23687,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 20807,
+        "length": 0,
+        "text": ", $preview_file = ''"
+      },
+      {
+        "offset": 19027,
+        "length": 0,
+        "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
         "offset": 14581,
@@ -362,7 +392,17 @@
       {
         "offset": 24910,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 22030,
+        "length": 0,
+        "text": ", $preview_file = ''"
+      },
+      {
+        "offset": 20250,
+        "length": 0,
+        "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
         "offset": 15169,
@@ -394,14 +434,51 @@
       {
         "offset": 25390,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 22510,
+        "length": 0,
+        "text": ", $preview_file = ''"
+      },
+      {
+        "offset": 20730,
+        "length": 0,
+        "text": ", $image_row['image_thumb_file'] ?? ''"
       }
     ],
     "4c4a893e5a2b38265fe946c696019c2efbb6613d85fcadbc0a98124b42106f33": [
       {
         "offset": 25390,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 22510,
+        "length": 0,
+        "text": ", $preview_file = ''"
+      },
+      {
+        "offset": 20730,
+        "length": 0,
+        "text": ", $image_row['image_thumb_file'] ?? ''"
+      }
+    ],
+    "d54c475f4ae3c786febe24e2f57ed4b19cede81b0e2bf7928afed674f6c5ac57": [
+      {
+        "offset": 26009,
+        "length": 0,
+        "text": "        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n"
+      },
+      {
+        "offset": 22510,
+        "length": 0,
+        "text": ", $preview_file = ''"
+      },
+      {
+        "offset": 20730,
+        "length": 0,
+        "text": ", $image_row['image_thumb_file'] ?? ''"
       }
     ]
   }

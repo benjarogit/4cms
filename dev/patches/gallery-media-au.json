@@ -1,8 +1,9 @@
 {
   "path": "templates/default_960px/media/au.html",
-  "after": "5c298e76d166e6dded56d83ba9e166160ab34a2c76bc7ea2d9bf3cb03e3c95b1",
+  "after": "121c6d581193fa7511c4ed253fdee3eea4a4bbd2495219a6e69acf917f28cd10",
   "source": "fourcms-gallery-audio.html",
   "replaceInputs": [
-    "fa690ed0e574e2f8094001b8a2436a4d2dc6dd3b61e28fb6fd53ec3ab370e638"
+    "fa690ed0e574e2f8094001b8a2436a4d2dc6dd3b61e28fb6fd53ec3ab370e638",
+    "5c298e76d166e6dded56d83ba9e166160ab34a2c76bc7ea2d9bf3cb03e3c95b1"
   ]
 }

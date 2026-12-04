@@ -449,6 +449,9 @@ try {
                 });
                 assert.ok(!reply.exceptionDetails, reply.exceptionDetails?.exception?.description);
             }
+            const cover = file.split(".")[0] + ".jpg";
+            const artwork = width ? player + ".poster" : "document.querySelector('.fourcms-playback img').src";
+            assert.ok((await evaluate(artwork)).endsWith(cover), "Expected the current item's own preview");
             const source = await evaluate(player + ".src");
             await play();
             await expect(player + ".currentTime > 0");
