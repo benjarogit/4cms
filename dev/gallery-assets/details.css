@@ -310,7 +310,7 @@
     border-block-start: 1px solid var(--gallery-rule);
 }
 
-.fourcms-gallery-detail .fourcms-detail-actions a {
+.fourcms-gallery-detail :is(.fourcms-detail-actions a, .fourcms-playback-retry:not([hidden])) {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -325,7 +325,7 @@
     text-decoration: none;
 }
 
-.fourcms-gallery-detail .fourcms-detail-actions a:hover {
+.fourcms-gallery-detail :is(.fourcms-detail-actions a, .fourcms-playback-retry):hover {
     background: var(--gallery-mat);
     color: var(--gallery-ink);
     text-decoration: underline;

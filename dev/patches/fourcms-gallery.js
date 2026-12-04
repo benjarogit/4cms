@@ -659,18 +659,76 @@
             refresh.hidden = false;
             refresh.addEventListener("click", () => window.new_captcha_image());
         }
-        for (const player of document.querySelectorAll(".fourcms-playback :is(audio, video)")) {
-            const status = player.parentElement.querySelector("[data-playback-error]");
-            if (!status) continue;
-            const update = () => {
-                status.textContent = player.error ? status.dataset.playbackError : "";
-            };
-            player.addEventListener("error", update);
-            player.addEventListener("loadstart", update);
-            player.addEventListener("playing", update);
-            update();
-        }
+        enablePlayback();
         enablePreview();
         enableImageViews();
     });
+
+    function enablePlayback() {
+        const [retryLabel, loading, connection, pressPlay] = {
+            de: ["Wiedergabe erneut versuchen", "Die Wiedergabe wird erneut gestartet.",
+                "Die Verbindung wurde während der Wiedergabe unterbrochen.", "Wähle Wiedergabe, um zu starten."],
+            es: ["Reintentar la reproducción", "Se está reiniciando la reproducción.",
+                "La conexión se interrumpió durante la reproducción.", "Pulsa reproducir para empezar."],
+        }[root.lang.split("-")[0]] || ["Try playback again", "Trying to play again.",
+            "The media connection was interrupted.", "Press Play to start."];
+
+        for (const player of document.querySelectorAll(".fourcms-playback :is(audio, video)")) {
+            const status = player.parentElement.querySelector("[data-playback-error]");
+            if (!status) continue;
+
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "fourcms-playback-retry";
+            retry.textContent = retryLabel;
+            retry.hidden = true;
+            status.after(retry);
+
+            let activeRetry = null;
+            const hideRetry = () => {
+                if (document.activeElement === retry) player.focus({ preventScroll: true });
+                retry.hidden = true;
+            };
+            const showError = () => {
+                const error = player.error;
+                if (!error) return;
+                activeRetry = null;
+                if (error.code === MediaError.MEDIA_ERR_ABORTED) {
+                    status.textContent = "";
+                    hideRetry();
+                    return;
+                }
+                status.textContent = error.code === MediaError.MEDIA_ERR_NETWORK ? connection : status.dataset.playbackError;
+                retry.hidden = false;
+            };
+            retry.addEventListener("click", () => {
+                const attempt = {};
+                activeRetry = attempt;
+                hideRetry();
+                status.textContent = loading;
+                player.load();
+                player.play().catch(error => {
+                    if (activeRetry !== attempt) return;
+                    if (player.error) {
+                        showError();
+                    } else {
+                        activeRetry = null;
+                        if (error.name === "NotAllowedError" || error.name === "AbortError") {
+                            status.textContent = error.name === "NotAllowedError" ? pressPlay : "";
+                        } else {
+                            status.textContent = status.dataset.playbackError;
+                            retry.hidden = false;
+                        }
+                    }
+                });
+            });
+            player.addEventListener("error", showError);
+            player.addEventListener("playing", () => {
+                activeRetry = null;
+                status.textContent = "";
+                hideRetry();
+            });
+            showError();
+        }
+    }
 })();

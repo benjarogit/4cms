@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Erneuter Versuch bei nativer Medienwiedergabe
+
+Das Galerieskript bietet nach einem Wiedergabefehler eine weitere Aktion an. Eine vom Browser erkannte Netzwerkunterbrechung erhält einen eigenen Hinweis. Die Aktion lädt die aktuelle Quelle erneut. Verspätete Ergebnisse bleiben dem Versuch zugeordnet, der sie ausgelöst hat. Sobald die Wiedergabe läuft, verschwindet der Hinweis. Die nativen Bedienelemente stehen auch ohne JavaScript zur Verfügung. Beim erneuten Versuch wird weder ein Download-Link ergänzt noch die gespeicherte Quelle geändert. Nachweise unter `.local/evidence/playback-retry-*`.
+
 Medien ohne installierte Vorschau
 
 Die moderne Galerie ermittelt die verfügbare Vorlage vor dem Rendern. Installierte eigene Vorlagen haben Vorrang. Fehlt bei JPEG die eigene Vorlage, nutzt die Galerie JPG. Ist keine Vorlage nutzbar, zeigt die Detailseite die gemeinsame Dateikarte. Alben und hervorgehobene Medien verwenden die vorhandene Darstellung für Vorschaubilder. Die Karte unterscheidet Dateiverfügbarkeit und Vorschau-Einstellungen und zeigt den bereitgestellten Status `allow_download`. Sie lädt dabei nur ein lokales Vorschaubild. Der Download bleibt an die vorhandene Berechtigungsprüfung gebunden. Nachweise unter `.local/evidence/media-detail-fallback-*`.

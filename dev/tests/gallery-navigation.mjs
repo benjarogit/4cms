@@ -660,11 +660,28 @@ try {
                 assert.deepEqual(await evaluate(`[${player}.videoWidth, ${player}.videoHeight]`), [width, height]);
             }
             const error = "document.querySelector('[data-playback-error]').textContent";
-            await evaluate(`${player}.src = 'data:audio/wav,invalid'; ${player}.preload = 'auto'; ${player}.load()`);
-            await expect(error + ".length > 0");
-            await evaluate(`${player}.src = ${JSON.stringify(source)}`);
-            await play();
-            await expect(`${player}.currentTime > 0 && !${error}`);
+            const retry = "document.querySelector('.fourcms-playback-retry')";
+            async function activateRetry() {
+                await evaluate(`${retry}.focus()`);
+                const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+                await page("Input.dispatchKeyEvent", { ...enter, type: "keyDown", text: "\r", unmodifiedText: "\r" });
+                await page("Input.dispatchKeyEvent", { ...enter, type: "keyUp" });
+                await expect(`document.activeElement === ${player}`);
+            }
+            const retrySource = new URL(source);
+            retrySource.searchParams.set("playback_check", index.toString());
+            await page("Network.enable");
+            await page("Network.setBlockedURLs", { urls: [retrySource.href] });
+            try {
+                await evaluate(`${player}.src = ${JSON.stringify(retrySource.href)}; ${player}.preload = 'auto'; ${player}.load()`);
+                await expect(`${error}.length > 0 && !${retry}.hidden`);
+                await activateRetry();
+                await expect(`${player}.error && ${error}.length > 0 && !${retry}.hidden`);
+            } finally {
+                await page("Network.setBlockedURLs", { urls: [] });
+            }
+            await activateRetry();
+            await expect(`${player}.currentTime > 0 && !${error} && ${retry}.hidden`);
         }
         console.log("Audio, landscape and portrait playback, failure and recovery passed.");
     }

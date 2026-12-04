@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Audio und Video nach einem Wiedergabefehler erneut starten
+
+Die moderne Galerie zeigt den Fehler beim Player und bietet einen erneuten Versuch per Tastatur an. Die Aktion lädt dasselbe Medium von Anfang an und setzt den Fokus zurück auf den Player, wenn die Schaltfläche zuvor fokussiert war. Bei einem weiteren Fehler ist die Aktion wieder verfügbar. Wenn der Browser die Wiedergabe erst nach Betätigung seiner Play-Taste zulässt, erklärt das der Hinweis. Versioniertes Galerieskript, Stylesheet und Kopfvorlage gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medienseiten ohne Vorschauvorlage nutzbar halten
 
 Die moderne Galerie zeigt eine Dateikarte, wenn keine nutzbare Vorschau verfügbar ist. Sie zeigt das Format, sofern es als Kurzbezeichnung vorliegt, und unterscheidet eine fehlende Originaldatei, ein deaktiviertes Vorschauformat und ein Format ohne Vorlage. Die Karte nennt dieselbe Download-Verfügbarkeit wie die Download-Aktion. Alben und andere Vorschauansichten greifen bei fehlender Vorlage auf das Vorschaubild oder ein lokales Symbol zurück. Eine installierte eigene Vorlage hat Vorrang. JPEG nutzt die JPG-Vorlage, falls es keine eigene gibt. Gemeinsamen Medienrenderer, Galeriekontext und Dateivorlagen zusammen aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

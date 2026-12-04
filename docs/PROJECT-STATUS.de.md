@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Erneuter Wiedergabeversuch · Chromium prüfte Audio sowie Videos im Hoch- und Querformat mit wiederholt blockierter Anfrage und Wiederaufnahme per Tastatur. Chromium und Firefox prüften bei 390 und 1440 Pixeln Audio, Wartehinweis, eine simulierte Browser-Sperre und die Rückkehr des Fokus. Bei 320 Pixeln prüften beide Browser die nativen Bedienelemente und den Ersatztext ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die serverseitig gerenderten Player, Sprachvarianten und Download-Beschränkungen. Nachweise unter `.local/evidence/playback-retry-*`.
+
 - Fehlende Medienvorlage · PHP 8.4.28, 8.5.13 und 8.6.0 prüften ein reines Dateialbum, fehlende und deaktivierte Vorschauen, fehlende Originale, erlaubte Original- und Alternativdownloads, eine eigene Vorlage, JPEG sowie die bestehende Audio- und Videowiedergabe. Chromium und Firefox prüften gerenderte Dateikarten, den Tastaturzugang zu verfügbaren Downloads und die JPEG-Anzeige bei 320, 390 und 1440 Pixeln. Nachweise unter `.local/evidence/media-detail-fallback-*`.
 
 - Freigabehindernisse und angehaltene Stapel · PHP 8.4.28, 8.5.13 und 8.6.0 prüften fehlende Alben und Dateien, freigabefähige Einträge und einen erzwungenen Schreibfehler mit vorher bestätigten und danach übersprungenen Entscheidungen. Dieselben Tests prüften die öffentliche Upload-Bestätigung und den Galerieaufruf nach der Freigabe. Chromium und Firefox prüften das native Auswahlmenü, den Aufbau und den Textkontrast in gerenderten Testansichten bei 320, 390 und 1440 Pixeln. Lesefehler einzelner Einträge und beim Laden der Warteschlange wurden im Quellcode überprüft. Nachweise unter `.local/evidence/review-readiness-*`.

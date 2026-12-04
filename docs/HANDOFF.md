@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Retry for native media playback
+
+The modern browser script adds a secondary action after a media error. A recognized network interruption gets a specific message. Explicit activation reloads the current source, and late promise results are tied to the retry that initiated them. Actual playback clears the notice. The browser's native controls remain available with scripts disabled. The retry creates no download action and never changes the saved source. Evidence under `.local/evidence/playback-retry-*`.
+
 Media without an installed preview
 
 The modern media view resolves the installed template before parsing it. It keeps installed custom renderers and tries JPG for JPEG if a separate JPEG renderer is absent. If no renderer can be used, detail pages use the common file card, and album and spotlight calls use the existing thumbnail renderer. The card distinguishes file resolution from preview policy and shows the registered `allow_download` state. The file card itself only loads local thumbnail artwork. It neither contacts the original nor relaxes the download check. Evidence under `.local/evidence/media-detail-fallback-*`.

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Playback retry · Chromium verified audio and portrait and landscape video across a repeated blocked request and recovery by keyboard. Chromium and Firefox checked audio, waiting feedback, simulated browser permission rejection and returning focus at 390 and 1440 pixels. At 320 pixels both browsers checked the native controls and fallback with scripts disabled. PHP 8.4.28, 8.5.13 and 8.6.0 verified the server-rendered players, language variants and download restrictions. Evidence under `.local/evidence/playback-retry-*`.
+
 - Missing media renderer · PHP 8.4.28, 8.5.13 and 8.6.0 verified a file-only album, absent and disabled previews, missing originals, authorized original and alternate downloads, a custom renderer, JPEG and existing audio/video playback. Chromium and Firefox checked rendered fallback cards, keyboard access to available downloads and the JPEG viewer at 320, 390 and 1440 pixels. Evidence under `.local/evidence/media-detail-fallback-*`.
 
 - Upload review blockers and stopped batches · PHP 8.4.28, 8.5.13 and 8.6.0 verified missing album and staged files, eligible decisions, and a forced write failure with earlier confirmed and later skipped decisions. The same fixtures verified the public pending receipt and gallery access after approval. Chromium and Firefox checked native selection, layout and text contrast in rendered fixture views at 320, 390 and 1440 pixels. Row and queue read failures were reviewed in code. Evidence under `.local/evidence/review-readiness-*`.
