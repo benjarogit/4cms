@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Identify gallery images before editing or deleting · `f6fff44`
+
+The forms show the image title, album and ID immediately above the editing fields or deletion confirmation. Active images also show an available local thumbnail. Inactive images and records without a local thumbnail retain the identifying text. Comment deletion still displays the comment excerpt. Back up first, update the contributor templates, PHP module and gallery stylesheet together and refresh browser caches.
+
+Chromium and Firefox covered the visible thumbnail and returning to the same image on Cancel at 320, 390 and 1440 pixels in German, English and Spanish, including the narrow layout without scripts. Independent review prompted cases for inactive images and revoked permissions. HTTP checks ran on PHP 8.4.28, 8.5.13 and 8.6.0 with a read-only installation and recovery, plus a writable PHP 8.5.13 run with a real PNG preview. Physical touch devices and screen readers still need verification.
+
 ### Gallery search criteria and a fresh search · `3c9b397`
 
 The summary names the chosen field and word matching mode when relevant. The form labels the two choices At least one word and All words. The hint explains when AND, OR and NOT affect results. New search opens a blank form from a populated query. Browsing back restores access to the previous results. Back up first, update the search module, form template and gallery stylesheet together and refresh browser caches.

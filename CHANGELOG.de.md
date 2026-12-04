@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eigene Bilder vor dem Bearbeiten und Löschen identifizieren · `f6fff44`
+
+Die Formulare zeigen Bildtitel, Album und ID unmittelbar über den Feldern beziehungsweise der Löschbestätigung. Bei aktiven Bildern ergänzt ein vorhandenes lokales Vorschaubild die Angaben. Inaktive Bilder und Einträge ohne lokale Vorschau behalten die Textangaben. Beim Löschen von Kommentaren bleibt der Kommentarauszug sichtbar. Nach einer Sicherung die Beitragsformulare, das zugehörige PHP-Modul und das Galeriestylesheet gemeinsam aktualisieren und den Browsercache erneuern.
+
+Chromium und Firefox prüften sichtbare Vorschau und Rückkehr zum selben Bild nach „Abbrechen“ bei 320, 390 und 1440 Pixeln auf Deutsch, Englisch und Spanisch, einschließlich der schmalen Ansicht ohne Skript. Die unabhängige Prüfung führte zu Testfällen für inaktive Bilder und entzogene Rechte. Die HTTP-Prüfungen liefen unter PHP 8.4.28, 8.5.13 und 8.6.0 mit schreibgeschützter Installation und Wiederherstellung sowie unter PHP 8.5.13 zusätzlich mit schreibbarer Installation und echter PNG-Vorschau. Echte Touchgeräte und Screenreader bleiben offen.
+
 ### Suchkriterien und neue Suche in der Galerie · `3c9b397`
 
 Die Zusammenfassung nennt das gewählte Suchfeld und die Standardverknüpfung, wenn sie für die Eingabe relevant ist. Im Formular stehen „Mindestens ein Wort“ und „Alle Wörter“ statt einzelner Operatoren. Die Hilfe erklärt, in welchem Modus AND, OR und NOT wirken. „Neue Suche“ führt vom ausgefüllten Formular zu einer leeren Suche. Wer zurückgeht, kann die vorherige Trefferliste wieder öffnen. Nach einer Sicherung Suchmodul, Formularvorlage und Galerie-Stylesheet gemeinsam aktualisieren und Browsercaches erneuern.

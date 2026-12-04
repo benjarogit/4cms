@@ -12,6 +12,10 @@ Je Aktion die Aufgabe des Nutzers, die tatsächlich betrachtete Referenzansicht 
 
 Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP mit der Trennung von Seiten- und Eintragsaktionen aus CrozzTube. Die Positionswahl ergänzt das Ziehen für Tastatur und Touch. Auf der Bildseite stehen Bewertung und Diskussion wie bei der Detailansicht von AnkerGames nahe am Titel. Die knappe Zusammenfassung greift die Gewichtung von PortWatch auf. Die kompaktere Rangliste bleibt erhalten. Bei weiteren Ansichten einzeln prüfen, ob Bildvergleich Kacheln, exakter Wertevergleich eine Liste oder selten benötigte Details einen aufklappbaren Abschnitt erfordern. Fehler und Hauptaktionen müssen erreichbar bleiben.
 
+**Eigene Bilder bearbeiten und löschen**
+
+Der öffentliche WoltLab Plugin-Store zeigt Titel und Datei-Informationen als getrennte Orientierungspunkte. Die Galerie verwendet diese Hierarchie auch in Beitragshandlungen, bei denen Nutzer prüfen müssen, welches Bild betroffen ist. Vor der Bestätigung stehen Vorschau und eindeutige Textangaben zusammen. Der bestehenden Löschprüfung gehen die Informationen über den Beitrag und die Folgen voraus.
+
 **Galeriesuche · Filter und Neustart**
 
 Der öffentliche WoltLab Plugin-Store hält die Auswahl beim Katalog. 4cms zeigt die Suchkriterien auch bei eingeklapptem Formular. Die Zusammenfassung beschreibt die gespeicherten Formularwerte, damit ein Sprachwechsel die vorherige Verknüpfung nicht nachträglich neu bewertet. Die neue Suche verwendet ein gewöhnliches Linkziel und eignet sich auch für die Bedienung ohne JavaScript.
