@@ -32,7 +32,7 @@ For every interactive surface record the route, fixture, role, locale, viewport,
 ## Gaps to carry forward
 
 1. The modern gallery targets `default_960px`. The other two families retain most original views. A template may remain for an alternate branch even when the modern route uses a replacement. Verify the active branch before changing or removing anything.
-2. All 17 media templates per family match the original archive. Check real rendering and fallback separately for still images, portrait and landscape video, audio, documents, archives and unsupported formats. A file extension in this list says nothing about decoder support, upload policy or a working preview.
+2. Six default_960px media templates use native playback. Eleven remain unchanged, as do all 17 in each other family. Check real rendering and fallback separately for still images, portrait and landscape video, audio, documents, archives and unsupported formats. A file extension in this list says nothing about decoder support, upload policy or a working preview.
 3. Backup, bulk mail, PHP information, progress and the bundled maintenance scripts retain their original entry files. Shared shell changes may affect them. Inspect their inner forms, tables, notices, progress and return paths directly.
 4. A gallery feature area, the ACP shell and the installer are separate contexts. Verify common typography, spacing, focus and actions across them while keeping their navigation task-specific. Dynamic extensions, third-party templates and deployment-specific permissions require a separate run against the actual installation.
 
@@ -244,7 +244,7 @@ admin/settings.php
 ~ templates/default/ templates/default_full/
   header.html
 
-= templates/default/media/ templates/default_960px/media/ templates/default_full/media/
+= templates/default/media/ templates/default_full/media/
   aif.html au.html avi.html gif.html jpg.html mid.html mov.html mp3.html mpg.html pdf.html png.html
   ppt.html ra.html rm.html swf.html wav.html zip.html
 
@@ -267,5 +267,11 @@ admin/settings.php
   random_image.html rate_form.html register_form.html register_signup.html search.html
   search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html user_loginform.html
   whos_online.html
+
+= templates/default_960px/media/
+  gif.html jpg.html mid.html mp3.html pdf.html png.html ppt.html ra.html rm.html swf.html zip.html
+
+~ templates/default_960px/media/
+  aif.html au.html avi.html mov.html mpg.html wav.html
 ```
 <!-- /surface-inventory -->

@@ -259,7 +259,7 @@ try {
     console.log("Focus preserved across the mobile breakpoint");
 
     // Follow the public link so this test also works with different local category IDs.
-    const album = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Form und Farbe')?.href");
+    const album = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Form und Farbe' || a.getAttribute('aria-label') === 'Form und Farbe · Album öffnen')?.href");
     assert.ok(album, "Import the expanded local demo before running this test.");
     const leaf = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Passstraßen')?.href");
     assert.ok(leaf);
@@ -382,6 +382,47 @@ try {
             console.log("Discussion layout and long text passed at", width);
         }
     }
+    if (process.argv.includes("--playback")) {
+        await page("Page.navigate", { url: "http://4cms.localhost:8411/?l=deutsch" });
+        const album = "[...document.links].find(a => a.textContent.trim() === 'Klang und Bewegung')?.href";
+        await expect(album);
+        await page("Page.navigate", { url: await evaluate(album) });
+        const samples = [["tone.wav", 0, 0], ["wide.mov", 640, 360], ["tall.mov", 360, 640]];
+        const links = [];
+        for (const [file] of samples) {
+            const poster = file.split(".")[0];
+            const link = `document.querySelector('.fourcms-category-images img[src*="fourcms-playback-${poster}.jpg"]')?.closest('a')?.href`;
+            await expect(link);
+            links.push(await evaluate(link));
+        }
+        for (const [index, [file, width, height]] of samples.entries()) {
+            await page("Page.navigate", { url: links[index] });
+            const player = "document.querySelector('.fourcms-playback :is(audio,video)')";
+            await expect(`${player}?.src.includes('${file}') && document.readyState === 'complete'`);
+            await expect(`${player}.paused && ${player}.controls && ${player}.preload === 'none'`);
+            async function play() {
+                const reply = await page("Runtime.evaluate", {
+                    expression: `${player}.muted = true; ${player}.play()`,
+                    userGesture: true, awaitPromise: true,
+                });
+                assert.ok(!reply.exceptionDetails, reply.exceptionDetails?.exception?.description);
+            }
+            const source = await evaluate(player + ".src");
+            await play();
+            await expect(player + ".currentTime > 0");
+            if (width) {
+                assert.deepEqual(await evaluate(`[${player}.videoWidth, ${player}.videoHeight]`), [width, height]);
+            }
+            const error = "document.querySelector('[data-playback-error]').textContent";
+            await evaluate(`${player}.src = 'data:audio/wav,invalid'; ${player}.preload = 'auto'; ${player}.load()`);
+            await expect(error + ".length > 0");
+            await evaluate(`${player}.src = ${JSON.stringify(source)}`);
+            await play();
+            await expect(`${player}.currentTime > 0 && !${error}`);
+        }
+        console.log("Audio, landscape and portrait playback, failure and recovery passed.");
+    }
+
     // Standalone notices have no scripts. Exercise the actual server-rendered
     // palette with a system preference opposite to the explicit gallery choice.
     const home = "http://4cms.localhost:8411/?l=deutsch";

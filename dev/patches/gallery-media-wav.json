@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/media/wav.html",
+  "after": "5c298e76d166e6dded56d83ba9e166160ab34a2c76bc7ea2d9bf3cb03e3c95b1",
+  "source": "fourcms-gallery-audio.html",
+  "replaceInputs": [
+    "231b43d596d8859da43bbbc29ec9cd72f43b398b58059d4c77d891a545c4a7ac"
+  ]
+}

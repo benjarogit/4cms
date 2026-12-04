@@ -32,7 +32,7 @@ Für jede interaktive Ansicht Route, Testbestand, Rolle, Sprache, Fenstergröße
 ## Offene Punkte
 
 1. Die moderne Galerie zielt auf `default_960px`. Die beiden anderen Familien behalten die meisten ursprünglichen Ansichten. Eine Vorlage kann für einen alternativen Zweig erhalten bleiben, während der moderne Weg einen Ersatz nutzt. Vor Änderung oder Entfernung den aktiven Zweig prüfen.
-2. Alle 17 Medienvorlagen je Familie entsprechen dem Originalarchiv. Darstellung und Ersatzansicht für Bilder, Hoch- und Querformatvideos, Audio, Dokumente, Archive und ungeeignete Formate einzeln prüfen. Eine aufgeführte Endung sagt nichts über Decoder, Uploadregeln oder eine funktionierende Vorschau aus.
+2. In default_960px verwenden sechs Medienvorlagen die Browserwiedergabe. Elf bleiben unverändert, ebenso alle 17 je weiterer Familie. Darstellung und Ersatzansicht für Bilder, Hoch- und Querformatvideos, Audio, Dokumente, Archive und ungeeignete Formate einzeln prüfen. Eine aufgeführte Endung sagt nichts über Decoder, Uploadregeln oder eine funktionierende Vorschau aus.
 3. Backup, Rundmail, PHP-Informationen, Fortschritt und mitgelieferte Wartungsskripte behalten ihre ursprünglichen Einstiegsdateien. Änderungen am gemeinsamen Rahmen können ihre Darstellung beeinflussen. Formulare, Tabellen, Meldungen, Fortschritt und Rückwege direkt prüfen.
 4. Hervorgehobene Galerieinhalte, ACP-Rahmen und Installer haben unterschiedliche Aufgaben. Gemeinsame Typografie, Abstände, Fokus und Aktionen durchgängig prüfen und die Navigation an der jeweiligen Aufgabe ausrichten. Dynamische Erweiterungen, fremde Vorlagen und installationsabhängige Rechte erfordern einen eigenen Durchlauf in der tatsächlichen Installation.
 
@@ -244,7 +244,7 @@ admin/settings.php
 ~ templates/default/ templates/default_full/
   header.html
 
-= templates/default/media/ templates/default_960px/media/ templates/default_full/media/
+= templates/default/media/ templates/default_full/media/
   aif.html au.html avi.html gif.html jpg.html mid.html mov.html mp3.html mpg.html pdf.html png.html
   ppt.html ra.html rm.html swf.html wav.html zip.html
 
@@ -267,5 +267,11 @@ admin/settings.php
   random_image.html rate_form.html register_form.html register_signup.html search.html
   search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html user_loginform.html
   whos_online.html
+
+= templates/default_960px/media/
+  gif.html jpg.html mid.html mp3.html pdf.html png.html ppt.html ra.html rm.html swf.html zip.html
+
+~ templates/default_960px/media/
+  aif.html au.html avi.html mov.html mpg.html wav.html
 ```
 <!-- /surface-inventory -->

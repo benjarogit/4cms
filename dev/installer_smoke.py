@@ -936,6 +936,47 @@ def check_upload_notice_palette(web):
     return limit
 
 
+def check_media_players(request, query, site):
+    # Use a separate album so playback never relies on a download grant.
+    samples = Path(__file__).parent / 'demo-gallery/playback'
+    directory = site / 'data/media/1871'
+    directory.mkdir()
+    query("INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_download) "
+          "VALUES (1871,0,'Playback','',0,0,9);")
+    try:
+        for index, (filename, tag, language, message) in enumerate((
+            ('tone.wav', 'audio', 'deutsch', 'Diese Datei kann hier nicht abgespielt werden'),
+            ('wide.mov', 'video', 'english', 'This file cannot be played here'),
+            ('tall.mov', 'video', 'spanish', 'No se puede reproducir este archivo'),
+        )):
+            image_id = 1871 + index
+            shutil.copyfile(samples / filename, directory / filename)
+            query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+                  "image_media_file,image_thumb_file,image_date) VALUES "
+                  f"({image_id},1871,'Sea & sky','','',1,'{filename}','',1700000000);")
+            status, page, _ = request(f'/details.php?image_id={image_id}&l={language}', jar='/tmp/playback.cookies')
+            player = re.search(fr'<{tag} [^>]+>', page)
+            require(status == 200 and player and ' controls ' in player[0] and 'preload="none"' in player[0]
+                    and 'controlslist="nodownload"' in player[0] and 'autoplay' not in player[0] and 'loop' not in player[0]
+                    and f'src="./data/media/1871/{filename}"' in player[0]
+                    and 'aria-label="Sea &amp; sky"' in player[0] and message in page
+                    and '<embed ' not in page and 'href="./download.php' not in page,
+                    f'Unexpected playback markup, translation or download action for {filename}.')
+        query("UPDATE fixture_categories SET auth_download=0 WHERE cat_id=1871;")
+        status, allowed, _ = request('/details.php?image_id=1871', jar='/tmp/playback-allowed.cookies')
+        require(status == 200 and 'href="./download.php?image_id=1871' in allowed and '<audio ' in allowed,
+                'An allowed gallery download was lost beside the player.')
+        query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1871;")
+        status, denied, _ = request('/details.php?image_id=1871', jar='/tmp/playback-denied.cookies')
+        require(status == 302 and '<audio ' not in denied and '/1871/tone.wav' not in denied, 'Restricted media appeared in the viewer.')
+    finally:
+        query("DELETE FROM fixture_images WHERE cat_id=1871; DELETE FROM fixture_categories WHERE cat_id=1871;")
+        for filename in ('tone.wav', 'wide.mov', 'tall.mov'):
+            (directory / filename).unlink(missing_ok=True)
+        directory.rmdir()
+    print('Native audio and landscape/portrait video, three languages and restricted actions passed.')
+
+
 def check_public_gallery(request, query, site, cache_enabled, admin_password):
     status, empty_rankings, _ = request("/top.php", jar="/tmp/empty-rankings.cookies")
     require(status == 200 and "No images are available for this selection." in empty_rankings
@@ -1338,6 +1379,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     check_public_rankings(request, query)
     check_public_search(request, query)
     check_public_lightbox(request, query, admin_password)
+    check_media_players(request, query, site)
     query("UPDATE fixture_settings SET setting_value='default' WHERE setting_name='template_dir';")
     status, alternate, _ = request("/", jar="/tmp/gallery-alternate-theme.cookies")
     require(status == 200 and 'fourcms-gallery.css' not in alternate and 'id="copyright"' in alternate,

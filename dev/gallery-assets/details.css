@@ -78,6 +78,35 @@
     max-width: 100%;
 }
 
+.fourcms-playback {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.fourcms-playback audio {
+    width: min(100%, 32rem);
+}
+
+.fourcms-playback video {
+    width: min(100%, 60rem);
+    max-height: 64svh;
+    object-fit: contain;
+}
+
+.fourcms-playback [role="status"] {
+    max-width: 48ch;
+    margin: 0;
+    text-align: center;
+}
+
+.fourcms-playback [role="status"]:empty {
+    position: absolute;
+}
+
 .fourcms-detail-actions {
     display: flex;
     flex-wrap: wrap;

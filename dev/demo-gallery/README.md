@@ -57,3 +57,16 @@ Mit `python3 -B dev/demo_gallery.py --discussion` ergänzt der reguläre Demoimp
 The six earlier illustrations retain their dimensions and bytes. The 14 additional designs have editable SVG sources in `artwork/`. The two moderation designs have their own sources, JPEGs and checksums in `review/`. Only JPEG files enter the gallery. From the repository root, `bash dev/demo-gallery/verify-artwork.sh` renders both sizes in memory and checks byte equality. The reference tools are librsvg 2.63.4 and ImageMagick 7.1.2-36. Other encoder versions may produce different bytes. The loader checks all 40 JPEG files against `checksums.json` without requiring graphics tools.
 
 Die sechs bisherigen Illustrationen bleiben bytegleich und behalten ihre Abmessungen. Für die 14 neuen Motive liegen bearbeitbare SVG-Quellen unter `artwork/`. Die beiden Freigabemotive haben eigene Quellen, JPEGs und Prüfsummen unter `review/`. Nur JPEG-Dateien gelangen in die Galerie. Vom Projektstamm aus rendert `bash dev/demo-gallery/verify-artwork.sh` beide Größen im Speicher und prüft die Bytegleichheit. Die Referenzversionen sind librsvg 2.63.4 und ImageMagick 7.1.2-36. Andere Encoder-Versionen können abweichende Dateien erzeugen. Der Import prüft alle 40 JPEG-Dateien anhand von `checksums.json` und benötigt keine Grafikwerkzeuge.
+
+## Optional audio and video / Optionale Ton- und Videobeispiele
+
+After importing the base catalogue, preview the public subalbum **Form und Farbe → Klang und Bewegung** with `python3 -B dev/demo_playback.py`. Add `--apply` to register one WAV and two silent MOV clips through the local administration. This changes the demo database and media directories. Keep the local import receipt so later runs detect moved or deleted examples.
+
+Nach dem Grundkatalog zeigt `python3 -B dev/demo_playback.py` die Vorschau für das öffentliche Unteralbum **Form und Farbe → Klang und Bewegung**. Mit `--apply` registriert die lokale Verwaltung eine WAV-Datei und zwei stumme MOV-Clips. Das ändert die Demodatenbank und Medienordner. Den lokalen Importbeleg aufbewahren, damit spätere Läufe verschobene oder gelöschte Beispiele erkennen.
+
+[Generate and verify the files / Dateien erzeugen und prüfen](playback/README.md)
+
+```sh
+python3 -B dev/tests/demo_playback.py --installed
+node dev/tests/gallery-navigation.mjs --playback
+```

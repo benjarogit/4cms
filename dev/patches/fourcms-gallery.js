@@ -505,6 +505,17 @@
             refresh.hidden = false;
             refresh.addEventListener("click", () => window.new_captcha_image());
         }
+        for (const player of document.querySelectorAll(".fourcms-playback :is(audio, video)")) {
+            const status = player.parentElement.querySelector("[data-playback-error]");
+            if (!status) continue;
+            const update = () => {
+                status.textContent = player.error ? status.dataset.playbackError : "";
+            };
+            player.addEventListener("error", update);
+            player.addEventListener("loadstart", update);
+            player.addEventListener("playing", update);
+            update();
+        }
         enablePreview();
         enableImageViews();
     });

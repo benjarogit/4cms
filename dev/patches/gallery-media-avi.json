@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/media/avi.html",
+  "after": "1428c31b55604bb176109c76073e7a739cc89717e96c6de6987c8def84d62157",
+  "source": "fourcms-gallery-video.html",
+  "replaceInputs": [
+    "efb5b55d7e416c0313456cde0f65054078ba130a285b81da7f4c7df1cdbd4f55"
+  ]
+}
