@@ -708,6 +708,11 @@ function fourcmsGalleryNewMediaCutoff(): int
     return time() - 86400 * (int) $config['new_cutoff'];
 }
 
+function fourcmsGalleryNewestOrder(string $tablePrefix = ''): string
+{
+    return $tablePrefix . 'image_date DESC, ' . $tablePrefix . 'image_id DESC';
+}
+
 function fourcmsGalleryFeatureExcerpt(string $description): string
 {
     $description = preg_replace('~<(script|style)\b[^>]*>.*?(?:</\1\s*>|\z)~is', ' ', $description) ?? '';

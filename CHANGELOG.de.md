@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### „Neue Bilder“ durchgehend in derselben Reihenfolge zeigen
+
+Die Startseite und die vollständige Liste zeigen die neuesten Bilder zuerst. Bei gleichem Zeitstempel entscheidet die absteigende Bild-ID. Die Detailansicht blättert in derselben Reihenfolge und der Rücklink führt auf die ursprüngliche Listenseite. Suchen mit weiteren Filtern folgen der im ACP eingestellten Galeriesortierung. Startseiten-, Such- und Detailpatch gemeinsam mit dem Galeriekontext aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### „Neue Bilder“ auf Startseite und Trefferliste abstimmen
 
 Die Rubrik **Neue Bilder** auf der Startseite und ihre vollständige Trefferliste verwenden dieselbe im ACP eingestellte Frist. Ältere Medien bleiben über Spotlight, Ranglisten und Alben erreichbar. Die leere Rubrik erklärt, wenn es keine neuen Bilder gibt. Startseitenpatch und öffentlichen Suchpatch gemeinsam mit dem Galeriekontext aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

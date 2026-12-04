@@ -1,6 +1,6 @@
 {
   "path": "index.php",
-  "after": "b389b16f972f51cae22ea3863598e84cca16b0b72542c69d3d2a90d2491ff909",
+  "after": "d6600175799f0cf23e9e9897d6d86f2f4d924a6d02c9e84444346a7aa0166bf5",
   "inputs": {
     "2951048f32312499e1d965a576495d7c269875362c2a9519f47eb8c5691863f6": [
       {
@@ -11,7 +11,7 @@
       {
         "offset": 4863,
         "length": 225,
-        "text": "        WHERE i.image_active = 1 AND c.cat_id = i.cat_id AND i.cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\")\"\n        . ($fourcmsHome ? \" AND i.cat_id NOT IN (\" . get_auth_cat_sql('auth_viewimage', 'NOTIN') . \")\" : \"\");\n$result = $site_db->query($sql . \" ORDER BY i.image_date DESC\"\n          . ($fourcmsHome ? \", i.image_id DESC\" : \"\") . \" LIMIT $num_new_images\");\n"
+        "text": "        WHERE i.image_active = 1 AND c.cat_id = i.cat_id AND i.cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\")\"\n        . ($fourcmsHome ? \" AND i.cat_id NOT IN (\" . get_auth_cat_sql('auth_viewimage', 'NOTIN') . \")\" : \"\");\n$result = $site_db->query($sql . \" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC') . \" LIMIT $num_new_images\");\n"
       },
       {
         "offset": 4293,
@@ -33,7 +33,7 @@
       {
         "offset": 4989,
         "length": 244,
-        "text": "        . ($fourcmsHome ? \" AND i.cat_id NOT IN (\" . get_auth_cat_sql('auth_viewimage', 'NOTIN') . \")\" : \"\");\n$result = $site_db->query($sql . \" ORDER BY i.image_date DESC\"\n          . ($fourcmsHome ? \", i.image_id DESC\" : \"\") . \" LIMIT $num_new_images\");\n"
+        "text": "        . ($fourcmsHome ? \" AND i.cat_id NOT IN (\" . get_auth_cat_sql('auth_viewimage', 'NOTIN') . \")\" : \"\");\n$result = $site_db->query($sql . \" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC') . \" LIMIT $num_new_images\");\n"
       },
       {
         "offset": 4293,
@@ -73,6 +73,11 @@
         "text": "  $previews = [];\n  $renderImageGrid = static function ($images, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
       },
       {
+        "offset": 5289,
+        "length": 83,
+        "text": "\" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC')"
+      },
+      {
         "offset": 4440,
         "length": 21,
         "text": "$config['default_image_rows']"
@@ -108,6 +113,11 @@
         "offset": 5475,
         "length": 79,
         "text": "  $previews = [];\n  $renderImageGrid = static function ($images, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+      },
+      {
+        "offset": 5297,
+        "length": 83,
+        "text": "\" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC')"
       }
     ],
     "3a7014eb1d0f69ab4ddc7ae9698f5080c558ae3f9e32ff18c3bec4bb8b964a3b": [
@@ -140,6 +150,11 @@
         "offset": 5521,
         "length": 63,
         "text": "function ($images, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+      },
+      {
+        "offset": 5297,
+        "length": 83,
+        "text": "\" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC')"
       }
     ],
     "dccac35b016ba011c7bf92c092d68c6c0970962be829ccbe34dfece26dfef0c1": [
@@ -167,6 +182,11 @@
         "offset": 5521,
         "length": 63,
         "text": "function ($images, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+      },
+      {
+        "offset": 5297,
+        "length": 83,
+        "text": "\" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC')"
       }
     ],
     "268a5a4f9373eb89dddf63a9be06176c066c703309e19192ec5acfae5e71e545": [
@@ -184,6 +204,18 @@
         "offset": 5521,
         "length": 63,
         "text": "function ($images, ?int $cutoff = null) use ($site_db, $site_template, &$previews) {"
+      },
+      {
+        "offset": 5297,
+        "length": 83,
+        "text": "\" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC')"
+      }
+    ],
+    "b389b16f972f51cae22ea3863598e84cca16b0b72542c69d3d2a90d2491ff909": [
+      {
+        "offset": 5297,
+        "length": 83,
+        "text": "\" ORDER BY \" . ($fourcmsHome ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC')"
       }
     ]
   }

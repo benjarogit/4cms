@@ -188,6 +188,14 @@ function fourcmsPublicSearchIsNew(array $values): bool
         && ($values['user'] ?? '') === '' && empty($values['category']) && ($values['profile_author'] ?? null) === null;
 }
 
+function fourcmsPublicSearchOrder(array $values, string $tablePrefix = ''): string
+{
+    global $config;
+
+    return fourcmsPublicSearchIsNew($values) ? fourcmsGalleryNewestOrder($tablePrefix)
+        : $config['image_order'] . ' ' . $config['image_sort'] . ', ' . $tablePrefix . 'image_id ' . $config['image_sort'];
+}
+
 function fourcmsPublicSearchReferenceMatches(mixed $reference): bool
 {
     global $site_sess;

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Reihenfolge beim Blättern durch neue Bilder
+
+Startseite und reine Neuheitenliste verwenden dieselbe absteigende Sortierung nach Datum und Bild-ID. Die Detailansicht verwendet die gespeicherte Suche, um in derselben Reihenfolge zu blättern und den Rücklink zu beschriften. Kombinierte Suchen, Alben, Ranglisten und Leuchtkasten behalten ihre jeweilige Sortierung. Nachweise unter `.local/evidence/home-order-*`.
+
 Neue Bilder auf der Galerie-Startseite
 
 Die Startseite verwendet weiterhin ihre sortierte, nach Berechtigungen gefilterte Auswahl für das Spotlight. In der Rubrik „Neue Bilder“ erscheint eine Karte ab dem Stichtag, den Startseite und öffentliche Suche aus derselben ACP-Einstellung bestimmen. Beliebte Medien bleiben unabhängig vom Datum auffindbar. Nachweise unter `.local/evidence/home-recency-*`.

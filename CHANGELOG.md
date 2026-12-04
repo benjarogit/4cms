@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the newest images in the same order while browsing
+
+The home preview and the complete **New images** list sort by newest first. Images with the same date appear in descending ID order. Previous and next on the media detail follow that sequence and the return link keeps the original catalogue page. Searches that combine recency with other filters still use the ACP gallery sort. Update the home, search and detail patches with the shared gallery context. [Validation](docs/PROJECT-STATUS.md)
+
 ### Match the home preview with the complete list of new images
 
 The **New images** section on the home page and its complete list now use the same period configured in the ACP. Once an image is older than that period, it leaves the section. Older media remain available through the spotlight, rankings and albums. An empty section explains that no new images are available. Update the home and public search patches with the shared gallery context. [Validation](docs/PROJECT-STATUS.md)

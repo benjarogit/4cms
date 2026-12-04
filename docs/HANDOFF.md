@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+New images browsing order
+
+The home route and the pure New images search share descending date and ID ordering. The details route uses the saved search form to select the same order when resolving neighbors and naming the return link. Combined searches, album browsing, rankings and Lightbox retain their respective orders. Evidence under `.local/evidence/home-order-*`.
+
 New images on the gallery home page
 
 The home route keeps its existing ordered, permission-filtered candidates for the spotlight. It renders a New images card only when the stored date is on or after the cutoff shared with public search. The cutoff reads the existing ACP setting. Popular media can appear regardless of date. Evidence under `.local/evidence/home-recency-*`.

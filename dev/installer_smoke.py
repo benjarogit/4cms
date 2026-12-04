@@ -2682,8 +2682,26 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         require(outcome == 200 and matches and "Harbour &amp; light" in matches[0] and "Tidal flats" not in matches[0]
                 and "Restricted fixture image" not in matches[0],
                 "The full list must use the same recency and visibility rules as the home shelf.")
+        query("UPDATE fixture_images SET image_date=UNIX_TIMESTAMP()-10 WHERE image_id IN (1811,1813);")
+        status, tied_home, _ = request("/", jar="/tmp/home-recency.cookies")
+        tied_latest = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-latest">.*?</section>', tied_home, re.S)
+        require(status == 200 and tied_latest and tied_latest[0].index("Tidal flats") < tied_latest[0].index("Harbour &amp; light"),
+                "The newest shelf should break ties by descending image ID.")
+        status, tied_list, _ = request("/search.php?search_new_images=1", jar="/tmp/home-recency.cookies")
+        tied_matches = re.search(r'<div class="fourcms-search-matches">\s*<ul[^>]*>.*?</ul>', tied_list, re.S)
+        require(status == 200 and tied_matches and tied_matches[0].index("Tidal flats") < tied_matches[0].index("Harbour &amp; light"),
+                "The full new-images list must break ties in the same order as the home shelf.")
+        first_link = re.search(r'href="([^"]*details\.php\?image_id=1813[^"]*from_search_ref=[^"]*)"', tied_matches[0])
+        require(first_link, "The first recent image lost its list context.")
+        detail_status, first_detail, _ = request(urljoin("/", html.unescape(first_link[1])), jar="/tmp/home-recency.cookies")
+        require(detail_status == 200
+                and re.search(r'class="fourcms-detail-next" href="[^"]*details\.php\?image_id=1811[^"]*"', first_detail)
+                and 'class="fourcms-detail-previous"' not in first_detail
+                and 'class="fourcms-detail-search-return"' in first_detail,
+                "The detail must follow the order of the new-images list and retain its return link.")
     finally:
-        query("UPDATE fixture_images SET image_date=1700000010 WHERE image_id=1811;")
+        query("UPDATE fixture_images SET image_date=CASE image_id WHEN 1811 THEN 1700000010 ELSE 1700000005 END "
+              "WHERE image_id IN (1811,1813);")
     spotlight = re.search(r'<section class="fourcms-gallery-random"[^>]*>.*?</section>', home, re.DOTALL)
     discovery = re.search(r'<nav class="fourcms-gallery-discovery"[^>]*>.*?</nav>', home, re.DOTALL)
     popular = re.search(r'<section[^>]*aria-labelledby="fourcms-gallery-popular">.*?</section>', home, re.DOTALL)

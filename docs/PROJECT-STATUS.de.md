@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Reihenfolge neuer Bilder · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die gemeinsame Sortierung bei gleichen Zeitstempeln, die Blätterlinks und den Rückweg. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Datumssortierung, die konfigurierte Reihenfolge bei gefilterten Treffern, den Wechsel über die Seitengrenze per Tastatur und den Rücksprung zur ursprünglichen Seite. Firefox läuft ohne JavaScript. Vorschau und erste Katalogseite zeigen gemeinsame Medien in derselben Reihenfolge. Nachweise unter `.local/evidence/home-order-*`.
+
 - Neue Bilder auf der Startseite · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die leere Vorschau bei weiterhin verfügbaren älteren Medien, die gemischte Vorschau, die vollständige Liste und Sichtbarkeitsregeln. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Weg zur vollständigen Liste und wieder zurück von der Detailseite per Tastatur. Firefox läuft ohne JavaScript. Der Fehler bei der leeren Vorschau war vor der Korrektur reproduzierbar. Nachweise unter `.local/evidence/home-recency-*`.
 
 - Beschreibungen im Spotlight · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die passende Beschreibung je Motiv, den Wegfall leerer Auszüge, vereinheitlichten und maskierten Text, gekürzte Beschreibungen und ausgeblendete Beschreibungen eingeschränkter Medien. Chromium und Firefox prüfen Direktwahl und Standort der Steuerzeile bei 320, 918 und 1280 Pixeln sowie die erste serverseitige Vorschau bei 390 Pixeln ohne JavaScript. Der lokale Demoimport indexiert die Beispielbeschreibungen über den ACP-Editor. Nachweise unter `.local/evidence/spotlight-excerpt-*`.
