@@ -6,6 +6,16 @@
     resize: vertical;
 }
 
+.fourcms-contributor-form :is(input, textarea)[aria-invalid="true"] {
+    border-color: var(--gallery-alert);
+}
+
+.fourcms-account-field-error {
+    color: var(--gallery-alert);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
 .fourcms-contributor-choice {
     min-width: 0;
     margin: 0;

@@ -16,7 +16,7 @@ function fourcmsContributorCopy(): array
     $keys = ['stale', 'invalid', 'busy', 'restored', 'attention', 'index', 'media', 'image_consequence', 'comment_consequence'];
     $labels = match ($config['language_dir']) {
         'deutsch' => ['Der Beitrag wurde seit dem Öffnen geändert. Prüfe den aktuellen Stand.',
-            'Prüfe die Pflichtfelder und die Länge der Eingaben.', 'Die Galerie wird gerade aktualisiert. Versuche es erneut.',
+            'Prüfe die markierten Felder.', 'Die Galerie wird gerade aktualisiert. Versuche es erneut.',
             'Die Änderung konnte nicht gespeichert werden. Der vorherige Stand ist erhalten.',
             'Die Änderung konnte nicht vollständig geprüft werden. Prüfe den Beitrag vor einem erneuten Versuch.',
             'Die Bilddaten wurden gespeichert. Der Suchindex konnte nicht vollständig aktualisiert werden.',
@@ -24,7 +24,7 @@ function fourcmsContributorCopy(): array
             'Das Bild, seine Kommentare, E-Cards und Suchtreffer werden entfernt. Von anderen Bildern verwendete Dateien bleiben erhalten.',
             'Der Kommentar wird dauerhaft entfernt. Die Kommentarzähler werden neu berechnet.'],
         'spanish' => ['El contenido cambió desde que abriste la página. Revisa la versión actual.',
-            'Comprueba los campos obligatorios y su longitud.', 'La galería se está actualizando. Inténtalo de nuevo.',
+            'Revisa los campos marcados.', 'La galería se está actualizando. Inténtalo de nuevo.',
             'No se pudo guardar el cambio. Se conserva la versión anterior.',
             'No se pudo verificar todo el cambio. Revisa el contenido antes de volver a intentarlo.',
             'Se guardaron los datos de la imagen. No se pudo actualizar todo el índice de búsqueda.',
@@ -32,7 +32,7 @@ function fourcmsContributorCopy(): array
             'Se eliminarán la imagen, sus comentarios, postales y resultados de búsqueda. Los archivos compartidos se conservarán.',
             'El comentario se eliminará permanentemente. Se volverán a calcular los contadores.'],
         default => ['The item changed after you opened the page. Review the current version.',
-            'Check the required fields and their length.', 'The gallery is being updated. Try again.',
+            'Review the marked fields.', 'The gallery is being updated. Try again.',
             'The change could not be saved. The previous version was preserved.',
             'The change could not be fully verified. Check the item before trying again.',
             'The image details were saved. The search index could not be completely updated.',
@@ -45,6 +45,25 @@ function fourcmsContributorCopy(): array
         'spanish' => 'Cancelar',
         default => 'Cancel',
     }];
+}
+
+function fourcmsContributorErrorMessages(array $errors): array
+{
+    global $config;
+    $keys = ['unsupported', 'required', 'short', 'choice', 'size'];
+    $labels = match ($config['language_dir']) {
+        'deutsch' => ['Gib einen gültigen Wert ohne Steuerzeichen ein.', 'Fülle dieses Feld aus.',
+            'Gib höchstens 255 Zeichen in einer Zeile ein.', 'Wähle eine der verfügbaren Optionen.',
+            'Kürze die Eingabe, damit sie gespeichert werden kann.'],
+        'spanish' => ['Introduce un valor válido sin caracteres de control.', 'Completa este campo.',
+            'Introduce hasta 255 caracteres en una sola línea.', 'Elige una de las opciones disponibles.',
+            'Acorta el contenido para poder guardarlo.'],
+        default => ['Enter a valid value without control characters.', 'Fill in this field.',
+            'Enter up to 255 characters on one line.', 'Choose one of the available options.',
+            'Shorten this entry so it can be saved.'],
+    };
+    $messages = array_combine($keys, $labels);
+    return array_map(static fn(string $error): string => $messages[$error], $errors);
 }
 
 function fourcmsContributorEscape(string $text): string
@@ -204,11 +223,11 @@ function fourcmsContributorInput(array $post, array $row, bool $isComment, array
     $values = fourcmsContributorValues($row, $isComment, $extra);
     $original = $values;
     $fields = [];
-    $bad = false;
+    $errors = [];
     foreach ($values as $field => $default) {
         $input = $post[$field] ?? null;
         if (!is_string($input) || !preg_match('//u', $input) || preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', $input)) {
-            $bad = true;
+            $errors[$field] = 'unsupported';
             continue;
         }
         $value = trim(str_replace(["\r\n", "\r"], "\n", $input));
@@ -216,9 +235,14 @@ function fourcmsContributorInput(array $post, array $row, bool $isComment, array
         $short = in_array($field, ['image_name', 'comment_headline'], true);
         $required = $short || $field === 'comment_text' || !empty($extra[$field][2]);
         $choice = $field === 'image_allow_comments' || ($extra[$field][1] ?? '') === 'radio';
-        if (($required && $value === '') || ($short && (preg_match('/\n|\t/', $value) || preg_match_all('/./us', $value) > 255))
-            || ($choice && !in_array($value, ['0', '1'], true))) {
-            $bad = true;
+        $error = match (true) {
+            $required && $value === '' => 'required',
+            $short && (preg_match('/\n|\t/', $value) || preg_match_all('/./us', $value) > 255) => 'short',
+            $choice && !in_array($value, ['0', '1'], true) => 'choice',
+            default => null,
+        };
+        if ($error !== null) {
+            $errors[$field] = $error;
             continue;
         }
         if ($value === $original[$field]) {
@@ -235,10 +259,10 @@ function fourcmsContributorInput(array $post, array $row, bool $isComment, array
         }
         $fields[$field] = $choice ? (int)$stored : $stored;
         if (strlen((string)$stored) > 65535) {
-            $bad = true;
+            $errors[$field] = 'size';
         }
     }
-    return [$values, $fields, $bad];
+    return [$values, $fields, $errors];
 }
 
 function fourcmsContributorUpdateImage(int $id, array $image, array $fields): string
@@ -306,9 +330,9 @@ function fourcmsContributorWrite(int $id, bool $isComment, bool $delete, array $
         }
 
         $row = $isComment ? $item['comment'] : $item['image'];
-        [$values, $fields, $bad] = fourcmsContributorInput($post, $row, $isComment, $extra);
-        if ($bad) {
-            return ['invalid', $item, $values];
+        [$values, $fields, $errors] = fourcmsContributorInput($post, $row, $isComment, $extra);
+        if ($errors !== []) {
+            return ['invalid', $item, $values, $errors];
         }
         if (!$isComment) {
             return [fourcmsContributorUpdateImage($id, $row, $fields), $item, $values];

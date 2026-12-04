@@ -268,6 +268,8 @@ Die öffentliche Detailseite bei AnkerGames führt direkt zu den Bewertungen des
 
 Der öffentliche WoltLab Plugin-Store zeigt Titel und Datei-Informationen als getrennte Orientierungspunkte. Die Galerie verwendet diese Hierarchie auch in Beitragshandlungen, bei denen Nutzer prüfen müssen, welches Bild betroffen ist. Vor der Bestätigung stehen Vorschau und eindeutige Textangaben zusammen. Der bestehenden Löschprüfung gehen die Informationen über den Beitrag und die Folgen voraus.
 
+Die angemeldete Detailansicht bei AnkerGames öffnet den Editor und den Moderationshinweis direkt in der Diskussion. PortWatch ordnet die Aktion zum Melden eines Tests dem jeweiligen Projekt zu. Ein vergleichbarer Eingabefehler beim Bearbeiten wurde in den Referenzen nicht geprüft. In 4cms bleiben Entwurf, Bezug zum Beitrag und Rückweg bei der Korrektur erhalten. Jedes ungültige Feld erhält einen konkreten Hinweis. [AnkerGames-Detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch](https://portwatch-vi.xyz/)
+
 **Galeriesuche · Filter und Neustart**
 
 Der öffentliche WoltLab Plugin-Store hält die Auswahl beim Katalog. 4cms zeigt die Suchkriterien auch bei eingeklapptem Formular. Die Zusammenfassung beschreibt die gespeicherten Formularwerte, damit ein Sprachwechsel die vorherige Verknüpfung nicht nachträglich neu bewertet. Die neue Suche verwendet ein gewöhnliches Linkziel und eignet sich auch für die Bedienung ohne JavaScript.

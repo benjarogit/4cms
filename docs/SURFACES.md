@@ -268,6 +268,8 @@ The public AnkerGames detail links readers directly to the reviews for the curre
 
 The public WoltLab Plugin Store gives the title and file information distinct places. The gallery applies this hierarchy to contributor actions where people need to verify the targeted image. The preview and identifying text sit together. Record details and consequences precede the deletion confirmation.
 
+The signed-in AnkerGames detail view keeps the comment composer and its moderation notice in the discussion. PortWatch places test-report actions on each project, and the equivalent edit-validation state remains unverified. In 4cms, correcting an unsuccessful edit keeps the draft, item context and return action, with a specific message beside each invalid field. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch](https://portwatch-vi.xyz/)
+
 **Gallery search · filters and fresh search**
 
 The public WoltLab Plugin Store keeps the selection close to the catalogue. The 4cms criteria stay visible while the form is collapsed. The summary describes saved form choices so a language change does not reinterpret the previous matching mode. The fresh search uses an ordinary link and works without JavaScript.

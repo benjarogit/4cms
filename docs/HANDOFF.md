@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery contributor field feedback
+
+The validated input returns a field-to-error map with the retained values. The controller resolves the current language and renders accessible descriptions beside standard and custom inputs. Keyword and comment-visibility fields keep their help text. The existing permission, revision and persistence checks govern every save. Evidence under `.local/evidence/contributor-errors-*`.
+
 Comment moderation confirmations
 
 Each successful mutation stores a bounded, single-use receipt with the originating list context. Only the matching redirect consumes it after the list query succeeds. The native fragment focuses the status, including after a deletion that shortens the last page. The gallery links continue to target the individual comment where available. Evidence under `.local/evidence/comment-moderation-*`.

@@ -7,14 +7,16 @@
     {if fourcms_gallery_contributor_target}<h2>{fourcms_gallery_contributor_target}</h2>{endif fourcms_gallery_contributor_target}
     {if fourcms_gallery_contributor_excerpt}<p class="fourcms-contributor-excerpt">{fourcms_gallery_contributor_excerpt}</p>{endif fourcms_gallery_contributor_excerpt}
   </div>
-  <label class="fourcms-account-field">
-    <span>{lang_headline}</span>
-    <input type="text" name="comment_headline" value="{comment_headline}" maxlength="255" required>
-  </label>
-  <label class="fourcms-account-field">
-    <span>{lang_comment}</span>
-    <textarea name="comment_text" rows="8" required>{comment_text}</textarea>
-  </label>
+  <div class="fourcms-account-field">
+    <label for="fourcms-contributor-comment_headline">{lang_headline}</label>
+    <input type="text" id="fourcms-contributor-comment_headline" name="comment_headline" value="{comment_headline}" maxlength="255" required{fourcms_contributor_attributes_comment_headline}>
+    {fourcms_contributor_error_comment_headline}
+  </div>
+  <div class="fourcms-account-field">
+    <label for="fourcms-contributor-comment_text">{lang_comment}</label>
+    <textarea id="fourcms-contributor-comment_text" name="comment_text" rows="8" required{fourcms_contributor_attributes_comment_text}>{comment_text}</textarea>
+    {fourcms_contributor_error_comment_text}
+  </div>
   {if bbcode}<div class="fourcms-contributor-bbcode">{bbcode}</div>{endif bbcode}
 
   <div class="fourcms-account-actions fourcms-contributor-actions">

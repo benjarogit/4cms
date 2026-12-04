@@ -1,5 +1,9 @@
 {
   "path": "templates/default_960px/fourcms_contributor_editcomment.html",
-  "after": "7fd1978e01b1061473c138e401b6f2f428938e3325de9504e7b5d5e009e6d3db",
-  "source": "fourcms-gallery-member-editcomment.html"
+  "after": "1a244eafad489e6126d6d73785007dcb80d9593caabbba922429b1f5b89d4c41",
+  "source": "fourcms-gallery-member-editcomment.html",
+  "replaceInputs": [
+    "7fd1978e01b1061473c138e401b6f2f428938e3325de9504e7b5d5e009e6d3db"
+  ],
+  "createIfMissing": true
 }

@@ -134,27 +134,47 @@ function fourcmsGalleryUploadFields(array $definitions, bool $includePending = t
         static fn(string $name): bool => (bool)preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $name), ARRAY_FILTER_USE_KEY);
 }
 
-function fourcmsGalleryUploadExtraMarkup(array $definitions, array $submitted): string
+function fourcmsGalleryFieldFeedback(string $id, string $message, string $help = ''): array
+{
+    $descriptions = $help;
+    $attributes = $feedback = '';
+    if ($message !== '') {
+        $errorId = $id . '-error';
+        $descriptions = trim($descriptions . ' ' . $errorId);
+        $attributes = ' aria-invalid="true"';
+        $feedback = '<small class="fourcms-account-field-error" id="' . fourcmsUploadEscape($errorId) . '">'
+            . fourcmsUploadEscape($message) . '</small>';
+    }
+    if ($descriptions !== '') {
+        $attributes .= ' aria-describedby="' . fourcmsUploadEscape($descriptions) . '"';
+    }
+    return [$attributes, $feedback];
+}
+
+function fourcmsGalleryUploadExtraMarkup(array $definitions, array $submitted, array $errors = []): string
 {
     global $lang;
     $html = '';
     foreach ($definitions as $name => $definition) {
         $label = fourcmsUploadEscape((string)$definition[0]);
         $value = fourcmsUploadText($submitted, $name);
+        $id = 'fourcms-extra-' . $name;
+        [$feedbackAttributes, $feedback] = fourcmsGalleryFieldFeedback($id, $errors[$name] ?? '');
         $required = empty($definition[2]) ? '' : ' required';
         if ($definition[1] === 'radio') {
             $selected = $value === '' ? 1 : (int)$value;
             $html .= '<fieldset class="fourcms-account-choice"><legend>' . $label . '</legend>';
             foreach ([1 => 'yes', 0 => 'no'] as $option => $key) {
                 $html .= '<label><input type="radio" name="' . $name . '" value="' . $option . '"'
-                    . ($selected === $option ? ' checked' : '') . '> ' . fourcmsUploadEscape($lang[$key]) . '</label>';
+                    . ($selected === $option ? ' checked' : '') . $feedbackAttributes . '> ' . fourcmsUploadEscape($lang[$key]) . '</label>';
             }
-            $html .= '</fieldset>';
+            $html .= $feedback . '</fieldset>';
         } else {
             $control = $definition[1] === 'textarea'
-                ? '<textarea name="' . $name . '"' . $required . '>' . fourcmsUploadEscape($value) . '</textarea>'
-                : '<input type="text" name="' . $name . '" value="' . fourcmsUploadEscape($value) . '"' . $required . '>';
-            $html .= '<label class="fourcms-account-field"><span>' . $label . '</span>' . $control . '</label>';
+                ? '<textarea id="' . $id . '" name="' . $name . '"' . $required . $feedbackAttributes . '>' . fourcmsUploadEscape($value) . '</textarea>'
+                : '<input type="text" id="' . $id . '" name="' . $name . '" value="' . fourcmsUploadEscape($value) . '"' . $required . $feedbackAttributes . '>';
+            $html .= '<div class="fourcms-account-field"><label for="' . $id . '">' . $label . '</label>'
+                . $control . $feedback . '</div>';
         }
     }
     return $html;

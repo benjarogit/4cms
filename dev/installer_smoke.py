@@ -1247,6 +1247,9 @@ def check_public_contributor(request, query, site, password, read_only):
                                                   "image_allow_comments": "0"}, jar=owner)
         require(status == 422 and "Keep this draft" in body
                 and 'href="' + html.escape("." + ranked_detail) + '"' in body
+                and 'aria-invalid="true" aria-describedby="fourcms-contributor-image_name-error"' in body
+                and 'id="fourcms-contributor-image_name-error">Fill in this field.' in body
+                and body.count('aria-invalid="true"') == 1
                 and 'action="' + html.escape("." + edit_submit) + '"' in body
                 and 'type="checkbox" name="image_allow_comments" value="1"' in body
                 and not re.search(r'type="checkbox" name="image_allow_comments" value="1" checked\b', body)
@@ -1300,8 +1303,18 @@ def check_public_contributor(request, query, site, password, read_only):
             "action": "updatecomment", "comment_headline": "Updated by the image owner", "comment_text": "[b]Updated[/b] <em>literal</em>",
         }
         status, invalid_comment, _ = request(edit_submit, comment | {"comment_headline": ""}, jar=owner)
-        require(status == 422 and 'href="' + html.escape("." + ranked_detail + "#comment1841") + '"' in invalid_comment,
-                "An invalid comment form lost the return to its comment.")
+        require(status == 422 and 'href="' + html.escape("." + ranked_detail + "#comment1841") + '"' in invalid_comment
+                and 'aria-invalid="true" aria-describedby="fourcms-contributor-comment_headline-error"' in invalid_comment
+                and 'id="fourcms-contributor-comment_headline-error">Fill in this field.' in invalid_comment
+                and invalid_comment.count('aria-invalid="true"') == 1 and "[b]Updated[/b]" in invalid_comment,
+                "An invalid comment form lost its field feedback, draft or return to its comment.")
+        status, corrections, _ = request(edit_submit, comment | {
+            "comment_headline": "Word " * 60, "comment_text": "<" * 17000,
+        }, jar=owner)
+        require(status == 422 and 'id="fourcms-contributor-comment_headline-error">Enter up to 255 characters' in corrections
+                and 'id="fourcms-contributor-comment_text-error">Shorten this entry' in corrections
+                and corrections.count('aria-invalid="true"') == 2,
+                "The comment editor did not distinguish its title and storage limits.")
         receipt(comment, "Comment edited", submit=edit_submit, expected=ranked_detail + "#comment1841")
         require(query("SELECT CONCAT(user_id,'|',comment_text) FROM fixture_comments WHERE comment_id=1841;")
                 == "1842|[b]Updated[/b] &lt;em&gt;literal&lt;/em&gt;",

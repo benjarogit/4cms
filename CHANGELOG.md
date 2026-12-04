@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show field-specific feedback in gallery editors
+
+The gallery image and comment editors identify the inputs to correct after an unsuccessful save. They distinguish missing values, invalid choices and excessive lengths, retain the draft and associate each message with its field. The keywords editor preserves both its existing help and the new validation message. The feedback also works without JavaScript. Apply the updated gallery templates, validation, shared field renderer and rebuilt stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep comment moderation confirmations with their own actions
 
 Saving or deleting a comment returns to the originating list and focuses its confirmation, including without JavaScript. Each submission has its own one-time confirmation. Two actions from the same list can therefore report their own outcomes, and opening that list from the menu leaves those confirmations available. Update the comment controller, view and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)

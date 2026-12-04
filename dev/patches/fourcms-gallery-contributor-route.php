@@ -87,9 +87,11 @@ if ($receipt) {
 
     $status = '';
     $values = null;
+    $errors = [];
     $item = null;
     if ($writing) {
-        [$status, $item, $values] = array_pad(fourcmsContributorWrite($id, $isComment, $delete, $fourcmsContributorPost, $extra), 3, null);
+        [$status, $item, $values, $errors] = fourcmsContributorWrite($id, $isComment, $delete, $fourcmsContributorPost, $extra)
+            + [1 => null, 2 => null, 3 => []];
         if ($status === 'missing') {
             http_response_code(404);
             show_error_page($lang['no_permission']);
@@ -177,6 +179,20 @@ if ($receipt) {
     if (!$delete) {
         $values ??= fourcmsContributorValues($isComment ? $item['comment'] : $image, $isComment, $extra);
         $site_template->register_vars(array_map('fourcmsContributorEscape', $values));
+        $messages = fourcmsContributorErrorMessages($errors);
+        $fieldHelp = [
+            'image_keywords' => 'fourcms-contributor-keywords-help',
+            'image_allow_comments' => 'fourcms-contributor-comments-help',
+        ];
+        foreach (array_keys(array_diff_key($values, $extra)) as $field) {
+            [$attributes, $message] = fourcmsGalleryFieldFeedback(
+                'fourcms-contributor-' . $field, $messages[$field] ?? '', $fieldHelp[$field] ?? '',
+            );
+            $site_template->register_vars([
+                'fourcms_contributor_attributes_' . $field => $attributes,
+                'fourcms_contributor_error_' . $field => $message,
+            ]);
+        }
         $site_template->register_vars('lang_submit', $lang['save']);
         foreach (['reset', 'headline', 'comment', 'image_name', 'description', 'keywords'] as $label) {
             $site_template->register_vars('lang_' . $label, $lang[$label]);
@@ -192,7 +208,7 @@ if ($receipt) {
             $site_template->register_vars('bbcode', $bbcode);
             $template = 'fourcms_contributor_editcomment';
         } else {
-            $markup = fourcmsGalleryUploadExtraMarkup($extra, array_map('addslashes', array_intersect_key($values, $extra)));
+            $markup = fourcmsGalleryUploadExtraMarkup($extra, array_map('addslashes', array_intersect_key($values, $extra)), $messages);
             $site_template->register_vars([
                 'image_allow_comments_checked' => $values['image_allow_comments'] === '1' ? 'checked' : '',
                 'fourcms_gallery_contributor_comments' => rtrim($lang['comments'], ': '),

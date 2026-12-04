@@ -15,29 +15,33 @@
       {if fourcms_gallery_contributor_excerpt}<p class="fourcms-contributor-excerpt">{fourcms_gallery_contributor_excerpt}</p>{endif fourcms_gallery_contributor_excerpt}
     </div>
   </div>
-  <label class="fourcms-account-field">
-    <span>{lang_image_name}</span>
-    <input type="text" name="image_name" value="{image_name}" maxlength="255" required>
-  </label>
-  <label class="fourcms-account-field">
-    <span>{lang_description}</span>
-    <textarea name="image_description" rows="5">{image_description}</textarea>
-  </label>
+  <div class="fourcms-account-field">
+    <label for="fourcms-contributor-image_name">{lang_image_name}</label>
+    <input type="text" id="fourcms-contributor-image_name" name="image_name" value="{image_name}" maxlength="255" required{fourcms_contributor_attributes_image_name}>
+    {fourcms_contributor_error_image_name}
+  </div>
+  <div class="fourcms-account-field">
+    <label for="fourcms-contributor-image_description">{lang_description}</label>
+    <textarea id="fourcms-contributor-image_description" name="image_description" rows="5"{fourcms_contributor_attributes_image_description}>{image_description}</textarea>
+    {fourcms_contributor_error_image_description}
+  </div>
   <div class="fourcms-account-field">
     <label for="fourcms-contributor-keywords">{lang_keywords}</label>
-    <textarea id="fourcms-contributor-keywords" name="image_keywords" rows="3" aria-describedby="fourcms-contributor-keywords-help"
+    <textarea id="fourcms-contributor-keywords" name="image_keywords" rows="3"{fourcms_contributor_attributes_image_keywords}
               data-fourcms-keywords="fourcms-contributor-keywords-help">{image_keywords}</textarea>
     <small class="fourcms-account-help" id="fourcms-contributor-keywords-help">{fourcms_gallery_contributor_keywords_hint}</small>
+    {fourcms_contributor_error_image_keywords}
   </div>
 
   <fieldset class="fourcms-contributor-choice">
     <legend>{fourcms_gallery_contributor_comments}</legend>
     <input type="hidden" name="image_allow_comments" value="0">
     <label class="fourcms-account-choice">
-      <input type="checkbox" name="image_allow_comments" value="1" {image_allow_comments_checked} aria-describedby="fourcms-contributor-comments-help">
+      <input type="checkbox" name="image_allow_comments" value="1" {image_allow_comments_checked}{fourcms_contributor_attributes_image_allow_comments}>
       <span>{fourcms_gallery_contributor_allow_comments}</span>
     </label>
     <small class="fourcms-account-help" id="fourcms-contributor-comments-help">{fourcms_gallery_contributor_comments_hint}</small>
+    {fourcms_contributor_error_image_allow_comments}
   </fieldset>
 
   {if fourcms_gallery_contributor_extra_fields}

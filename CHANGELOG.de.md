@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eingabefehler direkt im Galerieformular erklären
+
+Beim Bearbeiten von Bildern und Kommentaren zeigt die Galerie, welche Eingaben korrigiert werden müssen. Die Hinweise unterscheiden unter anderem leere Pflichtfelder, ungültige Auswahlen und zu lange Texte. Der Entwurf bleibt im Formular. Die Tag-Eingabe verbindet ihre Bedienhilfe mit dem Fehlerhinweis. Die Rückmeldung funktioniert auch ohne JavaScript. Galerietemplates, Validierung, gemeinsame Feldausgabe und neu gebautes Stylesheet zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Bestätigungen den jeweiligen Kommentaraktionen zuordnen
 
 Nach dem Speichern oder Löschen eines Kommentars kehrt das ACP zur ursprünglichen Liste zurück und setzt den Fokus auf die Bestätigung. Das funktioniert auch ohne JavaScript. Jede übermittelte Aktion erhält ihren eigenen einmaligen Beleg, auch bei mehreren Aktionen aus derselben Liste. Beim Öffnen der Liste über das Menü bleiben diese Belege verfügbar. Kommentar-Controller, Ansicht und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

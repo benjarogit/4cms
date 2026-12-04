@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Feldhinweise beim Bearbeiten in der Galerie
+
+Die Eingabeprüfung liefert die Zuordnung zwischen Feldern und Fehlergründen zusammen mit dem erhaltenen Entwurf. Die Ansicht zeigt in der aktuellen Sprache Hinweise zu Standardfeldern und Zusatzfeldern. Tags und Sichtbarkeit der Kommentare behalten ihre Bedienhilfe. Berechtigungen, Revisionsprüfung und Speicherprüfung gelten weiterhin bei jedem Speicherversuch. Nachweise unter `.local/evidence/contributor-errors-*`.
+
 Bestätigungen in der Kommentarmoderation
 
 Für jede erfolgreiche Aktion entsteht ein einmaliger Beleg mit der ursprünglichen Trefferliste. Die Zahl gespeicherter Belege ist begrenzt. Der passende Rücksprung liest ihn nach erfolgreicher Abfrage der Liste. Die Sprungmarke fokussiert die Bestätigung auch dann, wenn nach dem Löschen die letzte Seite entfällt. Verfügbare Galerielinks führen weiterhin zum einzelnen Kommentar. Nachweise unter `.local/evidence/comment-moderation-*`.

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Eingabefehler in den Galerieformularen · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Pflichttitel, zu lange Titel und Kommentartexte, den erhaltenen Entwurf und die Rückwege in die Galerie. Chromium bei 1200 Pixeln prüft den Hinweis in der erweiterten Tag-Eingabe. Firefox bei 360 Pixeln prüft dieselben Entwürfe und Hinweise ohne JavaScript. Ein Test der Feldausgabe prüft auf allen drei PHP-Versionen die Maskierung und Zuordnung der Hinweise für ein zusätzliches Textfeld und eine Radio-Gruppe. Nachweise unter `.local/evidence/contributor-errors-*`.
+
 - Bestätigungen in der Kommentarmoderation · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennte Bestätigungen für zwei Aktionen aus derselben Liste, den Schutz vor fremden Rückwegen, die einmalige Verwendung und die Seitennummer nach dem Löschen. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Fokus nach dem Speichern und öffnen den konkreten Kommentar in der Galerie. Firefox läuft mit deaktiviertem JavaScript. Das Quellreview ergab keine Beanstandungen. Ein direkt vergleichbarer Rückweg in den Referenz-ACPs steht aus. Nachweise unter `.local/evidence/comment-moderation-*`.
 
 - Fokus auf das Ergebnis der Bildprüfung · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen beide Weiterleitungen, die ursprünglichen Filter, den einmaligen Beleg und gemischte Entscheidungen. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Fokus nach der Freigabe und öffnen die richtige Galeriedetailseite per Tastatur. Firefox läuft mit deaktiviertem JavaScript. Das Quellreview ergab keine Beanstandungen. Der direkte Vergleich mit beiden Referenz-ACPs steht aus. Nachweise unter `.local/evidence/review-response-*`.
