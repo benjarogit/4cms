@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
-from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 from xml.etree import ElementTree
 
 from baseline_smoke import FormValue, ROOT, require
@@ -1452,6 +1452,151 @@ def check_dashboard(request, query, site):
             and 'member.php?action=showprofile&amp;user_id=98">member.php?user_id=98</a>' in online,
             "The activity links did not open the corresponding read-only views.")
     print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
+
+
+def check_admin_templates(request, site, web, read_only):
+    route = "/admin/templates.php"
+    start = route + "?action=modifytemplates"
+    status, guest, _ = request(start, jar="/tmp/templates-guest.cookies")
+    require(status == 200 and 'name="loginusername"' in guest and 'name="template_folder"' not in guest,
+            "The template catalogue was available before administrator sign-in.")
+    status, catalogue, _ = request(start)
+    require(status == 200 and "default_960px" in catalogue and "fourcms-gallery.css" in catalogue,
+            "The template catalogue did not start in the configured gallery theme.")
+    token = FormValue("__csrf", request("/admin/stats.php?action=resetstats")[1]).value
+    require(token, "No request token for the template fixture.")
+
+    def source_fields(body):
+        # HTML parsers discard the first LF immediately inside a textarea.
+        return [html.unescape(text.removeprefix("\n"))
+                for text in re.findall(r'<textarea\b[^>]*>(.*?)</textarea>', body, re.DOTALL)]
+
+    def post(action, fields, expected=200):
+        status, body, location = request(route, {"action": action, "__csrf": token} | fields, header="location", uploads={})
+        require(status in expected if isinstance(expected, tuple) else status == expected,
+                f"Template {action} returned {status}, expected {expected}.")
+        return body, location
+
+    # All write and ownership changes stay in one disposable, otherwise unused theme.
+    with tempfile.TemporaryDirectory(prefix="fixture-templates-", dir=site / "templates") as folder:
+        theme = Path(folder)
+        theme.chmod(0o755)
+        remote = "/var/www/html/templates/" + theme.name
+        root_file = theme / "fixture-root.html"
+        root_file.write_bytes(b"Root fixture\n")
+        root_file.chmod(0o644)
+        browse = start + "&" + urlencode({"template_folder": theme.name})
+        status, page, _ = request(browse)
+        require(status == 200 and root_file.name in page, "A theme without a media directory did not load.")
+        media = theme / "media"
+        media.mkdir()
+        media.chmod(0o755)
+        target = media / "fixture-detail.html"
+        original = '\n  <section title="Küste">A &amp; B</section>\n\\gallery\\path  \n'
+        draft = '\n\t<article title="Größe">A &amp; B</article>\n\\gallery\\new  \n\n'
+
+        def encoded(text):
+            return text.replace("\n", "\r\n").encode("utf-8-sig")
+
+        target.write_bytes(encoded(original))
+        target.chmod(0o644)
+        for name, data in (("binary.html", b"a\x00b"), ("encoding.html", b"\xff"),
+                           ("mixed.html", b"a\r\nb\nc")):
+            (theme / name).write_bytes(data)
+            (theme / name).chmod(0o644)
+        selection = {"template_folder": theme.name, "template_file_name": "media/" + target.name, "q": "detail"}
+
+        def load(**overrides):
+            return request(route + "?" + urlencode({"action": "loadtemplate"} | selection | overrides))
+
+        def snapshot():
+            return {str(path.relative_to(theme)): (path.read_bytes(), path.stat().st_mode & 0o777)
+                    for path in theme.rglob("*") if path.is_file()}
+
+        try:
+            if not read_only:
+                execute(["docker", "exec", web, "chown", "-R", "33:33", remote])
+            before = snapshot()
+            status, filtered, _ = request(browse + "&q=detail")
+            require(status == 200 and target.name in filtered and root_file.name not in filtered,
+                    "Filename filtering did not isolate a media template.")
+            status, empty, _ = request(browse + "&q=absent-fixture-name")
+            require(status == 200 and target.name not in empty and root_file.name not in empty,
+                    "A filter without matches still listed template files.")
+            require(load(template_folder="absent-theme")[0] == 404 and load(template_file_name="absent.html")[0] == 404,
+                    "Missing template selection silently fell back to a different file.")
+            for name in ("binary.html", "encoding.html", "mixed.html"):
+                require(load(template_file_name=name)[0] == 422, f"Unsupported template was editable: {name}")
+            status, editor, _ = load()
+            require(status == 200 and original in source_fields(editor) and '<section title="Küste">' not in editor,
+                    "The template source lost leading whitespace, literal markup or character encoding.")
+            legacy, _ = post("loadtemplate", selection)
+            require(original in source_fields(legacy), "The original POST selection no longer opens a media template.")
+            revision = FormValue("revision", editor).value
+            values = selection | {"revision": revision or "", "content": draft.replace("\n", "\r\n")}
+            require(request(route + "?action=savetemplate")[0] == 405
+                    and request(route, values | {"action": "previewtemplate"})[0] == 403,
+                    "Template writes accepted GET or a preview without a request token.")
+            if read_only:
+                require('value="previewtemplate"' not in editor, "Read-only templates offered a write action.")
+                post("previewtemplate", values, 403)
+                require(snapshot() == before, "The read-only template check changed files.")
+                print("ACP template catalogue, source, filtering and read-only handling passed.")
+                return
+
+            require(revision and 'enctype="multipart/form-data"' in editor and FormValue("__csrf", editor).value, "The editable template omitted its revision or token.")
+            post("previewtemplate", values | {"content": " \n\t "}, 422)
+            unchanged, _ = post("previewtemplate", values | {"content": original})
+            require('name="confirm"' not in unchanged, "An unchanged template offered a write.")
+            review, _ = post("previewtemplate", values)
+            proof = FormValue("proof", review).value
+            require(proof and "First difference on line 2" in review
+                    and 'data-template-difference="2"' in review and 'admin/fourcms-admin-templates.js' in review
+                    and source_fields(review) == [original, draft] and 'name="confirm"' in review
+                    and '<article title="Größe">' not in review,
+                    "The template review lost the literal draft or confirmation.")
+            reviewed = values | {"proof": proof}
+            edit, _ = post("edittemplate", reviewed)
+            require(draft in source_fields(edit), "Returning from review lost the template draft.")
+            review, _ = post("previewtemplate", values)
+            reviewed["proof"] = FormValue("proof", review).value
+            post("savetemplate", reviewed, 422)
+            confirmed = reviewed | {"confirm": "1"}
+            post("savetemplate", confirmed | {"content": "Different proposal"}, 409)
+            require(snapshot() == before, "Review or rejected template requests modified files.")
+
+            # A removed set must preserve the draft and link back to a usable catalogue.
+            missing, _ = post("previewtemplate", values | {"template_folder": "removed-set"}, 404)
+            require(draft in source_fields(missing) and 'template_folder=&amp;' not in missing
+                    and 'href="templates.php?action=modifytemplates&amp;q=detail' in missing,
+                    "A removed template set lost the draft or offered an unusable return link.")
+
+            # Change the fixture between review and confirmation, as a second editor might.
+            review, _ = post("previewtemplate", values)
+            confirmed["proof"] = FormValue("proof", review).value
+            execute(["docker", "exec", "-i", "--user", "33:33", web, "tee", remote + "/media/" + target.name],
+                    "\ufeff\r\nConcurrent change\r\n")
+            concurrent = snapshot()
+            stale, _ = post("savetemplate", confirmed, 409)
+            require(draft in source_fields(stale) and snapshot() == concurrent,
+                    "A stale template save lost the draft or replaced the concurrent edit.")
+            values["revision"] = FormValue("revision", load()[1]).value
+            review, _ = post("previewtemplate", values)
+            confirmed.update(revision=values["revision"], proof=FormValue("proof", review).value)
+            _, location = post("savetemplate", confirmed, (302, 303))
+            redirect = urlsplit(location)
+            params = parse_qs(redirect.query)
+            require(redirect.path == route and params.get("action") == ["loadtemplate"]
+                    and all(params.get(key) == [selection[key]] for key in ("template_folder", "template_file_name")),
+                    "Saving a template did not return to the same file.")
+            before[selection["template_file_name"]] = (encoded(draft), 0o644)
+            require(snapshot() == before and (target.stat().st_uid, target.stat().st_gid) == (33, 33)
+                    and draft in source_fields(load()[1]),
+                    "Saving changed other files, left temporary files or lost bytes, mode or line endings.")
+        finally:
+            if not read_only:
+                execute(["docker", "exec", web, "chown", "-hR", f"{os.getuid()}:{os.getgid()}", remote])
+    print("ACP template review, conflict retention, confirmed save and exact file round trip passed.")
 
 
 def check_admin_stats(request, query):
@@ -3816,7 +3961,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             if palette is not None:
                 args.extend(["--cookie", "fourcms_gallery_palette=" + palette])
             data = None
-            if uploads:
+            # An explicit empty mapping exercises multipart text fields without a file.
+            if uploads is not None:
                 for field, value in (form or {}).items():
                     args.extend(["--form-string", f"{field}={value}"])
                 for field, source in uploads.items():
@@ -4017,6 +4163,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             check_public_postcard(request, query, web, site)
         check_dashboard(request, query, site)
         check_admin_stats(request, query)
+        check_admin_templates(request, site, web, read_only)
         check_image_review(request, query, site, read_only)
         check_categories(request, query, site, web, database, read_only)
         if not read_only or recovery:

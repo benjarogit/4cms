@@ -1,0 +1,13 @@
+{
+  "path": "admin/templates.php",
+  "after": "3013761b1e19c1659f6df6cd72adacaa73acc6765f376872af008100c40e6399",
+  "inputs": {
+    "ca1fcb49926513d1aa229a721f2de078f0d7b83994a677f9204b0716111741e4": [
+      {
+        "offset": 1580,
+        "length": 5759,
+        "text": "// Preserve literal template text before the original bootstrap escapes request values.\n$fourcmsTemplatesInput = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\nrequire('admin_global.php');\nrequire_once ROOT_PATH . 'admin/fourcms-admin-templates.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-templates-view.php';\nfourcmsTemplatesDispatch($action, $fourcmsTemplatesInput);\n"
+      }
+    ]
+  }
+}
