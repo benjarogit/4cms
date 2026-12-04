@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Aktiver ACP-Menüpunkt in niedrigen Fenstern
+
+Das gemeinsame Skript ermittelt den aktiven Link oder die aktuelle Gruppenüberschrift und bewegt ausschließlich den Scrollbereich der Navigation. Beim Desktop-Einstieg wird ein Eintrag außerhalb des Sichtfelds sichtbar, ohne den Fokus zu verschieben. Beim Layoutwechsel bleibt die erweiterte Navigation bis zum Wechsel in den Drawer außerhalb des Seitenflusses. Die Fokusübergabe verschiebt den Arbeitsbereich nicht. Beim ersten Öffnen richtet das kompakte Menü die aktuelle Seite mittig aus. Beim erneuten Öffnen verwendet es die gemerkte Position. Ohne Skript bleibt das native Menü bedienbar. Nachweise unter `.local/evidence/acp-nav-current-*`.
+
 Fokus auf Ranglistenergebnisse
 
 Das native GET-Kategorieformular, die Links zur Kennzahl und der Rücklink zu allen Kategorien zielen auf die fokussierbare Ergebnisüberschrift. Dort steht die Kennzahl mit der aktuellen Kategorie und, falls vorhanden, der Zahl angezeigter Karten. Der Renderer zählt beim Aufbau die bereits begrenzten und nach Berechtigung gefilterten Einträge. Der sichtbare Leerhinweis gehört bei leeren Ergebnissen zur zugänglichen Beschreibung des Fokusziels. Nachweise unter `.local/evidence/ranking-results-navigation-*`.

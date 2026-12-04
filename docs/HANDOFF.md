@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Active ACP navigation in short windows
+
+The shared script finds the current link or active group heading and adjusts only the navigation scroll container. Desktop initialization reveals an offscreen active entry without focusing it. Breakpoint focus transfers prevent page scroll, and the enhanced navigation stays out of normal document flow while moving into the drawer. The initial compact drawer opening centers the active entry. Reopening retains the drawer's recorded position. The native disclosure remains usable with scripts disabled. Evidence under `.local/evidence/acp-nav-current-*`.
+
 Ranking result focus
 
 The native GET category form, metric links and category reset target the focusable heading above the ranking. The heading identifies the measure and describes its current scope, with a count of the displayed cards where available. The renderer obtains that count while rendering the existing limited and permission-filtered result set. The visible empty-state message is part of the focus target’s accessible description. Evidence under `.local/evidence/ranking-results-navigation-*`.

@@ -3,6 +3,56 @@ const assert = require("node:assert/strict");
 const playwright = require("playwright-core");
 const { base, signIn, closeAccountPage } = require("./acp-session.cjs");
 
+async function checkDesktopCurrentNavigation(browser) {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 360 } });
+    page.setDefaultTimeout(5000);
+    try {
+        await signIn(page, "deutsch");
+        await page.goto(base + "settings.php?action=modifysettings&section=accounts&l=deutsch");
+        const nav = page.locator(".fourcms-acp-sidebar nav");
+        const active = nav.locator('a[aria-current="page"]');
+        assert.match((await active.getAttribute("href")) ?? "", /section=accounts/);
+        assert(await active.evaluate(link => {
+            const nav = link.closest("nav");
+            const viewport = nav.getBoundingClientRect();
+            const entry = link.getBoundingClientRect();
+            return entry.top >= viewport.top && entry.bottom <= viewport.bottom && nav.scrollTop > 0;
+        }));
+        assert.equal(await page.evaluate(() => window.scrollY), 0);
+        assert(!await active.evaluate(link => document.activeElement === link));
+        const navOffset = await nav.evaluate(el => {
+            const previous = el.scrollTop;
+            el.scrollTop = 0;
+            return previous;
+        });
+        await page.locator(".fourcms-acp-main").evaluate(el => { el.style.minHeight = "100rem"; });
+        await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
+        await page.waitForFunction(() => window.scrollY > 400);
+        assert.equal(await nav.evaluate(el => el.scrollTop), 0);
+        const pageOffset = await page.evaluate(() => window.scrollY);
+        await nav.evaluate((el, offset) => { el.scrollTop = offset; }, navOffset);
+        await active.evaluate(link => link.focus({ preventScroll: true }));
+        await page.setViewportSize({ width: 390, height: 360 });
+        const toggle = page.locator(".fourcms-acp-menu");
+        await page.waitForFunction(() => document.activeElement.matches(".fourcms-acp-menu"));
+        assert.equal(await page.evaluate(() => window.scrollY), pageOffset);
+        await toggle.press("Enter");
+        await page.locator(".fourcms-acp-drawer[open]").waitFor();
+        await active.evaluate(link => link.focus({ preventScroll: true }));
+        await page.setViewportSize({ width: 1080, height: 360 });
+        await page.waitForFunction(() => document.activeElement.matches('.fourcms-acp-sidebar a[aria-current="page"]'));
+        assert.equal(await page.evaluate(() => window.scrollY), pageOffset);
+        assert(await active.evaluate(link => {
+            const viewport = link.closest("nav").getBoundingClientRect();
+            const entry = link.getBoundingClientRect();
+            return entry.top >= viewport.top && entry.bottom <= viewport.bottom;
+        }));
+        console.log("Active desktop route and responsive focus preserve the page offset");
+    } finally {
+        await closeAccountPage(page);
+    }
+}
+
 async function checkScrolledNavigation(browser, viewport, javaScriptEnabled) {
     const page = await browser.newPage({ viewport, javaScriptEnabled });
     page.setDefaultTimeout(5000);
@@ -315,6 +365,7 @@ async function check(browser, lang, label, scheme) {
         for (const [lang, label] of [["deutsch", "Verwaltungsseite suchen"], ["english", "Find an admin page"], ["spanish", "Buscar en la administración"]]) {
             for (const scheme of ["light", "dark"]) await check(browser, lang, label, scheme);
         }
+        await checkDesktopCurrentNavigation(browser);
         await checkScrolledNavigation(browser, { width: 1440, height: 768 }, true);
         await checkScrolledNavigation(browser, { width: 980, height: 480 }, false);
         await checkScrolledNavigation(browser, { width: 390, height: 720 }, true);

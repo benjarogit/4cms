@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the current ACP page visible in short desktop windows
+
+When an ACP page opens, the desktop sidebar scrolls internally if needed to reveal the active link. The work area and keyboard focus stay in place. The compact navigation retains its position when reopened. Switching between desktop and compact navigation also preserves the work area’s scroll position. Update the shared ACP script and stylesheet. [Validation](docs/PROJECT-STATUS.md)
+
 ### Focus the updated ranking after a metric or category change
 
 The ranking shows its selected metric, scope and number of displayed entries above the results. Choosing a metric, applying a category or returning to all categories focuses that heading, including when there are no results. The transition works without JavaScript and keeps the selected language. Update the ranking renderer, template and compiled gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)

@@ -696,6 +696,11 @@
         z-index: 2;
     }
 
+    /* Keep the enhanced navigation out of flow while it moves into the drawer. */
+    .fourcms-acp-sidebar:has(> .fourcms-acp-drawer) > nav {
+        position: absolute;
+    }
+
     .fourcms-acp-sidebar[open] > .fourcms-acp-menu {
         display: flex;
     }

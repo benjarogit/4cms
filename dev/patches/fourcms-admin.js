@@ -86,6 +86,20 @@
         applyTheme();
     });
 
+    function currentNavigationItem(nav) {
+        const active = nav.querySelector("a[aria-current]");
+        return active?.getClientRects().length ? active : nav.querySelector(".fourcms-acp-group-active > summary");
+    }
+
+    function revealNavigationItem(nav, item, center = false) {
+        if (!item || !nav.clientHeight) return;
+        const link = item.getBoundingClientRect();
+        const viewport = nav.getBoundingClientRect();
+        if (center || link.top < viewport.top || link.bottom > viewport.bottom) {
+            nav.scrollTop += link.top - viewport.top - (nav.clientHeight - link.height) / 2;
+        }
+    }
+
     // Move the original navigation so permissions, plugin links and expanded
     // groups stay identical across layouts. Native details remains the fallback.
     function enableDrawer(sidebar, toggle, compact) {
@@ -121,8 +135,8 @@
             drawer.before(nav);
             sidebar.open = !compact.matches;
             if (compact.matches) toggle.focus({ preventScroll: true });
-            else if (nav.contains(focused)) focused.focus();
-            else (nav.querySelector(".fourcms-acp-group-active > summary") || nav.querySelector("a"))?.focus();
+            else if (nav.contains(focused)) focused.focus({ preventScroll: true });
+            else (currentNavigationItem(nav) ?? nav.querySelector("a"))?.focus({ preventScroll: true });
         };
         close.addEventListener("click", dismiss);
         drawer.addEventListener("cancel", event => {
@@ -146,14 +160,7 @@
                 nav.scrollTop = drawerScroll;
                 return;
             }
-            const current = nav.querySelector("a[aria-current]");
-            const visible = current?.getClientRects().length
-                ? current
-                : nav.querySelector(".fourcms-acp-group-active > summary");
-            if (visible) {
-                const bounds = visible.getBoundingClientRect();
-                nav.scrollTop += bounds.top - nav.getBoundingClientRect().top - (nav.clientHeight - bounds.height) / 2;
-            }
+            revealNavigationItem(nav, currentNavigationItem(nav), true);
         };
         // Open in the activation task, before the inline menu can shift the page.
         toggle.addEventListener("click", event => {
@@ -384,6 +391,7 @@
         const sidebar = document.querySelector(".fourcms-acp-sidebar");
         if (sidebar) {
             enablePageSearch(sidebar);
+            const nav = sidebar.querySelector("nav");
             const compact = window.matchMedia("(width < 980px)");
             const toggle = sidebar.querySelector(".fourcms-acp-menu");
 
@@ -391,16 +399,13 @@
             const adapt = () => {
                 const focused = document.activeElement;
                 if (compact.matches && sidebar.contains(focused)) {
-                    toggle.focus();
+                    toggle.focus({ preventScroll: true });
                 }
                 sidebar.open = !compact.matches;
-                if (!compact.matches && focused === toggle) {
-                    const active = sidebar.querySelector(".fourcms-acp-link[aria-current]");
-                    const destination = active?.getClientRects().length
-                        ? active
-                        : (sidebar.querySelector(".fourcms-acp-group-active > summary")
-                            ?? sidebar.querySelector(".fourcms-acp-overview"));
-                    destination?.focus();
+                if (!compact.matches && nav) {
+                    const destination = currentNavigationItem(nav) ?? nav.querySelector(".fourcms-acp-overview");
+                    if (focused === toggle) destination?.focus({ preventScroll: true });
+                    revealNavigationItem(nav, nav.contains(document.activeElement) ? document.activeElement : destination);
                 }
             };
             compact.addEventListener("change", adapt);

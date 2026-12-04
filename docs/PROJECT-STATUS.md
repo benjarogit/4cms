@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Active desktop ACP navigation · Chromium and Firefox reproduce the previously offscreen Accounts and sessions link at 1080 × 360 pixels and verify its visibility without moving page scroll or focus. The same test verifies unchanged document scroll offsets in both directions of the compact breakpoint after scrolling the work area. The existing navigation suite checks compact drawer restoration and native navigation without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 check the shared administration entry points. Evidence under `.local/evidence/acp-nav-current-*`.
+
 - Ranking result focus · PHP 8.4.28, 8.5.13 and 8.6.0 check result counts, filter links, unavailable scopes and ranking detail navigation. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard focus after metric, category and reset actions, including empty results and retained locale. Firefox runs with scripts disabled. Chromium also checks the computed empty-state description. Evidence under `.local/evidence/ranking-results-navigation-*`.
 
 - Ranking card hierarchy · PHP 8.4.28, 8.5.13 and 8.6.0 run the public gallery checks for rankings and detail navigation. Chromium and Firefox verify the accessible rank, primary metric and all three views at 320, 768 and 1280 pixels, plus the download ranking without scripts. The demo navigation test exercises ranked views and sparse lists up to 1440 pixels. Evidence under `.local/evidence/ranking-card-metrics-*`.
