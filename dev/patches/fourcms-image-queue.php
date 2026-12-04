@@ -18,7 +18,7 @@ function fourcmsQueueRedirectWithResults(array $filters, array $messages): never
     $receipts = is_array($receipts) ? $receipts : [];
     $receipts[$receipt] = ['filters' => $filters, 'messages' => $messages];
     $site_sess->set_session_var('fourcms_image_review_receipts', array_slice($receipts, -12, null, true));
-    redirect(fourcmsQueueRoute($filters + ['receipt' => $receipt]));
+    redirect(fourcmsQueueRoute($filters + ['receipt' => $receipt]) . '#image-review-response');
 }
 
 function fourcmsQueueTakeResults(mixed $receipt, array $filters): array
@@ -165,28 +165,31 @@ function fourcmsQueueRender(string $action): never
     ?>
 <div class="fourcms-image-queue">
     <?php if ($messages !== []): ?>
-        <ul class="fourcms-queue-results" role="status">
-            <?php foreach ($messages as $message): ?>
-                <?php
-                [$result, $name] = $message;
-                $publishedLink = $publishedLinks[$message[2] ?? 0] ?? null;
-                $style = match ($result) {
-                    'approved', 'rejected', 'updated' => 'success',
-                    'attention', 'failed' => 'danger',
-                    'cleanup' => 'warning',
-                    default => 'info',
-                }; ?>
-                <li class="alert alert-<?= $style ?>">
-                    <?php if ($name !== ''): ?><strong><?= $escape($name) ?></strong><?php endif; ?>
-                    <?= $escape($label[$result]) ?>
-                    <?php if ($publishedLink !== null): ?>
-                        <div class="mt-1">
-                            <a class="alert-link" href="<?= $publishedLink ?>" aria-label="<?= $escape($label['view_published'] . ' · ' . $name) ?>"><?= $escape($label['view_published']) ?></a>
-                        </div>
-                    <?php endif; ?>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+        <section id="image-review-response" tabindex="-1" aria-labelledby="image-review-response-title">
+            <h2 id="image-review-response-title" class="h3 mb-2"><?= $escape($label['result_title']) ?></h2>
+            <ul class="fourcms-queue-results" role="list">
+                <?php foreach ($messages as $message): ?>
+                    <?php
+                    [$result, $name] = $message;
+                    $publishedLink = $publishedLinks[$message[2] ?? 0] ?? null;
+                    $style = match ($result) {
+                        'approved', 'rejected', 'updated' => 'success',
+                        'attention', 'failed' => 'danger',
+                        'cleanup' => 'warning',
+                        default => 'info',
+                    }; ?>
+                    <li class="alert alert-<?= $style ?>">
+                        <?php if ($name !== ''): ?><strong><?= $escape($name) ?></strong><?php endif; ?>
+                        <?= $escape($label[$result]) ?>
+                        <?php if ($publishedLink !== null): ?>
+                            <div class="mt-1">
+                                <a class="alert-link" href="<?= $publishedLink ?>" aria-label="<?= $escape($label['view_published'] . ' · ' . $name) ?>"><?= $escape($label['view_published']) ?></a>
+                            </div>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
     <?php endif; ?>
     <form class="card" method="get" action="<?= fourcmsQueueHref('validateimages.php') ?>">
         <div class="card-body fourcms-queue-filters">

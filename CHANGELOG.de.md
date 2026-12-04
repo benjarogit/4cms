@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Ergebnis der Bildprüfung nach dem Absenden öffnen
+
+Nach dem Bearbeiten eines ausstehenden Bildes oder dem Absenden von Freigabeentscheidungen öffnet das ACP das zugehörige Ergebnis in der ursprünglichen Warteschlange und setzt den Fokus darauf. Das funktioniert auch ohne JavaScript. Ein verfügbarer Galerielink steht direkt beim Bild. Warteschlange, Beschriftungen der Bildprüfung und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Zähler in der Größenänderungsvorschau erklären und Ergebnis öffnen
 
 Die Vorschau unterscheidet auswählbare Dateien, Dateien mit fehlender Sicherungsvoraussetzung und übersprungene Dateien. Die Zähler beziehen sich auf die angezeigten Dateien. Ein Hinweis erklärt die getrennten Grenzen für geeignete und übrige Einträge. Nach dem Absenden erhält die Vorschau, der Beleg oder die Meldung des Resizers den Fokus, auch ohne JavaScript. Resizer-Patches und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

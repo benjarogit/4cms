@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Moderation receipt focus · PHP 8.4.28, 8.5.13 and 8.6.0 check both receipt redirects, original filters, single use and mixed decisions. Chromium at 1200 pixels and Firefox at 360 pixels check focus after approval and open the correct gallery detail by keyboard. Firefox runs with scripts disabled. Source review found no issues. A direct comparison with both reference ACPs remains open. Evidence under `.local/evidence/review-response-*`.
+
 - Resize preview counts and focus · PHP 8.4.28, 8.5.13 and 8.6.0 check the eligible and skipped limits, blocked counts, retained notice after validation and the receipt redirect. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard submission and focus on empty and populated previews, validation and the receipt with the recovery copy. Firefox runs with scripts disabled. Evidence under `.local/evidence/resizer-preview-response-*`.
 
 - Resize settings correction · PHP 8.4.28, 8.5.13 and 8.6.0 check proportional validation and the target dimensions when the unused dimension is empty. Chromium at 1200 pixels and Firefox at 360 pixels check both fixed modes with empty and invalid unused dimensions, marked fields and preserved quality. Firefox runs with scripts disabled. Evidence under `.local/evidence/resizer-settings-*`.

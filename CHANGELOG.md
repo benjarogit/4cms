@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Open the moderation result after submitting
+
+Saving a pending image or submitting review decisions returns to a named, keyboard-focusable result in the original queue, including with JavaScript disabled. The result remains specific to that submission and puts any available gallery link next to its image. Update the queue, review labels and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Explain resize preview counts and open the result
 
 The resizing preview distinguishes files that can be resized, files that need a recovery copy, and skipped files. Its counters describe the displayed files and the preview explains its separate limits for eligible and other entries. After submission, the browser focuses the preview, receipt or resizer message, including without JavaScript. Apply the updated resizer patches and ACP stylesheet together. [Verification](docs/PROJECT-STATUS.md)

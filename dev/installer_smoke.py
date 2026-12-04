@@ -4288,6 +4288,7 @@ def check_image_review(request, query, site, read_only):
         result = urlsplit(location)
         require(re.fullmatch(r"[a-f0-9]{32}", parse_qs(result.query).get("receipt", [""])[0]),
                 "The review result did not have its own receipt.")
+        require(result.fragment == "image-review-response", "The queue redirect lost the review result anchor.")
         return result.path + "?" + result.query
 
     def apply(decisions):
@@ -4386,10 +4387,13 @@ def check_image_review(request, query, site, read_only):
         returned = urlsplit(location)
         parameters = parse_qs(returned.query)
         require(returned.path == queue and all(parameters.get(key) == value for key, value in expected_filters.items())
-                and parameters.get("receipt"), "Saving pending metadata lost the filters or result receipt.")
+                and parameters.get("receipt") and returned.fragment == "image-review-response",
+                "Saving pending metadata lost the filters or result receipt.")
         result = request(returned.path + "?" + returned.query)[1]
         notice = re.search(r'<ul class="fourcms-queue-results"[^>]*>.*?</ul>', result, re.DOTALL)
         require(notice and edited_name in html.unescape(notice[0]), "The save receipt used the previous title.")
+        require('<section id="image-review-response" tabindex="-1" aria-labelledby="image-review-response-title">' in result,
+                "The save receipt was missing its focusable, named region.")
     other_category = "1863"
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) "
           "VALUES (1863,'Pending review destination','');")

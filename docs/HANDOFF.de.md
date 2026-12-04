@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fokus auf das Ergebnis der Bildprüfung
+
+Die gemeinsame Weiterleitung nach Freigabeentscheidungen und nach der Bearbeitung ausstehender Bilder hängt die Sprungmarke an die Beleg-URL. Der benannte Abschnitt erhält den Fokus und zeigt einen verfügbaren Galerielink direkt beim jeweiligen Bild. Die ursprünglichen Filter und der einmalige Beleg gelten weiterhin. Der direkte Vergleich der Stapelergebnisse in den Referenz-ACPs steht aus. Nachweise unter `.local/evidence/review-response-*`.
+
 Zähler und Fokus in der Größenänderungsvorschau
 
 Der Scan kennzeichnet die Vorschau, wenn er bei der gewählten Anzahl geeigneter Dateien stoppt oder übersprungene Dateien auslässt. Die Kennzeichnung aus dem Vorschau-Ticket bleibt bei Eingabefehlern und vorübergehenden Fehlern sichtbar. Scheitert die Prüfung des privaten Sicherungsverzeichnisses, werden die ansonsten geeigneten Dateien ihrem gesperrten Status zugeordnet. Eine vorhandene Bestätigung erhält die Auswahl für einen erneuten Versuch. Formulare und Weiterleitung zum Beleg springen zur ersten Meldung oder zum Ergebnis. Die gemeinsame Anfrageprüfung behandelt unzulässige Methoden und ungültige CSRF-Tokens vor der Resizer-Ansicht. Nachweise unter `.local/evidence/resizer-preview-response-*`.

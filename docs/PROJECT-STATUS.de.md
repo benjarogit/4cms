@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Fokus auf das Ergebnis der Bildprüfung · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen beide Weiterleitungen, die ursprünglichen Filter, den einmaligen Beleg und gemischte Entscheidungen. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen den Fokus nach der Freigabe und öffnen die richtige Galeriedetailseite per Tastatur. Firefox läuft mit deaktiviertem JavaScript. Das Quellreview ergab keine Beanstandungen. Der direkte Vergleich mit beiden Referenz-ACPs steht aus. Nachweise unter `.local/evidence/review-response-*`.
+
 - Zähler und Fokus in der Größenänderungsvorschau · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Grenzen für geeignete und übersprungene Dateien, die Zähler bei blockierter Sicherung, den erhaltenen Hinweis nach einem Eingabefehler und die Beleg-Weiterleitung. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturbedienung und Fokus bei leerer und befüllter Vorschau, Eingabefehler und Beleg mit Wiederherstellungskopie. Firefox läuft mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/resizer-preview-response-*`.
 
 - Einstellungen für die Größenänderung korrigieren · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die proportionale Eingabe und die Zielmaße, wenn das ungenutzte Maß leer bleibt. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen beide festen Modi mit leeren und ungültigen ungenutzten Maßen, markierte Felder und die erhaltene Qualität. Firefox läuft mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/resizer-settings-*`.
