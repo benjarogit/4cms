@@ -87,6 +87,35 @@
     display: none;
 }
 
+.fourcms-contributor-with-preview {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+}
+
+.fourcms-contributor-preview {
+    display: block;
+    width: clamp(3rem, 15vw, 5.5rem);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .375rem;
+    background: var(--gallery-mat);
+    object-fit: contain;
+}
+
+.fourcms-contributor-identity {
+    display: grid;
+    gap: .375rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-contributor-reference {
+    margin: 0;
+    color: var(--gallery-muted);
+    font-size: .875rem;
+}
+
 .fourcms-contributor-target h2 {
     margin: 0;
     color: var(--gallery-ink);

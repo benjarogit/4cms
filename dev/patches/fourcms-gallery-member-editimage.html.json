@@ -1,5 +1,9 @@
 {
   "path": "templates/default_960px/fourcms_contributor_editimage.html",
-  "after": "29ad0b727834f4d3453068e66cbdcb80700fff7dfa1330cfd2cd3461f24a16d3",
-  "source": "fourcms-gallery-member-editimage.html"
+  "after": "661e23e959b541b658a68713e59398e5ddfe67368863cd80753be4f5fbea0c64",
+  "source": "fourcms-gallery-member-editimage.html",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "29ad0b727834f4d3453068e66cbdcb80700fff7dfa1330cfd2cd3461f24a16d3"
+  ]
 }

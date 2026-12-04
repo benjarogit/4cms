@@ -110,6 +110,9 @@ if ($receipt) {
         preg_match('/\A.{0,240}/us', html_entity_decode($item['comment']['comment_text'], ENT_QUOTES | ENT_HTML5, 'UTF-8'), $preview);
         $excerpt = $preview[0] ?? '';
     }
+    $category = $isComment ? '' : ($cat_cache[(int)$image['cat_id']]['cat_name'] ?? '');
+    $previewUrl = !$isComment && (int)$image['image_active'] === 1 && function_exists('fourcmsGalleryLocalPreview')
+        ? fourcmsGalleryLocalPreview($image) : '';
     $site_template->register_vars([
         'fourcms_gallery_contributor_action_url' => fourcmsContributorEscape($site_sess->url(ROOT_PATH . 'member.php', '&')),
         'fourcms_gallery_contributor_back_url' => fourcmsContributorEscape($site_sess->url(ROOT_PATH . $back, '&')),
@@ -120,6 +123,9 @@ if ($receipt) {
         'fourcms_gallery_contributor_revision' => $revision,
         'fourcms_gallery_contributor_target' => fourcmsContributorEscape($target),
         'fourcms_gallery_contributor_excerpt' => fourcmsContributorEscape($excerpt),
+        'fourcms_gallery_contributor_preview' => $previewUrl,
+        'fourcms_gallery_contributor_album' => fourcmsContributorEscape($category),
+        'fourcms_gallery_contributor_image_id' => $isComment ? '' : $id,
         'fourcms_gallery_contributor_cancel' => $copy['cancel'],
         'fourcms_gallery_contributor_consequence' => $copy[$resource . '_consequence'],
         'fourcms_gallery_contributor_confirm_label' => $title,

@@ -579,16 +579,25 @@ def check_public_contributor(request, query, site, password, read_only):
     shared = site / "data/media/1841/shared.png"
     unique = site / "data/thumbnails/1841/unique.png"
     if not read_only:
+        png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
         for path in (shared, unique):
             path.parent.mkdir()
             path.parent.chmod(0o777)
-            path.write_bytes(b"fixture image")
+            path.write_bytes(png)
 
     def get_form(action, field, jar=owner):
         status, body, cache = request(f"{route}?action={action}&{field}=1841", jar=jar)
         values = {name: FormValue(name, body).value for name in (field, "revision", "__csrf")}
         require(status == 200 and cache == "no-store" and all(values.values()),
                 f"Contributor action {action} returned HTTP {status} without a complete form.")
+        if action in ("editimage", "removeimage"):
+            require('Member gallery · ID 1841' in body and ('class="fourcms-contributor-preview"' in body) == (not read_only)
+                    and (read_only or 'src="./data/thumbnails/1841/unique.png"' in body)
+                    and not re.search(r'<img[^>]+src="[^"]*shared[.]png"', body),
+                    "The image action lost its identity or substituted the original for a local preview.")
+        elif action == "removecomment":
+            require('class="fourcms-contributor-preview"' not in body and 'class="fourcms-contributor-excerpt"' in body,
+                    "Comment removal must describe the comment itself.")
         return values
 
     def receipt(data, message):
@@ -614,6 +623,23 @@ def check_public_contributor(request, query, site, password, read_only):
                               ("editcomment", "comment_id"), ("removecomment", "comment_id")):
             require(request(f"{route}?action={action}&{field}=1841", jar=visitor)[0] == 404,
                     f"The other member reached {action} for the owner's image.")
+        edit = route + "?action=editimage&image_id=1841"
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;")
+        try:
+            status, inactive, _ = request(edit, jar=owner)
+            require(status == 200 and 'Member gallery · ID 1841' in inactive
+                    and 'class="fourcms-contributor-preview"' not in inactive,
+                    "An inactive image exposed a preview or lost its identification.")
+        finally:
+            query("UPDATE fixture_images SET image_active=1 WHERE image_id=1841;")
+        query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1841;")
+        try:
+            status, revoked, _ = request(edit, jar=owner)
+            require(status == 404 and 'class="fourcms-contributor-preview"' not in revoked
+                    and 'class="fourcms-contributor-reference"' not in revoked,
+                    "Revoking album access left the contributor preview or record identity available.")
+        finally:
+            query("UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1841;")
         image = get_form("editimage", "image_id") | {
             "action": "updateimage", "image_name": "Member's north {header}", "image_description": "<em>New field</em>",
             "image_keywords": "membertestingterm, membertestingterm", "image_allow_comments": "1",

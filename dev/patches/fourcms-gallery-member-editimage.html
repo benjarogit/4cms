@@ -3,9 +3,17 @@
   <input type="hidden" name="action" value="{fourcms_gallery_contributor_action}">
   <input type="hidden" name="image_id" value="{fourcms_gallery_contributor_id}">
   <input type="hidden" name="revision" value="{fourcms_gallery_contributor_revision}">
-  <div class="fourcms-contributor-target">
-    {if fourcms_gallery_contributor_target}<h2>{fourcms_gallery_contributor_target}</h2>{endif fourcms_gallery_contributor_target}
-    {if fourcms_gallery_contributor_excerpt}<p class="fourcms-contributor-excerpt">{fourcms_gallery_contributor_excerpt}</p>{endif fourcms_gallery_contributor_excerpt}
+  <div class="fourcms-contributor-target{if fourcms_gallery_contributor_preview} fourcms-contributor-with-preview{endif fourcms_gallery_contributor_preview}">
+    {if fourcms_gallery_contributor_preview}
+    <img class="fourcms-contributor-preview" src="{fourcms_gallery_contributor_preview}" width="88" height="88" alt="">
+    {endif fourcms_gallery_contributor_preview}
+    <div class="fourcms-contributor-identity">
+      {if fourcms_gallery_contributor_target}<h2>{fourcms_gallery_contributor_target}</h2>{endif fourcms_gallery_contributor_target}
+      {if fourcms_gallery_contributor_image_id}
+      <p class="fourcms-contributor-reference">{if fourcms_gallery_contributor_album}{fourcms_gallery_contributor_album} · {endif fourcms_gallery_contributor_album}ID {fourcms_gallery_contributor_image_id}</p>
+      {endif fourcms_gallery_contributor_image_id}
+      {if fourcms_gallery_contributor_excerpt}<p class="fourcms-contributor-excerpt">{fourcms_gallery_contributor_excerpt}</p>{endif fourcms_gallery_contributor_excerpt}
+    </div>
   </div>
   <label class="fourcms-account-field">
     <span>{lang_image_name}</span>

@@ -1,5 +1,9 @@
 {
   "path": "templates/default_960px/fourcms_contributor_delete.html",
-  "after": "e683959b35436ddc7c54ff7065f45d7cb79b1b870d49bfc234737ab17fa72f17",
-  "source": "fourcms-gallery-own-delete.html"
+  "after": "efe5e5f32349046fa6999689f85a96c258c7afc860da30cd90b59baefa761afe",
+  "source": "fourcms-gallery-own-delete.html",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "e683959b35436ddc7c54ff7065f45d7cb79b1b870d49bfc234737ab17fa72f17"
+  ]
 }
