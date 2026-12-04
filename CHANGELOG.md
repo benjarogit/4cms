@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Reliable image and comment feeds
+
+The RSS links on the gallery home, album and detail pages carry the selected language. The feeds use UTF-8 XML, keep existing item identifiers and point comments back to the exact entry and album. Feed readers receive preview metadata for verified local thumbnails. Remote, missing or unverifiable previews omit the attachment. When an author's email is hidden, the feed carries their display name separately. Descriptions are plain summaries, and an unavailable discussion yields a valid empty feed. Update the RSS route, renderer, gallery context and gallery templates together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Check gallery files in the ACP
 
 The file check reports the state of originals and thumbnails separately. Choose a category, include its subcategories, and control the starting image ID and batch size. Public link checks and automatic continuation are optional. The report links to the image editor and the public detail page. Confirmed missing local files can be reviewed using the existing image removal workflow. A repair or a changed reference invalidates that selection. The scan does not write image records or remove files. Update the plugin entry, its shared checks, the report and the image removal handler together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

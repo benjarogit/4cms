@@ -17,7 +17,7 @@
   <script defer src="./templates/fourcms-keywords.js"></script>
   {endif fourcms_gallery_keyword_input}
   <link rel="shortcut icon" href="{home_url}favicon.ico">
-  {if has_rss}<link rel="alternate" type="application/rss+xml" title="{rss_title}" href="{rss_url}">{endif has_rss}
+  {if has_rss}<link rel="alternate" type="application/rss+xml" title="{rss_title}" href="{rss_url}{fourcms_gallery_rss_locale}">{endif has_rss}
   <script>
     var captcha_reload_count = 0;
     function new_captcha_image() {

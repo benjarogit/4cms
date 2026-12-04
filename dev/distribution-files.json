@@ -244,6 +244,8 @@
     "dev/patches/fourcms-gallery-rankings.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-rankings.php": "suite-component",
     "dev/patches/fourcms-gallery-rankings.php.json": "patch-manifest",
+    "dev/patches/fourcms-gallery-rss.php": "suite-component",
+    "dev/patches/fourcms-gallery-rss.php.json": "patch-manifest",
     "dev/patches/fourcms-gallery-rate-form.html": "suite-component",
     "dev/patches/fourcms-gallery-rate-form.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-recovery-request.html": "suite-component",

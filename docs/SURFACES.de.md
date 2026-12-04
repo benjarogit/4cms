@@ -20,6 +20,10 @@ Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktuel
 
 Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich für freie Beschreibungen, beschriftete Auswahlen für klar unterscheidbare Werte und Schieberegler für begrenzte Bereiche, in denen eine ungefähre Wahl genügt. Wenn Genauigkeit wichtig ist, ein direktes Eingabefeld anbieten. Statustexte sichtbar halten, wenn Farben oder Symbole eine Bedeutung tragen.
 
+**Galerie-Feeds**
+
+Fußzeile und automatische Feed-Erkennung führen auf Startseite, Album und Mediendetail dieselbe sprachabhängige Adresse. Der Feed behält den Kategorieumfang bei und verlinkt auf das jeweilige Album, Medium oder den Kommentar. Dieser Stand deckt die bestehenden RSS-Antworten und ihre Einstiege ab. Eine eigene Abonnementansicht braucht den Vergleich mit öffentlichen Referenzen.
+
 **Dateiprüfung und betroffene Bilder**
 
 Eine Kategorieauswahl grenzt den Umfang ein, Checkboxen steuern unabhängige Prüfoptionen, Zahlenfelder nehmen genaue Werte auf. Das Ergebnis gruppiert Original, Vorschau und passende Aktionen pro Bild. Jeder Status ist ausgeschrieben. Öffentliche Detailseite und Bildeditor erlauben denselben Datensatz in beiden Ansichten zu prüfen. Die Löschauswahl führt zur vorhandenen Bestätigung. Der Vergleich mit den entsprechenden Wartungsabläufen im CrozzTube-ACP und WoltLab-ACP steht aus. Die übergreifende Layoutprüfung bleibt offen.
@@ -364,6 +368,7 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ~ register.php  activate register signup
     ◇ fourcms_account register register_form register_signup
 ~ rss.php  comments images
+    ↳ includes/fourcms-gallery-rss.php
     ◇ rss rss_item
 ~ search.php  –
     ◇ search search_form thumbnail_bit
@@ -460,8 +465,8 @@ admin/settings.php
   fourcms-gallery-context.php fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php
   fourcms-gallery-lightbox.php fourcms-gallery-mail.php fourcms-gallery-postcard-route.php
   fourcms-gallery-postcards.php fourcms-gallery-profile.php fourcms-gallery-rankings.php
-  fourcms-gallery-upload.php fourcms-image-deletion.php fourcms-image-storage.php
-  fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
+  fourcms-gallery-rss.php fourcms-gallery-upload.php fourcms-image-deletion.php
+  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
   fourcms-upload-file-limit.php
 
 = includes/

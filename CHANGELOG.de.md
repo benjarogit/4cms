@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Verlässliche Bild- und Kommentarfeeds
+
+Die RSS-Links auf Startseite, Album und Detailseite übernehmen die gewählte Sprache. Die Feeds verwenden UTF-8-XML, erhalten die bisherigen Beitragskennungen und verlinken Kommentare beim jeweiligen Eintrag und Album. Feedreader erhalten Vorschaudaten für geprüfte lokale Vorschaubilder. Bei externen, fehlenden oder nicht prüfbaren Vorschauen entfällt der Anhang. Bei ausgeblendeter E-Mail-Adresse liefert der Feed den Anzeigenamen separat. Beschreibungen erscheinen als Textzusammenfassung. Ist eine Diskussion unerreichbar, liefert der Feed ein gültiges leeres Dokument. RSS-Route, XML-Ausgabe, gemeinsamen Galeriekontext und Galerievorlagen gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Galeriedateien im ACP prüfen
 
 Die Dateiprüfung zeigt den Zustand von Original und Vorschau getrennt. Kategorie, Unterkategorien, Start-ID und Anzahl pro Durchgang sind wählbar. Externe Linkprüfung und automatisches Fortfahren sind optional. Der Bericht verlinkt den Bildeditor und die öffentliche Detailseite. Bestätigte lokale Fehlbefunde lassen sich zur vorhandenen Bild-Löschbestätigung übergeben. Wurde eine Datei wiederhergestellt oder eine Referenz geändert, verfällt die Auswahl. Die Prüfung verändert keine Bilddatensätze und löscht keine Dateien. Plugin-Einstieg, Prüfregeln, Bericht und Löschbestätigung gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

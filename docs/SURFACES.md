@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Gallery feeds**
+
+The footer and feed discovery advertise the same language-aware URL on the home, album and media detail pages. The feed keeps the current category scope and links back to the matching album, media item or comment. This work covers the existing RSS responses and their entry points. A dedicated subscription view would need comparison with public references.
+
 **File audit and affected images**
 
 Use category selection for scope, independent checkboxes for optional checks, and numeric inputs for precise limits. A result groups the original, thumbnail and relevant actions by image, with plain-language labels for each status. The linked public detail and ACP editor let staff verify the same record in both contexts. The removal selection uses the existing confirmation. Comparison with CrozzTube ACP and WoltLab ACP in equivalent file maintenance states is pending. The broad layout review remains open.
@@ -364,6 +368,7 @@ The check verifies the archive digest, compares relevant integrated files agains
 ~ register.php  activate register signup
     ◇ fourcms_account register register_form register_signup
 ~ rss.php  comments images
+    ↳ includes/fourcms-gallery-rss.php
     ◇ rss rss_item
 ~ search.php  –
     ◇ search search_form thumbnail_bit
@@ -460,8 +465,8 @@ admin/settings.php
   fourcms-gallery-context.php fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php
   fourcms-gallery-lightbox.php fourcms-gallery-mail.php fourcms-gallery-postcard-route.php
   fourcms-gallery-postcards.php fourcms-gallery-profile.php fourcms-gallery-rankings.php
-  fourcms-gallery-upload.php fourcms-image-deletion.php fourcms-image-storage.php
-  fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
+  fourcms-gallery-rss.php fourcms-gallery-upload.php fourcms-image-deletion.php
+  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
   fourcms-upload-file-limit.php
 
 = includes/

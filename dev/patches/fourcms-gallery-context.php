@@ -279,6 +279,7 @@ if (($main_template ?? '') === 'details') {
     unset($ranking, $rankingReturn, $rankingPath, $detailQuery);
 }
 
+$site_template->register_vars(['fourcms_gallery_rss_locale' => empty($l) ? '' : '&amp;l=' . rawurlencode($l)]);
 $site_template->register_vars(match ($config['language_dir'] ?? '') {
     'deutsch' => [
         'fourcms_gallery_footer_label' => 'Galerie im Überblick',

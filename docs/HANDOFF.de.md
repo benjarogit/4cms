@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Galerie-Feeds und sprachabhängige Links
+
+Die Standardgalerie erzeugt RSS 2.0 nach den vorhandenen Datenbankabfragen und Berechtigungsprüfungen. Die XML-Ausgabe maskiert die URL-Trenner und behält bisherige Beitragskennungen und Kommentaranker bei. Der Kopf der Galerie meldet dieselbe sprachabhängige Feed-Adresse, die Besucher in der Fußzeile öffnen können. Die Antwort ist privat und vom Zwischenspeichern ausgeschlossen. Lokale JPEG-, PNG-, GIF- und WebP-Vorschauen benötigen einen bestätigten Dateityp und eine gültige Dateigröße als Anhang. Der Kommentarfeed verwendet für das optionale Kanalbild JPEG, PNG oder GIF. Bei externen oder nicht prüfbaren Vorschauen entfällt der Anhang. Andere Vorlagen nutzen weiterhin ihre eigene Ausgabe. Nachweise unter `.local/evidence/gallery-rss-*`. [RSS-2.0-Spezifikation](https://www.rssboard.org/rss-specification)
+
 Dateiprüfung und Übergabe an die Bild-Löschbestätigung
 
 Die Prüfung arbeitet in Stapeln nach Bild-ID bis zur beim Start erfassten Obergrenze. Sie zählt alle Auffälligkeiten und hält die ersten 500 zur Prüfung vor. Über Kategorie und Start-ID lassen sich spätere Einträge gezielt prüfen. Fehlende Dateien, nicht hinterlegte Vorschauen und ungeprüfte Pfade haben eigene Status. Die optionale Prüfung öffentlicher Links verwendet HEAD über HTTP oder HTTPS auf den Standardports. DNS-Antworten werden geprüft und die Verbindung wird an eine öffentliche Zieladresse gebunden. Weiterleitungen und Proxys sind deaktiviert. Das cURL-Limit von zwei Sekunden gilt nach der DNS-Auflösung. Lokale Fehlbefunde werden beim Öffnen der vorhandenen Löschbestätigung und vor deren Schreibvorgang erneut geprüft. Ausdrücklich gespeicherte relative Webpfade gelten ohne eindeutige Zuordnung zum Speicherort als ungeprüft. Nachweise unter `.local/evidence/acp-file-audit-*`. [Adressauflösung in libcurl](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html)

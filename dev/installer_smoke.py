@@ -2178,6 +2178,37 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and "Harbour" in feed and "no-store" in cache_control
             and "fixture@example.invalid" not in feed,
             "The visible category feed did not render its visible images with private cache handling.")
+    status, original_feed, feed_type = request(feed_route + "&items=1", jar=category_jar, header="content-type")
+    original_item = ElementTree.fromstring(original_feed).find("./channel/item")
+    require(status == 200 and feed_type.lower() == "application/rss+xml; charset=utf-8"
+            and original_item.findtext("title") == "Harbour & light"
+            and original_item.findtext("{http://purl.org/dc/elements/1.1/}creator") == "fixtureadmin"
+            and original_item.find("author") is None
+            and original_item.findtext("guid") == original_item.findtext("link"),
+            "The feed changed its reader-facing identifier or exposed a hidden author email.")
+    thumbnail = site / "data/thumbnails/1811/Über & tide.png"
+    thumbnail.write_bytes(png)
+    query("UPDATE fixture_images SET image_name='Café &nbsp; Küste',image_description='Küste &amp; Meer',"
+          " image_thumb_file='Über & tide.png' WHERE image_id=1811;")
+    try:
+        _, updated_feed, _ = request(feed_route + "&items=1", jar=category_jar)
+        document = ElementTree.fromstring(updated_feed)
+        items = document.findall("./channel/item")
+        require(updated_feed.startswith('<?xml version="1.0" encoding="UTF-8"?>')
+                and len(items) == 1 and items[0].findtext("title") == "Café \xa0 Küste"
+                and html.unescape(items[0].findtext("description")) == "Küste & Meer"
+                and items[0].find("enclosure").attrib == {
+                    "url": "http://4cms.localhost:8411/data/thumbnails/1811/%C3%9Cber%20%26%20tide.png",
+                    "length": str(len(png)), "type": "image/png"},
+                "The feed split Unicode, misencoded entities or sent incorrect preview metadata.")
+        thumbnail.unlink()
+        document = ElementTree.fromstring(request(feed_route + "&items=1", jar=category_jar)[1])
+        require(document.find("./channel/item/enclosure") is None,
+                "A missing thumbnail produced a broken enclosure.")
+    finally:
+        thumbnail.unlink(missing_ok=True)
+        query("UPDATE fixture_images SET image_name='Harbour & light',image_description='Synthetic gallery fixture',"
+              " image_thumb_file='harbour.png' WHERE image_id=1811;")
     query(f"UPDATE fixture_users SET user_showemail={int(original_email_visibility)} WHERE user_id=1;")
     status, blocked_feed, _ = request("/rss.php?action=images&cat_id=1812", jar=category_jar)
     require(status == 200 and ElementTree.fromstring(blocked_feed).find(".//item") is None
@@ -2186,6 +2217,22 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     status, comments_feed, _ = request("/rss.php?action=comments&image_id=1811", jar=category_jar)
     require(status == 200 and ElementTree.fromstring(comments_feed).findtext(".//item/title") == "Harbour notes",
             "The available image comments feed lost its comments.")
+    comment_item = ElementTree.fromstring(comments_feed).find("./channel/item")
+    require(comment_item.findtext("link").endswith("/details.php?image_id=1811#comment1811")
+            and comment_item.findtext("{http://purl.org/dc/elements/1.1/}creator") == "Gallery guest",
+            "The comments feed lost the comment link or the visible guest name.")
+    localized = ElementTree.fromstring(request("/rss.php?action=comments&image_id=1811&l=deutsch", jar=category_jar)[1])
+    localized_item = localized.find("./channel/item")
+    link = urlsplit(localized_item.findtext("link"))
+    category_link = urlsplit(localized_item.find("category").get("domain"))
+    require(link.query == "image_id=1811&l=deutsch" and link.fragment == "comment1811"
+            and localized_item.findtext("guid") == localized_item.findtext("link")
+            and category_link.query == "cat_id=1811&l=deutsch" and localized_item.findtext("category") == "Coastal studies"
+            and localized.findtext("./channel/image/title") == localized.findtext("./channel/title"),
+            "The localized feed lost the direct comment link, category or channel image title.")
+    status, missing_feed, _ = request("/rss.php?action=comments&image_id=999999", jar=category_jar)
+    require(status == 200 and ElementTree.fromstring(missing_feed).find("./channel/item") is None,
+            "A comment feed for an unavailable image returned a malformed response.")
     query("UPDATE fixture_categories SET auth_readcomment=9 WHERE cat_id=1811;")
     status, blocked_comments, _ = request("/rss.php?action=comments&image_id=1811", jar=category_jar)
     require(status == 200 and ElementTree.fromstring(blocked_comments).find(".//item") is None

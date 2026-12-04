@@ -22,6 +22,7 @@ HANDLERS = {
     'admin/plugins/clear_cache.php': ['admin/fourcms-admin-cache.php'],
     'admin/plugins/migrate_keywords.php': ['admin/fourcms-admin-keyword-migration.php', 'admin/fourcms-admin-keyword-migration-view.php'],
     'admin/plugins/files_check.php': ['admin/fourcms-admin-file-audit.php', 'admin/fourcms-admin-file-audit-view.php'],
+    'rss.php': ['includes/fourcms-gallery-rss.php'],
     'admin/plugins/rebuild_searchindex.php': ['admin/fourcms-admin-search-index.php', 'admin/fourcms-admin-search-index-view.php'],
     'install.php': ['fourcms-setup.php'],
     'member.php': ['includes/fourcms-gallery-contributor-route.php', 'includes/fourcms-gallery-upload.php'],

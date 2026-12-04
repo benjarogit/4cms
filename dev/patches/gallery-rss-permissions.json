@@ -1,22 +1,47 @@
 {
   "path": "rss.php",
-  "after": "03c5af9e481de9484ef5ca5f700a4ebd00a5edbe61b9cf7faff7fd94ff5654a2",
+  "after": "7bfd7a827e23206419b90147a7aa0a8e1e305a236bb0a03247552945f831fbec",
   "inputs": {
     "598e158e8c2ea976ba43f7d301e8cc193077e1f270896f7dd4f0c54491ceb84f": [
-      {
-        "offset": 13268,
-        "length": 95,
-        "text": "if ($fourcms_gallery_rss) {\n  header('Cache-Control: private, no-store');\n} else {\n  header('Cache-Control: must-revalidate, post-check=0, pre-check=0');\n  header('Pragma: public');\n}\n"
-      },
       {
         "offset": 11865,
         "length": 40,
         "text": "  if (!empty($item['enclosure'])) {\n"
       },
       {
+        "offset": 10867,
+        "length": 0,
+        "text": "}\n\nif ($fourcms_gallery_rss) {\n  ob_end_clean();\n  $site_sess->mode = $old_session_mode;\n  header('Content-Type: application/rss+xml; charset=UTF-8');\n  header('Cache-Control: private, no-store');\n  echo fourcmsRssRender($rss_title, $rss_link, $rss_desc, $rss_image, $rss_items);\n  return;\n"
+      },
+      {
+        "offset": 10727,
+        "length": 114,
+        "text": "        'comments' => $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$row['image_id'].\"#comments\", $rss_separator),\n"
+      },
+      {
+        "offset": 10531,
+        "length": 93,
+        "text": "        'enclosure' => $fourcms_gallery_rss ? fourcmsRssPreview($row['image_thumb_file'], $row['cat_id'], $script_url)\n            : get_rss_enclosure($row['image_thumb_file'], \"thumb\", $row['cat_id']),\n"
+      },
+      {
+        "offset": 10420,
+        "length": 100,
+        "text": "          'domain' => $site_sess->url($script_url.\"/categories.php?\".URL_CAT_ID.\"=\".$row['cat_id'], $rss_separator)\n"
+      },
+      {
+        "offset": 10113,
+        "length": 98,
+        "text": "        'link' => $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$row['image_id'], $rss_separator),\n"
+      },
+      {
         "offset": 9722,
         "length": 224,
         "text": "        if (!empty($row[$user_table_fields['user_email']]) && ((!$fourcms_gallery_rss && !isset($row[$user_table_fields['user_showemail']])) || ($row[$user_table_fields['user_showemail']] ?? 0) == 1)) {\n"
+      },
+      {
+        "offset": 9515,
+        "length": 43,
+        "text": "      $user_email = $fourcms_gallery_rss ? \"\" : \"example@example.com\";\n"
       },
       {
         "offset": 9194,
@@ -29,9 +54,24 @@
         "text": "    $sql = \"SELECT i.image_id, i.cat_id, i.user_id, i.image_name, i.image_description, i.image_keywords, i.image_date, i.image_active, i.image_media_file, i.image_thumb_file, i.image_download_url, i.image_allow_comments, i.image_comments, i.image_downloads, i.image_votes, i.image_rating, i.image_hits, c.cat_name\".get_user_table_field(\", u.\", \"user_name\")\n                .($fourcms_gallery_rss ? get_user_table_field(\", u.\", \"user_email\").get_user_table_field(\", u.\", \"user_showemail\") : \"\").\"\n"
       },
       {
+        "offset": 8357,
+        "length": 91,
+        "text": "      $rss_link  = $site_sess->url($script_url.\"/categories.php?\".URL_CAT_ID.\"=\".$cat_id, $rss_separator);\n"
+      },
+      {
         "offset": 8230,
         "length": 0,
         "text": "    if ($fourcms_gallery_rss && $cat_id && !check_permission('auth_viewcat', $cat_id)) {\n      break;\n    }\n"
+      },
+      {
+        "offset": 7949,
+        "length": 29,
+        "text": "        'category' => $fourcms_gallery_rss ? $rss_cat : array(\n"
+      },
+      {
+        "offset": 7728,
+        "length": 121,
+        "text": "        'link' => $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$image_id.\"#comment\".$row['comment_id'], $rss_separator),\n"
       },
       {
         "offset": 7331,
@@ -39,9 +79,64 @@
         "text": "        if (!empty($row[$user_table_fields['user_email']]) && ((!$fourcms_gallery_rss && !isset($row[$user_table_fields['user_showemail']])) || ($row[$user_table_fields['user_showemail']] ?? 0) == 1)) {\n"
       },
       {
+        "offset": 7124,
+        "length": 43,
+        "text": "      $user_email = $fourcms_gallery_rss ? \"\" : \"example@example.com\";\n"
+      },
+      {
+        "offset": 5898,
+        "length": 89,
+        "text": "      'domain' => $site_sess->url($script_url.\"/categories.php?\".URL_CAT_ID.\"=\".$cat_id, $rss_separator)\n"
+      },
+      {
+        "offset": 5623,
+        "length": 143,
+        "text": "        'url' => $fourcms_gallery_rss ? $preview['url'] : get_file_url($image_row['image_thumb_file'], \"thumb\", $cat_id),\n        'title' => $fourcms_gallery_rss ? $rss_title : format_rss_text($image_row['image_name']),\n"
+      },
+      {
+        "offset": 5516,
+        "length": 81,
+        "text": "    $preview = $fourcms_gallery_rss ? fourcmsRssPreview($image_row['image_thumb_file'], $cat_id, $script_url) : [];\n    if ($fourcms_gallery_rss ? ($preview !== [] && $preview['type'] !== 'image/webp')\n        : get_file_path($image_row['image_thumb_file'], \"thumb\", $cat_id, 0, 0)) {\n"
+      },
+      {
+        "offset": 5359,
+        "length": 90,
+        "text": "    $rss_link  = $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$image_id, $rss_separator);\n"
+      },
+      {
         "offset": 5289,
         "length": 0,
         "text": "    if ($fourcms_gallery_rss && (!$image_row['image_active'] || !check_permission('auth_viewcat', $cat_id)\n        || !check_permission('auth_viewimage', $cat_id) || !$image_row['image_allow_comments']\n        || !check_permission('auth_readcomment', $cat_id))) {\n      break;\n    }\n"
+      },
+      {
+        "offset": 5198,
+        "length": 0,
+        "text": "      if ($fourcms_gallery_rss) {\n        break;\n      }\n"
+      },
+      {
+        "offset": 4456,
+        "length": 0,
+        "text": "      if ($fourcms_gallery_rss) {\n        break;\n      }\n"
+      },
+      {
+        "offset": 4165,
+        "length": 43,
+        "text": "$rss_link  = $site_sess->url($script_url, $rss_separator);\n"
+      },
+      {
+        "offset": 4113,
+        "length": 0,
+        "text": "$rss_separator = $fourcms_gallery_rss ? '&' : '&amp;';\n"
+      },
+      {
+        "offset": 3115,
+        "length": 16,
+        "text": "  return $GLOBALS['fourcms_gallery_rss'] ? fourcmsRssText($text, false) : $text;\n"
+      },
+      {
+        "offset": 2865,
+        "length": 0,
+        "text": "  if ($GLOBALS['fourcms_gallery_rss']) {\n    return fourcmsRssText(format_text(trim($text), 2, 0, 1));\n  }\n"
       },
       {
         "offset": 2222,
@@ -51,7 +146,119 @@
       {
         "offset": 1777,
         "length": 0,
-        "text": "$fourcms_gallery_rss = $config['template_dir'] === 'default_960px';\nif ($fourcms_gallery_rss) {\n  $cache_page_rss = false;\n}\n\n"
+        "text": "$fourcms_gallery_rss = $config['template_dir'] === 'default_960px';\nif ($fourcms_gallery_rss) {\n  $cache_page_rss = false;\n  require ROOT_PATH . 'includes/fourcms-gallery-rss.php';\n}\n\n"
+      }
+    ],
+    "03c5af9e481de9484ef5ca5f700a4ebd00a5edbe61b9cf7faff7fd94ff5654a2": [
+      {
+        "offset": 14083,
+        "length": 184,
+        "text": "header('Cache-Control: must-revalidate, post-check=0, pre-check=0');\nheader('Pragma: public');\n"
+      },
+      {
+        "offset": 11686,
+        "length": 0,
+        "text": "}\n\nif ($fourcms_gallery_rss) {\n  ob_end_clean();\n  $site_sess->mode = $old_session_mode;\n  header('Content-Type: application/rss+xml; charset=UTF-8');\n  header('Cache-Control: private, no-store');\n  echo fourcmsRssRender($rss_title, $rss_link, $rss_desc, $rss_image, $rss_items);\n  return;\n"
+      },
+      {
+        "offset": 11546,
+        "length": 114,
+        "text": "        'comments' => $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$row['image_id'].\"#comments\", $rss_separator),\n"
+      },
+      {
+        "offset": 11350,
+        "length": 93,
+        "text": "        'enclosure' => $fourcms_gallery_rss ? fourcmsRssPreview($row['image_thumb_file'], $row['cat_id'], $script_url)\n            : get_rss_enclosure($row['image_thumb_file'], \"thumb\", $row['cat_id']),\n"
+      },
+      {
+        "offset": 11239,
+        "length": 100,
+        "text": "          'domain' => $site_sess->url($script_url.\"/categories.php?\".URL_CAT_ID.\"=\".$row['cat_id'], $rss_separator)\n"
+      },
+      {
+        "offset": 10932,
+        "length": 98,
+        "text": "        'link' => $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$row['image_id'], $rss_separator),\n"
+      },
+      {
+        "offset": 10355,
+        "length": 43,
+        "text": "      $user_email = $fourcms_gallery_rss ? \"\" : \"example@example.com\";\n"
+      },
+      {
+        "offset": 8936,
+        "length": 91,
+        "text": "      $rss_link  = $site_sess->url($script_url.\"/categories.php?\".URL_CAT_ID.\"=\".$cat_id, $rss_separator);\n"
+      },
+      {
+        "offset": 8420,
+        "length": 29,
+        "text": "        'category' => $fourcms_gallery_rss ? $rss_cat : array(\n"
+      },
+      {
+        "offset": 8199,
+        "length": 121,
+        "text": "        'link' => $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$image_id.\"#comment\".$row['comment_id'], $rss_separator),\n"
+      },
+      {
+        "offset": 7616,
+        "length": 43,
+        "text": "      $user_email = $fourcms_gallery_rss ? \"\" : \"example@example.com\";\n"
+      },
+      {
+        "offset": 6390,
+        "length": 89,
+        "text": "      'domain' => $site_sess->url($script_url.\"/categories.php?\".URL_CAT_ID.\"=\".$cat_id, $rss_separator)\n"
+      },
+      {
+        "offset": 6115,
+        "length": 143,
+        "text": "        'url' => $fourcms_gallery_rss ? $preview['url'] : get_file_url($image_row['image_thumb_file'], \"thumb\", $cat_id),\n        'title' => $fourcms_gallery_rss ? $rss_title : format_rss_text($image_row['image_name']),\n"
+      },
+      {
+        "offset": 6008,
+        "length": 81,
+        "text": "    $preview = $fourcms_gallery_rss ? fourcmsRssPreview($image_row['image_thumb_file'], $cat_id, $script_url) : [];\n    if ($fourcms_gallery_rss ? ($preview !== [] && $preview['type'] !== 'image/webp')\n        : get_file_path($image_row['image_thumb_file'], \"thumb\", $cat_id, 0, 0)) {\n"
+      },
+      {
+        "offset": 5851,
+        "length": 90,
+        "text": "    $rss_link  = $site_sess->url($script_url.\"/details.php?\".URL_IMAGE_ID.\"=\".$image_id, $rss_separator);\n"
+      },
+      {
+        "offset": 5407,
+        "length": 0,
+        "text": "      if ($fourcms_gallery_rss) {\n        break;\n      }\n"
+      },
+      {
+        "offset": 4665,
+        "length": 0,
+        "text": "      if ($fourcms_gallery_rss) {\n        break;\n      }\n"
+      },
+      {
+        "offset": 4374,
+        "length": 43,
+        "text": "$rss_link  = $site_sess->url($script_url, $rss_separator);\n"
+      },
+      {
+        "offset": 4322,
+        "length": 0,
+        "text": "$rss_separator = $fourcms_gallery_rss ? '&' : '&amp;';\n"
+      },
+      {
+        "offset": 3324,
+        "length": 16,
+        "text": "  return $GLOBALS['fourcms_gallery_rss'] ? fourcmsRssText($text, false) : $text;\n"
+      },
+      {
+        "offset": 3074,
+        "length": 0,
+        "text": "  if ($GLOBALS['fourcms_gallery_rss']) {\n    return fourcmsRssText(format_text(trim($text), 2, 0, 1));\n  }\n"
+      },
+      {
+        "offset": 1900,
+        "length": 0,
+        "text": "  require ROOT_PATH . 'includes/fourcms-gallery-rss.php';\n"
       }
     ]
   }

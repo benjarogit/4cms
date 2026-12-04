@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery feeds and language-aware links
+
+The default gallery uses a dedicated RSS 2.0 serializer after the existing feed query and permission checks. Its links use raw query separators before XML escaping, and retain the established item GUIDs and comment fragments. The header advertises the same localized feed URL that visitors can open in the footer. The serializer sends private no-store headers. Local JPEG, PNG, GIF and WebP previews need a matching type and byte length for an enclosure. Comment channels use JPEG, PNG or GIF for their optional channel image. Remote and unverifiable previews omit the attachment. Existing alternate templates use their own renderer. Evidence under `.local/evidence/gallery-rss-*`. [RSS 2.0 specification](https://www.rssboard.org/rss-specification)
+
 Gallery file audit and removal handoff
 
 The audit scans batches by image ID up to a recorded upper bound. It counts every finding and retains the first 500 for review. A category filter and starting ID let administrators inspect later entries. The stored checks distinguish missing files, unassigned thumbnails and unverified paths. The optional public link check uses HEAD with HTTP or HTTPS on standard ports. DNS answers are validated and restricted to a public address pinned for the connection. Redirects and proxies are disabled. The two-second connection budget covers cURL after DNS resolution. Local paths are checked again before the existing removal form opens and before it writes. Explicitly stored relative web paths are unverified when they cannot be tied to the configured storage layout. Evidence under `.local/evidence/acp-file-audit-*`. [libcurl address resolution](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html)
