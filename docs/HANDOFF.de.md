@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Unterkategorien im Galeriemenü finden · `0e86c2e` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/browse-run3-{84,85,86}.txt`, `browse-{nav,cross,cli,distribution,upgrade}.txt`
+
+Mit `node dev/tests/gallery-navigation.mjs --discussion` die lokale Demo prüfen. Die gleichnamigen Alben existieren nur im Testdokument. Vor Freigabe mit Screenreader und Touchgerät prüfen.
+
 Alle 62 Einstellungen im ACP durchsuchen · `2199109` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/finder-package{84,85,86}.txt`, `finder-{browser,cross,cli,distribution}.txt`
 
 Mit `python3 -B dev/tests/settings_finder.py` die Bedienung prüfen. Der HTTP-Test in `dev/installer_smoke.py` gleicht die Ziele mit dem Original ab. Vor Freigabe mit Screenreader und Touchgerät prüfen.

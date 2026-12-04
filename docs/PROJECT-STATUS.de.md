@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Unterkategorien im Galeriemenü finden · `0e86c2e` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/browse-run3-{84,85,86}.txt`, `browse-{nav,cross,cli,distribution,upgrade}.txt`
+
 - Alle 62 Einstellungen im ACP durchsuchen · `2199109` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/finder-package{84,85,86}.txt`, `finder-{browser,cross,cli,distribution}.txt`
 
 - Installationsart wählen und vorhandene Galerien im Browser vergleichen · `3bacc9b` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/route-final{84,85,86}.txt`, `route-{visual5,cli,distribution}.txt`

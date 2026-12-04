@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Find nested categories in the gallery menu · `0e86c2e` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/browse-run3-{84,85,86}.txt`, `browse-{nav,cross,cli,distribution,upgrade}.txt`
+
+Run `node dev/tests/gallery-navigation.mjs --discussion` on the local demo. Duplicate album names exist only in the test document. Check with a screen reader and touch device before release.
+
 Search all 62 ACP settings · `2199109` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/finder-package{84,85,86}.txt`, `finder-{browser,cross,cli,distribution}.txt`
 
 Run `python3 -B dev/tests/settings_finder.py` for interaction checks. The HTTP fixture in `dev/installer_smoke.py` compares destinations with stock fields. Check with a screen reader and touch device before release.

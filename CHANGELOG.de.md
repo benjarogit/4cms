@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Unterkategorien im Galeriemenü finden
+
+`0e86c2e`
+
+Ab zwei sichtbaren Kategorien lässt sich das Menü auf jeder Galerieseite durchsuchen. Auch eingeklappte Alben sind erreichbar. Der Pfad unterscheidet gleichnamige Treffer. Beispielsweise findet „Stadt Passstrassen“ das Album „Passstraßen“ unter „Stadt und Wege › Fernwege“.
+
+Die Suche verarbeitet ausschließlich die bereits für den Besucher ausgegebenen Links im Browser. Eingabe setzt den Fokus auf den ersten Treffer. Escape leert zuerst den Filter und schließt beim nächsten Drücken das Kategorienmenü. Aufgeklappte Zweige bleiben erhalten. Ohne JavaScript bleibt der Baum direkt bedienbar. Die Beschriftungen liegen auf Deutsch, Englisch und Spanisch vor.
+
+Beim Update Galerie-Kontext, Kopfvorlage, CSS und JavaScript gemeinsam übernehmen. Keine Datenbankänderung. Die HTTP-Tests prüfen auch eingeschränkte Zweige. Chromium und Firefox wurden bei 320, 749, 960 und 1440 CSS-Pixeln in Hell und Dunkel mit und ohne Skript geprüft. Ein zusätzlicher Chromium-Test unterscheidet gleichnamige Ziele. Screenreader und echte Touchgeräte stehen noch aus.
+
 ### Alle 62 Einstellungen im ACP durchsuchen
 
 `2199109`

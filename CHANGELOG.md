@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find nested categories in the gallery menu
+
+`0e86c2e`
+
+With at least two visible categories, visitors can filter the menu across gallery pages, including collapsed albums. Each result shows its parent path to distinguish identical names. For example, “Stadt Passstrassen” finds “Passstraßen” under “Stadt und Wege › Fernwege”.
+
+Filtering uses only links already rendered for the visitor and runs locally. Enter focuses the first result. Escape clears the filter, then closes the category menu on the next press. Expanded branches retain their state. Without JavaScript the tree remains usable. Labels are available in English, German and Spanish.
+
+Update the gallery context, header template, CSS and JavaScript together. No database change is required. HTTP tests cover restricted branches. Chromium and Firefox checks covered 320, 749, 960 and 1440 CSS pixels in light and dark modes with and without scripting. A separate Chromium check distinguishes identically named destinations. Screen reader and physical touch checks remain open.
+
 ### Search all 62 ACP settings
 
 `2199109`
