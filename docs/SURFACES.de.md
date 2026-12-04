@@ -8,6 +8,8 @@ Dieses Verzeichnis hilft bei Planung und Prüfung von Änderungen an der integri
 
 ## Gestaltungsprüfung je Funktion
 
+Jeweils einen vollständigen Ablauf bearbeiten. Wenn derselbe Ablauf öffentliche Ansichten und ACP-Einstellungen berührt, gehören beide in dasselbe Arbeitspaket. Kleine Änderungen zuerst umsetzen, wenn sie einen Ablauf freigeben oder ein wiederverwendbares Muster schaffen. Größere Arbeiten folgen ihren Abhängigkeiten. Hinweise zu anderen Funktionen bleiben hier für deren eigene Prüfung festgehalten.
+
 Für jede Aktion im folgenden Verzeichnis bleibt die gestalterische Prüfung zunächst offen. Auflisten, Anlegen, Bearbeiten, Bestätigen, Abbrechen und Fehlerkorrektur getrennt dokumentieren, auch wenn dieselbe Seite dafür zuständig ist. Änderungen am gemeinsamen Layout oder erfolgreiche Seitenaufrufe lassen diese Prüfungen offen. Dialoge, Menüs, unterschiedliche Berechtigungen, Plugins, Einrichtung und eigenständige Hinweise gehören dazu.
 
 Je Aktion die Aufgabe des Nutzers, die tatsächlich betrachtete Referenzansicht und deren Bedienung festhalten. Begründen, was zu 4cms passt und was entfällt. Ergebnis und Rückweg auf Desktop und Mobilgerät vergleichen. Stand, beobachtete Zustände, Nachweise und offene Probleme in der Übergabe festhalten. Lokale Screenshots privat halten. Fehlt ein notwendiger Vergleich, die Entscheidung offenlassen und grundlegende Umgestaltungen mit dem Eigentümer abstimmen.
@@ -24,7 +26,11 @@ Der Kategoriebaum bündelt Unterkategorie anlegen, Galerie öffnen, Reihenfolge 
 
 **Bilder hinzufügen · Rückmeldung zur Stapelanlage**
 
-Der Betreiber meldet, dass „Open a new batch“ unterhalb der Startauswahl neue Eingaben anlegt und die Rückmeldung und der direkte Weg zu den Einträgen fehlen. Die Ansicht zeigt die nummerierten Formulare unterhalb der Auswahl. Registerkarten mit Zählern, eine dauerhaft sichtbare Zusammenfassung und eine kurze Rückmeldung prüfen. Fokus, erhaltene Eingaben, Fehler je Eintrag, Teilerfolg und die Bedienung ohne Skript vor der Designwahl prüfen.
+Die Stapelansicht öffnet bei der sichtbaren Eintragszahl. Registerkarten erhalten Eingaben und Dateien beim Wechsel. Fehler je Eintrag und Teilerfolg bleiben sichtbar. Den Fokus nach Browser- und Serverfehlern prüfen und die Sprunglinks ohne Skript erhalten.
+
+**Nächster kleiner Ablauf · Von der Kategorie zum Upload**
+
+Den Bildbestand als kompakten und verständlichen Link zeigen. Die sichtbare Zugriffsstufe aus Einstellungen und Vererbung erklären. Den Übergang von einer gespeicherten oder vorhandenen Kategorie zu „Bilder hinzufügen“ mit vorausgewählter Kategorie prüfen. Das Ziel beim Speichern weiterhin prüfen.
 
 **Kategorien verschachteln und Galerieansichten wählen**
 
@@ -256,8 +262,8 @@ admin/settings.php
   fourcms-admin-category-delete.php fourcms-admin-comments-view.php fourcms-admin-comments.css
   fourcms-admin-comments.js fourcms-admin-comments.php fourcms-admin-dashboard.css
   fourcms-admin-dashboard.php fourcms-admin-groups-store.php fourcms-admin-groups-view.php
-  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.php
-  fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
+  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.js
+  fourcms-admin-image-create.php fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
   fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
   fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
   fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-raster.php

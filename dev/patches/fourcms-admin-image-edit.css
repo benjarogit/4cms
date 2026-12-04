@@ -157,3 +157,110 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.fourcms-image-create-index {
+    --fourcms-batch-top: .5rem;
+    scroll-margin-block-start: var(--fourcms-batch-top);
+    border-block-start: 2px solid var(--fourcms-nav-indicator);
+    background: var(--fourcms-acp-hover);
+}
+
+html:has(#image-create-batch:target, [data-image-create-entry]:target) {
+    scroll-behavior: auto;
+}
+
+[data-image-create-entry] {
+    scroll-margin-block-start: 1rem;
+}
+
+.fourcms-image-create-index .card-body {
+    padding-block: .75rem;
+}
+
+.fourcms-image-create-index h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.fourcms-image-create-index h2 svg {
+    color: var(--fourcms-nav-indicator);
+}
+
+.fourcms-image-create-index h2 .badge {
+    background: var(--fourcms-acp-action);
+    color: var(--fourcms-acp-action-ink);
+}
+
+.fourcms-image-create-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-block-start: .75rem;
+}
+
+.fourcms-image-create-tabs[role="tablist"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: .25rem;
+    scrollbar-width: thin;
+}
+
+.fourcms-image-create-tabs [role="tab"] {
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: .625rem;
+    background: var(--fourcms-acp-surface);
+}
+
+.fourcms-image-create-tabs [aria-selected="true"] {
+    border-color: var(--fourcms-acp-action);
+    background: var(--fourcms-acp-action);
+    color: var(--fourcms-acp-action-ink);
+    font-weight: 650;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fourcms-image-create-tabs [role="tab"] {
+        transition: border-color 140ms ease-out;
+    }
+}
+
+@media (forced-colors: active) {
+    .fourcms-image-create-tabs [aria-selected="true"] {
+        border: 2px solid Highlight;
+    }
+}
+
+@media (min-width: 980px) {
+    .fourcms-image-create-index,
+    #image-create-batch,
+    [data-image-create-entry] {
+        scroll-margin-block-start: 5rem;
+    }
+
+    .fourcms-image-create-index {
+        --fourcms-batch-top: 5rem;
+    }
+}
+
+@media (min-height: 36rem) {
+    .fourcms-image-create-index:has([role="tablist"]) {
+        position: sticky;
+        z-index: 2;
+        inset-block-start: var(--fourcms-batch-top);
+    }
+}
+
+.fourcms-image-create-tabs .fourcms-image-create-error {
+    margin-inline-start: .375rem;
+    background: var(--tblr-danger-lt);
+    color: var(--tblr-danger);
+}
+
+[data-image-create-entry][hidden] {
+    display: none;
+}

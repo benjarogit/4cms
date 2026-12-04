@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Image batches with visible progress
+
+Opening an image batch lands on its entry count and selection. The active tab uses a filled surface. On taller screens the selection stays in view while scrolling. Selecting an entry reveals its fields without discarding other text or files. Linked headings expose the same entries without scripts. Native validation opens the first entry that needs attention. Server errors mark the relevant entries and partial success retains the existing receipt.
+
+Chromium and Firefox covered initial focus and visibility, keyboard switching, file retention, native validation and script-free links at 320, 390 and 1440 pixels. Physical touch devices and screen readers remain open. After backup, update the batch view, script and shared image editor stylesheet together.
+
 ### Compact gallery shelves and streamlined category rows
 
 The category tree uses one always-visible Actions control for subcategory creation, gallery access, ordering and deletion review. The visible drag handle also opens destination selection. The action panel opens without widening or moving the row. Drag instructions appear under About this category list.

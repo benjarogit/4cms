@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilderstapel mit sichtbarer Eintragswahl
+
+Ein neuer Bilderstapel öffnet sich bei der Anzahl und der Auswahl der Einträge. Der aktive Tab erhält eine gefüllte Fläche. Auf höheren Bildschirmen bleibt die Auswahl beim Scrollen sichtbar. Der Wechsel zwischen Einträgen erhält Texte und ausgewählte Dateien. Sprunglinks erschließen dieselben Eingaben ohne Skript. Die Browserprüfung öffnet den ersten fehlerhaften Eintrag. Serverfehler markieren die betroffenen Einträge. Bei Teilerfolg zeigt die Ansicht weiterhin den Ergebnisbeleg.
+
+Chromium und Firefox prüften sichtbaren Einstieg, Fokus, Tastaturwechsel, Dateierhalt, Browserprüfung und Sprunglinks ohne Skript bei 320, 390 und 1440 Pixeln. Echte Touchgeräte und Screenreader bleiben offen. Nach einer Sicherung Stapelansicht, Skript und das gemeinsame Stylesheet des Bildeditors gemeinsam aktualisieren.
+
 ### Kompaktere Galerielisten und aufgeräumte Kategoriezeilen
 
 Der Kategoriebaum bündelt Unterkategorie anlegen, Galerie öffnen, Reihenfolge ändern und Löschprüfung in einem sichtbaren Aktionsmenü. Die Zielauswahl lässt sich auch über den sichtbaren Griff öffnen. Das Menü öffnet sich ohne Größenänderung oder Verschiebung der Zeile. Die Anleitung zum Ziehen steht unter „Hinweise zur Kategorieübersicht“.

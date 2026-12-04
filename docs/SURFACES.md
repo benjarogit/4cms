@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+Work on one complete task at a time. Include related ACP settings and public screens when the same task uses both. Prioritize small changes that unblock a task or establish a reusable component. Schedule larger changes after those dependencies. Capture feedback on other tasks here and keep it available for their own review.
+
 Every action in the register below starts with its visual review open. Record separate findings for listing, creating, editing, confirming, cancelling and recovering from errors, even when they share a route. A shared layout change or a passing request leaves those reviews open. Include dialogs, menus, permission variants, plugins, setup and standalone notices.
 
 For each action record the user’s task, the actual reference screen and interaction inspected, what fits 4cms, what was left out and why. Compare the resulting screen and its return path on desktop and mobile. Attach the revision, observed states, evidence and remaining issues to the handoff. Keep local screenshots private. If a necessary comparison is missing, leave the decision open and consult the owner before a fundamental redesign.
@@ -24,7 +26,11 @@ The category tree uses one always-visible Actions control for subcategory creati
 
 **Add images · feedback when opening a batch**
 
-The owner reports that Open a new batch creates fields below the start control without a visible acknowledgement or direct route to the new entries. The current view renders numbered forms under that control. Review entry tabs with counts, a persistent entry summary and a brief announcement. Verify focus, retained inputs, per-entry errors, partial success and the script-free flow before selecting a design.
+The batch opens at the visible entry count. Tabs retain draft fields and files during switching. Individual validation and partial success remain visible. Review focus after both client and server errors and preserve the no-script entry links.
+
+**Next small task · From category to upload**
+
+Keep the category image count legible as a compact link, and explain the visibility level that results from category permissions and inheritance. Review the handoff from a saved or existing category to Add images with that category selected. Continue validating the selected destination on save.
 
 **Category placement and gallery views**
 
@@ -256,8 +262,8 @@ admin/settings.php
   fourcms-admin-category-delete.php fourcms-admin-comments-view.php fourcms-admin-comments.css
   fourcms-admin-comments.js fourcms-admin-comments.php fourcms-admin-dashboard.css
   fourcms-admin-dashboard.php fourcms-admin-groups-store.php fourcms-admin-groups-view.php
-  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.php
-  fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
+  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.js
+  fourcms-admin-image-create.php fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
   fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
   fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
   fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-raster.php
