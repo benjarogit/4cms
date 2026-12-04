@@ -52,7 +52,7 @@ For a new installation, provide only the `site` directory to the web server in a
 
 ## Development utilities for existing galleries
 
-The following tools provide the local file checks, staging and recovery steps for an existing 4images 1.11 gallery. A supported upgrade workflow for installed galleries still needs a verified backup and an end-to-end acceptance test with the existing data and configuration.
+The following tools provide the local file checks, staging and recovery steps for an existing 4images 1.11 gallery. Clean recovery has been rehearsed with synthetic data. Verify backups and test the actual configuration and data separately for each deployment.
 
 ## File preflight for an existing gallery
 

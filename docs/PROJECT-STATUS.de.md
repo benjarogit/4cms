@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Eingerichtete Galerie auf einem leeren Server wiederherstellen · `f48bc33` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/restore-{stock,suite}{84,85,86}-2.txt`, `restore-media.txt`
+
 - Dateiänderungen vor einem Update prüfen · `8d76d44` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/update-{84,85,86,distribution}.txt`, `update-demo.json`
 
 - Bild, Bilddaten und Diskussion auf der Detailseite · `0773145` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/detail-run2-{84,85,86}.txt`, `detail-{live,tab,nav,cli,distribution}.txt`
@@ -105,4 +107,4 @@
 - Alle 76 PHP-Dateien der gepatchten Baseline bestanden die Syntaxprüfung ohne Diagnosen unter PHP 8.4.28, 8.5.13 und 8.6.0. Auf allen drei Versionen lieferten die leere Galerie, Suche und der ACP-Einstieg die erwarteten Inhalte. Der Installer leitete nach der Einrichtung zur Galerie um. Gezielte GD-Tests für GIF-, JPEG- und PNG-Vorschaubilder und Größenänderung am Original bestanden. Geprüft wurden synthetische statische Bilder. Uploads, Transparenz, Animation und CAPTCHA bleiben offen. An einigen Stellen setzt der Originalcode weiterhin eine engere Fehlerstufe.
 - Chromium-Aufnahmen der Baseline bei 1440 × 900 und 390 × 844 wurden visuell geprüft. Das ursprüngliche 960-Pixel-Template läuft mobil sichtbar über. Screenshots und Textnachweise liegen unter `.local/evidence/`.
 - Geprüft wurden das eigene Netzwerk, die Beschränkung auf den vorgesehenen Host, die Datenbankverbindung und die Sperre direkter Abrufe privater Dateien. Während der Arbeit stoppte ein separater WSC-QA-Stack, bevor die 4cms-Container starteten. Docker-Ereignisse zeigten dessen getrennten Stopp. Seine Dienste wurden für 4cms-Tests nicht verwendet. Container-IDs und Hostportbindungen der laufenden CrozzTube-Dienste stimmten überein.
-- Das Distributionspaket steht aus. Die Neuinstallation beginnt mit der Original-ZIP von 4images 1.11 oder dem festgelegten GitHub-Abruf. Das Upgrade einer eingerichteten Galerie wurde isoliert mit Originalschema und Testdaten geprüft. Die Abnahme einer konkreten Installation steht aus. Weitere Funktions- und Browserabdeckung, Wiederherstellungsproben, Release-Prüfungen und die Rechteentscheidung bleiben offen. Siehe [Architektur und Roadmap](ARCHITECTURE.de.md).
+- Das Distributionspaket steht aus. Die Neuinstallation beginnt mit der Original-ZIP von 4images 1.11 oder dem festgelegten GitHub-Abruf. Das Upgrade einer eingerichteten Galerie wurde isoliert mit Originalschema und Testdaten ausgehend vom Original und von einem früheren 4cms-Stand geprüft. Die Abnahme einer konkreten Installation steht aus. Weitere Funktions- und Browserabdeckung, Wiederherstellungsproben, Release-Prüfungen und die Rechteentscheidung bleiben offen. Siehe [Architektur und Roadmap](ARCHITECTURE.de.md).

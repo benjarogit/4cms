@@ -44,7 +44,7 @@ CrozzTube guides the visual language of both surfaces. The ACP takes its structu
 
 ## Prioritized delivery
 
-The verified 4images 1.11 baseline is the only supported source version. Fresh integration accepts the original local ZIP or a pinned download from the official GitHub repository. The planned upgrade path for an already installed 1.11 gallery starts with checked backups of its files, configuration, database and media. It inspects managed files and stops at unknown changes. Its end-to-end acceptance with an existing dataset remains open.
+The verified 4images 1.11 baseline is the only supported source version. Fresh integration accepts the original local ZIP or a pinned download from the official GitHub repository. The planned upgrade path for an already installed 1.11 gallery starts with checked backups of its files, configuration, database and media. It inspects managed files and stops at unknown changes. Clean recovery passed for synthetic stock and previous-suite installations. Each real deployment still needs its own acceptance test.
 
 1. **Baseline and isolation.** Reproduce the upstream ZIP, maintain the file inventory, run PHP diagnostics and record actual results. Keep the reference installation separated from suite source.
 2. **Core and integration.** Expand the verified patch model across bootstrap, diagnostics, media, database and authentication. Add per-operation regressions, conflict detection, safe recovery and independent review. Capture original behavior on synthetic data before revising it.

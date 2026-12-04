@@ -2,9 +2,13 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Recover an installed gallery on a clean server · `f48bc33` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/restore-{stock,suite}{84,85,86}-2.txt`, `restore-media.txt`
+
+Repeat both README rehearsals with the chosen web image. The clean rebuild closes the earlier synthetic recovery gap. Next validate each deployment’s custom files, database grants, ownership, external state and post-backup writes before considering production use.
+
 Preview file changes before an update · `8d76d44` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/update-{84,85,86,distribution}.txt`, `update-demo.json`
 
-The demo reported no pending file changes during inspection. Independent review led to handling incomplete output. Full recovery including configuration, database and media still needs end-to-end acceptance before release. See the [update guide](UPDATING.md).
+The demo reported no pending file changes during inspection. Independent review led to handling incomplete output. See the [update guide](UPDATING.md).
 
 View artwork alongside its details and jump to the discussion · `0773145` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/detail-run2-{84,85,86}.txt`, `detail-{live,tab,nav,cli,distribution}.txt`
 

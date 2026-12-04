@@ -2,9 +2,13 @@
 
 [English](HANDOFF.md)
 
+Eingerichtete Galerie auf einem leeren Server wiederherstellen · `f48bc33` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/restore-{stock,suite}{84,85,86}-2.txt`, `restore-media.txt`
+
+Wiederhole beide Proben aus der README mit dem jeweiligen Web-Image. Der Neuaufbau schließt die bisherige Lücke für synthetische Daten. Vor Produktiveinsatz bleiben eigene Dateien, Datenbankrechte, Eigentümer, externer Zustand und Änderungen seit der Sicherung je Installation zu prüfen.
+
 Dateiänderungen vor einem Update prüfen · `8d76d44` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/update-{84,85,86,distribution}.txt`, `update-demo.json`
 
-Die Demo meldete beim Prüflauf keine ausstehenden Dateiänderungen. Die unabhängige Prüfung führte zur Fehlerbehandlung für unvollständige Ausgaben. Vor einer Freigabe bleibt die vollständige Wiederherstellung mit Konfiguration, Datenbank und Medien nachzuweisen. Siehe [Updateanleitung](UPDATING.de.md).
+Die Demo meldete beim Prüflauf keine ausstehenden Dateiänderungen. Die unabhängige Prüfung führte zur Fehlerbehandlung für unvollständige Ausgaben. Siehe [Updateanleitung](UPDATING.de.md).
 
 Bild, Bilddaten und Diskussion auf der Detailseite · `0773145` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/detail-run2-{84,85,86}.txt`, `detail-{live,tab,nav,cli,distribution}.txt`
 

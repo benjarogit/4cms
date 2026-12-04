@@ -47,7 +47,11 @@ bash dev/tests/fresh-schema.sh
 python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
 python3 -B dev/media_snapshot_smoke.py
 python3 -B dev/migration_smoke.py /path/to/4images1.11.zip
+python3 -B dev/existing_upgrade_smoke.py /path/to/4images1.11.zip
+python3 -B dev/existing_upgrade_smoke.py /path/to/4images1.11.zip --previous-revision 080215d6326b6aea88dd4fdb4afe088dfbb8d387
 ```
+
+Die letzten beiden Befehle verwenden temporäre Galerien und getrennte MariaDB-Container. Gib mit `--php-image` ein lokal verfügbares Web-Image an oder baue zuerst das Compose-Standardimage. Die zweite Probe führt das frühere Paket aus der lokalen Git-Historie aus. Verwende nur einen vertrauenswürdigen Stand mit erkannten Änderungen und geprüftem Galerieaufbau. Das PHP des Hosts führt die Integrationsbefehle aus. Das gewählte Image bedient HTTP.
 
 Die Integrationsprüfung verwendet einen temporären Arbeitsbestand und die Original-ZIP. Die Medienprüfung nutzt synthetische Dateien im laufenden Entwicklungscontainer. Die Docker-Bridge trennt das Dienstnetz von anderen Compose-Projekten und lässt ausgehende Verbindungen zu.
 

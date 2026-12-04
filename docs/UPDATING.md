@@ -10,6 +10,10 @@ For a new gallery, follow [fresh integration](INTEGRATION.md) and run setup once
 
 Record the installed revision, PHP version, active templates and extensions. Stop writes while taking a consistent backup of the database, original media, thumbnails, pending uploads, configuration, code and deployment settings. Keep it private. Restore it in isolation and verify login, nested categories, restricted images and downloads. Disconnect outgoing mail and scheduled jobs from production. Stop if restoration fails.
 
+Keep the exact original archive and, for an existing 4cms installation, the previous suite package with its digest. Record removed setup files and preserve local changes separately. Test recovery in an empty environment without access to the previous site or update directory. Recreate database accounts and grants, restore the matching SQL and media, then verify the configuration, file inventory and permissions before serving requests. Check ownership, ACLs, external storage and service settings separately.
+
+File rollback leaves database writes intact. For example, a login after activation can change the stored password format. Returning to the old code alone may then prevent sign-in. Rehearse restoring the matching database before allowing writes. If writes resumed, preserve newer uploads and records and plan reconciliation before restoring an older snapshot.
+
 ## 2. Preview without changing the gallery
 
 Run from the incoming suite directory with PHP 8.4 or newer and ZIP support. Substitute the real paths below. Keep the suite, archive and temporary storage outside the gallery and public aliases. Use a stable restored site.

@@ -10,6 +10,10 @@ Für eine neue Galerie folgst du der [Neuinstallation](INTEGRATION.de.md) und f�
 
 Notiere installierten Stand, PHP-Version, aktive Vorlagen und Erweiterungen. Stoppe Schreibzugriffe für eine zusammengehörige Sicherung von Datenbank, Originalmedien, Vorschaubildern, ausstehenden Uploads, Konfiguration, Code und Betriebsumgebung. Verwahre sie geschützt. Stelle sie isoliert wieder her und prüfe Anmeldung, Unterkategorien, geschützte Bilder und Downloads. Trenne Mailversand und geplante Aufgaben vom Produktivbetrieb. Brich ab, wenn die Wiederherstellung scheitert.
 
+Bewahre das genaue Originalarchiv und bei bestehendem 4cms das frühere Paket samt Prüfsumme auf. Dokumentiere entfernte Einrichtungsdateien und sichere eigene Änderungen separat. Erprobe die Wiederherstellung in leerer Umgebung ohne Zugriff auf die bisherige Galerie oder das Updateverzeichnis. Richte Datenbankkonten und Rechte wieder ein, stelle zusammengehörige SQL- und Medienbestände wieder her und prüfe vor dem ersten Aufruf Konfiguration, Dateibestand und Rechte. Prüfe Eigentümer, ACLs, externe Speicher und Diensteinstellungen separat.
+
+Die Dateirücknahme lässt Datenbankänderungen bestehen. Beispielsweise kann eine Anmeldung nach der Aktivierung das gespeicherte Passwortformat ändern. Nach der Rückkehr zum alten Code kann dann die Anmeldung scheitern. Erprobe die Wiederherstellung der passenden Datenbank, bevor du Schreibzugriffe freigibst. Gab es bereits neue Schreibzugriffe, sichere neuere Uploads und Datensätze und plane ihren Abgleich vor dem Einspielen einer älteren Sicherung.
+
 ## 2. Änderungen vorab ansehen
 
 Starte im neuen 4cms-Paket mit PHP ab 8.4 und ZIP-Unterstützung. Ersetze die Beispielpfade durch die tatsächlichen Pfade. Halte Paket, Archiv und temporären Speicher außerhalb der Galerie und öffentlicher Aliase. Die wiederhergestellte Galerie muss während der Prüfung unverändert bleiben.

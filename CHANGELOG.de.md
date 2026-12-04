@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eingerichtete Galerie auf einem leeren Server wiederherstellen
+
+`f48bc33`
+
+Die Upgrade-Probe beginnt wahlweise mit installiertem 4images 1.11 oder einem vertrauenswürdigen früheren 4cms-Paket. Beim Original änderten sich 173 Dateien. Ausgehend von `080215d` änderten sich nur Detailvorlage und Galerie-Stylesheet. Das Datenbankschema blieb in beiden Fällen erhalten. Die Dateizahlen gelten für diesen Prüfstand.
+
+Der Test vergleicht Vorschau und Vorbereitung, prüft die Rücknahme am gesamten Dateibestand und entfernt danach den ursprünglichen Testserver, die Testgalerie und die Dateisicherungen der Updatefunktion. Für den Neuaufbau nutzt er das geprüfte Original, gegebenenfalls das frühere 4cms-Paket, gesicherte Konfiguration, eine eigene Datei, SQL und zugehörige Medien. Geprüft werden Pfade, einfache Dateirechte, Prüfsummen, ausstehende Uploads, leere Verzeichnisse, wiederhergestellter SQL-Dump, Updateplan, ausgelieferte Bilder, Vorlagenstand und ACP-Anmeldung.
+
+Beide Wege bestanden mit Web-PHP 8.4.28, 8.5.13 und 8.6.0 sowie CLI-PHP 8.5.13. Geändert wurden Entwicklungsprüfungen und [Wiederherstellungshinweise](docs/UPDATING.de.md). Der Test richtet Datenbankrechte separat ein. Angepasste Installationen benötigen weiterhin eine eigene geprüfte Sicherung, Rechtevergabe und Wiederherstellungsplanung.
+
 ### Dateiänderungen vor einem Update prüfen
 
 `8d76d44`

@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Recover an installed gallery on a clean server
+
+`f48bc33`
+
+The upgrade rehearsal now starts from either installed stock 4images 1.11 or a trusted previous 4cms package. The tested stock path changed 173 files. Updating from `080215d` changed only the detail template and gallery stylesheet. Both retained the database schema. These counts describe this revision only.
+
+The test compares preview and staging, verifies rollback against the entire fixture inventory, then discards the original test server, gallery and checkpoints. It rebuilds from the verified original, the previous suite package when applicable, saved configuration, a local file, SQL and paired media. Checks cover paths, ordinary permission bits, hashes, pending uploads, empty directories, the restored SQL dump, the update plan, served images, suite layout and ACP login.
+
+Both paths passed with web PHP 8.4.28, 8.5.13 and 8.6.0 using CLI PHP 8.5.13. This changes development checks and [recovery guidance](docs/UPDATING.md). The fixture provisions database grants separately. Custom deployments still require their own tested backup, permissions and recovery plan.
+
 ### Preview file changes before an update
 
 `8d76d44`

@@ -52,7 +52,7 @@ Stelle für eine Neuinstallation nur `site` in einer isolierten Zielumgebung fü
 
 ## Entwicklungswerkzeuge für bestehende Galerien
 
-Die folgenden Werkzeuge liefern lokale Dateiprüfung, Vorbereitung und Wiederherstellung für eine vorhandene 4images-1.11-Galerie. Ein unterstützter Upgrade-Ablauf für eingerichtete Galerien braucht noch eine verifizierte Sicherung und einen vollständigen Abnahmetest mit vorhandenen Daten und Konfiguration.
+Die folgenden Werkzeuge liefern lokale Dateiprüfung, Vorbereitung und Wiederherstellung für eine vorhandene 4images-1.11-Galerie. Der Neuaufbau wurde mit synthetischen Daten erprobt. Prüfe Sicherungen, tatsächliche Konfiguration und Daten für jede Installation separat.
 
 ## Dateiprüfung für eine bestehende Galerie
 

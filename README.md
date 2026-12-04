@@ -47,7 +47,11 @@ bash dev/tests/fresh-schema.sh
 python3 -B dev/installer_smoke.py /path/to/4images1.11.zip
 python3 -B dev/media_snapshot_smoke.py
 python3 -B dev/migration_smoke.py /path/to/4images1.11.zip
+python3 -B dev/existing_upgrade_smoke.py /path/to/4images1.11.zip
+python3 -B dev/existing_upgrade_smoke.py /path/to/4images1.11.zip --previous-revision 080215d6326b6aea88dd4fdb4afe088dfbb8d387
 ```
+
+The last two commands use disposable galleries and separate MariaDB containers. Supply a locally available web image with `--php-image` or build the Compose default first. The second rehearsal executes the earlier package from local Git history. Use only a trusted revision with recognized changes and the tested gallery layout. Host PHP runs the integration CLI. The selected image serves HTTP.
 
 The integration check uses a temporary tree and the original ZIP. The media check uses synthetic files in the running dev container. Docker's project bridge separates the service network from other Compose projects and permits outbound connections.
 
