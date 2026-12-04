@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the media title from its discussion
+
+The discussion header offers **Back to media**. The link focuses the current media title and keeps the originating gallery list and selected language in the address. It appears for empty and populated discussions that the visitor can read. The page works with keyboard navigation and without JavaScript. Apply the detail template, gallery context and compiled stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Make the rating action visible on media details
 
 The media title area shows the available average and vote count. A separate **Your rating** link appears when voting or feedback is available. The link opens the form or the vote receipt before the file facts and metadata. It works with the keyboard and without JavaScript. Apply the detail template and compiled gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)

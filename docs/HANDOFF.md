@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return from a discussion to the media
+
+The comments header links to the focusable heading within the same document. Only the fragment changes. The comment anchor, composer link and direct links to comment articles keep their targets. The template renders the return when the media item allows comments and category permissions let the visitor read them. Evidence under `.local/evidence/discussion-return-*`.
+
 Rating action on media details
 
 The detail template places a labelled jump link next to the read-only average and count. The target retains the existing rating fragment and comes before file facts and optional EXIF and IPTC sections. Voting permission and available feedback determine when the link appears. Vote submission still uses the native radio group and explicit button. The browser test checks the link and target order. Evidence under `.local/evidence/detail-rating-position-*`.

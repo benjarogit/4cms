@@ -3104,7 +3104,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     jar = "/tmp/modern-gallery.cookies"
     status, detail, _ = request(detail_route, jar=jar)
     require(status == 200 and '<article class="fourcms-gallery-detail">' in detail
-            and '<h1>Harbour &amp; light</h1>' in detail and "media/1811/harbour.png" in detail
+            and '<h1 id="fourcms-detail-title" tabindex="-1">Harbour &amp; light</h1>' in detail
+            and "media/1811/harbour.png" in detail
             and "Synthetic gallery fixture" in detail and "Harbour notes" in detail and 'id="comment1811"' in detail
             and "Tidal flats" in detail and 'href="./download.php?image_id=1811' in detail
             and 'href="./download.php?action=zip&amp;image_id=1811' in detail
@@ -3137,6 +3138,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     guest = discussion(detail)
     require('href="#comment1811"' in guest and '<time datetime="' in guest and 'Gallery guest' in guest
             and 'href="#fourcms-write-comment">Post comment</a>' in guest and 'id="fourcms-write-comment"' in guest
+            and 'class="fourcms-discussion-return" href="#fourcms-detail-title"' in guest
             and 'editcomment' not in guest and 'fourcms-comment-ip' not in guest
             and 'fourcms-comment-author' not in guest and '{fourcms_' not in guest,
             "The guest discussion lost navigation or displayed privileged controls.")
@@ -3166,7 +3168,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 "The member contact action was missing or carried over to a guest.")
         query("UPDATE fixture_categories SET auth_readcomment=9,auth_postcomment=0 WHERE cat_id=1811;")
         status, restricted = request(detail_route, jar=jar)[:2]
-        require(status == 200 and '<h1>Harbour &amp; light</h1>' in restricted and not discussion(restricted)
+        require(status == 200 and 'Harbour &amp; light</h1>' in restricted and not discussion(restricted)
+                and 'class="fourcms-discussion-return"' not in restricted
                 and 'href="#comments"' not in restricted
                 and 'Harbour notes' not in restricted, "Restricted discussion or missing image page.")
         open_comment = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', detail, re.S)

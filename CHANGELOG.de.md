@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Von den Kommentaren zurück zum Medientitel springen
+
+Im Kommentarbereich führt **Zurück zum Medium** direkt zum Titel des geöffneten Mediums. Der Sprung setzt den Tastaturfokus auf den Titel und erhält die Herkunft aus der Galerie sowie die gewählte Sprache. Der Link erscheint in leeren und befüllten Diskussionen, die für den Besucher sichtbar sind. Detailvorlage, Galeriekontext und kompiliertes Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Bewertungsaktion auf Mediendetailseiten sichtbar machen
 
 Beim Medientitel stehen der verfügbare Durchschnitt und die Stimmenzahl. Der Link **Deine Bewertung** erscheint, wenn man abstimmen kann oder eine Rückmeldung vorliegt. Der Link führt zum Formular oder zur Rückmeldung vor den Dateiangaben und Metadaten. Das funktioniert mit der Tastatur und ohne JavaScript. Detailvorlage und kompiliertes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg von den Kommentaren zum Medium · Chromium und Firefox prüfen den Hin- und Rückweg, den Fokus auf den Titel und den Browserverlauf ohne JavaScript bei 320 Pixeln in dunkler deutscher Ansicht und bei 1280 Pixeln in heller englischer Ansicht. Beide prüfen den spanischen Rücklink nach direktem Aufruf des Kommentarbereichs. Die Galerie-Testinstallation auf PHP 8.4.28, 8.5.13 und 8.6.0 prüft die sichtbare Diskussion, die Sprungziele und die ausgeblendete Diskussion nach Änderung der Berechtigungen. Nachweise unter `.local/evidence/discussion-return-*`.
+
 - Bewertungsaktion auf Mediendetailseiten · Chromium und Firefox prüfen den beschrifteten Link, die Reihenfolge, den Fokus und die native Auswahl bei 320 Pixeln in dunkler deutscher Ansicht und bei 1280 Pixeln in heller englischer Ansicht ohne JavaScript. Die Galerie-Testinstallation auf PHP 8.4.28, 8.5.13 und 8.6.0 prüft Stimmabgabe, zugeordnete Rückmeldung, fehlende Berechtigung und sichtbare Aktion. Nachweise unter `.local/evidence/detail-rating-position-*`.
 
 - Tastaturbedienung der Einstellungssuche · Chromium und Firefox prüfen bei 320 und 1080 Pixeln die Pfeiltasten, das Leeren der Suche, den Fokus auf die gewählte Option im selben Abschnitt und den Sprung zum Feld im anderen Abschnitt in derselben Sprache. Der synthetische Suchtest prüft ungespeicherte Eingaben bei 320 und 1100 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 liefern die Einstellungsseiten und das geprüfte Skript aus. Nachweise unter `.local/evidence/settings-keyboard-*`.

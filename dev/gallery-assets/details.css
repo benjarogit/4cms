@@ -166,6 +166,7 @@
 
 .fourcms-detail-title h1 {
     margin: 0;
+    scroll-margin-block-start: 6rem;
     color: var(--gallery-ink);
     font-size: clamp(1.75rem, 3vw, 2.75rem);
     font-weight: 720;
@@ -712,6 +713,7 @@
 }
 
 .fourcms-discussion-heading,
+.fourcms-discussion-actions,
 .fourcms-comment-byline,
 .fourcms-comment-links {
     display: flex;
@@ -727,6 +729,15 @@
 
 .fourcms-discussion-heading h2 {
     margin: 0;
+}
+
+.fourcms-discussion-actions {
+    gap: .25rem .75rem;
+}
+
+.fourcms-discussion-actions .fourcms-discussion-return {
+    gap: .375rem;
+    font-weight: 600;
 }
 
 .fourcms-discussion-heading h2 span,
@@ -789,11 +800,16 @@
 }
 
 .fourcms-comment-date,
-.fourcms-comment-links a,
-.fourcms-discussion-heading a {
+.fourcms-comment-links a {
     display: inline-flex;
     align-items: center;
     min-height: 2.25rem;
+}
+
+.fourcms-discussion-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
 }
 
 .fourcms-comment-author summary {

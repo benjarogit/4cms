@@ -21,7 +21,7 @@
   <div class="fourcms-detail-layout">
     <div class="fourcms-detail-overview">
       <div class="fourcms-detail-title">
-        <h1>{image_name}</h1>
+        <h1 id="fourcms-detail-title" tabindex="-1">{image_name}</h1>
         <div class="fourcms-detail-response">
           {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
           <div class="fourcms-detail-score">
@@ -113,7 +113,10 @@
     <section class="fourcms-detail-comments" id="comments" tabindex="-1" aria-labelledby="fourcms-detail-comments">
       <div class="fourcms-discussion-heading">
         <h2 id="fourcms-detail-comments">{fourcms_discussion_label} <span>{fourcms_comment_count}</span></h2>
-        {if fourcms_jump_to_form}<a href="#fourcms-write-comment">{lang_post_comment}</a>{endif fourcms_jump_to_form}
+        <div class="fourcms-discussion-actions">
+          {if fourcms_jump_to_form}<a href="#fourcms-write-comment">{lang_post_comment}</a>{endif fourcms_jump_to_form}
+          <a class="fourcms-discussion-return" href="#fourcms-detail-title"><span aria-hidden="true">↑</span> {fourcms_gallery_detail_back_to_media}</a>
+        </div>
       </div>
       {if fourcms_has_comments}{comments}{endif fourcms_has_comments}
       {ifnot fourcms_has_comments}<p class="fourcms-discussion-empty">{fourcms_no_comments}</p>{endifnot fourcms_has_comments}

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückweg von den Kommentaren zum Medium
+
+Der Kopf des Kommentarbereichs verlinkt auf den fokussierbaren Titel im selben Dokument. Nur die Sprungmarke ändert sich. Die Sprungziele der Diskussion, des Formulars und einzelner Kommentare bleiben erreichbar. Die Vorlage zeigt den Rücklink, wenn Kommentare am Medium aktiviert sind und der Besucher sie laut Kategorieberechtigung lesen darf. Nachweise unter `.local/evidence/discussion-return-*`.
+
 Bewertungsaktion auf Mediendetailseiten
 
 Die Detailvorlage setzt einen beschrifteten Sprunglink neben den Durchschnitt und die Stimmenzahl. Das Ziel behält seine Sprungmarke und steht vor Dateiangaben sowie optionalen EXIF- und IPTC-Abschnitten. Stimmrecht und verfügbare Rückmeldung bestimmen, wann der Link erscheint. Die Bewertung erfolgt weiterhin über die native Optionsgruppe und die Schaltfläche zum Absenden. Der Browsertest prüft Link und Reihenfolge. Nachweise unter `.local/evidence/detail-rating-position-*`.

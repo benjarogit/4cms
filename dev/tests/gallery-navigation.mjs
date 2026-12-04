@@ -576,6 +576,13 @@ try {
         await expect("document.querySelector('.fourcms-detail-discussion-link .fourcms-detail-comment-count')?.textContent.trim() === '2'");
         await evaluate("document.querySelector('.fourcms-detail-discussion-link').click()");
         await expect("location.hash === '#comments' && document.activeElement === document.getElementById('comments')");
+        await evaluate("globalThis.detailLocation = location.pathname + location.search");
+        await evaluate("document.querySelector('.fourcms-discussion-return').click()");
+        await expect(`location.hash === '#fourcms-detail-title'
+            && location.pathname + location.search === detailLocation
+            && document.activeElement === document.querySelector('.fourcms-detail-title h1')`);
+        await evaluate("document.querySelector('.fourcms-detail-discussion-link').click()");
+        await expect("location.hash === '#comments' && document.activeElement === document.getElementById('comments')");
         await expect(posts + ".every(p => p.querySelector('time[datetime]') && p.querySelector('.fourcms-comment-date').hash === '#' + p.id)");
         await evaluate(posts + "[1].querySelector('.fourcms-comment-date').click()");
         await expect("document.querySelector(':target') === " + posts + "[1]");

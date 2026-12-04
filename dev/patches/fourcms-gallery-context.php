@@ -554,6 +554,11 @@ function fourcmsGalleryDetailLabels(string $language): array
     };
     return array_combine($keys, $labels) + [
         'your_rating' => $yourRating, 'unrated' => $unrated, 'votes' => $votes,
+        'back_to_media' => match ($language) {
+            'deutsch' => 'Zurück zum Medium',
+            'spanish' => 'Volver al contenido multimedia',
+            default => 'Back to media',
+        },
         'comment_save_error' => match ($language) {
             'deutsch' => 'Der Kommentar konnte nicht gespeichert werden. Deine Eingaben sind noch im Formular.',
             'spanish' => 'No se pudo guardar el comentario. El formulario conserva lo que escribiste.',
