@@ -1,0 +1,13 @@
+{
+  "path": "admin/phpinfo.php",
+  "after": "51a58ca32ab71ad1ef854bc08ea41b310ee0e4d5234aa86e65c3347f4c2b5910",
+  "inputs": {
+    "b3f4b8f7c6f9de68ad0d1c8417bfa15967c0380b543c8d14804719da2f916a8c": [
+      {
+        "offset": 1622,
+        "length": 10,
+        "text": "require ROOT_PATH . 'admin/fourcms-admin-runtime.php';"
+      }
+    ]
+  }
+}

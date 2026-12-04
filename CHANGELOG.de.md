@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### PHP-Umgebung im ACP auf einen Blick
+
+Der PHP-Eintrag öffnet eine responsive Übersicht über die aktive PHP-Version, die Server-Schnittstelle, Speicher- und Uploadgrenzen sowie relevante Erweiterungen. Administratoren können den vollständigen nativen PHP-Bericht bewusst in einem neuen Tab öffnen. Beim normalen Seitenaufruf bleibt es bei der Übersicht. PHP-Einstieg und Laufzeitmodul gemeinsam aktualisieren. Die Datenbankstruktur und PHP-Konfiguration bleiben unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Dateien in der modernen Galerie anzeigen und MP3 abspielen
 
 PDF, PPT, ZIP, MIDI, RealMedia und Flash haben jetzt eine Dateikarte in der modernen Galerie. Sie zeigt das Format, ein vorhandenes lokales Vorschaubild und die Verfügbarkeit des Downloads. Kann die Galerie eine Vorschau nicht laden, erscheint ein entsprechender Hinweis. Fehlt das lokale Original und gibt es kein Alternativziel, entfallen die Download-Aktionen. Vorhandene Dateien bleiben mit dem aktuellen Downloadrecht abrufbar, wenn ihr Vorschauformat deaktiviert wurde. MP3 verwendet denselben Browser-Player wie WAV. Downloadrecht, Downloadroute und die Liste zugelassener Uploadformate gelten weiter. Das Update ersetzt die geprüften Originalvorlagen als Gruppe. Bei angepassten Vorlagen stoppt die Installation zur Prüfung. Die klassischen Vorlagenfamilien behalten ihre bisherige Darstellung. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

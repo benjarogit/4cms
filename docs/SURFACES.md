@@ -138,6 +138,10 @@ AnkerGames collections link to individual media details. The game detail places 
 
 The supplied AnkerGames home screenshot places site credits after navigation. In 4cms, the public credit for the 4images base and the suite’s development label and copyright occupy separate blocks. The ACP uses the same translated label and shows the installed 4images version beside it. Direct verification of footer versions in CrozzTube and WoltLab administration remains open.
 
+**System tools · PHP runtime and full report**
+
+The existing ACP design review groups routine information near its task and places occasional details in disclosures. The PHP overview uses the same Tabler shell and distinguishes runtime, upload limits and capabilities. The full report is a secondary action with its own disclosure. The opened WoltLab ACP and CrozzTube ACP tabs were unavailable, so the corresponding diagnostic views remain unverified.
+
 **Media details · files, previews and download actions**
 
 AnkerGames shows its scoped download above the extended review. The WoltLab Plugin Store keeps the download or purchase next to version information and groups file facts in their own section. The 4cms detail keeps the actual download with the media actions. A compact file card names the kind and format and uses local artwork where available. Its status covers denied downloads and missing previews. MP3 uses the existing native audio player. Browser checks cover the modern file cards. A separate HTTP check compares the unchanged classic ZIP page. [AnkerGames detail](https://ankergames.net/game/subnautica) · [WoltLab Plugin Store detail](https://www.woltlab.com/pluginstore/file/9081-saison-stile/)
@@ -278,7 +282,7 @@ The check verifies the archive digest, compares relevant integrated files agains
     updateimage
 ~ admin/index.php  login
     ↳ admin/admin_global.php
-= admin/phpinfo.php  –
+~ admin/phpinfo.php  –
 = admin/plugins/clear_cache.php  clearcache
 = admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
 = admin/plugins/migrate_keywords.php  migratekeywords
@@ -397,11 +401,11 @@ admin/settings.php
   fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
   fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
   fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-raster.php
-  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-settings-view.php
-  fourcms-admin-settings.css fourcms-admin-settings.js fourcms-admin-settings.php
-  fourcms-admin-shell.php fourcms-admin-stats-view.php fourcms-admin-stats.php
-  fourcms-admin-templates-view.php fourcms-admin-templates.js fourcms-admin-templates.php
-  fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
+  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-runtime.php
+  fourcms-admin-settings-view.php fourcms-admin-settings.css fourcms-admin-settings.js
+  fourcms-admin-settings.php fourcms-admin-shell.php fourcms-admin-stats-view.php
+  fourcms-admin-stats.php fourcms-admin-templates-view.php fourcms-admin-templates.js
+  fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
   fourcms-admin-user-delete-plan.php fourcms-admin-user-delete-view.php
   fourcms-admin-user-delete-writer.php fourcms-admin-user-delete.php fourcms-admin-users-view.php
   fourcms-admin-users.php fourcms-admin.css fourcms-admin.js fourcms-image-editor.php

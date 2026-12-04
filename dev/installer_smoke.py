@@ -2546,6 +2546,67 @@ def check_dashboard(request, query, site):
     print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
 
 
+def check_admin_runtime(request, query, web, password):
+    route = "/admin/phpinfo.php"
+    version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
+    status, summary, _ = request(route)
+    require(status == 200 and ">PHP environment</h1>" in summary, "The PHP overview did not open inside the ACP.")
+    active = re.search(r'href="([^"]*phpinfo\.php[^"]*)" aria-current="page"', summary)
+    require(active and urlsplit(html.unescape(active[1])).path.endswith("/admin/phpinfo.php"),
+            "The PHP overview did not mark the active page in the ACP navigation.")
+    require(re.search(r'data-runtime-value="version">\s*' + re.escape(version) + r'\s*</dd>', summary)
+            and 'data-runtime-value="per_request"' in summary and 'id="runtime-features"' in summary,
+            "The PHP overview omitted the active version, upload limit or capabilities.")
+    require("PHP Variables" not in summary and "Loaded Configuration File" not in summary,
+            "The normal ACP overview exposed the full diagnostics.")
+    status, headers, _ = request(route, head=True)
+    require(status == 200 and re.search(r"^Cache-Control:.*\bno-store\b", headers, re.I | re.M),
+            "The ACP runtime overview did not prohibit caching.")
+    token = FormValue("__csrf", summary).value
+    require(token and 'method="post" target="_blank" rel="noopener"' in summary,
+            "The full PHP report did not have an explicit protected action.")
+    status, query_only, _ = request(route + "?report=full")
+    require(status == 200 and 'id="runtime-features"' in query_only and "PHP Variables" not in query_only,
+            "A query parameter displayed the full PHP report.")
+    status, blocked, _ = request(route, {"report": "full"})
+    require(status == 403 and "PHP Variables" not in blocked,
+            "The runtime report accepted a POST without a CSRF token.")
+    status, unknown, _ = request(route, {"report": "other", "__csrf": token})
+    require(status == 400 and "PHP Variables" not in unknown,
+            "An unknown runtime request displayed the full report.")
+    status, full, cache = request(route, {"report": "full", "__csrf": token})
+    require(status == 200 and "no-store" in cache and "PHP Version " + version in full
+            and "PHP Variables" in full and 'id="runtime-features"' not in full,
+            "The protected action did not return the existing full PHP report.")
+    require(request("/admin/fourcms-admin-runtime.php")[0] == 404,
+            "The runtime module did not require the administrator bootstrap.")
+    guest = "/tmp/runtime-guest.cookies"
+    status, blocked, _ = request(route, jar=guest)
+    require(status in (200, 302, 403) and "PHP Variables" not in blocked and 'id="runtime-features"' not in blocked,
+            "A guest received runtime diagnostics.")
+    member = "/tmp/runtime-member.cookies"
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 1868,'runtime-member','runtime-member@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;")
+    try:
+        status, login, _ = request("/login.php", jar=member)
+        require(status == 200 and request("/login.php", {
+            "user_name": "runtime-member", "user_password": password, "__csrf": FormValue("__csrf", login).value,
+        }, jar=member)[0] == 302, "The runtime fixture member could not sign in.")
+        status, blocked, _ = request(route + "?report=full", jar=member)
+        require(status in (200, 302, 403) and "PHP Variables" not in blocked and 'id="runtime-features"' not in blocked,
+                "A member without ACP access received runtime diagnostics.")
+        status, profile, _ = request("/member.php?action=editprofile", jar=member)
+        member_token = FormValue("__csrf", profile).value
+        require(status == 200 and member_token, "The fixture member could not obtain a session CSRF token.")
+        status, blocked, _ = request(route, {"report": "full", "__csrf": member_token}, jar=member)
+        require(status == 200 and 'name="loginusername"' in blocked
+                and "PHP Variables" not in blocked and 'id="runtime-features"' not in blocked,
+                "The full-report POST did not return the ACP login screen after accepting the member's CSRF token.")
+    finally:
+        query("DELETE FROM fixture_users WHERE user_id=1868;")
+    print("ACP PHP overview, protected full report, no-store response and guest/member isolation passed.")
+
+
 def check_admin_templates(request, site, web, read_only):
     route = "/admin/templates.php"
     start = route + "?action=modifytemplates"
@@ -5774,6 +5835,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         if read_only and recovery:
             check_public_postcard(request, query, web, site)
         check_dashboard(request, query, site)
+        check_admin_runtime(request, query, web, admin_password)
         check_admin_stats(request, query)
         check_admin_templates(request, site, web, read_only)
         check_image_review(request, query, site, read_only)

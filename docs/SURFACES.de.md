@@ -154,6 +154,10 @@ Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den 
 
 Der bereitgestellte Screenshot von AnkerGames zeigt die Angaben zur Website nach der Navigation. In der 4cms-Galerie stehen der Hinweis zur 4images-Basis und die Angaben zur 4cms-Entwicklungsversion samt Copyright in getrennten Blöcken. Das ACP verwendet dieselbe Übersetzung und nennt daneben die installierte 4images-Version. Ein direkter Vergleich der Versionsangaben in den Fußzeilen von CrozzTube und WoltLab steht noch aus.
 
+**Systemwerkzeuge · PHP-Umgebung und vollständiger Bericht**
+
+Die bisherige ACP-Gestaltungsprüfung stellt regelmäßig benötigte Angaben direkt zur Aufgabe und bündelt seltene Details in einem aufklappbaren Abschnitt. Die PHP-Übersicht nutzt den bestehenden Tabler-Rahmen und trennt Laufzeit, Uploadgrenzen und PHP-Funktionen. Der vollständige Bericht ist eine Nebenaktion im aufklappbaren Abschnitt. Die geöffneten ACP-Tabs von WoltLab und CrozzTube waren nicht erreichbar. Die entsprechenden Diagnoseansichten bleiben als Referenz ungeprüft.
+
 **Mediendetails · Dateien, Vorschau und Download-Aktionen**
 
 AnkerGames zeigt den Download oberhalb der ausführlichen Beschreibung. Im WoltLab Plugin-Store steht die Download- oder Kaufaktion bei den Versionsangaben, und Dateiinformationen haben einen eigenen Abschnitt. In 4cms bleibt der Download bei den Medienaktionen. Die kompakte Dateikarte nennt Typ und Format und nutzt ein vorhandenes lokales Vorschaubild. Der Status berücksichtigt fehlende Downloads und Vorschauen. MP3 verwendet den vorhandenen Browser-Player. Browserprüfungen decken die modernen Dateikarten ab. Eine separate HTTP-Prüfung prüft die bisherige klassische ZIP-Seite. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [WoltLab Plugin-Store](https://www.woltlab.com/pluginstore/file/9081-saison-stile/)
@@ -278,7 +282,7 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
     updateimage
 ~ admin/index.php  login
     ↳ admin/admin_global.php
-= admin/phpinfo.php  –
+~ admin/phpinfo.php  –
 = admin/plugins/clear_cache.php  clearcache
 = admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
 = admin/plugins/migrate_keywords.php  migratekeywords
@@ -397,11 +401,11 @@ admin/settings.php
   fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
   fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
   fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-raster.php
-  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-settings-view.php
-  fourcms-admin-settings.css fourcms-admin-settings.js fourcms-admin-settings.php
-  fourcms-admin-shell.php fourcms-admin-stats-view.php fourcms-admin-stats.php
-  fourcms-admin-templates-view.php fourcms-admin-templates.js fourcms-admin-templates.php
-  fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
+  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-runtime.php
+  fourcms-admin-settings-view.php fourcms-admin-settings.css fourcms-admin-settings.js
+  fourcms-admin-settings.php fourcms-admin-shell.php fourcms-admin-stats-view.php
+  fourcms-admin-stats.php fourcms-admin-templates-view.php fourcms-admin-templates.js
+  fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
   fourcms-admin-user-delete-plan.php fourcms-admin-user-delete-view.php
   fourcms-admin-user-delete-writer.php fourcms-admin-user-delete.php fourcms-admin-users-view.php
   fourcms-admin-users.php fourcms-admin.css fourcms-admin.js fourcms-image-editor.php

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+PHP-Umgebung im ACP
+
+Der Einstieg über `admin/phpinfo.php` verwendet weiterhin die bestehende ACP-Anmeldung. Die Übersicht liest nur die angezeigten PHP-Einstellungen und Funktionsmerkmale. Uploadwerte beschreiben PHP selbst. Webserver und Galerie können weitere Grenzen setzen. Der vollständige native Bericht erfordert eine Administratorsitzung, einen POST und den CSRF-Token der Sitzung. Die Antwort darf nicht zwischengespeichert werden. Browseraufnahmen zeigen nur die Übersicht. Tests des Rohberichts laufen in temporären Testcontainern und speichern dessen Inhalt nicht. Nachweise unter `.local/evidence/` beginnen mit `acp-runtime-`.
+
 Dateivorschauen und MP3-Wiedergabe in der modernen Galerie
 
 Die moderne Medienansicht übergibt Dateiformat, lokales Vorschaubild und Status an die Vorlage. Dieselbe Vorlage stellt Dokumente, Archive, ältere Formate und eine nicht ladbare Medienvorschau dar. Die Dateikarten rufen die Originaldatei nicht auf. Der Download bleibt eine separat berechtigte Galerie-Aktion. Fehlen das lokale Original und ein Alternativziel, entfallen Download-Aktionen und Downloadfreigabe. Eine vorhandene Datei mit deaktiviertem Vorschauformat und ein hinterlegtes Alternativziel bleiben unter den bisherigen Berechtigungen abrufbar. Die einzelnen Medien-Patches ersetzen nur die geprüften Originalvorlagen. WAV und MP3 verwenden dieselbe Vorlage mit Browser-Player. Nachweise unter `.local/evidence/` beginnen mit `file-preview-`.

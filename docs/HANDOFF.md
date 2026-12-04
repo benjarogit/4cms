@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+PHP runtime overview in the ACP
+
+The `admin/phpinfo.php` entry keeps the original administrator bootstrap. The summary reads only the displayed PHP settings and capability flags. Upload values describe PHP itself. Web-server and gallery limits can apply separately. The existing full native report requires an authenticated administrator, POST, and the session’s CSRF token. It sends a no-store response. Visual checks use only the summary, and raw report tests run in disposable fixture containers without retaining the report body. Evidence uses the `acp-runtime-` prefix under `.local/evidence/`.
+
 File previews and MP3 playback in the modern gallery
 
 The modern media view registers the file type, a local thumbnail and status before parsing the template. The same template handles documents, archives, older formats and an unreadable media preview. File cards contain no source-file requests. The download remains a separate authorized gallery action. A missing local original with no alternate target loses its gallery download actions and token. An existing local file outside the enabled preview formats and a configured alternate can still be downloaded under the original permission checks. Individual media patch manifests replace only the known stock templates. WAV and MP3 share the native audio template. Evidence uses the `file-preview-` prefix under `.local/evidence/`.
