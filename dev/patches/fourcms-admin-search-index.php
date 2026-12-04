@@ -7,8 +7,7 @@ if (!defined('IN_CP') || !isset($site_sess, $user_info) || $user_info['user_leve
 
 require_once ROOT_PATH . 'admin/fourcms-admin-images.php';
 require_once ROOT_PATH . 'includes/fourcms-category-upload-guard.php';
-require_once ROOT_PATH . 'includes/fourcms-content-storage.php';
-require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+require_once ROOT_PATH . 'includes/fourcms-index-storage.php';
 
 function fourcmsSearchIndexCopy(): array
 {
@@ -105,24 +104,7 @@ function fourcmsSearchIndexWork(array $job, bool $transactional): array
     $job['images'] = [];
     foreach (array_slice($rows, 0, $job['size']) as $row) {
         $id = (int) $row['image_id'];
-        $matches = $transactional ? [] : fourcmsCategoryRowsFor(WORDMATCH_TABLE, 'image_id', [$id]);
-        $wordIds = array_unique(array_column($matches, 'word_id'));
-        $words = $transactional ? [] : fourcmsCategoryRowsFor(WORDLIST_TABLE, 'word_id', $wordIds);
-        $wordUpper = $transactional ? 0 : (int) fourcmsImagesQuery('SELECT MAX(word_id) FROM ' . WORDLIST_TABLE)->fetch_row()[0];
-        if (!fourcmsImageEditIndex($id, $row)) {
-            if (!$transactional) {
-                fourcmsContentQuery('DELETE FROM ' . WORDMATCH_TABLE . ' WHERE image_id = ?', [$id]);
-                fourcmsContentQuery('DELETE FROM ' . WORDLIST_TABLE
-                    . ' WHERE word_id > ? AND word_id NOT IN (SELECT word_id FROM ' . WORDMATCH_TABLE . ')', [$wordUpper]);
-                if (!fourcmsCategoryRestoreRows([
-                    [WORDMATCH_TABLE, 'image_id', [$id], $matches],
-                    [WORDLIST_TABLE, 'word_id', $wordIds, $words],
-                ])) {
-                    throw new RuntimeException('An image index could not be restored.');
-                }
-            }
-            throw new RuntimeException('An image could not be indexed.');
-        }
+        fourcmsIndexStorageReplace($row, $transactional);
         $job['last'] = $id;
         $job['count']++;
         $job['images'][$id] = $row['image_name'];
@@ -132,9 +114,7 @@ function fourcmsSearchIndexWork(array $job, bool $transactional): array
 
 function fourcmsSearchIndexWrite(?array $job): ?array
 {
-    $engines = fourcmsImagesQuery('SELECT ENGINE FROM information_schema.TABLES'
-        . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (?, ?)', [WORDMATCH_TABLE, WORDLIST_TABLE])->fetch_all(MYSQLI_NUM);
-    $transactional = count($engines) === 2 && $engines[0][0] === 'InnoDB' && $engines[1][0] === 'InnoDB';
+    $transactional = fourcmsIndexStorageTransactional([WORDMATCH_TABLE, WORDLIST_TABLE]);
     if ($transactional) {
         fourcmsContentQuery('START TRANSACTION');
     } else {
@@ -274,7 +254,7 @@ if ($error === null && $method === 'POST') {
                     http_response_code(422);
                 } finally {
                     // This is the same named lock used by gallery and ACP media writers.
-                    $site_db->connection->execute_query('SELECT RELEASE_LOCK(?)', [$lock]);
+                    fourcmsUploadCategoryRelease($lock);
                 }
                 if ($error === null) {
                     header('Location: ' . $route, true, 303);

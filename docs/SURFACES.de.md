@@ -84,6 +84,10 @@ Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen F
 
 Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
 
+**Wartung · Schlagwörter umwandeln**
+
+Das ACP zeigt gespeicherten und vorgeschlagenen Text bei der Auswahl des jeweiligen Bilds. Die Bestätigung hilft, alte getrennte Schlagwörter von heutigen Mehrwortbegriffen zu unterscheiden. Die Galeriesuche nutzt die aktualisierten Suchverknüpfungen. Der Vergleich mit den entsprechenden Wartungsabläufen im CrozzTube- und WoltLab-ACP steht aus.
+
 **Wartung · Suchindex**
 
 Die Galeriesuche ist direkt aus der Bestandsübersicht erreichbar. Die Aktualisierung in Stapeln zeigt Umfang, Fortschritt und optionale automatische Fortsetzung. Das Leeren ist separat aufklappbar und verlangt eine ausdrückliche Bestätigung. Gestaltung und Bedienung nutzen das vorhandene ACP-Formularraster und die vorhandenen Statusanzeigen. Die entsprechenden Wartungsansichten im CrozzTube- und WoltLab-ACP konnten noch nicht geprüft werden.
@@ -306,7 +310,8 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ~ admin/plugins/clear_cache.php  clearcache
     ↳ admin/fourcms-admin-cache.php
 = admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
-= admin/plugins/migrate_keywords.php  migratekeywords
+~ admin/plugins/migrate_keywords.php  migratekeywords
+    ↳ admin/fourcms-admin-keyword-migration.php, admin/fourcms-admin-keyword-migration-view.php
 ~ admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex
     ↳ admin/fourcms-admin-search-index.php, admin/fourcms-admin-search-index-view.php
 = admin/progress.php  –
@@ -424,6 +429,7 @@ admin/settings.php
   fourcms-admin-image-delete.php fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css
   fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
   fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
+  fourcms-admin-keyword-migration-view.php fourcms-admin-keyword-migration.php
   fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
   fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
   fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
@@ -448,8 +454,8 @@ admin/settings.php
   fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php fourcms-gallery-lightbox.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
-  fourcms-image-deletion.php fourcms-image-storage.php fourcms-product.php fourcms-public-search.php
-  fourcms-upload-file-limit.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
+  fourcms-public-search.php fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

@@ -2751,6 +2751,100 @@ def check_admin_search_index(request, query, password):
     print("ACP search index guards, sparse and nested batches, pause, gallery search, legacy retry and cross-session clear passed.")
 
 
+def check_admin_keyword_migration(request, query):
+    route = "/admin/plugins/migrate_keywords.php"
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage) "
+          "VALUES (34000,'Keyword fixture','',0,0); "
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) "
+          "VALUES (34001,34000,'Migration sample','','fjord''s north fjord''s',1),"
+          "(34002,34000,'Modern phrase','','Blue hour,Harbour lights',1),"
+          "(34003,34000,'Unselected phrase','','Golden hour',1),"
+          "(34004,34000,'Stale sample','','silver coast',1),"
+          "(34005,34000,'Failure sample','','river coast',1); "
+          "ALTER TABLE fixture_images ENGINE=InnoDB; ALTER TABLE fixture_wordmatch ENGINE=InnoDB; "
+          "ALTER TABLE fixture_wordlist ENGINE=InnoDB;")
+
+    def page():
+        status, body, cache = request(route)
+        nonce = FormValue("preview", body).value
+        token = FormValue("__csrf", body).value
+        require(status == 200 and "no-store" in cache and nonce and token,
+                "The keyword migration preview did not open with a protected form.")
+        return body, {"action": "migratekeywords", "preview": nonce, "__csrf": token, "confirm": "1"}
+
+    def keywords(image_id):
+        return query(f"SELECT image_keywords FROM fixture_images WHERE image_id={image_id};")
+
+    def apply(fields, ids, expected):
+        status, body, location = request(route, fields | {"images[]": [str(image_id) for image_id in ids]}, header="location")
+        require(status == expected, f"The keyword migration returned HTTP {status}, expected {expected}.")
+        return location if expected == 303 else body
+
+    body, fields = page()
+    require("fjord&#039;s north fjord&#039;s" in body and "fjord&#039;s,north" in body and "Modern phrase" not in body
+            and "Unselected phrase" in body and not re.search(r'name="images\[\]"[^>]*checked', body),
+            "The preview did not show literal values or preselected an ambiguous keyword list.")
+    status, headers, _ = request(route, head=True)
+    require(status == 200 and re.search(r"^Cache-Control:.*\bno-store\b", headers, re.I | re.M),
+            "The populated preview did not handle HEAD.")
+    require(request(route + "?action=migratekeywords")[0] == 405
+            and request(route, {"action": "migratekeywords"})[0] == 403
+            and request("/admin/fourcms-admin-keyword-migration.php")[0] == 404,
+            "A direct or unprotected request reached the keyword conversion.")
+    apply(fields | {"confirm": "0"}, [34001], 422)
+    apply(fields, [34002], 422)
+    query("UPDATE fixture_images SET image_keywords='silver harbour' WHERE image_id=34004;")
+    apply(fields, [34001, 34004], 409)
+    require(keywords(34001) == "fjord's north fjord's", "A stale selection partially converted another entry.")
+    _, fields = page()
+    location = apply(fields, [34001], 303)
+    target = urlsplit(urljoin(route, location))
+    require(target.path == route and "Entries converted and reindexed: 1." in request(target.path + "?" + target.query)[1]
+            and keywords(34001) == "fjord's,north" and keywords(34002) == "Blue hour,Harbour lights"
+            and keywords(34003) == "Golden hour", "The conversion changed the wrong entries or lost its receipt.")
+    apply(fields, [34001], 409)
+    require(query("SELECT m.image_id FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "
+                  "WHERE m.image_id=34001 AND w.word_text='north' AND m.keys_match=1;") == "34001",
+            "The index did not contain the converted keyword.")
+    gallery = "/tmp/migrated-keywords.cookies"
+    _, form, _ = request("/search.php", jar=gallery)
+    status, results, _ = request("/search.php", {"search_keywords": "north", "show_result": "1",
+                                                "__csrf": FormValue("__csrf", form).value}, jar=gallery)
+    require(status == 200 and "Migration sample" in results, "The converted keyword did not find the image in the gallery.")
+
+    query("INSERT INTO fixture_wordlist (word_id, word_text) VALUES (830001, 'river coast'); "
+          "INSERT INTO fixture_wordmatch (image_id, word_id, keys_match) VALUES (34005,830001,1);\n"
+          "DELIMITER //\n"
+          "CREATE TRIGGER reject_keyword_match BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
+          "BEGIN IF NEW.image_id=34005 AND NEW.word_id<>830001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='keyword fixture'; END IF; END//\n"
+          "DELIMITER ;\n")
+    try:
+        _, fields = page()
+        failed = apply(fields, [34004, 34005], 503)
+        require("Confirmed updates: 0." in failed and keywords(34004) == "silver harbour" and keywords(34005) == "river coast",
+                "A failed InnoDB conversion did not roll back the selection.")
+        query("ALTER TABLE fixture_images ENGINE=MyISAM; ALTER TABLE fixture_wordmatch ENGINE=MyISAM; "
+              "ALTER TABLE fixture_wordlist ENGINE=MyISAM;")
+        _, fields = page()
+        failed = apply(fields, [34004, 34005], 503)
+        require("Confirmed updates: 1." in failed and keywords(34004) == "silver,harbour" and keywords(34005) == "river coast"
+                and query("SELECT word_id FROM fixture_wordmatch WHERE image_id=34005;") == "830001",
+                "A failed MyISAM conversion lost its previous term or misstated the partial result.")
+    finally:
+        query("DROP TRIGGER reject_keyword_match;")
+    query("CREATE TRIGGER rewrite_keywords BEFORE UPDATE ON fixture_images FOR EACH ROW "
+          "SET NEW.image_keywords = IF(NEW.image_id=34005, 'fixture rewrite', NEW.image_keywords);")
+    try:
+        _, fields = page()
+        uncertain = apply(fields, [34005], 503)
+        require("The previous keywords for image #34005 could not be verified." in uncertain
+                and keywords(34005) == "fixture rewrite",
+                "The conversion hid an unverified legacy-engine recovery.")
+    finally:
+        query("DROP TRIGGER rewrite_keywords;")
+    print("ACP keyword migration preview, scope, stale selection, index updates and engine-specific recovery passed.")
+
+
 def check_admin_runtime(request, query, web, password):
     route = "/admin/phpinfo.php"
     version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
@@ -6365,6 +6459,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                 print("Public registration and email activation passed in the isolated mail fixture.")
 
         check_admin_search_index(request, query, admin_password)
+        check_admin_keyword_migration(request, query)
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
         # Only the four warnings from the deliberately oversized requests are expected.

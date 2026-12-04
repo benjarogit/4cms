@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Schlagwörter nach Vorschau migrieren
+
+Das Plugin listet mögliche alte Schlagwortlisten ohne Kommas. Die Verwaltung entscheidet je Eintrag, ob der angezeigte Text mehrere Schlagwörter enthält. Die Auswahl verweist auf eine begrenzte, sitzungsgebundene Vorschau mit Prüfsummen der ursprünglichen Schlagwörter. Der Server verifiziert alle ausgewählten Werte vor dem Schreiben und nutzt für die neuen Suchbegriffe dieselbe Reparaturlogik wie die Index-Wartung. InnoDB kann die Auswahl zurückrollen. Unter MyISAM zählt das Werkzeug abgeschlossene Einträge und stellt das fehlgeschlagene Bild soweit möglich wieder her. Die Warnung benennt eine nicht bestätigte Rückschreibung anhand der Bild-ID und verlinkt zur Index-Wartung. Nachweise unter `.local/evidence/acp-keywords-*`.
+
 Suchindex warten
 
 Die Indexaktionen im ACP verwenden geschützte POST-Formulare. Ein Stapel folgt vorhandenen Bild-IDs bis zur beim Start erfassten Obergrenze. Die installationsbezogene Sitzung speichert die Fortsetzungsposition und den gewählten Modus. Das Leeren ändert eine interne Kennung in der Einstellungstabelle. Dadurch müssen alte Durchgänge in anderen Sitzungen neu gestartet werden. Moderne Medienschreibvorgänge und die Indexwartung verwenden dieselbe benannte Sperre. InnoDB kann einen fehlgeschlagenen Schreibvorgang zurückrollen. Unter MyISAM werden die betroffenen Tabellen gesperrt und bei einem abgelehnten Bild die bisherigen Verknüpfungen und Suchbegriffe wiederhergestellt. Bei einer teilweise fehlgeschlagenen MyISAM-Leerung können die Verknüpfungen bereits entfernt sein. Prüfe dann den sichtbaren Bestand und baue den Index bei Bedarf neu auf. Die Wartung verwendet die bestehende Aufbereitung von Suchbegriffen und Stichwörtern. Nachweise unter `.local/evidence/acp-index-*`.

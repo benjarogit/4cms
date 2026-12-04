@@ -1,0 +1,6 @@
+{
+  "path": "includes/fourcms-index-storage.php",
+  "after": "9b13f90b602734b4cbe69cac342e719969b31dd24836dc24bd4652e6756673a7",
+  "source": "fourcms-index-storage.php",
+  "createIfMissing": true
+}

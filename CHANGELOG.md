@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Review individual keyword conversions in the ACP
+
+The legacy keyword tool now previews stored and converted values side by side. It lists possible whitespace-separated entries and requires selecting and confirming individual images. Fields containing commas stay outside the review, and unselected phrases keep their wording. Confirmed edits update stored keywords and search matches together. A stale selection must be reviewed again. Update the plugin entry, its form and the shared index module together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Search index maintenance in the ACP
 
 The search index overview shows the stored term and image-match counts and links to the public search. The update form supports a category, its subcategories, a starting image ID and a bounded batch size. Each batch resumes after the last processed image, including when IDs have gaps. Automatic continuation is optional and can be paused. Clearing requires a separate confirmation and invalidates outstanding continuations across sessions. Update the index plugin entry, its handler, view and script together. The existing settings table stores an internal index generation marker. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

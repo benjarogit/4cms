@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Keyword migration with review
+
+The plugin only lines up possible legacy lists without commas. The admin decides whether the visible text represents separate terms. The selection refers to a bounded, session-owned preview with a digest of the original keywords. The server verifies all selected values before making changes and uses the same repair code as the search-index tool to index the new keywords. InnoDB can roll back the selection. Under MyISAM, completed entries are counted and the failed image is restored when possible. The warning identifies a keyword restoration that could not be verified and links to index maintenance. Evidence under `.local/evidence/acp-keywords-*`.
+
 Search index maintenance
 
 The ACP index actions use protected POST forms. A batch follows actual image IDs up to a recorded upper bound. An installation-scoped session retains the cursor and continuation mode. Clearing updates an internal generation marker in the settings table, so other sessions must restart their old jobs. Modern media writes and index maintenance share the same named lock. InnoDB can roll back a failed write. Legacy MyISAM locks the affected tables and compensates a rejected image by restoring its previous matches and terms. A partial MyISAM clear can already have removed the matches. Check the visible counts and rebuild if that happens. The maintenance tool uses the existing tokenization and keyword handling. Evidence under `.local/evidence/acp-index-*`.

@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-keyword-migration.php",
+  "after": "c0898bcd2663cb35f2c0bd5daf6d797d683c941c8d791c002497c09d4d5055c3",
+  "source": "fourcms-admin-keyword-migration.php",
+  "createIfMissing": true
+}

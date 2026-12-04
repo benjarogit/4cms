@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Einzelne Schlagwortänderungen im ACP prüfen
+
+Das Werkzeug für alte Schlagwörter zeigt gespeicherten und umgewandelten Wert nebeneinander. Die Vorschau listet mögliche durch Leerzeichen getrennte Einträge. Bilder müssen einzeln ausgewählt und die Änderung muss bestätigt werden. Felder mit Kommas werden ausgelassen. Bestätigte Änderungen aktualisieren gespeicherte Schlagwörter und Suchverknüpfungen gemeinsam. Eine veraltete Auswahl muss erneut geprüft werden. Plugin-Einstieg, Formular und gemeinsames Suchindex-Modul gemeinsam aktualisieren. Das Datenbankschema bleibt gleich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Suchindex-Wartung im ACP
 
 Die Übersicht zeigt die gespeicherten Suchbegriffe und Bildverknüpfungen und verlinkt direkt zur Galeriesuche. Die Aktualisierung kann auf eine Kategorie mit optionalen Unterkategorien, eine Start-ID und eine begrenzte Stapelgröße eingestellt werden. Jeder Durchgang setzt nach der zuletzt verarbeiteten Bild-ID fort, auch bei Lücken in der Nummerierung. Die automatische Fortsetzung ist optional und lässt sich anhalten. Das Leeren verlangt eine eigene Bestätigung und macht ausstehende Durchgänge auch in anderen Sitzungen ungültig. Plugin-Einstieg, Handler, Ansicht und Skript gemeinsam aktualisieren. Die vorhandene Einstellungstabelle speichert eine interne Kennung für den Indexstand. Das Datenbankschema bleibt gleich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

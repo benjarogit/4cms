@@ -84,6 +84,10 @@ The date keeps its typed format and shows validation beside the affected field. 
 
 The previously reviewed WoltLab ACP category form groups access choices separately. The previously reviewed CrozzTube ACP keeps actions and status attached to the record. In 4cms, the posting and reading fields remain adjacent, with the read requirement described on the posting field. The modern gallery applies the same condition to the editor and save path. The check covers the image-level discussion flag and the public comment feed. A live comparison of these permission controls remains open.
 
+**Maintenance · keyword conversion**
+
+The ACP shows before and after text beside a per-image choice. The confirmation distinguishes unseparated legacy terms from modern multiword keywords. The gallery search consumes the updated matches. The equivalent maintenance workflow in the CrozzTube and WoltLab ACPs remains open for comparison.
+
 **Maintenance · search index**
 
 The publication search is reachable from the inventory. Updating index batches keeps its own scope, progress and optional automatic continuation. Clearing is a separate disclosed action with explicit confirmation. The design reuses the ACP form grid, feedback and keyboard behavior. The equivalent index maintenance screens in the CrozzTube and WoltLab ACPs remain unverified.
@@ -306,7 +310,8 @@ The check verifies the archive digest, compares relevant integrated files agains
 ~ admin/plugins/clear_cache.php  clearcache
     ↳ admin/fourcms-admin-cache.php
 = admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
-= admin/plugins/migrate_keywords.php  migratekeywords
+~ admin/plugins/migrate_keywords.php  migratekeywords
+    ↳ admin/fourcms-admin-keyword-migration.php, admin/fourcms-admin-keyword-migration-view.php
 ~ admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex
     ↳ admin/fourcms-admin-search-index.php, admin/fourcms-admin-search-index-view.php
 = admin/progress.php  –
@@ -424,6 +429,7 @@ admin/settings.php
   fourcms-admin-image-delete.php fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css
   fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
   fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
+  fourcms-admin-keyword-migration-view.php fourcms-admin-keyword-migration.php
   fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
   fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
   fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
@@ -448,8 +454,8 @@ admin/settings.php
   fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php fourcms-gallery-lightbox.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
-  fourcms-image-deletion.php fourcms-image-storage.php fourcms-product.php fourcms-public-search.php
-  fourcms-upload-file-limit.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
+  fourcms-public-search.php fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php
