@@ -2,7 +2,7 @@
 
 [Deutsch](HANDOFF.de.md)
 
-Move between albums from the page footer · `e7463a9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/footer-{final84,final85,final86,browser,repeat,distribution}.txt` · `.local/evidence/footer-{320,1440}.png`
+Move between albums from the page footer · `e7463a9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/footer-{final84,final85,final86,browser,repeat,distribution}.txt` · `.local/evidence/footer-{320,1440,firefox}.png`
 
 Gallery, search, ranking and image pages now link directly to visible root categories at the bottom of the page. Album pages also list direct children. A leaf links to neighboring albums and the parent. Links reuse the main menu order, language and permission checks without another database query. Empty galleries omit the directory.
 
@@ -10,7 +10,7 @@ Each group shows eight destinations before a native disclosure that works withou
 
 Update the gallery context, footer template and compiled CSS together. Integration recognizes the previous revision. Custom templates need to include the new variables themselves. Database and media stay unchanged.
 
-HTTP tests cover empty galleries, visible and restricted branches, a Spanish parent link and the eight and nine root boundaries. Chromium checked navigation at 320, 390, 959, 960 and 1440 pixels and followed a sibling link. Visual inspection covered light at 320 and dark at 1440 pixels. Other engines remain untested for this change. Rebuilding CSS and producing two rehearsal packages gave byte-identical results for each. Publication rights remain open.
+HTTP tests cover empty galleries, visible and restricted branches, a Spanish parent link and the eight and nine root boundaries. Chromium checked navigation at 320, 390, 959, 960 and 1440 pixels and followed a sibling link. Visual inspection covered light at 320 and dark at 1440 pixels. Firefox also rendered the footer at 390 pixels wide with JavaScript disabled. This was a visual check. Interaction tests ran in Chromium. Rebuilding CSS and producing two rehearsal packages gave byte-identical results for each. Publication rights remain open.
 
 Prepare the original 4images 1.11 archive in the browser · `46cf446` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/archive-{browser84,browser85,browser86,http84,http85,http86,github,visual,cli,distribution,package}.txt`
 

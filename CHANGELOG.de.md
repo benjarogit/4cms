@@ -18,7 +18,7 @@ Pro Gruppe sind acht Ziele direkt sichtbar. Weitere lassen sich ohne JavaScript 
 
 Beim Aktualisieren gehören Galeriekontext, Fußvorlage und kompiliertes CSS zusammen. Die Integration erkennt den vorherigen Stand. Eigene Vorlagen müssen die neuen Variablen selbst einbinden. Datenbank und Medien bleiben unverändert.
 
-Die HTTP-Tests prüfen leere Galerien, sichtbare und gesperrte Zweige, die spanische Elternverknüpfung sowie acht und neun Hauptkategorien. Chromium prüfte die Navigation bei 320, 390, 959, 960 und 1440 Pixeln und folgte einem Nachbaralbum. Die Sichtprüfung umfasste Hell bei 320 und Dunkel bei 1440 Pixeln. Andere Browser wurden für diese Änderung noch nicht geprüft. Der CSS-Neubau und die beiden Testpakete waren jeweils bytegleich. Die Veröffentlichungsrechte bleiben offen.
+Die HTTP-Tests prüfen leere Galerien, sichtbare und gesperrte Zweige, die spanische Elternverknüpfung sowie acht und neun Hauptkategorien. Chromium prüfte die Navigation bei 320, 390, 959, 960 und 1440 Pixeln und folgte einem Nachbaralbum. Die Sichtprüfung umfasste Hell bei 320 und Dunkel bei 1440 Pixeln. Firefox zeigte den Seitenfuß bei 390 Pixeln Breite auch mit deaktiviertem JavaScript. Hier wurde die Darstellung geprüft. Der Interaktionstest lief in Chromium. Der CSS-Neubau und die beiden Testpakete waren jeweils bytegleich. Die Veröffentlichungsrechte bleiben offen.
 
 ### Originalarchiv von 4images 1.11 im Browser einbinden
 
