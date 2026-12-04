@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Open albums and nested categories directly
+
+`d072571`
+
+- The home page and category views share one album layout. The name, count, new marker and side preview form a single link target. A folder icon stands in when no preview is available. Cover visibility and counting rules stay unchanged.
+- Descriptions remain fully readable. Their links and direct child categories open independently of the parent album. Child links are at least 44 CSS pixels tall. Keyboard focus outlines the entire album target. Long names wrap beside the preview.
+- Back up and review local changes to `category_bit.html` and `fourcms-gallery.css` in `default_960px`. Update both files together and refresh cached templates and styles. Database and media stay unchanged.
+- Chromium and Firefox opened previews and nested destinations at 320, 390, 768 and 1440 pixels in light and dark modes. Chromium also checked empty albums, long names, focus and distinct link targets without the gallery script. Integration and rollback passed. Physical mobile devices, screen readers and distribution approval remain open.
+
 ### Gallery search with direct category matches
 
 `1c38414`

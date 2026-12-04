@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Open albums and nested categories directly · `d072571` · `.local/evidence/tiles-{cross2,nav,skip,cli,upgrade}.txt`
+
+This changes the shared album template and gallery CSS. No new PHP code or server matrix run. The last separate checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover media playback. Detail pages and administration still need separate design work.
+
 Gallery search with direct category matches · `1c38414` · `.local/evidence/search-{nav4,cross3,cli,distribution}.txt`
 
 Only gallery CSS and JavaScript change in the installation. No new PHP matrix for this step. The last separate server checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover media playback. Check the on-screen keyboard and long category paths on small devices.

@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Alben und Unterkategorien direkt öffnen
+
+`d072571`
+
+- Startseite und Kategorieansichten verwenden dieselbe Albumdarstellung. Name, Anzahl, Neu-Markierung und seitliche Vorschau bilden ein gemeinsames Linkziel. Ohne verfügbares Vorschaubild erscheint ein Ordnersymbol. Die Auswahl sichtbarer Bilder und die Zählung bleiben unverändert.
+- Beschreibungen bleiben vollständig lesbar. Links darin und direkte Unterkategorien lassen sich unabhängig vom übergeordneten Album öffnen. Unterkategorielinks sind mindestens 44 CSS-Pixel hoch. Bei Tastaturbedienung umrandet der Fokus das gesamte Albumziel. Lange Namen umbrechen neben der Vorschau.
+- Vor dem Update sichern und lokale Änderungen an `category_bit.html` und `fourcms-gallery.css` in `default_960px` prüfen. Beide Dateien zusammen aktualisieren und zwischengespeicherte Vorlagen und Stile erneuern. Datenbank und Medien bleiben unverändert.
+- Chromium und Firefox öffneten Vorschauen und verschachtelte Ziele bei 320, 390, 768 und 1440 Pixeln in Hell und Dunkel. Chromium prüfte zusätzlich leere Alben, lange Namen, Fokus und getrennte Linkziele ohne Galerieskript. Integration und Rücknahme bestanden. Echte Mobilgeräte, Bildschirmleser und die Freigabe zur Weitergabe bleiben offen.
+
 ### Galeriesuche mit direkten Kategorietreffern
 
 `1c38414`

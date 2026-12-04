@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Alben und Unterkategorien direkt öffnen · `d072571` · `.local/evidence/tiles-{cross2,nav,skip,cli,upgrade}.txt`
+
+Die Änderung betrifft die gemeinsame Albumvorlage und das Galerie-CSS. Kein neuer PHP-Code und kein neuer Durchlauf der Servermatrix. Die letzten getrennten Prüfungen mit PHP 8.4.28, 8.5.13 und 8.6.0 betreffen die Medienwiedergabe. Die Detailansicht und das ACP bleiben separat zu überarbeiten.
+
 Galeriesuche mit direkten Kategorietreffern · `1c38414` · `.local/evidence/search-{nav4,cross3,cli,distribution}.txt`
 
 Nur Galerie-CSS und JavaScript ändern sich in der Installation. Keine neue PHP-Matrix für diesen Schritt. Die letzten getrennten Serverprüfungen mit PHP 8.4.28, 8.5.13 und 8.6.0 betreffen die Medienwiedergabe. Auf kleinen Geräten die Bildschirmtastatur und lange Kategoriepfade prüfen.
