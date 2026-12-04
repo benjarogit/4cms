@@ -202,17 +202,7 @@ def verify_local_stack():
     require(services == {"web", "database"}, "Unexpected services in the 4cms demo stack.")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--discussion", action="store_true", help="Add two guest posts to the empty weave.jpg discussion.")
-    args = parser.parse_args()
-    categories = demo_categories()
-    files = demo_files(categories)
-    predecessor = json.loads((DEMO / "predecessor-checksums.json").read_text())
-    verify_local_stack()
-    require(query("SELECT IF(DATABASE()='fourcms',COUNT(*),0) FROM 4images_settings "
-                  "WHERE setting_name='template_dir' AND setting_value='default_960px'") == "1",
-            "The dedicated local development gallery with the default_960px template is required.")
+def local_admin_client():
     secret = LOCAL / "baseline-admin.txt"
     require(secret.is_file() and not secret.is_symlink() and secret.stat().st_mode & 0o077 == 0,
             "The private local baseline administrator file is required.")
@@ -226,6 +216,21 @@ def main():
         "loginusername": credentials["User"], "loginpassword": credentials["Password"], "__csrf": token,
     })
     require('class="fourcms-acp-sidebar"' in signed_in, "The local administrator could not sign in.")
+    return client
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--discussion", action="store_true", help="Add two guest posts to the empty weave.jpg discussion.")
+    args = parser.parse_args()
+    categories = demo_categories()
+    files = demo_files(categories)
+    predecessor = json.loads((DEMO / "predecessor-checksums.json").read_text())
+    verify_local_stack()
+    require(query("SELECT IF(DATABASE()='fourcms',COUNT(*),0) FROM 4images_settings "
+                  "WHERE setting_name='template_dir' AND setting_value='default_960px'") == "1",
+            "The dedicated local development gallery with the default_960px template is required.")
+    client = local_admin_client()
 
     with (LOCAL / "demo-gallery.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
