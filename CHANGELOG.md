@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the category when opening advanced import tools
+
+The link from the file preview carries the selected category and the choice to include subcategories into the advanced form. Opening that form displays the selection before the administrator starts a scan. Apply the updated import controller and view together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Explain the server import preview limit
 
 A limited preview states that the counters describe the visible files. The existing limit is 50 importable files and 50 other files per preview. The same explanation appears when the form returns after a validation error or a busy writer. Apply the updated import controller and view together. [Verification](docs/PROJECT-STATUS.md)

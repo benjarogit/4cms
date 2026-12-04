@@ -88,6 +88,9 @@ function fourcmsImageImportRender(
     $copy = fourcmsImageImportViewCopy();
     $counts = array_count_values(array_column($rows, 'state'));
     $canRegister = $ticket !== null && ($counts['ready'] ?? 0) > 0;
+    $classicRoute = 'checkimages.php?' . http_build_query([
+        'classic' => '1', 'cat_id' => $category > 0 ? $category : null, 'subcats' => $category > 0 && $subcats ? '1' : null,
+    ], '', '&', PHP_QUERY_RFC3986);
     $statuses = [
         'ready' => 'bg-green-lt',
         'registered' => 'bg-secondary-lt',
@@ -224,7 +227,7 @@ function fourcmsImageImportRender(
         <?php endif; ?>
 
         <p class="mb-0">
-            <a href="<?= fourcmsImagesHref('checkimages.php?classic=1') ?>"><?= $escape($copy['classic']) ?></a>
+            <a href="<?= fourcmsImagesHref($classicRoute) ?>"><?= $escape($copy['classic']) ?></a>
             <span class="d-block text-secondary"><?= $escape($copy['classic_help']) ?></span>
         </p>
     </div>

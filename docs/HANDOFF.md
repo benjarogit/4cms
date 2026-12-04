@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Scope when opening advanced import tools
+
+The preview link passes the category and subcategory choice as GET parameters. The adapter verifies the category and sets only the classic form’s scope defaults. The classic scan and registration still run through their original POST actions. Evidence under `.local/evidence/import-classic-scope-*`.
+
 Server import preview limit
 
 The scanner marks a preview when it stops at the 50th importable file or leaves out a file from the other results. The existing scan order and limits still apply. The session ticket carries the flag for validation and lock-error responses. Tickets issued by earlier versions remain usable. Evidence under `.local/evidence/import-preview-limit-*`.

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kategorie beim Öffnen der erweiterten Importwerkzeuge
+
+Der Vorschaulink übergibt Kategorie und Auswahl der Unterkategorien als GET-Parameter. Der Adapter prüft die Kategorie und setzt nur die sichtbare Vorauswahl des klassischen Formulars. Der klassische Scan und die Registrierung laufen weiter über ihre vorhandenen POST-Aktionen. Nachweise unter `.local/evidence/import-classic-scope-*`.
+
 Grenze der Vorschau beim Serverimport
 
 Der Scan kennzeichnet die Vorschau, wenn er bei der 50. importierbaren Datei stoppt oder eine Datei aus den übrigen Ergebnissen auslässt. Die bestehende Suchreihenfolge und die Grenzen gelten weiter. Das Sitzungs-Ticket erhält die Kennzeichnung für Eingabefehler und belegte Schreibsperren. Zuvor ausgegebene Tickets lassen sich weiterhin verwenden. Nachweise unter `.local/evidence/import-preview-limit-*`.

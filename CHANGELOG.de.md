@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorie beim Öffnen der erweiterten Importwerkzeuge übernehmen
+
+Der Link aus der Dateivorschau übernimmt die gewählte Kategorie und die Einstellung für Unterkategorien in das erweiterte Formular. Dort ist die Auswahl sichtbar, bevor der Administrator die Prüfung startet. Controller und Ansicht des Imports gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Begrenzung der Vorschau beim Serverimport erklären
 
 Eine begrenzte Vorschau erklärt, dass sich ihre Zähler auf die sichtbaren Dateien beziehen. Die bestehende Grenze liegt bei 50 importierbaren und 50 weiteren Dateien pro Vorschau. Der Hinweis bleibt nach einem Eingabefehler oder bei belegter Schreibsperre sichtbar. Controller und Ansicht des Imports gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

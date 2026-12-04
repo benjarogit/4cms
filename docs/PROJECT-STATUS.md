@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Advanced import scope · PHP 8.4.28, 8.5.13 and 8.6.0 check the category and subcategory defaults, an invalid scope and the separate scan action. Chromium at 918 pixels and Firefox at 360 pixels follow the link from the preview on PHP 8.5.13, with scripts disabled in Firefox. Evidence under `.local/evidence/import-classic-scope-*`.
+
 - Server import preview limit · PHP 8.4.28, 8.5.13 and 8.6.0 check an ordinary preview, 51 importable files and 51 skipped files, and preserve the explanation after validation. Chromium at 918 pixels and Firefox at 360 pixels check the notice and selection count, with scripts disabled in Firefox. Evidence under `.local/evidence/import-preview-limit-*`.
 
 - Server import title correction · Integration checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover a mixed-validity selection, the retained title and field hint, and no registration on validation error. Chromium at 918 pixels and Firefox at 360 pixels check the response on PHP 8.5.13, with scripts disabled in Firefox. Evidence under `.local/evidence/import-title-*`.

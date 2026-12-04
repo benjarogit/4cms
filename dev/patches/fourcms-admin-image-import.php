@@ -333,6 +333,18 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
 function fourcmsImageImportClassicGuard(string $action, array $input): void
 {
     if ($action !== 'savenewimages' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($input['classic'] ?? null) === '1') {
+            $category = $input['cat_id'] ?? null;
+            if (is_string($category) && preg_match('/\A[1-9][0-9]{0,9}\z/', $category)) {
+                [$categories] = fourcmsImagesCategories();
+                if (isset($categories[(int) $category])) {
+                    // The classic form reads these display defaults before a scan is submitted.
+                    global $HTTP_POST_VARS;
+                    $HTTP_POST_VARS['cat_id_p'] = $category;
+                    $HTTP_POST_VARS['subcats'] = ($input['subcats'] ?? null) === '1' ? '1' : '0';
+                }
+            }
+        }
         return;
     }
     fourcmsReviewRequirePost();

@@ -5121,6 +5121,20 @@ def check_published_image_import(request, query, site):
                 and preview.count('name="selected[]"') == 2 and 'id="image-import-preview-limit"' not in preview
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
                 "The scan did not distinguish existing, invalid and linked files from its ready set.")
+        classic_entry = re.search(r'href="([^"]*checkimages\.php\?classic=1[^"]*)"', preview)
+        require(classic_entry is not None, "The preview lost its link to the advanced form.")
+        classic_target = urlsplit(urljoin(route, html.unescape(classic_entry[1])))
+        classic_path = classic_target.path + "?" + classic_target.query
+        status, scoped_classic, _ = request(classic_path)
+        require(status == 200 and re.search(r'<option(?=[^>]*\bvalue="?1871"?)(?=[^>]*\bselected)[^>]*>', scoped_classic)
+                and re.search(r'<input[^>]*name="subcats"[^>]*checked', scoped_classic)
+                and 'parent-ready.png' not in scoped_classic and 'child-ready.png' not in scoped_classic
+                and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
+                "The advanced form lost the selected scope or started a scan on opening.")
+        status, unavailable_classic, _ = request(route + "?classic=1&cat_id[]=1871&subcats=1")
+        require(status == 200 and not re.search(r'<input[^>]*name="subcats"[^>]*checked', unavailable_classic)
+                and 'parent-ready.png' not in unavailable_classic,
+                "Invalid classic scope settings changed the default form.")
         parent_index = index(preview, "parent-ready")
         child_index = index(preview, "child-ready")
         invalid = form(preview, {"parent-ready": "Parent & editable", "child-ready": ""})
