@@ -5118,7 +5118,7 @@ def check_published_image_import(request, query, site):
                 "A single-category scan included child files.")
         status, preview, _ = request(scan)
         require(status == 200 and all(name in preview for name in ("registered.png", "invalid.png", "alias.png", "shared alias.png"))
-                and preview.count('name="selected[]"') == 2
+                and preview.count('name="selected[]"') == 2 and 'id="image-import-preview-limit"' not in preview
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
                 "The scan did not distinguish existing, invalid and linked files from its ready set.")
         parent_index = index(preview, "parent-ready")
@@ -5173,6 +5173,38 @@ def check_published_image_import(request, query, site):
                 and request(save, selected)[0] == 409
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "2",
                 "A second preview or retry produced a duplicate record.")
+        # Preview caps must describe displayed files without altering registration limits.
+        extra_id = 1873
+        extra = site / f"data/media/{extra_id}"
+        extra.mkdir()
+        query(f"INSERT INTO fixture_categories (cat_id,cat_name,cat_description) "
+              f"VALUES ({extra_id},'Large import fixture','');")
+        try:
+            extra_scan = route + f"?action=checkimages&cat_id={extra_id}"
+            for number in range(51):
+                (extra / f"fixture-{number:02d}.png").write_bytes(png)
+            status, limited, _ = request(extra_scan)
+            require(status == 200 and limited.count('name="selected[]"') == 50
+                    and 'id="image-import-preview-limit"' in limited,
+                    "The import did not explain its limit for importable files.")
+            status, correction, _ = request(save, {"__csrf": FormValue("__csrf", limited).value,
+                                                    "import_ticket": FormValue("import_ticket", limited).value})
+            require(status == 422 and 'id="image-import-preview-limit"' in correction,
+                    "Correcting a capped preview lost the limit information.")
+            for path in extra.glob("*.png"):
+                path.unlink()
+            for number in range(51):
+                (extra / f"fixture-{number:02d}.png").write_bytes(b"not an image")
+            status, limited, _ = request(extra_scan)
+            require(status == 200 and 'name="selected[]"' not in limited
+                    and limited.count('id="image-import-name-') == 50
+                    and 'id="image-import-preview-limit"' in limited,
+                    "The import did not explain its limit for skipped files.")
+        finally:
+            for path in extra.iterdir():
+                path.unlink()
+            extra.rmdir()
+            query(f"DELETE FROM fixture_categories WHERE cat_id={extra_id};")
     finally:
         query("DELETE m FROM fixture_wordmatch m JOIN fixture_images i USING (image_id) WHERE i.cat_id IN (1871,1872);"
               "DELETE FROM fixture_wordlist WHERE word_text='importfixtureunique';"

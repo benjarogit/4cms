@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Grenze der Vorschau beim Serverimport
+
+Der Scan kennzeichnet die Vorschau, wenn er bei der 50. importierbaren Datei stoppt oder eine Datei aus den übrigen Ergebnissen auslässt. Die bestehende Suchreihenfolge und die Grenzen gelten weiter. Das Sitzungs-Ticket erhält die Kennzeichnung für Eingabefehler und belegte Schreibsperren. Zuvor ausgegebene Tickets lassen sich weiterhin verwenden. Nachweise unter `.local/evidence/import-preview-limit-*`.
+
 Titelprüfung beim Serverimport
 
 Der Controller ergänzt die Kopie der geprüften Dateien für die aktuelle Anfrage um die Auswahl und Feldfehler. Bei einer Korrektur übernimmt er die eingegebenen Titel der ausgewählten, importierbaren Dateien. Lässt sich ein ungültiger Titel nicht sicher anzeigen, bleibt das markierte Feld leer. So wird der vorgeschlagene Dateititel nicht versehentlich gespeichert. Das Vorschau-Ticket gilt für das erneute Absenden. Die bestehende Prüfung der Originaldateien gilt weiterhin. Nachweise unter `.local/evidence/import-title-*`.

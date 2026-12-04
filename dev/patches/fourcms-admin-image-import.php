@@ -112,6 +112,7 @@ function fourcmsImageImportScan(array $categories, int $category, bool $subcats)
     }
 
     $ready = $skipped = [];
+    $limited = false;
     foreach ($ids as $id) {
         $directory = fourcmsImageImportDirectory(MEDIA_PATH, $id);
         if ($directory === null || !is_readable($directory)) {
@@ -134,6 +135,7 @@ function fourcmsImageImportScan(array $categories, int $category, bool $subcats)
                 } else {
                     $ready[] = $row + ['state' => 'ready', 'media' => $identity, 'thumb' => fourcmsImageImportThumbnail($id, $name)];
                     if (count($ready) === 50) {
+                        $limited = true;
                         break 2;
                     }
                     continue;
@@ -143,10 +145,12 @@ function fourcmsImageImportScan(array $categories, int $category, bool $subcats)
             }
             if (count($skipped) < 50) {
                 $skipped[] = $row + ['state' => $state];
+            } else {
+                $limited = true;
             }
         }
     }
-    return [...$ready, ...$skipped];
+    return [[...$ready, ...$skipped], $limited];
 }
 
 function fourcmsImageImportRedirect(string $receipt): never
@@ -201,7 +205,7 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
             fourcmsImageImportRender($categories, $category, notice: $copy['changed'], isError: true);
         }
         try {
-            $rows = fourcmsImageImportScan($categories, $category, $subcats);
+            [$rows, $limited] = fourcmsImageImportScan($categories, $category, $subcats);
         } catch (RuntimeException) {
             http_response_code(503);
             fourcmsImageImportRender($categories, $category, notice: $copy['failed'], isError: true, subcats: $subcats);
@@ -209,10 +213,10 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
         $ticket = null;
         if ($rows !== [] && $rows[0]['state'] === 'ready') {
             $ticket = bin2hex(random_bytes(24));
-            $state[$ticket] = ['rows' => $rows, 'owner' => $owner, 'category' => $category, 'subcats' => $subcats, 'expires' => time() + 1800];
+            $state[$ticket] = ['rows' => $rows, 'owner' => $owner, 'category' => $category, 'subcats' => $subcats, 'limited' => $limited, 'expires' => time() + 1800];
             $site_sess->set_session_var('fourcms_image_import', array_slice($state, -6, null, true));
         }
-        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $ticket === null ? $copy['empty'] : null, subcats: $subcats);
+        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $ticket === null ? $copy['empty'] : null, subcats: $subcats, limited: $limited);
     }
 
     $ticket = $input['import_ticket'] ?? null;
@@ -224,6 +228,7 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
     $category = $entry['category'];
     $subcats = $entry['subcats'];
     $rows = $entry['rows'];
+    $limited = $entry['limited'] ?? false;
     $ordered = $input['selected'] ?? null;
     $titles = $input['title'] ?? null;
     $chosen = [];
@@ -254,13 +259,14 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
     if ($invalidSelection || $invalidTitle || $chosen === []) {
         http_response_code(422);
         fourcmsImageImportRender($categories, $category, $rows, $ticket,
-            notice: $copy[$invalidSelection || !$invalidTitle ? 'select' : 'title_error'], isError: true, subcats: $subcats);
+            notice: $copy[$invalidSelection || !$invalidTitle ? 'select' : 'title_error'],
+            isError: true, subcats: $subcats, limited: $limited);
     }
 
     $lock = fourcmsCategoryWriteLock();
     if ($lock === null) {
         http_response_code(503);
-        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $copy['busy'], isError: true, subcats: $subcats);
+        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $copy['busy'], isError: true, subcats: $subcats, limited: $limited);
     }
     $results = [];
     unset($state[$ticket]);

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Grenze der Vorschau beim Serverimport · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen eine normale Vorschau, 51 importierbare und 51 übersprungene Dateien sowie den erhaltenen Hinweis nach einem Eingabefehler. Chromium bei 918 Pixeln und Firefox bei 360 Pixeln prüfen den Hinweis und die Zahl auswählbarer Dateien, Firefox mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/import-preview-limit-*`.
+
 - Titelkorrektur beim Serverimport · Integrationsprüfungen auf PHP 8.4.28, 8.5.13 und 8.6.0 decken die gemischte Auswahl, den erhaltenen Titel, den Feldhinweis und die ausbleibende Registrierung bei einem Eingabefehler ab. Chromium bei 918 Pixeln und Firefox bei 360 Pixeln prüfen die Ansicht auf PHP 8.5.13, Firefox mit deaktiviertem JavaScript. Nachweise unter `.local/evidence/import-title-*`.
 
 - Fortsetzbarer Stapelbeleg · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Teilbelege und abgeschlossene Belege, beide Editor-Rückziele, Eingabeprüfung und Ticketwechsel, belegte Schreibsperren sowie zu große Uploads. Chromium bei 918 Pixeln und Firefox bei 360 Pixeln prüfen den offenen Eintrag, den Editor im separaten Tab, den Entwurf im ursprünglichen Tab sowie Rückkehr und Neuladen. Firefox prüft den Ablauf ohne JavaScript. Nachweise unter `.local/evidence/batch-resume-final-*`.

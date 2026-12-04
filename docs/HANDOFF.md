@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Server import preview limit
+
+The scanner marks a preview when it stops at the 50th importable file or leaves out a file from the other results. The existing scan order and limits still apply. The session ticket carries the flag for validation and lock-error responses. Tickets issued by earlier versions remain usable. Evidence under `.local/evidence/import-preview-limit-*`.
+
 Server import title validation
 
 The controller keeps display errors and selections on the request’s copy of the scanned rows. Corrections preserve titles for selected, importable rows. If an invalid title cannot be displayed safely, the marked field is left empty so the file’s suggested title cannot be saved by mistake. The preview ticket remains valid for the corrected submission, and original file checks stay in place. Evidence under `.local/evidence/import-title-*`.

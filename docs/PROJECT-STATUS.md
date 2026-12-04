@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Server import preview limit · PHP 8.4.28, 8.5.13 and 8.6.0 check an ordinary preview, 51 importable files and 51 skipped files, and preserve the explanation after validation. Chromium at 918 pixels and Firefox at 360 pixels check the notice and selection count, with scripts disabled in Firefox. Evidence under `.local/evidence/import-preview-limit-*`.
+
 - Server import title correction · Integration checks on PHP 8.4.28, 8.5.13 and 8.6.0 cover a mixed-validity selection, the retained title and field hint, and no registration on validation error. Chromium at 918 pixels and Firefox at 360 pixels check the response on PHP 8.5.13, with scripts disabled in Firefox. Evidence under `.local/evidence/import-title-*`.
 
 - Batch receipt resume · PHP 8.4.28, 8.5.13 and 8.6.0 check partial and completed receipts, both editor return targets, validation and ticket rotation, blocked writers and oversized requests. Chromium at 918 pixels and Firefox at 360 pixels check the pending entry, the saved editor in a separate tab, the original tab’s draft and the return and refresh. Firefox exercises the path without JavaScript. Evidence under `.local/evidence/batch-resume-final-*`.

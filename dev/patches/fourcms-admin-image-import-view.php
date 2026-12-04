@@ -15,6 +15,7 @@ function fourcmsImageImportViewCopy(): array
             'all' => 'Alle vorhandenen Kategorieordner',
             'subcategories' => 'Unterkategorien einbeziehen',
             'preview' => 'Geprüfte Dateien',
+            'limited' => 'Die Vorschau zeigt höchstens 50 importierbare und 50 weitere Dateien. Die Zahlen beziehen sich auf die angezeigten Dateien.',
             'empty' => 'In den ausgewählten Ordnern wurden keine Dateien gefunden.',
             'select' => 'Für den Import auswählen',
             'title_error' => 'Gib einen Bildtitel mit 1 bis 255 Zeichen ein.',
@@ -34,6 +35,7 @@ function fourcmsImageImportViewCopy(): array
             'all' => 'Todas las carpetas de categorías existentes',
             'subcategories' => 'Incluir subcategorías',
             'preview' => 'Archivos revisados',
+            'limited' => 'La vista previa muestra hasta 50 archivos importables y otros 50 archivos. Los recuentos se refieren a los archivos que se muestran.',
             'empty' => 'No se encontraron archivos en las carpetas seleccionadas.',
             'select' => 'Seleccionar para importar',
             'title_error' => 'Introduce un título de entre 1 y 255 caracteres.',
@@ -53,6 +55,7 @@ function fourcmsImageImportViewCopy(): array
             'all' => 'All existing category directories',
             'subcategories' => 'Include subcategories',
             'preview' => 'Checked files',
+            'limited' => 'The preview shows up to 50 importable files and 50 other files. The counts apply to the files shown.',
             'empty' => 'No files were found in the selected directories.',
             'select' => 'Select for import',
             'title_error' => 'Enter an image title between 1 and 255 characters.',
@@ -78,6 +81,7 @@ function fourcmsImageImportRender(
     ?string $notice = null,
     bool $isError = false,
     bool $subcats = false,
+    bool $limited = false,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -159,6 +163,9 @@ function fourcmsImageImportRender(
                     <p class="card-body mb-0"><?= $escape($copy['empty']) ?></p>
                 <?php else: ?>
                     <div class="card-body d-grid gap-2">
+                        <?php if ($limited): ?>
+                            <p class="alert alert-info mb-0" id="image-import-preview-limit"><?= $escape($copy['limited']) ?></p>
+                        <?php endif; ?>
                         <dl class="d-flex flex-wrap gap-3 mb-0">
                             <?php foreach (array_keys($statuses) as $state): ?>
                                 <div><dt><?= $escape($copy[$state]) ?></dt><dd class="mb-0"><?= $counts[$state] ?? 0 ?></dd></div>
