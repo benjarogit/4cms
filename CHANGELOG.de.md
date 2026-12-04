@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Oberkategorie beim Anlegen und Verschieben gezielt auswählen
+
+`a42a40b`
+
+Im ACP lässt sich die Oberkategorie nach Name, Pfad oder exakter Nummer wie `#12` suchen. Vollständige Pfade und Nummern unterscheiden gleichnamige Ziele auch über viele Ebenen hinweg. Die Suche verwendet dieselben Regeln wie der Kategoriebaum und zeigt jeweils 30 weitere Treffer an. Eigene Unterkategorien bleiben beim Verschieben ausgeschlossen.
+
+Die Eingabetaste im Suchfeld fokussiert den ersten Treffer. Erst die Auswahl ändert das Formular. Escape schließt die Suche. Beim Wechsel zurück zu einem Ziel bleibt die zuvor gewählte Reihenfolge verfügbar. Eine neue Suche beginnt oben. Nach der Rückkehr über den Browser werden Zielanzeige und verfügbare Positionen erneut abgeglichen. Ohne JavaScript bleibt die eingerückte Auswahlliste bedienbar.
+
+Die Änderung umfasst die ACP-Ansicht, JavaScript und CSS. Alle drei Dateien gemeinsam aktualisieren. Datenbank, Rechte und Speicherformat bleiben unverändert. Die Oberfläche unterstützt Deutsch, Englisch und Spanisch.
+
+Geprüft mit verschachtelten Testdaten in Chromium, einschließlich gleicher Namen, Schrägstrichen, langen Einträgen, Fehlerhinweisen und der Auswahl ohne JavaScript. Tastatur und Darstellung zusätzlich in Chromium und Firefox bei 320 und 1100 CSS-Pixeln in Hell und Dunkel geprüft. Die HTTP-Tests liefen mit PHP 8.4.28, 8.5.13 und 8.6.0. Die Prüfung mit Screenreader und auf Touchgeräten steht aus.
+
 ### Hervorgehobene Bilder auf der Startseite durchblättern
 
 `e8c51ca`

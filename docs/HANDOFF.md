@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Find the right parent when adding or moving categories · `a42a40b` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/placement-run1-{84,85,86}.txt`, `placement-{browser,cross,cli,distribution}.txt`
+
+Run `python3 -B dev/tests/category_filter.py` for the tree and picker. Check announcements when choosing a destination and test touch devices before release.
+
 Browse featured artwork from the gallery home page · `e8c51ca` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/feature-run4-{84,85,86}.txt`, `feature-{nav,cross,gtk,theme,cli,distribution}.txt`
 
 Run `node dev/tests/gallery-navigation.mjs --discussion` on the populated demo. The regression includes 320 CSS pixels with a 32px default font. Verify announcements and touch controls on devices before release.

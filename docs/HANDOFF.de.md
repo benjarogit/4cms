@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Oberkategorie beim Anlegen und Verschieben gezielt auswählen · `a42a40b` · Web PHP 8.4.28 / 8.5.13 / 8.6.0 · CLI PHP 8.5.13 · `.local/evidence/placement-run1-{84,85,86}.txt`, `placement-{browser,cross,cli,distribution}.txt`
+
+Mit `python3 -B dev/tests/category_filter.py` Baum und Auswahl prüfen. Vor Veröffentlichung die Ansagen bei der Zielwahl und die Bedienung auf Touchgeräten prüfen.
+
 Hervorgehobene Bilder auf der Startseite durchblättern · `e8c51ca` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/feature-run4-{84,85,86}.txt`, `feature-{nav,cross,gtk,theme,cli,distribution}.txt`
 
 Führe `node dev/tests/gallery-navigation.mjs --discussion` mit der befüllten Demo aus. Der Test enthält 320 CSS-Pixel Breite mit 32 Pixeln Standardschrift. Prüfe vor Veröffentlichung Ansagen und Touch-Bedienung auf Geräten.

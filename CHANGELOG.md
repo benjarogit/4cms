@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find the right parent when adding or moving categories
+
+`a42a40b`
+
+In the ACP, search for a parent by name, branch or exact number such as `#12`. Full paths and IDs distinguish identically named destinations even deep in the tree. The picker shares the tree search rules and shows results in batches of 30. Moving a category still excludes its own descendants.
+
+Enter in the search field focuses the first result. Only choosing a destination changes the form. Escape closes the search. Returning to a destination recalls its previous sibling position. New searches start at the top. Returning through browser history refreshes the displayed destination and available positions. The indented native list remains usable without JavaScript.
+
+Update the ACP view, JavaScript and CSS together. Storage, permissions and the database schema are unchanged. The control supports English, German and Spanish.
+
+Chromium fixtures cover nested duplicates, slashes, long names, error descriptions and the native fallback. Keyboard and layout checks also ran in Chromium and Firefox at 320 and 1100 CSS pixels in both themes. HTTP tests ran on PHP 8.4.28, 8.5.13 and 8.6.0. Screen reader and touch device checks remain open.
+
 ### Browse featured artwork from the gallery home page
 
 `e8c51ca`
