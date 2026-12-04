@@ -1,6 +1,15 @@
   </main>
   <footer class="fourcms-gallery-footer">
     <div class="fourcms-gallery-frame fourcms-gallery-footer-content">
+      {if fourcms_footer_roots}
+      <nav class="fourcms-footer-directory" aria-label="{lang_categories}">
+        {fourcms_footer_nearby}
+        <div class="fourcms-footer-albums">
+          <h2>{lang_categories}</h2>
+          {fourcms_footer_roots}
+        </div>
+      </nav>
+      {endif fourcms_footer_roots}
       <div class="fourcms-footer-row">
         <nav class="fourcms-gallery-footer-links" aria-label="{fourcms_gallery_footer_label}">
           <a href="{url_home}">{fourcms_gallery_home_label}</a>

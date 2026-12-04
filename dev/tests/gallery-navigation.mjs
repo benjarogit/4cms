@@ -104,6 +104,13 @@ try {
             await evaluate("tree.replaceChildren(...originalRows); category.click()");
         }
         await expect("document.documentElement.scrollWidth <= innerWidth");
+        await expect(`(() => {
+            const footer = document.querySelector('.fourcms-footer-directory');
+            const roots = originalRows.map(row => row.querySelector('a').href);
+            const links = [...footer.querySelectorAll('a')];
+            return links.length === roots.length && links.every((link, i) =>
+                link.href === roots[i] && bounds(link).height >= 44 && bounds(link).right <= innerWidth);
+        })()`);
         await evaluate("document.querySelector('.fourcms-footer-top').click()");
         await expect("document.activeElement.id === 'fourcms-gallery-start'");
         console.log("Navigation passed at", width);
@@ -118,6 +125,17 @@ try {
     // Follow the public link so this test also works with different local category IDs.
     const album = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Form und Farbe')?.href");
     assert.ok(album, "Import the expanded local demo before running this test.");
+    const leaf = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Passstraßen')?.href");
+    assert.ok(leaf);
+    await page("Page.navigate", { url: leaf });
+    await expect(`(() => {
+        const group = document.querySelector('.fourcms-footer-albums');
+        return group?.querySelector('h2 a')?.textContent === 'Fernwege'
+            && group.querySelector('li a')?.textContent === 'Touren in Vorbereitung'
+            && !group.textContent.includes('Interne Auswahl');
+    })()`);
+    await evaluate("document.querySelector('.fourcms-footer-albums li a').click()");
+    await expect("document.querySelector('main h1')?.textContent.trim() === 'Touren in Vorbereitung'");
     const catalogue = JSON.parse(await readFile(new URL("../demo-gallery/catalog.json", import.meta.url), "utf8"));
     const expected = catalogue.find(item => item.name === "Form und Farbe").images;
     const cards = ".fourcms-category-images .fourcms-gallery-image-frame";

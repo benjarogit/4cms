@@ -957,7 +957,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and empty.count('id="fourcms-gallery-search"') == 1
             and 'class="fourcms-gallery-search"' not in empty[header.end():],
             "The public quick search was missing from the header or duplicated in the page body.")
-    require('class="fourcms-gallery-category-nav"' not in header[0],
+    require('class="fourcms-gallery-category-nav"' not in header[0] and 'fourcms-footer-directory' not in empty,
             "The empty gallery offered a category menu without any links.")
     style_status, style, _ = request("/templates/default_960px/fourcms-gallery.css")
     require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
@@ -1052,6 +1052,9 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         require(status == 200 and re.search(r'<main[^>]*id="fourcms-gallery-content"', page) and 'id="copyright"' in page,
                 f"The shared gallery frame did not render on {path}.")
         footer = page.partition('<footer class="fourcms-gallery-footer">')[2]
+        require('fourcms-footer-directory' in footer and 'Coastal studies' in footer and 'Restricted studies' in footer
+                and 'Hidden inlet' not in footer and 'Behind closed inlet' not in footer,
+                f"The footer lost visible roots or included a hidden branch on {path}.")
         require(page.count('id="fourcms-gallery-start"') == 1 and 'href="#fourcms-gallery-start"' in footer
                 and 'Unofficial community extension for 4images' in footer and 'id="copyright"' in footer
                 and all(target in footer for target in ('index.php', 'search_new_images=1', 'top.php', 'Advanced search')),
@@ -1080,13 +1083,22 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and all(label not in page_menu[0] for label in ('Hidden inlet', 'Behind closed inlet'))
             and re.search(r'cat_id=1811[^"]*" aria-current="page"', page_menu[0]),
             "The header category tree lost its active page, nesting or inherited visibility.")
+    directory = category.partition('class="fourcms-footer-directory"')[2].partition('</nav>')[0]
+    require('Empty inlet' in directory and 'Outer bay' not in directory
+            and directory.count('aria-current="page"') == 1,
+            "The footer lost its direct children or current root.")
     _, nested_page, _ = request("/categories.php?cat_id=1818&l=spanish", jar=category_jar)
     nested_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', nested_page, re.DOTALL)
     require(nested_menu and nested_menu[0].count('class="fourcms-gallery-category-branch" open') == 2
             and re.search(r'cat_id=1818[^"]*l=spanish[^"]*" aria-current="page">Outer bay', nested_menu[0])
             and 'Abrir álbum' in nested_menu[0],
             "The header category tree did not expand the active path or preserve its language.")
+    nested_footer = nested_page.partition('class="fourcms-footer-directory"')[2].partition('</nav>')[0]
+    require(re.search(r'cat_id=1814[^"]*l=spanish[^"]*">Empty inlet', nested_footer)
+            and 'Outer bay' not in nested_footer, "The leaf footer lost the localized parent link.")
     status, admin_category, _ = request(category_route)
+    require("Hidden inlet" in admin_category.partition('class="fourcms-footer-directory"')[2].partition('</nav>')[0],
+            "The administrator lost access to the restricted child in the footer.")
     require(status == 200 and 'class="fourcms-category-upload"' in admin_category
             and 'member.php?action=uploadform&amp;cat_id=1811' in admin_category,
             "The category page lost its authorized upload action.")
@@ -1103,6 +1115,20 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'class="fourcms-category-paging-stats"' not in blocked_category
             and 'name="perpagebox"' not in blocked_category and 'id="fourcms-category-random"' not in blocked_category,
             "The category page exposed images or pagination without image visibility.")
+
+    # Two existing roots plus six or seven temporary roots exercise the disclosure boundary.
+    for index in range(7):
+        query("INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_order,cat_name,cat_description,auth_viewcat,auth_viewimage) "
+              f"VALUES ({1820 + index},0,{100 + index},'Z album {index}','',0,0);")
+        if index == 5:
+            _, eight, _ = request("/?l=english", jar=category_jar)
+            roots = eight.partition('class="fourcms-footer-directory"')[2].partition('</nav>')[0]
+            require(roots.count('<li>') == 8 and '<details' not in roots, "Eight roots should fit without disclosure.")
+    _, ninth, _ = request("/categories.php?cat_id=1826&l=english", jar=category_jar)
+    roots = ninth.partition('class="fourcms-footer-directory"')[2].partition('</nav>')[0]
+    require('<details open><summary>More categories (1)</summary>' in roots
+            and 'aria-current="page">Z album 6' in roots, "The ninth active root must remain visible.")
+    query("DELETE FROM fixture_categories WHERE cat_id BETWEEN 1820 AND 1826;")
 
     original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")
     query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='image_cells';")
