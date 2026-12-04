@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Rückweg zur Suche und zu neuen Bildern
+
+Die Mediendetailseite zeigt je nach Herkunft den Rücklink zur Suche oder zu „Neue Bilder“. Trefferlinks enthalten eine interne Kennung der aktuellen Suche in der Sitzung sowie Seite und Seitengröße. Die aktuellen Berechtigungen bestimmen weiterhin die Treffer. Nach einer neuen Suche führen alte Blätter- und Rücklinks mit einem Hinweis zum leeren Suchformular. Detailseiten mit abgelaufener Kennung nutzen den Albumkontext. Kommentare und Bewertungen verwenden dasselbe Formularziel der Detailseite.
+
+Die Galerieprüfung bestand unter PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Anwendungsverzeichnis und unter PHP 8.5.13 mit schreibbarem Anwendungsverzeichnis. Lokale Nachweise · `.local/evidence/gallery-search-return-*`. Screenreader und echte Touchgeräte bleiben offen.
+
 Systemdarstellung ohne JavaScript
 
 Die Verwaltung und beide Einstiege in die Einrichtung folgen der Systemdarstellung, solange das Skript keine Auswahl anwendet oder nicht verfügbar ist. Die ausdrückliche Wahl von Hell oder Dunkel verwendet weiterhin die bisherige Steuerung und Speicherung. In der Bildliste wurden Seitenhintergrund, Statusfarben, Feldhintergründe und Auswahlpfeil beim Systemwechsel ohne JavaScript geprüft. Eigene Browserprüfungen decken Archivassistent und Installer ab.

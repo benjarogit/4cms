@@ -1,6 +1,6 @@
 {
   "path": "search.php",
-  "after": "1f4a8cb84545b58b818b9ae05bf5e4538a12015e6e6ce0c6ce4d6f7684b30ea7",
+  "after": "e679b3d0b7d8a5303d37676015aa7dd69fa82d23f9eb045b466ab0d409ce09fe",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
@@ -11,7 +11,7 @@
       {
         "offset": 12395,
         "length": 201,
-        "text": "$new_gallery = $fourcms_search && $show_result == 1 && $form_values['new']\n  && $form_values['keywords'] === '' && $form_values['user'] === '' && !$form_values['category'];\n$search_title = $new_gallery ? $lang['new_images'] : $lang['search'];\n$clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].$search_title.\"</span>\";\n"
+        "text": "$new_gallery = $fourcms_search && $show_result == 1 && fourcmsPublicSearchIsNew($form_values);\n$search_title = $new_gallery ? $lang['new_images'] : $lang['search'];\nif ($fourcms_search && $show_result != 1 && ($HTTP_GET_VARS['search_expired'] ?? '') === '1') {\n  $msg = fourcmsPublicSearchExpiredLabel($config['language_dir']);\n}\n$clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].$search_title.\"</span>\";\n"
       },
       {
         "offset": 12164,
@@ -41,7 +41,7 @@
       {
         "offset": 9799,
         "length": 195,
-        "text": "  if ($fourcms_search) {\n    $content = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n    while ($image_row = $site_db->fetch_array($result)) {\n      show_image($image_row, 'search');\n      $content .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    $content .= '</ul>';\n  } else {\n    $thumbnails = \"<table width=\\\"\".$config['image_table_width'].\"\\\" border=\\\"0\\\" cellpadding=\\\"\".$config['image_table_cellpadding'].\"\\\" cellspacing=\\\"\".$config['image_table_cellspacing'].\"\\\">\\n\";\n"
+        "text": "  if ($fourcms_search) {\n    $content = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n    while ($image_row = $site_db->fetch_array($result)) {\n      show_image($image_row, 'search', 1, 0, $search_detail_args);\n      $content .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    $content .= '</ul>';\n  } else {\n    $thumbnails = \"<table width=\\\"\".$config['image_table_width'].\"\\\" border=\\\"0\\\" cellpadding=\\\"\".$config['image_table_cellpadding'].\"\\\" cellspacing=\\\"\".$config['image_table_cellspacing'].\"\\\">\\n\";\n"
       },
       {
         "offset": 8622,
@@ -56,7 +56,12 @@
       {
         "offset": 8481,
         "length": 0,
-        "text": "  $gallery_page_labels = $fourcms_search ? fourcmsGalleryCategoryLabels($config['language_dir']) : [];\n  if ($fourcms_search) {\n    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n  }\n"
+        "text": "  $gallery_page_labels = $fourcms_search ? fourcmsGalleryCategoryLabels($config['language_dir']) : [];\n  if ($fourcms_search) {\n    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n    $search_detail_args = str_replace('&', '&amp;', fourcmsPublicSearchDetailQuery((int)$getpaging->page, (int)$perpage, $fourcmsSearchReference));\n  }\n"
+      },
+      {
+        "offset": 8259,
+        "length": 68,
+        "text": "  $list_args = $fourcms_search ? fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference) : '';\n  $link_arg = $site_sess->url(ROOT_PATH.\"search.php?show_result=1\".str_replace('&', '&amp;', $list_args));"
       },
       {
         "offset": 7907,
@@ -105,8 +110,18 @@
       },
       {
         "offset": 5994,
+        "length": 18,
+        "text": "if (isset($fourcmsSearchReference)) {\n  $site_sess->set_session_var('fourcms_search_reference', $fourcmsSearchReference);\n}\n\n$num_rows_all = 0;"
+      },
+      {
+        "offset": 5994,
         "length": 0,
-        "text": "if ($fourcms_new_search) {\n  $site_sess->set_session_var('search_id', serialize($search_id));\n  $site_sess->set_session_var('fourcms_search_form', json_encode($form_values, JSON_INVALID_UTF8_SUBSTITUTE));\n  $site_sess->set_session_var('fourcms_search_page', 1);\n}\n\n"
+        "text": "if ($fourcms_search && $show_result == 1) {\n  $fourcmsSearchReference = $site_sess->get_session_var('fourcms_search_reference');\n  if ($fourcms_new_search || !fourcmsPublicSearchReferenceMatches($fourcmsSearchReference)) {\n    $fourcmsSearchReference = bin2hex(random_bytes(12));\n  }\n}\n\ninclude(ROOT_PATH.'includes/page_header.php');\n\nif ($fourcms_new_search) {\n  $site_sess->set_session_var('search_id', serialize($search_id));\n  $site_sess->set_session_var('fourcms_search_form', json_encode($form_values, JSON_INVALID_UTF8_SUBSTITUTE));\n  $site_sess->set_session_var('fourcms_search_page', 1);\n\n}\n\n"
+      },
+      {
+        "offset": 5946,
+        "length": 47,
+        "text": ""
       },
       {
         "offset": 5850,
@@ -146,7 +161,7 @@
       {
         "offset": 1801,
         "length": 0,
-        "text": "$fourcms_search = $config['template_dir'] === 'default_960px';\nif ($fourcms_search) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n}\n"
+        "text": "$fourcms_search = $config['template_dir'] === 'default_960px';\nif ($fourcms_search) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $requested_reference = $HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null;\n  $fourcmsSearchPageSize = fourcmsPublicSearchPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (isset($HTTP_GET_VARS['from_search_size']) && ($requested_reference === null || $fourcmsSearchPageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n}\n"
       }
     ],
     "952ba14a702e625a6d84f9e949bee7183ffa746dc17e2cf86eb1ae946c1a99c5": [
@@ -163,7 +178,7 @@
       {
         "offset": 15244,
         "length": 201,
-        "text": "$new_gallery = $fourcms_search && $show_result == 1 && $form_values['new']\n  && $form_values['keywords'] === '' && $form_values['user'] === '' && !$form_values['category'];\n$search_title = $new_gallery ? $lang['new_images'] : $lang['search'];\n$clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].$search_title.\"</span>\";\n"
+        "text": "$new_gallery = $fourcms_search && $show_result == 1 && fourcmsPublicSearchIsNew($form_values);\n$search_title = $new_gallery ? $lang['new_images'] : $lang['search'];\nif ($fourcms_search && $show_result != 1 && ($HTTP_GET_VARS['search_expired'] ?? '') === '1') {\n  $msg = fourcmsPublicSearchExpiredLabel($config['language_dir']);\n}\n$clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].$search_title.\"</span>\";\n"
       },
       {
         "offset": 15013,
@@ -174,6 +189,98 @@
         "offset": 13663,
         "length": 7,
         "text": "\n// Results also expose the populated search form for inline refinement.\nif ($fourcms_search || !$num_rows_all || $show_result != 1) {\n"
+      },
+      {
+        "offset": 12291,
+        "length": 39,
+        "text": "      show_image($image_row, 'search', 1, 0, $search_detail_args);"
+      },
+      {
+        "offset": 10528,
+        "length": 78,
+        "text": "    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n    $search_detail_args = str_replace('&', '&amp;', fourcmsPublicSearchDetailQuery((int)$getpaging->page, (int)$perpage, $fourcmsSearchReference));"
+      },
+      {
+        "offset": 10178,
+        "length": 68,
+        "text": "  $list_args = $fourcms_search ? fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference) : '';\n  $link_arg = $site_sess->url(ROOT_PATH.\"search.php?show_result=1\".str_replace('&', '&amp;', $list_args));"
+      },
+      {
+        "offset": 7461,
+        "length": 18,
+        "text": "if (isset($fourcmsSearchReference)) {\n  $site_sess->set_session_var('fourcms_search_reference', $fourcmsSearchReference);\n}\n\n$num_rows_all = 0;"
+      },
+      {
+        "offset": 7401,
+        "length": 56,
+        "text": "  $site_sess->set_session_var('fourcms_search_page', 1);\n"
+      },
+      {
+        "offset": 7196,
+        "length": 26,
+        "text": "if ($fourcms_search && $show_result == 1) {\n  $fourcmsSearchReference = $site_sess->get_session_var('fourcms_search_reference');\n  if ($fourcms_new_search || !fourcmsPublicSearchReferenceMatches($fourcmsSearchReference)) {\n    $fourcmsSearchReference = bin2hex(random_bytes(12));\n  }\n}\n\ninclude(ROOT_PATH.'includes/page_header.php');\n\nif ($fourcms_new_search) {"
+      },
+      {
+        "offset": 7148,
+        "length": 47,
+        "text": ""
+      },
+      {
+        "offset": 1887,
+        "length": 66,
+        "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $requested_reference = $HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null;\n  $fourcmsSearchPageSize = fourcmsPublicSearchPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (isset($HTTP_GET_VARS['from_search_size']) && ($requested_reference === null || $fourcmsSearchPageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n}"
+      }
+    ],
+    "1f4a8cb84545b58b818b9ae05bf5e4538a12015e6e6ce0c6ce4d6f7684b30ea7": [
+      {
+        "offset": 15627,
+        "length": 69,
+        "text": "$search_title = $new_gallery ? $lang['new_images'] : $lang['search'];\nif ($fourcms_search && $show_result != 1 && ($HTTP_GET_VARS['search_expired'] ?? '') === '1') {\n  $msg = fourcmsPublicSearchExpiredLabel($config['language_dir']);\n}"
+      },
+      {
+        "offset": 15454,
+        "length": 172,
+        "text": "$new_gallery = $fourcms_search && $show_result == 1 && fourcmsPublicSearchIsNew($form_values);"
+      },
+      {
+        "offset": 12291,
+        "length": 39,
+        "text": "      show_image($image_row, 'search', 1, 0, $search_detail_args);"
+      },
+      {
+        "offset": 10528,
+        "length": 78,
+        "text": "    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n    $search_detail_args = str_replace('&', '&amp;', fourcmsPublicSearchDetailQuery((int)$getpaging->page, (int)$perpage, $fourcmsSearchReference));"
+      },
+      {
+        "offset": 10178,
+        "length": 68,
+        "text": "  $list_args = $fourcms_search ? fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference) : '';\n  $link_arg = $site_sess->url(ROOT_PATH.\"search.php?show_result=1\".str_replace('&', '&amp;', $list_args));"
+      },
+      {
+        "offset": 7461,
+        "length": 18,
+        "text": "if (isset($fourcmsSearchReference)) {\n  $site_sess->set_session_var('fourcms_search_reference', $fourcmsSearchReference);\n}\n\n$num_rows_all = 0;"
+      },
+      {
+        "offset": 7401,
+        "length": 56,
+        "text": "  $site_sess->set_session_var('fourcms_search_page', 1);\n"
+      },
+      {
+        "offset": 7196,
+        "length": 26,
+        "text": "if ($fourcms_search && $show_result == 1) {\n  $fourcmsSearchReference = $site_sess->get_session_var('fourcms_search_reference');\n  if ($fourcms_new_search || !fourcmsPublicSearchReferenceMatches($fourcmsSearchReference)) {\n    $fourcmsSearchReference = bin2hex(random_bytes(12));\n  }\n}\n\ninclude(ROOT_PATH.'includes/page_header.php');\n\nif ($fourcms_new_search) {"
+      },
+      {
+        "offset": 7148,
+        "length": 47,
+        "text": ""
+      },
+      {
+        "offset": 1887,
+        "length": 66,
+        "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $requested_reference = $HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null;\n  $fourcmsSearchPageSize = fourcmsPublicSearchPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (isset($HTTP_GET_VARS['from_search_size']) && ($requested_reference === null || $fourcmsSearchPageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n}"
       }
     ]
   }

@@ -1,4 +1,4 @@
-<form class="fourcms-gallery-vote" method="post" action="{self}">
+<form class="fourcms-gallery-vote" method="post" action="{if fourcms_gallery_detail_action}{fourcms_gallery_detail_action}{endif fourcms_gallery_detail_action}{ifnot fourcms_gallery_detail_action}{self}{endifnot fourcms_gallery_detail_action}">
   <fieldset id="fourcms-gallery-rating" tabindex="-1">
     <legend>{fourcms_gallery_detail_your_rating}</legend>
     <div class="fourcms-gallery-vote-fields">

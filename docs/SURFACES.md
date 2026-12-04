@@ -100,6 +100,10 @@ AnkerGames shows the average and review count beside the title on the Subnautica
 
 The rating ranking keeps the existing disclosure. Each row shows the average and vote count next to the media detail link. Scores within the gallery scale include the denominator. A gallery with media and no votes has its own empty state. Older stored scores outside the scale have a written label. The ACP image library also exposes vote counts and older out-of-scale values. The chat could not access the CrozzTube ACP tab. A direct WoltLab comparison of this ranking is still open.
 
+**Search and New Images · return from a media detail**
+
+AnkerGames links its home shelves to full lists. The public WoltLab Plugin-Store keeps page controls with its catalogue. In 4cms, the New Images shelf opens the full filtered catalogue and its details link back by name. The return and pagination retain page size and page within the same active search. A new search expires old result links and displays an explanation.
+
 **Gallery home · slider and direct selection**
 
 In the supplied screenshot of AnkerGames’ home page, slide selection, progress and arrows sit below the main artwork. PortWatch places its current status and numeric context next to the content. The 4cms controls sit directly below the artwork and show each slide’s preview on wider screens. The narrow layout uses dots with a position counter. The direct selectors retain the full portrait and landscape artwork.

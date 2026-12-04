@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Search and New Images return path
+
+The media detail shows a matching return label from Search or New Images. Result links carry an opaque reference to the current session search, the result page, and the page size. Current permission checks still govern results. A replacement search expires old paging and return links, with an explanation on the blank search form. Detail links with an expired reference use the album context. Comments and votes use the same detail form destination.
+
+The public gallery check passed on PHP 8.4.28 and 8.6.0 with a read-only application root and on PHP 8.5.13 with a writable application root. Local evidence · `.local/evidence/gallery-search-return-*`. Screen readers and physical touch devices remain open.
+
 System appearance without JavaScript
 
 The administration and both setup entry points follow the operating-system appearance before the theme script applies a selection or when it is unavailable. Explicit Light and Dark selections still use the existing control and storage. The administration image list verifies its page background, status colours, field backgrounds and select icon when the system changes without JavaScript. Separate browser checks cover the archive assistant and installer.

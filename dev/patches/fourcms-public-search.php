@@ -55,6 +55,59 @@ function fourcmsPublicSearchLabels(string $language): array
     };
 }
 
+function fourcmsPublicSearchIsNew(array $values): bool
+{
+    return !empty($values['new']) && ($values['keywords'] ?? '') === ''
+        && ($values['user'] ?? '') === '' && empty($values['category']);
+}
+
+function fourcmsPublicSearchReferenceMatches(mixed $reference): bool
+{
+    global $site_sess;
+
+    $current = $site_sess->get_session_var('fourcms_search_reference');
+    return is_string($current) && is_string($reference)
+        && preg_match('/\A[0-9a-f]{24}\z/', $reference) === 1 && hash_equals($current, $reference);
+}
+
+function fourcmsPublicSearchPageSize(mixed $value): ?int
+{
+    global $config;
+
+    $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),
+        $config['image_cells'] * $config['custom_row_steps']);
+    $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);
+    return $size === false ? null : $size;
+}
+
+function fourcmsPublicSearchListQuery(int $size, string $reference): string
+{
+    return '&from_search_size=' . $size . '&from_search_ref=' . $reference;
+}
+
+function fourcmsPublicSearchDetailQuery(int $page, int $size, string $reference): string
+{
+    return '&from_search_page=' . $page . fourcmsPublicSearchListQuery($size, $reference);
+}
+
+function fourcmsPublicSearchReturnLabel(string $language, bool $new): string
+{
+    return match ($language) {
+        'deutsch' => $new ? 'Zurück zu den neuen Bildern' : 'Zurück zu den Suchergebnissen',
+        'spanish' => $new ? 'Volver a las imágenes nuevas' : 'Volver a los resultados de búsqueda',
+        default => $new ? 'Back to new images' : 'Back to search results',
+    };
+}
+
+function fourcmsPublicSearchExpiredLabel(string $language): string
+{
+    return match ($language) {
+        'deutsch' => 'Die vorige Suche ist nicht mehr aktiv. Du kannst hier eine neue Suche starten.',
+        'spanish' => 'La búsqueda anterior ya no está activa. Puedes iniciar una nueva búsqueda aquí.',
+        default => 'The previous search is no longer active. You can start a new search here.',
+    };
+}
+
 function fourcmsPublicSearchFieldLabels(array $fields): array
 {
     global $lang;

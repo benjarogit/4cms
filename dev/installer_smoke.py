@@ -246,10 +246,46 @@ def check_public_search(request, query):
         require(status == 200 and 'aria-current="page">2' in second and tiles
                 and "Tidal flats" in tiles[1] and "Harbour" not in tiles[1],
                 "The second search page did not return the correct result.")
-        status, image, _ = request("/details.php?image_id=1813&mode=search&l=spanish", jar=jar)
+        detail_link = re.search(r'class="fourcms-gallery-image-frame">\s*<a href="([^"]*details\.php\?image_id=1813[^"]*)"', tiles[1])
+        require(detail_link, "The thumbnail did not link back to its search result context.")
+        detail_url = urlsplit(html.unescape(detail_link[1]))
+        detail_params = parse_qs(detail_url.query)
+        reference = detail_params.get("from_search_ref")
+        require(detail_params.get("from_search_page") == ["2"] and detail_params.get("from_search_size") == ["1"]
+                and detail_params.get("mode") == ["search"] and reference,
+                "The detail link did not identify its result page and size.")
+        status, alternate_page, _ = request(route, {
+            "setperpage": "2", "show_result": "1", "from_search_ref": reference[0], "__csrf": size_token,
+        }, jar=jar)
+        require(status == 200 and 'name="setperpage"' in alternate_page and 'value="2" selected="selected"' in alternate_page,
+                "The second tab did not switch the session page size.")
+        status, image, _ = request("/details.php?" + detail_url.query, jar=jar)
+        results_return = re.search(r'class="fourcms-detail-search-return" href="([^"]+)"', image)
+        previous = re.search(r'class="fourcms-detail-previous" href="([^"]+)"', image)
+        vote_form = re.search(r'<form class="fourcms-gallery-vote"[^>]*action="([^"]+)"[^>]*>.*?</form>', image, re.S)
         require(status == 200 and 'class="fourcms-detail-previous"' in image and "Harbour &amp; light" in image
-                and "Restricted fixture image" not in image and "search.php?show_result=1&amp;page=2" in image,
+                and "Restricted fixture image" not in image and "Volver a los resultados de búsqueda" in image
+                and results_return and vote_form and 'from_search_page=2' in vote_form[1]
+                and previous and 'from_search_page=2' in previous[1] and 'from_search_size=1' in previous[1],
                 "Image-detail navigation did not follow the authorized search results.")
+        return_url = urlsplit(html.unescape(results_return[1]))
+        return_params = parse_qs(return_url.query)
+        require(return_params.get("page") == ["2"] and return_params.get("l") == ["spanish"]
+                and return_params.get("from_search_ref") == reference and return_params.get("from_search_size") == ["1"],
+                "The return link followed the last tab's page size instead of the original result page.")
+        status, returned, _ = request("/search.php?" + return_url.query, jar=jar)
+        previous_page = re.search(r'href="([^"]+)" rel="prev"', returned)
+        require(status == 200 and 'aria-current="page">2' in returned and '“coastalquery”' in returned
+                and 'value="1" selected="selected"' in returned and previous_page
+                and 'from_search_ref=' in previous_page[1] and 'from_search_size=1' in previous_page[1],
+                "Returning from the detail page lost the result page or accepted keywords.")
+        vote_url = urlsplit(html.unescape(vote_form[1]))
+        status, voted, _ = request("/details.php?" + vote_url.query, {
+            "action": "rateimage", "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote_form[0]).value,
+        }, jar=jar)
+        require(status == 200 and 'Volver a los resultados de búsqueda' in voted
+                and query("SELECT image_votes FROM fixture_images WHERE image_id=1813;") == "2",
+                "Submitting a vote did not preserve the search origin.")
         rejected_status, _, _ = request(route, {
             "search_keywords": "shouldnotpersist", "show_result": "1", "__csrf": "invalid",
         }, jar=jar)
@@ -265,6 +301,20 @@ def check_public_search(request, query):
         }, jar=jar)
         require('class="fourcms-gallery-grid"' in combined and 'class="fourcms-search-pagination"' not in combined,
                 "A combined category, keyword and user search did not narrow the result set.")
+        status, expired_detail, _ = request("/details.php?" + detail_url.query, jar=jar)
+        require(status == 200 and 'class="fourcms-detail-search-return"' not in expired_detail,
+                "An older detail link claimed to belong to a replacement search.")
+        status, _, location = request("/search.php?" + return_url.query, jar=jar, header="location")
+        expired = urlsplit(location)
+        require(status == 302 and parse_qs(expired.query).get("search_expired") == ["1"],
+                "An older search return link silently opened the replacement search.")
+        status, fresh_search, _ = request("/search.php?" + expired.query, jar=jar)
+        require(status == 200 and 'La búsqueda anterior ya no está activa.' in fresh_search
+                and 'class="fourcms-gallery-grid"' not in fresh_search,
+                "The empty search form did not explain why the old results were unavailable.")
+        old_page = urlsplit(html.unescape(previous_page[1]))
+        require(request("/search.php?" + old_page.query, jar=jar)[0] == 302,
+                "An older pagination link silently opened the replacement search.")
         status, resized, _ = request(route, {
             "setperpage": "1", "cat_id": "1811", "show_result": "1", "__csrf": size_token,
         }, jar=jar)
@@ -322,6 +372,30 @@ def check_public_search(request, query):
         status, recent, _ = request(route + "&search_new_images=1", jar=jar)
         require(status == 200 and "<h1>Nuevas imágenes</h1>" in recent,
                 "The new-images destination lost its localized catalogue heading.")
+        query("UPDATE fixture_images SET image_date=UNIX_TIMESTAMP() WHERE image_id=1811;")
+        try:
+            status, recent, _ = request(route + "&show_result=1", jar=jar)
+            new_link = re.search(r'href="([^"]*details\.php\?image_id=1811[^"]*from_search_ref=[^"]*)"', recent)
+            require(status == 200 and new_link, "New images did not link to the detail with its origin.")
+            path = urlsplit(html.unescape(new_link[1]))
+            status, new_detail, _ = request("/details.php?" + path.query, jar=jar)
+            new_return = re.search(r'class="fourcms-detail-search-return" href="([^"]+)"', new_detail)
+            require(status == 200 and new_return and 'Volver a las imágenes nuevas' in new_detail,
+                    "The detail lost its distinct New Images return link.")
+            comment = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*action="([^"]+)"[^>]*>.*?</form>',
+                                new_detail, re.DOTALL)
+            require(comment and 'from_search_ref=' in comment[1] and 'mode=search' in comment[1],
+                    "The comment form did not preserve the New Images context.")
+            comment_url = urlsplit(html.unescape(comment[1]))
+            status, error, _ = request("/details.php?" + comment_url.query, {
+                "action": "postcomment", "id": "1811", "user_name": "Guest check",
+                "comment_headline": "New Images draft", "comment_text": "The return must stay available.",
+                "captcha": "", "__csrf": FormValue("__csrf", comment[0]).value,
+            }, jar=jar)
+            require(status == 200 and "New Images draft" in error and 'Volver a las imágenes nuevas' in error,
+                    "A rejected comment dropped its draft or New Images return.")
+        finally:
+            query("UPDATE fixture_images SET image_date=1700000010 WHERE image_id=1811;")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE word_id IN (1811,1813);"
               " DELETE FROM fixture_wordlist WHERE word_id IN (1811,1813);"

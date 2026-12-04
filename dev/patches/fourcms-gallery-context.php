@@ -11,6 +11,8 @@ $site_template->register_vars([
     // The template engine keeps conditional content for unregistered variables.
     // show_error_page supplies the localized title only when rendering an error.
     'lang_error' => '',
+    'fourcms_gallery_detail_action' => '',
+    'fourcms_gallery_list_ref' => $fourcmsSearchReference ?? '',
     'fourcms_profile_label' => $lang['profile'],
     'fourcms_gallery_rating_label' => rtrim($lang['rating'], ': '),
     'fourcms_gallery_rating_max' => MAX_RATING,
@@ -86,9 +88,30 @@ function fourcmsGalleryRankingContext(mixed $metric, mixed $scope): ?array
 if (($main_template ?? '') === 'details') {
     $ranking = fourcmsGalleryRankingContext($_GET['from_rank'] ?? '', $_GET['from_rank_category'] ?? '0');
     $fourcmsRankingQuery = '';
+    $fourcmsSearchQuery = '';
+    $fourcmsSearchPage = 0;
+    $fourcmsSearchOriginSize = null;
+    if ($mode === 'search' && (isset($_GET['from_search_ref']) || isset($_GET['from_search_page']) || isset($_GET['from_search_size']))) {
+        require_once ROOT_PATH . 'includes/fourcms-public-search.php';
+        $reference = $_GET['from_search_ref'] ?? null;
+        $originPage = filter_var($_GET['from_search_page'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 2147483647],
+        ]);
+        $originSize = fourcmsPublicSearchPageSize($_GET['from_search_size'] ?? null);
+        if ($originPage !== false && $originSize !== null && fourcmsPublicSearchReferenceMatches($reference)) {
+            $fourcmsSearchPage = $originPage;
+            $fourcmsSearchOriginSize = $originSize;
+            $fourcmsSearchQuery = fourcmsPublicSearchDetailQuery($originPage, $originSize, $reference);
+        } else {
+            $mode = '';
+        }
+    }
     $rankingReturn = '';
-    $commentAction = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image_id
+    $detailAction = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image_id
         . ($page > 1 ? '&' . URL_PAGE . '=' . (int)$page : '');
+    if ($mode === 'search') {
+        $detailAction .= '&mode=search' . $fourcmsSearchQuery;
+    }
     if ($ranking !== null) {
         $fourcmsRankingQuery = '&from_rank=' . $ranking['rank'];
         $rankingPath = ROOT_PATH . 'top.php?rank=' . $ranking['rank'];
@@ -97,18 +120,19 @@ if (($main_template ?? '') === 'details') {
             $rankingPath .= '&' . URL_CAT_ID . '=' . $ranking['category'];
         }
         $rankingReturn = htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $commentAction .= $fourcmsRankingQuery;
+        $detailAction .= $fourcmsRankingQuery;
     }
     $site_template->register_vars([
         'fourcms_gallery_ranking_return' => $rankingReturn,
-        'fourcms_gallery_comment_action' => htmlspecialchars($site_sess->url($commentAction, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        'fourcms_gallery_search_return' => '',
+        'fourcms_gallery_detail_action' => htmlspecialchars($site_sess->url($detailAction, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'fourcms_gallery_ranking_return_label' => match ($config['language_dir']) {
             'deutsch' => 'Zurück zu den Top-Bildern',
             'spanish' => 'Volver a la clasificación',
             default => 'Back to rankings',
         },
     ]);
-    unset($ranking, $rankingReturn, $rankingPath, $commentAction);
+    unset($ranking, $rankingReturn, $rankingPath, $detailAction);
 }
 
 $site_template->register_vars(match ($config['language_dir'] ?? '') {

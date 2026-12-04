@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "0840a8b5fee68c92d9def6c834fd7603bd799a654c4b760079ea4686e8b6ff91",
+  "after": "b5c31de6b6ab0edf8b631019f99f495bc79c9d7f4794784fdd635fec83f8d6b0",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -129,9 +129,34 @@
         "text": ", $preview_file = ''"
       },
       {
+        "offset": 20203,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 19054,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
         "offset": 19027,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 17799,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 17605,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 17439,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
         "offset": 15920,
@@ -167,6 +192,11 @@
         "offset": 12204,
         "length": 557,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "f7b506232be2e13b8976f4694253c455337a8f95e0b015515dc74ab7acafe6cb": [
@@ -281,9 +311,34 @@
         "text": ", $preview_file = ''"
       },
       {
+        "offset": 20203,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 19054,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
         "offset": 19027,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 17799,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 17605,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 17439,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
         "offset": 15920,
@@ -319,6 +374,11 @@
         "offset": 12204,
         "length": 557,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "51843a36c93ccab38c13d3eb764dfe5c7e14ca41db58e3da3f21af4d8496eb8d": [
@@ -353,9 +413,34 @@
         "text": ", $preview_file = ''"
       },
       {
+        "offset": 20203,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 19054,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
         "offset": 19027,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 17799,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 17605,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 17439,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
         "offset": 15920,
@@ -391,6 +476,11 @@
         "offset": 12204,
         "length": 557,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "ff76aa681f6ed0b79d148cddfbe75fb9d554957dd926532ab25f3f672be66435": [
@@ -415,9 +505,34 @@
         "text": ", $preview_file = ''"
       },
       {
+        "offset": 21426,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 20277,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
         "offset": 20250,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
+      },
+      {
+        "offset": 19022,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 18828,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 18662,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
         "offset": 17143,
@@ -443,6 +558,11 @@
         "offset": 12204,
         "length": 602,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "77e3f40a15c3609a9ed3c81b1c56ef545178be150034e2e40ea4a1a3f8a3ef6b": [
@@ -462,14 +582,44 @@
         "text": ", $preview_file = ''"
       },
       {
+        "offset": 21906,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 20757,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
         "offset": 20730,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
+        "offset": 19502,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 19308,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 19142,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
+      },
+      {
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "4c4a893e5a2b38265fe946c696019c2efbb6613d85fcadbc0a98124b42106f33": [
@@ -484,14 +634,44 @@
         "text": ", $preview_file = ''"
       },
       {
+        "offset": 21906,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 20757,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
         "offset": 20730,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
+        "offset": 19502,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 19308,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 19142,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
+      },
+      {
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "d54c475f4ae3c786febe24e2f57ed4b19cede81b0e2bf7928afed674f6c5ac57": [
@@ -506,21 +686,113 @@
         "text": ", $preview_file = ''"
       },
       {
+        "offset": 21906,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 20757,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
         "offset": 20730,
         "length": 0,
         "text": ", $image_row['image_thumb_file'] ?? ''"
       },
       {
-        "offset": 17623,
-        "length": 0,
-        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
-      }
-    ],
-    "dd2fdd4834bc603300f2784c52262ab0431d08a3cda351c39ecffe11aff39af7": [
+        "offset": 19502,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 19308,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 19142,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
+      },
       {
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+      }
+    ],
+    "dd2fdd4834bc603300f2784c52262ab0431d08a3cda351c39ecffe11aff39af7": [
+      {
+        "offset": 21944,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 20795,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
+        "offset": 19502,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 19308,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 19142,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
+      },
+      {
+        "offset": 17623,
+        "length": 0,
+        "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+      }
+    ],
+    "0840a8b5fee68c92d9def6c834fd7603bd799a654c4b760079ea4686e8b6ff91": [
+      {
+        "offset": 22290,
+        "length": 449,
+        "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
+      },
+      {
+        "offset": 21141,
+        "length": 149,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
+        "offset": 19848,
+        "length": 203,
+        "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
+      },
+      {
+        "offset": 19654,
+        "length": 189,
+        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+      },
+      {
+        "offset": 19488,
+        "length": 161,
+        "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
+      },
+      {
+        "offset": 10985,
+        "length": 81,
+        "text": "function show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ]
   }

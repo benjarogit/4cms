@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return from media details to New Images or a search
+
+Media details opened from New Images or search now show a labelled return link. It keeps the result page, page size and language during adjacent browsing, voting and commenting. If another search replaces the saved criteria, old pagination and return links lead to the search form with an explanation. The gallery applies current access rules when showing results.
+
+After backup, update the shared gallery context and image renderer, search and detail pages, and their templates together. The regression fixture checks pagination, changing page size in another tab, stale links, a vote and comment validation.
+
 ### System appearance without JavaScript in administration and setup
 
 The administration, archive assistant and installer now follow the operating-system appearance when JavaScript is unavailable. The same light and dark palettes apply to the page, navigation, form controls and image status colours. With scripts enabled, the existing System, Light and Dark choices still apply and saved choices persist.

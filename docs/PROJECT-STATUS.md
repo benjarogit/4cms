@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Search and New Images return path · Chromium and Firefox checked origin page and page size, including a change in a second tab, and the message shown after criteria were replaced. HTTP fixtures cover the search, stale links, a vote and comment validation on PHP 8.4.28, 8.5.13 and 8.6.0. Evidence under `.local/evidence/gallery-search-return-*`.
+
 - Administration and setup system appearance · Chromium and Firefox checked system theme changes without scripts, explicit appearance and control colours in the administration, archive assistant and installer. Installation fixtures cover PHP 8.4.28, 8.5.13 and 8.6.0. Evidence under `.local/evidence/acp-system-theme-*`.
 
 - Image editor statistics panel · Chromium and Firefox checked keyboard operation from 320 to 1440 pixels, including 320 pixels without JavaScript. Chromium checked touch emulation separately. The protected image-edit fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0. Evidence under `.local/evidence/acp-image-statistics-*`.

@@ -1,12 +1,17 @@
 {
   "path": "details.php",
-  "after": "0412c8c5adaca0e45af4f4f151353fc7ec5501165384017ea5e98aef6ce03a0f",
+  "after": "344ae43bd0492b49793e87a39655c80971ded650aec848cd404becad488fd117",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
         "offset": 27293,
         "length": 78,
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
+      },
+      {
+        "offset": 27252,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
       },
       {
         "offset": 25371,
@@ -26,7 +31,7 @@
       {
         "offset": 13622,
         "length": 539,
-        "text": "        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
+        "text": "        update_comment_count($id, $user_info['user_id']);\n        $site_sess->set_session_var(\"msgdetails\", $lang['comment_success']);\n        redirect(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&mode=\".$mode : \"\").(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));\n      }\n      $msg = $lang['comments_deactivated'];\n"
       },
       {
         "offset": 13474,
@@ -42,6 +47,21 @@
         "offset": 10521,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+      },
+      {
+        "offset": 9495,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 8295,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 8053,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -131,6 +151,11 @@
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
+        "offset": 27375,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
         "offset": 25494,
         "length": 891,
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
@@ -148,7 +173,7 @@
       {
         "offset": 14194,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
       },
       {
         "offset": 13474,
@@ -164,6 +189,21 @@
         "offset": 10521,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+      },
+      {
+        "offset": 9495,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 8295,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 8053,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       },
       {
         "offset": 8028,
@@ -253,6 +293,11 @@
         "text": "  $search_results_page = $fourcms_detail ? (int)$site_sess->get_session_var('fourcms_search_page') : 0;\n  $page_url = $search_results_page > 1 ? \"&amp;\".URL_PAGE.\"=\".$search_results_page : \"\";\n  if (!$search_results_page && preg_match(\"/\".URL_PAGE.\"=([0-9]+)/\", $url, $regs)) {\n"
       },
       {
+        "offset": 27965,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
         "offset": 26084,
         "length": 891,
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
@@ -270,7 +315,7 @@
       {
         "offset": 14784,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
       },
       {
         "offset": 14064,
@@ -281,6 +326,21 @@
         "offset": 10967,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
+        "offset": 9941,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 8741,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 8499,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       },
       {
         "offset": 6682,
@@ -345,6 +405,11 @@
     ],
     "0b7b4cddceba0710d417678a9371e3f9fa00d29d3cb768d3dc865ac1fa6800b2": [
       {
+        "offset": 28690,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
         "offset": 26809,
         "length": 891,
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
@@ -362,7 +427,7 @@
       {
         "offset": 15509,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
       },
       {
         "offset": 14789,
@@ -373,6 +438,21 @@
         "offset": 11692,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
+        "offset": 10666,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9466,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9224,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       },
       {
         "offset": 4520,
@@ -386,6 +466,11 @@
       }
     ],
     "a24171d300dce73d3c61a55a1ae47e391ddbb975e7445f1256dac92e0b4a60b9": [
+      {
+        "offset": 28895,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
       {
         "offset": 27014,
         "length": 891,
@@ -404,7 +489,7 @@
       {
         "offset": 15714,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
       },
       {
         "offset": 14994,
@@ -417,12 +502,32 @@
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
+        "offset": 10871,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9671,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9429,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+      },
+      {
         "offset": 3846,
         "length": 0,
         "text": "\nif ($fourcms_detail && fourcmsGalleryHasRated((int) $image_id)) {\n  $site_template->register_vars('rate_form', '');\n}"
       }
     ],
     "ef94d7fd2e9aa63ed9b381094eabc0a48f37366c5e3f9e1ebdb20ba525e6b29e": [
+      {
+        "offset": 29751,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
       {
         "offset": 27870,
         "length": 891,
@@ -441,12 +546,27 @@
       {
         "offset": 16570,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
       },
       {
         "offset": 11897,
         "length": 0,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
+        "offset": 10871,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9671,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9429,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       },
       {
         "offset": 3846,
@@ -455,6 +575,11 @@
       }
     ],
     "08566a2fe24ada3e309cbd574c8957de6e442f7767e8b3e4541545783966f2f7": [
+      {
+        "offset": 29993,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
       {
         "offset": 28112,
         "length": 891,
@@ -473,7 +598,22 @@
       {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+      },
+      {
+        "offset": 10871,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9671,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9429,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       },
       {
         "offset": 3846,
@@ -483,6 +623,11 @@
     ],
     "5e9f9f470251c0989a0b6702664ee7f56f8e1e1248f9a442b941ada5f26384e4": [
       {
+        "offset": 30507,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
         "offset": 28626,
         "length": 891,
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
@@ -490,7 +635,22 @@
       {
         "offset": 16812,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+      },
+      {
+        "offset": 10871,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9671,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9429,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       },
       {
         "offset": 3846,
@@ -500,6 +660,11 @@
     ],
     "12542ff5fe929a82f049f4bf0e8d672879a5588a16d999f82aa8e194ea229573": [
       {
+        "offset": 30625,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
         "offset": 28744,
         "length": 891,
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
@@ -507,14 +672,81 @@
       {
         "offset": 16930,
         "length": 37,
-        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\"));"
+        "text": "(($page > 1) ? \"&page=\".$page : \"\").($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+      },
+      {
+        "offset": 10989,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9789,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9547,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       }
     ],
     "7e6d2ecf64818173faab300d395b1371ec73113f8d32d9eaa9e0be5616e29eea": [
       {
+        "offset": 30654,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
         "offset": 28773,
         "length": 891,
         "text": "// Admin Links\n$admin_links = \"\";\n$detailEditLabel = $fourcms_detail ? trim($lang['edit'], \" []()\") : $lang['edit'];\n$detailDeleteLabel = $fourcms_detail ? trim($lang['delete'], \" []()\") : $lang['delete'];\nif ($user_info['user_level'] == ADMIN) {\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=editimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"admin/index.php?goto=\".urlencode(\"images.php?action=removeimage&amp;image_id=\".$image_id)).\"\\\" target=\\\"_blank\\\">\".$detailDeleteLabel.\"</a>\";\n}\nelseif ($is_image_owner) {\n  $admin_links .= ($config['user_edit_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=editimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailEditLabel.\"</a>\".($fourcms_detail ? \"\" : \"&nbsp;\");\n  $admin_links .= ($config['user_delete_image'] != 1) ? \"\" : \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"member.php?action=removeimage&amp;\".URL_IMAGE_ID.\"=\".$image_id).\"\\\">\".$detailDeleteLabel.\"</a>\";\n}"
+      },
+      {
+        "offset": 16966,
+        "length": 30,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+      },
+      {
+        "offset": 10989,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9789,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9547,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
+      }
+    ],
+    "0412c8c5adaca0e45af4f4f151353fc7ec5501165384017ea5e98aef6ce03a0f": [
+      {
+        "offset": 30894,
+        "length": 41,
+        "text": "elseif ($fourcms_detail && $mode === \"search\" && $in_mode && $act_key !== false) {\n  $form_values = json_decode((string)$site_sess->get_session_var('fourcms_search_form'), true);\n  $new_gallery = is_array($form_values) && fourcmsPublicSearchIsNew($form_values);\n  $return_page = $fourcmsSearchPage ?: (int)$site_sess->get_session_var('fourcms_search_page');\n  $return_path = ROOT_PATH . \"search.php?show_result=1\";\n  if ($return_page > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $return_page;\n  }\n  $search_reference = $site_sess->get_session_var('fourcms_search_reference');\n  if (fourcmsPublicSearchReferenceMatches($search_reference)) {\n    $return_path .= fourcmsPublicSearchListQuery($fourcmsSearchOriginSize ?? (int)$perpage, $search_reference);\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_search_return' => $return_url,\n    'fourcms_gallery_search_return_label' => fourcmsPublicSearchReturnLabel($config['language_dir'], $new_gallery),\n  ]);\n  $clickstream .= '<a class=\"clickstream\" href=\"' . $return_url . '\">'\n    . format_text($new_gallery ? $lang['new_images'] : $lang['search'], 2) . '</a>' . $config['category_separator'];\n}\nelseif (!$fourcms_detail && $mode == \"search\" && $in_mode) {\n"
+      },
+      {
+        "offset": 16966,
+        "length": 30,
+        "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\"));"
+      },
+      {
+        "offset": 10989,
+        "length": 60,
+        "text": "$prev_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9789,
+        "length": 60,
+        "text": "$next_image_id.$detail_mode_query);"
+      },
+      {
+        "offset": 9547,
+        "length": 31,
+        "text": "// Get next and previous image\n$detail_mode_query = !empty($mode) ? \"&amp;mode=\".$mode : \"\";\nif ($fourcms_detail) {\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery);\n}\n"
       }
     ]
   }

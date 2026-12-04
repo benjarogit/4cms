@@ -1,4 +1,4 @@
-.fourcms-detail-ranking-return {
+:is(.fourcms-detail-ranking-return, .fourcms-detail-search-return) {
     display: inline-flex;
     align-items: center;
     gap: .5rem;
@@ -8,7 +8,7 @@
     font-weight: 650;
 }
 
-.fourcms-detail-ranking-return:dir(rtl) > span {
+:is(.fourcms-detail-ranking-return, .fourcms-detail-search-return):dir(rtl) > span {
     transform: scaleX(-1);
 }
 

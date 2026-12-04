@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "ff11d16b887570757ffec0059b787b65b543db95c72887055833eb7a4919d2ff",
+  "after": "be6591148a9891f8156310ec393229df4c963a22e2460b206fdb9a65715a14ba",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -47,6 +47,11 @@
         "offset": 11526,
         "length": 225,
         "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+      },
+      {
+        "offset": 11358,
+        "length": 112,
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       },
       {
         "offset": 11280,
@@ -151,6 +156,11 @@
         "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
       },
       {
+        "offset": 11725,
+        "length": 112,
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+      },
+      {
         "offset": 11647,
         "length": 75,
         "text": "  $perpage = $fourcmsGalleryLivePermissions ? $default_page_size : ceil($config['default_image_rows'] * $config['image_cells']);\n}\nif ($fourcmsGalleryLivePermissions && ($perpage < 1 || $perpage > $maximum_page_size)) {\n  $perpage = $default_page_size;\n"
@@ -248,6 +258,11 @@
         "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
       },
       {
+        "offset": 12227,
+        "length": 112,
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+      },
+      {
         "offset": 12149,
         "length": 75,
         "text": "  $perpage = $fourcmsGalleryLivePermissions ? $default_page_size : ceil($config['default_image_rows'] * $config['image_cells']);\n}\nif ($fourcmsGalleryLivePermissions && ($perpage < 1 || $perpage > $maximum_page_size)) {\n  $perpage = $default_page_size;\n"
@@ -330,6 +345,11 @@
         "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
       },
       {
+        "offset": 12227,
+        "length": 112,
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+      },
+      {
         "offset": 12149,
         "length": 75,
         "text": "  $perpage = $fourcmsGalleryLivePermissions ? $default_page_size : ceil($config['default_image_rows'] * $config['image_cells']);\n}\nif ($fourcmsGalleryLivePermissions && ($perpage < 1 || $perpage > $maximum_page_size)) {\n  $perpage = $default_page_size;\n"
@@ -407,6 +427,11 @@
         "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
+        "offset": 12733,
+        "length": 112,
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+      },
+      {
         "offset": 10359,
         "length": 30,
         "text": "$fourcmsAclLiveLists"
@@ -439,6 +464,11 @@
     ],
     "5290c6f3757574dccc913ec9560b077307b6e3431802a4f558f1ec690a96a42b": [
       {
+        "offset": 12733,
+        "length": 112,
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
+      },
+      {
         "offset": 10359,
         "length": 30,
         "text": "$fourcmsAclLiveLists"
@@ -467,6 +497,13 @@
         "offset": 2108,
         "length": 0,
         "text": "$fourcmsAclLiveLists = $fourcmsGalleryLivePermissions\n    || !in_array((int) $user_info['user_level'], [GUEST, USER_AWAITING, ADMIN], true);\n"
+      }
+    ],
+    "ff11d16b887570757ffec0059b787b65b543db95c72887055833eb7a4919d2ff": [
+      {
+        "offset": 12824,
+        "length": 112,
+        "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsSearchPageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsSearchPageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
       }
     ]
   }

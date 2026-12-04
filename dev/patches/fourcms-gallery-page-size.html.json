@@ -1,9 +1,10 @@
 {
   "path": "templates/default_960px/setperpage_dropdown_form.html",
-  "after": "f27e346afbcb9cb9e61410b131eace2dc62655ee98aedc49c25f483d33a590eb",
+  "after": "4efa6e6baab651c348a3d5955a89f18a617bcc9487d48dbda79d35fdb46d15bc",
   "source": "fourcms-gallery-page-size.html",
   "replaceInputs": [
     "3736ec75f69bd0b5782cdaa54f37cd6e81a8347706f264c2408f599f471ee83c",
-    "4dd3835d893a00349445061a77af5a27863196d8135e37dc4d6f6a24037d8193"
+    "4dd3835d893a00349445061a77af5a27863196d8135e37dc4d6f6a24037d8193",
+    "f27e346afbcb9cb9e61410b131eace2dc62655ee98aedc49c25f483d33a590eb"
   ]
 }

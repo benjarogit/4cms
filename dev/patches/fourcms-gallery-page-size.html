@@ -1,4 +1,5 @@
 <form class="fourcms-gallery-browse-form" method="post" action="{self}" name="perpagebox">
+  {if fourcms_gallery_list_ref}<input type="hidden" name="from_search_ref" value="{fourcms_gallery_list_ref}">{endif fourcms_gallery_list_ref}
   <label>
     <span>{lang_images_per_page}</span>
     {setperpage_dropdown}

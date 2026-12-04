@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Rückweg von der Mediendetailseite zu neuen Bildern oder zur Suche
+
+Bilder, die über „Neue Bilder“ oder eine Suche geöffnet wurden, haben jetzt einen beschrifteten Rücklink. Ergebnisseite, Seitengröße und Sprache bleiben beim Blättern zwischen Bildern, Bewerten und Kommentieren erhalten. Ersetzt eine neue Suche die gespeicherten Kriterien, führen alte Rück- und Blätterlinks mit einem Hinweis zum Suchformular. Die Galerie verwendet beim Anzeigen der Treffer die aktuellen Zugriffsrechte.
+
+Nach einer Sicherung Galeriekontext, gemeinsame Bildausgabe, Such- und Detailseite sowie ihre Vorlagen gemeinsam aktualisieren. Die Prüfung deckt Blättern, eine geänderte Seitengröße im zweiten Tab, alte Links, eine Bewertung und die Validierung eines Kommentars ab.
+
 ### Systemdarstellung ohne JavaScript in Verwaltung und Einrichtung
 
 Die Verwaltung, der Archivassistent und der Installer folgen jetzt der Systemdarstellung, wenn JavaScript nicht verfügbar ist. Dieselben Hell- und Dunkelfarben gelten für Seiten, Navigation, Formularfelder und Bildstatus. Mit JavaScript stehen weiterhin System, Hell und Dunkel zur Auswahl. Die gespeicherte Auswahl bleibt wirksam.
