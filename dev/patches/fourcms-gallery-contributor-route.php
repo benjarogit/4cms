@@ -30,7 +30,9 @@ if ($receipt) {
         || !isset($_SESSION['fourcms_contributor_receipts'][$key])) {
         redirect('index.php');
     }
-    [$title, $msg, $back, $returnImage, $origin] = array_pad($_SESSION['fourcms_contributor_receipts'][$key], 5, null);
+    [$title, $msg, $back, $returnImage, $origin, $commentReturn] = array_pad(
+        $_SESSION['fourcms_contributor_receipts'][$key], 6, null,
+    );
     if ($method === 'GET') {
         unset($_SESSION['fourcms_contributor_receipts'][$key]);
     }
@@ -58,6 +60,17 @@ if ($receipt) {
             }
         }
         $back = fourcmsContributorImageReturn($returnImage, $origin ?? []);
+        if ($commentReturn !== null && $commentReturn > 0) {
+            try {
+                $comment = fourcmsCommentsRows([$commentReturn])[0] ?? null;
+                if ((int)($comment['image_id'] ?? 0) !== (int)$returnImage['image_id']) {
+                    $commentReturn = 0;
+                }
+            } catch (RuntimeException) {
+                $commentReturn = 0;
+            }
+        }
+        $back = fourcmsContributorDiscussionReturn($back, $returnImage, $commentReturn);
         $backLabel = fourcmsContributorReturnLabel($back);
     }
     $content = '<div class="fourcms-account-actions"><a class="fourcms-account-button" href="'
@@ -96,24 +109,20 @@ if ($receipt) {
         }
         $image = $item['image'];
         $imageRemoved = !$isComment && in_array($status, ['deleted', 'media'], true);
-        $originQuery = $isComment ? '' : fourcmsGalleryReturnOrigin($_GET)['query'];
+        $originQuery = fourcmsGalleryReturnOrigin($_GET)['query'];
         parse_str(ltrim($originQuery, '&'), $origin);
-        $returnImage = $isComment ? null : array_intersect_key($image, array_flip(['image_id', 'cat_id', 'image_active']));
+        $returnImage = array_intersect_key($image, array_flip(['image_id', 'cat_id', 'image_active', 'image_allow_comments']));
         if ($imageRemoved) {
             $returnImage['image_active'] = 0;
             unset($returnImage['image_id']);
         }
-        $back = (int)$image['image_active'] === 1
-            ? 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id']
-            : 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'];
-        if ($returnImage !== null) {
-            $back = fourcmsContributorImageReturn($returnImage, $origin);
-        }
+        $commentReturn = $isComment ? ($status === 'deleted' ? 0 : $id) : null;
+        $back = fourcmsContributorDiscussionReturn(fourcmsContributorImageReturn($returnImage, $origin), $returnImage, $commentReturn);
 
         if (in_array($status, ['saved', 'deleted', 'index', 'media'], true)) {
             $key = bin2hex(random_bytes(12));
             $receipts = $_SESSION['fourcms_contributor_receipts'] ?? [];
-            $receipts[$key] = [$title, $copy[$status] ?? $lang[$operation . '_success'], $back, $returnImage, $origin];
+            $receipts[$key] = [$title, $copy[$status] ?? $lang[$operation . '_success'], $back, $returnImage, $origin, $commentReturn];
             $_SESSION['fourcms_contributor_receipts'] = array_slice($receipts, -10, null, true);
             http_response_code(303);
             redirect('member.php?action=contributorreceipt&receipt=' . $key);

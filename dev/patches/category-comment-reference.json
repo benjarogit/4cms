@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "d30ecc74169db9f1986692b3d242318b77eac9fc94ed08c75cdc14c9d57dff74",
+  "after": "33f4dc4ac03851e4fed6abc1273d5a93d6b3f91a3739b086d40b649b72cb5df9",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -47,6 +47,16 @@
         "offset": 23087,
         "length": 0,
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 21713,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 21480,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 14564,
@@ -249,6 +259,16 @@
         "offset": 23210,
         "length": 0,
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 21836,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 21603,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 14687,
@@ -473,6 +493,16 @@
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
       },
       {
+        "offset": 22426,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 22193,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 15277,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -670,6 +700,16 @@
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
       },
       {
+        "offset": 23151,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 22918,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 16002,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -815,6 +855,16 @@
         "offset": 24730,
         "length": 0,
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 23356,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 23123,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 16207,
@@ -967,6 +1017,16 @@
         "offset": 25586,
         "length": 0,
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
+      },
+      {
+        "offset": 24212,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 23979,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 17063,
@@ -1126,6 +1186,16 @@
         "text": "      if ($fourcms_detail) {\n        $site_template->register_vars([\n          'fourcms_author_profile' => $comment_user_profile_button !== '' ? $comment_user_profile_link : '',\n          'fourcms_author_homepage' => $comment_user_homepage_button !== '' ? $comment_user_homepage : '',\n          'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',\n        ]);\n      }\n"
       },
       {
+        "offset": 24454,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24221,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 17305,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -1271,6 +1341,16 @@
         "offset": 26123,
         "length": 77,
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 24454,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24221,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 17305,
@@ -1420,6 +1500,16 @@
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
       },
       {
+        "offset": 24572,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24339,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 17423,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -1560,6 +1650,16 @@
         "offset": 26270,
         "length": 77,
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 24601,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24368,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 17452,
@@ -1707,6 +1807,16 @@
         "offset": 26270,
         "length": 77,
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 24601,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24368,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 17452,
@@ -1866,6 +1976,16 @@
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
       },
       {
+        "offset": 24738,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24505,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 17589,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -2003,6 +2123,16 @@
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
       },
       {
+        "offset": 24823,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24590,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 17674,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -2113,6 +2243,16 @@
         "offset": 26581,
         "length": 77,
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
+      },
+      {
+        "offset": 24912,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24679,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
         "offset": 17763,
@@ -2227,6 +2367,16 @@
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
       },
       {
+        "offset": 24935,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24702,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 17786,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -2339,6 +2489,16 @@
         "text": "'fourcms_comment_time' => gmdate('c', (int)$comment_row[$i]['comment_date']),\n          'fourcms_comment_receipt' => $postedCommentId === (int)$comment_row[$i]['comment_id']\n            ? htmlspecialchars($lang['comment_success'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '',"
       },
       {
+        "offset": 25217,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 24984,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 18068,
         "length": 72,
         "text": "$postedCommentId = 0;\nif ($fourcms_detail) {\n  $requestedReceipt = filter_var($_GET['posted_comment'] ?? null, FILTER_VALIDATE_INT, [\n    'options' => ['min_range' => 1],\n  ]);\n  $receipts = $site_sess->get_session_var('fourcms_posted_comments');\n  if ($requestedReceipt && is_array($receipts) && ($receipts[$requestedReceipt] ?? null) === (int)$image_id) {\n    $postedCommentId = $requestedReceipt;\n    unset($receipts[$requestedReceipt]);\n    if ($receipts) {\n      $site_sess->set_session_var('fourcms_posted_comments', $receipts);\n    } else {\n      $site_sess->drop_session_var('fourcms_posted_comments');\n    }\n  }\n}\n\nif ($image_allow_comments == 1) {\n  $site_template->register_vars(array("
@@ -2421,6 +2581,16 @@
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
+        "offset": 26496,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 26263,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
         "offset": 17896,
         "length": 86,
         "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\")"
@@ -2439,6 +2609,28 @@
       },
       {
         "offset": 32233,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 26544,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 26311,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      }
+    ],
+    "d30ecc74169db9f1986692b3d242318b77eac9fc94ed08c75cdc14c9d57dff74": [
+      {
+        "offset": 26544,
+        "length": 0,
+        "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
+      },
+      {
+        "offset": 26311,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       }

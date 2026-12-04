@@ -154,6 +154,10 @@ Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den 
 
 Der bereitgestellte Screenshot von AnkerGames zeigt die Angaben zur Website nach der Navigation. In der 4cms-Galerie stehen der Hinweis zur 4images-Basis und die Angaben zur 4cms-Entwicklungsversion samt Copyright in getrennten Blöcken. Das ACP verwendet dieselbe Übersetzung und nennt daneben die installierte 4images-Version. Ein direkter Vergleich der Versionsangaben in den Fußzeilen von CrozzTube und WoltLab steht noch aus.
 
+**Bilddiskussion · Rückweg nach Bearbeiten oder Löschen eines Kommentars**
+
+Die betrachtete AnkerGames-Detailseite zeigt den Katalogkontext beim Eintrag. Die PortWatch-Projektdokumentation beschreibt Statusinformationen am einzelnen Eintrag. In 4cms führt die Bestätigung zurück zum bearbeiteten Kommentar oder nach einer Löschung zur verbleibenden Diskussion. Sie behält den Einstieg aus der Galerie bei und berücksichtigt, ob die Diskussion weiterhin sichtbar ist. Moderation und Rückwege im angemeldeten Zustand bleiben bei den Referenzen ungeprüft. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
+
 **Eigene Bilder · Rückweg nach Bearbeiten und Löschen**
 
 Die betrachtete AnkerGames-Detailseite zeigt den Katalogpfad unmittelbar über dem Eintrag. Die PortWatch-Projektdokumentation ordnet Statusmeldungen dem jeweiligen Eintrag zu. In 4cms behält das Mitgliedsformular die sichtbare Ursprungsliste. Die Bestätigung nach dem Löschen nennt die Liste, zu der das Mitglied zurückkehrt. Die bestehenden Rechte für Bildbesitzer und Kategorien bestimmen den Zugriff. Die Bearbeitungs- und Löschabläufe im angemeldeten Zustand bleiben bei den Referenzen ungeprüft. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)

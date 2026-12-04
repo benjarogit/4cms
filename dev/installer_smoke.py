@@ -862,13 +862,18 @@ def check_public_contributor(request, query, site, password, read_only):
         require(status == 200 and message in body and request(receipt_route, jar=owner)[0] == 302,
                 f"The contributor receipt for {data['action']} did not show the result once.")
         if expected is not None:
-            label = "Back to image" if expected.startswith("/details.php") else "Back to album"
+            if expected.endswith("#comments"):
+                label = "Back to discussion"
+            elif "#comment" in expected:
+                label = "Back to comment"
+            else:
+                label = "Back to image" if expected.startswith("/details.php") else "Back to album"
             back = re.search(r'class="fourcms-account-button" href="([^"]+)">([^<]+)</a>', body)
             require(back and html.unescape(back[1]) == "." + expected and back[2] == label,
                     f"The contributor receipt for {data['action']} led to the wrong destination.")
 
-    def action_path(body, action):
-        link = re.search(rf'href="([^"]*member\.php\?action={action}&amp;image_id=1841[^"]*)"', body)
+    def action_path(body, action, field="image_id"):
+        link = re.search(rf'href="([^"]*member\.php\?action={action}&amp;{field}=1841[^"]*)"', body)
         require(link, f"The owner's detail did not provide {action}.")
         return html.unescape(link[1]).removeprefix(".")
 
@@ -1002,20 +1007,62 @@ def check_public_contributor(request, query, site, password, read_only):
         require('class="fourcms-detail-comments"' in request(discussion, jar=visitor)[1],
                 "Re-enabling comments did not restore the discussion.")
 
-        comment = get_form("editcomment", "comment_id") | {
+        status, ranked, _ = request(ranked_detail, jar=owner)
+        edit_comment = action_path(ranked, "editcomment", "comment_id")
+        status, editor, _ = request(edit_comment, jar=owner)
+        require(status == 200 and edit_comment.endswith(detail_origin)
+                and 'href="' + html.escape("." + ranked_detail + "#comment1841") + '"' in editor,
+                "The comment editor did not return to its comment from the ranking.")
+        comment = get_form("editcomment", "comment_id", path=edit_comment) | {
             "action": "updatecomment", "comment_headline": "Updated by the image owner", "comment_text": "[b]Updated[/b] <em>literal</em>",
         }
-        receipt(comment, "Comment edited")
+        status, invalid_comment, _ = request(edit_submit, comment | {"comment_headline": ""}, jar=owner)
+        require(status == 422 and 'href="' + html.escape("." + ranked_detail + "#comment1841") + '"' in invalid_comment,
+                "An invalid comment form lost the return to its comment.")
+        receipt(comment, "Comment edited", submit=edit_submit, expected=ranked_detail + "#comment1841")
         require(query("SELECT CONCAT(user_id,'|',comment_text) FROM fixture_comments WHERE comment_id=1841;")
                 == "1842|[b]Updated[/b] &lt;em&gt;literal&lt;/em&gt;",
                 "Moderating a comment changed attribution or failed to preserve literal text and BBCode.")
-        remove_comment = get_form("removecomment", "comment_id") | {"action": "deletecomment"}
+        try:
+            comment |= get_form("editcomment", "comment_id", path=edit_comment)
+            receipt(comment | {"comment_headline": "Reviewed discussion"}, "Comment edited",
+                    submit=edit_submit, expected=ranked_detail,
+                    before_open=lambda: query("UPDATE fixture_images SET image_allow_comments=0 WHERE image_id=1841;"))
+        finally:
+            query("UPDATE fixture_images SET image_allow_comments=1 WHERE image_id=1841;")
+        query("INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text) "
+              "VALUES (1843,1841,1842,'contributorvisitor','Temporary comment','Temporary text');"
+              "UPDATE fixture_images SET image_comments=3 WHERE image_id=1841;"
+              "UPDATE fixture_users SET user_comments=3 WHERE user_id=1842;")
+        concurrent_edit = route + "?action=editcomment&comment_id=1843" + detail_origin
+        concurrent_comment = get_form("editcomment", "comment_id", path=concurrent_edit)
+
+        def remove_before_receipt():
+            remove_other = get_form("removecomment", "comment_id", path=route + "?action=removecomment&comment_id=1843")
+            status, _, _ = request(route, remove_other | {"action": "deletecomment"}, jar=owner)
+            require(status == 303, "The concurrent moderation tab could not remove the temporary comment.")
+
+        receipt(comment | concurrent_comment, "Comment edited", submit=edit_submit,
+                expected=ranked_detail + "#comments", before_open=remove_before_receipt)
+        status, from_saved, _ = request(saved_detail, jar=owner)
+        remove_comment_path = action_path(from_saved, "removecomment", "comment_id")
+        status, confirmation, _ = request(remove_comment_path, jar=owner)
+        cancel = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*)">Cancel</a>', confirmation)
+        require(status == 200 and cancel and urlsplit(html.unescape(cancel[1])).fragment == "comment1841"
+                and parse_qs(urlsplit(html.unescape(cancel[1])).query) == parse_qs(urlsplit(saved_detail).query),
+                "Cancelling comment removal lost the saved-media discussion.")
+        comment_submit = route + "?" + urlsplit(remove_comment_path).query.split("&", 2)[2]
+        remove_comment = get_form("removecomment", "comment_id", path=remove_comment_path) | {"action": "deletecomment"}
         query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='user_delete_comments';")
-        require(request(route, remove_comment, jar=owner)[0] == 404,
+        require(request(comment_submit, remove_comment, jar=owner)[0] == 404,
                 "Disabling comment deletion did not revoke an existing confirmation.")
         get_form("editcomment", "comment_id")
         query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='user_delete_comments';")
-        receipt(remove_comment, "Comment deleted")
+        receipt(remove_comment, "Comment deleted", submit=comment_submit, expected=saved_detail + "#comments")
+        status, discussion_after, _ = request(saved_detail, jar=owner)
+        require(status == 200 and 'id="comments"' in discussion_after and 'id="comment1841"' not in discussion_after
+                and 'id="comment1842"' in discussion_after,
+                "The discussion did not show the remaining comment after removal.")
         require(query("SELECT image_comments FROM fixture_images WHERE image_id=1841;") == "1"
                 and query("SELECT user_comments FROM fixture_users WHERE user_id=1842;") == "1",
                 "Public comment deletion did not recalculate both counters.")

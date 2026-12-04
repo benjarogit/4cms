@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Nach der Kommentarmoderation zur Diskussion zurückkehren
+
+Bei eigenen Bildern springen Abbrechen und Speichern zum Kommentar zurück. Album, Suche, Rangliste oder Leuchtkasten bleiben als Einstieg erhalten. Nach dem Löschen führt die Bestätigung zur Diskussion. Auch wenn der bearbeitete Kommentar inzwischen entfernt wurde, öffnet sich die Diskussion. Sind Kommentare nicht mehr verfügbar, führt der Link zum sichtbaren Bild oder zu einer zugänglichen Galerieansicht. Detail-Patch und Bearbeitungsmodule gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Beim Bearbeiten oder Löschen eigener Bilder den Galerie-Einstieg behalten
 
 Abbrechen, Eingabefehler und die Speicherbestätigung behalten Albumseite und Seitengröße, die Suche, den Ranglistenfilter oder die Leuchtkastenseite bei. Nach einer Löschung verlinkt die Bestätigung die ursprüngliche Liste. Die Liste berücksichtigt ihre aktuellen Seitengrenzen. Ist die ursprüngliche Suche abgelaufen, führt der Rückweg nach einer Löschung zum Album. Die Speicherbestätigung bietet einen Bildlink, wenn das Bild weiterhin sichtbar ist. Die Beschriftung nennt das jeweilige Ziel. Detail-Patch, Galeriekontext und Bearbeitungsmodule gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

@@ -2,9 +2,13 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Member comment moderation and gallery return
+
+The modern details page includes the validated gallery origin in the image owner’s comment links. The contributor form carries it in the POST URL. The confirmation uses the existing per-action session record and checks current media and discussion visibility. The exact anchor also requires that the edited comment still belongs to the image. Removal and a missing comment use the discussion anchor while the discussion is visible. The same receipt reader accepts records created before this change. ACP comment actions still use their own routes. Evidence uses the `comment-moderation-return-` prefix under `.local/evidence/`.
+
 Owner image editing and gallery return
 
-The modern media detail retains the navigation criteria on owner edit and remove links. The contributor form revalidates the criteria and keeps them in its POST URL. They only affect navigation. The existing member, category and revision checks control writes. Image confirmations store a compact return context in the existing session record, and recheck image availability and gallery access when opened. A deleted image returns to the validated source list or a visible album. Earlier confirmations and comments still read their original stored link. Only GET consumes a confirmation. Evidence uses the `contributor-origin-` prefix under `.local/evidence/`.
+The modern media detail retains the navigation criteria on owner edit and remove links. The contributor form revalidates the criteria and keeps them in its POST URL. They only affect navigation. The existing member, category and revision checks control writes. Image confirmations store a compact return context in the existing session record, and recheck image availability and gallery access when opened. A deleted image returns to the validated source list or a visible album. Confirmations created before navigation context was recorded can still use their stored link. Only GET consumes a confirmation. Evidence uses the `contributor-origin-` prefix under `.local/evidence/`.
 
 eCard return to the originating gallery view
 

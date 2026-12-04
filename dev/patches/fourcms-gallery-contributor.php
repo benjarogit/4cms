@@ -87,9 +87,28 @@ function fourcmsContributorImageReturn(array $image, array $input): string
     return 'index.php';
 }
 
+function fourcmsContributorDiscussionReturn(string $destination, array $image, ?int $commentId): string
+{
+    if ($commentId === null || !str_starts_with($destination, 'details.php?')
+        || (int)($image['image_allow_comments'] ?? 0) !== 1 || !check_permission('auth_readcomment', (int)$image['cat_id'])) {
+        return $destination;
+    }
+
+    return $destination . ($commentId > 0 ? '#comment' . $commentId : '#comments');
+}
+
 function fourcmsContributorReturnLabel(string $destination): string
 {
     global $config, $lang, $site_sess;
+
+    $fragment = explode('#', $destination, 2)[1] ?? '';
+    if (str_starts_with($fragment, 'comment')) {
+        return match ($config['language_dir']) {
+            'deutsch' => $fragment === 'comments' ? 'Zurück zur Diskussion' : 'Zurück zum Kommentar',
+            'spanish' => $fragment === 'comments' ? 'Volver a la conversación' : 'Volver al comentario',
+            default => $fragment === 'comments' ? 'Back to discussion' : 'Back to comment',
+        };
+    }
 
     return match (explode('?', $destination, 2)[0]) {
         'details.php' => match ($config['language_dir']) {

@@ -1,11 +1,12 @@
 {
   "path": "includes/fourcms-gallery-contributor-route.php",
-  "after": "c267c0222de4bd64a696b60b1e19609a9579e90729112e261aad5da30ef08ac8",
+  "after": "c92886fb47f4f1203507d64240235a9b47933a8d1e0c711a281b7ae886e424ee",
   "source": "fourcms-gallery-contributor-route.php",
   "createIfMissing": true,
   "replaceInputs": [
     "b40a79db406bd5d251e5c6272a3ab393285d62f96ae753f7aeb689466e423370",
     "68e93dab3939e7f41678edb18cf5d07867f1dfe44b3185e04bf0068d1a7c4070",
-    "dd2d01b0d211e36c38763fc0c5753076677c9af0ebcb1d7e51e8d58630e0184f"
+    "dd2d01b0d211e36c38763fc0c5753076677c9af0ebcb1d7e51e8d58630e0184f",
+    "c267c0222de4bd64a696b60b1e19609a9579e90729112e261aad5da30ef08ac8"
   ]
 }

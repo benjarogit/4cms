@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the discussion after moderating a comment
+
+On an image you own, cancelling or saving an edit returns to the comment with the original album, search, ranking or Lightbox context. The confirmation after removal opens the discussion. If the edited comment has since disappeared, the confirmation opens the discussion. If comments have become unavailable, it opens the visible image or returns to an accessible gallery view. Update the detail patch and contributor modules together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the original gallery view when editing or removing your own image
 
 Cancel, validation errors and the save confirmation keep the originating album page and page size, search, ranking filter or Lightbox page. After removal, the confirmation links to the list the member came from. The list applies its existing page limits. If the originating search has expired, removal returns to the album. An image that is still available can be opened from the edit confirmation. The confirmation states where its link leads. Update the detail patch, gallery context and contributor modules together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

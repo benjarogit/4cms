@@ -2,9 +2,13 @@
 
 [English](HANDOFF.md)
 
+Kommentarmoderation und Rückkehr zur Galerie
+
+Die moderne Detailseite übernimmt den geprüften Galerie-Einstieg in die Moderationslinks für Bildbesitzer. Das Formular verwendet ihn in der POST-URL. Die Bestätigung nutzt den bestehenden Sitzungseintrag pro Aktion und prüft erneut, ob Bild und Diskussion sichtbar sind. Der direkte Sprung zum Kommentar setzt voraus, dass er noch zum Bild gehört. Nach einer Löschung oder bei einem inzwischen fehlenden Kommentar führt der Rückweg zur sichtbaren Diskussion. Der Abruf unterstützt auch ältere Bestätigungen. Die Kommentarverwaltung im ACP verwendet ihre eigenen Routen. Nachweise unter `.local/evidence/` beginnen mit `comment-moderation-return-`.
+
 Eigene Bilder bearbeiten und zur Galerie zurückkehren
 
-Die moderne Bilddetailseite übernimmt den Einstieg in die Links zum Bearbeiten und Löschen eigener Bilder. Das Formular prüft die Angaben erneut und übernimmt sie in seine POST-URL. Die Angaben dienen dem Rückweg. Der Schreibvorgang verwendet die bestehenden Mitglieds-, Kategorie- und Revisionsprüfungen. Bildbestätigungen speichern den Rückweg in der bisherigen Sitzung und prüfen vor dem Anzeigen des Links Bildsichtbarkeit und Galerie-Zugriff erneut. Nach einer Löschung geht es zur geprüften Ursprungsliste oder zu einem sichtbaren Album. Ältere Bestätigungen und Kommentarbestätigungen verwenden ihren bisherigen gespeicherten Link. Nur ein GET verbraucht eine Bestätigung. Nachweise unter `.local/evidence/` beginnen mit `contributor-origin-`.
+Die moderne Bilddetailseite übernimmt den Einstieg in die Links zum Bearbeiten und Löschen eigener Bilder. Das Formular prüft die Angaben erneut und übernimmt sie in seine POST-URL. Die Angaben dienen dem Rückweg. Der Schreibvorgang verwendet die bestehenden Mitglieds-, Kategorie- und Revisionsprüfungen. Bildbestätigungen speichern den Rückweg in der bisherigen Sitzung und prüfen vor dem Anzeigen des Links Bildsichtbarkeit und Galerie-Zugriff erneut. Nach einer Löschung geht es zur geprüften Ursprungsliste oder zu einem sichtbaren Album. Bestätigungen aus der Zeit vor dem Speichern des Navigationskontexts verwenden weiterhin ihren gespeicherten Link. Nur ein GET verbraucht eine Bestätigung. Nachweise unter `.local/evidence/` beginnen mit `contributor-origin-`.
 
 Rückkehr zur ursprünglichen Galerieansicht aus einer E-Card
 
