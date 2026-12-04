@@ -17,6 +17,9 @@ Für eine Neuinstallation kannst du [das Original im Browser oder auf der Komman
 
 1. Öffne `install.php`, wähle Deutsch oder Englisch und gib den Einrichtungsschlüssel ein.
 2. Prüfe die Systemvoraussetzungen, akzeptiere die Galerielizenz und gib die Angaben für Datenbank, Galerie und Administratorkonto ein. Die Vorschau prüft die Verbindung und das Präfix vor dem ersten Schema-Schreibzugriff.
+
+   Nach Eingabe des Einrichtungsschlüssels ersetzt **Medien und Server** den bisherigen Sammelhinweis zur Bildverarbeitung. Der Assistent zeigt den Uploadstatus, PHP-Grenzen, freien Speicher am Galerieverzeichnis und die GD-Unterstützung für JPEG, PNG, GIF und WebP. Er prüft die vier Medienordner einzeln und kennzeichnet fehlende Ordner, Verknüpfungen und fehlenden Schreibzugriff. Diese Hinweise blockieren die Einrichtung nicht. Da die Prüfung keine Testdateien anlegt, kontrolliere bei Problemen auch Zugriffsrechte, Quoten, separate Laufwerke und die erlaubten Dateitypen der Galerie.
+
 3. Gib das Datenbankpasswort erneut ein und lege ein Administratorpasswort mit mindestens zwölf Zeichen fest und bestätige es. Verzichte auf Steuerzeichen und Leerraum am Anfang oder Ende. Bestätige den Plan. Der Assistent prüft die angelegten Tabellen und das Administratorkonto, bevor er die Galerie aktiviert oder die Konfiguration ausliefert.
 4. Lege beim manuellen Ablauf die heruntergeladene `config.php` im Galerieverzeichnis ab. Beschränke die Dateirechte auf das Serverkonto oder eine dedizierte Gruppe und schütze die heruntergeladene Kopie. Melde dich nach beiden Einrichtungswegen mit dem neuen Administratorkonto an und entferne den Einrichtungsschlüssel.
 

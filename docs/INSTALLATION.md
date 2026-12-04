@@ -17,6 +17,9 @@ For fresh setup, [prepare the original in the browser or on the command line](IN
 
 1. Open `install.php`, choose English or German, and enter the setup key.
 2. Review system checks. Accept the gallery licence and enter the database, gallery and administrator details. Review verifies the connection and prefix before any schema change.
+
+   Once you enter the setup key, **Media and server** replaces the general image processing notice. It shows upload status, PHP limits, free space at the gallery root and GD support for JPEG, PNG, GIF and WebP. It checks the four media directories separately and flags missing paths, symbolic links and lack of write access. These notices do not block installation. The check writes no test files. If uploads fail, also check permissions, quotas, separate mounts and the gallery file type policy.
+
 3. Re-enter the database password and set and confirm an administrator password with at least twelve characters. Leave out control characters and whitespace at either end. Confirm the plan. The installer validates the newly created tables and administrator before enabling the gallery or returning the configuration download.
 4. For manual setup, place the downloaded `config.php` in the gallery directory. Restrict its permissions to the server account or dedicated group and protect the downloaded copy. After either setup path, sign in with the new administrator and remove the setup key.
 

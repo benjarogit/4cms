@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Installer upload limits and media checks
+
+Before uploading the original 4images 1.11 ZIP, the wizard checks PHP limits for both fresh installations and comparisons with existing galleries. If uploads are disabled or the limit is clearly too small, the wizard hides the upload form. The underlined link to the server archive preserves the language and installation route. If limits are unknown or leave little room for form fields, upload stays available with a higher contrast warning. The web server may impose a lower limit.
+
+Once you enter the setup key, **Media and server** replaces the general image processing notice. It shows upload status, PHP limits, free space at the gallery root and GD support for JPEG, PNG, GIF and WebP. It checks the four media directories separately and flags missing paths, symbolic links and lack of write access. These notices do not block installation. The check writes no test files. If uploads fail, also check permissions, quotas, separate mounts and the gallery file type policy.
+
+Existing galleries need no database change. Back up and review the file comparison before updating. The suite recognises the two previous setup files by digest. Distribution rights review remains open.
+
+Setup passed on PHP 8.4.28, 8.5.13 and 8.6.0 with read-only and writable gallery directories. Tests covered both installation routes, upload limits, missing functions, directory states and unlock. Chromium and Firefox checks covered the media panel and the switch to the server archive in English and German, in light and dark modes at 320, 749 and 1440 pixels. The rehearsal package for `df090e9` was byte-for-byte reproducible. Synthetic fixtures covered the update from `4cf9480`, rollback and recovery on a new database server.
+
 ### Inactive images and pending reviews in the local demo
 
 `35be7da`

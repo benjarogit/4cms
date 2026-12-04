@@ -12,6 +12,8 @@ Already have a gallery? [Preview file changes and rehearse recovery](UPDATING.md
 
 Use this route if you can change the web server document root. For an installed gallery choose **Review an existing gallery** instead and follow the [update guide](UPDATING.md). Back up files, media and the database and check that you can restore them before switching.
 
+Before uploading the original 4images 1.11 ZIP, the wizard checks PHP limits for both fresh installations and comparisons with existing galleries. If uploads are disabled or the limit is clearly too small, the wizard hides the upload form. The underlined link to the server archive preserves the language and installation route. If limits are unknown or leave little room for form fields, upload stays available with a higher contrast warning. The web server may impose a lower limit.
+
 1. Extract the suite privately. Keep the code read-only. Create `.local` with mode `0700` for the dedicated PHP account. Enable PHP sessions and ZIP. For uploads enable `file_uploads` and allow at least `2M` for uploads and `4M` for POST.
 2. Generate a key with `openssl rand -hex 32`. Store the 64 hex characters in a private file outside both web roots and the integration directory. Allow PHP to read it with mode `0600` or a dedicated group and `0640`. Set **FOURCMS_SETUP_KEY_FILE** to its absolute path for both steps.
 3. Temporarily serve only `dev/browser` over HTTPS. Keep the package and private directories inaccessible through other hosts and aliases. Open `/index.php` and choose **New gallery**. Upload the unchanged ZIP, place it privately at `.local/4images1.11.zip`, or use PHP cURL to fetch the pinned official GitHub revision. Arbitrary URLs are unsupported. Enter the key and confirm the backup notice.

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Installer upload limits and media checks · `c73c8e9`, `df090e9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/preflight-{run2,write1}-{84,85,86}.txt`, `preflight-browser{84,85,86}.txt`, `preflight-{visual,upload,cli,code-distribution,code-upgrade}.txt`
+
 - Inactive images and pending reviews in the local demo · `35be7da` · PHP 8.5.13 · `.local/evidence/demo-{installed,repeat,art,nav,distribution}.txt`
 
 - Images and pending reviews in the ACP category tree · `d71d181` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/tree-{run2,write1}-{84,85,86}.txt`, `tree-{browser,cross,cli,distribution,upgrade}.txt`

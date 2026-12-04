@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Uploadgrenzen und Medienprüfung im Installer
+
+Bei einer Neuinstallation und beim Vergleich mit einer bestehenden Galerie prüft der Assistent vor dem Upload, ob das Original-ZIP von 4images 1.11 in die PHP-Grenzen passt. Ist der Upload deaktiviert oder das Limit eindeutig zu klein, entfällt das Uploadformular. Der unterstrichene Link zum Archiv auf dem Server behält Sprache und Installationsweg bei. Bei knappem Platz für Formularfelder oder unbekannten Grenzen bleibt der Upload mit einem kontrastreicheren Hinweis verfügbar. Der Webserver kann die Anfrage zusätzlich begrenzen.
+
+Nach Eingabe des Einrichtungsschlüssels ersetzt **Medien und Server** den bisherigen Sammelhinweis zur Bildverarbeitung. Der Assistent zeigt den Uploadstatus, PHP-Grenzen, freien Speicher am Galerieverzeichnis und die GD-Unterstützung für JPEG, PNG, GIF und WebP. Er prüft die vier Medienordner einzeln und kennzeichnet fehlende Ordner, Verknüpfungen und fehlenden Schreibzugriff. Diese Hinweise blockieren die Einrichtung nicht. Da die Prüfung keine Testdateien anlegt, kontrolliere bei Problemen auch Zugriffsrechte, Quoten, separate Laufwerke und die erlaubten Dateitypen der Galerie.
+
+Bestehende Galerien benötigen keine Datenbankänderung. Erstelle vor der Aktualisierung ein Backup und prüfe den Dateivergleich. Die Suite erkennt beide bisherigen Einrichtungsdateien anhand ihrer Prüfsummen. Die Rechteprüfung vor Veröffentlichung bleibt offen.
+
+Die Einrichtung lief unter PHP 8.4.28, 8.5.13 und 8.6.0 mit schreibgeschütztem und beschreibbarem Galerieverzeichnis. Die Tests erfassten beide Installationswege, Uploadgrenzen, fehlende Funktionen, Ordnerzustände und die Freischaltung. In Chromium und Firefox wurden die Medienanzeige und der Wechsel zum Serverarchiv auf Deutsch und Englisch im hellen und dunklen Modus bei 320, 749 und 1440 Pixeln geprüft. Das Testpaket zu `df090e9` war bytegenau reproduzierbar. Die Aktualisierung von `4cf9480`, das Zurücksetzen und die Wiederherstellung auf einem neuen Datenbankserver wurden mit Testdaten geprüft.
+
 ### Inaktive Bilder und offene Freigaben in der lokalen Demo
 
 `35be7da`

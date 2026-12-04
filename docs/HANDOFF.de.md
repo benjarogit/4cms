@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Uploadgrenzen und Medienprüfung im Installer · `c73c8e9`, `df090e9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/preflight-{run2,write1}-{84,85,86}.txt`, `preflight-browser{84,85,86}.txt`, `preflight-{visual,upload,cli,code-distribution,code-upgrade}.txt`
+
+Die Einrichtung lief unter PHP 8.4.28, 8.5.13 und 8.6.0 mit schreibgeschütztem und beschreibbarem Galerieverzeichnis. Die Tests erfassten beide Installationswege, Uploadgrenzen, fehlende Funktionen, Ordnerzustände und die Freischaltung. In Chromium und Firefox wurden die Medienanzeige und der Wechsel zum Serverarchiv auf Deutsch und Englisch im hellen und dunklen Modus bei 320, 749 und 1440 Pixeln geprüft.
+
+Das Testpaket zu `df090e9` war bytegenau reproduzierbar. Die Aktualisierung von `4cf9480`, das Zurücksetzen und die Wiederherstellung auf einem neuen Datenbankserver wurden mit Testdaten geprüft. Bestehende Galerien benötigen keine Datenbankänderung. Erstelle vor der Aktualisierung ein Backup und prüfe den Dateivergleich. Die Suite erkennt beide bisherigen Einrichtungsdateien anhand ihrer Prüfsummen. Die Rechteprüfung vor Veröffentlichung bleibt offen.
+
 Inaktive Bilder und offene Freigaben in der lokalen Demo · `35be7da` · PHP 8.5.13 · `.local/evidence/demo-{installed,repeat,art,nav,distribution}.txt`
 
 Mit `python3 -B dev/demo_review.py` den Bestand prüfen, mit `--apply` anlegen und mit `python3 -B dev/tests/demo_review_examples.py --installed` beide Ansichten prüfen. Die öffentliche Navigation blieb im Chromium-Test erhalten. Freigeben und Ablehnen wurden für den unveränderten PHP-Code zuvor in beschreibbaren Testinstallationen unter PHP 8.4.28, 8.5.13 und 8.6.0 geprüft. Siehe `.local/evidence/tree-write1-{84,85,86}.txt`.

@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Installer upload limits and media checks · `c73c8e9`, `df090e9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/preflight-{run2,write1}-{84,85,86}.txt`, `preflight-browser{84,85,86}.txt`, `preflight-{visual,upload,cli,code-distribution,code-upgrade}.txt`
+
+Setup passed on PHP 8.4.28, 8.5.13 and 8.6.0 with read-only and writable gallery directories. Tests covered both installation routes, upload limits, missing functions, directory states and unlock. Chromium and Firefox checks covered the media panel and the switch to the server archive in English and German, in light and dark modes at 320, 749 and 1440 pixels.
+
+The rehearsal package for `df090e9` was byte-for-byte reproducible. Synthetic fixtures covered the update from `4cf9480`, rollback and recovery on a new database server. Existing galleries need no database change. Back up and review the file comparison before updating. The suite recognises the two previous setup files by digest. Distribution rights review remains open.
+
 Inactive images and pending reviews in the local demo · `35be7da` · PHP 8.5.13 · `.local/evidence/demo-{installed,repeat,art,nav,distribution}.txt`
 
 Preview with `python3 -B dev/demo_review.py`, add with `--apply` and verify both views with `python3 -B dev/tests/demo_review_examples.py --installed`. Public navigation passed in Chromium. Earlier writable fixtures exercised approval and rejection on the unchanged PHP code under PHP 8.4.28, 8.5.13 and 8.6.0. See `.local/evidence/tree-write1-{84,85,86}.txt`.
