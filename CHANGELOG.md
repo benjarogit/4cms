@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### A separate statistics panel in the image editor
+
+Visibility and comments have their own fields. Hits, downloads, rating and votes are grouped in a collapsed Statistics and rating panel. The panel shows when all four values are selected for saving, even after it is closed. A statistics error opens the panel and adds feedback at the affected field. Submitted statistics stay visible after a valid opt-in. The rating field explains the public gallery scale.
+
+After backup, update the image editor view and stylesheet together. The existing permission check, explicit save selection and revision check still govern counter changes. The browser test checks the panel using the keyboard and without JavaScript. The HTTP fixture exercises invalid values, ordinary metadata saves and stale statistics.
+
 ### Comparable ratings in the public gallery
 
 Public cards and featured previews show a rating only when a vote exists and the value fits the gallery scale. The media detail explains when a rating is unavailable and still gives the number of votes. The ratings ranking compares valid averages, and the votes ranking continues to count the votes already cast. A scope without comparable ratings has its own message.

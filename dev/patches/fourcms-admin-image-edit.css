@@ -68,6 +68,60 @@
     padding-inline-end: 2rem;
 }
 
+.fourcms-image-edit-counters > summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    min-height: 3.25rem;
+    list-style: none;
+    cursor: pointer;
+    border-radius: var(--tblr-border-radius);
+}
+
+.fourcms-image-edit-counters > summary::-webkit-details-marker {
+    display: none;
+}
+
+.fourcms-image-edit-counters > summary::after {
+    content: "";
+    flex: none;
+    width: .55rem;
+    height: .55rem;
+    margin-inline-start: auto;
+    border-inline-end: 2px solid;
+    border-block-end: 2px solid;
+    transform: rotate(45deg);
+}
+
+.fourcms-image-edit-counters[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+.fourcms-image-edit-counters:not([open]) > summary {
+    border-block-end: 0;
+}
+
+.fourcms-image-edit-counters > summary:is(:hover, :focus-visible) {
+    background: var(--fourcms-acp-hover);
+}
+
+.fourcms-image-edit-counters .fourcms-image-edit-counters-state {
+    display: none;
+    white-space: normal;
+    background: var(--fourcms-acp-action);
+    color: var(--fourcms-acp-action-ink);
+}
+
+.fourcms-image-edit-counters:has([name="update_counters"]:checked) .fourcms-image-edit-counters-state {
+    display: inline-flex;
+}
+
+@media (min-width: 34rem) {
+    .fourcms-image-edit .fourcms-image-edit-counters .fourcms-image-edit-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .fourcms-image-edit .fourcms-image-edit-media {
     display: grid;
     gap: .75rem;
@@ -147,7 +201,7 @@
     white-space: normal;
 }
 
-.fourcms-image-edit :is(a, button, input, select, textarea):focus-visible {
+.fourcms-image-edit :is(a, button, input, select, textarea, summary):focus-visible {
     outline: 2px solid var(--tblr-primary);
     outline-offset: 3px;
 }

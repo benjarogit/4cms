@@ -2904,6 +2904,11 @@ def check_published_image_edit(request, query, site, web, read_only):
         return {"__csrf": token, "revision": revision, "image_id": path.rsplit("=", 1)[-1]}
 
     form = inputs()
+    _, default_editor, _ = request(edit)
+    require('<details class="card fourcms-image-edit-counters">' in default_editor
+            and 'name="update_counters" value="1" checked' not in default_editor
+            and 'The gallery displays values from 0 to 5 when votes exist.' in default_editor,
+            "The image editor did not start with manual statistics collapsed and unselected.")
     title = 'Mosaic "after" \\ Nord'
     require(request(update + "&image_id=1911")[0] == 405 and request(update, {"image_id": "1911"})[0] == 403,
             "Image edit accepted GET or a missing form token.")
@@ -2920,12 +2925,20 @@ def check_published_image_edit(request, query, site, web, read_only):
     query("UPDATE fixture_images SET image_hits=image_hits+1 WHERE image_id=1911;")
     require(request(update, form | {"update_counters": "1", "image_hits": "48"})[0] == 409,
             "An explicit counter change could overwrite a more recent count.")
-    require(request(update, form | {"update_counters": " 1 ", "image_hits": "48"})[0] == 422,
-            "An invalid counter option was normalized into an explicit change.")
+    status, invalid_gate, _ = request(update, form | {"update_counters": " 1 ", "image_hits": "48"})
+    require(status == 422 and '<details class="card fourcms-image-edit-counters" open>' in invalid_gate
+            and 'aria-describedby="image-edit-counters-hint image-edit-counters-error" aria-invalid="true"' in invalid_gate
+            and 'name="update_counters" value="1" checked' not in invalid_gate,
+            "An invalid counter option was accepted or its field-level error was hidden.")
     require(request(update, form | {"image_description": "Updated while receiving views", "image_hits": "500"})[0] == 302
             and query("SELECT image_hits FROM fixture_images WHERE image_id=1911;") == "41",
             "A metadata-only edit was blocked by or overwrote a newer view count.")
     form = inputs()
+    status, invalid_rating, _ = request(update, form | {"update_counters": "1", "image_rating": "5.555"})
+    require(status == 422 and '<details class="card fourcms-image-edit-counters" open>' in invalid_rating
+            and 'name="update_counters" value="1" checked' in invalid_rating
+            and 'name="image_rating" value="5.555"' in invalid_rating and 'id="image-edit-image_rating-error"' in invalid_rating,
+            "A rejected rating did not reopen the statistics panel with the submitted value.")
     status, _, location = request(update, form | {"image_name": title, "update_counters": "1", "image_rating": "8.50", "image_downloads": "29",
                                                 "image_hits": "48", "image_active": "0", "image_allow_comments": "0",
                                                 "old_cat_id": "1", "old_file_name": "ignored.png"}, header="location")

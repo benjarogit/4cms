@@ -110,6 +110,7 @@ In the supplied screenshot of AnkerGames’ home page, slide selection, progress
 - WoltLab ACP, Content → Media (`/acp/index.php?media-list/`). Upload is a page action. Filter opens a dialog with paired bounds. The local list was empty, so populated WoltLab rows and their actions remain unverified.
 - 4cms ACP, Edit images (`/admin/images.php?action=modifyimages`). Edit and deletion review use individual icons beside the record in list view and on the thumbnail in grid view. Hover or focus reveals the controls on wide fine-pointer screens. On touch and narrow layouts they are visible directly. File names expand under the metadata. Pair related bounds while preserving strict greater/less semantics. The native disclosure retains context without scripts.
 - Ratings stay with the image information in both layouts, including cards with no preview. This follows the observed CrozzTube row grouping. The filter arrangement based on the observed WoltLab media view stays available for sorting and narrowing results. Rated, unrated and out-of-scale states are visible in 4cms.
+- Image editor, Statistics and rating. The CrozzTube media list groups status and actions per item. The observed WoltLab category edit uses separate groups for distinct settings. The 4cms image editor keeps visibility and comments together and gives the occasional statistics change its own disclosure. The selected state remains visible when closed, and field errors reopen it. A direct comparison of this statistics panel with the reference editors remains open.
 - Verify the application, administration route and visible state before comparing any capture. A previously inspected public CrozzTube image is excluded from this comparison. The local browser test checks the 4cms origin, administration path and search form before saving a named capture.
 
 - **Administration.** Compare the corresponding workflows in both CrozzTube administration and WoltLab ACP. Check where the task starts, which controls stay visible, how related records are selected and where focus returns after saving or cancelling.
@@ -371,16 +372,16 @@ admin/settings.php
 = templates/default_960px/
   bbcode.html exif_bit.html iptc_bit.html member.html member_deletecomment.html
   member_deleteimage.html member_editcomment.html member_editimage.html postcard_create.html
-  postcard_preview.html postcard_send.html random_cat_image.html register.html rss.xml rss_item.xml
-  style.css user_logininfo.html
+  postcard_preview.html postcard_send.html register.html rss.xml rss_item.xml style.css
+  user_logininfo.html
 
 ~ templates/default_960px/
   categories.html category_bit.html category_dropdown_form.html comment_bit.html comment_form.html
   details.html error.html footer.html header.html home.html lightbox.html member_editprofile.html
   member_lostpassword.html member_mailform.html member_profile.html member_uploadform.html
-  random_image.html rate_form.html register_form.html register_signup.html search.html
-  search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html user_loginform.html
-  whos_online.html
+  random_cat_image.html random_image.html rate_form.html register_form.html register_signup.html
+  search.html search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html
+  user_loginform.html whos_online.html
 
 = templates/default_960px/media/
   gif.html jpg.html mid.html mp3.html pdf.html png.html ppt.html ra.html rm.html swf.html zip.html

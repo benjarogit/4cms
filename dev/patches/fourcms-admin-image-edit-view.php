@@ -11,7 +11,10 @@ function fourcmsImageEditViewCopy(): array
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
             'change_counters' => 'Zähler und Bewertung beim Speichern ändern',
-            'details' => 'Bilddaten', 'visibility' => 'Sichtbarkeit und Zähler', 'additional' => 'Zusätzliche Felder',
+            'details' => 'Bilddaten', 'visibility' => 'Sichtbarkeit und Kommentare', 'additional' => 'Zusätzliche Felder',
+            'statistics' => 'Statistik und Bewertung', 'statistics_pending' => 'Zum Speichern ausgewählt',
+            'statistics_hint' => 'Aktiviere diese Option, um alle vier Werte zu übernehmen.',
+            'rating_hint' => 'Die Galerie zeigt Werte von 0 bis %d an, sobald Stimmen vorliegen.',
             'files' => 'Dateien', 'current' => 'Aktuelle Datei', 'replacement' => 'Datei ersetzen',
             'reference' => 'Dateiverweis', 'reference_hint' => 'Alternativ zum Hochladen einer Ersatzdatei.',
             'keywords_hint' => 'Trenne Schlüsselwörter durch Kommas.',
@@ -21,7 +24,10 @@ function fourcmsImageEditViewCopy(): array
         ],
         'spanish' => [
             'change_counters' => 'Cambiar los contadores y la valoración al guardar',
-            'details' => 'Datos de la imagen', 'visibility' => 'Visibilidad y contadores', 'additional' => 'Campos adicionales',
+            'details' => 'Datos de la imagen', 'visibility' => 'Visibilidad y comentarios', 'additional' => 'Campos adicionales',
+            'statistics' => 'Estadísticas y valoración', 'statistics_pending' => 'Seleccionado para guardar',
+            'statistics_hint' => 'Activa esta opción para guardar los cuatro valores.',
+            'rating_hint' => 'La galería muestra valores de 0 a %d cuando hay votos.',
             'files' => 'Archivos', 'current' => 'Archivo actual', 'replacement' => 'Reemplazar archivo',
             'reference' => 'Referencia a archivo', 'reference_hint' => 'Alternativa a subir un archivo de reemplazo.',
             'keywords_hint' => 'Separa las palabras clave con comas.',
@@ -31,7 +37,10 @@ function fourcmsImageEditViewCopy(): array
         ],
         default => [
             'change_counters' => 'Change counters and rating when saving',
-            'details' => 'Image details', 'visibility' => 'Visibility and counters', 'additional' => 'Additional fields',
+            'details' => 'Image details', 'visibility' => 'Visibility and comments', 'additional' => 'Additional fields',
+            'statistics' => 'Statistics and rating', 'statistics_pending' => 'Selected for saving',
+            'statistics_hint' => 'Enable this option to save all four values.',
+            'rating_hint' => 'The gallery displays values from 0 to %d when votes exist.',
             'files' => 'Files', 'current' => 'Current file', 'replacement' => 'Replace file',
             'reference' => 'File reference', 'reference_hint' => 'An alternative to uploading a replacement file.',
             'keywords_hint' => 'Separate keywords with commas.',
@@ -122,6 +131,11 @@ function fourcmsImageEditRender(
     $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
     $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
     $thumbError = $errors['delete_thumb_file'] ?? null;
+    $counterFields = ['image_hits' => 'field_hits', 'image_downloads' => 'field_downloads',
+        'image_rating' => 'field_rating', 'image_votes' => 'field_votes'];
+    $counterOptionError = $errors['update_counters'] ?? null;
+    $updateCounters = ($values['update_counters'] ?? '0') === '1';
+    $statisticsOpen = $updateCounters || $counterOptionError !== null || array_intersect_key($errors, $counterFields) !== [];
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">');
     ?>
     <div class="fourcms-image-edit">
@@ -175,17 +189,35 @@ function fourcmsImageEditRender(
                         fourcmsImageEditField('image_active', $copy['visible'], $values['image_active'], $errors, options: $yesNo);
                         fourcmsImageEditField('image_allow_comments', $lang['field_allow_comments'], $values['image_allow_comments'], $errors, options: $yesNo);
                         ?>
-                        <label class="form-check">
-                            <input class="form-check-input" type="checkbox" name="update_counters" value="1"<?= ($values['update_counters'] ?? '0') === '1' ? ' checked' : '' ?>>
-                            <span class="form-check-label"><?= $escape($copy['change_counters']) ?></span>
-                        </label>
-                        <?php
-                        foreach (['image_downloads' => 'field_downloads', 'image_votes' => 'field_votes', 'image_rating' => 'field_rating', 'image_hits' => 'field_hits'] as $field => $label) {
-                            fourcmsImageEditField($field, $lang[$label], $values[$field], $errors, $field === 'image_rating' ? 'decimal' : 'numeric');
-                        }
-                        ?>
                     </div>
                 </section>
+                <details class="card fourcms-image-edit-counters"<?= $statisticsOpen ? ' open' : '' ?>>
+                    <summary class="card-header">
+                        <span class="card-title"><?= $escape($copy['statistics']) ?></span>
+                        <span class="badge fourcms-image-edit-counters-state"><?= $escape($copy['statistics_pending']) ?></span>
+                    </summary>
+                    <div class="card-body fourcms-image-edit-fields">
+                        <div class="fourcms-image-edit-wide">
+                            <label class="form-check mb-0">
+                                <input class="form-check-input<?= $counterOptionError !== null ? ' is-invalid' : '' ?>"
+                                    type="checkbox" name="update_counters" value="1"<?= $updateCounters ? ' checked' : '' ?>
+                                    aria-describedby="image-edit-counters-hint<?= $counterOptionError !== null ? ' image-edit-counters-error' : '' ?>"<?= $counterOptionError !== null ? ' aria-invalid="true"' : '' ?>>
+                                <span class="form-check-label"><?= $escape($copy['change_counters']) ?></span>
+                            </label>
+                            <p class="form-hint mb-0" id="image-edit-counters-hint"><?= $escape($copy['statistics_hint']) ?></p>
+                            <?php if ($counterOptionError !== null): ?>
+                                <p class="invalid-feedback d-block mb-0" id="image-edit-counters-error"><?= $escape($counterOptionError) ?></p>
+                            <?php endif; ?>
+                        </div>
+                        <?php foreach ($counterFields as $field => $label): ?>
+                            <?php
+                            $isRating = $field === 'image_rating';
+                            fourcmsImageEditField($field, $lang[$label], $values[$field], $errors,
+                                $isRating ? 'decimal' : 'numeric', hint: $isRating ? sprintf($copy['rating_hint'], MAX_RATING) : '');
+                            ?>
+                        <?php endforeach; ?>
+                    </div>
+                </details>
                 <?php if ($additional !== []): ?>
                     <section class="card" aria-labelledby="image-edit-additional">
                         <div class="card-header">

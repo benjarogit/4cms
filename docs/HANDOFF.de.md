@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Statistikbereich in der Bildbearbeitung
+
+Die Auswahlfelder für Sichtbarkeit und Kommentare sind direkt sichtbar. Die Statistik beginnt eingeklappt und erfordert die bisherige ausdrückliche Auswahl. Die Zusammenfassung zeigt an, wenn alle vier Werte zum Speichern ausgewählt sind. Fehler im Statistikbereich öffnen den Abschnitt mit zugeordneten Hinweisen erneut. War die Speicherauswahl gültig, bleiben die eingegebenen Werte sichtbar. Das Bewertungsfeld erklärt den öffentlichen Wertebereich. Der lokale Browsertest klappt den Bereich auf und zu und prüft die Formulardaten, ohne Änderungen an der Demo zu speichern.
+
+Die Prüfung der Bildbearbeitung bestand unter PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Anwendungsverzeichnis und unter PHP 8.5.13 mit schreibbarem Anwendungsverzeichnis. Lokale Nachweise · `.local/evidence/acp-image-statistics-*`. Screenreader und echte Touchgeräte bleiben offen.
+
 Bewertungsskala der öffentlichen Galerie
 
 Vorschauen zeigen den Durchschnitt, sobald Stimmen vorliegen und der Wert zur Galerieskala passt. Die Detailseite zeigt auch bei nicht verfügbarer Bewertung die Stimmenzahl. Die Bewertungsrangliste verwendet vergleichbare Werte. Die Stimmenrangliste zählt unabhängig vom Durchschnitt. Bei fehlenden vergleichbaren Bewertungen erklärt ein Hinweis den Grund. Gespeicherte Ausreißer bleiben in der Verwaltung sichtbar. Gemeinsame Bildausgabe, Galeriekontext, Ranglisten und Vorlagen zusammen aktualisieren.

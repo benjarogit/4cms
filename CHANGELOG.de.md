@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eigener Statistikbereich in der Bildbearbeitung
+
+Sichtbarkeit und Kommentare haben einen eigenen Bereich. Aufrufe, Downloads, Bewertung und Stimmen stehen im zunächst eingeklappten Abschnitt „Statistik und Bewertung“. Ein Hinweis zeigt auch nach dem Zuklappen an, dass alle vier Werte zum Speichern ausgewählt sind. Bei einem Fehler im Statistikbereich öffnet sich der Abschnitt mit einem Hinweis am betroffenen Feld. War die Speicherauswahl gültig, bleiben die eingegebenen Statistikwerte sichtbar. Das Bewertungsfeld erklärt die Skala der öffentlichen Galerie.
+
+Nach einer Sicherung die Ansicht und das Stylesheet der Bildbearbeitung gemeinsam aktualisieren. Berechtigungen, ausdrückliche Auswahl zum Speichern und Revisionsprüfung regeln weiterhin Änderungen an den Zählern. Der Browsertest prüft den Abschnitt per Tastatur und ohne JavaScript. Die HTTP-Prüfung deckt ungültige Werte, Änderungen an den Bilddaten und veraltete Statistikwerte ab.
+
 ### Vergleichbare Bewertungen in der öffentlichen Galerie
 
 Bildkarten und hervorgehobene Vorschauen zeigen eine Bewertung, sobald Stimmen vorliegen und der Wert zur Galerieskala passt. Die Mediendetailseite erklärt, wenn eine Bewertung nicht verfügbar ist, und nennt weiterhin die Stimmenzahl. Die Bewertungsrangliste vergleicht gültige Durchschnitte. Die Rangliste nach Stimmen zählt weiterhin alle abgegebenen Stimmen. Eine Auswahl ohne vergleichbare Bewertungen hat einen eigenen Hinweis.

@@ -110,6 +110,7 @@ Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl
 - WoltLab-ACP, Inhalt → Medien (`/acp/index.php?media-list/`). Hochladen ist eine Seitenaktion. Der Filter öffnet einen Dialog mit paarweise angeordneten Grenzwerten. Die lokale Liste war leer. Befüllte WoltLab-Zeilen und ihre Aktionen bleiben ungeprüft.
 - 4cms-ACP, Bilder bearbeiten (`/admin/images.php?action=modifyimages`). Stift und Papierkorb führen direkt zu Bearbeitung und Löschprüfung. In der Rasteransicht liegen beide am Vorschaubild. Auf breiten Ansichten mit genauem Zeiger erscheinen die Aktionen bei Maus oder Tastaturfokus. Auf schmalen Ansichten und Touchgeräten sind sie direkt sichtbar. Dateinamen lassen sich unter den Bildangaben aufklappen. Zusammengehörige Grenzwerte stehen paarweise und behalten die strikte Größer- und Kleiner-Bedingung. Die native Aufklappfunktion erhält den Kontext auch ohne Skripte.
 - Bewertungen stehen in Liste und Raster bei den Bildangaben, auch ohne Vorschau. Das folgt der beobachteten Gruppierung pro Eintrag im CrozzTube-ACP. Die an der betrachteten WoltLab-Medienliste orientierte Filteranordnung bleibt zum Sortieren und Eingrenzen verfügbar. Bewertete, unbewertete und außerhalb der Skala liegende Werte sind in 4cms erkennbar.
+- Bildbearbeitung, Statistik und Bewertung. Die betrachtete CrozzTube-Medienliste gruppiert Status und Aktionen je Eintrag. Der betrachtete WoltLab-Kategorieeditor verwendet getrennte Bereiche für unterschiedliche Einstellungen. 4cms hält Sichtbarkeit und Kommentare zusammen und bietet für gelegentliche Statistikänderungen einen aufklappbaren Abschnitt. Die Auswahl bleibt zugeklappt sichtbar. Feldfehler öffnen ihn erneut. Ein direkter Vergleich dieses Statistikbereichs mit den Referenzeditoren steht noch aus.
 - Vor jedem Vergleich Anwendung, Verwaltungspfad und sichtbaren Zustand prüfen. Eine zuvor betrachtete Aufnahme der öffentlichen CrozzTube-Seite ist für diesen Vergleich ausgeschlossen. Der lokale Browsertest prüft vor jeder benannten Aufnahme die 4cms-Adresse, den Verwaltungspfad und das Suchformular.
 
 - **Verwaltung.** Die entsprechenden Abläufe in der CrozzTube-Verwaltung und im WoltLab-ACP vergleichen. Einstieg, dauerhaft sichtbare Aktionen, Auswahl verwandter Einträge und Fokus nach dem Speichern oder Abbrechen prüfen.
@@ -371,16 +372,16 @@ admin/settings.php
 = templates/default_960px/
   bbcode.html exif_bit.html iptc_bit.html member.html member_deletecomment.html
   member_deleteimage.html member_editcomment.html member_editimage.html postcard_create.html
-  postcard_preview.html postcard_send.html random_cat_image.html register.html rss.xml rss_item.xml
-  style.css user_logininfo.html
+  postcard_preview.html postcard_send.html register.html rss.xml rss_item.xml style.css
+  user_logininfo.html
 
 ~ templates/default_960px/
   categories.html category_bit.html category_dropdown_form.html comment_bit.html comment_form.html
   details.html error.html footer.html header.html home.html lightbox.html member_editprofile.html
   member_lostpassword.html member_mailform.html member_profile.html member_uploadform.html
-  random_image.html rate_form.html register_form.html register_signup.html search.html
-  search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html user_loginform.html
-  whos_online.html
+  random_cat_image.html random_image.html rate_form.html register_form.html register_signup.html
+  search.html search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html
+  user_loginform.html whos_online.html
 
 = templates/default_960px/media/
   gif.html jpg.html mid.html mp3.html pdf.html png.html ppt.html ra.html rm.html swf.html zip.html

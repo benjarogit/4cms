@@ -142,6 +142,37 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
             const radio = find('[name=images_layout]:checked');
             assert(await radio.evaluate(el => getComputedStyle(el).opacity === "1" && el.offsetWidth >= 16));
             assert.equal(await opacity(), "1");
+            await page.emulateMedia({ forcedColors: "none" });
+        }
+        await page.goto(url);
+        await edit.focus();
+        await edit.press("Enter");
+        const statistics = find(".fourcms-image-edit-counters");
+        const summary = statistics.locator("summary");
+        const checkbox = statistics.locator('[name="update_counters"]');
+        const state = statistics.locator(".fourcms-image-edit-counters-state");
+        const rawRating = statistics.locator('[name="image_rating"]');
+        const visibility = find('[aria-labelledby="image-edit-visibility"]');
+        assert(await visibility.locator('[name="image_active"]').isVisible());
+        assert(await visibility.locator('[name="image_allow_comments"]').isVisible());
+        assert(await rawRating.isHidden());
+        assert(await state.isHidden());
+        await summary.press("Enter");
+        assert(await rawRating.isVisible() && await checkbox.isVisible());
+        await checkbox.press("Space");
+        assert(await checkbox.isChecked() && await state.isVisible());
+        await summary.press("Enter");
+        assert(await rawRating.isHidden() && await state.isVisible());
+        assert.equal(await checkbox.evaluate(field => new FormData(field.form).get(field.name)), "1");
+        await summary.press("Space");
+        assert(await rawRating.isVisible() && await checkbox.isChecked());
+        await checkbox.press("Space");
+        assert(await state.isHidden());
+        assert.equal(await checkbox.evaluate(field => new FormData(field.form).has(field.name)), false);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (process.env.ACP_SCREENSHOTS) {
+            await statistics.evaluate(element => element.scrollIntoView({block: "center", behavior: "instant"}));
+            await page.screenshot({path: process.env.ACP_SCREENSHOTS + "/4cms-acp-statistics-" + engine + width + ".png"});
         }
         console.log(engine, width, lang, javaScriptEnabled ? "enhanced" : "native", hasTouch ? "touch emulation" : "pointer", "passed");
     } finally {

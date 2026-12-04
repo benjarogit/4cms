@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Image editor statistics panel
+
+The visibility and comment selectors stay directly visible. Manual statistics start collapsed and require the existing opt-in. The summary shows when the four values are selected for saving. Errors in the statistics panel reopen it and link the field feedback. A valid opt-in keeps the submitted values visible. The public rating range is described at the rating field. The local browser test opens, closes and inspects the form payload without submitting a live change.
+
+The image-edit fixtures passed on PHP 8.4.28 and 8.6.0 with a read-only application root and on PHP 8.5.13 with a writable application root. Local evidence · `.local/evidence/acp-image-statistics-*`. Screen readers and physical touch devices remain open.
+
 Public gallery rating scale
 
 Previews show an average when a vote exists and the value fits the gallery scale. The detail page shows vote counts even when a score is unavailable. The rating ranking uses comparable values, while votes count independently of the average. The empty rating state gives a reason. Any stored outlier remains available to the administration. Update the shared renderer, context, ranking and templates together.
