@@ -2,6 +2,8 @@
 
 [Deutsch](INVENTORY.de.md)
 
+[Page, action and component inventory](SURFACES.md)
+
 The archive baseline contains 76 PHP files. The implementation and risk observations below come from static inspection. Runtime evidence is tracked in [project status](PROJECT-STATUS.md).
 
 | Area and source | Observed behavior and state | Modernization and regression coverage |

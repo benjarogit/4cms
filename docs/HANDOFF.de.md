@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+[Prüfverzeichnis für Seiten, Aktionen und Komponenten](SURFACES.de.md)
+
+Das neue Verzeichnis erfasst 14 öffentliche Einstiege, den Galerie-Installer und 22 Verwaltungseinstiege einschließlich vier Wartungsplugins. Der Archivassistent wird separat geführt. Die Prüfung gleicht die Quellliste in beiden Sprachen mit dem verifizierten Original, den Patchdateien und der integrierten Galerie ab. Sie macht fehlende Einträge sichtbar und benennt offene Prüfungen für Medienvorlagen, Nebenansichten und Zustände. Die Zuordnung benannter Aktionen ist statisch und ersetzt keine Prüfung im Browser. Keine Änderung an Installation oder Datenbank.
+
 Uploadgrenzen und Medienprüfung im Installer · `c73c8e9`, `df090e9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/preflight-{run2,write1}-{84,85,86}.txt`, `preflight-browser{84,85,86}.txt`, `preflight-{visual,upload,cli,code-distribution,code-upgrade}.txt`
 
 Die Einrichtung lief unter PHP 8.4.28, 8.5.13 und 8.6.0 mit schreibgeschütztem und beschreibbarem Galerieverzeichnis. Die Tests erfassten beide Installationswege, Uploadgrenzen, fehlende Funktionen, Ordnerzustände und die Freischaltung. In Chromium und Firefox wurden die Medienanzeige und der Wechsel zum Serverarchiv auf Deutsch und Englisch im hellen und dunklen Modus bei 320, 749 und 1440 Pixeln geprüft.

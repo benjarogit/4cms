@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Prüfverzeichnis für Seiten, Aktionen und Komponenten
+
+Das neue Verzeichnis erfasst 14 öffentliche Einstiege, den Galerie-Installer und 22 Verwaltungseinstiege einschließlich vier Wartungsplugins. Der Archivassistent wird separat geführt. Die Prüfung gleicht die Quellliste in beiden Sprachen mit dem verifizierten Original, den Patchdateien und der integrierten Galerie ab. Sie macht fehlende Einträge sichtbar und benennt offene Prüfungen für Medienvorlagen, Nebenansichten und Zustände. Die Zuordnung benannter Aktionen ist statisch und ersetzt keine Prüfung im Browser. Keine Änderung an Installation oder Datenbank.
+
+`python3 -B dev/tests/surface_inventory.py` · `docs/SURFACES.de.md`
+
 ### Uploadgrenzen und Medienprüfung im Installer
 
 Bei einer Neuinstallation und beim Vergleich mit einer bestehenden Galerie prüft der Assistent vor dem Upload, ob das Original-ZIP von 4images 1.11 in die PHP-Grenzen passt. Ist der Upload deaktiviert oder das Limit eindeutig zu klein, entfällt das Uploadformular. Der unterstrichene Link zum Archiv auf dem Server behält Sprache und Installationsweg bei. Bei knappem Platz für Formularfelder oder unbekannten Grenzen bleibt der Upload mit einem kontrastreicheren Hinweis verfügbar. Der Webserver kann die Anfrage zusätzlich begrenzen.

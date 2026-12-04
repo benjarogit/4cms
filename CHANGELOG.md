@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Page, action and component inventory
+
+The register covers 14 public entry points, gallery setup and 22 administration entries including four maintenance plugins. It lists the archive wizard separately. The check compares both language versions with the verified original, patch files and integrated gallery. It flags omissions and identifies outstanding checks for media templates, secondary screens and component states. Named action matching is static. Browser verification remains separate. No installation or database change is required.
+
+`python3 -B dev/tests/surface_inventory.py` · `docs/SURFACES.md`
+
 ### Installer upload limits and media checks
 
 Before uploading the original 4images 1.11 ZIP, the wizard checks PHP limits for both fresh installations and comparisons with existing galleries. If uploads are disabled or the limit is clearly too small, the wizard hides the upload form. The underlined link to the server archive preserves the language and installation route. If limits are unknown or leave little room for form fields, upload stays available with a higher contrast warning. The web server may impose a lower limit.

@@ -1,0 +1,271 @@
+# Seiten, Aktionen und Komponenten von 4cms
+
+[English](SURFACES.md) · [Funktionsumfang des Originals](INVENTORY.de.md) · [Laufzeitnachweise](PROJECT-STATUS.de.md)
+
+Dieses Verzeichnis hilft bei Planung und Prüfung von Änderungen an der integrierten Anwendung. Jede Zeile der Quellliste benennt einen Prüfgegenstand. Eine vorhandene Datei, eine geänderte Prüfsumme und ein erfolgreicher HTTP-Test belegen jeweils unterschiedliche Dinge. Die Bedienqualität einer Seite bleibt gesondert zu prüfen.
+
+## Was zu prüfen ist
+
+Die integrierte Anwendung enthält 14 öffentliche Einstiegsdateien, einen Galerie-Installer und 22 Einstiege in die Administration einschließlich der vier mitgelieferten Wartungsplugins. Der Archivassistent läuft separat aus dem Checkout oder Paket. Eine Seite mit mehreren Aufgaben zählt hier einmal. Jede Aufgabe und ihre Zwischenzustände sind einzeln zu prüfen.
+
+### Öffentliche Galerie
+
+- **Navigation und Entdecken.** Kopf- und Fußbereich, aufklappbare Suche, Albumbaum, Kontofunktionen und Darstellungswahl durch die gesamte Galerie verfolgen. Auf `index.php` ohne sichtbare Medien beginnen, dann mit einem Eintrag und einer gemischten Sammlung prüfen. Hervorgehobene Inhalte, beliebte und neue Medien, Kategorievorschauen, Anzeigeoptionen und Online-Liste einbeziehen. Die Zielseiten aller Links prüfen. Quellen sind die Vorlagen für Kopfbereich und Startseite, das Galerieskript und `includes/page_header.php`.
+- **Alben, Suche und Ranglisten.** In `categories.php` mindestens drei Ebenen durchlaufen und über den Navigationspfad zurückkehren. Eine Oberkategorie mit ausschließlich untergeordneten Alben, eine leere Unterkategorie und ein gesperrtes Nachbaralbum einbeziehen. In `search.php` Schnellsuche, erweiterte Suche, geänderte Kriterien, fehlende Treffer und Seitenwechsel prüfen. In `top.php` zwischen Aufrufen, Bewertung, Stimmen und Downloads wechseln. Filter, Seitengröße und Position beim Ansichtswechsel erhalten.
+- **Mediendetails und Sammlungen.** In `details.php` Medien, Beschreibung, EXIF/IPTC, benachbarte Einträge, Kommentare, Bewertung und erlaubte Aktionen prüfen. Gespeicherten Einträgen zu `lightbox.php` folgen, einzelne entfernen und die leere Sammlung prüfen. Einzel- und ZIP-Downloads in `download.php` testen. Gemeinsame Aktionen liegen auch in `includes/page_header.php`. Bild- und Kommentarfeeds in `rss.php` sowie Prüfzeichen in `captcha.php` im jeweiligen Ausgabeformat kontrollieren.
+- **Konten und Beiträge.** Anmeldung, Rücksprung, Abmeldung, Registrierung und Aktivierung über `login.php`, `logout.php` und `register.php` verfolgen. Bei `member.php` öffentliches Profil und Kontakt, eigenes Profil, Passwortwiederherstellung, Upload, Beitragsbearbeitung, Löschbestätigungen und Ergebnisse einzeln prüfen. Moderation, Eingabefehler und Abbruch einbeziehen. In `postcards.php` Entwurf, Vorschau, Korrektur, Versand, Bestätigung, Empfang und Ablauf prüfen. Zugehörige Mailvorlagen separat kontrollieren.
+
+### Administration
+
+- **Einstieg und gemeinsame Bedienung.** Abgemeldet auf `admin/index.php` beginnen. Anmeldung, Direktlinks, Kontoaktionen, aktive Position, kompakte Navigation und Rückkehr zur Galerie prüfen. Gemeinsame Quellen unter `admin/` sind `admin_global.php`, `admin_functions.php`, `fourcms-admin-shell.php`, das ACP-Stylesheet und das Skript. In `home.php` leere und gefüllte Übersichten, Ranglisten, Links und offene Aufgaben vergleichen.
+- **Alben und Medien.** Hierarchie, Reihenfolge, Rechte und Löschfolgen in `categories.php` prüfen. In `images.php` von der Liste über Suche und Auswahl bis zum Anlegen, Bearbeiten und Entfernen gehen. Importvorschau und klassischen Import in `checkimages.php` vergleichen. Fortschritt, Duplikate, Teilfehler, Ergebnisse, Vorschaubilder und Größenänderungen prüfen. Das Fortschrittsfenster hat mit `progress.php` ein eigenes Dokument.
+- **Moderation und Personen.** In `validateimages.php` ausstehende Medien, Korrekturen, Freigabe, Ablehnung und gemischte Stapelergebnisse prüfen. In `comments.php` filtern, bearbeiten und entfernen. In `users.php` und `usergroups.php` Aktivierung, Bearbeitung, Mitgliedschaften, Rechte und Eigentumsübertragung beim Löschen prüfen. Empfängerauswahl und Versandmeldung in `email.php` einbeziehen. Bedingt eingeblendete Menüpunkte mit der jeweiligen Kontoanbindung prüfen.
+- **Konfiguration.** Alle sieben Bereiche und 62 deklarierten Felder unten einbeziehen. Auffindbarkeit, Abhängigkeiten, Validierung, erhaltene Eingaben und Rückkehr nach dem Speichern prüfen. Vorlagenübersicht, Quellansicht, Bearbeitung und Vorschau in `templates.php` vergleichen. Schreibschutz und gleichzeitige Änderungen einbeziehen.
+- **Betrieb.** Umfang, Vorschau und Bestätigung der Statistikänderung, Backup-Auswahl, Download und Wiederherstellung, PHP-Informationen, Cache-Leerung, Dateiprüfung, Schlagwortmigration und Suchindexaufbau prüfen. Schreibvorgänge in isolierten Testbeständen und E-Mails mit lokalem Testempfänger prüfen. Lange Verarbeitung, leere Ergebnisse und Unterbrechungen einbeziehen.
+
+### Einrichtung und gemeinsame Zustände
+
+Beide Archivwege, Quellenwahl, Größenwarnungen, Konflikte und Vergleichsergebnis in `dev/browser/index.php` und `dev/browser-view.php` prüfen. In `install.php` Freischaltung, Voraussetzungen, Medienprüfung, Datenbank- und Administratorformular, Vorschau, Korrektur, Konfigurationsübergabe und Abschluss durchlaufen. Die vier ursprünglichen `update_*`-Skripte bleiben zur Herkunftsdokumentation in der Liste. Sie liegen außerhalb des unterstützten Installationswegs.
+
+Für jede interaktive Ansicht Route, Testbestand, Rolle, Sprache, Fenstergröße, Darstellung, Build, Erwartung und Ergebnis festhalten. Je nach Funktion Gast, Mitglied und Administrator einbeziehen. Deutsch, Englisch und vorhandene spanische Varianten, Tastaturfokus und Rückkehr, Zoom, reduzierte Bewegung, Touch, Bedienung ohne JavaScript, System/Hell/Dunkel sowie schmale bis breite Ansichten prüfen. Leere, einzelne und zahlreiche Einträge, lange Texte, fehlende Vorschau, verweigerten Zugriff, Fehler und Erfolg abdecken. Vertrauliche Host- und Kontodaten aus Bildschirmaufnahmen heraushalten. Vorhandene Prüfungen umfassen `dev/installer_smoke.py`, `dev/tests/browser_integration.py`, Galerienavigation und Darstellung, Kategorielayout, Einstellungssuche und Vorlagenvergleich. Vor Abschluss die tatsächlich geprüften Zustände festhalten.
+
+## Offene Punkte
+
+1. Die moderne Galerie zielt auf `default_960px`. Die beiden anderen Familien behalten die meisten ursprünglichen Ansichten. Eine Vorlage kann für einen alternativen Zweig erhalten bleiben, während der moderne Weg einen Ersatz nutzt. Vor Änderung oder Entfernung den aktiven Zweig prüfen.
+2. Alle 17 Medienvorlagen je Familie entsprechen dem Originalarchiv. Darstellung und Ersatzansicht für Bilder, Hoch- und Querformatvideos, Audio, Dokumente, Archive und ungeeignete Formate einzeln prüfen. Eine aufgeführte Endung sagt nichts über Decoder, Uploadregeln oder eine funktionierende Vorschau aus.
+3. Backup, Rundmail, PHP-Informationen, Fortschritt und mitgelieferte Wartungsskripte behalten ihre ursprünglichen Einstiegsdateien. Änderungen am gemeinsamen Rahmen können ihre Darstellung beeinflussen. Formulare, Tabellen, Meldungen, Fortschritt und Rückwege direkt prüfen.
+4. Hervorgehobene Galerieinhalte, ACP-Rahmen und Installer haben unterschiedliche Aufgaben. Gemeinsame Typografie, Abstände, Fokus und Aktionen durchgängig prüfen und die Navigation an der jeweiligen Aufgabe ausrichten. Dynamische Erweiterungen, fremde Vorlagen und installationsabhängige Rechte erfordern einen eigenen Durchlauf in der tatsächlichen Installation.
+
+## Quellliste erzeugen und lesen
+
+Im Checkout einen sauberen, nach [Integrationsanleitung](INTEGRATION.de.md) vorbereiteten Baum verwenden.
+
+```sh
+python3 -B dev/tests/surface_inventory.py /pfad/zu/4images1.11.zip --site .local/site
+```
+
+Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien mit Archiv und Patch-Prüfsummen ab und vergleicht den erzeugten Block mit beiden Dokumenten. Mit `--print` gibt sie den Vorschlag zur Prüfung aus und lässt Dateien unverändert. Bei Änderungen die betroffenen Abläufe prüfen, beide Beschreibungen aktualisieren und beide Blöcke ersetzen. Die Prüfung lädt keine Galeriekonfiguration, kontaktiert keine Datenbank und führt kein PHP der Website aus.
+
+- `+` bedeutet hinzugefügt, `~` geändert, `=` identisch zum Archiv. Pfade beziehen sich auf die integrierte Website mit Ausnahme des separaten Archivassistenten. Dort stehen Antwortzustände. Sonst sind es direkt benannte Aktionen. Ein Strich bedeutet, dass keine benannte Aktion erkannt wurde.
+- `↳` kennzeichnet weitere Quellen sowie gemeinsame oder historische Aktionszweige. `◇` nennt direkt angegebene Vorlagenverweise in den ausgewählten Quellen. Die Einstellungsliste enthält den deklarierten Eingabetyp. Die weiteren Gruppen umfassen PHP-Hilfsdateien, Vorlagen, Feeds, E-Mails, CSS und JS. Zusammengefasste Verzeichnisse haben dieselben Dateinamen und Änderungsklassen. Inhalte können sich je nach Sprache oder Darstellung unterscheiden.
+- Die Erfassung nutzt bekannte Vergleiche, Listen, Aktionszuordnungen und Menülinks. Dynamische Weiterleitungen, vorzeitige Rückgaben, Rechte, bedingte Vorlagen, Abfrageoptionen und reine JavaScript-Zustände brauchen eine Quell- und Browserprüfung. Verweise können inaktive Zweige enthalten. Die statische Prüfung belegt weder Erreichbarkeit noch Barrierefreiheit oder gestalterische Abnahme.
+
+<!-- surface-inventory -->
+```text
++ dev/browser/index.php  access choose configure confirm download failed form invalid occupied preview ready requirements size
+
+= admin/backup.php  deletebackup downloadbackup makebackup modifybackups restorebackup showbackup
+~ admin/categories.php  addcat deletecat editcat modifycats ordercat removecat savecat updatecat
+    ↳ admin/fourcms-admin-categories.php
+~ admin/checkimages.php  checkimages importfiles savenewimages
+~ admin/comments.php  deletecomment editcomment findcomments modifycomments removecomment
+    updatecomment
+    ↳ admin/fourcms-admin-comments.php
+= admin/email.php  emailusers sendemails
+~ admin/home.php  home
+~ admin/images.php  addimages deleteimage editimage findimages modifyimages removeimage saveimages
+    updateimage
+~ admin/index.php  login
+    ↳ admin/admin_global.php
+= admin/phpinfo.php  –
+= admin/plugins/clear_cache.php  clearcache
+= admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
+= admin/plugins/migrate_keywords.php  migratekeywords
+= admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex intro
+= admin/progress.php  –
+~ admin/resizer.php  resizeimages selectoptions
+~ admin/settings.php  modifysettings updatesettings
+    ↳ admin/fourcms-admin-settings-view.php
+~ admin/stats.php  editstats previewstats resetstats updatestats
+    ↳ admin/fourcms-admin-stats.php
+~ admin/templates.php  edittemplate loadtemplate modifytemplates previewtemplate savetemplate
+    ↳ admin/fourcms-admin-templates.php
+~ admin/thumbnailer.php  checkthumbnails createthumbnails
+~ admin/usergroups.php  addgroup deletegroup editgroup editpermissions edituser modifygroups
+    removegroup updategroup updatepermissions updateuser
+    ↳ admin/fourcms-admin-groups.php
+~ admin/users.php  addusers deleteuser edituser findusers modifyusers removeuser saveusers
+    updateuser
+~ admin/validateimages.php  editimage saveimages updateimage validateimages
+= captcha.php  –
+~ categories.php  –
+    ◇ categories thumbnail_bit
+~ details.php  postcomment
+    ◇ bbcode comment_bit comment_form details
+~ download.php  lightbox zip
+~ index.php  –
+    ◇ home random_image thumbnail_bit
+~ install.php  edit install preview unlock
+    ↳ fourcms-setup.php
+~ lightbox.php  –
+    ◇ lightbox thumbnail_bit
+~ login.php  –
+    ◇ error fourcms_account user_loginform
+= logout.php  –
+~ member.php  contributorreceipt deletecomment deleteimage editcomment editimage editprofile
+    emailuser lostpassword mailform passwordreset profileupdated removecomment removeimage
+    sendpassword showprofile updatecomment updateimage updatepassword updateprofile uploadform
+    uploadimage uploadreceipt
+    ↳ includes/fourcms-gallery-contributor-route.php, includes/fourcms-gallery-upload.php
+    ◇ bbcode fourcms_account fourcms_upload_receipt member member_deletecomment member_deleteimage
+      member_editcomment member_editimage member_editprofile member_lostpassword member_mailform
+      member_profile member_uploadform
+~ postcards.php  createcard modifycard previewcard receipt sendcard showcard
+    ↳ includes/fourcms-gallery-postcard-route.php
+    ◇ fourcms_account fourcms_postcard_compose fourcms_postcard_preview postcard_create
+      postcard_preview
+~ register.php  activate register signup
+    ◇ fourcms_account register register_form register_signup
+~ rss.php  comments images
+    ◇ rss rss_item
+~ search.php  –
+    ◇ search search_form thumbnail_bit
+~ top.php  –
+    ◇ top
+
+↳ admin/fourcms-admin-account.php  addusers saveusers updateuser
+↳ admin/fourcms-admin-image-edit.php  updateimage
+↳ admin/fourcms-admin-image-import.php  savenewimages
+↳ admin/fourcms-admin-user-delete.php  deleteuser
+↳ admin/fourcms-image-editor.php  updateimage
+↳ admin/fourcms-image-queue.php  saveimages
+↳ admin/fourcms-image-review.php  updateimage
+↳ includes/fourcms-gallery-lightbox.php  addtolightbox clearlightbox
+↳ includes/page_header.php  addtolightbox clearlightbox rateimage removefromlightbox
+↳ update_1.0_to_1.5.php  addnewtables finish intro updatecategoriestable updateimagestable updatelighboxestable updatesettings updateuserstable
+↳ update_1.5_to_1.6.php  buildsearchindex emptyindex finish intro starteditsearchindex updatetables
+↳ update_1.6.1_to_1.7.php  finish intro updatesettings
+↳ update_RC-1_to_RC-2.php  addsearchindex addtables copyimages createcategories finish intro
+
+admin/settings.php
+  general
+    site_name(text) site_email(email) template_dir(select) language_dir(select) date_format(text)
+    time_format(text) use_smtp(radio) smtp_host(text) smtp_username(text) smtp_password(password)
+    convert_tool(select) convert_tool_path(text) gz_compress(radio) gz_compress_level(integer)
+  categories
+    cat_order(select) cat_sort(select) cat_cells(integer) cat_table_width(width)
+    cat_table_cellspacing(integer) cat_table_cellpadding(integer) num_subcats(integer)
+  images
+    image_order(select) image_sort(select) new_cutoff(integer) image_border(integer)
+    image_cells(integer) default_image_rows(integer) custom_row_steps(integer)
+    image_table_width(width) image_table_cellspacing(integer) image_table_cellpadding(integer)
+  uploads
+    upload_mode(radio) allowed_mediatypes(text) max_thumb_width(integer) max_thumb_height(integer)
+    max_thumb_size(integer) max_image_width(integer) max_image_height(integer)
+    max_media_size(integer) upload_notify(radio) upload_emails(text) auto_thumbnail(radio)
+    auto_thumbnail_dimension(integer) auto_thumbnail_resize_type(radio)
+    auto_thumbnail_quality(integer)
+  comments
+    badword_list(textarea) badword_replace_char(text) wordwrap_comments(integer)
+    html_comments(radio) bb_comments(radio) bb_img_comments(radio)
+  navigation
+    category_separator(text) paging_range(integer)
+  accounts
+    user_edit_image(radio) user_delete_image(radio) user_edit_comments(radio)
+    user_delete_comments(radio) account_activation(radio) activation_time(integer)
+    session_timeout(integer) display_whosonline(radio) highlight_admin(radio)
+
++ ./
+  fourcms-setup-storage.php fourcms-setup-view.php fourcms-setup.php
+
+= ./
+  config.new.php update_1.0_to_1.5.php update_1.5_to_1.6.php update_1.6.1_to_1.7.php
+  update_RC-1_to_RC-2.php
+
+~ ./
+  global.php
+
++ admin/
+  fourcms-admin-account-view.php fourcms-admin-account.php fourcms-admin-categories-view.php
+  fourcms-admin-categories.css fourcms-admin-categories.js fourcms-admin-categories.php
+  fourcms-admin-category-delete.php fourcms-admin-comments-view.php fourcms-admin-comments.css
+  fourcms-admin-comments.js fourcms-admin-comments.php fourcms-admin-dashboard.css
+  fourcms-admin-dashboard.php fourcms-admin-groups-store.php fourcms-admin-groups-view.php
+  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.php
+  fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
+  fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
+  fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
+  fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-raster.php
+  fourcms-admin-resizer-view.php fourcms-admin-resizer.php fourcms-admin-settings-view.php
+  fourcms-admin-settings.css fourcms-admin-settings.js fourcms-admin-settings.php
+  fourcms-admin-shell.php fourcms-admin-stats-view.php fourcms-admin-stats.php
+  fourcms-admin-templates-view.php fourcms-admin-templates.js fourcms-admin-templates.php
+  fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php
+  fourcms-admin-user-delete-plan.php fourcms-admin-user-delete-view.php
+  fourcms-admin-user-delete-writer.php fourcms-admin-user-delete.php fourcms-admin-users-view.php
+  fourcms-admin-users.php fourcms-admin.css fourcms-admin.js fourcms-image-editor.php
+  fourcms-image-queue.css fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css
+  fourcms-tabler.min.css
+
+= admin/
+  browserSniffer.js calendar.js cpstyle.css
+
+~ admin/
+  admin_functions.php admin_global.php
+
++ includes/
+  fourcms-category-policy.php fourcms-category-upload-guard.php fourcms-comment-storage.php
+  fourcms-content-storage.php fourcms-gallery-account.php fourcms-gallery-context.php
+  fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php fourcms-gallery-lightbox.php
+  fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
+  fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-public-search.php
+
+= includes/
+  captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php
+  search_utils.php template.php upload.php upload_definitions.php zip.php
+
+~ includes/
+  auth.php cache_utils.php csrf_utils.php db_mysql.php db_mysqli.php email.php functions.php
+  image_utils.php page_header.php paging.php security_utils.php sessions.php
+
+= lang/deutsch/ lang/english/ lang/spanish/
+  admin.php install.php main.php
+
+= lang/deutsch/email/ lang/english/email/ lang/spanish/email/
+  activation_success.html admin_activation.html admin_email.html lost_password.html
+  mailform_message.html newemail_activation.html upload_notify.html
+
+~ lang/deutsch/email/ lang/english/email/ lang/spanish/email/
+  postcard_message.html register_activation.html register_activation_admin.html
+  register_activation_none.html
+
+= templates/default/ templates/default_full/
+  bbcode.html categories.html category_bit.html category_dropdown_form.html comment_bit.html
+  comment_form.html details.html error.html exif_bit.html footer.html home.html iptc_bit.html
+  lightbox.html member.html member_deletecomment.html member_deleteimage.html
+  member_editcomment.html member_editimage.html member_editprofile.html member_lostpassword.html
+  member_mailform.html member_profile.html member_uploadform.html postcard_create.html
+  postcard_preview.html postcard_send.html random_cat_image.html random_image.html rate_form.html
+  register.html register_form.html register_signup.html rss.xml rss_item.xml search.html
+  search_form.html setperpage_dropdown_form.html style.css thumbnail_bit.html top.html
+  user_loginform.html user_logininfo.html whos_online.html
+
+~ templates/default/ templates/default_full/
+  header.html
+
+= templates/default/media/ templates/default_960px/media/ templates/default_full/media/
+  aif.html au.html avi.html gif.html jpg.html mid.html mov.html mp3.html mpg.html pdf.html png.html
+  ppt.html ra.html rm.html swf.html wav.html zip.html
+
++ templates/default_960px/
+  fourcms-gallery.css fourcms-gallery.js fourcms_account.html fourcms_contributor_delete.html
+  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html fourcms_postcard_card.html
+  fourcms_postcard_compose.html fourcms_postcard_preview.html fourcms_ranking_card.html
+  fourcms_upload_receipt.html
+
+= templates/default_960px/
+  bbcode.html exif_bit.html iptc_bit.html member.html member_deletecomment.html
+  member_deleteimage.html member_editcomment.html member_editimage.html postcard_create.html
+  postcard_preview.html postcard_send.html random_cat_image.html register.html rss.xml rss_item.xml
+  style.css user_logininfo.html
+
+~ templates/default_960px/
+  categories.html category_bit.html category_dropdown_form.html comment_bit.html comment_form.html
+  details.html error.html footer.html header.html home.html lightbox.html member_editprofile.html
+  member_lostpassword.html member_mailform.html member_profile.html member_uploadform.html
+  random_image.html rate_form.html register_form.html register_signup.html search.html
+  search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html user_loginform.html
+  whos_online.html
+```
+<!-- /surface-inventory -->

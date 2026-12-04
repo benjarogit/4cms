@@ -2,6 +2,8 @@
 
 [English](INVENTORY.md)
 
+[Prüfverzeichnis für Seiten, Aktionen und Komponenten](SURFACES.de.md)
+
 Die Archiv-Baseline enthält 76 PHP-Dateien. Die Befunde zur Umsetzung und zu Risiken stammen aus der statischen Prüfung. Laufzeitnachweise stehen im [Projektstatus](PROJECT-STATUS.de.md).
 
 | Bereich und Quelle | Beobachtetes Verhalten und Zustand | Modernisierung und Regressionstests |

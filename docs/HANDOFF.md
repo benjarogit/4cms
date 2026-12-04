@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+[Page, action and component inventory](SURFACES.md)
+
+The register covers 14 public entry points, gallery setup and 22 administration entries including four maintenance plugins. It lists the archive wizard separately. The check compares both language versions with the verified original, patch files and integrated gallery. It flags omissions and identifies outstanding checks for media templates, secondary screens and component states. Named action matching is static. Browser verification remains separate. No installation or database change is required.
+
 Installer upload limits and media checks · `c73c8e9`, `df090e9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/preflight-{run2,write1}-{84,85,86}.txt`, `preflight-browser{84,85,86}.txt`, `preflight-{visual,upload,cli,code-distribution,code-upgrade}.txt`
 
 Setup passed on PHP 8.4.28, 8.5.13 and 8.6.0 with read-only and writable gallery directories. Tests covered both installation routes, upload limits, missing functions, directory states and unlock. Chromium and Firefox checks covered the media panel and the switch to the server archive in English and German, in light and dark modes at 320, 749 and 1440 pixels.

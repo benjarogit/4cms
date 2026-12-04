@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- [Prüfverzeichnis für Seiten, Aktionen und Komponenten](SURFACES.de.md) · `.local/evidence/surfaces-run1.txt`
+
 - Uploadgrenzen und Medienprüfung im Installer · `c73c8e9`, `df090e9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/preflight-{run2,write1}-{84,85,86}.txt`, `preflight-browser{84,85,86}.txt`, `preflight-{visual,upload,cli,code-distribution,code-upgrade}.txt`
 
 - Inaktive Bilder und offene Freigaben in der lokalen Demo · `35be7da` · PHP 8.5.13 · `.local/evidence/demo-{installed,repeat,art,nav,distribution}.txt`
