@@ -30,6 +30,15 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         assert(await submit.isHidden());
         const result = find(".fourcms-images-result").first();
         const actions = result.locator(".fourcms-images-row-actions");
+        const scoreLabel = /^[0-5](?:\.\d+)? \/ 5$/;
+        const rating = find(".fourcms-images-rating").filter({has: find("data").filter({hasText: scoreLabel})}).first();
+        const checkRating = async () => {
+            assert.match(await rating.locator("data").innerText(), scoreLabel);
+            assert.match(await rating.locator("small").innerText(), /Stimmen|Votes|Votos/);
+            assert(await rating.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+            const unrated = find(".fourcms-images-rating").filter({hasNot: find("data")}).first();
+            assert.match(await unrated.innerText(), /Noch keine Bewertungen|Not yet rated|Sin valoraciones/);
+        };
         const edit = actions.locator('a[href*="action=editimage"]');
         const deletion = actions.locator('a[href*="action=removeimage"]');
         const files = result.locator(".fourcms-images-files");
@@ -42,6 +51,7 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         }
         if (hasTouch) assert(await page.evaluate(() => matchMedia("(any-pointer: coarse)").matches));
         assert.equal(await opacity(), width > 760 && !hasTouch ? "0" : "1");
+        await checkRating();
         await capture("list");
         await result.locator("h3").hover();
         assert.equal(await opacity(), "1");
@@ -61,6 +71,7 @@ async function check(browser, width, lang, colorScheme, javaScriptEnabled, hasTo
         await row.focus();
         await row.evaluate(el => el.scrollIntoView({block:"center"}));
         await capture("grid");
+        await checkRating();
         assert.equal(await opacity(), "1");
         assert(await result.evaluate(el => {
             const preview = el.querySelector(".fourcms-images-preview, .fourcms-images-no-preview").getBoundingClientRect();

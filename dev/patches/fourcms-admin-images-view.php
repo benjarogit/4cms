@@ -26,6 +26,7 @@ function fourcmsImagesViewCopy(): array
             'published' => 'Sichtbar', 'hidden' => 'Ausgeblendet', 'owner' => 'Hochgeladen von',
             'available' => 'Datei verfügbar', 'missing' => 'Datei fehlt', 'reference' => 'Dateiverweis',
             'media_file' => 'Mediendatei',
+            'unrated' => 'Noch keine Bewertungen', 'rating_outside' => 'Außerhalb der Skala',
         ],
         'spanish' => [
             'children' => 'Incluir subcategorías',
@@ -44,6 +45,7 @@ function fourcmsImagesViewCopy(): array
             'published' => 'Visible', 'hidden' => 'Oculta', 'owner' => 'Subida por',
             'available' => 'Archivo disponible', 'missing' => 'Archivo ausente', 'reference' => 'Referencia a archivo',
             'media_file' => 'Archivo multimedia',
+            'unrated' => 'Sin valoraciones', 'rating_outside' => 'Fuera de la escala',
         ],
         default => [
             'children' => 'Include subcategories',
@@ -62,6 +64,7 @@ function fourcmsImagesViewCopy(): array
             'published' => 'Visible', 'hidden' => 'Hidden', 'owner' => 'Uploaded by',
             'available' => 'File available', 'missing' => 'File missing', 'reference' => 'File reference',
             'media_file' => 'Media file',
+            'unrated' => 'Not yet rated', 'rating_outside' => 'Outside the rating scale',
         ],
     };
 }
@@ -117,6 +120,9 @@ function fourcmsImagesResult(array $row, array $copy): void
     $media = $row['media_state'];
     $published = (int) $row['image_active'] === 1;
     $date = (int) $row['image_date'];
+    $votes = (int) $row['image_votes'];
+    $rating = (float) $row['image_rating'];
+    $onScale = $rating >= 0 && $rating <= MAX_RATING;
     ?>
     <li class="card fourcms-images-result<?= $preview !== null ? ' fourcms-images-result-with-preview' : '' ?>">
         <input class="form-check-input" type="checkbox" name="deleteimages[]" value="<?= $id ?>" data-fourcms-select-row
@@ -157,6 +163,18 @@ function fourcmsImagesResult(array $row, array $copy): void
                 <div>
                     <dt><?= $escape($lang['field_date']) ?></dt>
                     <dd><time datetime="<?= $escape(date('c', $date)) ?>"><?= $escape(format_date($config['date_format'], $date)) ?></time></dd>
+                </div>
+                <div class="fourcms-images-rating">
+                    <dt><?= $escape($lang['field_rating']) ?></dt>
+                    <dd>
+                        <?php if ($votes > 0): ?>
+                            <data value="<?= $escape((string) $row['image_rating']) ?>"><?= $escape($row['image_rating'] . ($onScale ? ' / ' . MAX_RATING : '')) ?></data>
+                            <small class="text-secondary"><?= $escape($lang['field_votes']) ?> <?= $votes ?></small>
+                            <?php if (!$onScale): ?><small class="text-secondary"><?= $escape($copy['rating_outside']) ?></small><?php endif; ?>
+                        <?php else: ?>
+                            <span class="text-secondary"><?= $escape($copy['unrated']) ?></span>
+                        <?php endif; ?>
+                    </dd>
                 </div>
             </dl>
             <?php if ($row['image_media_file'] !== '' || $row['image_thumb_file'] !== ''): ?>

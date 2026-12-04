@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bewertungen in der Bildverwaltung
+
+Liste und Raster zeigen die Stimmenzahl in den Bildangaben. Bewertungen im gültigen Bereich erscheinen auf der Fünf-Punkte-Skala. Bilder ohne Stimmen haben einen eigenen Texthinweis. Ein gespeicherter Wert außerhalb der Skala bleibt sichtbar und ist gekennzeichnet. Die Liste richtet Bewertungen über mehrere Zeilen aus. So bleiben Einträge auch bei fehlender Vorschau vergleichbar.
+
+Nach einer Sicherung die Abfrage, Ansicht und das Stylesheet der Bildliste gemeinsam aktualisieren. Die Änderung liest vorhandene Daten und kommt ohne Schemaänderung aus. Die Prüfung deckt ein bewertetes Bild, ein Bild mit gespeichertem Wert und ohne Stimmen sowie einen älteren Wert außerhalb der Skala ab.
+
 ### Vergleichbare Bewertungen in der Verwaltungsübersicht
 
 Die Rangliste nutzt die gleiche Fünferskala wie die Galerie und zeigt bei jedem Eintrag die Anzahl der Stimmen. Ein gespeicherter Wert ohne Stimmen erzeugt keinen Ranglisteneintrag mehr. Werte außerhalb der Skala bleiben mit einem Hinweis sichtbar und haben keinen Balken. So lassen sich Bewertungen vergleichen und auffällige Werte erkennen.

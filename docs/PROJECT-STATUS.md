@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Administration image library ratings · The list and grid show rating states in the same card. Chromium and Firefox checked layouts from 320 to 1440 pixels, including 320 pixels without JavaScript. Chromium also checked touch emulation. The image library fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0. Local evidence under `.local/evidence/acp-library-ratings-*`.
+
 - Administration overview ratings · The dashboard fixture verified the rating scale, vote counts, empty state, tie order and out-of-scale values on PHP 8.4, 8.5 and 8.6. Chromium and Firefox checked keyboard disclosure and layout at 320 and 1440 pixels. Evidence under `.local/evidence/acp-rating-rank-*`.
 
 - Preview ratings · Home and album badge placement checked in Chromium and Firefox. HTTP fixtures confirm the rated image in home, album, search results and Lightbox. Local evidence under `.local/evidence/gallery-preview-rating-*`.

@@ -218,7 +218,8 @@ function fourcmsImagesList(array $input): never
             $from .= ' LEFT JOIN ' . USERS_TABLE . ' u ON u.`' . str_replace('`', '``', $userKey) . '` = i.user_id';
         }
         $rows = fourcmsImagesQuery('SELECT i.image_id,i.cat_id,i.user_id,i.image_name,i.image_date,i.image_active,'
-            . 'i.image_media_file,i.image_thumb_file,' . $owner . ' AS owner_name' . $from . $condition
+            . 'i.image_rating,i.image_votes,i.image_media_file,i.image_thumb_file,'
+            . $owner . ' AS owner_name' . $from . $condition
             . ' ORDER BY ' . $filters['orderby'] . ' ' . $filters['direction'] . ',i.image_id DESC LIMIT ? OFFSET ?',
             [...$parameters, $limit, ($page - 1) * $limit])->fetch_all(MYSQLI_ASSOC);
     } catch (RuntimeException) {

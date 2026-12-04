@@ -2153,8 +2153,8 @@ def check_published_images(request, query, site):
           f"(1911,1992,1,UNHEX('{title_sql}'),'Water & sky','range',1,'image.png','preview.png',1700000010,21,3.5,6,40),"
           f"(1912,1992,1,CONCAT(UNHEX('{title_sql}'),' second'),'Water & sky','range',0,"
           "'https://gallery.example.invalid/remote.png','https://gallery.example.invalid/thumb.png',1700000009,22,4.2,7,41),"
-          "(1913,1992,-1,'Broken fixture','Missing media','range',1,'missing.png','invalid.png',1700000008,2,2.1,3,7),"
-          "(1914,1992,-1,'Orphaned preview','Test','range',1,'missing.png','linked.png',1700000007,3,3.2,2,9);")
+          "(1913,1992,-1,'Broken fixture','Missing media','range',1,'missing.png','invalid.png',1700000008,2,2.1,0,7),"
+          "(1914,1992,-1,'Orphaned preview','Test','range',1,'missing.png','linked.png',1700000007,3,8.2,2,9);")
     thumb = site / "data/thumbnails/1992"
     media = site / "data/media/1992"
     thumb.mkdir()
@@ -2170,6 +2170,18 @@ def check_published_images(request, query, site):
             and 'File missing' in listing and 'File available' in listing and 'File reference' in listing
             and not re.search(r'<img[^>]*gallery[.]example[.]invalid', listing),
             "Image listing did not expose hierarchy, safe previews and clear local/reference states.")
+    cards = {}
+    for card in re.findall(r'<li class="card fourcms-images-result[^"]*">.*?</li>', listing, re.S):
+        image_id = re.search(r'name="deleteimages\[\]" value="(\d+)"', card)
+        if image_id:
+            cards[image_id[1]] = card
+    require({"1911", "1913", "1914"} <= cards.keys(), "The expected image cards are missing from the list.")
+    require(re.search(r'<data value="3\.50?">3\.50? / 5</data>', cards["1911"]) and 'Votes 6</small>' in cards["1911"],
+            "The image list did not show the correct rating and vote count.")
+    require('Not yet rated' in cards["1913"] and '<data ' not in cards["1913"]
+            and re.search(r'<data value="8\.20?">8\.20?</data>', cards["1914"])
+            and 'Outside the rating scale' in cards["1914"] and 'Votes 2</small>' in cards["1914"],
+            "The image list did not distinguish unrated records and older out-of-scale scores.")
     require('action=editimage&amp;image_id=1911' in listing and 'action=removeimage&amp;image_id=1911' in listing,
             "The image list did not retain the edit and remove actions.")
     require('data-fourcms-select-all' in listing and 'fourcms-admin-comments.js' in listing,

@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Ratings in the administration image library
+
+List and grid show the vote count and the average out of five for scores within range beside the other image information. An unrated image has its own text state. A stored score outside the scale remains visible and is labelled. The list aligns the rating information across rows, so records are easier to compare even when the preview is missing.
+
+After backup, update the image list query, view and stylesheet together. This update reads existing data and requires no schema change. The image list fixture covers a rated image, an image with zero votes and a recorded score, and an older out-of-range value.
+
 ### Comparable ratings in the administration overview
 
 The rating ranking shows scores on the same five-point scale as the gallery and displays the vote count beside each entry. A stored score without votes no longer creates a ranking entry. Stored values outside the scale remain visible with a label and no bar. The distinction makes it easier to compare scores and identify records that need review.

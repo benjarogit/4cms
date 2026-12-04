@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bewertungen in der Bildverwaltung · Liste und Raster zeigen den Bewertungszustand bei den Bildangaben. Chromium und Firefox prüften Breiten von 320 bis 1440 Pixeln und die schmalste Ansicht ohne JavaScript. Chromium prüfte zusätzlich die Touchsimulation. Die Bildverwaltung bestand ihre Prüfung unter PHP 8.4.28, 8.5.13 und 8.6.0. Lokale Nachweise unter `.local/evidence/acp-library-ratings-*`.
+
 - Bewertungen in der Verwaltungsübersicht · Die Prüfung auf PHP 8.4, 8.5 und 8.6 deckte Skala, Stimmenzahlen, Leerzustand, Gleichstände und Werte außerhalb der Skala ab. Chromium und Firefox prüften Bedienung per Tastatur und Darstellung bei 320 und 1440 Pixeln. Nachweise unter `.local/evidence/acp-rating-rank-*`.
 
 - Bewertungen in der Galerie · Chromium und Firefox prüften die Position auf Startseite und Album. HTTP-Prüfungen bestätigen die Zuordnung zum richtigen Medium auf Startseite, im Album, in Suchergebnissen und in der Lightbox. Lokale Nachweise unter `.local/evidence/gallery-preview-rating-*`.

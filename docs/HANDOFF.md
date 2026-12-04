@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ratings in the administration image library
+
+Both list and grid place the score and vote count next to the image metadata. The metadata remains available when the preview is missing. Zero votes show the unrated state, and out-of-scale values keep their original number and an explanatory label. Update the image list controller, view and stylesheet together after backup.
+
+The image library check passed on PHP 8.4.28 and 8.6.0 with a read-only application root and on PHP 8.5.13 with a writable application root. Local evidence · `.local/evidence/acp-library-ratings-*`. Screen readers and physical touch devices remain open.
+
 Administration overview ratings
 
 The rating ranking uses the gallery scale and gives the vote count for each row. Scores with zero votes are omitted. An out-of-range stored score keeps its raw value and is labelled, with no comparison bar. Other ranking metrics retain their totals and relative bars. Update the dashboard template and stylesheet together.

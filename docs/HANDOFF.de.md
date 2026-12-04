@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Bewertungen in der Bildverwaltung
+
+Liste und Raster zeigen Bewertung und Stimmenzahl bei den Bildangaben, auch bei fehlender Vorschau. Bilder ohne Stimmen sind als unbewertet gekennzeichnet. Werte außerhalb der Skala behalten ihren gespeicherten Wert und einen erklärenden Hinweis. Nach einer Sicherung Abfrage, Ansicht und Stylesheet der Bildliste gemeinsam aktualisieren.
+
+Die Prüfung der Bildverwaltung bestand unter PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Anwendungsverzeichnis und unter PHP 8.5.13 mit schreibbarem Anwendungsverzeichnis. Lokale Nachweise · `.local/evidence/acp-library-ratings-*`. Screenreader und echte Touchgeräte bleiben offen.
+
 Bewertungen in der Verwaltungsübersicht
 
 Die Bewertungsrangliste nutzt die Skala der Galerie und gibt für jeden Eintrag die Zahl der Stimmen an. Werte ohne Stimmen fehlen in der Rangliste. Ein gespeicherter Wert außerhalb der Skala bleibt mit Hinweis und ohne Vergleichsbalken sichtbar. Andere Kennzahlen behalten ihre Summen und relativen Balken. Die PHP-Datei und das Stylesheet der Übersicht gemeinsam aktualisieren.
