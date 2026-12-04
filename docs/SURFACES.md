@@ -22,7 +22,7 @@ Choose controls by the data and action. Use multi-line fields for free-form desc
 
 **Joint review · image keywords**
 
-1. **Entry and removal · owner decision open.** Keep removable chips and confirm that Enter or a comma completes a keyword while spaces preserve phrases such as “blue hour”. Chromium verified published and pending ACP edits, batch creation, gallery upload and contributor edits at 320, 918 and 1440 pixels. The gallery upload also passed the comma-separated fallback check with JavaScript disabled. These browser checks submitted no media changes.
+1. **Entry and removal · keep as implemented.** The owner confirmed the removable chips and current entry behaviour on 4 December 2026 after trying the input. Enter or a comma completes a keyword. Spaces preserve phrases such as “blue hour”. Chromium verified published and pending ACP edits, batch creation, gallery upload and contributor edits at 320, 918 and 1440 pixels. The gallery upload also passed the comma-separated fallback check with JavaScript disabled. These browser checks submitted no media changes.
 2. **Detail page presentation · discussion pending.** The current page shows a comma-separated list of links. Review its placement and presentation as their own decision.
 3. **Search from the detail page · discussion pending.** The current links open the general gallery search. Advanced search also offers a keyword scope. Decide whether selecting a displayed keyword should find media assigned that keyword.
 
