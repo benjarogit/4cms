@@ -20,6 +20,10 @@ Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktuel
 
 Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich für freie Beschreibungen, beschriftete Auswahlen für klar unterscheidbare Werte und Schieberegler für begrenzte Bereiche, in denen eine ungefähre Wahl genügt. Wenn Genauigkeit wichtig ist, ein direktes Eingabefeld anbieten. Statustexte sichtbar halten, wenn Farben oder Symbole eine Bedeutung tragen.
 
+**E-Mail-Versand im ACP**
+
+Auf breiten Bildschirmen stehen Nachricht und Empfängerauswahl nebeneinander. Der Filter erhält Auswahl und Texteingaben. In der Vorschau stehen endgültiger Nachrichtentext, Kontoliste und Versandaktion zusammen. Die Rückmeldung zeigt den Status des Maildienstes. Der Vergleich mit den entsprechenden Abläufen im CrozzTube- und WoltLab-ACP steht aus.
+
 **Abmelden in Galerie und ACP**
 
 Das Galeriemenü bietet angemeldeten Besuchern einen sichtbaren Einstieg. Die Kontoseite erklärt den Umfang und bietet die Möglichkeit abzubrechen. Der vorhandene ACP-Button führt zurück zur ACP-Anmeldung. Die verlinkte Bestätigung und die direkte ACP-Aktion wurden getrennt geprüft. Der Referenzvergleich für den Ablauf bleibt offen.
@@ -312,7 +316,8 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ~ admin/comments.php  deletecomment editcomment findcomments modifycomments removecomment
     updatecomment
     ↳ admin/fourcms-admin-comments.php
-= admin/email.php  emailusers sendemails
+~ admin/email.php  editdraft emailusers previewemail sendemails
+    ↳ admin/fourcms-admin-mail.php, admin/fourcms-admin-mail-view.php
 ~ admin/home.php  home
 ~ admin/images.php  addimages deleteimage editimage findimages modifyimages removeimage saveimages
     updateimage
@@ -446,18 +451,18 @@ admin/settings.php
   fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
   fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
   fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-keyword-migration-view.php
-  fourcms-admin-keyword-migration.php fourcms-admin-raster.php fourcms-admin-resizer-view.php
-  fourcms-admin-resizer.php fourcms-admin-runtime.php fourcms-admin-search-index-view.php
-  fourcms-admin-search-index.js fourcms-admin-search-index.php fourcms-admin-settings-view.php
-  fourcms-admin-settings.css fourcms-admin-settings.js fourcms-admin-settings.php
-  fourcms-admin-shell.php fourcms-admin-stats-view.php fourcms-admin-stats.php
-  fourcms-admin-templates-view.php fourcms-admin-templates.js fourcms-admin-templates.php
-  fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php
-  fourcms-admin-user-delete-plan.php fourcms-admin-user-delete-view.php
-  fourcms-admin-user-delete-writer.php fourcms-admin-user-delete.php fourcms-admin-users-view.php
-  fourcms-admin-users.php fourcms-admin.css fourcms-admin.js fourcms-image-editor.php
-  fourcms-image-queue.css fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css
-  fourcms-tabler.min.css
+  fourcms-admin-keyword-migration.php fourcms-admin-mail-view.php fourcms-admin-mail.php
+  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
+  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
+  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
+  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
+  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
+  fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
+  fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
+  fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
+  fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
+  fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css
+  fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css fourcms-tabler.min.css
 
 = admin/
   browserSniffer.js calendar.js cpstyle.css

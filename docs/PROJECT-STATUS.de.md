@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- E-Mail-Vorschau im ACP · Die Tests prüfen, welche Konten E-Mails erlauben, Auswahl über Filtergrenzen, unveränderte Sonderzeichen, veraltete Empfänger, Wiederholschutz, BCC und Rückmeldung bei einem Transportfehler. Das lokale Testpostfach wurde unter PHP 8.4.28, 8.5.13 und 8.6.0 verwendet. Chromium und Firefox prüften Tastaturauswahl, Vorschau und Rückweg zum Entwurf bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln waren Skripte deaktiviert. Externe Zustellung und der Vergleich mit dem CrozzTube- und WoltLab-ACP stehen aus. Nachweise unter `.local/evidence/acp-mail-*`.
+
 - Abmelden in Galerie und ACP · Synthetische HTTP-Tests prüfen GET und HEAD, alte ACP-Links, fehlende und ungültige Formularkennungen, eine Kennung aus einer anderen Sitzung, feste lokale Rückziele, dauerhaftes Anmelden und zwei Sitzungen desselben Kontos. Die Laufzeitprüfungen sind für PHP 8.4.28, 8.5.13 und 8.6.0 erfasst. Chromium und Firefox prüften Tastaturzugang, Abbrechen und Formulare in drei Sprachen bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln waren Skripte deaktiviert. Nachweise unter `.local/evidence/signout-*`.
 
 - Bild- und Kommentarfeeds der Galerie · HTTP-Tests prüften Zeichencodierung, stabile Links und Kennungen, korrekte Vorschaudaten, private Autoradressen, unerreichbare Diskussionen und entzogene Album- oder Kommentarrechte auf PHP 8.4.28, 8.5.13 und 8.6.0. Chromium und Firefox prüften sichtbare und automatisch erkennbare Feedlinks auf Startseite, Album und Detailseite sowie die lokalisierten Feeds bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln waren Skripte deaktiviert. Nachweise unter `.local/evidence/gallery-rss-*`. Eine eigene Abonnementansicht und ihr Referenzvergleich bleiben offen.

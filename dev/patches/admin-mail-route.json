@@ -1,0 +1,13 @@
+{
+  "path": "admin/email.php",
+  "after": "43028f8b98b72f3e569840249dc3cbfd3acb75bcc2be2238fd4f364c46844e90",
+  "inputs": {
+    "4d7987fd912144cbcc251aab8e2f0fafe4f50ec8dfc0d0851f98df7fbc51ca00": [
+      {
+        "offset": 1622,
+        "length": 3735,
+        "text": "require ROOT_PATH . 'admin/fourcms-admin-mail.php';\n"
+      }
+    ]
+  }
+}

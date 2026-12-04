@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP email selection and confirmation
+
+Send email uses active accounts that allow administrator email and have usable addresses. The picker searches by name or address and retains selected accounts outside the displayed results. A draft can include up to 50 accounts. Its review is valid for 15 minutes. It binds the message, recipients and current mail settings, and rechecks them on confirmation. The server persists and verifies consumption of the confirmation before handing the message to the configured transport. The receipt distinguishes transport acceptance from an unconfirmed result. It does not assert mailbox delivery. Six recent results may be consulted for 30 minutes. Tests hand messages only to an isolated local mail sink. Evidence under `.local/evidence/acp-mail-*`.
+
 Gallery and ACP sign-out
 
 The modern gallery exposes the existing logout route in the signed-in menu and uses the account panel for its confirmation. Classic templates render the confirmation through their existing page wrapper. GET and HEAD leave the session active. The ACP form submits directly to the ACP entry. Old ACP links lead to the gallery confirmation with a fixed return to ACP sign-in. Both POST paths require the current session's token. The sign-out clears this gallery’s authenticated session state and remembered-login cookie in the current browser and scopes online-list cleanup to its session ID and account. Evidence under `.local/evidence/signout-*`.

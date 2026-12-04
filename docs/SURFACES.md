@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Administration email**
+
+The compose page places the message beside the recipient chooser on wide screens. The recipient filter preserves selections and fields. The review keeps the final text, account list and send action together. A receipt reports the status from the transport. The equivalent CrozzTube and WoltLab ACP workflow comparison remains open.
+
 **Gallery and ACP sign-out**
 
 The gallery menu gives signed-in users an explicit entry. Its account panel explains the scope and offers cancellation. The existing ACP button uses its own sign-in destination. The linked confirmation and the direct ACP action were exercised separately. The reference workflow comparison remains open.
@@ -312,7 +316,8 @@ The check verifies the archive digest, compares relevant integrated files agains
 ~ admin/comments.php  deletecomment editcomment findcomments modifycomments removecomment
     updatecomment
     ↳ admin/fourcms-admin-comments.php
-= admin/email.php  emailusers sendemails
+~ admin/email.php  editdraft emailusers previewemail sendemails
+    ↳ admin/fourcms-admin-mail.php, admin/fourcms-admin-mail-view.php
 ~ admin/home.php  home
 ~ admin/images.php  addimages deleteimage editimage findimages modifyimages removeimage saveimages
     updateimage
@@ -446,18 +451,18 @@ admin/settings.php
   fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
   fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
   fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-keyword-migration-view.php
-  fourcms-admin-keyword-migration.php fourcms-admin-raster.php fourcms-admin-resizer-view.php
-  fourcms-admin-resizer.php fourcms-admin-runtime.php fourcms-admin-search-index-view.php
-  fourcms-admin-search-index.js fourcms-admin-search-index.php fourcms-admin-settings-view.php
-  fourcms-admin-settings.css fourcms-admin-settings.js fourcms-admin-settings.php
-  fourcms-admin-shell.php fourcms-admin-stats-view.php fourcms-admin-stats.php
-  fourcms-admin-templates-view.php fourcms-admin-templates.js fourcms-admin-templates.php
-  fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php
-  fourcms-admin-user-delete-plan.php fourcms-admin-user-delete-view.php
-  fourcms-admin-user-delete-writer.php fourcms-admin-user-delete.php fourcms-admin-users-view.php
-  fourcms-admin-users.php fourcms-admin.css fourcms-admin.js fourcms-image-editor.php
-  fourcms-image-queue.css fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css
-  fourcms-tabler.min.css
+  fourcms-admin-keyword-migration.php fourcms-admin-mail-view.php fourcms-admin-mail.php
+  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
+  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
+  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
+  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
+  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
+  fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
+  fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
+  fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
+  fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
+  fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css
+  fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css fourcms-tabler.min.css
 
 = admin/
   browserSniffer.js calendar.js cpstyle.css

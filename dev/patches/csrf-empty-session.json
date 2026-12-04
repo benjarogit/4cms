@@ -1,12 +1,34 @@
 {
   "path": "includes/csrf_utils.php",
-  "after": "e78c81d2a478e032c021fe1777d6132e16c3cef1b0f4d1f252dd829972679de1",
+  "after": "1b692c3195d359cba31000622bd33559db70fd6cf39c223b0306be2cf0b1f204",
   "inputs": {
     "5bd217bd96d95b7a98ab9da98612739e0f28e771868ffec12e073c04d0bb068d": [
+      {
+        "offset": 3300,
+        "length": 92,
+        "text": "            if (!secure_compare($token, $submitted)) {\n"
+      },
       {
         "offset": 3190,
         "length": 26,
         "text": "            $session = [];\n"
+      },
+      {
+        "offset": 3026,
+        "length": 57,
+        "text": "    $submitted = $HTTP_POST_VARS[$csrf_protection_name] ?? null;\r\n    if (is_string($submitted)) {\n"
+      }
+    ],
+    "e78c81d2a478e032c021fe1777d6132e16c3cef1b0f4d1f252dd829972679de1": [
+      {
+        "offset": 3301,
+        "length": 92,
+        "text": "            if (!secure_compare($token, $submitted)) {\n"
+      },
+      {
+        "offset": 3026,
+        "length": 57,
+        "text": "    $submitted = $HTTP_POST_VARS[$csrf_protection_name] ?? null;\r\n    if (is_string($submitted)) {\n"
       }
     ]
   }

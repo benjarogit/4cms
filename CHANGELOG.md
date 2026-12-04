@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Review administration email before sending
+
+Compose a message and select active accounts that allow administrator email. The recipient selection starts empty. Filtering keeps selected accounts and draft text. The review shows the exact message and recipient accounts, and checks their current email preference and address again before sending. The gallery mailbox is the visible recipient. Other selected addresses are in BCC. The receipt reports transport acceptance or an unconfirmed outcome. Malformed form tokens are rejected by the shared validation. Update the mail entry, controller, view and CSRF helper together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Sign out from gallery navigation
 
 Signed-in visitors can open the sign-out confirmation from the gallery menu. Cancellation keeps their session active. Gallery and ACP sign-out accept a protected POST and return to the corresponding home or sign-in page. Old ACP sign-out links open the confirmation. The online list removes the signed-out browser's session and retains the other sessions of that account. Update the session code, gallery route and templates, and ACP sign-in files together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

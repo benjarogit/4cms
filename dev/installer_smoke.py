@@ -3048,6 +3048,96 @@ def check_admin_keyword_migration(request, query):
     print("ACP keyword migration preview, scope, stale selection, index updates and engine-specific recovery passed.")
 
 
+def check_admin_mail(request, query, web):
+    route = "/admin/email.php"
+    ids = ("36001", "36002", "36003", "36004")
+    mail_root = "/run/fourcms-recovery"
+    original_smtp = query("SELECT setting_value FROM fixture_settings WHERE setting_name='use_smtp';")
+    query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='use_smtp';"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_allowemails) VALUES "
+          "(36001,'Mail coast <One>','coast@example.technology','',2,1),"
+          "(36002,'Mail harbour''s','harbour@example.invalid','',2,1),"
+          "(36003,'Mail paused','paused@example.invalid','',2,0),"
+          "(36004,'Mail pending','pending@example.invalid','',1,1);")
+
+    def captured():
+        return set(execute(["docker", "exec", web, "find", mail_root, "-maxdepth", "1", "-name", "mail-*"]).splitlines())
+
+    before = captured()
+    try:
+        status, page, cache = request(route)
+        csrf = FormValue("__csrf", page).value
+        form = {"__csrf": csrf, "subject": "Mail fixture's note", "message": "First line\nSecond line costs $1 <&> \\ {message}", "query": "Mail "}
+        require(status == 200 and csrf and "no-store" in cache and "Mail coast &lt;One&gt;" in page
+                and "Mail pending" not in page and "Mail paused" not in page
+                and not re.search(r'name="recipients\[\]"[^>]*\bchecked\b', page),
+                "The compose form exposed ineligible accounts or preselected addresses.")
+        require(request(route + "?action=sendemails")[0] == 405
+                and request(route, {"action": "previewemail"})[0] == 403
+                and request(route, {"action": "previewemail", "__csrf[]": csrf})[0] == 403,
+                "An unprotected request accessed the ACP mail workflow.")
+        diagnostics = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, check=True).stdout
+        require("Array to string conversion" not in diagnostics, "A malformed form token emitted a PHP warning.")
+        status, filtered, _ = request(route, form | {"action": "emailusers", "query": "harbour's", "recipients[]": ids[0]})
+        require(status == 200 and "Also selected" in filtered and "Mail harbour&#039;s" in filtered
+                and FormValue("subject", filtered).value == "Mail fixture's note"
+                and re.search(r'name="recipients\[\]" value="36001"\s+checked', filtered),
+                "Filtering dropped the draft or selection.")
+        for invalid in [ids[2], ids[3], "not-a-user"]:
+            require(request(route, form | {"action": "previewemail", "recipients[]": invalid})[0] == 422,
+                    "The review accepted an ineligible account identifier.")
+        require(request(route, form | {"action": "previewemail", "recipients[]": ids[0],
+                                       "message": "a" * 901})[0] == 422,
+                "The review accepted a message line over the mail transport limit.")
+
+        def preview():
+            status, body, _ = request(route, form | {"action": "previewemail", "recipients[]": list(ids[:2])})
+            ticket = FormValue("ticket", body).value
+            require(status == 200 and ticket and "Review the message before sending" in body
+                    and "Second line costs $1 &lt;&amp;&gt; \\ {message}" in body
+                    and "coast@example.technology" in body and "harbour@example.invalid" in body,
+                    "The review omitted the final message or recipient list.")
+            return {"__csrf": csrf, "action": "sendemails", "ticket": ticket}
+
+        confirmation = preview()
+        require(captured() == before and request(route, confirmation | {"ticket": "unknown"})[0] == 409,
+                "Preview or an unknown confirmation sent mail.")
+        query("UPDATE fixture_users SET user_allowemails=0 WHERE user_id=36001;")
+        status, changed, _ = request(route, confirmation)
+        require(status == 409 and "mail settings have changed" in changed and "Mail fixture" in changed and captured() == before,
+                "A revoked choice sent mail or discarded the draft.")
+        query("UPDATE fixture_users SET user_allowemails=1 WHERE user_id=36001;")
+        confirmation = preview()
+        status, _, location = request(route, confirmation | {"subject": "Unreviewed change"}, header="location")
+        receipt = urlsplit(urljoin(route, location))
+        require(status == 303 and receipt.path == route and "receipt=" in receipt.query
+                and "mail transport accepted" in request(route + "?" + receipt.query)[1],
+                "The mail handoff did not produce an accepted receipt.")
+        delivered = captured() - before
+        require(len(delivered) == 1 and request(route, confirmation)[0] == 409 and captured() - before == delivered,
+                "The confirmation was able to send a second time.")
+        message = execute(["docker", "exec", web, "cat", next(iter(delivered))])
+        require("Subject: Mail fixture's note" in message and "Second line costs $1 <&> \\ {message}" in message
+                and re.search(r"^Bcc: .*coast@example\.technology", message, re.M | re.I)
+                and "harbour@example.invalid" in message and "Unreviewed change" not in message
+                and "paused@example.invalid" not in message and "pending@example.invalid" not in message,
+                "The isolated mail sink received unreviewed content or incorrect recipients.")
+        confirmation = preview()
+        execute(["docker", "exec", web, "touch", mail_root + "/fail-mail"])
+        try:
+            status, _, location = request(route, confirmation, header="location")
+            receipt = urlsplit(urljoin(route, location))
+            require(status == 303 and "transport is unconfirmed" in request(route + "?" + receipt.query)[1]
+                    and request(route, confirmation)[0] == 409 and captured() - before == delivered,
+                    "An unconfirmed transport outcome could be replayed or looked like a success.")
+        finally:
+            execute(["docker", "exec", web, "rm", "-f", mail_root + "/fail-mail"])
+    finally:
+        query(f"DELETE FROM fixture_users WHERE user_id BETWEEN 36001 AND 36004;"
+              f"UPDATE fixture_settings SET setting_value='{int(original_smtp)}' WHERE setting_name='use_smtp';")
+
+
 def check_admin_runtime(request, query, web, password):
     route = "/admin/phpinfo.php"
     version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
@@ -6364,6 +6454,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             check_public_postcard(request, query, web, site)
         check_dashboard(request, query, site)
         check_admin_runtime(request, query, web, admin_password)
+        check_admin_mail(request, query, web)
         check_admin_cache(request, web)
         check_admin_stats(request, query)
         check_admin_templates(request, site, web, read_only)

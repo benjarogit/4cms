@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### E-Mails vor dem Versand im ACP prüfen
+
+Eine Nachricht verfassen und aktive Konten auswählen, die E-Mails von Administratoren erlauben. Die Empfängerauswahl beginnt leer. Filtern erhält die Auswahl und den Entwurf. Die Vorschau zeigt den genauen Nachrichtentext und die Empfängerkonten. Vor dem Versand werden E-Mail-Einstellung und Adresse erneut geprüft. Das Galerie-Postfach ist als Empfänger sichtbar. Weitere ausgewählte Adressen stehen in BCC. Die Rückmeldung zeigt, ob der Maildienst die Nachricht angenommen hat oder ob seine Annahme unbestätigt ist. Die gemeinsame Formularprüfung weist falsch formatierte Token zurück. E-Mail-Einstieg, Verarbeitung, Ansicht und Formularprüfung gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Abmelden aus dem Galeriemenü
 
 Angemeldete Besucher können die Abmeldebestätigung im Galeriemenü öffnen. Beim Abbrechen bleibt die Sitzung aktiv. Galerie und ACP verlangen einen geschützten Formularversand und führen zur jeweiligen Start- oder Anmeldeseite zurück. Alte ACP-Abmeldelinks öffnen die Bestätigung. Die Online-Liste entfernt die Sitzung des abgemeldeten Browsers und behält andere Sitzungen desselben Kontos. Sitzungscode, Galerie-Route und Vorlagen sowie Dateien der ACP-Anmeldung gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

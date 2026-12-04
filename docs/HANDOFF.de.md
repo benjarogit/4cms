@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Empfängerauswahl und Versandbestätigung im ACP
+
+Der Versand berücksichtigt aktive Konten, die E-Mails erlauben und eine brauchbare Adresse haben. Die Suche findet Namen oder Adressen und erhält ausgewählte Konten außerhalb der dargestellten Treffer. Ein Entwurf umfasst bis zu 50 Konten. Seine Vorschau gilt 15 Minuten. Sie bindet Nachricht, Empfänger und aktuelle Versandeinstellungen und prüft sie beim Bestätigen erneut. Vor der Übergabe an den konfigurierten Maildienst speichert und prüft der Server den Verbrauch der Bestätigung. Die Rückmeldung unterscheidet die Annahme durch den Maildienst von einer unbestätigten Annahme. Der Eingang im Zielpostfach bleibt separat zu prüfen. Bis zu sechs aktuelle Ergebnisse sind 30 Minuten abrufbar. Die Tests übergeben Nachrichten ausschließlich an ein isoliertes lokales Testpostfach. Nachweise unter `.local/evidence/acp-mail-*`.
+
 Abmelden in Galerie und ACP
 
 Die moderne Galerie zeigt den bestehenden Abmeldeweg im Menü für angemeldete Besucher. Die Bestätigung verwendet das Kontolayout. Klassische Vorlagen verwenden ihren bestehenden Seitenrahmen. GET und HEAD lassen die Sitzung aktiv. Das ACP-Formular sendet direkt an den ACP-Einstieg. Alte ACP-Links öffnen die Bestätigung mit festem Rückweg zur ACP-Anmeldung. Beide Formulare prüfen ein an die aktuelle Sitzung gebundenes Formular-Token. Die Abmeldung löscht den Anmeldestatus dieser Galerie und das Cookie für die dauerhafte Anmeldung in diesem Browser. Die Online-Liste wird anhand von Sitzungs-ID und Konto bereinigt. Nachweise unter `.local/evidence/signout-*`.

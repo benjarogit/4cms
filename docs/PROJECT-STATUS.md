@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP email review · Fixtures verify administrator email preferences and account eligibility, selection across filters, unchanged special characters, stale recipients, replay rejection, BCC and the transport failure receipt. The local mail sink was exercised on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard selection, the preview and draft return at 320, 918 and 1440 pixels. The 320-pixel checks used no scripts. External mail delivery and the CrozzTube and WoltLab ACP comparison remain open. Evidence under `.local/evidence/acp-mail-*`.
+
 - Gallery and ACP sign-out · Synthetic HTTP checks cover GET and HEAD, old ACP links, missing and malformed tokens, a token from another session, fixed local destinations, remembered sign-in and two sessions for the same account. Runtime checks are recorded for PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked keyboard access, cancellation and forms in three languages at 320, 918 and 1440 pixels. The 320-pixel pages used no scripts. Evidence under `.local/evidence/signout-*`.
 
 - Gallery image and comment feeds · HTTP fixtures verified encoding, stable links and identifiers, precise preview metadata, private email handling, unavailable discussions and revoked album or comment access on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked that the visible link and feed discovery match on home, album and detail pages, and parsed the localized feeds at 320, 918 and 1440 pixels. The 320-pixel pages used no scripts. Evidence under `.local/evidence/gallery-rss-*`. A dedicated subscription screen and its reference comparison remain open.

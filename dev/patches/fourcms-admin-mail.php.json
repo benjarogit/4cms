@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-mail.php",
+  "after": "7a964e3cd5b0639da3e884782b43e9d3a3aa47beccd259cab3a298aa80928805",
+  "source": "fourcms-admin-mail.php",
+  "createIfMissing": true
+}
