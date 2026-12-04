@@ -33,6 +33,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Kategorie und zugehörige Inhalte gelöscht.',
             'cleanup' => 'Die Datensätze wurden gelöscht. Prüfe die für die Löschung bereitgestellten Medienordner.',
             'pending' => 'Entscheide zuerst über ausstehende Uploads in dieser Kategorie und ihren Unterkategorien.',
+            'order_changed' => 'Die Reihenfolge hat sich geändert. Öffne die Liste erneut und wähle die Position.',
             'stale' => 'Die Inhalte haben sich seit der Bestätigung geändert. Prüfe den Löschumfang erneut.',
             'storage' => 'Die Medienordner sind nicht verfügbar oder können nicht sicher geändert werden.',
             'untracked' => 'Die Medienordner enthalten nicht zugeordnete Dateien oder lassen sich nicht sicher prüfen.',
@@ -50,6 +51,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Categoría y contenido asociado eliminados.',
             'cleanup' => 'Se eliminaron los registros. Comprueba las carpetas de archivos preparadas para su eliminación.',
             'pending' => 'Revisa primero las subidas pendientes de esta categoría y sus subcategorías.',
+            'order_changed' => 'El orden ha cambiado. Vuelve a abrir la lista y elige la posición.',
             'stale' => 'El contenido ha cambiado. Revisa de nuevo qué se va a eliminar.',
             'storage' => 'Las carpetas de archivos no están disponibles o no se pueden cambiar de forma segura.',
             'untracked' => 'Las carpetas contienen archivos sin asociar o no se pueden verificar de forma segura.',
@@ -67,6 +69,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Category and associated content deleted.',
             'cleanup' => 'The records were deleted. Check the media directories staged for deletion.',
             'pending' => 'Review pending uploads in this category and its subcategories before deleting it.',
+            'order_changed' => 'The order changed. Reopen the list and choose the position again.',
             'stale' => 'The contents changed after confirmation. Review what will be deleted and confirm again.',
             'storage' => 'The media directories are unavailable or could not be changed safely.',
             'untracked' => 'The media directories contain unregistered files or could not be checked safely.',
@@ -473,15 +476,33 @@ function fourcmsCategorySave(array $rows, array $values, array $siblings, int $i
     }
 }
 
-function fourcmsCategoryMove(array $rows, array $children, int $id, string $direction): string
+function fourcmsCategoryMove(array $rows, array $children, int $id, string $direction, array $input): string
 {
     $siblings = $children[(int) $rows[$id]['cat_parent_id']];
     $index = array_search($id, $siblings, true);
-    $neighbor = $index + ($direction === 'up' ? -1 : 1);
-    if (!isset($siblings[$neighbor])) {
+    if ($index === false) {
+        return 'invalid';
+    }
+    if ($direction === 'position') {
+        // Compare under the same table lock used for the write. A position
+        // only has meaning within the exact sibling list the editor saw.
+        $parent = (int) $rows[$id]['cat_parent_id'];
+        if (($input['order_revision'] ?? null) !== fourcmsCategoryOrderRevision($parent, $siblings)) {
+            return 'order_changed';
+        }
+        $position = fourcmsCategoryId($input['position'] ?? null);
+        if ($position === null || $position > count($siblings)) {
+            return 'invalid';
+        }
+        $target = $position - 1;
+    } else {
+        $target = $index + ($direction === 'up' ? -1 : 1);
+    }
+    if ($target === $index || !isset($siblings[$target])) {
         return 'unchanged';
     }
-    [$siblings[$index], $siblings[$neighbor]] = [$siblings[$neighbor], $siblings[$index]];
+    array_splice($siblings, $index, 1);
+    array_splice($siblings, $target, 0, [$id]);
     try {
         fourcmsCategorySetOrders(fourcmsCategoryOrders($siblings));
         return 'ordered';
@@ -520,12 +541,12 @@ function fourcmsCategoryLocked(array $tables, callable $work): array
     }
 }
 
-function fourcmsCategoryRedirect(string $code): never
+function fourcmsCategoryRedirect(string $code, ?int $sorted = null): never
 {
     global $site_sess;
     $success = in_array($code, ['created', 'updated', 'ordered', 'deleted'], true);
     $style = $success ? 'success' : ($code === 'unchanged' ? 'info' : 'warning');
-    $site_sess->set_session_var('fourcms_category_result', [$style, fourcmsCategoryCopy()[$code]]);
+    $site_sess->set_session_var('fourcms_category_result', [$style, fourcmsCategoryCopy()[$code], $sorted]);
     redirect('categories.php?action=modifycats');
 }
 
@@ -562,8 +583,8 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
                 }
                 if ($action === 'ordercat') {
                     $direction = $rawPost['move'] ?? null;
-                    return [in_array($direction, ['up', 'down'], true)
-                        ? fourcmsCategoryMove($rows, $children, $id, $direction) : 'invalid'];
+                    return [in_array($direction, ['up', 'down', 'position'], true)
+                        ? fourcmsCategoryMove($rows, $children, $id, $direction, $rawPost) : 'invalid'];
                 }
                 if ($action === 'deletecat') {
                     return [fourcmsCategoryDelete($children, $id, $rawPost['category_revision'] ?? null)];
@@ -585,13 +606,14 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
         }
         $status = match ($code) {
             'busy' => 503, 'missing' => 404, 'invalid' => 422,
-            'pending', 'storage', 'stale', 'untracked' => 409, 'uncertain', 'failed' => 500,
+            'pending', 'storage', 'stale', 'order_changed', 'untracked' => 409, 'uncertain', 'failed' => 500,
             default => null,
         };
         if ($status !== null) {
             fourcmsCategoryFail($code, $status);
         }
-        fourcmsCategoryRedirect($code);
+        $sorted = $code === 'ordered' && ($rawPost['move'] ?? null) === 'position' ? $id : null;
+        fourcmsCategoryRedirect($code, $sorted);
     }
 
     try {

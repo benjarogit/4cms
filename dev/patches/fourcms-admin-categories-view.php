@@ -24,6 +24,13 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inaktiv',
             'awaiting' => 'Zur Freigabe',
             'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
+            'sort' => 'Sortieren',
+            'move_to' => 'Position ändern',
+            'move_hint' => 'Am Griff ziehen oder eine Position wählen. Unterkategorien bleiben beim Eintrag. Erst Speichern übernimmt die Reihenfolge.',
+            'new_position' => 'Neue Position',
+            'start' => 'An den Anfang',
+            'after_item' => 'Nach',
+            'save_order' => 'Speichern',
             'permission_groups' => ['Sichtbarkeit und Download', 'Beiträge und Versand', 'Kommentare und Bewertungen', 'Weitere Rechte'],
             'list_help' => 'Hinweise zur Kategorieübersicht',
             'counts_hint' => 'Gezählt werden die Bilder dieser Kategorie einschließlich inaktiver Bilder. Offene Freigaben stehen separat. Bilder aus Unterkategorien zählen dort.',
@@ -58,6 +65,13 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inactivas',
             'awaiting' => 'Por revisar',
             'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
+            'sort' => 'Ordenar',
+            'move_to' => 'Cambiar posición',
+            'move_hint' => 'Arrastra el control o elige una posición. Las subcategorías se mueven con la categoría. Guarda para aplicar el orden.',
+            'new_position' => 'Nueva posición',
+            'start' => 'Al principio',
+            'after_item' => 'Después de',
+            'save_order' => 'Guardar',
             'permission_groups' => ['Visibilidad y descarga', 'Subidas y envíos', 'Comentarios y votos', 'Otros permisos'],
             'list_help' => 'Ayuda de la lista de categorías',
             'counts_hint' => 'Las cifras solo incluyen imágenes asignadas directamente. Las inactivas cuentan en el total. Las pendientes se indican aparte.',
@@ -92,6 +106,13 @@ function fourcmsCategoryViewLabels(): array
             'inactive' => 'Inactive',
             'awaiting' => 'Awaiting review',
             'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
+            'sort' => 'Reorder',
+            'move_to' => 'Change position',
+            'move_hint' => 'Drag a handle or choose a position. Subcategories move with their parent. Save to apply the order.',
+            'new_position' => 'New position',
+            'start' => 'At the start',
+            'after_item' => 'After',
+            'save_order' => 'Save',
             'permission_groups' => ['Visibility and downloads', 'Uploads and sharing', 'Comments and ratings', 'Other permissions'],
             'list_help' => 'About this category list',
             'counts_hint' => 'Counts cover directly assigned images only. Totals include inactive images. Uploads awaiting review are listed separately.',
@@ -143,7 +164,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
     $openBranch = static fn (int $id): bool => $id !== $closeId && ($openAll || isset($openPath[$id]));
     fourcmsCategoryHeader();
     ?>
-    <div class="fourcms-categories">
+    <div class="fourcms-categories"<?= isset($flash[2]) ? ' data-sorted="' . (int) $flash[2] . '"' : '' ?>>
         <?php if ($flash !== null): ?>
             <?php $style = in_array($flash[0], ['success', 'warning', 'danger', 'info'], true) ? $flash[0] : 'danger'; ?>
             <p class="alert alert-<?= $style ?> mb-0" role="<?= $style === 'danger' ? 'alert' : 'status' ?>"><?= $escape($flash[1]) ?></p>
@@ -157,6 +178,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
         <?php else: ?>
             <div class="fourcms-categories-toolbar">
                 <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
+                <button type="button" class="btn fourcms-sort-mode" aria-pressed="false" hidden><?= $escape($labels['sort']) ?></button>
                 <div class="fourcms-category-expand d-flex flex-wrap gap-2">
                     <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&openall=1') ?>" title="<?= $escape($labels['open_all']) ?>">
                         <span><?= $escape($labels['open_all']) ?></span>
@@ -188,6 +210,24 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
                     </button>
                 </div>
             </div>
+            <p class="fourcms-sort-hint mb-0" hidden><?= $escape($labels['move_hint']) ?></p>
+            <dialog class="fourcms-sort-dialog" aria-labelledby="sort-title"
+                data-move="<?= $escape($labels['move_to']) ?>" data-start="<?= $escape($labels['start']) ?>"
+                data-after="<?= $escape($labels['after_item']) ?>">
+                <form method="post" action="<?= fourcmsCategoryHref('categories.php?action=ordercat') ?>">
+                    <?php fourcmsCategoryToken(); ?>
+                    <input type="hidden" name="cat_id">
+                    <input type="hidden" name="move" value="position">
+                    <input type="hidden" name="order_revision">
+                    <h2 id="sort-title" class="h3"></h2>
+                    <label class="form-label" for="sort-position"><?= $escape($labels['new_position']) ?></label>
+                    <select class="form-select" name="position" id="sort-position" required autofocus></select>
+                    <div class="fourcms-category-footer mt-3">
+                        <button class="btn" type="button"><?= $escape($labels['cancel']) ?></button>
+                        <button class="btn btn-primary" type="submit"><?= $escape($labels['save_order']) ?></button>
+                    </div>
+                </form>
+            </dialog>
             <p id="category-path-hint" class="fourcms-category-path-hint text-secondary mb-0" hidden><?= $escape($labels['path_hint']) ?></p>
             <p class="fourcms-category-results mb-0" role="status" aria-atomic="true"
                 data-matches="<?= $escape($labels['matches']) ?>" data-empty="<?= $escape($labels['no_matches']) ?>"></p>
@@ -207,6 +247,11 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
     exit;
 }
 
+function fourcmsCategoryOrderRevision(int $parent, array $siblings): string
+{
+    return hash('sha256', $parent . '/' . implode(',', $siblings));
+}
+
 function fourcmsCategoryRenderTree(
     array $ids,
     array $rows,
@@ -224,7 +269,10 @@ function fourcmsCategoryRenderTree(
         return;
     }
 
-    echo '<ul class="', $class, '" role="list">';
+    $parent = (int) $rows[$pending[0]]['cat_parent_id'];
+    $sortable = count($pending) > 1 && $pending === ($children[$parent] ?? []);
+    $revision = $sortable ? ' data-order-revision="' . fourcmsCategoryOrderRevision($parent, $pending) . '"' : '';
+    echo '<ul class="', $class, '" role="list"', $revision, '>';
     foreach ($pending as $id) {
         if (isset($seen[$id])) {
             continue;

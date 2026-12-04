@@ -78,6 +78,32 @@ function search(value, expected) {
     check(visible.join('|') === expected, value + ' returned ' + visible.join('|'));
 }
 const toggle = branches[0].parentElement.querySelector('.fourcms-branch-toggle');
+const mode = document.querySelector('.fourcms-sort-mode');
+const dialog = document.querySelector('.fourcms-sort-dialog');
+const grip = document.querySelector('[data-category-id="10"] .fourcms-sort-handle');
+const first = document.querySelector('[data-category-id="1"]');
+const transfer = new DataTransfer();
+function drag(element, type) {
+    return element.dispatchEvent(new DragEvent(type, {
+        bubbles:true, cancelable:true, dataTransfer:transfer, clientY:0
+    }));
+}
+mode.click();
+check(grip.checkVisibility() && !input.checkVisibility(), 'Reorder mode unavailable');
+grip.click();
+check(dialog.open && dialog.querySelector('[type=submit]').disabled, 'Unchanged order should not submit');
+dialog.querySelector('[type=button]').click();
+drag(grip, 'dragstart');
+check(drag(first.querySelector('[data-category-id="2"] .fourcms-category-row'), 'dragover'), 'Accepted another parent');
+const target = first.querySelector('.fourcms-category-row');
+check(!drag(target, 'dragover') && first.dataset.insert === 'before', 'Wrong branch marker');
+drag(target, 'drop');
+const order = new FormData(dialog.querySelector('form'));
+check(dialog.open && order.get('position') === '1' && order.get('cat_id') === '10' &&
+    order.get('order_revision') === first.parentElement.dataset.orderRevision, 'Wrong proposed order');
+dialog.querySelector('[type=button]').click();
+check(!dialog.open && !first.dataset.insert && first === first.parentElement.firstElementChild, 'Cancel changed tree');
+mode.click();
 const initialCount = toggle.textContent;
 check(toggle.getAttribute('aria-label').includes('Stadt'), 'Branch lacks its category name');
 check(branches[0].querySelector('summary').hidden, 'Duplicate branch controls');
@@ -96,6 +122,7 @@ function choose(value) {
 }
 check(scope.options[1].textContent.endsWith('(6)'), 'Pending-only category counted as empty');
 choose('pending');
+check(!mode.checkVisibility(), 'Filtered list offers reordering');
 search('', 'Stadt|Wege|Passstraßen|Verwaist');
 check(document.querySelectorAll('.fourcms-category-match').length === 2, 'Wrong pending count');
 search('stadt / wege / pass', 'Stadt|Wege|Passstraßen');
@@ -278,6 +305,17 @@ def exercise(name, source, checks, enhance=True):
 
 if __name__ == "__main__":
     exercise("filter", LIST, CHECKS)
+    saved = LIST.replace("$_GET['closeall'] = '1';", "").replace(
+        "fourcmsCategoryList($rows, $children, null);",
+        "fourcmsCategoryList($rows, $children, ['success', 'Saved', 4]);",
+    )
+    exercise("saved position", saved, r"""
+        const grip = document.querySelector('[data-category-id="4"] .fourcms-sort-handle');
+        if (grip.checkVisibility() && document.activeElement === grip &&
+            document.querySelector('.fourcms-sort-mode').getAttribute('aria-pressed') === 'true') {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """)
     exercise("native inventory", LIST, r"""
         const branch = document.querySelector('.fourcms-category-branch');
         const summary = branch.querySelector('summary');

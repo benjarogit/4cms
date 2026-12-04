@@ -3035,6 +3035,21 @@ def check_categories(request, query, site, web, database, read_only):
 
     before = ordered().splitlines()
     require(before[0] == str(alpha) and before[-1] == str(beta), "Explicit first and last positions were not honored.")
+    def revision():
+        match = re.search(r'<ul class="fourcms-category-tree" role="list" data-order-revision="([a-f0-9]{64})"', request(route)[1])
+        require(match, "Missing category order revision.")
+        return match[1]
+
+    move = {"cat_id": str(alpha), "move": "position", "order_revision": revision(), "position": str(len(before))}
+    post("ordercat", move)
+    require(f'data-sorted="{alpha}"' in request(route)[1], "Lost the moved category after saving.")
+    post("ordercat", move | {"position": "1"}, expected=409)
+    move["order_revision"] = revision()
+    post("ordercat", move | {"position": str(len(before) + 1)}, expected=422)
+    post("ordercat", move | {"cat_id": str(child), "position": "1"}, expected=409)
+    require(ordered().splitlines() == before[1:] + before[:1], "Position or conflict handling changed sibling order.")
+    post("ordercat", move | {"position": "1"})
+    require(ordered().splitlines() == before, "Restoring the first position failed.")
     post("ordercat", {"cat_id": str(alpha), "move": "up"})
     require(ordered().splitlines() == before, "Moving the first sibling up changed the order.")
     post("ordercat", {"cat_id": str(beta), "move": "up"})

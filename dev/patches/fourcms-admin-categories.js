@@ -256,6 +256,9 @@ function enableCategoryFilter(container) {
             if (heading?.matches(".fourcms-category-unlinked")) heading.hidden = tree.hidden;
         }
         filtering = active;
+        if (active && container.classList.contains("fourcms-sorting")) {
+            container.querySelector(".fourcms-sort-mode").click();
+        }
         container.classList.toggle("fourcms-category-filtering", active);
         clear.hidden = !active;
         hint.hidden = active && matches > 0;
@@ -301,3 +304,119 @@ function enableCategoryFilter(container) {
 
 const categoryWorkspace = document.querySelector(".fourcms-categories");
 if (categoryWorkspace) enableCategoryFilter(categoryWorkspace);
+
+// Dragging and choosing a position both prepare the same server-validated
+// move. Keep the tree unchanged until the editor confirms and the write succeeds.
+function enableCategoryOrdering(container) {
+    const mode = container.querySelector(".fourcms-sort-mode");
+    const dialog = container.querySelector(".fourcms-sort-dialog");
+    const lists = container.querySelectorAll("[data-order-revision]");
+    if (!mode || !dialog?.showModal || !lists.length) return;
+    const hint = container.querySelector(".fourcms-sort-hint");
+    const form = dialog.querySelector("form");
+    const position = form.elements.namedItem("position");
+    const save = form.querySelector('[type="submit"]');
+    const name = item => item.querySelector(".fourcms-category-name").textContent + " (#" + item.dataset.categoryId + ")";
+    let dragged = null;
+    let marker = null;
+    let original = 0;
+
+    function clearMarker() {
+        marker?.removeAttribute("data-insert");
+        marker = null;
+    }
+    function finishDrag() {
+        clearMarker();
+        dragged = null;
+    }
+    function setMode(active) {
+        finishDrag();
+        container.classList.toggle("fourcms-sorting", active);
+        mode.setAttribute("aria-pressed", String(active));
+        hint.hidden = !active;
+    }
+    function updateSave() {
+        save.disabled = Number(position.value) === original;
+    }
+    function choose(item, proposed) {
+        const list = item.parentElement;
+        const siblings = [...list.children];
+        original = siblings.indexOf(item) + 1;
+        const others = siblings.filter(row => row !== item);
+        dialog.querySelector("h2").textContent = dialog.dataset.move + " · " + name(item);
+        form.elements.namedItem("cat_id").value = item.dataset.categoryId;
+        form.elements.namedItem("order_revision").value = list.dataset.orderRevision;
+        position.replaceChildren(new Option("1 · " + dialog.dataset.start, "1"));
+        others.forEach((row, index) => {
+            const number = index + 2;
+            position.add(new Option(number + " · " + dialog.dataset.after + " " + name(row), String(number)));
+        });
+        position.value = String(proposed ?? original);
+        updateSave();
+        item.querySelector(".fourcms-sort-handle").focus({ preventScroll: true });
+        dialog.showModal();
+    }
+    for (const list of lists) {
+        for (const item of list.children) {
+            const grip = document.createElement("button");
+            grip.type = "button";
+            grip.className = "btn fourcms-sort-handle";
+            grip.draggable = true;
+            grip.title = dialog.dataset.move + " · " + name(item);
+            grip.setAttribute("aria-label", grip.title);
+            grip.setAttribute("aria-haspopup", "dialog");
+            grip.innerHTML = '<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 6h0m6 0h0M7 12h0m6 0h0M7 18h0m6 0h0"/></svg>';
+            grip.addEventListener("click", () => choose(item));
+            grip.addEventListener("dragstart", event => {
+                dragged = item;
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("application/x-fourcms-category", item.dataset.categoryId);
+            });
+            grip.addEventListener("dragend", finishDrag);
+            item.querySelector(".fourcms-category-row").append(grip);
+        }
+    }
+    function destination(event) {
+        const row = event.target.closest(".fourcms-category-row");
+        const item = row?.parentElement;
+        if (!dragged || !item || item === dragged || item.parentElement !== dragged.parentElement) return null;
+        const box = row.getBoundingClientRect();
+        const after = event.clientY >= box.top + box.height / 2;
+        return { item, after };
+    }
+    container.addEventListener("dragover", event => {
+        const target = destination(event);
+        if (!target) return clearMarker();
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        if (marker !== target.item) clearMarker();
+        marker = target.item;
+        marker.dataset.insert = target.after ? "after" : "before";
+    });
+    container.addEventListener("dragleave", event => {
+        if (!container.contains(event.relatedTarget)) clearMarker();
+    });
+    container.addEventListener("drop", event => {
+        const target = destination(event);
+        const item = dragged;
+        finishDrag();
+        if (!target) return;
+        event.preventDefault();
+        const others = [...item.parentElement.children].filter(other => other !== item);
+        choose(item, others.indexOf(target.item) + (target.after ? 2 : 1));
+    });
+    position.addEventListener("change", updateSave);
+    form.querySelector('[type="button"]').addEventListener("click", () => dialog.close());
+    mode.addEventListener("click", () => setMode(mode.getAttribute("aria-pressed") !== "true"));
+    mode.hidden = false;
+    const sorted = container.dataset.sorted;
+    if (sorted && !container.classList.contains("fourcms-category-filtering")) {
+        const grip = container.querySelector('[data-category-id="' + sorted + '"] > .fourcms-category-row .fourcms-sort-handle');
+        if (grip) {
+            setMode(true);
+            grip.focus();
+        }
+    }
+}
+
+if (categoryWorkspace) enableCategoryOrdering(categoryWorkspace);
