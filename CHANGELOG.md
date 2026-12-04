@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Home slideshow prototype
+
+Wide previews fill the stage while portraits remain visible in full. Small screens place the title below the artwork. Multiple slides offer progress, direct selection and pause. The eight-second rotation pauses during touch, in hidden tabs and outside the viewport. Manual selection stops it. Reduced motion requires an explicit start. Horizontal swipes preserve focus and allow vertical scrolling. A Firefox fix keeps the touch target intact. The first item remains accessible without JavaScript.
+
+Chromium and Firefox passed 16 combinations of four widths and two themes with emulated touch. Chromium also covered keyboard use, focus, reduced motion and gallery navigation without scripts. The design remains provisional pending comparison with the open references. Update CSS and JavaScript together. No database change.
+
 ### Page, action and component inventory
 
 The register covers 14 public entry points, gallery setup and 22 administration entries including four maintenance plugins. It lists the archive wizard separately. The check compares both language versions with the verified original, patch files and integrated gallery. It flags omissions and identifies outstanding checks for media templates, secondary screens and component states. Named action matching is static. Browser verification remains separate. No installation or database change is required.

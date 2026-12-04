@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Startseiten-Slider im Entwurf
+
+Breite Vorschaubilder füllen die Bühne, Hochformate bleiben vollständig sichtbar. Auf kleinen Bildschirmen steht der Titel unter dem Motiv. Bei mehreren Motiven zeigt die Galerie Fortschritt, Direktwahl und eine Pausefunktion. Der automatische Wechsel nach acht Sekunden pausiert bei Berührung, in ausgeblendeten Tabs und außerhalb des sichtbaren Bereichs. Manuelle Auswahl stoppt ihn. Bei reduzierter Bewegung startet er erst auf Wunsch. Horizontales Wischen erhält den Fokus und lässt vertikales Scrollen zu. Eine Korrektur erhält das Berührungsziel in Firefox. Ohne JavaScript bleibt das erste Motiv erreichbar.
+
+Chromium und Firefox bestanden 16 kombinierte Prüfungen bei vier Breiten in Hell und Dunkel mit emulierter Berührung. Chromium prüfte zusätzlich Tastatur, Fokus, reduzierten Bewegungsumfang und Galerienavigation ohne JavaScript. Die Gestaltung bleibt bis zum Vergleich mit den geöffneten Referenzen vorläufig. CSS und JavaScript gemeinsam aktualisieren. Keine Datenbankänderung.
+
 ### Prüfverzeichnis für Seiten, Aktionen und Komponenten
 
 Das neue Verzeichnis erfasst 14 öffentliche Einstiege, den Galerie-Installer und 22 Verwaltungseinstiege einschließlich vier Wartungsplugins. Der Archivassistent wird separat geführt. Die Prüfung gleicht die Quellliste in beiden Sprachen mit dem verifizierten Original, den Patchdateien und der integrierten Galerie ab. Sie macht fehlende Einträge sichtbar und benennt offene Prüfungen für Medienvorlagen, Nebenansichten und Zustände. Die Zuordnung benannter Aktionen ist statisch und ersetzt keine Prüfung im Browser. Keine Änderung an Installation oder Datenbank.

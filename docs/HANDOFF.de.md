@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Startseiten-Slider im Entwurf · `692a367` · `.local/evidence/showcase-{nav2,cross3,category}.txt`
+
+Chromium und Firefox bestanden 16 kombinierte Prüfungen bei vier Breiten in Hell und Dunkel mit emulierter Berührung. Chromium prüfte zusätzlich Tastatur, Fokus, reduzierten Bewegungsumfang und Galerienavigation ohne JavaScript. Die Gestaltung bleibt bis zum Vergleich mit den geöffneten Referenzen vorläufig. CSS und JavaScript gemeinsam aktualisieren. Keine Datenbankänderung.
+
 [Prüfverzeichnis für Seiten, Aktionen und Komponenten](SURFACES.de.md)
 
 Das neue Verzeichnis erfasst 14 öffentliche Einstiege, den Galerie-Installer und 22 Verwaltungseinstiege einschließlich vier Wartungsplugins. Der Archivassistent wird separat geführt. Die Prüfung gleicht die Quellliste in beiden Sprachen mit dem verifizierten Original, den Patchdateien und der integrierten Galerie ab. Sie macht fehlende Einträge sichtbar und benennt offene Prüfungen für Medienvorlagen, Nebenansichten und Zustände. Die Zuordnung benannter Aktionen ist statisch und ersetzt keine Prüfung im Browser. Keine Änderung an Installation oder Datenbank.

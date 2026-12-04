@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Home slideshow prototype · `692a367` · `.local/evidence/showcase-{nav2,cross3,category}.txt`
+
 - [Page, action and component inventory](SURFACES.md) · `.local/evidence/surfaces-run1.txt`
 
 - Installer upload limits and media checks · `c73c8e9`, `df090e9` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/preflight-{run2,write1}-{84,85,86}.txt`, `preflight-browser{84,85,86}.txt`, `preflight-{visual,upload,cli,code-distribution,code-upgrade}.txt`

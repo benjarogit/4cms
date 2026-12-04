@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Home slideshow prototype · `692a367` · `.local/evidence/showcase-{nav2,cross3,category}.txt`
+
+Chromium and Firefox passed 16 combinations of four widths and two themes with emulated touch. Chromium also covered keyboard use, focus, reduced motion and gallery navigation without scripts. The design remains provisional pending comparison with the open references. Update CSS and JavaScript together. No database change.
+
 [Page, action and component inventory](SURFACES.md)
 
 The register covers 14 public entry points, gallery setup and 22 administration entries including four maintenance plugins. It lists the archive wizard separately. The check compares both language versions with the verified original, patch files and integrated gallery. It flags omissions and identifies outstanding checks for media templates, secondary screens and component states. Named action matching is static. Browser verification remains separate. No installation or database change is required.
