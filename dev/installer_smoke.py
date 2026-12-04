@@ -2048,7 +2048,9 @@ def check_published_images(request, query, site):
             "Image bulk selection did not load the shared controls.")
 
     require('name="images_layout" value="grid"' in listing and 'data-fourcms-selected="Selected"' in listing
-            and '<details class="fourcms-images-files">' in listing and 'No preview' in listing,
+            and '<details class="fourcms-images-more">' in listing and 'class="fourcms-images-files"' in listing
+            and '<details class="fourcms-images-advanced">' in listing
+            and '<details class="fourcms-images-order">' in listing and 'No preview' in listing,
             "Image layout, selection feedback or file disclosure missing.")
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1990,'Region','');"
           "UPDATE fixture_categories SET cat_parent_id=1990 WHERE cat_id=1991;")
@@ -2068,6 +2070,14 @@ def check_published_images(request, query, site):
     finally:
         query("UPDATE fixture_categories SET cat_parent_id=0 WHERE cat_id=1991;"
               "DELETE FROM fixture_categories WHERE cat_id=1990;")
+
+    status, limited, _ = request(route + "?action=findimages&limitnumber=1&direction=ASC")
+    require(status == 200 and '<details class="fourcms-images-advanced">' in limited
+            and '<details class="fourcms-images-order">' in limited and ' · 1</span></summary>' in limited,
+            "Changing page size or order expanded unrelated filters or lost the applied summary.")
+    status, invalid, _ = request(route + "?action=findimages&image_id=invalid")
+    require(status == 422 and '<details class="fourcms-images-advanced" open>' in invalid
+            and 'aria-invalid="true"' in invalid, "An invalid image ID was hidden inside closed filters.")
 
     query_values = {"action": "findimages", "cat_id": "001992", "image_name": title, "image_description": "Water & sky",
                     "image_keywords": "range", "dateafter": "2023-11-13", "datebefore": "2023-11-15",

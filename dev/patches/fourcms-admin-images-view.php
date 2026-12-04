@@ -17,6 +17,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Raster',
             'selected' => 'Ausgewählt',
             'no_preview' => 'Keine Vorschau',
+            'ordering' => 'Sortierung und Seitenlänge', 'applied' => 'Angewendet', 'more' => 'Weitere Aktionen',
             'advanced' => 'Erweiterte Filter', 'clear' => 'Filter zurücksetzen',
             'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
             'date_format' => 'YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS',
@@ -34,6 +35,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Cuadrícula',
             'selected' => 'Selección',
             'no_preview' => 'Sin vista previa',
+            'ordering' => 'Orden y tamaño de página', 'applied' => 'Aplicado', 'more' => 'Más acciones',
             'advanced' => 'Filtros avanzados', 'clear' => 'Restablecer filtros',
             'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
             'date_format' => 'YYYY-MM-DD o YYYY-MM-DD HH:MM:SS',
@@ -51,6 +53,7 @@ function fourcmsImagesViewCopy(): array
             'grid' => 'Grid',
             'selected' => 'Selected',
             'no_preview' => 'No preview',
+            'ordering' => 'Sort and page size', 'applied' => 'Applied', 'more' => 'More actions',
             'advanced' => 'Advanced filters', 'clear' => 'Clear filters',
             'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
             'date_format' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM:SS',
@@ -156,22 +159,29 @@ function fourcmsImagesResult(array $row, array $copy): void
                     <dd><time datetime="<?= $escape(date('c', $date)) ?>"><?= $escape(format_date($config['date_format'], $date)) ?></time></dd>
                 </div>
             </dl>
-            <?php if ($row['image_media_file'] !== '' || $row['image_thumb_file'] !== ''): ?>
-                <details class="fourcms-images-files">
-                    <summary><?= $escape($copy['files']) ?></summary>
-                    <dl class="fourcms-images-meta">
-                        <?php foreach (['image_media_file' => $copy['media_file'], 'image_thumb_file' => $lang['field_thumb_file']] as $key => $label): ?>
-                            <?php if ($row[$key] !== ''): ?>
-                                <div><dt><?= $escape($label) ?></dt><dd><?= $escape((string) $row[$key]) ?></dd></div>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    </dl>
-                </details>
-            <?php endif; ?>
         </div>
         <div class="fourcms-images-row-actions">
             <a class="btn btn-sm" aria-label="<?= $escape($lang['edit'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . $id) ?>"><?= $escape($lang['edit']) ?></a>
-            <a class="btn btn-sm btn-outline-danger" aria-label="<?= $escape($lang['delete'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=removeimage&image_id=' . $id) ?>"><?= $escape($lang['delete']) ?></a>
+            <details class="fourcms-images-more">
+                <summary class="btn btn-sm" aria-label="<?= $escape($copy['more'] . ' · ' . $name . ' · ' . $id) ?>" title="<?= $escape($copy['more']) ?>">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
+                </summary>
+                <div class="fourcms-images-more-body">
+                    <?php if ($row['image_media_file'] !== '' || $row['image_thumb_file'] !== ''): ?>
+                        <div class="fourcms-images-files">
+                            <strong><?= $escape($copy['files']) ?></strong>
+                            <dl class="fourcms-images-meta">
+                                <?php foreach (['image_media_file' => $copy['media_file'], 'image_thumb_file' => $lang['field_thumb_file']] as $key => $label): ?>
+                                    <?php if ($row[$key] !== ''): ?>
+                                        <div><dt><?= $escape($label) ?></dt><dd><?= $escape((string) $row[$key]) ?></dd></div>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </dl>
+                        </div>
+                    <?php endif; ?>
+                    <a class="btn btn-sm btn-outline-danger" aria-label="<?= $escape($lang['delete'] . ' · ' . $name . ' · ' . $id) ?>" href="<?= fourcmsImagesHref('images.php?action=removeimage&image_id=' . $id) ?>"><?= $escape($lang['delete']) ?></a>
+                </div>
+            </details>
         </div>
     </li>
     <?php
@@ -189,14 +199,27 @@ function fourcmsImagesRender(array $filters, array $labels, array $categories, a
     $fields = $labels['fields'];
     $advancedText = ['image_description', 'image_keywords', 'image_media_file', 'image_thumb_file'];
     $advancedNumber = ['downloadsupper', 'downloadslower', 'ratingupper', 'ratinglower', 'votesupper', 'voteslower', 'hitsupper', 'hitslower'];
-    $advancedDefaults = array_fill_keys([...$advancedText, ...$advancedNumber, 'dateafter', 'datebefore'], '')
-        + ['orderby' => 'i.image_date', 'direction' => 'DESC', 'limitnumber' => '50'];
-    $advancedOpen = array_intersect_key($errors, $advancedDefaults) !== []
-        || array_diff_assoc($advancedDefaults, $filters) !== [];
+    $advancedKeys = ['image_id', ...$advancedText, ...$advancedNumber, 'dateafter', 'datebefore'];
+    $advancedFields = array_flip($advancedKeys);
+    $advancedCount = count(array_filter(array_intersect_key($filters, $advancedFields),
+        static fn ($value) => $value !== ''));
+    $advancedOpen = $advancedCount > 0 || array_intersect_key($errors, $advancedFields) !== [];
+    $orderOpen = array_intersect_key($errors, array_flip(['orderby', 'direction', 'limitnumber'])) !== [];
+    $orderSummary = implode(' · ', [
+        $labels['order'][$filters['orderby']],
+        $filters['direction'] === 'ASC' ? $lang['asc'] : $lang['desc'],
+        $limit,
+    ]);
     $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number));
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css') . '">');
     ?>
     <div class="fourcms-images">
+        <div class="fourcms-images-heading">
+            <?php if ($rows !== []): ?>
+                <h2><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
+            <?php endif; ?>
+            <a class="btn btn-primary" href="<?= fourcmsImagesHref('images.php?action=addimages') ?>"><?= $escape($lang['nav_images_add']) ?></a>
+        </div>
         <?php if ($errors !== []): ?>
             <div class="alert alert-danger mb-0" role="alert">
                 <p class="fw-semibold mb-1"><?= $escape($copy['review']) ?></p>
@@ -205,7 +228,7 @@ function fourcmsImagesRender(array $filters, array $labels, array $categories, a
                 </ul>
             </div>
         <?php endif; ?>
-        <form class="card" method="get" action="<?= fourcmsImagesHref('images.php') ?>">
+        <form class="card card-body fourcms-images-search" method="get" action="<?= fourcmsImagesHref('images.php') ?>">
             <input type="hidden" name="action" value="findimages">
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
@@ -213,38 +236,48 @@ function fourcmsImagesRender(array $filters, array $labels, array $categories, a
             <?php if (is_string($l) && $l !== ''): ?>
                 <input type="hidden" name="l" value="<?= $escape($l) ?>">
             <?php endif; ?>
-            <div class="card-header fourcms-images-search-heading">
-                <h2 class="card-title"><?= $escape($lang['search']) ?></h2>
-                <a class="btn btn-primary" href="<?= fourcmsImagesHref('images.php?action=addimages') ?>"><?= $escape($lang['nav_images_add']) ?></a>
-            </div>
-            <div class="card-body">
-                <div class="fourcms-images-fields">
-                    <?php
-                    fourcmsImagesFilterField('image_name', $fields['image_name'], $filters['image_name'], $errors);
-                    fourcmsImagesFilterField('image_id', $fields['image_id'], $filters['image_id'], $errors, inputMode: 'numeric');
-                    ?>
-                    <div>
-                        <?php fourcmsImagesFilterField('cat_id', $fields['cat_id'], $filters['cat_id'], $errors, $categories); ?>
-                        <label class="form-check mt-2 mb-0">
-                            <input class="form-check-input" type="checkbox" name="include_children" value="1"<?= $filters['include_children'] === '1' ? ' checked' : '' ?>>
-                            <span class="form-check-label"><?= $escape($copy['children']) ?></span>
-                        </label>
-                    </div>
+            <div class="fourcms-images-query">
+                <?php
+                fourcmsImagesFilterField('image_name', $fields['image_name'], $filters['image_name'], $errors);
+                fourcmsImagesFilterField('cat_id', $fields['cat_id'], $filters['cat_id'], $errors, $categories);
+                ?>
+                <label class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" name="include_children" value="1"<?= $filters['include_children'] === '1' ? ' checked' : '' ?>>
+                    <span class="form-check-label"><?= $escape($copy['children']) ?></span>
+                </label>
+                <div class="fourcms-images-actions">
+                    <button class="btn btn-primary" type="submit"><?= $escape($lang['search']) ?></button>
+                    <a class="btn" href="<?= $list ?>"><?= $escape($copy['clear']) ?></a>
                 </div>
+            </div>
+            <div class="fourcms-images-options">
                 <details class="fourcms-images-advanced"<?= $advancedOpen ? ' open' : '' ?>>
-                    <summary><?= $escape($copy['advanced']) ?></summary>
+                    <summary><?= $escape($copy['advanced']) ?><?= $advancedCount && !$errors ? ' · ' . $escape($copy['applied']) . ' ' . $advancedCount : '' ?></summary>
                     <div class="fourcms-images-fields">
                         <?php
+                        fourcmsImagesFilterField('image_id', $fields['image_id'], $filters['image_id'], $errors, inputMode: 'numeric');
                         foreach ($advancedText as $field) {
                             fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors);
                         }
-                        foreach (['dateafter', 'datebefore'] as $field) {
-                            fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors, hint: $copy['date_format']);
-                        }
-                        foreach ($advancedNumber as $field) {
-                            $mode = str_starts_with($field, 'rating') ? 'decimal' : 'numeric';
-                            fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors, inputMode: $mode);
-                        }
+                        ?>
+                    </div>
+                    <div class="fourcms-images-ranges">
+                        <?php foreach ([['dateafter', 'datebefore'], ...array_chunk($advancedNumber, 2)] as $pair): ?>
+                            <div class="fourcms-images-pair">
+                                <?php foreach ($pair as $field) {
+                                    $dateField = str_starts_with($field, 'date');
+                                    $mode = str_starts_with($field, 'rating') ? 'decimal' : 'numeric';
+                                    fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors,
+                                        hint: $dateField ? $copy['date_format'] : '', inputMode: $dateField ? null : $mode);
+                                } ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </details>
+                <details class="fourcms-images-order"<?= $orderOpen ? ' open' : '' ?>>
+                    <summary><?= $escape($copy['ordering']) ?> <?php if (!$errors): ?><span><?= $escape($copy['applied'] . ' · ' . $orderSummary) ?></span><?php endif; ?></summary>
+                    <div class="fourcms-images-fields">
+                        <?php
                         fourcmsImagesFilterField('orderby', $fields['orderby'] ?? $lang['order_by'], $filters['orderby'], $errors, $labels['order']);
                         fourcmsImagesFilterField('direction', $copy['sort_direction'], $filters['direction'], $errors, ['ASC' => $lang['asc'], 'DESC' => $lang['desc']]);
                         fourcmsImagesFilterField('limitnumber', $fields['limitnumber'] ?? $lang['results_per_page'], $filters['limitnumber'], $errors, inputMode: 'numeric');
@@ -252,29 +285,32 @@ function fourcmsImagesRender(array $filters, array $labels, array $categories, a
                     </div>
                 </details>
             </div>
-            <div class="card-footer fourcms-images-actions">
-                <a class="btn" href="<?= $list ?>"><?= $escape($copy['clear']) ?></a>
-                <button class="btn btn-primary" type="submit"><?= $escape($lang['search']) ?></button>
-            </div>
+            <button class="btn btn-primary fourcms-images-apply" type="submit"><?= $escape($lang['search']) ?></button>
         </form>
         <?php if ($rows === [] && $errors === []): ?>
             <section class="card card-body fourcms-images-empty">
                 <h2><?= $escape($lang['no_search_results']) ?></h2>
             </section>
         <?php elseif ($rows !== []): ?>
-            <fieldset class="fourcms-images-layout">
-                <legend class="visually-hidden"><?= $escape($copy['view']) ?></legend>
-                <?php foreach (['list', 'grid'] as $layout): ?>
-                    <label>
-                        <input type="radio" name="images_layout" value="<?= $layout ?>"<?= $layout === 'list' ? ' checked' : '' ?>>
-                        <span><?= $escape($copy[$layout]) ?></span>
-                    </label>
-                <?php endforeach; ?>
-            </fieldset>
             <form class="fourcms-images-results" method="post" action="<?= fourcmsImagesHref('images.php?action=removeimage') ?>" data-fourcms-bulk>
                 <?php fourcmsImagesToken(); ?>
                 <div class="fourcms-images-results-header">
-                    <h2><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
+                    <fieldset class="fourcms-images-layout">
+                        <legend class="visually-hidden"><?= $escape($copy['view']) ?></legend>
+                        <?php foreach (['list', 'grid'] as $layout): ?>
+                            <label>
+                                <input type="radio" name="images_layout" value="<?= $layout ?>"<?= $layout === 'list' ? ' checked' : '' ?>>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                    <?php if ($layout === 'grid'): ?>
+                                        <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
+                                    <?php else: ?>
+                                        <path d="M3 5h3M9 5h12M3 12h3M9 12h12M3 19h3M9 19h12"/>
+                                    <?php endif; ?>
+                                </svg>
+                                <span><?= $escape($copy[$layout]) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </fieldset>
                     <div class="fourcms-images-actions">
                         <label class="fourcms-images-select-all" hidden>
                             <input class="form-check-input" type="checkbox" data-fourcms-select-all>
