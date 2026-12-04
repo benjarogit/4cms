@@ -4,11 +4,13 @@
 
 Category editor, permissions and administration fields · `48fc0a3` · `06b771d`
 
-The concurrent deletion fixture now removes its own empty media and thumbnail directories. Leftover files fail that check immediately. This prevents a later import fixture from colliding with a reused category number. The changelog identifies the development-only surface register without linking to a file absent from the package.
+The concurrent deletion fixture now removes its own empty media and thumbnail directories. Leftover files fail that check immediately. This prevents a later import fixture from colliding with a reused category number. The changelog identifies the development-only surface register without linking to a file absent from the package. Writable installation, read-only installation and recovery passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. The repeated import passed after fixture cleanup. The distribution rehearsal verified 324 payload files, identical archives, integration and file rollback. No release was published.
 
 Independent review and mixed-permission fixtures cover field preservation. PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0 passed category rendering, interaction and save checks, including a rename with a custom permission. Chromium and Firefox exercised create and edit views in English, German and Spanish at 320, 390 and 1440 px in both themes. The final mobile footer adjustment was checked again in German. Physical devices, screen readers, other views using shared fields and distribution rights remain open.
 
-CrozzTube’s Reports and Roles & Permissions pages separate page actions from individual records. The category editor keeps access choices grouped near the record. Platform-wide metrics would distract from editing one category. WoltLab’s content menu leads to article categories. Opening the list requested sign-in, so comparison of that editor remains open.
+CrozzTube’s Reports and Roles & Permissions pages separate page actions from individual records. The category editor keeps access choices grouped near the record. Platform-wide metrics would distract from editing one category. In WoltLab 6.3 we inspected the article category list, creation form and existing record without submitting changes. The list places creation beside the heading. The editor names the record in its heading and links back through the breadcrumb. Ordering and group access are separate sections. Keep the explicit 4cms permission choices. A category has individual viewing, upload and discussion rules. The 4cms record name currently sits in the form and the list return is at the bottom. Moving context and return navigation into the shared page heading remains open.
+
+For local WoltLab reference access, use **ACP öffnen** on the existing project in WSC lokal. This opens an authenticated tab. Return to the dashboard after inspection. Leave the reference project unchanged.
 
 `.local/evidence/editor-{render-,php,write-php}{84,85,86}.txt` · `.local/evidence/editor-{browser-final,footer-browser,shell-chromium,shell-firefox,plan,inventory,distribution}.txt`
 
