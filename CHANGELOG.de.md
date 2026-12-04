@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Lightbox-Rückmeldungen an der ursprünglichen Seite behalten
+
+Hinzufügen, Entfernen und Leeren führen zu einer eigenen Rückmeldung auf der ursprünglichen Seite. Die Rückmeldung bleibt verfügbar, bis die passende Zieladresse geöffnet wird. Dadurch kann eine andere Liste sie nicht vorzeitig abrufen. Wenn ein Medium außerhalb der Lightbox hinzugefügt wurde, führt ein Link in der Bestätigung direkt dorthin. Filter, Seitengröße und der Rückweg aus der Detailansicht bleiben erhalten. Lightbox-Helfer, Kopf-Patch, Kopfvorlage und gebaute Galeriestile gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Medienbewertung am Bewertungsfeld bestätigen
 
 Nach dem Absenden öffnet die moderne Mediendetailseite den Bewertungsabschnitt und bestätigt die gespeicherte Punktzahl. Abgelehnte Anfragen zeigen den Grund und lassen das Formular erreichbar, wenn ein neuer Versuch möglich ist. Bei einem späteren Besuch zeigt der Abschnitt, ob die aktuelle Sitzung oder der Browser das Medium bereits als bewertet kennt. Der Rückweg zu Album, Suche, Rangliste und Lightbox bleibt verfügbar. Die Formularprüfung erfolgt vor dem Speichern. Die moderne Aktion bindet die Eingabe an das Medium aus der Detailadresse. Detail- und Kopf-Patches, Galeriehelfer, Vorlagen und Stile gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

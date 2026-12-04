@@ -1640,8 +1640,30 @@ def check_public_lightbox(request, query, site, password):
         require(query(stored) == "", "Opening a Lightbox action by GET changed the saved list.")
         request(image_route, {"action": "addtolightbox", "id": "1811", "__csrf": "invalid"}, jar=jar)
         require(query(stored) == "", "A rejected POST changed the saved list.")
-        request(image_route, {"action": "addtolightbox", "id": "1812", "__csrf": token}, jar=jar)
-        require(query(stored) == "", "The Lightbox accepted an image without visibility.")
+        query("DELIMITER //\n"
+              "CREATE TRIGGER reject_fixture_lightbox BEFORE UPDATE ON fixture_lightboxes FOR EACH ROW "
+              "BEGIN IF NOT (NEW.lightbox_image_ids <=> OLD.lightbox_image_ids) THEN "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='private fixture lightbox failure'; END IF; END//\n"
+              "DELIMITER ;")
+        try:
+            status, body, location = request(image_route, {"action": "addtolightbox", "id": "1811", "__csrf": token},
+                                             jar=jar, header="location")
+            failure = urlsplit(location)
+            require(status == 302 and not body.strip() and query(stored) == ""
+                    and failure.fragment == "fourcms-lightbox-feedback",
+                    "A failed Lightbox write changed the list, emitted diagnostics or lost the feedback target.")
+            status, body, _ = request(failure.path + "?" + failure.query, jar=jar)
+            require(status == 200 and 'The lightbox change could not be saved.' in body
+                    and 'private fixture lightbox failure' not in body,
+                    "A failed Lightbox write did not produce only the public feedback.")
+        finally:
+            query("DROP TRIGGER reject_fixture_lightbox;")
+        status, _, location = request(image_route, {"action": "addtolightbox", "id": "1812", "__csrf": token},
+                                      jar=jar, header="location")
+        denied = urlsplit(location)
+        require(status == 302 and query(stored) == "" and denied.fragment == "fourcms-lightbox-feedback",
+                "The Lightbox accepted an image without visibility or lost the feedback target.")
+        denied_path = denied.path + "?" + denied.query
         ranking_path = "/top.php?rank=downloads&cat_id=1811"
         def ranking_button(body):
             return re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>'
@@ -1657,12 +1679,28 @@ def check_public_lightbox(request, query, site, password):
         fields = {"id": "1811", "__csrf": FormValue("__csrf", button[0]).value, "action": "addtolightbox"}
         status, _, location = request(ranking_path, fields, jar=jar, header="location")
         destination = urlsplit(location)
+        ranking_return = parse_qs(destination.query)
+        receipt = ranking_return.pop("lightbox_receipt", [""])[0]
         require(status == 302 and destination.path == "/top.php"
-                and parse_qs(destination.query) == {"rank": ["downloads"], "cat_id": ["1811"]}
+                and destination.fragment == "fourcms-lightbox-feedback" and re.fullmatch(r"[a-f0-9]{24}", receipt)
+                and ranking_return == {"rank": ["downloads"], "cat_id": ["1811"]}
                 and query(stored) == "1811", "Saving returned to the wrong ranking or lost the saved item.")
-        status, ranking, _ = request(destination.path + "?" + destination.query, jar=jar)
+        rank_feedback = destination.path + "?" + destination.query
+        wrong_scope = rank_feedback.replace("rank=downloads", "rank=rating")
+        status, unrelated, _ = request(wrong_scope, jar=jar)
+        require(status == 200 and 'id="fourcms-lightbox-feedback"' not in unrelated,
+                "The notice appeared on a different ranking.")
+        require(request(rank_feedback, jar=jar, head=True)[0] == 200,
+                "A HEAD request to the returned ranking failed.")
+        status, failed, _ = request(denied_path, jar=jar)
+        require(status == 200 and 'The lightbox change could not be saved.' in failed
+                and 'Open lightbox' not in failed and 'Restricted fixture image' not in failed,
+                "A pending failure received another tab's success or disclosed the unavailable item.")
+        status, ranking, _ = request(rank_feedback, jar=jar)
         button = ranking_button(ranking)
-        require(status == 200 and button and 'name="action" value="removefromlightbox"' in button[0],
+        require(status == 200 and button and 'name="action" value="removefromlightbox"' in button[0]
+                and 'Added to your lightbox.' in ranking and '>Open lightbox</a>' in ranking
+                and 'id="fourcms-lightbox-feedback"' not in request(rank_feedback, jar=jar)[1],
                 "The ranked image did not show that it was saved.")
         query("UPDATE fixture_categories SET auth_viewcat=9 WHERE cat_id=1811;")
         try:
@@ -1673,7 +1711,11 @@ def check_public_lightbox(request, query, site, password):
         finally:
             query("UPDATE fixture_categories SET auth_viewcat=0 WHERE cat_id=1811;")
         status, _, location = request(ranking_path, fields | {"action": "removefromlightbox"}, jar=jar, header="location")
-        require(status == 302 and parse_qs(urlsplit(location).query) == query_args and query(stored) == "",
+        removed = urlsplit(location)
+        removed_query = parse_qs(removed.query)
+        removed_query.pop("lightbox_receipt", None)
+        require(status == 302 and removed_query == query_args and query(stored) == ""
+                and 'Removed from your lightbox.' in request(removed.path + "?" + removed.query, jar=jar)[1],
                 "Removing an item from the rank lost its metric or album.")
         ranked_route = image_route + "&from_rank=downloads&from_rank_category=1811"
         status, ranked, _ = request(ranked_route, jar=jar)
@@ -1691,7 +1733,8 @@ def check_public_lightbox(request, query, site, password):
                     and return_params.get("from_rank") == ["downloads"] and return_params.get("from_rank_category") == ["1811"],
                     "Saving or retrying a Lightbox action lost its ranking or saved multiple copies.")
             status, ranked, _ = request("/details.php?" + return_query, jar=jar)
-            require(status == 200 and 'class="fourcms-detail-ranking-return" href="./top.php?rank=downloads&amp;cat_id=1811"' in ranked,
+            require(status == 200 and 'Added to your lightbox.' in ranked
+                    and 'class="fourcms-detail-ranking-return" href="./top.php?rank=downloads&amp;cat_id=1811"' in ranked,
                     "The saved item lost its return link to the original ranking.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811\t 1812  1811 x' WHERE user_id=1816;")
         status, page, _ = request("/lightbox.php", jar=jar)
@@ -1841,7 +1884,8 @@ def check_public_lightbox(request, query, site, password):
                 and result.get("from_search_ref") == [reference] and result.get("from_search_size") == ["1"]
                 and item in query(stored).split(), "Saving an item returned to a different search or lost its saved state.")
         status, returned, _ = request(destination.path + "?" + destination.query, jar=jar)
-        require(status == 200 and 'aria-current="page">2' in returned and 'name="action" value="removefromlightbox"' in returned,
+        require(status == 200 and 'aria-current="page">2' in returned and 'name="action" value="removefromlightbox"' in returned
+                and 'Added to your lightbox.' in returned and '>Open lightbox</a>' in returned,
                 "The same result was not visibly saved on return.")
         request("/search.php?show_result=1&search_new_images=1", jar=jar)
         status, _, location = request("/search.php?" + action_url.query, fields | {"action": "removefromlightbox"},
@@ -1934,8 +1978,11 @@ def check_public_lightbox(request, query, site, password):
                 and 'Restricted fixture image' not in hidden
                 and 'class="fourcms-gallery-grid"' not in hidden and 'download.php?action=lightbox' not in hidden,
                 "A Lightbox with only hidden entries did not offer just the permitted clear action.")
-        status, _, _ = request("/lightbox.php", {"action": "clearlightbox", "__csrf": token}, jar=jar)
-        require(status in (302, 303) and query(stored) == "", "Clearing the Lightbox did not remove the remaining entries.")
+        status, _, location = request("/lightbox.php", {"action": "clearlightbox", "__csrf": token}, jar=jar, header="location")
+        emptied = urlsplit(location)
+        require(status in (302, 303) and query(stored) == ""
+                and 'Your lightbox was cleared.' in request(emptied.path + "?" + emptied.query, jar=jar)[1],
+                "Clearing the Lightbox did not confirm removal of the remaining entries.")
     finally:
         query("DELETE FROM fixture_images WHERE image_id=1819;"
               " DELETE FROM fixture_sessions WHERE session_user_id=1816;"

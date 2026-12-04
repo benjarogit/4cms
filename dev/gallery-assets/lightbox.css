@@ -292,3 +292,17 @@
     background: var(--gallery-mat);
     text-decoration: underline;
 }
+
+.fourcms-lightbox-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem 1rem;
+    margin-block-end: 1rem;
+    scroll-margin-block-start: 1rem;
+}
+
+.fourcms-lightbox-feedback a {
+    padding-block: .375rem;
+    font-weight: 650;
+}

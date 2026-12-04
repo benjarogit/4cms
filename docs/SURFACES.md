@@ -24,6 +24,10 @@ Choose controls by the data and action. Use multi-line fields for free-form desc
 
 AnkerGames distinguishes direct search by title or Steam ID from its filter action, and its company directory puts the criteria before the result list. The WoltLab Plugin Store states the search scope. PortWatch's project documentation associates status with the corresponding entry. In 4cms the search shows the criteria before results and opens the same form when correction is possible. Profile searches offer a scope-preserving reset when relevant. The allowed album selection follows ACP category permissions. Direct comparison with the live PortWatch view and empty results on the reference sites remains open. [AnkerGames search](https://ankergames.net/) · [AnkerGames directory](https://ankergames.net/companies) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
 
+**Lightbox · feedback and opening saved media**
+
+The public AnkerGames detail puts the favourite action next to the item controls. PortWatch's project documentation associates recorded changes with individual entries. In 4cms the result belongs to the originating gallery page and a successful addition links to the Lightbox. The user can do another task in a separate tab and still see the first result on its return page. The current category permissions continue to govern saving media. The signed-in favourite action on the reference and the live PortWatch view remain unverified. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Media detail · rating feedback and return**
 
 The public AnkerGames detail shows the rating summary and the applicable next action at the title. PortWatch's project documentation places status and current blockers with the corresponding entry. In 4cms the summary opens the dedicated rating section. It shows the saved score, an existing vote or the reason the visitor can or cannot retry. Album, search, ranking and Lightbox origins remain attached to the detail while category voting permission determines eligibility. The signed-in reference submission and the live PortWatch view remain unverified. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
@@ -443,7 +447,7 @@ The check verifies the archive digest, compares relevant integrated files agains
 ↳ admin/fourcms-image-editor.php  updateimage
 ↳ admin/fourcms-image-queue.php  saveimages
 ↳ admin/fourcms-image-review.php  updateimage
-↳ includes/fourcms-gallery-lightbox.php  addtolightbox clearlightbox
+↳ includes/fourcms-gallery-lightbox.php  addtolightbox clearlightbox removefromlightbox
 ↳ includes/page_header.php  addtolightbox clearlightbox rateimage removefromlightbox
 ↳ update_1.0_to_1.5.php  addnewtables finish intro updatecategoriestable updateimagestable updatelighboxestable updatesettings updateuserstable
 ↳ update_1.5_to_1.6.php  buildsearchindex emptyindex finish intro starteditsearchindex updatetables

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Lightbox feedback and separate tabs
+
+On add, remove and clear the modern gallery issues a separate receipt for the active account and normalized return route. The matching GET consumes it. Other routes, parameters and HEAD requests leave it pending. The session keeps the six most recent receipts and the destination has a native fragment target. The save operation and existing permissions remain authoritative. A failed write produces a localized message without leaking the diagnostic into the response. Evidence under `.local/evidence/lightbox-feedback-*`.
+
 Gallery rating submission and confirmation
 
 The modern detail validates the posted score and item ID against the route after the usual form check and media access check. The existing rating writer applies current voting permission and updates the average and count. A failed write produces a localized retry message. The POST redirects to the rating section on the canonical detail URL with the existing catalogue origin. The one-time receipt is scoped to the current session and exact media ID and consumed on GET. The session and recent-vote cookie still establish the later already-rated state. Evidence under `.local/evidence/gallery-rating-*`.

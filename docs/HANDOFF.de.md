@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Lightbox-Rückmeldungen in getrennten Tabs
+
+Beim Hinzufügen, Entfernen und Leeren erstellt die moderne Galerie einen separaten Beleg für das aktuelle Konto und den Rückweg. Der passende GET-Aufruf liest die Rückmeldung einmalig. Andere Seiten, Parameter und HEAD-Aufrufe lassen sie verfügbar. Die Sitzung hält bis zu sechs Belege, und die Zielseite hat ein Sprungziel ohne JavaScript. Der Speichervorgang und die vorhandenen Berechtigungen bestimmen das Ergebnis. Ein Speicherfehler liefert eine übersetzte Meldung. Die internen Diagnosen bleiben außerhalb der Antwort. Nachweise unter `.local/evidence/lightbox-feedback-*`.
+
 Galeriebewertung absenden und bestätigen
 
 Die moderne Detailseite prüft nach Formular- und Medienzugriff die gesendete Punktzahl und Medien-ID gegen die Detailadresse. Der vorhandene Schreibvorgang berücksichtigt das aktuelle Stimmrecht und aktualisiert Durchschnitt und Anzahl. Ein Speicherfehler zeigt eine übersetzte Meldung für den erneuten Versuch. Nach dem Absenden führt die Detailadresse mit dem bestehenden Katalog-Rückweg zum Bewertungsabschnitt. Die einmalige Bestätigung ist an die aktuelle Sitzung und die konkrete Medien-ID gebunden und wird bei GET gelesen. Sitzung und Cookie für kürzlich abgegebene Stimmen bestimmen weiterhin den Zustand „bereits bewertet“. Nachweise unter `.local/evidence/gallery-rating-*`.

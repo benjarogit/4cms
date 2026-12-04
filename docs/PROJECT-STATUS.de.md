@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Lightbox-Rückmeldungen · PHP 8.4.28, 8.5.13 und 8.6.0 prüften unabhängige Rückmeldungen, das einmalige Lesen beim passenden GET-Aufruf, andere Ranglisten und HEAD ohne vorzeitiges Lesen, aktuelle Berechtigungen, abgewiesene Schreibvorgänge sowie Detail-, Ranglisten- und Suchkontext. Chromium und Firefox prüften das Sprungziel und den Link zu den gespeicherten Medien per Tastatur an gerenderten Testseiten bei 320, 918 und 1440 Pixeln. Die schmale Ansicht lief ohne Skripte. Nachweise unter `.local/evidence/lightbox-feedback-*`.
+
 - Rückmeldung zur Galeriebewertung · PHP 8.4.28, 8.5.13 und 8.6.0 prüften gespeicherte Punktzahl, abgelehnte Formularprüfung und abweichende Medien-ID, entzogenes Stimmrecht, Speicherfehler, erneutes Absenden und die einmalige Rückmeldung am richtigen Medium. Die Rückwege zu Suche, Rangliste und Lightbox bestanden. Chromium und Firefox prüften Tastaturauswahl und Sprungziel der gerenderten Rückmeldung bei 320, 918 und 1440 Pixeln. Die schmale Ansicht lief ohne Skripte. Nachweise unter `.local/evidence/gallery-rating-*`.
 
 - Rückweg im Benutzerverzeichnis · PHP 8.4.28, 8.5.13 und 8.6.0 prüften parallele Suchen, Bearbeitung und Eingabeprüfung, Auswahl und Speichern von Mitgliedschaften und Rechten, Einzel- und Sammellöschung, erneut geöffnete Belege und nach einer Löschung leere Ergebnisseiten. Chromium und Firefox prüften den Rückweg per Tastatur aus gerenderten Testformularen für Kontobearbeitung und Löschung bei 320, 918 und 1440 Pixeln. Die schmale Ansicht lief ohne Skripte. Nachweise unter `.local/evidence/directory-origin-*`.

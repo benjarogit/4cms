@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Lightbox feedback · PHP 8.4.28, 8.5.13 and 8.6.0 verified separate pending responses, one-time consumption on the correct GET, no consumption by HEAD or another ranking, current permissions, rejected writes and the preserved detail, ranking and search context. Chromium and Firefox checked the return target and keyboard link to saved media on rendered fixtures at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/lightbox-feedback-*`.
+
 - Gallery rating feedback · PHP 8.4.28, 8.5.13 and 8.6.0 verified the stored score, rejected form token and item mismatch, lost voting permission, failed persistence, repeated submission and the exact one-time receipt. Search, ranking and Lightbox return checks passed. Chromium and Firefox checked keyboard selection and the scroll target of rendered fixture feedback at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/gallery-rating-*`.
 
 - User directory return · PHP 8.4.28, 8.5.13 and 8.6.0 verified interleaved searches, edits and validation, membership and permission pickers and submissions, row and bulk removal, receipt reopening and a page emptied by deletion. Chromium and Firefox checked keyboard return from rendered fixture forms for account editing and removal at 320, 918 and 1440 pixels. The narrow view ran without scripts. Evidence under `.local/evidence/directory-origin-*`.

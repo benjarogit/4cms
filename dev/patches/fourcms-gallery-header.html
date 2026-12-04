@@ -11,7 +11,7 @@
   <meta http-equiv="imagetoolbar" content="no">
   <script src="{template_url}/fourcms-gallery.js?v=7a3903380ce9"></script>
   <link rel="stylesheet" href="{template_url}/style.css">
-  <link rel="stylesheet" href="{template_url}/fourcms-gallery.css?v=4c9af9893c66">
+  <link rel="stylesheet" href="{template_url}/fourcms-gallery.css?v=ae02800d1324">
   {if fourcms_gallery_keyword_input}
   <link rel="stylesheet" href="./templates/fourcms-keywords.css">
   <script defer src="./templates/fourcms-keywords.js"></script>
@@ -135,3 +135,9 @@
     </div>
   </template>
   <main class="fourcms-gallery-main fourcms-gallery-frame" id="fourcms-gallery-content" tabindex="-1">
+    {if fourcms_lightbox_message}
+    <div class="fourcms-gallery-message fourcms-lightbox-feedback" id="fourcms-lightbox-feedback" tabindex="-1">
+      <span role="status">{fourcms_lightbox_message}</span>
+      {if fourcms_lightbox_open}<a href="{url_lightbox}">{fourcms_lightbox_open}</a>{endif fourcms_lightbox_open}
+    </div>
+    {endif fourcms_lightbox_message}

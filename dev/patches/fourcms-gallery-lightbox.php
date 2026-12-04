@@ -194,22 +194,79 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
     return false;
 }
 
+function fourcmsLightboxFeedbackScope(string $script, array $query): array
+{
+    unset($query['lightbox_receipt'], $query['l'], $query[SESSION_NAME]);
+    ksort($query);
+    return [$script, $query];
+}
+
+function fourcmsLightboxRedirectWithFeedback(string $route, string $action, bool $success): never
+{
+    global $site_sess, $user_info;
+
+    [$script, $query] = array_pad(explode('?', $route, 2), 2, '');
+    parse_str($query, $parameters);
+    $receipts = $site_sess->get_session_var('fourcms_lightbox_receipts');
+    $receipts = is_array($receipts) ? $receipts : [];
+    $key = bin2hex(random_bytes(12));
+    $receipts[$key] = [
+        'scope' => fourcmsLightboxFeedbackScope($script, $parameters),
+        'user' => (int) $user_info['user_id'],
+        'action' => $action,
+        'success' => $success,
+    ];
+    $site_sess->set_session_var('fourcms_lightbox_receipts', array_slice($receipts, -6, null, true));
+    header('Cache-Control: no-store');
+    redirect($route . ($query === '' ? '?' : '&') . 'lightbox_receipt=' . $key . '#fourcms-lightbox-feedback');
+}
+
+function fourcmsLightboxFeedback(string $script): array
+{
+    global $site_sess, $user_info, $config;
+    $key = $_GET['lightbox_receipt'] ?? null;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !is_string($key) || preg_match('/\A[a-f0-9]{24}\z/', $key) !== 1) {
+        return ['', ''];
+    }
+
+    $receipts = $site_sess->get_session_var('fourcms_lightbox_receipts');
+    $receipt = is_array($receipts) ? ($receipts[$key] ?? []) : [];
+    if (($receipt['user'] ?? null) !== (int) $user_info['user_id']
+        || ($receipt['scope'] ?? null) !== fourcmsLightboxFeedbackScope($script, $_GET)) {
+        return ['', ''];
+    }
+    unset($receipts[$key]);
+    $site_sess->set_session_var('fourcms_lightbox_receipts', $receipts);
+    header('Cache-Control: no-store');
+
+    [$added, $removed, $cleared, $failed, $open] = match ($config['language_dir']) {
+        'deutsch' => ['Zum Leuchtkasten hinzugefügt.', 'Aus dem Leuchtkasten entfernt.', 'Leuchtkasten geleert.',
+            'Die Änderung am Leuchtkasten konnte nicht gespeichert werden.', 'Leuchtkasten öffnen'],
+        'spanish' => ['Añadido a tus favoritos.', 'Quitado de tus favoritos.', 'Se han quitado todos los favoritos.',
+            'No se pudo guardar el cambio en tus favoritos.', 'Abrir favoritos'],
+        default => ['Added to your lightbox.', 'Removed from your lightbox.', 'Your lightbox was cleared.',
+            'The lightbox change could not be saved.', 'Open lightbox'],
+    };
+    $action = $receipt['action'];
+    $success = $receipt['success'];
+    $message = !$success ? $failed : match ($action) {
+        'addtolightbox' => $added,
+        'removefromlightbox' => $removed,
+        'clearlightbox' => $cleared,
+    };
+    return [$message, $success && $action === 'addtolightbox' && $script !== 'lightbox.php' ? $open : ''];
+}
+
 function fourcmsLightboxHandleAction(): void
 {
-    global $action, $self_url, $site_sess, $user_info, $HTTP_POST_VARS, $cat_cache, $cat_id, $page, $perpage;
+    global $action, $self_url, $user_info, $HTTP_POST_VARS, $cat_cache, $cat_id, $page, $perpage, $site_db;
     global $main_template, $HTTP_GET_VARS;
 
-    $messages = [
-        'addtolightbox' => ['lightbox_add_error', 'lightbox_add_success'],
-        'removefromlightbox' => ['lightbox_remove_error', 'lightbox_remove_success'],
-        'clearlightbox' => ['lightbox_delete_error', 'lightbox_delete_success'],
-    ];
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($HTTP_POST_VARS['action'] ?? '') !== $action
-        || !isset($messages[$action])) {
+        || !in_array($action, ['addtolightbox', 'removefromlightbox', 'clearlightbox'], true)) {
         return;
     }
     if ($user_info['user_level'] < USER) {
-        $site_sess->set_session_var('fourcms_lightbox_status', 'lightbox_register');
         redirect('lightbox.php');
     }
 
@@ -224,9 +281,14 @@ function fourcmsLightboxHandleAction(): void
     }
 
     $imageId = (int)filter_var($HTTP_POST_VARS['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    $success = ($imageId > 0 || $action === 'clearlightbox')
-        && fourcmsLightboxChange($action, $imageId, (int)$user_info['user_id']);
-    $site_sess->set_session_var('fourcms_lightbox_status', $messages[$action][(int)$success]);
+    $errorMode = $site_db->no_error;
+    $site_db->no_error = 1;
+    try {
+        $success = ($imageId > 0 || $action === 'clearlightbox')
+            && fourcmsLightboxChange($action, $imageId, (int)$user_info['user_id']);
+    } finally {
+        $site_db->no_error = $errorMode;
+    }
 
     $returnUrl = $rankingReturn ?? str_replace('&amp;', '&', $self_url);
     if (!preg_match('/\A(?:index|categories|search|top|lightbox|details|member)\.php(?:\?[a-zA-Z0-9_=&]*)?\z/', $returnUrl)) {
@@ -245,5 +307,5 @@ function fourcmsLightboxHandleAction(): void
     if ($context !== '') {
         $returnUrl .= (str_contains($returnUrl, '?') ? '&' : '?') . $context;
     }
-    redirect($returnUrl);
+    fourcmsLightboxRedirectWithFeedback($returnUrl, $action, $success);
 }

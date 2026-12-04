@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep Lightbox feedback with its originating page
+
+Adding, removing and clearing saved media now return to a dedicated notice on the originating page. A different list or tab leaves that notice available. After a successful addition the notice links directly to the Lightbox when opened from elsewhere in the gallery. The existing list filters, page size and detail return stay intact. Update the Lightbox helper, the gallery header patch and template, and the compiled gallery styles together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Confirm media ratings beside the rating control
 
 The modern media detail opens the rating section after submission and confirms the points saved. Rejected requests show a reason and keep the form available when the visitor can retry. A later visit explains that the media has already been rated in this browser session or in its recent-vote record. The detail link retains the album, search, ranking or Lightbox origin. The form check runs before storage, and the modern action binds the submitted item to its detail URL. Update the detail and header patches, gallery helper, templates and styles together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

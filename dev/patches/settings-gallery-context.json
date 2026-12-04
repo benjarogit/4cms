@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "98bde186332b13a50a10ad5bcd7fe42044f4992a2eef54bc94042e9989b2d86d",
+  "after": "1d4e7729e2002c6cb09ff1f9fcfa8cabda612e4a1e5cb1a2f5bd426f82d69d67",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -25,8 +25,8 @@
       },
       {
         "offset": 13386,
-        "length": 281,
-        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+        "length": 285,
+        "text": "} else {\n  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
         "offset": 13184,
@@ -137,8 +137,8 @@
       },
       {
         "offset": 13753,
-        "length": 281,
-        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+        "length": 285,
+        "text": "} else {\n  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
         "offset": 13551,
@@ -244,8 +244,8 @@
       },
       {
         "offset": 14255,
-        "length": 281,
-        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+        "length": 285,
+        "text": "} else {\n  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
         "offset": 14053,
@@ -341,8 +341,8 @@
       },
       {
         "offset": 14255,
-        "length": 281,
-        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+        "length": 285,
+        "text": "} else {\n  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
         "offset": 14053,
@@ -438,8 +438,8 @@
       },
       {
         "offset": 14807,
-        "length": 281,
-        "text": "} else {\n  $lightbox_status = $site_sess->get_session_var('fourcms_lightbox_status');\n  if ($lightbox_status) {\n    $site_sess->drop_session_var('fourcms_lightbox_status');\n    $msg = $site_template->parse_array(['notice' => $lang[$lightbox_status]])['notice'];\n"
+        "length": 285,
+        "text": "} else {\n  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
         "offset": 14605,
@@ -504,6 +504,11 @@
         "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
       },
       {
+        "offset": 15190,
+        "length": 257,
+        "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      },
+      {
         "offset": 12733,
         "length": 112,
         "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
@@ -551,6 +556,11 @@
         "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
       },
       {
+        "offset": 15281,
+        "length": 257,
+        "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      },
+      {
         "offset": 12824,
         "length": 112,
         "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
@@ -566,6 +576,11 @@
         "offset": 15861,
         "length": 37,
         "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
+      {
+        "offset": 15433,
+        "length": 257,
+        "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
         "offset": 12862,
@@ -585,6 +600,11 @@
         "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
       },
       {
+        "offset": 15433,
+        "length": 257,
+        "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      },
+      {
         "offset": 2855,
         "length": 47,
         "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
@@ -595,6 +615,18 @@
         "offset": 15968,
         "length": 37,
         "text": "if (!$fourcmsGalleryLivePermissions && $action == \"rateimage\" && $id && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n  if ($csrf_protection_enable && $csrf_protection_frontend) {\n    csrf_check(true);\n  }\n"
+      },
+      {
+        "offset": 15540,
+        "length": 257,
+        "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      }
+    ],
+    "98bde186332b13a50a10ad5bcd7fe42044f4992a2eef54bc94042e9989b2d86d": [
+      {
+        "offset": 15540,
+        "length": 257,
+        "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       }
     ]
   }

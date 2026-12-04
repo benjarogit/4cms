@@ -28,6 +28,10 @@ Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium,
 
 AnkerGames trennt die direkte Suche nach Titel oder Steam-ID von der Filteraktion. Das Firmenverzeichnis zeigt die Kriterien vor der Trefferliste. Der WoltLab Plugin-Store nennt den Suchbereich. Die PortWatch-Dokumentation ordnet den Status dem jeweiligen Eintrag zu. In 4cms zeigt die Suche die Kriterien vor den Treffern und öffnet dasselbe Formular, wenn eine Korrektur möglich ist. In Profilsuchen lassen sich aktive Filter für dasselbe Konto zurücksetzen. Die Albumauswahl folgt den ACP-Kategorieberechtigungen. Der Vergleich mit der Live-Ansicht von PortWatch und den Leerzuständen der Referenzen steht aus. [AnkerGames-Suche](https://ankergames.net/) · [AnkerGames-Verzeichnis](https://ankergames.net/companies) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
 
+**Lightbox · Rückmeldung und gespeicherte Medien öffnen**
+
+Die öffentliche AnkerGames-Detailseite platziert die Favoritenaktion bei den Aktionen des Eintrags. Die PortWatch-Dokumentation ordnet Änderungen dem jeweiligen Eintrag zu. In 4cms gehört die Rückmeldung zur ursprünglichen Galerieseite. Nach dem Hinzufügen führt ein Link zur Lightbox. Wer in einem anderen Tab weiterarbeitet, kann die erste Rückmeldung weiterhin auf ihrer Zielseite abrufen. Für das Speichern gelten die aktuellen Kategorieberechtigungen. Die angemeldete Favoritenaktion in der Referenz und die Live-Ansicht von PortWatch bleiben ungeprüft. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
+
 **Mediendetail · Rückmeldung zur Bewertung**
 
 Die öffentliche AnkerGames-Detailseite zeigt die Bewertungsübersicht und die verfügbare Aktion beim Titel. Die PortWatch-Dokumentation ordnet Status und offene Hindernisse dem jeweiligen Eintrag zu. In 4cms führt die Übersicht zum Bewertungsabschnitt. Dort stehen die gespeicherte Punktzahl, der Hinweis auf eine bestehende Stimme oder der Grund, warum ein neuer Versuch möglich ist oder ausbleibt. Album, Suche, Rangliste und Lightbox behalten den Rückweg. Das Kategoriestimmrecht bestimmt, wer bewerten darf. Die angemeldete Abgabe in der Referenz und die Live-Ansicht von PortWatch bleiben ungeprüft. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
@@ -443,7 +447,7 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
 ↳ admin/fourcms-image-editor.php  updateimage
 ↳ admin/fourcms-image-queue.php  saveimages
 ↳ admin/fourcms-image-review.php  updateimage
-↳ includes/fourcms-gallery-lightbox.php  addtolightbox clearlightbox
+↳ includes/fourcms-gallery-lightbox.php  addtolightbox clearlightbox removefromlightbox
 ↳ includes/page_header.php  addtolightbox clearlightbox rateimage removefromlightbox
 ↳ update_1.0_to_1.5.php  addnewtables finish intro updatecategoriestable updateimagestable updatelighboxestable updatesettings updateuserstable
 ↳ update_1.5_to_1.6.php  buildsearchindex emptyindex finish intro starteditsearchindex updatetables
