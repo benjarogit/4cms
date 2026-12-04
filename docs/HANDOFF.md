@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Local dates for published images
+
+The editor formats the stored instant with the configured PHP time zone and the gallery display offset and uses the same round-trip validation as pending moderation. The edit revision binds the form to both values. A value that matches the stored instant's displayed clock time preserves that instant. A date alone is accepted as local midnight where that midnight exists. Date filters use the same time zone and retain their strict before and after comparisons. The form hints identify the zone. Existing timestamps require no conversion. Evidence is under `.local/evidence/published-date-*`.
+
 Return to the featured image
 
 All three showcase links carry the same image ID. The common detail context retains that origin through album neighbors and detail actions that use the shared return query. The return reloads the gallery with that ID and focuses the showcase section. The home renderer uses the existing active-image query and current category and image read permissions. The same fragment works when all available images are gone. The unavailable notice is linked to the focus target, and rotation starts paused. Editing receipts also use this return when the edited image becomes unavailable. The gallery header references the revised script digest. Evidence is under `.local/evidence/spotlight-return-*`.

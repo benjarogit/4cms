@@ -8,6 +8,8 @@ Dieses Verzeichnis hilft bei Planung und Prüfung von Änderungen an der integri
 
 ## Gestaltungsprüfung je Funktion
 
+**Datum veröffentlichter Bilder.** Im live betrachteten CrozzTube-ACP steht das Veröffentlichungsdatum am Eintrag in „Content“. „Edit Video“ bietet einen eigenen Einstieg zur Terminplanung. Die Medienliste des WoltLab-ACPs leitete zur Anmeldung weiter. In 4cms nennen die vorhandene Direkteingabe und die Filter ihre Zeitzone. Fehlerhinweise gehören zum jeweiligen Feld. Eine eigene Kalenderbedienung bleibt eine offene Idee. [CrozzTube-ACP Content](https://crozztube.local:8443/admin/content) · [WoltLab-ACP Medien](https://shr1nkr-qa.localhost/acp/index.php?media-list/)
+
 **Rückweg zur Startseitenvorschau.** Die angemeldete Detailansicht von AnkerGames bietet eigene Links für Startseite, Katalog und Genre. PortWatch verlinkt benannte Positionen auf seiner langen Startseite. 4cms verbindet beide Prinzipien mit einem beschrifteten Rückweg zum konkreten Vorschaubild und der bisherigen Navigation durch das Album. Der Vergleich erfasste die öffentliche Detailansicht und die Abschnittsnavigation. [AnkerGames-Detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch](https://portwatch-vi.xyz/#race)
 
 Jeweils einen vollständigen Ablauf bearbeiten. Wenn derselbe Ablauf öffentliche Ansichten und ACP-Einstellungen berührt, gehören beide in dasselbe Arbeitspaket. Kleine Änderungen zuerst umsetzen, wenn sie einen Ablauf freigeben oder ein wiederverwendbares Muster schaffen. Größere Arbeiten folgen ihren Abhängigkeiten. Hinweise zu anderen Funktionen bleiben hier für deren eigene Prüfung festgehalten.

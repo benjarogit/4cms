@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Published image dates.** In the live CrozzTube ACP, Content shows a publication date by each item and Edit Video offers a separate scheduling control. The WoltLab ACP media list returned to sign-in. In 4cms, the existing direct input and filters display their time zone, with validation attached to the relevant field. The separate calendar interaction remains an open idea. [CrozzTube ACP Content](https://crozztube.local:8443/admin/content) · [WoltLab ACP media](https://shr1nkr-qa.localhost/acp/index.php?media-list/)
+
 **Featured media return.** The signed-in AnkerGames detail view offers distinct home, catalogue and genre destinations. PortWatch links to named positions in its long home page. 4cms combines those principles with a labeled return to the exact featured item and keeps album navigation available on the detail page. The comparison covered the public detail and in-page navigation surfaces. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch](https://portwatch-vi.xyz/#race)
 
 Work on one complete task at a time. Include related ACP settings and public screens when the same task uses both. Prioritize small changes that unblock a task or establish a reusable component. Schedule larger changes after those dependencies. Capture feedback on other tasks here and keep it available for their own review.

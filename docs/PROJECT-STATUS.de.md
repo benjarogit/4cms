@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Datum veröffentlichter Bilder · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen beide Zeitpunkte der wiederholten Stunde, die übersprungene Stunde und Mitternacht, den vorzeichenlosen Zeitstempelbereich, passende Listenfilter, einen gesetzten Anzeigeversatz, abgelöste Formulare, Stapelanlage und Moderation. Chromium und Firefox prüfen bei 320 und 1280 Pixeln ohne JavaScript die Zeitzonenangabe, abgelehnte Uhrzeit, den Feldfokus, den erhaltenen Entwurf und das korrigierte Speichern. Nachweise unter `.local/evidence/published-date-*`.
+
 - Rückweg zur Startseitenvorschau · Chromium und Firefox prüfen die Bildauswahl, den Rücksprungfokus und den Hinweis bei 1280 Pixeln mit JavaScript und bei 360 Pixeln ohne JavaScript. Beide Browser prüfen, dass das wiederhergestellte Bild über ein Wechselintervall hinweg sichtbar bleibt. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die drei Einstiege, Nachbarbilder, Sprache, eingeschränkte Medien, ungültige Eingaben und den Bearbeitungsbeleg für ein inzwischen ausgeblendetes Bild. PHP 8.5.13 prüft zusätzlich den Entzug von Leserechten bei global aktiviertem Cache. Nachweise unter `.local/evidence/spotlight-return-*`.
 
 - ACP-Bildlöschung · Die isolierte Browserprüfung deckt Summen, Abbrechen einer Einzelprüfung, Fokus auf die Bestätigung und Rückweg zur gefilterten Liste ohne JavaScript in Chromium und Firefox bei 320 und 1280 Pixeln ab. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen veraltete Auswahlen, HEAD und einmalige Belege, Rücklinks, Wiederherstellung und den bestehenden Umgang mit Dateien. PHP 8.5.13 prüft zusätzlich die Warnung bei einem schreibgeschützten Webverzeichnis. Nachweise unter `.local/evidence/acp-image-delete-review-*`.

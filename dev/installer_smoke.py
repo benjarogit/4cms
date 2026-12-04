@@ -5904,6 +5904,81 @@ def check_published_image_edit(request, query, site, web, read_only):
     require('href="../details.php?image_id=1911" target="_blank" rel="noopener"' in default_editor
             and request("/details.php?image_id=1911")[0] == 200,
             "The gallery action did not resolve to the saved published detail.")
+    original_timestamp = int(query("SELECT image_date FROM fixture_images WHERE image_id=1911;"))
+    try:
+        repeated_hour = "2024-10-27 02:30:00"
+        for instant in (1729989000, 1729992600):
+            query(f"UPDATE fixture_images SET image_date={instant} WHERE image_id=1911;")
+            _, dated_editor, _ = request(edit)
+            require(FormValue("image_date", dated_editor).value == repeated_hour
+                    and 'Europe/Berlin' in dated_editor
+                    and request(update, inputs() | {"image_date": repeated_hour})[0] == 302
+                    and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == str(instant),
+                    "Saving unchanged published metadata shifted an occurrence of the repeated local hour.")
+        values = inputs()
+        for date in ("2024-03-31 02:30:00", "2024-02-31 13:15:00", "2120-01-01 01:00:00"):
+            status, invalid_date, _ = request(update, values | {
+                "image_date": date, "image_description": "Keep the published date draft",
+            })
+            require(status == 422 and 'id="image-edit-image_date-error"' in invalid_date
+                    and FormValue("image_date", invalid_date).value == date
+                    and "Keep the published date draft" in invalid_date
+                    and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == "1729992600",
+                    "The published editor accepted an invalid local time or lost the draft.")
+        require(request(update, values | {"image_date": "2024-02-29"})[0] == 302
+                and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == "1709161200",
+                "A date-only edit did not save midnight in the gallery time zone.")
+        require(request(update, inputs() | {"image_date": "2040-01-01 01:00:00"})[0] == 302
+                and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == "2208988800",
+                "The published editor could not save a valid timestamp beyond the signed 32-bit range.")
+        filter_route = route + "?" + urlencode({
+            "action": "findimages", "image_id": "1911",
+            "dateafter": "2040-01-01 00:59:59", "datebefore": "2040-01-01 01:00:01",
+        })
+        status, dated_results, _ = request(filter_route)
+        require(status == 200 and 'name="deleteimages[]" value="1911"' in dated_results and 'Europe/Berlin' in dated_results,
+                "The saved time did not match the same local time in the date filters.")
+        require(request(route + "?" + urlencode({
+            "action": "findimages", "datebefore": "2024-03-31 02:30:01",
+        }))[0] == 422, "Published image filtering accepted a non-existent local time.")
+    finally:
+        query(f"UPDATE fixture_images SET image_date={original_timestamp} WHERE image_id=1911;")
+    if not read_only:
+        constants_path = site / "includes/constants.php"
+        constants = constants_path.read_text()
+        config = execute(["docker", "exec", web, "cat", "/var/www/html/config.php"])
+        write_config = ["docker", "exec", "-i", web, "sh", "-c", "cat > /var/www/html/config.php"]
+        require("define('TIME_OFFSET', 0);" in constants and "Europe/Berlin" in config,
+                "The isolated date fixture did not start in the expected time zone.")
+        try:
+            query("UPDATE fixture_images SET image_date=1704061800 WHERE image_id=1911;")
+            old_form = inputs()
+            constants_path.write_text(constants.replace("define('TIME_OFFSET', 0);", "define('TIME_OFFSET', 2);", 1))
+            wait_for(lambda: 'Europe/Berlin (+2 h)' in request(edit)[1], "the changed image display offset")
+            _, shifted_editor, _ = request(edit)
+            require(FormValue("image_date", shifted_editor).value == "2024-01-01 01:30:00"
+                    and 'Europe/Berlin (+2 h)' in shifted_editor
+                    and request(update, old_form | {"image_date": "2023-12-31 23:30:00"})[0] == 409,
+                    "The display offset was ignored or an editor for a previous time zone could still write.")
+            status, shifted_results, _ = request(route + "?" + urlencode({
+                "action": "findimages", "image_id": "1911", "dateafter": "2024-01-01", "datebefore": "2024-01-01 02:00:00",
+            }))
+            require(status == 200 and 'name="deleteimages[]" value="1911"' in shifted_results
+                    and request(update, inputs() | {"image_date": "2024-01-01 01:30:00"})[0] == 302
+                    and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == "1704061800",
+                    "The offset moved the stored instant or the image was lost by the matching date filter.")
+            constants_path.write_text(constants)
+            execute(write_config, data=config.replace("Europe/Berlin", "America/Sao_Paulo", 1))
+            wait_for(lambda: 'Time zone America/Sao_Paulo.' in request(edit)[1], "the skipped-midnight fixture time zone")
+            require(request(update, inputs() | {"image_date": "2018-11-04"})[0] == 422
+                    and request(route + "?action=findimages&dateafter=2018-11-04")[0] == 422,
+                    "A date whose local midnight was skipped was accepted by the image editor or filter.")
+        finally:
+            constants_path.write_text(constants)
+            execute(write_config, data=config)
+            query(f"UPDATE fixture_images SET image_date={original_timestamp} WHERE image_id=1911;")
+            wait_for(lambda: 'Time zone Europe/Berlin.' in request(edit)[1], "the restored image time zone")
+    form = inputs()
     status, rejected_publication, _ = request(update, form | {"image_active": "0", "image_date": "2025-02-31"})
     require(status == 422 and 'href="../details.php?image_id=1911"' in rejected_publication
             and request("/details.php?image_id=1911")[0] == 200,

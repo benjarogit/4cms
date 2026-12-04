@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Use the gallery time zone for published image dates
+
+The published image editor and date filters use the gallery time zone and its configured display offset. Saving unchanged metadata preserves either occurrence of a repeated local time. A time skipped during the clock change is rejected at the field and the draft stays visible. Update the published-image editor, filters and shared review code together. Editors opened before the update or a time zone change ask for a fresh form. [Verification](docs/PROJECT-STATUS.md)
+
 ### Return to the featured image on the home page
 
 The detail view links back to the exact image opened from the showcase. Moving to a neighboring image in the album keeps the original return destination. The home page restores the selection without JavaScript and starts with rotation paused. If the image is unavailable, the page explains this and shows the gallery the visitor can currently see. An editing receipt uses the same return when the image is no longer visible. Apply the home route, shared 4images functions, gallery and contributor PHP, header, home template and script patches together. [Verification](docs/PROJECT-STATUS.md)

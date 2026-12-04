@@ -1,6 +1,6 @@
 {
   "path": "admin/fourcms-admin-images-view.php",
-  "after": "a9e580d7360b97e4a8d8e221f2339e7a9e1286e40da84bfc96bd2e32baff85cc",
+  "after": "6386ae5f242112b5e610cf0f02503eb3cc0b221eb8e72a7f087600f43139f395",
   "source": "fourcms-admin-images-view.php",
   "createIfMissing": true,
   "replaceInputs": [
@@ -14,6 +14,7 @@
     "8c015a02ff5e9c7f97fe5b04e553912760e409c7568ecab067c1279429c7032e",
     "a20963bd8be3c17aeea0eecff303c975066c212367ddf2856079bc425579cd25",
     "964bab5987982a71cddaad9aa4761e38a7f96384aefe65da9bd0906178dd35be",
-    "3169e327e9fd28a4b56d5277e99670bf3d6523712b9a738b2b663f265c620f91"
+    "3169e327e9fd28a4b56d5277e99670bf3d6523712b9a738b2b663f265c620f91",
+    "a9e580d7360b97e4a8d8e221f2339e7a9e1286e40da84bfc96bd2e32baff85cc"
   ]
 }

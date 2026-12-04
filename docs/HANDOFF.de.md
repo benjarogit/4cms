@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Lokale Datumsangaben bei veröffentlichten Bildern
+
+Der Editor formatiert den gespeicherten Zeitpunkt mit der konfigurierten PHP-Zeitzone und dem Anzeigeversatz der Galerie und nutzt dieselbe Datumsprüfung wie die Moderation. Die Formularrevision bindet den Editor an beide Einstellungen. Entspricht die Eingabe der angezeigten Uhrzeit des gespeicherten Zeitpunkts, bleibt dieser erhalten. Ein Datum ohne Uhrzeit gilt als lokale Mitternacht, sofern diese existiert. Die Datumsfilter verwenden dieselbe Zeitzone. Ihre Vergleiche „vor“ und „nach“ schließen den Grenzwert weiterhin aus. Die Hinweise an den Feldern nennen die Zeitzone. Bestehende Zeitstempel müssen nicht migriert werden. Nachweise unter `.local/evidence/published-date-*`.
+
 Rückweg zur Startseitenvorschau
 
 Alle drei Links der Vorschau tragen dieselbe Bild-ID. Der gemeinsame Detailkontext erhält den Ursprung bei Nachbarbildern und bei Detailaktionen, die dieselbe Rücksprungadresse verwenden. Der Rücklink lädt die Galerie mit dieser ID und fokussiert den Vorschauabschnitt. Die Startseite verwendet die vorhandene Abfrage für aktive Bilder mit den aktuellen Kategorie- und Bildleserechten. Der Sprunganker bleibt erreichbar, wenn alle Bilder ausgeblendet sind. Der Hinweis ist mit dem Fokusziel verknüpft. Die Diashow startet angehalten. Bearbeitungsbelege nutzen denselben Rückweg, wenn das bearbeitete Bild nicht mehr sichtbar ist. Die Galerie-Kopfvorlage lädt das Skript mit seiner aktualisierten Versionskennung. Nachweise unter `.local/evidence/spotlight-return-*`.

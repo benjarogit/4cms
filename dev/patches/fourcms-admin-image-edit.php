@@ -14,6 +14,7 @@ function fourcmsImageEditCopy(): array
         'de' => [
             'missing' => 'Dieses Bild ist nicht mehr verfügbar.',
             'invalid' => 'Prüfe den markierten Wert.',
+            'invalid_date' => 'Gib ein gültiges Datum und eine vorhandene Uhrzeit in der angezeigten Zeitzone ein.',
             'stale' => 'Das Bild wurde seit dem Öffnen geändert. Prüfe den aktuellen Stand.',
             'failed' => 'Speichern fehlgeschlagen. Der bisherige Bildbestand wurde bestätigt.',
             'attention' => 'Das Ergebnis ist unklar. Prüfe Datensatz und Medien vor einem neuen Versuch.',
@@ -24,6 +25,7 @@ function fourcmsImageEditCopy(): array
         'es' => [
             'missing' => 'La imagen ya no está disponible.',
             'invalid' => 'Revisa el valor marcado.',
+            'invalid_date' => 'Introduce una fecha y una hora válidas en la zona horaria indicada.',
             'stale' => 'La imagen ha cambiado. Revisa los datos actuales.',
             'failed' => 'No se pudo guardar. Se verificó el estado anterior.',
             'attention' => 'No se pudo verificar el resultado. Revisa el registro y sus archivos antes de reintentar.',
@@ -34,6 +36,7 @@ function fourcmsImageEditCopy(): array
         default => [
             'missing' => 'This image is no longer available.',
             'invalid' => 'Check the marked value.',
+            'invalid_date' => 'Enter a valid date and an existing time in the displayed time zone.',
             'stale' => 'This image changed after you opened the form. Review the current values.',
             'failed' => 'Could not save. The previous image record and media were verified.',
             'attention' => 'Could not verify the outcome. Review the record and files before trying again.',
@@ -81,7 +84,8 @@ function fourcmsImageEditRevision(array $row): string
         $key = bin2hex(random_bytes(32));
         $site_sess->set_session_var('fourcms_image_edit_key', $key);
     }
-    return hash_hmac('sha256', serialize(fourcmsImageEditSnapshot($row)), $key)
+    $snapshot = [fourcmsImageEditSnapshot($row), date_default_timezone_get(), fourcmsImagesDateOffset()];
+    return hash_hmac('sha256', serialize($snapshot), $key)
         . '.' . hash_hmac('sha256', serialize(array_intersect_key($row, fourcmsImageEditCounters())), $key);
 }
 
@@ -91,8 +95,7 @@ function fourcmsImageEditDefaults(array $row, array $additional): array
         'image_active', 'image_allow_comments', 'image_downloads', 'image_votes', 'image_rating', 'image_hits'];
     $values = array_map(static fn ($value): string => (string) $value,
         array_intersect_key($row, array_fill_keys($keys, true) + $additional));
-    $date = fourcmsReviewQuery('SELECT FROM_UNIXTIME(?)', [(int) $row['image_date']])->fetch_row()[0];
-    $values['image_date'] = (string) $date;
+    $values['image_date'] = format_date('Y-m-d H:i:s', (int) $row['image_date']);
     $values['delete_thumb_file'] = '0';
     $values['update_counters'] = '0';
     foreach (['remote_file' => 'image_media_file', 'remote_thumb_file' => 'image_thumb_file'] as $field => $column) {
@@ -192,9 +195,11 @@ function fourcmsImageEditFields(array $row, array $values, array $categories, ar
         $errors['user_id'] = $invalid;
     }
     $date = $values['image_date'];
-    $timestamp = $date === '' ? time() : (strlen($date) <= 19 ? fourcmsImagesDate($date) : null);
+    // Keep accepting a calendar date without a time, as in the list filters.
+    $timestamp = fourcmsReviewEditorTimestamp(strlen($date) === 10 ? $date . ' 00:00:00' : $date,
+        isset($row['image_date']) ? (int) $row['image_date'] : null, fourcmsImagesDateOffset());
     if ($timestamp === null) {
-        $errors['image_date'] = $invalid;
+        $errors['image_date'] = fourcmsImageEditCopy()['invalid_date'];
     }
     $fields = [
         'cat_id' => (int) $values['cat_id'], 'user_id' => (int) $values['user_id'], 'image_date' => $timestamp,

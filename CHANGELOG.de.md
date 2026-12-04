@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Veröffentlichte Bilder nach der Galeriezeitzone datieren
+
+Der Bildeditor und die Datumsfilter verwenden die Zeitzone und den eingestellten Anzeigeversatz der Galerie. Beim Speichern unveränderter Bilddaten bleibt auch in der wiederholten Stunde der ursprüngliche Zeitpunkt erhalten. Eine bei der Uhrumstellung übersprungene Uhrzeit wird am Feld markiert. Der Entwurf bleibt sichtbar. Bildeditor, Datumsfilter und gemeinsamen Prüfcode zusammen aktualisieren. Bei einem vor dem Update oder einem Zeitzonenwechsel geöffneten Editor fordert das ACP ein neues Formular an. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Zur Startseitenvorschau zurückkehren
 
 Die Detailansicht verlinkt auf genau das Bild, das in der großen Vorschau geöffnet wurde. Beim Wechsel zu einem Nachbarbild im Album bleibt das ursprüngliche Rücksprungziel erhalten. Die Startseite stellt die Auswahl auch ohne JavaScript wieder her. Die Diashow ist nach der Rückkehr angehalten. Ist das Bild nicht mehr verfügbar, erscheint ein Hinweis und die Galerie zeigt die aktuell sichtbaren Inhalte. Der Bearbeitungsbeleg nutzt denselben Rückweg, wenn das Bild nicht mehr sichtbar ist. Startseitenroute, gemeinsame 4images-Funktionen, Galerie- und Beitrags-PHP, Kopfvorlage, Startseitenvorlage und Skript zusammen aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

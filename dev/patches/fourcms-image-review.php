@@ -504,13 +504,13 @@ function fourcmsReviewReplacement(string $field, string $root, string $column, b
     return fourcmsReviewPlaceFile($file['tmp_name'], $root, $name, IMAGES_TEMP_TABLE, $column, null, $created);
 }
 
-function fourcmsReviewEditorTimestamp(string $date, int $stored): ?int
+function fourcmsReviewEditorTimestamp(string $date, ?int $stored, int $displayOffset = 0): ?int
 {
     $format = 'Y-m-d H:i:s';
     if ($date === '') {
         return time();
     }
-    if ($date === date($format, $stored)) {
+    if ($stored !== null && $date === date($format, $stored + $displayOffset)) {
         // The same local time can represent two instants when daylight saving time ends.
         return $stored;
     }
@@ -521,7 +521,7 @@ function fourcmsReviewEditorTimestamp(string $date, int $stored): ?int
     if (!$time || $time->format($format) !== $date) {
         return null;
     }
-    $timestamp = $time->getTimestamp();
+    $timestamp = $time->getTimestamp() - $displayOffset;
     return $timestamp >= 0 && $timestamp <= 4294967295 ? $timestamp : null;
 }
 

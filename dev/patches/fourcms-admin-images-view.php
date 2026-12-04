@@ -21,7 +21,7 @@ function fourcmsImagesViewCopy(): array
             'ordering' => 'Sortierung und Seitenlänge', 'applied' => 'Angewendet',
             'advanced' => 'Erweiterte Filter', 'clear' => 'Filter zurücksetzen',
             'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
-            'date_format' => 'YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS',
+            'date_format' => 'Zeitzone %s. YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS.',
             'range' => 'Bilder %d–%d von %d', 'page' => 'Seite %d von %d', 'previous' => 'Vorherige Seite',
             'select' => 'Bild auswählen', 'select_all' => 'Alle auf dieser Seite auswählen', 'delete_selected' => 'Ausgewählte Bilder löschen …', 'clear_selected' => 'Auswahl aufheben',
             'owner' => 'Hochgeladen von',
@@ -43,7 +43,7 @@ function fourcmsImagesViewCopy(): array
             'ordering' => 'Orden y tamaño de página', 'applied' => 'Aplicado',
             'advanced' => 'Filtros avanzados', 'clear' => 'Restablecer filtros',
             'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
-            'date_format' => 'YYYY-MM-DD o YYYY-MM-DD HH:MM:SS',
+            'date_format' => 'Zona horaria %s. YYYY-MM-DD o YYYY-MM-DD HH:MM:SS.',
             'range' => 'Imágenes %d–%d de %d', 'page' => 'Página %d de %d', 'previous' => 'Página anterior',
             'select' => 'Seleccionar imagen', 'select_all' => 'Seleccionar todas en esta página', 'delete_selected' => 'Eliminar imágenes seleccionadas …', 'clear_selected' => 'Quitar selección',
             'owner' => 'Subida por',
@@ -65,7 +65,7 @@ function fourcmsImagesViewCopy(): array
             'ordering' => 'Sort and page size', 'applied' => 'Applied',
             'advanced' => 'Advanced filters', 'clear' => 'Clear filters',
             'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
-            'date_format' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM:SS',
+            'date_format' => 'Time zone %s. YYYY-MM-DD or YYYY-MM-DD HH:MM:SS.',
             'range' => 'Images %d–%d of %d', 'page' => 'Page %d of %d', 'previous' => 'Previous page',
             'select' => 'Select image', 'select_all' => 'Select all on this page', 'delete_selected' => 'Delete selected images …', 'clear_selected' => 'Clear selection',
             'owner' => 'Uploaded by',
@@ -317,7 +317,8 @@ function fourcmsImagesRender(
                                     $dateField = str_starts_with($field, 'date');
                                     $mode = str_starts_with($field, 'rating') ? 'decimal' : 'numeric';
                                     fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors,
-                                        hint: $dateField ? $copy['date_format'] : '', inputMode: $dateField ? null : $mode);
+                                        hint: $dateField ? sprintf($copy['date_format'], fourcmsImagesDateZone()) : '',
+                                        inputMode: $dateField ? null : $mode);
                                 } ?>
                             </div>
                         <?php endforeach; ?>

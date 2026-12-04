@@ -124,15 +124,30 @@ function fourcmsImagesQuery(string $sql, array $parameters = []): mysqli_result
     return $result;
 }
 
+function fourcmsImagesDateOffset(): int
+{
+    return defined('TIME_OFFSET') ? (int) (3600 * TIME_OFFSET) : 0;
+}
+
+function fourcmsImagesDateZone(): string
+{
+    $zone = date_default_timezone_get();
+    $offset = fourcmsImagesDateOffset();
+    return $offset === 0 ? $zone : sprintf('%s (%+g h)', $zone, $offset / 3600);
+}
+
 function fourcmsImagesDate(string $value): ?int
 {
-    $format = strlen($value) === 10 ? 'Y-m-d' : 'Y-m-d H:i:s';
-    $date = DateTimeImmutable::createFromFormat('!' . $format, $value, new DateTimeZone('UTC'));
+    $format = 'Y-m-d H:i:s';
+    if (strlen($value) === 10) {
+        $value .= ' 00:00:00';
+    }
+    $date = DateTimeImmutable::createFromFormat('!' . $format, $value);
     if (!$date || $date->format($format) !== $value) {
         return null;
     }
-    $timestamp = fourcmsImagesQuery('SELECT UNIX_TIMESTAMP(?)', [$value])->fetch_row()[0];
-    return $timestamp === null || (int) $timestamp > 4294967295 ? null : (int) $timestamp;
+    $timestamp = $date->getTimestamp() - fourcmsImagesDateOffset();
+    return $timestamp >= 0 && $timestamp <= 4294967295 ? $timestamp : null;
 }
 
 function fourcmsImagesStoredFile(string $root, int $category, string $name): ?string
