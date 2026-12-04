@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Artwork grids and full previews · `919e321` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/layout-run2-{84,85,86}.txt`, `layout-{nav,cross,albums,cli,distribution,upgrade}.txt`
+
+Run `node dev/tests/gallery-navigation.mjs --discussion` and `python3 -B dev/tests/category_layout.py`. Include the signed-in Lightbox in physical touch and screen reader checks before release.
+
 Find nested categories in the gallery menu · `0e86c2e` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/browse-run3-{84,85,86}.txt`, `browse-{nav,cross,cli,distribution,upgrade}.txt`
 
 Run `node dev/tests/gallery-navigation.mjs --discussion` on the local demo. Duplicate album names exist only in the test document. Check with a screen reader and touch device before release.

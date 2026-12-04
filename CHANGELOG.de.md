@@ -8,6 +8,20 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bildraster und vollständige Vorschauen
+
+`919e321`
+
+Auf Startseite, Kategorieseiten, in Suchergebnissen und in der Lightbox gibt es zwei Ansichten. Standardmäßig zeigt das Raster quadratische Ausschnitte. Auf schmalen Geräten passen bei normaler Schriftgröße zwei Bilder nebeneinander. Häufige Gruppen mit acht oder neun Bildern nutzen die verfügbare Breite besser. Die Links zu Rangliste und neuen Bildern stehen direkt an der jeweiligen Überschrift.
+
+Der zweite Schalter zeigt die vollständigen Vorschaubilder neben Titel, Urheber und gegebenenfalls Kommentarzahl. Lightbox-Aktionen bleiben in beiden Ansichten erreichbar. Originaldateien und gespeicherte Vorschaubilder bleiben unverändert. Zeigt eine Kategorieseite nur ein Bild, bleibt die große unbeschnittene Einzelansicht erhalten.
+
+Beide Bereiche der Startseite wechseln gemeinsam. Der Browser merkt sich die Wahl im aktuellen Tab, sofern der Sitzungsspeicher verfügbar ist. Ohne JavaScript bleiben die vollständigen Vorschauen und Angaben sichtbar. Die Schalter sind auf Deutsch, Englisch und Spanisch beschriftet.
+
+Beim Update Galerie-Kontext, Kopf- und Startseitenvorlage, CSS und JavaScript gemeinsam übernehmen. Keine Datenbankänderung oder Neuberechnung von Vorschaubildern nötig.
+
+Geprüft unter PHP 8.4.28, 8.5.13 und 8.6.0. Chromium und Firefox zeigten Startseite und Suchergebnisse in beiden Ansichten bei fünf Breiten von 320 bis 1440 CSS-Pixeln in Hell und Dunkel. Chromium prüfte zusätzlich Tastatur, erzwungene Systemfarben, Seitenwechsel und die Darstellung ohne Skript. Für die sichtbaren Lightbox-Aktionen wurde ein Testdokument verwendet. Die HTTP-Tests prüfen Speichern, Entfernen und Berechtigungen separat. Screenreader und echte Touchgeräte stehen aus.
+
 ### Unterkategorien im Galeriemenü finden
 
 `0e86c2e`

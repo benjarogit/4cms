@@ -8,6 +8,20 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Artwork grids and full previews
+
+`919e321`
+
+Home, category listings, search results and the Lightbox now offer two views. The default grid shows square crops. At normal text sizes two images fit side by side on narrow phones. Common groups of eight or nine use the available width more evenly. Links to rankings and recent images sit beside the respective home headings.
+
+The second control shows complete previews alongside the title, contributor and comment count where available. Lightbox actions remain accessible in both views. Original files and stored thumbnails are unchanged. Category pages showing just one image retain the larger uncropped presentation.
+
+Both home sections change together. The browser remembers the choice within the tab when session storage is available. Without JavaScript visitors retain complete previews and metadata. Controls have English, German and Spanish labels.
+
+Update the gallery context, header and home templates, CSS and JavaScript together. No schema change or thumbnail regeneration is needed.
+
+Verified on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox exercised both views on home and search in light and dark at five widths from 320 to 1440 CSS pixels. Chromium also covered keyboard operation, forced colours, pagination and the script-free fallback. A test document exercised Lightbox action visibility. HTTP tests separately cover saving, removal and permissions. Screen reader and physical touch checks remain open.
+
 ### Find nested categories in the gallery menu
 
 `0e86c2e`

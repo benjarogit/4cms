@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bildraster und vollständige Vorschauen · `919e321` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/layout-run2-{84,85,86}.txt`, `layout-{nav,cross,albums,cli,distribution,upgrade}.txt`
+
+Mit `node dev/tests/gallery-navigation.mjs --discussion` und `python3 -B dev/tests/category_layout.py` prüfen. Vor Freigabe auch die angemeldete Lightbox auf Touchgeräten und mit Screenreader testen.
+
 Unterkategorien im Galeriemenü finden · `0e86c2e` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/browse-run3-{84,85,86}.txt`, `browse-{nav,cross,cli,distribution,upgrade}.txt`
 
 Mit `node dev/tests/gallery-navigation.mjs --discussion` die lokale Demo prüfen. Die gleichnamigen Alben existieren nur im Testdokument. Vor Freigabe mit Screenreader und Touchgerät prüfen.
