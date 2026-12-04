@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Über den Seitenfuß zwischen Alben wechseln
+
+`e7463a9`
+
+Am Ende von Galerie-, Such-, Ranglisten- und Bildseiten führen direkte Links zu den sichtbaren Hauptkategorien. Auf Albumseiten kommen die direkten Unterkategorien hinzu. In einer Kategorie ohne sichtbare Unterkategorien führt der Weg zu benachbarten Alben und zur übergeordneten Kategorie. Die Links übernehmen Reihenfolge, Sprache und Rechte aus dem Hauptmenü. Dafür ist keine weitere Datenbankabfrage nötig. Bei leerer Galerie entfällt der Abschnitt.
+
+Pro Gruppe sind acht Ziele direkt sichtbar. Weitere lassen sich ohne JavaScript öffnen. Liegt die aktuelle Hauptkategorie hinter dieser Grenze, öffnet sich die Liste von selbst. Dieser Fall fiel im unabhängigen Review auf. Die bisherigen Links, der Sprung nach oben und die Hinweise zu 4images bleiben erhalten.
+
+Beim Aktualisieren gehören Galeriekontext, Fußvorlage und kompiliertes CSS zusammen. Die Integration erkennt den vorherigen Stand. Eigene Vorlagen müssen die neuen Variablen selbst einbinden. Datenbank und Medien bleiben unverändert.
+
+Die HTTP-Tests prüfen leere Galerien, sichtbare und gesperrte Zweige, die spanische Elternverknüpfung sowie acht und neun Hauptkategorien. Chromium prüfte die Navigation bei 320, 390, 959, 960 und 1440 Pixeln und folgte einem Nachbaralbum. Die Sichtprüfung umfasste Hell bei 320 und Dunkel bei 1440 Pixeln. Andere Browser wurden für diese Änderung noch nicht geprüft. Der CSS-Neubau und die beiden Testpakete waren jeweils bytegleich. Die Veröffentlichungsrechte bleiben offen.
+
 ### Originalarchiv von 4images 1.11 im Browser einbinden
 
 `46cf446`
