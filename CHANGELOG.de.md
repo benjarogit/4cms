@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorien sortieren und Bilder bewerten · `f016d90` · `62621c1` · `4f110fa`
+
+- „Sortieren“ steht neben „Kategorien hinzufügen“ und blendet in der vollständigen Liste die Griffe ein. Ein Häkchen kennzeichnet den aktiven Modus. Ziehen, Antippen und Tastatur führen zur selben Positionswahl. Der Dialog nennt die erste Position oder den Vorgänger mit Kennung. Erst Speichern verschiebt den gesamten Zweig. Danach erhält sein Griff wieder den Fokus.
+- Die Einfügelinie berücksichtigt aufgeklappte Unterkategorien. Aktive Filter blenden die Sortierung aus. Hat sich die Reihenfolge oder die übergeordnete Kategorie inzwischen geändert, lehnt der Server die veraltete Position ab. Für einen Wechsel der übergeordneten Kategorie bleibt der Editor zuständig. Ohne JavaScript bleiben die bisherigen Verschiebefunktionen verfügbar.
+- Auf der Bildseite stehen Durchschnitt und Stimmenzahl oder der Hinweis auf die fehlende erste Stimme beim Titel. Wer abstimmen darf, erreicht dort direkt fünf nummerierte Sterne. Die Auswahl lässt sich vor dem Absenden ändern. Bei einer bereits erkannten Stimme entfällt das Formular samt Sprunglink. Auch ohne JavaScript funktionieren die Auswahl und die Rückkehr zur zweiten Albumseite im selben Besuch.
+- Die Änderungen umfassen Deutsch, Englisch und Spanisch. Nach einer Sicherung die zusammengehörigen Integrationsdateien, Vorlagen und Browserdateien aktualisieren und zwischengespeicherte Fassungen erneuern. Eigene Vorlagen separat abgleichen. Datenbankschema und gespeicherte Stimmen bleiben erhalten.
+
+Die unabhängige Prüfung führte zu Korrekturen an Einfügelinie, Fokus und Bewertungsanzeige. Chromium und Firefox deckten die Positionswahl bei 320, 390 und 1440 Pixeln ab. PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0 bestanden jeweils die Installation mit Schreibzugriff sowie den schreibgeschützten Ablauf mit Wiederherstellung. Tests auf echten Touchgeräten, mit Screenreadern, die übrigen Einzelprüfungen und die Prüfung der Veröffentlichungsrechte bleiben offen.
+
 ### Kategoriebearbeitung, Rechte und Eingabefelder der Verwaltung · `48fc0a3` · `06b771d`
 
 - Auf breiten Bildschirmen stehen Name und Beschreibung neben der Auswahl der Oberkategorie und der Reihenfolge. Auf dem Handy folgen die Bereiche untereinander. Gespeicherter Name und ID kennzeichnen den Eintrag. Der bearbeitbare Aufrufzähler steht getrennt von der Beschreibung und lässt auf dem Handy Platz für Speichern und Abbrechen.

@@ -2,6 +2,17 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Category ordering and image ratings · `f016d90` · `62621c1` · `4f110fa`
+
+- Reorder sits next to Add categories and exposes handles in the complete list. A check mark identifies the active mode. Dragging, tapping and keyboard activation open the same position picker. It offers first place or a named predecessor with its ID. Saving moves the whole branch and returns focus to its handle.
+- The insertion line accounts for expanded descendants. Filtering hides ordering. The server rejects stale positions if the sibling order or parent changed. Use the editor to change parents. Existing move controls remain available without JavaScript.
+- The image title now includes the average and vote count or a note that nobody has voted yet. Eligible visitors can jump to five numbered stars and revise their choice before submitting. A recognized previous vote hides both the form and its link. Selection and returning to the second album page within the same visit also work with scripts disabled.
+- English, German and Spanish are included. Back up first, apply the matching integration files, templates and browser assets together, refresh caches and reconcile custom templates separately. The database schema and stored votes remain intact.
+
+Independent review led to fixes for insertion feedback, focus and rating presentation. Chromium and Firefox covered placement at 320, 390 and 1440 pixels. PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0 each passed writable setup and the read-only flow with recovery. Physical touch devices, screen readers, remaining per-function reviews and distribution rights still need review.
+
+Local evidence under `.local/evidence/` · `sort-final-*.txt`, `sort-recovery-*.txt`, `sort-browser-final.txt`, `sort-filter.txt`, `sort-navigation.txt`, `sort-native-flow.txt`, `sort-distribution.txt`.
+
 Category editor, permissions and administration fields · `48fc0a3` · `06b771d`
 
 The concurrent deletion fixture now removes its own empty media and thumbnail directories. Leftover files fail that check immediately. This prevents a later import fixture from colliding with a reused category number. The changelog identifies the development-only surface register without linking to a file absent from the package. Writable installation, read-only installation and recovery passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. The repeated import passed after fixture cleanup. The distribution rehearsal verified 324 payload files, identical archives, integration and file rollback. No release was published.

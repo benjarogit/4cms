@@ -2,6 +2,17 @@
 
 [English](HANDOFF.md)
 
+Kategorien sortieren und Bilder bewerten · `f016d90` · `62621c1` · `4f110fa`
+
+- „Sortieren“ steht neben „Kategorien hinzufügen“ und blendet in der vollständigen Liste die Griffe ein. Ein Häkchen kennzeichnet den aktiven Modus. Ziehen, Antippen und Tastatur führen zur selben Positionswahl. Der Dialog nennt die erste Position oder den Vorgänger mit Kennung. Erst Speichern verschiebt den gesamten Zweig. Danach erhält sein Griff wieder den Fokus.
+- Die Einfügelinie berücksichtigt aufgeklappte Unterkategorien. Aktive Filter blenden die Sortierung aus. Hat sich die Reihenfolge oder die übergeordnete Kategorie inzwischen geändert, lehnt der Server die veraltete Position ab. Für einen Wechsel der übergeordneten Kategorie bleibt der Editor zuständig. Ohne JavaScript bleiben die bisherigen Verschiebefunktionen verfügbar.
+- Auf der Bildseite stehen Durchschnitt und Stimmenzahl oder der Hinweis auf die fehlende erste Stimme beim Titel. Wer abstimmen darf, erreicht dort direkt fünf nummerierte Sterne. Die Auswahl lässt sich vor dem Absenden ändern. Bei einer bereits erkannten Stimme entfällt das Formular samt Sprunglink. Auch ohne JavaScript funktionieren die Auswahl und die Rückkehr zur zweiten Albumseite im selben Besuch.
+- Die Änderungen umfassen Deutsch, Englisch und Spanisch. Nach einer Sicherung die zusammengehörigen Integrationsdateien, Vorlagen und Browserdateien aktualisieren und zwischengespeicherte Fassungen erneuern. Eigene Vorlagen separat abgleichen. Datenbankschema und gespeicherte Stimmen bleiben erhalten.
+
+Die unabhängige Prüfung führte zu Korrekturen an Einfügelinie, Fokus und Bewertungsanzeige. Chromium und Firefox deckten die Positionswahl bei 320, 390 und 1440 Pixeln ab. PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0 bestanden jeweils die Installation mit Schreibzugriff sowie den schreibgeschützten Ablauf mit Wiederherstellung. Tests auf echten Touchgeräten, mit Screenreadern, die übrigen Einzelprüfungen und die Prüfung der Veröffentlichungsrechte bleiben offen.
+
+Lokale Nachweise unter `.local/evidence/` · `sort-final-*.txt`, `sort-recovery-*.txt`, `sort-browser-final.txt`, `sort-filter.txt`, `sort-navigation.txt`, `sort-native-flow.txt`, `sort-distribution.txt`.
+
 Kategoriebearbeitung, Rechte und Eingabefelder der Verwaltung · `48fc0a3` · `06b771d`
 
 Der Test für gleichzeitiges Löschen entfernt seine eigenen leeren Medien- und Vorschaubildordner. Zurückgebliebene Dateien lassen die Prüfung sofort fehlschlagen. Damit kollidiert der spätere Importtest bei einer erneut vergebenen Kategorienummer nicht mehr mit alten Ordnern. Das Changelog nennt das Seitenverzeichnis im Entwicklungsprojekt ohne einen im Paket ungültigen Link. Installation mit Schreibzugriff, schreibgeschützte Installation und Wiederherstellung bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Nach der Testbereinigung bestand auch der wiederholte Import. Die Paketprüfung bestätigte 324 Nutzdateien, identische Archive, Integration und Rücknahme der Dateiänderungen. Es wurde nichts veröffentlicht.

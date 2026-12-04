@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Category ordering and image ratings · `f016d90` · `62621c1` · `4f110fa`
+
+- Reorder sits next to Add categories and exposes handles in the complete list. A check mark identifies the active mode. Dragging, tapping and keyboard activation open the same position picker. It offers first place or a named predecessor with its ID. Saving moves the whole branch and returns focus to its handle.
+- The insertion line accounts for expanded descendants. Filtering hides ordering. The server rejects stale positions if the sibling order or parent changed. Use the editor to change parents. Existing move controls remain available without JavaScript.
+- The image title now includes the average and vote count or a note that nobody has voted yet. Eligible visitors can jump to five numbered stars and revise their choice before submitting. A recognized previous vote hides both the form and its link. Selection and returning to the second album page within the same visit also work with scripts disabled.
+- English, German and Spanish are included. Back up first, apply the matching integration files, templates and browser assets together, refresh caches and reconcile custom templates separately. The database schema and stored votes remain intact.
+
+Independent review led to fixes for insertion feedback, focus and rating presentation. Chromium and Firefox covered placement at 320, 390 and 1440 pixels. PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0 each passed writable setup and the read-only flow with recovery. Physical touch devices, screen readers, remaining per-function reviews and distribution rights still need review.
+
 ### Category editor, permissions and administration fields · `48fc0a3` · `06b771d`
 
 - Wide screens show the name and description beside parent selection and ordering. Phones stack these tasks. The saved name and ID identify the record. The editable hit counter stays separate from the description and leaves room for Save and Cancel on phones.
