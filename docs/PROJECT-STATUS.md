@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP search index maintenance · Synthetic Apache fixtures exercise guarded requests, category and nested-category scope, sparse image IDs, pause without a write, and a public search using the rebuilt index. They test InnoDB rollback on batch failure, compensation on MyISAM, explicit feedback for a partial MyISAM clear and invalidation of a cursor from another session. PHP 8.4.28, 8.5.13 and 8.6.0 were exercised. Chromium and Firefox checked keyboard confirmation and the localized overview in light and dark modes at 320, 918 and 1440 pixels. Evidence under `.local/evidence/acp-index-*`.
+
 - ACP cache maintenance · Apache fixtures cover recognized cache entries, CSRF and method guards, exact deletion, an unavailable or unwritable cache directory, and preserved unrelated files, hidden entries, subdirectories and symbolic links. The checks run on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked the empty state, active navigation, three locales and viewport widths of 320, 918 and 1440 pixels. The 320-pixel case used no JavaScript. Independent review covered the path, redirect and membership of the managed file groups. Evidence under `.local/evidence/acp-cache-*`.
 
 - Per-file limits in upload forms · Multipart fixtures one byte above the PHP file limit cover a gallery thumbnail, an ACP batch entry and replacement files in the editor on PHP 8.4.28, 8.5.13 and 8.6.0. The tests verify retained fields, no new queue or media records, the original thumbnail on rejection and its deliberate removal when selected. Chromium at 320 pixels and Firefox at 918 pixels verified the active error tab, linked field descriptions and light and dark states. Evidence under `.local/evidence/upload-file-limit-*`.

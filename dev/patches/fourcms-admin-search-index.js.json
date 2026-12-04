@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-search-index.js",
+  "after": "76d62466978f64c7c06873626a4744553eda6ac4c124e83dfde8a7f7a98eb32c",
+  "source": "fourcms-admin-search-index.js",
+  "createIfMissing": true
+}

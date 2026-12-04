@@ -1,0 +1,13 @@
+{
+  "path": "admin/plugins/rebuild_searchindex.php",
+  "after": "9f2e443140f7ac3ff1e342bbbfe9a2f0e47bab61a993b20d0b367f756b059bfe",
+  "inputs": {
+    "259539f3aa4934315235d39746e63a130a80ee820786f4cf5fe54753f9cb0a78": [
+      {
+        "offset": 1677,
+        "length": 9770,
+        "text": "\n\nrequire ROOT_PATH . 'admin/fourcms-admin-search-index.php';\n"
+      }
+    ]
+  }
+}

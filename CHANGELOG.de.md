@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Suchindex-Wartung im ACP
+
+Die Übersicht zeigt die gespeicherten Suchbegriffe und Bildverknüpfungen und verlinkt direkt zur Galeriesuche. Die Aktualisierung kann auf eine Kategorie mit optionalen Unterkategorien, eine Start-ID und eine begrenzte Stapelgröße eingestellt werden. Jeder Durchgang setzt nach der zuletzt verarbeiteten Bild-ID fort, auch bei Lücken in der Nummerierung. Die automatische Fortsetzung ist optional und lässt sich anhalten. Das Leeren verlangt eine eigene Bestätigung und macht ausstehende Durchgänge auch in anderen Sitzungen ungültig. Plugin-Einstieg, Handler, Ansicht und Skript gemeinsam aktualisieren. Die vorhandene Einstellungstabelle speichert eine interne Kennung für den Indexstand. Das Datenbankschema bleibt gleich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Cache-Wartung im ACP
 
 Die Cache-Seite zeigt, ob die Zwischenspeicherung aktiv ist und wie viele Galeriedateien sie erkannt hat. Das Leeren erfolgt über eine geschützte Aktion auf dieser Seite. Das Ergebnis nennt die Anzahl entfernter Dateien und fehlgeschlagener Löschungen. Erfasst werden die regulären Cachedateien von 4images für Seiten und Kategoriedaten. Andere Dateien, versteckte Einträge, Verzeichnisse und symbolische Links bleiben erhalten. Cache-Einstieg und ACP-Modul gemeinsam aktualisieren. Jede Installation benötigt ein eigenes Cache-Verzeichnis. Es ist keine Datenbankänderung erforderlich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

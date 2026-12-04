@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-search-index-view.php",
+  "after": "c8e8cd1c911d5ca706d42e4caac7f587770ea24de8823b1659872da4370d99d1",
+  "source": "fourcms-admin-search-index-view.php",
+  "createIfMissing": true
+}

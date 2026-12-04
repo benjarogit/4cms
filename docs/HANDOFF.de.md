@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Suchindex warten
+
+Die Indexaktionen im ACP verwenden geschützte POST-Formulare. Ein Stapel folgt vorhandenen Bild-IDs bis zur beim Start erfassten Obergrenze. Die installationsbezogene Sitzung speichert die Fortsetzungsposition und den gewählten Modus. Das Leeren ändert eine interne Kennung in der Einstellungstabelle. Dadurch müssen alte Durchgänge in anderen Sitzungen neu gestartet werden. Moderne Medienschreibvorgänge und die Indexwartung verwenden dieselbe benannte Sperre. InnoDB kann einen fehlgeschlagenen Schreibvorgang zurückrollen. Unter MyISAM werden die betroffenen Tabellen gesperrt und bei einem abgelehnten Bild die bisherigen Verknüpfungen und Suchbegriffe wiederhergestellt. Bei einer teilweise fehlgeschlagenen MyISAM-Leerung können die Verknüpfungen bereits entfernt sein. Prüfe dann den sichtbaren Bestand und baue den Index bei Bedarf neu auf. Die Wartung verwendet die bestehende Aufbereitung von Suchbegriffen und Stichwörtern. Nachweise unter `.local/evidence/acp-index-*`.
+
 Galerie-Cache im ACP warten
 
 Der vorhandene Plugin-Einstieg verwendet weiterhin seine bisherige Anmeldung. Das neue Modul prüft die Anfragemethode und verwendet den CSRF-Schutz des ACP. Es zählt und entfernt reguläre Dateien aus den sieben Standardgruppen für Seiten und Galeriedaten, einschließlich der Dateinamen mit Richtlinienversion. Nach einer 303-Weiterleitung erscheint das Ergebnis einmalig. Durch Galerieaufrufe neu erzeugte Dateien stehen im aktuellen Bestand, während die Meldung den Ausgang dieser Aktion zeigt. Jede Installation braucht einen eigenen `$cache_path`. Die Standarddateinamen enthalten keine Installationskennung. Unbekannte Einträge und symbolische Links bleiben erhalten. Nachweise unter `.local/evidence/acp-cache-*`.

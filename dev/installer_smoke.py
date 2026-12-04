@@ -2645,6 +2645,112 @@ def check_admin_cache(request, web):
     print("ACP cache inventory, protected POST, partial and exact clearance passed.")
 
 
+def check_admin_search_index(request, query, password):
+    route = "/admin/plugins/rebuild_searchindex.php"
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,cat_parent_id,auth_viewcat,auth_viewimage) "
+          "VALUES (17100,'Index fixture','',0,0,0),(17101,'Index subalbum','',17100,0,0),(17102,'Unselected','',0,0,0); "
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) "
+          "VALUES (17101,17100,'Pineglade fixture','','',1),(19101,17101,'Creekglade fixture','','',1),"
+          "(21101,17102,'Outsideglade fixture','','',1); "
+          "ALTER TABLE fixture_wordmatch ENGINE=InnoDB; ALTER TABLE fixture_wordlist ENGINE=InnoDB;")
+    start = {"action": "buildsearchindex", "cat_id": "17100", "batchstart": "17100", "batchsize": "1", "subcat": "1"}
+
+    def page(jar="/tmp/setup-test.cookies"):
+        status, body, cache = request(route, jar=jar)
+        require(status == 200 and "no-store" in cache and 'data-search-index-count="words"' in body
+                and 'id="index-category"' in body, "The search index overview did not render.")
+        return body, FormValue("__csrf", body).value
+
+    def post(form, token, expected=303, jar="/tmp/setup-test.cookies"):
+        status, body, location = request(route, form | {"__csrf": token}, jar=jar, header="location")
+        require(status == expected, f"Unexpected search index response {status}, expected {expected}.")
+        if expected == 303:
+            require(urlsplit(urljoin(route, location)).path == route, "The index action lost its status page.")
+            return page(jar)
+        return body
+
+    def match(word):
+        return query("SELECT m.image_id FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "
+                     f"WHERE w.word_text='{word}' AND m.image_id BETWEEN 17101 AND 21101;")
+
+    _, token = page()
+    require(request(route + "?action=emptyindex")[0] == 405 and request(route + "?action=buildsearchindex")[0] == 405
+            and request(route, start)[0] == 403 and request("/admin/fourcms-admin-search-index.php")[0] == 404,
+            "The index accepted a direct, read-only or unprotected request.")
+    post(start | {"batchsize": "101"}, token, 422)
+    post({"action": "emptyindex"}, token, 422)
+    first, token = post(start | {"autoredirect": "1"}, token)
+    require("Last image ID: 17101." in first and 'data-index-auto' in first and match("pineglade") == "17101"
+            and match("creekglade") == "", "The first batch did not respect its size and selection.")
+    cursor = FormValue("cursor", first).value
+    step = {"action": "buildsearchindex", "cursor": cursor}
+    paused, token = post(step | {"pause_auto": "1"}, token)
+    require("Last image ID: 17101." in paused and 'data-index-auto' not in paused and match("creekglade") == "",
+            "Pausing auto-advance wrote a batch or left auto-advance active.")
+    post(step | {"cursor": "stale"}, token, 422)
+    done, token = post(step, token)
+    require("Images processed: 2." in done and match("creekglade") == "19101" and match("outsideglade") == "",
+            "A sparse batch cursor or category traversal lost the next image.")
+
+    gallery_jar = "/tmp/search-index-gallery.cookies"
+    _, form, _ = request("/search.php?l=english", jar=gallery_jar)
+    status, results, _ = request("/search.php", {"search_keywords": "creekglade", "show_result": "1",
+                                                "__csrf": FormValue("__csrf", form).value}, jar=gallery_jar)
+    require(status == 200 and "Creekglade fixture" in results and "Outsideglade fixture" not in results,
+            "The public gallery search could not use the rebuilt index.")
+
+    query("UPDATE fixture_images SET image_name='Riverglade newfixtureword' WHERE image_id=17101; "
+          "INSERT INTO fixture_wordlist (word_id, word_text) VALUES (700001, 'riverglade');\n"
+          "DELIMITER //\n"
+          "CREATE TRIGGER reject_index_match BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
+          "BEGIN IF NEW.word_id>700001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='index fixture'; END IF; END//\n"
+          "DELIMITER ;\n")
+    failed = post(start, token, 503)
+    require("This batch was interrupted." in failed and match("pineglade") == "17101",
+            "An interrupted transactional batch did not restore its previous search terms.")
+    query("ALTER TABLE fixture_wordmatch ENGINE=MyISAM; ALTER TABLE fixture_wordlist ENGINE=MyISAM;")
+    try:
+        # A match insertion failure must be visible. The same batch remains available for a retry.
+        failed = post(start, token, 503)
+        require("This batch was interrupted." in failed and FormValue("cursor", failed).value
+                and match("pineglade") == "17101"
+                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_text='newfixtureword';") == "0",
+                "A failed legacy-engine batch did not restore its previous matches or lost its retry.")
+    finally:
+        query("DROP TRIGGER reject_index_match;")
+    retry, token = page()
+    repaired, token = post({"action": "buildsearchindex", "cursor": FormValue("cursor", retry).value}, token)
+    require("Last image ID: 17101." in repaired and match("riverglade") == "17101" and match("pineglade") == "",
+            "The legacy-engine retry did not replace stale matches.")
+    old_cursor = FormValue("cursor", repaired).value
+
+    other = "/tmp/search-index-admin.cookies"
+    _, login, _ = request("/admin/index.php", jar=other)
+    require(request("/admin/index.php", {"loginusername": "fixtureadmin", "loginpassword": password,
+                                        "__csrf": FormValue("__csrf", login).value}, jar=other)[0] == 302,
+            "The second administrator session could not sign in.")
+    _, other_token = page(other)
+    query("CREATE TRIGGER reject_clear_word BEFORE DELETE ON fixture_wordlist FOR EACH ROW "
+          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='index fixture';")
+    try:
+        failed_clear = post({"action": "emptyindex", "confirm": "1"}, other_token, 503, other)
+        require("The clear failed." in failed_clear and "Search index cleared." not in failed_clear
+                and query("SELECT COUNT(*) FROM fixture_wordmatch;") == "0"
+                and int(query("SELECT COUNT(*) FROM fixture_wordlist;")) > 0,
+                "A partial MyISAM clear did not report the actual outcome.")
+    finally:
+        query("DROP TRIGGER reject_clear_word;")
+    _, other_token = page(other)
+    cleared, _ = post({"action": "emptyindex", "confirm": "1"}, other_token, jar=other)
+    require("Search index cleared." in cleared and query("SELECT COUNT(*) FROM fixture_wordmatch;") == "0"
+            and query("SELECT COUNT(*) FROM fixture_wordlist;") == "0",
+            "The confirmed clear left search data behind.")
+    post({"action": "buildsearchindex", "cursor": old_cursor}, token, 422)
+    require(query("SELECT COUNT(*) FROM fixture_wordmatch;") == "0",
+            "A cursor from before a clear continued in a different administrator session.")
+    print("ACP search index guards, sparse and nested batches, pause, gallery search, legacy retry and cross-session clear passed.")
+
+
 def check_admin_runtime(request, query, web, password):
     route = "/admin/phpinfo.php"
     version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
@@ -6258,6 +6364,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                     query("DELETE FROM fixture_users WHERE user_name='New gallery fixture';")
                 print("Public registration and email activation passed in the isolated mail fixture.")
 
+        check_admin_search_index(request, query, admin_password)
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
         # Only the four warnings from the deliberately oversized requests are expected.

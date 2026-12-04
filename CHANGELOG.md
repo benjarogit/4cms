@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Search index maintenance in the ACP
+
+The search index overview shows the stored term and image-match counts and links to the public search. The update form supports a category, its subcategories, a starting image ID and a bounded batch size. Each batch resumes after the last processed image, including when IDs have gaps. Automatic continuation is optional and can be paused. Clearing requires a separate confirmation and invalidates outstanding continuations across sessions. Update the index plugin entry, its handler, view and script together. The existing settings table stores an internal index generation marker. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Cache maintenance in the ACP
 
 The cache page shows the current caching setting and the number of recognized gallery cache files. Clear is a protected action on this page. The receipt reports how many files were removed and how many could not be removed. The action covers standard 4images page and category-data cache entries. Unmanaged files, hidden entries, directories and symbolic links are preserved. Update the cache entry and its ACP module together. Use a separate cache directory for each installation. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

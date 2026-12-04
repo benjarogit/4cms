@@ -84,6 +84,10 @@ Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen F
 
 Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
 
+**Wartung · Suchindex**
+
+Die Galeriesuche ist direkt aus der Bestandsübersicht erreichbar. Die Aktualisierung in Stapeln zeigt Umfang, Fortschritt und optionale automatische Fortsetzung. Das Leeren ist separat aufklappbar und verlangt eine ausdrückliche Bestätigung. Gestaltung und Bedienung nutzen das vorhandene ACP-Formularraster und die vorhandenen Statusanzeigen. Die entsprechenden Wartungsansichten im CrozzTube- und WoltLab-ACP konnten noch nicht geprüft werden.
+
 **Wartung · Galerie-Cache**
 
 Die Übersicht zeigt den betroffenen Cache, den Aktivierungszustand, die Zahl erkannter Dateien und die ausdrückliche Aktion zum Leeren. Sie behandelt leere, fehlende und nicht beschreibbare Verzeichnisse und zeigt anschließend das Ergebnis. Gestaltung und Bedienung nutzen die vorhandenen ACP-Statusanzeigen und Schaltflächen. Der direkte Vergleich mit der Cache-Wartung im CrozzTube- und WoltLab-ACP steht aus.
@@ -303,7 +307,8 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
     ↳ admin/fourcms-admin-cache.php
 = admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
 = admin/plugins/migrate_keywords.php  migratekeywords
-= admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex intro
+~ admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex
+    ↳ admin/fourcms-admin-search-index.php, admin/fourcms-admin-search-index-view.php
 = admin/progress.php  –
 ~ admin/resizer.php  resizeimages selectoptions
 ~ admin/settings.php  modifysettings updatesettings
@@ -420,7 +425,8 @@ admin/settings.php
   fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
   fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
   fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
-  fourcms-admin-runtime.php fourcms-admin-settings-view.php fourcms-admin-settings.css
+  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
+  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
   fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
   fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
   fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php

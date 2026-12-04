@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Search index maintenance
+
+The ACP index actions use protected POST forms. A batch follows actual image IDs up to a recorded upper bound. An installation-scoped session retains the cursor and continuation mode. Clearing updates an internal generation marker in the settings table, so other sessions must restart their old jobs. Modern media writes and index maintenance share the same named lock. InnoDB can roll back a failed write. Legacy MyISAM locks the affected tables and compensates a rejected image by restoring its previous matches and terms. A partial MyISAM clear can already have removed the matches. Check the visible counts and rebuild if that happens. The maintenance tool uses the existing tokenization and keyword handling. Evidence under `.local/evidence/acp-index-*`.
+
 ACP gallery cache maintenance
 
 The existing plugin entry retains its original authentication bootstrap. The new module checks the request method and uses the ACP CSRF protection. It counts and clears regular files from the seven stock page and data groups, including the policy-versioned forms of their names. The result appears once after a 303 redirect. Files recreated by gallery traffic appear in the current inventory, while the receipt shows the outcome of that operation. Use one `$cache_path` per installation. The stock names have no installation identifier. The tool leaves unidentified entries and symbolic links untouched. Evidence under `.local/evidence/acp-cache-*`.
