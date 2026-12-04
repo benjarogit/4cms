@@ -21,9 +21,97 @@ def integrate(site, original, *arguments):
     )
 
 
+def check_extracted_files(root, expected):
+    """Verify the exact list independently, including the metadata and standard CLI syntax."""
+    lines = (root / pack.CHECKSUMS).read_text(encoding="ascii").splitlines()
+    assert len(lines) == len(expected)
+    for name, line in zip(sorted(expected), lines, strict=True):
+        digest, path = line.split("  ", 1)
+        assert path == name and digest == pack.sha256((root / name).read_bytes())
+
+    def verify():
+        return subprocess.run(["sha256sum", "--check", "--strict", pack.CHECKSUMS],
+                              cwd=root, capture_output=True).returncode
+
+    assert verify() == 0
+    for name in (pack.MANIFEST, "dev/integrate.php"):
+        path = root / name
+        content = path.read_bytes()
+        try:
+            path.write_bytes(content + b" ")
+            assert verify() == 1
+            path.unlink()
+            assert verify() == 1
+        finally:
+            path.write_bytes(content)
+    assert verify() == 0
+
+
+def inventory(site):
+    return {
+        path.relative_to(site).as_posix(): (pack.sha256(path.read_bytes()), path.stat().st_mode)
+        for path in site.rglob("*") if path.is_file()
+    }
+
+
+def check_installed_route(package, original, original_digest, integrated, workspace):
+    # The packaged fresh integration has already verified the exact original ZIP.
+    source = original.read_bytes()
+    assert pack.sha256(source) == original_digest
+    with zipfile.ZipFile(io.BytesIO(source)) as archive:
+        archive.extractall(workspace)
+    site = workspace / "4images"
+    (site / "install.php").unlink()
+    preserved = {
+        "config.php": b"<?php throw new RuntimeException('File updates must not execute gallery configuration');",
+        "templates/local-note.txt": b"Local template notes",
+        "data/media/local-example.txt": b"Local media fixture",
+    }
+    for name, data in preserved.items():
+        (site / name).write_bytes(data)
+    before = inventory(site)
+
+    def preview():
+        return json.loads(integrate(package, original, "--plan-existing", site))
+
+    def update(mode):
+        return integrate(package, original, mode, site, "packaged-update")
+
+    plan = preview()
+    counts = plan["counts"]
+    assert not counts["blocked"] and counts["add"] > 0 and counts["replace"] > 0
+    changed = counts["add"] + counts["replace"]
+    for mode in ("--stage-existing", "--verify-existing", "--checkpoint-existing", "--verify-checkpoint"):
+        update(mode)
+    staged = package / ".local/updates/packaged-update"
+    assert json.loads((staged / "integration.json").read_bytes())["changes"] == plan["changes"]
+    assert set(inventory(staged / "payload")) == set(plan["changes"])
+    assert inventory(site) == before
+    assert json.loads(update("--activate-existing"))["changed"] == changed
+    assert json.loads(update("--inspect-recovery"))["counts"] == {"after": changed}
+    assert preview()["counts"] == {"blocked": 0, "add": 0, "replace": 0}
+    # Compare the entire active file set independently of the updater's plan.
+    # Fresh setup has no local files and still includes the removed installer.
+    expected = {name: digest for name, (digest, _) in inventory(integrated).items()}
+    del expected["install.php"]
+    expected.update({name: pack.sha256(data) for name, data in preserved.items()})
+    actual = {name: digest for name, (digest, _) in inventory(site).items()}
+    assert actual == expected, sorted(name for name in actual.keys() | expected.keys()
+                                      if actual.get(name) != expected.get(name))
+    assert json.loads(update("--rollback-existing"))["changed"] == changed
+    assert json.loads(update("--inspect-recovery"))["counts"] == {"before": changed}
+    assert inventory(site) == before
+    assert preview() == plan
+    print(f"Packaged existing-site rehearsal passed for {counts['add']} additions and "
+          f"{counts['replace']} replacements, including file rollback.")
+
+
 def run(original, revision):
     files, manifest = pack.package_files(revision)
     digest = manifest["suite_commit"]
+    policy = json.loads(pack.git("show", digest + ":" + pack.ALLOWLIST))
+    has_checksums = policy["format"] >= 3
+    assert manifest.get("checksums") == (pack.CHECKSUMS if has_checksums else None)
     first = pack.zip_bytes(files, manifest)
     second_files, second_manifest = pack.package_files(digest)
     assert first == pack.zip_bytes(second_files, second_manifest)
@@ -71,7 +159,8 @@ def run(original, revision):
         recovered = path / "from-package"
         with zipfile.ZipFile(candidate) as archive:
             names = archive.namelist()
-            assert names == sorted(set(files) | {pack.MANIFEST})
+            expected = set(files) | {pack.MANIFEST}
+            assert names == sorted(expected | ({pack.CHECKSUMS} if has_checksums else set()))
             received = json.loads(archive.read(pack.MANIFEST))
             assert received == manifest and received["publication"] == "pending-rights-review"
             for name in received["files"]:
@@ -82,6 +171,8 @@ def run(original, revision):
                 assert len(content) == row["bytes"] and pack.sha256(content) == row["sha256"]
                 assert row["rights"] == "pending-review"
             archive.extractall(recovered)
+        if has_checksums:
+            check_extracted_files(recovered, expected)
 
         reference = path / "from-commit"
         reference.mkdir()
@@ -114,6 +205,7 @@ def run(original, revision):
                         stdout=full, stderr=subprocess.PIPE, cwd=recovered,
                     )
                 assert failed.returncode == 1 and b"complete update preview" in failed.stderr
+            check_installed_route(recovered, original, manifest["original"]["sha256"], output / "site", path / "installed")
     print(f"Verified {len(files)} payload files, byte-identical ZIPs and standalone integration from {digest}.")
     print(f"Rehearsal ZIP SHA-256 {pack.sha256(first)}")
 

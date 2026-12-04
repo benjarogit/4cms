@@ -17,6 +17,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWLIST = "dev/distribution-files.json"
 MANIFEST = "distribution.json"
+CHECKSUMS = "SHA256SUMS"
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 ROLES = {
     "documentation", "integration", "migration", "patch-manifest", "patch-fragment",
@@ -136,9 +137,9 @@ def package_files(ref):
     policy = json.loads(git("show", revision + ":" + ALLOWLIST))
     roles = policy["files"]
     policy_format = policy["format"]
-    if policy_format not in {1, 2} or not REQUIRED <= roles.keys():
+    if policy_format not in {1, 2, 3} or not REQUIRED <= roles.keys():
         raise ValueError("The package file policy is incomplete or unsupported.")
-    if policy_format == 2 and (
+    if policy_format >= 2 and (
         not PACKAGE_DOCS <= roles.keys() or {"README.md", "README.de.md"} & roles.keys()
     ):
         raise ValueError("The package file policy is incomplete or unsupported.")
@@ -164,7 +165,7 @@ def package_files(ref):
     blobs = read_blobs(dict.fromkeys(ids.values()))
     files = {name: blobs[oid] for name, oid in ids.items()}
     check_patches(files, tree)
-    if policy_format == 2:
+    if policy_format >= 2:
         check_documentation(files, tree)
     baseline = json.loads(files["dev/baseline.json"])
     manifest = {
@@ -183,13 +184,25 @@ def package_files(ref):
                          "git_blob": ids[name], "rights": "pending-review"}
                   for name, data in files.items()},
     }
+    # Preserve the exact archive layout of earlier committed policies.
+    if policy_format >= 3:
+        manifest["checksums"] = CHECKSUMS
     return files, manifest
 
 
 def zip_bytes(files, manifest):
+    entries = files | {MANIFEST: json_bytes(manifest)}
+    if "checksums" in manifest:
+        if manifest["checksums"] != CHECKSUMS or CHECKSUMS in entries:
+            raise ValueError("Invalid package checksum list.")
+        # Include the manifest itself. The independently recorded ZIP digest
+        # covers the list and avoids a circular checksum dependency.
+        entries[CHECKSUMS] = "".join(
+            f"{sha256(data)}  {name}\n" for name, data in sorted(entries.items())
+        ).encode("ascii")
     result = io.BytesIO()
     with zipfile.ZipFile(result, "w", compression=zipfile.ZIP_STORED) as archive:
-        for name, data in sorted((files | {MANIFEST: json_bytes(manifest)}).items()):
+        for name, data in sorted(entries.items()):
             info = zipfile.ZipInfo(name, date_time=FIXED_TIME)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
