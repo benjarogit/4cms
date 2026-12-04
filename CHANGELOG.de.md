@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Die aktuelle Seite im kompakten ACP-Menü sichtbar halten
+
+Beim ersten Öffnen zeigt das kompakte Verwaltungsmenü den Eintrag der aktuellen Seite. Beim erneuten Öffnen auf derselben Seite stellt es die zuletzt verwendete Scrollposition im Menü wieder her. Beim Schließen per Tastatur kehrt der Fokus zum Menüknopf zurück. Die Position der Arbeitsseite bleibt dabei erhalten. Das gemeinsame ACP-Skript aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Audio und Video nach einem Wiedergabefehler erneut starten
 
 Die moderne Galerie zeigt den Fehler beim Player und bietet einen erneuten Versuch per Tastatur an. Die Aktion lädt dasselbe Medium von Anfang an und setzt den Fokus zurück auf den Player, wenn die Schaltfläche zuvor fokussiert war. Bei einem weiteren Fehler ist die Aktion wieder verfügbar. Wenn der Browser die Wiedergabe erst nach Betätigung seiner Play-Taste zulässt, erklärt das der Hinweis. Versioniertes Galerieskript, Stylesheet und Kopfvorlage gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

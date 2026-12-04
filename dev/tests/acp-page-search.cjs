@@ -112,6 +112,52 @@ async function checkDrawer(page, lang, scheme) {
     await page.waitForURL(url);
 }
 
+async function checkDrawerPosition(browser) {
+    const page = await browser.newPage({ viewport: { width: 320, height: 395 } });
+    page.setDefaultTimeout(5000);
+    try {
+        await signIn(page, "deutsch");
+        await page.goto(base + "settings.php?action=modifysettings&section=navigation&l=deutsch");
+        await page.locator(".fourcms-acp-main").evaluate(element => { element.style.minHeight = "120rem"; });
+        await page.evaluate(() => window.scrollTo({ top: 800, behavior: "instant" }));
+        const pageScroll = () => page.evaluate(() => window.scrollY);
+        const before = await pageScroll();
+        assert(before >= 600);
+
+        const trigger = page.locator(".fourcms-acp-menu");
+        const drawer = page.locator(".fourcms-acp-drawer");
+        const nav = drawer.locator("nav");
+        const current = nav.locator("a[aria-current]").first();
+        await trigger.press("Enter");
+        await drawer.waitFor();
+        assert(await current.evaluate(link => {
+            const entry = link.getBoundingClientRect();
+            const viewport = link.closest("nav").getBoundingClientRect();
+            return entry.top >= viewport.top && entry.bottom <= viewport.bottom;
+        }));
+        assert(await drawer.locator("button").evaluate(button => document.activeElement === button));
+        assert.equal(await pageScroll(), before);
+
+        const offset = await nav.evaluate(element => {
+            element.scrollTop = 48;
+            return element.scrollTop;
+        });
+        assert.equal(offset, 48);
+        await page.keyboard.press("Escape");
+        await drawer.waitFor({ state: "hidden" });
+        assert(await trigger.evaluate(element => document.activeElement === element));
+        assert.equal(await pageScroll(), before);
+        await trigger.press("Enter");
+        await drawer.waitFor();
+        assert.equal(await nav.evaluate(element => element.scrollTop), offset);
+        assert.equal(await pageScroll(), before);
+        await page.keyboard.press("Escape");
+        console.log("drawer current-page alignment, focus and restored navigation offset passed");
+    } finally {
+        await closeAccountPage(page);
+    }
+}
+
 async function checkDashboard(page, lang, scheme) {
     const dashboard = page.locator(".fourcms-dashboard");
     await dashboard.waitFor();
@@ -272,6 +318,7 @@ async function check(browser, lang, label, scheme) {
         await checkScrolledNavigation(browser, { width: 1440, height: 768 }, true);
         await checkScrolledNavigation(browser, { width: 980, height: 480 }, false);
         await checkScrolledNavigation(browser, { width: 390, height: 720 }, true);
+        await checkDrawerPosition(browser);
         const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
         page.setDefaultTimeout(5000);
         try {

@@ -107,13 +107,20 @@
         drawer.append(bar);
         sidebar.append(drawer);
 
+        let drawerScroll = null;
+        const rememberScroll = () => {
+            if (drawer.open) drawerScroll = nav.scrollTop;
+        };
+        nav.addEventListener("scroll", rememberScroll);
+
         const dismiss = () => {
             if (!drawer.contains(nav)) return;
             const focused = document.activeElement;
+            rememberScroll();
             drawer.close();
             drawer.before(nav);
             sidebar.open = !compact.matches;
-            if (compact.matches) toggle.focus();
+            if (compact.matches) toggle.focus({ preventScroll: true });
             else if (nav.contains(focused)) focused.focus();
             else (nav.querySelector(".fourcms-acp-group-active > summary") || nav.querySelector("a"))?.focus();
         };
@@ -133,7 +140,20 @@
             if (drawer.open) return;
             drawer.append(nav);
             drawer.showModal();
-            close.focus();
+            close.focus({ preventScroll: true });
+
+            if (drawerScroll !== null) {
+                nav.scrollTop = drawerScroll;
+                return;
+            }
+            const current = nav.querySelector("a[aria-current]");
+            const visible = current?.getClientRects().length
+                ? current
+                : nav.querySelector(".fourcms-acp-group-active > summary");
+            if (visible) {
+                const bounds = visible.getBoundingClientRect();
+                nav.scrollTop += bounds.top - nav.getBoundingClientRect().top - (nav.clientHeight - bounds.height) / 2;
+            }
         };
         // Open in the activation task, before the inline menu can shift the page.
         toggle.addEventListener("click", event => {

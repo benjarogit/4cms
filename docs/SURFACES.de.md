@@ -114,6 +114,8 @@ Die Kategorienliste ergänzt das Ziehen an der Zeile und einen Zieldialog neben 
 
 **ACP · Navigationspfade und Navigationseinstellungen**
 
+Das zuvor geprüfte kompakte CrozzTube-ACP trennt die Navigation von der Arbeitsseite. Das WoltLab-Handbuch beschreibt einklappbare Untermenüs. In 4cms zeigt das kompakte Menü beim ersten Öffnen die aktuelle Seite und merkt sich danach die Position im Menü. Die Arbeitsseite bleibt an ihrer Stelle. Das erneute Öffnen konnte in den aktuellen Referenztabs nicht geprüft werden. [WoltLab-Handbuch zum ACP](https://manual.woltlab.com/en/acp/#menu)
+
 Der betrachtete Kategorieeditor von WoltLab benennt den gespeicherten Datensatz und bietet einen Rückweg im Seitenkopf. Bei den zuvor betrachteten CrozzTube-Ansichten „Reports“ und „Content“ bleiben Aktionen am Datensatz vom Listenkontext getrennt. 4cms verlinkt die gespeicherten Oberkategorien, markiert die aktuelle Seite und erhält beim Löschen den Rückweg zur gefilterten Bildliste. Die beiden Referenz-Tabs ließen sich in diesem Chat für diesen Schritt nicht erneut öffnen. Direkte Vergleiche für einen abgelehnten Kategorieumzug und das Löschen von Bildern bleiben offen.
 
 Wenn eine Komponente eine bisher einstellbare Funktion übernimmt, im selben Arbeitspaket Formular, Einstellungssuche, Speicherprüfung und die übrigen Vorlagen prüfen, die den Wert verwenden. Im ACP bleibt die Einstellung für die Seitennavigation erhalten. Das überholte Trennzeichenfeld ist entfernt, die Daten für klassische Vorlagen bleiben bestehen.

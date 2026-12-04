@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Compact ACP menu position · Chromium and Firefox verified current-page visibility, restoring the internal offset, keyboard dismissal and an unchanged work-area position at 320 × 395. The broader suite also covered opening the compact menu and desktop rail after scrolling, resizing, search and the native fallback. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the integrated dashboard and protected ACP routes. Evidence under `.local/evidence/acp-drawer-position-*`.
+
 - Playback retry · Chromium verified audio and portrait and landscape video across a repeated blocked request and recovery by keyboard. Chromium and Firefox checked audio, waiting feedback, simulated browser permission rejection and returning focus at 390 and 1440 pixels. At 320 pixels both browsers checked the native controls and fallback with scripts disabled. PHP 8.4.28, 8.5.13 and 8.6.0 verified the server-rendered players, language variants and download restrictions. Evidence under `.local/evidence/playback-retry-*`.
 
 - Missing media renderer · PHP 8.4.28, 8.5.13 and 8.6.0 verified a file-only album, absent and disabled previews, missing originals, authorized original and alternate downloads, a custom renderer, JPEG and existing audio/video playback. Chromium and Firefox checked rendered fallback cards, keyboard access to available downloads and the JPEG viewer at 320, 390 and 1440 pixels. Evidence under `.local/evidence/media-detail-fallback-*`.

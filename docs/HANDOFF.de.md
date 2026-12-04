@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Scrollposition im kompakten ACP-Menü
+
+Beim ersten Öffnen scrollt nur das Menü bis zum aktuellen Eintrag. Ist dessen Gruppe eingeklappt, erscheint stattdessen die Gruppenüberschrift. Der Fokus liegt auf „Menü schließen“. Beim erneuten Öffnen des Menüs auf derselben Seite gilt die zuletzt verwendete Position innerhalb des Menüs. Beim Schließen kehrt der Fokus ohne Scrollsprung zur Schaltfläche zurück. Ohne JavaScript steht weiterhin das eingebettete Menü bereit. Nachweise unter `.local/evidence/acp-drawer-position-*`.
+
 Erneuter Versuch bei nativer Medienwiedergabe
 
 Das Galerieskript bietet nach einem Wiedergabefehler eine weitere Aktion an. Eine vom Browser erkannte Netzwerkunterbrechung erhält einen eigenen Hinweis. Die Aktion lädt die aktuelle Quelle erneut. Verspätete Ergebnisse bleiben dem Versuch zugeordnet, der sie ausgelöst hat. Sobald die Wiedergabe läuft, verschwindet der Hinweis. Die nativen Bedienelemente stehen auch ohne JavaScript zur Verfügung. Beim erneuten Versuch wird weder ein Download-Link ergänzt noch die gespeicherte Quelle geändert. Nachweise unter `.local/evidence/playback-retry-*`.

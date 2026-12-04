@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the current page in view in the compact ACP menu
+
+The compact administration menu reveals the current page on its first opening. Closing and reopening it on the same page restores the last menu scroll position. Keyboard dismissal returns focus to the menu button and preserves the main page’s scroll position. Update the shared ACP script to apply the change. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Retry audio and video after a playback error
 
 The modern gallery explains the failure beside the player and offers a keyboard-accessible retry. Activating it reloads the same media from the beginning and puts focus back on the player when the retry button had focus. If playback fails again, the action is available again. If the browser requires a separate Play action, the notice explains that. Update the versioned gallery script, stylesheet and header together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

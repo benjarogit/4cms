@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Scroll position in the compact ACP menu
+
+When opening for the first time on a page, the drawer scrolls only its navigation to show the current page, or its group heading when the current link is collapsed. The close button receives focus. Subsequent openings reuse the last navigation offset for that document. Closing restores focus without scrolling the work area. The existing inline fallback with scripts disabled remains available. Evidence under `.local/evidence/acp-drawer-position-*`.
+
 Retry for native media playback
 
 The modern browser script adds a secondary action after a media error. A recognized network interruption gets a specific message. Explicit activation reloads the current source, and late promise results are tied to the retry that initiated them. Actual playback clears the notice. The browser's native controls remain available with scripts disabled. The retry creates no download action and never changes the saved source. Evidence under `.local/evidence/playback-retry-*`.
