@@ -9,19 +9,12 @@
     let transient = false;
     let selector;
 
-    function enableAlbumFilter(panel) {
-        const filter = panel?.querySelector(".fourcms-album-filter");
-        const tree = panel?.querySelector(".fourcms-gallery-category-tree");
-        if (!filter || !tree || tree.querySelectorAll("a").length < 2) return;
-        const input = filter.querySelector("input");
-        const clear = filter.querySelector("button");
-        const status = filter.querySelector('[role="status"]');
-        const results = filter.querySelector("ul");
-        const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss");
+    const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss");
 
+    function albumEntries(tree) {
         // Use only links already visible to this visitor. A branch's first link
         // opens the branch itself and gets its name from the enclosing summary.
-        const entries = Array.from(tree.querySelectorAll("a"), link => {
+        return Array.from(tree.querySelectorAll("a"), link => {
             const path = [];
             let branch = link.closest("details.fourcms-gallery-category-branch");
             if (branch?.querySelector("a") !== link) path.push(link.textContent.trim());
@@ -31,31 +24,121 @@
             }
             const key = fold(path.join(" "));
             const name = path.pop();
-            return { link, key, name, parent: path.join(" › ") };
+            return { link, key, name, foldedName: fold(name), parent: path.join(" › ") };
         });
+    }
+
+    function renderAlbumMatches(results, entries, query, limit = Infinity) {
+        results.replaceChildren();
+        if (!query) return 0;
+        const terms = query.split(/\s+/);
+        const matches = entries.filter(entry => terms.every(term => entry.key.includes(term)));
+        if (Number.isFinite(limit)) {
+            // Keep the menu order within each group, including duplicate names.
+            matches.sort((a, b) => Number(b.foldedName === query) - Number(a.foldedName === query));
+        }
+        for (const entry of matches.slice(0, limit)) {
+            const row = document.createElement("li");
+            const link = entry.link.cloneNode(false);
+            link.removeAttribute("aria-label");
+            link.textContent = entry.name;
+            if (entry.parent) {
+                const trail = document.createElement("small");
+                trail.textContent = entry.parent;
+                link.append(trail);
+            }
+            row.append(link);
+            results.append(row);
+        }
+        return matches.length;
+    }
+
+    function enableSearchDialog(entries) {
+        const disclosure = document.querySelector(".fourcms-gallery-header-search");
+        const form = disclosure?.querySelector("form");
+        const input = form?.querySelector('input[type="search"]');
+        const summary = disclosure?.querySelector("summary");
+        const dialog = document.createElement("dialog");
+        if (!input || !summary || !dialog.showModal || disclosure.open) return;
+
+        const [dismiss, categories] = {
+            de: ["Suche schließen", "Passende Kategorien"],
+            es: ["Cerrar búsqueda", "Categorías relacionadas"],
+        }[root.lang.split("-")[0]] || ["Close search", "Matching categories"];
+        const title = summary.getAttribute("aria-label");
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "fourcms-search-trigger";
+        trigger.title = title;
+        trigger.setAttribute("aria-label", title);
+        trigger.setAttribute("aria-haspopup", "dialog");
+        trigger.append(...summary.childNodes);
+
+        dialog.className = "fourcms-search-dialog";
+        dialog.setAttribute("aria-label", title);
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "fourcms-search-dismiss";
+        close.setAttribute("aria-label", dismiss);
+        close.title = dismiss;
+        close.textContent = "×";
+        input.autofocus = true;
+        dialog.append(form, close);
+
+        // Suggest only destinations already present in this visitor's navigation.
+        const status = document.createElement("p");
+        status.setAttribute("role", "status");
+        const results = document.createElement("ul");
+        results.setAttribute("aria-label", categories);
+        dialog.append(status, results);
+        function update() {
+            const total = renderAlbumMatches(results, entries, fold(input.value.trim()), 5);
+            const count = results.childElementCount;
+            results.hidden = !count;
+            const shown = total > count ? count + " / " + total : count;
+            status.textContent = count ? categories + " · " + shown : "";
+        }
+        input.addEventListener("input", update);
+        trigger.addEventListener("click", () => {
+            update();
+            dialog.showModal();
+        });
+        close.addEventListener("click", () => dialog.close());
+        // A search field can otherwise consume Escape and erase the query.
+        dialog.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+            event.preventDefault();
+            dialog.close();
+        });
+        dialog.addEventListener("click", event => {
+            if (event.target !== dialog) return;
+            const box = dialog.getBoundingClientRect();
+            if (event.clientX < box.left || event.clientX > box.right ||
+                event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+        });
+        // Native dialogs restore focus. Only intervene if the opener never
+        // received focus, and never steal it from a subsequent interaction.
+        dialog.addEventListener("close", () => {
+            if (!dialog.open && document.activeElement === document.body) trigger.focus({ preventScroll: true });
+        });
+        document.body.append(dialog);
+        disclosure.replaceWith(trigger);
+    }
+
+    function enableAlbumFilter(panel, entries) {
+        const filter = panel?.querySelector(".fourcms-album-filter");
+        const tree = panel?.querySelector(".fourcms-gallery-category-tree");
+        if (!filter || !tree || entries.length < 2) return;
+        const input = filter.querySelector("input");
+        const clear = filter.querySelector("button");
+        const status = filter.querySelector('[role="status"]');
+        const results = filter.querySelector("ul");
 
         function update() {
             const query = fold(input.value.trim());
             clear.hidden = !input.value;
             tree.hidden = Boolean(query);
-            results.replaceChildren();
-            if (query) {
-                const terms = query.split(/\s+/);
-                for (const entry of entries) {
-                    if (!terms.every(term => entry.key.includes(term))) continue;
-                    const row = document.createElement("li");
-                    const link = entry.link.cloneNode(false);
-                    link.removeAttribute("aria-label");
-                    link.textContent = entry.name;
-                    if (entry.parent) {
-                        const trail = document.createElement("small");
-                        trail.textContent = entry.parent;
-                        link.append(trail);
-                    }
-                    row.append(link);
-                    results.append(row);
-                }
-            }
+            renderAlbumMatches(results, entries, query);
             const count = results.childElementCount;
             results.hidden = !count;
             status.textContent = !query ? "" : count ? status.dataset.count + " · " + count : status.dataset.empty;
@@ -473,7 +556,11 @@
             mobile.addEventListener("change", adapt);
             adapt();
         }
-        enableAlbumFilter(document.querySelector(".fourcms-gallery-category-panel"));
+        const panel = document.querySelector(".fourcms-gallery-category-panel");
+        const tree = panel?.querySelector(".fourcms-gallery-category-tree");
+        const entries = tree ? albumEntries(tree) : [];
+        enableSearchDialog(entries);
+        enableAlbumFilter(panel, entries);
         const disclosures = [...document.querySelectorAll(".fourcms-gallery-header-search, .fourcms-gallery-category-nav")];
         for (const disclosure of disclosures) {
             const toggle = disclosure.querySelector("summary");

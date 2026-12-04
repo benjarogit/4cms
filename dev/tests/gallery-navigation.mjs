@@ -67,7 +67,13 @@ try {
         const toggle = menu.querySelector('summary');
         const albums = menu.querySelector('.fourcms-gallery-category-nav');
         const category = albums.querySelector('summary');
-        const search = document.querySelector('.fourcms-gallery-header-search summary');
+        const search = document.querySelector('.fourcms-search-trigger');
+        const searchDialog = document.querySelector('.fourcms-search-dialog');
+        const keywords = searchDialog.querySelector('input[type=search]');
+        const suggest = value => {
+            keywords.value = value;
+            keywords.dispatchEvent(new Event('input', { bubbles: true }));
+        };
         const links = menu.querySelector('nav');
         const tree = albums.querySelector('.fourcms-gallery-category-tree');
         const filter = albums.querySelector('.fourcms-album-filter');
@@ -198,6 +204,19 @@ try {
     for (const width of [320, 390, 959, 960, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 600, deviceScaleFactor: 1, mobile: false });
         await expect("menu.open === (innerWidth >= 960)");
+        await evaluate("search.focus(); search.click()");
+        await expect("searchDialog.matches(':modal') && document.activeElement === keywords");
+        await evaluate("suggest('PASSSTRASSEN stadt')");
+        await expect(`searchDialog.querySelector('li small')?.textContent === 'Stadt und Wege › Fernwege'
+            && searchDialog.scrollWidth <= searchDialog.clientWidth`);
+        await evaluate("suggest('Interne Auswahl')");
+        await expect("!searchDialog.querySelector('li') && searchDialog.querySelector('form a').href.includes('search.php')");
+        await escape();
+        await expect("!searchDialog.open && document.activeElement === search");
+        await evaluate("search.click()");
+        await expect("keywords.value === 'Interne Auswahl' && document.activeElement === keywords");
+        await evaluate("suggest(''); searchDialog.querySelector('.fourcms-search-dismiss').click()");
+        await expect("!searchDialog.open && document.activeElement === search");
         await evaluate("if (!menu.open) toggle.click(); category.click()");
         await expect("albums.open && !filter.hidden");
         await evaluate("findAlbum('PASSSTRASSEN stadt')");
@@ -499,6 +518,15 @@ try {
             grid.querySelector('.fourcms-gallery-image-actions').innerHTML = '<button type="button">Aus der Lightbox entfernen</button>';
             box.lastElementChild.append(grid);
             document.querySelector('main').append(box);
+            const tree = document.querySelector('.fourcms-gallery-category-tree');
+            for (const suffix of [' A', ' B', ' C', ' D', ' E', '']) {
+                const row = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = '#fixture';
+                link.textContent = 'Suchprobe' + suffix;
+                row.append(link);
+                tree.append(row);
+            }
             for (const a of document.querySelectorAll('.fourcms-gallery-category-tree a')) {
                 if (['Nahverkehr', 'Passstraßen'].includes(a.textContent)) a.textContent = 'Studien';
             }
@@ -507,6 +535,17 @@ try {
     await page("Page.navigate", { url: home });
     await expect("document.querySelector('.fourcms-album-filter')?.hidden === false");
     await page("Page.removeScriptToEvaluateOnNewDocument", { identifier: fixture.identifier });
+    await evaluate("document.querySelector('.fourcms-search-trigger').click()");
+    await expect(`(() => {
+        const dialog = document.querySelector('.fourcms-search-dialog');
+        const input = dialog.querySelector('input[type=search]');
+        input.value = 'suchprobe';
+        input.dispatchEvent(new Event('input'));
+        return dialog.querySelectorAll('li').length === 5
+            && dialog.querySelector('li a').textContent === 'Suchprobe'
+            && dialog.querySelector('[role=status]').textContent.includes('5 / 6');
+    })()`);
+    await escape();
     await expect(`(() => {
         const filter = document.querySelector('.fourcms-album-filter');
         const input = filter.querySelector('input');
@@ -544,6 +583,8 @@ try {
     await expect("document.querySelector('.fourcms-album-filter').hidden && document.querySelector('.fourcms-gallery-category-tree a')");
     await expect("!document.querySelector('.fourcms-image-views') && document.querySelector('.fourcms-gallery-image-author').offsetWidth > 0");
     await expect("getComputedStyle(document.querySelector('.fourcms-gallery-image-frame img')).objectFit === 'contain'");
+    await evaluate("document.querySelector('.fourcms-gallery-header-search summary').click()");
+    await expect("document.querySelector('#fourcms-gallery-search').offsetWidth > 0 && document.querySelector('.fourcms-gallery-search > a').href.includes('search.php')");
     console.log("Gallery follows system changes and retains category links without its script");
 
     // The chart must work with just the server markup. Exercise sparse albums
