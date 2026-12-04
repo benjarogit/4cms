@@ -90,6 +90,8 @@ Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wich
 
 **Kompaktere Galerielisten und aufgeräumte Kategoriezeilen**
 
+Das Firmenverzeichnis von AnkerGames bündelt eine kleine Bildmarke mit Name und Anzahl. Der WoltLab Plugin Store zeigt Zahlen beim zugehörigen Eintrag, und die PortWatch-Dokumentation ordnet den Status ebenfalls einzelnen Einträgen zu. In 4cms stehen Titel und Metadaten im kompakten Album neben der Lightbox-Aktion. Kompakte Listen zeigen die Kommentaranzahl am Symbol. Größere Vorschauen behalten den Kommentartext. Die offenen Referenztabs und vergleichbaren angemeldeten Ansichten stehen für die direkte Prüfung noch aus. [AnkerGames-Firmenverzeichnis](https://ankergames.net/companies) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
+
 Die Galerie nutzt das Prinzip kompakter Medienlisten mit kleiner Vorschau und übersichtlichen Angaben daneben. Die beiden Listen der Startseite verwenden bei ausreichender Breite je zwei Spalten. Die Rasteransicht gleicht die Höhe der vollständigen Karten an. Im Slider dient die vorhandene Neu-Markierung als Badge am Bild. [Adobe Experience Manager Assets](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/manage/search-assets)
 
 Der Kategoriebaum bündelt Unterkategorie anlegen, Galerie öffnen, Reihenfolge ändern und Löschprüfung in einem sichtbaren Aktionsmenü. Die Zielauswahl lässt sich auch über den sichtbaren Griff öffnen. Das Menü öffnet sich ohne Größenänderung oder Verschiebung der Zeile. Die Anleitung zum Ziehen steht unter „Hinweise zur Kategorieübersicht“.

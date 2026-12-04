@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Kompakte Albumzeilen und benannte Lightbox-Aktionen
+
+Die formatfüllenden Metadaten-Regeln des Albums gelten außerhalb der kompakten Liste. Die kompakte Zeile verwendet eine gemeinsame Spalte für Titel und Metadaten und eine eigene für die Lightbox-Schaltfläche. In kompakten Galerielisten sehen Besucher das Kommentarsymbol und die Anzahl. Screenreader erhalten die Textbeschriftung. Die Rechte zum Ansehen und die bestehenden Prüfungen für Formularaktionen bestimmen weiterhin, welche Aktionen angeboten werden. Die Lightbox-Schaltfläche nennt für Screenreader den gespeicherten Medientitel. Nachweise unter `.local/evidence/compact-album-actions-*`.
+
 Scrollposition im kompakten ACP-Menü
 
 Beim ersten Öffnen scrollt nur das Menü bis zum aktuellen Eintrag. Ist dessen Gruppe eingeklappt, erscheint stattdessen die Gruppenüberschrift. Der Fokus liegt auf „Menü schließen“. Beim erneuten Öffnen des Menüs auf derselben Seite gilt die zuletzt verwendete Position innerhalb des Menüs. Beim Schließen kehrt der Fokus ohne Scrollsprung zur Schaltfläche zurück. Ohne JavaScript steht weiterhin das eingebettete Menü bereit. Nachweise unter `.local/evidence/acp-drawer-position-*`.

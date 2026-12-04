@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Kompakte Albumzeilen · Chromium und Firefox prüften bei 320, 768 und 1440 Pixeln Titel, Metadaten, Kommentarsymbole, benannte Lightbox-Aktionen und gleich hohe Rasterkarten für angemeldete Konten. Der allgemeine Chromium-Lauf prüfte auch Galerieansichten und Navigation für Gäste und ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Galerie und die benannten Aktionen zum Hinzufügen und Entfernen mit den bestehenden Lightbox-Tests für Rechte und Speicherung. Nachweise unter `.local/evidence/compact-album-actions-*`.
+
 - Position im kompakten ACP-Menü · Chromium und Firefox prüften bei 320 × 395 Pixeln, dass der aktuelle Eintrag sichtbar ist, die innere Scrollposition beim erneuten Öffnen zurückkehrt und der Arbeitsbereich beim Schließen per Tastatur an seiner Stelle bleibt. Die breitere Prüfung deckte das Öffnen des kompakten Menüs und der Desktop-Navigation nach dem Scrollen, Größenwechsel, Suche und die native Navigation ab. PHP 8.4.28, 8.5.13 und 8.6.0 prüften das Dashboard und geschützte ACP-Seiten. Nachweise unter `.local/evidence/acp-drawer-position-*`.
 
 - Erneuter Wiedergabeversuch · Chromium prüfte Audio sowie Videos im Hoch- und Querformat mit wiederholt blockierter Anfrage und Wiederaufnahme per Tastatur. Chromium und Firefox prüften bei 390 und 1440 Pixeln Audio, Wartehinweis, eine simulierte Browser-Sperre und die Rückkehr des Fokus. Bei 320 Pixeln prüften beide Browser die nativen Bedienelemente und den Ersatztext ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die serverseitig gerenderten Player, Sprachvarianten und Download-Beschränkungen. Nachweise unter `.local/evidence/playback-retry-*`.

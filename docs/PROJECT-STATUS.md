@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Compact album rows · Chromium and Firefox checked title and metadata alignment, comment icons, the named Lightbox action and equal grid-card heights for signed-in accounts at 320, 768 and 1440 pixels. The general Chromium suite also checked gallery layouts and navigation for guests and without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 verified the gallery and named add/remove actions with the existing Lightbox permission and persistence tests. Evidence under `.local/evidence/compact-album-actions-*`.
+
 - Compact ACP menu position · Chromium and Firefox verified current-page visibility, restoring the internal offset, keyboard dismissal and an unchanged work-area position at 320 × 395. The broader suite also covered opening the compact menu and desktop rail after scrolling, resizing, search and the native fallback. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the integrated dashboard and protected ACP routes. Evidence under `.local/evidence/acp-drawer-position-*`.
 
 - Playback retry · Chromium verified audio and portrait and landscape video across a repeated blocked request and recovery by keyboard. Chromium and Firefox checked audio, waiting feedback, simulated browser permission rejection and returning focus at 390 and 1440 pixels. At 320 pixels both browsers checked the native controls and fallback with scripts disabled. PHP 8.4.28, 8.5.13 and 8.6.0 verified the server-rendered players, language variants and download restrictions. Evidence under `.local/evidence/playback-retry-*`.

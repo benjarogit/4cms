@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep compact album rows aligned beside the Lightbox action
+
+The compact album view keeps the title, author and comment count together beside the Lightbox button. Compact lists use a comment icon and number, with a text label for screen readers. Larger views retain the text label. Lightbox actions in media cards and details include the item title in their accessible name. Update the shared media renderer, card template, compiled gallery stylesheet and header together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the current page in view in the compact ACP menu
 
 The compact administration menu reveals the current page on its first opening. Closing and reopening it on the same page restores the last menu scroll position. Keyboard dismissal returns focus to the menu button and preserves the main page’s scroll position. Update the shared ACP script to apply the change. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

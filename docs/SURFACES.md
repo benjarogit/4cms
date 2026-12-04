@@ -92,6 +92,8 @@ Review proportions with deliberately short, long and unbroken names. Give the pr
 
 The gallery uses the compact media-list principle of presenting a small thumbnail beside scannable information. The two home shelves provide two compact columns when space permits. Grid equalizes complete cards. Featured slides use the existing New status. [Adobe Experience Manager Assets](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/manage/search-assets)
 
+AnkerGames’ company directory groups a short visual mark with the name and a count. The WoltLab Plugin Store places counts beside their related items, and the PortWatch documentation associates status with individual entries. In 4cms the compact album keeps title and attribution beside the Lightbox action, and compact lists use the comment icon beside the count. The larger previews retain the comment text. The open reference tabs and equivalent signed-in layouts remain unverified. [AnkerGames directory](https://ankergames.net/companies) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 The category tree uses one always-visible Actions control for subcategory creation, gallery access, ordering and deletion review. The visible drag handle also opens destination selection. The action panel opens without widening or moving the row. Drag instructions appear under About this category list.
 
 **Add images · feedback when opening a batch**

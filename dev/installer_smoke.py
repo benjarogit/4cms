@@ -1634,8 +1634,12 @@ def check_public_lightbox(request, query, site, password):
         status, detail, _ = request(image_route, jar=jar)
         form = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*>.*?</form>', detail, re.DOTALL)
         token = FormValue("__csrf", form[0]).value if form else None
-        require(status == 200 and token and 'name="action" value="addtolightbox"' in form[0],
+        require(status == 200 and token and 'name="action" value="addtolightbox"' in form[0]
+                and 'aria-label="Add to lightbox · Harbour &amp; light"' in form[0],
                 "The detail page did not provide a protected form to save the image.")
+        status, album_actions, _ = request("/categories.php?cat_id=1811", jar=jar)
+        require(status == 200 and 'aria-label="Add to lightbox · Harbour &amp; light"' in album_actions,
+                "The album's Lightbox action did not name its media item.")
         request(image_route + "&action=addtolightbox&id=1811", jar=jar)
         require(query(stored) == "", "Opening a Lightbox action by GET changed the saved list.")
         request(image_route, {"action": "addtolightbox", "id": "1811", "__csrf": "invalid"}, jar=jar)
@@ -1702,6 +1706,9 @@ def check_public_lightbox(request, query, site, password):
                 and 'Added to your lightbox.' in ranking and '>Open lightbox</a>' in ranking
                 and 'id="fourcms-lightbox-feedback"' not in request(rank_feedback, jar=jar)[1],
                 "The ranked image did not show that it was saved.")
+        status, album_actions, _ = request("/categories.php?cat_id=1811", jar=jar)
+        require(status == 200 and 'aria-label="Remove from lightbox · Harbour &amp; light"' in album_actions,
+                "The album did not identify the removal action for the saved media item.")
         query("UPDATE fixture_categories SET auth_viewcat=9 WHERE cat_id=1811;")
         try:
             status, _, location = request(ranking_path, fields | {"action": "removefromlightbox", "cat_id": "0"},

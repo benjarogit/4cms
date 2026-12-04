@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Compact album rows and named Lightbox actions
+
+The album’s full-width metadata rules skip the compact list, which gives the title and metadata one track and the Lightbox button its own track. In compact gallery lists the comment label is available to screen readers while the icon and count are visible. The view and post permission checks still determine which actions are rendered. The common Lightbox action uses the saved media title in its accessible name. Evidence under `.local/evidence/compact-album-actions-*`.
+
 Scroll position in the compact ACP menu
 
 When opening for the first time on a page, the drawer scrolls only its navigation to show the current page, or its group heading when the current link is collapsed. The close button receives focus. Subsequent openings reuse the last navigation offset for that document. Closing restores focus without scrolling the work area. The existing inline fallback with scripts disabled remains available. Evidence under `.local/evidence/acp-drawer-position-*`.

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kompakte Albumzeilen neben der Lightbox-Aktion ausrichten
+
+In der kompakten Albumansicht stehen Titel, Autor und Kommentarzahl zusammen neben der Lightbox-Schaltfläche. Kompakte Listen zeigen ein Kommentarsymbol und die Anzahl. Der Text bleibt für Screenreader verfügbar, und größere Ansichten zeigen ihn weiterhin. Lightbox-Aktionen an Medienkarten und auf Detailseiten nennen für Screenreader auch den Titel des Mediums. Gemeinsamen Medienrenderer, Kartenvorlage, gebaute Galeriestile und Kopfvorlage gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Die aktuelle Seite im kompakten ACP-Menü sichtbar halten
 
 Beim ersten Öffnen zeigt das kompakte Verwaltungsmenü den Eintrag der aktuellen Seite. Beim erneuten Öffnen auf derselben Seite stellt es die zuletzt verwendete Scrollposition im Menü wieder her. Beim Schließen per Tastatur kehrt der Fokus zum Menüknopf zurück. Die Position der Arbeitsseite bleibt dabei erhalten. Das gemeinsame ACP-Skript aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

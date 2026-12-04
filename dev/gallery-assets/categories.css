@@ -127,12 +127,12 @@
     font-size: clamp(.9375rem, 1.4vw, 1.0625rem);
 }
 
-.fourcms-category-images .fourcms-gallery-image-caption :is(h3, p, .fourcms-gallery-image-actions) {
+.fourcms-category-images .fourcms-gallery-grid:not([data-view="list"]) .fourcms-gallery-image-caption :is(h3, p, .fourcms-gallery-image-meta, .fourcms-gallery-image-actions) {
     grid-column: 1 / -1;
 }
 
-.fourcms-category-images .fourcms-gallery-image-meta {
-    grid-column: 1 / -1;
+.fourcms-category-images .fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-meta {
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
 }
 
 .fourcms-category-images .fourcms-gallery-image-actions,

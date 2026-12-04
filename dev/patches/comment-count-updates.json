@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "cf7a78a6f9cdfe0c498da9deb5d12fc876848742691fdbaea14802ebd86a0673",
+  "after": "7539c52fe143f6c8e13e5b1e6d97f4f8f7aaed1e8c3e44e5fb6b9b9cd56d49f1",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -261,7 +261,7 @@
       {
         "offset": 12204,
         "length": 557,
-        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
       },
       {
         "offset": 10985,
@@ -513,7 +513,7 @@
       {
         "offset": 12204,
         "length": 557,
-        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
       },
       {
         "offset": 10985,
@@ -685,7 +685,7 @@
       {
         "offset": 12204,
         "length": 557,
-        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
       },
       {
         "offset": 10985,
@@ -847,7 +847,7 @@
       {
         "offset": 12204,
         "length": 602,
-        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsLightboxForm')) {\n    $lightbox_button = '';\n    if ($user_info['user_level'] >= USER && check_permission('auth_viewcat', $image_row['cat_id'])\n        && check_permission('auth_viewimage', $image_row['cat_id'])) {\n      $saved = check_lightbox($image_row['image_id']);\n      $lightbox_labels = fourcmsGalleryDetailLabels($config['language_dir']);\n      $lightbox_button = fourcmsLightboxForm($site_sess->url($self_url), $mode, (int)$image_row['image_id'],\n                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n    }\n  } else {\n    if ($user_info['user_level'] != GUEST) {\n      $lightbox_url = $self_url;\n      $lightbox_url .= (!empty($mode)) ? ((strpos($lightbox_url, '?') !== false) ? \"&amp;\" : \"?\").\"mode=\".$mode : \"\";\n      $lightbox_url .= strpos($lightbox_url, '?') !== false ? \"&amp;\" : \"?\";\n      $saved_to_lightbox = check_lightbox($image_row['image_id']);\n      if ($saved_to_lightbox) {\n        $lightbox_url .= \"action=removefromlightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_yes.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n      else {\n        $lightbox_url .= \"action=addtolightbox&amp;id=\".$image_row['image_id'];\n        $lightbox_button = \"<a href=\\\"\".$site_sess->url($lightbox_url).\"\\\"><img src=\\\"\".get_gallery_image(\"lightbox_no.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n      }\n"
       },
       {
         "offset": 10985,
@@ -992,6 +992,11 @@
         "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
+        "offset": 12738,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
+      },
+      {
         "offset": 10985,
         "length": 81,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
@@ -1132,6 +1137,11 @@
         "offset": 13877,
         "length": 0,
         "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
+        "offset": 12738,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       },
       {
         "offset": 10985,
@@ -1286,6 +1296,11 @@
         "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
+        "offset": 12738,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
+      },
+      {
         "offset": 10985,
         "length": 81,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
@@ -1431,6 +1446,11 @@
         "offset": 13877,
         "length": 0,
         "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
+        "offset": 12738,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       },
       {
         "offset": 10985,
@@ -1580,6 +1600,11 @@
         "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
+        "offset": 12738,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
+      },
+      {
         "offset": 10985,
         "length": 81,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
@@ -1702,6 +1727,11 @@
         "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
+        "offset": 12757,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
+      },
+      {
         "offset": 10985,
         "length": 100,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
@@ -1822,6 +1852,11 @@
         "offset": 14262,
         "length": 0,
         "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
+        "offset": 13123,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       }
     ],
     "b532daa177e2e9a4ab3ae5ed36265018e05f171be7fd0de681c6b761273bfdc4": [
@@ -1889,6 +1924,11 @@
         "offset": 16707,
         "length": 0,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n"
+      },
+      {
+        "offset": 13123,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       }
     ],
     "2f40836cacb5ad62b7821fefaf7fee64bbfd5254d7f6550ba013633a31692679": [
@@ -1941,6 +1981,11 @@
         "offset": 18924,
         "length": 0,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file']));\n"
+      },
+      {
+        "offset": 13123,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       }
     ],
     "316601f486cdd44d8eb55308b804f16a89021472a234b227267d20c9e9dced5c": [
@@ -1988,6 +2033,11 @@
         "offset": 22581,
         "length": 45,
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
+        "offset": 13123,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       }
     ],
     "aa2d870a5d7873dbe510553d414bb18d8e54a9a567f033bf96d578b355bad5a3": [
@@ -2025,6 +2075,11 @@
         "offset": 24889,
         "length": 84,
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
+      },
+      {
+        "offset": 13123,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       }
     ],
     "1d93a836597c98c21000ac47382c74bc58b66c3043c17695ff562699607f60d3": [
@@ -2042,6 +2097,18 @@
         "offset": 24889,
         "length": 84,
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
+      },
+      {
+        "offset": 13123,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
+      }
+    ],
+    "cf7a78a6f9cdfe0c498da9deb5d12fc876848742691fdbaea14802ebd86a0673": [
+      {
+        "offset": 13123,
+        "length": 99,
+        "text": "                                            $saved, $lightbox_labels[$saved ? 'remove' : 'save'], (string)$image_row['image_name']);\n"
       }
     ]
   }
