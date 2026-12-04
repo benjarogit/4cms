@@ -30,6 +30,10 @@ Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich 
 
 **WoltLab-Vergleich.** Das 6.3-Core-Template zeigt eine eigene Liste für getaggte Inhalte und bietet einen Wechsel zwischen Inhaltstypen mit Trefferzahlen. Das Datenbank-Handbuch dokumentiert getrennte Optionen für die Vergabe und Anzeige von Tags. Für 4cms den direkten Weg vom Tag auf der Detailseite zu Medien mit diesem Tag besprechen. Den Wechsel zwischen Inhaltstypen prüfen, sobald mehrere Typen gemeinsam durchsuchbar sind. Der geöffnete WoltLab-Tab war für diesen Chat nicht erreichbar. Die genaue Position auf der WoltLab-Detailseite ist daher noch ungeprüft. [Template für getaggte Inhalte](https://github.com/WoltLab/WCF/blob/6.3/com.woltlab.wcf/templates/taggedListView.tpl) · [WoltLab-Handbuch zu Datenbanken](https://manual.woltlab.com/de/wsdb-databases/)
 
+**Erneuter Vergleich im Browser.** Über die aktuelle Tabliste ließen sich der öffentliche WoltLab Plugin-Store und die AnkerGames-Detailseite zu Hela im angemeldeten Zustand öffnen. Die früher geteilten Tabverweise hatten zuvor einen Fehler geliefert. Bei Hela folgen die Genre-Links nach Kurzbeschreibung und Eckdaten, unterhalb von Titel und Aktionen. Jedes Genre führt zur passenden Katalogansicht. Für 4cms eine kompakte, nachrangige Gruppe von Tag-Links bei den Medieninfos besprechen. Der Vergleich mit dem lokalen WoltLab-ACP bleibt offen, bis sein Tab wieder verfügbar ist. [AnkerGames-Detailseite](https://ankergames.net/game/hela-of-mice-magic)
+
+**Eingabe beim Bearbeiten · Besprechung offen.** Enter und Komma bleiben wie bestätigt. Bestehende Tags und die Texteingabe in einem Feld prüfen, mit einfachem Bearbeiten und Löschen per Maus, Tastatur und Touch. Klären, ob auf Mobilgeräten eine eigene Schaltfläche zum Hinzufügen nötig ist und wie das Löschen ohne dauerhaft sichtbare Bedienelemente außerhalb des Felds erkennbar bleibt.
+
 Der Vorschlag zur Eingabe stammt aus der [Ideenliste](IDEEN.md). Vor der Planung einer Umsetzung je Punkt die Entscheidung des Eigentümers und den Grund festhalten.
 
 **Nach einem fehlgeschlagenen Galerie-Download weiterkommen**

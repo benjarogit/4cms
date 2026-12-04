@@ -30,6 +30,10 @@ Choose controls by the data and action. Use multi-line fields for free-form desc
 
 **WoltLab comparison.** The 6.3 Core template shows a dedicated list for tagged content and allows visitors to switch content types with result counts. The Database manual documents separate controls for assigning and displaying tags. For 4cms, discuss a direct route from the detail-page tag to media assigned that tag. Consider content-type switching when multiple types can be browsed. The opened WoltLab tab was inaccessible in this chat, so the exact visual placement on its detail page remains unverified. [Tagged content template](https://github.com/WoltLab/WCF/blob/6.3/com.woltlab.wcf/templates/taggedListView.tpl) · [WoltLab Database manual](https://manual.woltlab.com/en/wsdb-databases/)
 
+**Live reference follow-up.** The current browser's tab list opened the public WoltLab Plugin Store and the signed-in AnkerGames detail page for Hela. The older shared references had failed. Hela groups genre links after its summary and core facts, below the title and item actions. Each genre leads to a corresponding catalogue view. For 4cms, discuss a compact, secondary group of tag links near the media information. Leave the local WoltLab ACP comparison open until its tab is available. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic)
+
+**Editor follow-up · discussion pending.** Keep the approved Enter and comma behaviour. Evaluate placing existing tags and the typing area in one field, with simple editing and removal by mouse, keyboard and touch. Check whether a separate Add button is still needed on mobile and how to keep removal discoverable without persistent controls outside the field.
+
 The entry proposal comes from the owner's [ideas list](IDEEN.md). Record the owner's decision and rationale per item before scheduling any resulting implementation.
 
 **Gallery search · refine an empty result**
