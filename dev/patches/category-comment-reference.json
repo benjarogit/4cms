@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "883f76d427ff42802a3737d4f70e4febcf97ccacb9b8d93a060452a557783963",
+  "after": "e914bdf01239c348452b537ea20a1c73c9707fc6f46afb602e3b637fe77d691f",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -196,7 +196,12 @@
       {
         "offset": 3639,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3603,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3603,
@@ -418,7 +423,12 @@
       {
         "offset": 3639,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3603,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3603,
@@ -635,7 +645,12 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3810,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -797,7 +812,12 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3810,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -964,7 +984,12 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3810,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -1141,7 +1166,12 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3810,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -1313,7 +1343,12 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3810,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -1480,7 +1515,12 @@
       {
         "offset": 3846,
         "length": 0,
-        "text": "\nif ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n}"
+      },
+      {
+        "offset": 3810,
+        "length": 36,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -1647,7 +1687,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -1814,7 +1859,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -1986,7 +2036,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2158,7 +2213,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2310,7 +2370,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2447,7 +2512,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2584,7 +2654,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2706,7 +2781,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2758,7 +2838,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2795,7 +2880,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2822,7 +2912,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2839,7 +2934,12 @@
       {
         "offset": 3847,
         "length": 116,
-        "text": "if ($fourcms_detail) {\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+        "text": "\n  $alreadyRated = fourcmsGalleryHasRated((int) $image_id);\n  $ratingMessage = fourcmsGalleryRatingMessage((int) $image_id, $alreadyRated);\n  if ($alreadyRated) {\n    $site_template->register_vars('rate_form', '');\n  }\n  $site_template->register_vars([\n    'fourcms_rating_panel' => $ratingMessage !== '' || (!$alreadyRated && check_permission(\"auth_vote\", $cat_id)),\n    'fourcms_rating_message' => $ratingMessage,\n  ]);\n"
+      },
+      {
+        "offset": 3810,
+        "length": 37,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       },
       {
         "offset": 3231,
@@ -2850,6 +2950,13 @@
         "offset": 1754,
         "length": 0,
         "text": "$fourcmsRatingPost = $config['template_dir'] === 'default_960px'\n  && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'rateimage';\nif ($fourcmsRatingPost) {\n  $image_id = filter_var($_GET[URL_IMAGE_ID] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;\n}\n"
+      }
+    ],
+    "883f76d427ff42802a3737d4f70e4febcf97ccacb9b8d93a060452a557783963": [
+      {
+        "offset": 4232,
+        "length": 59,
+        "text": "show_image($image_row, $mode, 0, 1);\nif ($fourcms_detail) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  $site_template->register_vars('image_keywords', fourcmsPublicSearchTagLinks((string)$image_row['image_keywords']));"
       }
     ]
   }

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find media with the exact selected tag
+
+The modern gallery links tags on media details to a result list for the full assigned tag. Short tags, phrases and punctuation retain their meaning. Pagination, refinement and the return from an item keep the selected tag. Existing album and image visibility still govern results. Standard text search retains its current behaviour. Update the detail and search route patches together with the search helper and form. No database migration is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Use Tags consistently for media
 
 The gallery and ACP now call assigned media keywords “Tags” across uploads, editing, moderation, filters, search scope and index maintenance. Spanish uses “Etiquetas”. General search asks for search terms. The import action identifies IPTC keywords as the source for tags. Existing tags and links keep their format. Update the versioned language and UI files together. No database migration is required. [Verification](docs/PROJECT-STATUS.md)

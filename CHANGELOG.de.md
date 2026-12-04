@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medien mit genau dem gewählten Tag finden
+
+In der modernen Galerie führt ein Tag auf der Detailseite zu Medien, die genau diesen vollständigen Tag tragen. Kurze und mehrteilige Tags sowie Satzzeichen bleiben erhalten. Die Trefferauswahl bleibt beim Blättern, Filtern und beim Rückweg aus der Detailseite aktiv. Die bestehenden Sichtbarkeitsregeln für Alben und Medien gelten auch für Tag-Treffer. Die allgemeine Textsuche behält ihre Bedienung. Die Routen-Patches für Detailseite und Suche zusammen mit Suchlogik und Formular aktualisieren. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medien-Tags einheitlich benennen
 
 Galerie und ACP nennen zugewiesene Medien-Stichwörter jetzt „Tags“. Das gilt für Upload, Bearbeitung, Moderation, Filter, den Suchbereich und die Indexpflege. Auf Spanisch heißt die Funktion „Etiquetas“. In der allgemeinen Suche steht „Suchbegriffe“. Beim Import bleibt erkennbar, dass IPTC-Stichwörter als Quelle für Tags dienen. Vorhandene Tags und Links behalten ihr Format. Sprachdateien und versionierte Oberflächendateien gemeinsam aktualisieren. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md)

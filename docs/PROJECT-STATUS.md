@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Exact tag navigation · isolated PHP 8.4.28, 8.5.13 and 8.6.0 runs verified whole-tag matching, hidden media, pagination, refinement, return and ordinary search. Chromium and Firefox checked keyboard activation and return at 320 pixels in dark mode and 1440 pixels in light mode. Independent review replayed 30 historical route inputs and led to a regression check for braces in visible tags. Evidence under `.local/evidence/tag-search-*`.
+
 - Media tag terminology · Chromium and Firefox verified the labels and entry behaviour in published edits, batch creation, moderation, gallery upload and contributor edits. They also checked the ACP filter and gallery search scope in German, English and Spanish at 320, 918 and 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verified the language values, preservation of the IPTC field label and syntax for the changed PHP files. Browser checks used the PHP 8.5.13 development instance. Evidence under `.local/evidence/tag-terminology-*`.
 
 - Category editor draft · Chromium and Firefox checked that a draft parent selection shows its effect alongside the saved visibility at 320 and 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 exercised category changes made in parallel, altered visibility at the proposed parent, retained draft choices and visits recorded while the editor was open. Rendered fixtures also checked the native form. Evidence under `.local/evidence/category-editor-draft-*`.

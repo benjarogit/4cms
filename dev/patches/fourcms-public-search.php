@@ -10,6 +10,16 @@ function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?
     global $cat_parent_cache, $config;
 
     $clauses = [];
+    if (array_key_exists('tag', $criteria)) {
+        $tag = fourcmsPublicSearchTag($criteria['tag']);
+        if ($tag === null) {
+            return null;
+        }
+        $column = $tablePrefix . 'image_keywords';
+        $separated = "REPLACE(REPLACE($column, CHAR(13), ','), CHAR(10), ',')";
+        $trimmed = "REGEXP_REPLACE(REGEXP_REPLACE($separated, '[[:space:]]*,[[:space:]]*', ','), '^[[:space:]]+|[[:space:]]+$', '')";
+        $clauses[] = "FIND_IN_SET(UNHEX('" . bin2hex($tag) . "'), CAST($trimmed AS BINARY)) > 0";
+    }
     if (isset($criteria['profile_author'])) {
         $author = (int) $criteria['profile_author'];
         if (fourcmsPublicSearchProfileName($author) === '') {
@@ -51,6 +61,46 @@ function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?
         $clauses[] = $tablePrefix . 'cat_id NOT IN (' . $denied . ')';
     }
     return 'AND ' . implode(' AND ', $clauses);
+}
+
+function fourcmsPublicSearchTag(mixed $value): ?string
+{
+    if (!is_string($value) || $value === '' || strlen($value) > 2048
+        || !preg_match('/\A[^,\r\n\x00]+\z/u', $value)) {
+        return null;
+    }
+    $trimmed = preg_replace('/(*UCP)\A[[:space:]]+|[[:space:]]+\z/u', '', $value);
+    return $trimmed !== '' ? $trimmed : null;
+}
+
+function fourcmsPublicSearchTagFromToken(mixed $token): ?string
+{
+    if (!is_string($token) || strlen($token) > 4096 || !preg_match('/\A(?:[a-f0-9]{2})+\z/', $token)) {
+        return null;
+    }
+    return fourcmsPublicSearchTag(hex2bin($token));
+}
+
+function fourcmsPublicSearchTagLinks(string $stored): string
+{
+    global $site_sess;
+
+    $links = [];
+    foreach (preg_split('/[,\r\n]/', $stored) as $value) {
+        $tag = fourcmsPublicSearchTag($value);
+        $label = htmlspecialchars(trim($value), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        if ($label === '' || ($tag === null && preg_match('/(*UCP)\A[[:space:]]+\z/u', $value))) {
+            continue;
+        }
+        if ($tag === null) {
+            $links[] = $label;
+            continue;
+        }
+        $url = $site_sess->url(ROOT_PATH . 'search.php?show_result=1&search_tag=' . bin2hex($tag), '&');
+        $links[] = '<a href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+            . htmlspecialchars($tag, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>';
+    }
+    return strtr(implode(', ', $links), ['{' => '&#123;', '}' => '&#125;']);
 }
 
 function fourcmsPublicSearchProfileId(mixed $value): ?int
@@ -109,7 +159,7 @@ function fourcmsPublicSearchLabels(string $language): array
 
 function fourcmsPublicSearchIsNew(array $values): bool
 {
-    return !empty($values['new']) && ($values['keywords'] ?? '') === ''
+    return !empty($values['new']) && ($values['tag'] ?? null) === null && ($values['keywords'] ?? '') === ''
         && ($values['user'] ?? '') === '' && empty($values['category']) && ($values['profile_author'] ?? null) === null;
 }
 
@@ -152,7 +202,7 @@ function fourcmsPublicSearchExpiredLabel(string $language): string
 
 function fourcmsPublicSearchHasFilters(array $values): bool
 {
-    return $values['keywords'] !== '' || $values['user'] !== '' || $values['category'] || $values['new'];
+    return ($values['tag'] ?? null) !== null || $values['keywords'] !== '' || $values['user'] !== '' || $values['category'] || $values['new'];
 }
 
 function fourcmsPublicSearchOutcome(array $values, ?array $profile): array
@@ -237,6 +287,7 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
 
     $form = [
         'search_keywords' => $escape($values['keywords']),
+        'fourcms_gallery_search_tag_token' => isset($values['tag']) ? bin2hex($values['tag']) : '',
         'search_user' => $escape($values['user']),
         'fourcms_gallery_search_profile_active' => $values['profile_author'] !== null,
         'fourcms_gallery_search_profile_author' => (string) $values['profile_author'],
@@ -280,6 +331,9 @@ function fourcmsPublicSearchCriteria(array $values): string
     global $cat_cache, $config, $lang, $search_match_fields;
 
     $items = [];
+    if (($values['tag'] ?? null) !== null) {
+        $items[] = ($config['language_dir'] === 'spanish' ? 'Etiqueta' : 'Tag') . ' “' . $values['tag'] . '”';
+    }
     if ($values['keywords'] !== '') {
         $items[] = '“' . $values['keywords'] . '”';
         $fields = fourcmsPublicSearchFieldLabels($search_match_fields ?? []);
@@ -303,5 +357,6 @@ function fourcmsPublicSearchCriteria(array $values): string
     if ($values['new']) {
         $items[] = $lang['new_images_only'];
     }
-    return htmlspecialchars(implode(' · ', $items), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return strtr(htmlspecialchars(implode(' · ', $items), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        ['{' => '&#123;', '}' => '&#125;']);
 }

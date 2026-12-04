@@ -1,5 +1,8 @@
 <form class="fourcms-search-form" method="post" action="{url_search}">
   <input type="hidden" name="show_result" value="1">
+  {if fourcms_gallery_search_tag_token}
+  <input type="hidden" name="search_tag" value="{fourcms_gallery_search_tag_token}">
+  {endif fourcms_gallery_search_tag_token}
   {if fourcms_gallery_search_profile_active}
   <input type="hidden" name="profile_author" value="{fourcms_gallery_search_profile_author}">
   {endif fourcms_gallery_search_profile_active}

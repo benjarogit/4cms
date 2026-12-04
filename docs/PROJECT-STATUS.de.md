@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Taggenaue Navigation · isolierte Läufe mit PHP 8.4.28, 8.5.13 und 8.6.0 prüften vollständige Tags, verborgene Medien, Seitenwechsel, Verfeinerung, Rückweg und die normale Suche. Chromium und Firefox prüften Tastaturbedienung und Rückweg bei 320 Pixeln im Dunkelmodus und 1440 Pixeln im Hellmodus. Die unabhängige Prüfung spielte 30 historische Eingaben der Routen-Patches durch und führte zu einem Regressionstest für geschweifte Klammern in Tags. Nachweise unter `.local/evidence/tag-search-*`.
+
 - Bezeichnung der Medien-Tags · Chromium und Firefox prüften Beschriftungen und Eingabe in der regulären Bildbearbeitung, Stapelanlage, Moderation, im Galerie-Upload und bei der Bearbeitung eigener Bilder. Beide prüften auch den ACP-Filter und den Suchbereich der Galerie auf Deutsch, Englisch und Spanisch bei 320, 918 und 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften die Sprachwerte, die erhaltene Beschriftung der IPTC-Metadaten und die Syntax der geänderten PHP-Dateien. Die Browserprüfungen liefen auf der Entwicklungsinstanz mit PHP 8.5.13. Nachweise unter `.local/evidence/tag-terminology-*`.
 
 - Entwurf im Kategorieeditor · Chromium und Firefox prüften bei 320 und 1440 Pixeln, dass die Auswahl einer neuen Oberkategorie ihre Auswirkung neben der gespeicherten Sichtbarkeit zeigt. PHP 8.4.28, 8.5.13 und 8.6.0 prüften parallele Änderungen, eine geänderte Sichtbarkeit am vorgeschlagenen Ziel, erhaltene Entwurfsangaben und zwischenzeitlich gezählte Aufrufe. Gerenderte Testdaten prüften zusätzlich das native Formular. Nachweise unter `.local/evidence/category-editor-draft-*`.

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Taggenaue Navigation
+
+Die moderne Detailseite verlinkt den vollständigen zugewiesenen Tag mit dem bestehenden Suchkatalog. Das Suchergebnis zeigt den gewählten Tag an und das Formular übernimmt ihn beim erneuten Filtern. Der Vergleich erhält Schreibweise und Großschreibung und entfernt Leerraum um Trennzeichen. Tags mit mehr als 2048 Byte bleiben als Text sichtbar, damit der Link innerhalb der Servergrenzen liegt. Die Abfrage prüft das gespeicherte Tag-Feld zusammen mit den bestehenden Sichtbarkeitsregeln. Vor einer Entscheidung über einen eigenen Index mit größeren repräsentativen Bildbeständen messen. Nachweise unter `.local/evidence/tag-search-*`.
+
 Bezeichnung der Medien-Tags
 
 Die vereinbarte Bezeichnung läuft auf der lokalen Instanz. Die Patch-Manifeste erfassen die originalen deutschen, englischen und spanischen Sprachdateien. Galerie und ACP verweisen auf die aktualisierten Texte. Als eigene Punkte sind Platzierung und taggenaue Suche von der Detailseite, die kompaktere Eingabe und der Tag-Status der ACP-Bildliste offen. Nachweise unter `.local/evidence/tag-terminology-*`.

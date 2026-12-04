@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Exact tag navigation
+
+The modern detail page links a complete assigned tag to the existing search catalogue. The result criteria carry the tag and the refinement form passes it onward. The comparison preserves spelling and capitalisation and trims whitespace around separators. Tags over 2048 bytes remain visible as text so the generated URL stays within server limits. The query checks the stored tag string with the existing visibility rules. Benchmark the tag membership scan with larger representative catalogues before choosing an index for it. Evidence under `.local/evidence/tag-search-*`.
+
 Media tag terminology
 
 The approved wording is locally deployed. Patch manifests cover the original German, English and Spanish language files, and both UI bundles reference the updated copy. The pending design topics are tag placement and exact matching from the detail page, the compact editor and tag presence in the ACP image list. Evidence under `.local/evidence/tag-terminology-*`.

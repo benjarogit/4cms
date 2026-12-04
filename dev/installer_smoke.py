@@ -515,6 +515,79 @@ def check_public_search(request, query):
               f" UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 
 
+def check_public_tag_search(request, query):
+    jar = "/tmp/public-gallery-tags.cookies"
+    original_cells = int(query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';"))
+    original = {
+        int(row[0]): row[1] for line in query(
+            "SELECT image_id, COALESCE(NULLIF(HEX(image_keywords), ''), '-') FROM fixture_images "
+            "WHERE image_id IN (1811,1812,1813);"
+        ).splitlines() if (row := line.split("\t"))
+    }
+    require(len(original) == 3, "The tag search requires three fixture images.")
+    long_tag = "Ein mehrteiliger Tag jenseits der Höchstlänge des bisherigen Suchindexes"
+    tags = {
+        1811: f"KI, Licht und Schatten, Größe, A+B (100%), Form {{Linie}}, Tidal flats, {long_tag}",
+        1812: "KI,Licht und Schatten,Größe,A+B (100%),Tidal flats",
+        1813: "KI,Licht,Schatten,Groesse,Kino",
+    }
+
+    def tagged_images(page):
+        grid = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>(.*?)</ul>', page, re.S)
+        return {int(i) for i in re.findall(r'details\.php\?image_id=(\d+)', grid[1])} if grid else set()
+
+    try:
+        query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='image_cells';")
+        for image_id, value in tags.items():
+            query(f"UPDATE fixture_images SET image_keywords=UNHEX('{value.encode().hex()}') WHERE image_id={image_id};")
+        status, detail, _ = request("/details.php?image_id=1811&l=deutsch", jar=jar)
+        link = re.search(r'<a href="([^"]*search_tag=[^"]+)">KI</a>', detail)
+        require(status == 200 and link and 'Form &#123;Linie&#125;</a>' in detail,
+                "The detail page lost a short or brace-containing tag.")
+        status, results, _ = request("/" + html.unescape(link[1]).removeprefix("./"), jar=jar)
+        require(status == 200 and tagged_images(results) == {1811, 1813} and 'Tag “KI”' in results,
+                "The tag link lost exact matches or included a restricted image.")
+        size = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', results, re.S)
+        require(size, "The tag results did not offer normal pagination controls.")
+        status, first, _ = request("/search.php?l=deutsch", {
+            "setperpage": "1", "show_result": "1", "__csrf": FormValue("__csrf", size[0]).value,
+        }, jar=jar)
+        next_page = re.search(r'href="([^"]+)" rel="next"', first)
+        require(status == 200 and next_page, "The tag results could not be paginated.")
+        status, second, _ = request("/" + html.unescape(next_page[1]).removeprefix("./"), jar=jar)
+        image_link = re.search(r'href="([^"]*details\.php[^"]*from_search_page=2[^"]+)"', second)
+        require(status == 200 and image_link and len(tagged_images(first)) == len(tagged_images(second)) == 1
+                and (tagged_images(first) | tagged_images(second)) == {1811, 1813},
+                "Paging a tag list lost or added a result.")
+        status, another, _ = request("/" + html.unescape(image_link[1]).removeprefix("./"), jar=jar)
+        back = re.search(r'class="fourcms-detail-search-return" href="([^"]+)"', another)
+        require(status == 200 and back, "A detail from the tag results lost its return link.")
+        status, returned, _ = request("/" + html.unescape(back[1]).removeprefix("./"), jar=jar)
+        require(status == 200 and 'Tag “KI”' in returned and tagged_images(returned) == tagged_images(second),
+                "The detail return lost the selected tag or page.")
+        for value in ("Licht und Schatten", "Größe", "A+B (100%)", "Form {Linie}", long_tag, "Tidal flats"):
+            status, matches, _ = request("/search.php?search_tag=" + value.encode().hex(), jar=jar)
+            require(status == 200 and tagged_images(matches) == {1811} and f'Tag “{value}”' in html.unescape(matches),
+                    f"Tag search produced a non-exact or inaccessible match for {value}.")
+        form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', matches, re.S)
+        require(form and FormValue("search_tag", form[0]).value == "Tidal flats".encode().hex(),
+                "The refinement form lost the selected tag.")
+        status, refined, _ = request("/search.php", {
+            "search_tag": FormValue("search_tag", form[0]).value, "cat_id": "1811", "show_result": "1",
+            "__csrf": FormValue("__csrf", form[0]).value,
+        }, jar=jar)
+        require(status == 200 and tagged_images(refined) == {1811} and 'Tag “Tidal flats”' in refined
+                and 'rel="next"' not in refined, "Refining the search cleared the selected tag.")
+        status, invalid, _ = request("/search.php?show_result=1&search_tag%5B%5D=bad", jar=jar)
+        require(status == 200 and not tagged_images(invalid),
+                "A malformed tag request returned unrelated results.")
+    finally:
+        query(f"UPDATE fixture_settings SET setting_value='{original_cells}' WHERE setting_name='image_cells';")
+        for image_id, value in original.items():
+            contents = "" if value == "-" else value
+            query(f"UPDATE fixture_images SET image_keywords=UNHEX('{contents}') WHERE image_id={image_id};")
+
+
 def check_signout(request, query, password):
     main = "/tmp/gallery-signout-main.cookies"
     other = "/tmp/gallery-signout-other.cookies"
@@ -3047,6 +3120,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     query("UPDATE fixture_images SET image_hits=IF(image_id=1813,10,1) WHERE image_id IN (1811,1813);")
     check_public_rankings(request, query)
     check_public_search(request, query)
+    check_public_tag_search(request, query)
     check_public_lightbox(request, query, site, admin_password)
     check_media_players(request, query, site)
     check_media_file_views(request, query, site)
