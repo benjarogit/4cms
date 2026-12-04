@@ -10,6 +10,7 @@ function fourcmsCategoryViewLabels(): array
     global $config;
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
+            'more' => 'Weitere anzeigen',
             'filter' => 'Name, Pfad oder #ID',
             'show' => 'Im Baum zeigen',
             'path_hint' => 'Beispiel für einen Pfad: Stadt / Wege',
@@ -31,6 +32,7 @@ function fourcmsCategoryViewLabels(): array
             'details' => 'Name und Beschreibung', 'placement' => 'Platz im Kategoriebaum',
         ],
         'spanish' => [
+            'more' => 'Mostrar más',
             'filter' => 'Nombre, ruta o #ID',
             'show' => 'Mostrar en el árbol',
             'path_hint' => 'Ejemplo de ruta: Ciudad / Caminos',
@@ -52,6 +54,7 @@ function fourcmsCategoryViewLabels(): array
             'details' => 'Nombre y descripción', 'placement' => 'Ubicación en la jerarquía',
         ],
         default => [
+            'more' => 'Show more',
             'filter' => 'Name, path or #ID',
             'show' => 'Show in tree',
             'path_hint' => 'Example path: City / Roads',
@@ -245,7 +248,7 @@ function fourcmsCategoryRenderTree(
     echo '</ul>';
 }
 
-function fourcmsCategoryField(string $name, string $type, string $label, string $value, array $errors, array $options = [], string $hint = ''): void
+function fourcmsCategoryField(string $name, string $type, string $label, string $value, array $errors, array $options = [], string $hint = '', array $parentRows = []): void
 {
     $escape = 'fourcmsAdminEscape';
     $id = 'category-' . $name;
@@ -267,10 +270,28 @@ function fourcmsCategoryField(string $name, string $type, string $label, string 
                             <?php endforeach; ?>
                         </optgroup>
                     <?php else: ?>
-                        <option value="<?= $escape((string) $option) ?>"<?= (string) $option === $value ? ' selected' : '' ?>><?= $escape($text) ?></option>
+                        <?php $row = $parentRows[$option] ?? null; ?>
+                        <option value="<?= $escape((string) $option) ?>"<?= (string) $option === $value ? ' selected' : '' ?><?php if ($row): ?>
+                            data-parent="<?= (int) $row['cat_parent_id'] ?>" data-name="<?= $escape($row['cat_name']) ?>"<?php endif; ?>><?= $escape($text) ?></option>
                     <?php endif; ?>
                 <?php endforeach; ?>
             </select>
+            <?php if ($name === 'cat_parent_id' && count($options) > 1):
+                $labels = fourcmsCategoryViewLabels();
+                ?>
+                <div class="fourcms-parent-picker" hidden>
+                    <button type="button" class="form-select<?= $state ?>" id="category-parent-toggle"
+                        aria-expanded="false" aria-controls="category-parent-panel"<?= $attributes ?>></button>
+                    <div id="category-parent-panel" hidden>
+                        <label for="category-parent-query" class="form-label"><?= $escape($labels['filter']) ?></label>
+                        <input type="search" class="form-control" id="category-parent-query" autocomplete="off">
+                        <p class="form-hint" role="status" data-count="<?= $escape($labels['matches']) ?>"
+                            data-empty="<?= $escape($labels['no_matches']) ?>"></p>
+                        <div class="fourcms-parent-results"></div>
+                        <button type="button" class="btn btn-sm" hidden><?= $escape($labels['more']) ?></button>
+                    </div>
+                </div>
+            <?php endif; ?>
         <?php elseif ($type === 'textarea'): ?>
             <textarea class="form-control<?= $state ?>" id="<?= $id ?>" name="<?= $name ?>" rows="4"<?= $attributes ?>><?= $escape($value) ?></textarea>
         <?php else: ?>
@@ -366,7 +387,7 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
                 </div>
                 <div class="card-body fourcms-category-fields">
                     <?php
-                    fourcmsCategoryField('cat_parent_id', 'select', $lang['field_parent'], (string) $values['cat_parent_id'], $errors, $parents);
+                    fourcmsCategoryField('cat_parent_id', 'select', $lang['field_parent'], (string) $values['cat_parent_id'], $errors, $parents, parentRows: $rows);
                     fourcmsCategoryField('cat_position', 'select', $lang['cat_order'], (string) $values['cat_position'], $errors, $positions, $labels['position']);
                     ?>
                 </div>

@@ -343,3 +343,45 @@
         padding-block: .625rem;
     }
 }
+
+.fourcms-parent-picker button {
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-parent-picker #category-parent-panel {
+    margin-top: .375rem;
+    padding: .75rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+}
+
+.fourcms-parent-results {
+    max-block-size: 18rem;
+    overflow: auto;
+}
+
+.fourcms-parent-results button {
+    display: block;
+    width: 100%;
+    padding: .625rem .75rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--tblr-border-radius);
+}
+
+.fourcms-parent-results button:is(:hover, :focus-visible, [aria-current]) {
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.fourcms-parent-results button[aria-current] {
+    font-weight: 700;
+    box-shadow: inset .2rem 0 var(--tblr-primary);
+}
+
+.fourcms-parent-results button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}

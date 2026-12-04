@@ -26,7 +26,28 @@ foreach ([[1, 0, 'Stadt'], [2, 1, 'Wege'], [3, 2, 'Passstraßen'], [4, 1, '#Somm
     $rows[$id] = ['cat_name' => $name, 'cat_parent_id' => $parent, 'auth_viewcat' => 0];
     $children[$parent][] = $id;
 }
-fourcmsCategoryList($rows, $children, null);
+"""
+LIST = VIEW + "fourcmsCategoryList($rows, $children, null);"
+EDITOR = VIEW + r"""
+function fourcmsCategoryPermissions() { return []; }
+function fourcmsCategoryBranch($children, $id) { return [2, 3]; }
+foreach (explode(' ', 'main_category at_beginning at_end after field_category_name field_hits field_description field_parent cat_order permissions save_changes') as $key) {
+    $lang[$key] = $key;
+}
+$parent = 1;
+foreach ([14 => 'Nord', 15 => 'Tal', 16 => 'Fluss', 17 => 'Ufer', 18 => 'Wege'] as $id => $name) {
+    $rows[$id] = ['cat_name' => $name, 'cat_parent_id' => $parent];
+    $children[$parent][] = $id;
+    $parent = $id;
+}
+for ($id = 20; $id < 65; $id++) {
+    $rows[$id] = ['cat_name' => str_repeat('Lang', 30), 'cat_parent_id' => 0];
+    $children[0][] = $id;
+}
+fourcmsCategoryForm($rows, $children, [
+    'cat_id' => 2, 'cat_name' => 'Wege', 'cat_description' => '', 'cat_hits' => 0,
+    'cat_parent_id' => 1, 'cat_position' => 'keep',
+], true, ['cat_parent_id' => 'Bitte prüfen']);
 """
 
 CHECKS = r"""
@@ -96,30 +117,105 @@ parent.document.body.dataset.result = 'passed';
 """
 
 
-def main():
-    view = subprocess.check_output(["php"], cwd=PATCHES, input=VIEW, text=True)
+PLACEMENT = r"""
+function check(ok, reason) {
+    if (!ok) throw new Error(reason);
+}
+const form = document.querySelector('form');
+const select = form.elements.cat_parent_id;
+const toggle = document.querySelector('#category-parent-toggle');
+const input = document.querySelector('#category-parent-query');
+const results = document.querySelector('.fourcms-parent-results');
+const more = results.nextElementSibling;
+const position = form.elements.cat_position;
+const posted = () => new FormData(form).get('cat_parent_id');
+function search(value) {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+}
+function key(value) {
+    return input.dispatchEvent(new KeyboardEvent('keydown', {key:value, bubbles:true, cancelable:true}));
+}
+check(!select.checkVisibility() && toggle.checkVisibility(), 'Duplicate or missing control');
+check(toggle.labels.length && toggle.getAttribute('aria-describedby') === 'category-cat_parent_id-error', 'Label or error lost');
+toggle.click();
+check(results.children.length === 30 && more.checkVisibility(), 'Missing paging');
+more.click();
+check(document.activeElement === results.children[30] && !more.checkVisibility(), 'Page focus');
+check(document.documentElement.scrollWidth <= innerWidth, 'Long name overflow');
+for (const id of [2, 3, 11]) check(!results.querySelector('[data-id="' + id + '"]'), 'Invalid target');
+results.scrollTop = 500;
+search('Lang');
+check(results.scrollTop === 0, 'Stale scroll offset');
+search('absent');
+check(!results.children.length && form.querySelector('[role=status]').textContent.includes('Keine'), 'Empty state');
+check(!key('Enter') && posted() === '1', 'Implicit save');
+search('Bild / Text');
+check(results.firstChild.dataset.id === '13', 'Literal slash');
+check(!key('Escape') && document.activeElement === toggle && posted() === '1', 'Cancel changed placement');
+toggle.click();
+search('wege');
+check(results.children.length === 2 && results.textContent.includes('Stadt › Nord › Tal › Fluss › Ufer › Wege · #18'),
+      'Duplicate or deeply nested destination lost');
+search('bogen / weg');
+check(results.children.length === 1 && results.textContent === 'Bögen › Wege · #12', 'Path mismatch');
+check(!key('Enter') && document.activeElement === results.firstChild && posted() === '1', 'Preview changed parent');
+results.firstChild.click();
+check(posted() === '12' && position.value === 'last' && document.activeElement === toggle, 'Wrong destination');
+position.value = 'first';
+for (const [id, expected] of [['0','last'], ['1','keep'], ['12','first']]) {
+    toggle.click();
+    search('#' + id);
+    check(results.children.length === 1, 'Inexact ID');
+    results.firstChild.click();
+    check(posted() === id && position.value === expected, 'Sibling position lost');
+}
+toggle.click();
+select.value = '10';
+position.value = 'first';
+window.dispatchEvent(new Event('pageshow'));
+setTimeout(() => {
+    check(toggle.textContent === 'Bögen · #10' && position.value === 'first', 'Stale restored selection');
+    check(!position.querySelector('[data-category-parent="10"]').disabled, 'Restored siblings disabled');
+    check(results.querySelector('[aria-current]').dataset.id === '10', 'Stale current marker');
+    parent.document.body.dataset.result = 'passed';
+}, 0);
+"""
+
+FALLBACK = r"""
+const select = document.querySelector('#category-cat_parent_id');
+if (select.checkVisibility() && select.value === '1' && select.labels.length &&
+    !document.querySelector('#category-parent-toggle').checkVisibility()) {
+    parent.document.body.dataset.result = 'passed';
+}
+"""
+
+
+def exercise(name, source, checks, enhance=True):
+    view = subprocess.check_output(["php"], cwd=PATCHES, input=source, text=True)
     css = "\n".join((PATCHES / name).read_text() for name in (
         "fourcms-tabler.min.css", "fourcms-admin.css", "fourcms-admin-categories.css",
     ))
-    script = (PATCHES / "fourcms-admin-categories.js").read_text()
+    script = (PATCHES / "fourcms-admin-categories.js").read_text() if enhance else ""
     with tempfile.TemporaryDirectory(prefix="fourcms-category-filter-") as folder:
         page = Path(folder) / "index.html"
         # Chromium clamps narrow top-level windows. A frame gives the ACP an exact viewport.
         for width, theme in ((320, "light"), (1100, "dark")):
             document = (f'<!doctype html><html data-bs-theme="{theme}"><meta charset="utf-8"><style>{css}</style>'
                         f'<body class="fourcms-acp"><main class="fourcms-acp-main">{view}</main>'
-                        f'<script>{script}</script><script>{CHECKS}</script></body></html>')
+                        f'<script>{script}</script><script>{checks}</script></body></html>')
             page.write_text(f'<!doctype html><meta charset="utf-8"><body><iframe width="{width}" height="840" '
                             f'srcdoc="{escape(document)}"></iframe></body>')
             result = subprocess.run([
                 "chromium", "--headless", "--disable-background-networking", "--enable-logging=stderr",
-                "--user-data-dir=" + folder + "/profile", "--dump-dom", page.as_uri(),
+                "--user-data-dir=" + folder + "/profile", "--virtual-time-budget=500", "--dump-dom", page.as_uri(),
             ], capture_output=True, text=True, timeout=30, check=True)
             if '<body data-result="passed">' not in result.stdout:
                 raise RuntimeError(result.stderr)
-            print(f"ACP category filter passed at {width}px in {theme} mode.")
-    print("Category paths, duplicate names, literal slashes, IDs, orphans, focus and branch restoration passed.")
+            print(f"ACP category {name} passed at {width}px in {theme} mode.")
 
 
 if __name__ == "__main__":
-    main()
+    exercise("filter", LIST, CHECKS)
+    exercise("placement", EDITOR, PLACEMENT)
+    exercise("native placement", EDITOR, FALLBACK, enhance=False)

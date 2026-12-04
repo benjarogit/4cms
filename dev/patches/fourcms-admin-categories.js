@@ -28,6 +28,13 @@ if (categoryForm) {
         syncPositions();
     });
     syncPositions();
+    const refreshPicker = enableParentPicker(parent);
+    // History traversal can restore form values after pageshow without a change event.
+    window.addEventListener("pageshow", () => setTimeout(() => {
+        activeParent = parent.value;
+        syncPositions();
+        refreshPicker?.();
+    }, 0));
 }
 
 document.querySelector(".fourcms-categories")?.addEventListener("keydown", (event) => {
@@ -38,6 +45,128 @@ document.querySelector(".fourcms-categories")?.addEventListener("keydown", (even
     }
 });
 
+function normalize(value) {
+    return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").replaceAll("ß", "ss");
+}
+
+function categoryMatcher(value) {
+    const query = normalize(value.trim());
+    if (/^#\d+$/.test(query)) return (_, id) => id === query.slice(1);
+    const parts = query.split("/").map(part => part.trim());
+    const path = parts.length > 1 && parts.every(Boolean);
+    return entry => {
+        // A slash can also be part of an actual category name.
+        if (entry.name.includes(query)) return true;
+        if (!path) return false;
+        for (let i = parts.length - 1; i >= 0; i--) {
+            if (!entry || !entry.name.includes(parts[i])) return false;
+            entry = entry.parent;
+        }
+        return true;
+    };
+}
+
+function enableParentPicker(select) {
+    const picker = select.parentElement.querySelector(".fourcms-parent-picker");
+    if (!picker) return;
+    const toggle = picker.querySelector("button");
+    const panel = picker.querySelector("#category-parent-panel");
+    const input = panel.querySelector("input");
+    const status = panel.querySelector('[role="status"]');
+    const results = panel.querySelector(".fourcms-parent-results");
+    const more = panel.querySelector("button");
+    const entries = new Map();
+    // Options arrive in tree order. Keep one reference per branch and build
+    // paths only for visible choices, even in deeply nested galleries.
+    for (const option of select.options) {
+        const title = option.dataset.name ?? option.textContent;
+        entries.set(option.value, {
+            id: option.value, title, name: normalize(title),
+            parent: entries.get(option.dataset.parent),
+        });
+    }
+    function path(entry) {
+        const titles = [];
+        for (let item = entry; item && item.id !== "0"; item = item.parent) titles.push(item.title);
+        return titles.length ? titles.reverse().join(" › ") + " · #" + entry.id : entry.title;
+    }
+    function current() {
+        toggle.textContent = path(entries.get(select.value));
+    }
+
+    let matches = [];
+    function appendPage() {
+        const start = results.childElementCount;
+        for (const entry of matches.slice(start, start + 30)) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.id = entry.id;
+            button.textContent = path(entry);
+            if (entry.id === select.value) button.setAttribute("aria-current", "true");
+            results.append(button);
+        }
+        more.hidden = results.childElementCount >= matches.length;
+    }
+    function search() {
+        const match = categoryMatcher(input.value);
+        matches = [...entries.values()].filter(entry => match(entry, entry.id));
+        results.replaceChildren();
+        appendPage();
+        results.scrollTop = 0;
+        status.textContent = matches.length ? status.dataset.count + " · " + matches.length : status.dataset.empty;
+    }
+    function expand(open) {
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.hidden = !open;
+        if (open) {
+            input.value = "";
+            search();
+            input.focus();
+        } else {
+            toggle.focus();
+        }
+    }
+    toggle.addEventListener("click", () => expand(panel.hidden));
+    input.addEventListener("input", search);
+    picker.addEventListener("keydown", event => {
+        if (event.isComposing || panel.hidden) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            expand(false);
+        } else if (event.target === input && event.key === "Enter") {
+            event.preventDefault();
+            results.firstElementChild?.focus();
+        }
+    });
+    more.addEventListener("click", () => {
+        const start = results.childElementCount;
+        appendPage();
+        results.children[start].focus();
+    });
+    results.addEventListener("click", event => {
+        const choice = event.target.closest("button[data-id]");
+        if (!choice) return;
+        if (select.value !== choice.dataset.id) {
+            select.value = choice.dataset.id;
+            select.dispatchEvent(new Event("change", {bubbles: true}));
+        }
+        expand(false);
+    });
+    current();
+    select.addEventListener("change", current);
+
+    const label = select.labels[0];
+    label.id = "category-parent-label";
+    label.htmlFor = toggle.id;
+    toggle.setAttribute("aria-labelledby", label.id + " " + toggle.id);
+    select.hidden = true;
+    picker.hidden = false;
+    return () => {
+        current();
+        if (!panel.hidden) search();
+    };
+}
+
 function enableCategoryFilter(container) {
     const filter = container.querySelector(".fourcms-category-filter");
     if (!filter) return;
@@ -47,7 +176,6 @@ function enableCategoryFilter(container) {
     const hint = container.querySelector("#category-path-hint");
     const status = container.querySelector(".fourcms-category-results");
     const trees = [...container.querySelectorAll(".fourcms-category-tree")];
-    const normalize = value => value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").replaceAll("ß", "ss");
     // Index the rendered hierarchy once, including detached branches. Walk it
     // backwards on input so each visible child can keep its ancestors visible.
     const byItem = new Map();
@@ -64,28 +192,14 @@ function enableCategoryFilter(container) {
     const entries = [...byItem.values()].reverse();
     let filtering = false;
 
-    function matchesPath(entry, parts) {
-        for (let i = parts.length - 1; i >= 0; i--) {
-            if (!entry || !entry.name.includes(parts[i])) return false;
-            entry = entry.parent;
-        }
-        return true;
-    }
-
     function update() {
-        const query = normalize(input.value.trim());
-        const active = query !== "";
-        const byId = /^#\d+$/.test(query);
-        const parts = query.split("/").map(part => part.trim());
-        const path = parts.length > 1 && parts.every(Boolean);
+        const active = input.value.trim() !== "";
+        const matchesQuery = categoryMatcher(input.value);
         const ancestors = new Set();
         let matches = 0;
         for (const entry of entries) {
-            const { item, name, branch } = entry;
-            // Preserve literal matches for existing names containing slashes.
-            const match = active && (byId
-                ? item.dataset.categoryId === query.slice(1)
-                : name.includes(query) || (path && matchesPath(entry, parts)));
+            const { item, branch } = entry;
+            const match = active && matchesQuery(entry, item.dataset.categoryId);
             entry.locate.hidden = !match;
             if (match) matches++;
             const hasChildren = ancestors.has(entry);
