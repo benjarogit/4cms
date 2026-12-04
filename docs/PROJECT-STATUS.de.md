@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zum Album über Medien und Leuchtkasten · Chromium und Firefox prüften, dass die ursprünglichen Albumtreffer bei einem Wechsel der Seitengröße im zweiten Tab erhalten bleiben. Die Tests decken drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. Die HTTP-Prüfungen decken Speichern und Entfernen im Leuchtkasten, die Detailnavigation, die Formularziele für Bewertungen, eine zu große Seitengröße, eine nicht verfügbare Seite und eine für das Mitglied gesperrte Kategorie ab. Nachweise in `.local/evidence/album-return-*`.
+
 - Rückkehr zu veröffentlichten Medien · Chromium und Firefox prüften, dass die Bearbeitung und das Abbrechen der Löschvorschau zur ursprünglichen Suche führen, auch wenn ein zweiter Tab andere Ergebnisse öffnet. Die Tests decken drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. Die HTTP-Prüfungen decken Eingabefehler, Speichern, ein nicht verfügbares Bild sowie den Rückweg nach bestätigter Stapellöschung und beim Neuladen des Ergebnisses ab. Nachweise in `.local/evidence/published-return-*`.
 
 - Rückkehr zur Medienfreigabe · Chromium und Firefox prüften, dass zwei Tabs ihr jeweiliges Ergebnis behalten, auch wenn zuerst eine andere Warteschlange geöffnet wird. Beim Neuladen erschien die Meldung kein zweites Mal. Die Prüfungen decken 320 bis 1440 Pixel, drei Sprachen, das helle und dunkle Design sowie die schmale Ansicht ohne Skripte ab. Die HTTP-Prüfungen decken unterschiedliche Entscheidungen, aktualisierte Titel, erhaltene Filter bei Eingabefehlern und einen Kategorienwechsel bei Rückkehr zur ursprünglichen Warteschlange ab. Nachweise in `.local/evidence/review-return-*`.

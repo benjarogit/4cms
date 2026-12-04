@@ -120,6 +120,10 @@ Der öffentliche WoltLab Plugin-Store hält die Auswahl beim Katalog. 4cms zeigt
 
 Der Rücklink zu den gespeicherten Medien steht an derselben Stelle wie der Rücklink zu Listen oder Ranglisten. Der Rücklink behält die ursprüngliche Seite und Seitengröße bei. Fällt diese Seite nach dem Entfernen weg, öffnet er die letzte verfügbare Seite. Sind keine Medien mehr gespeichert, öffnet er den Leerzustand. Ein direkter Vergleich mit einer entsprechenden Detailseite der Referenzangebote steht noch aus.
 
+**Alben · zur ursprünglichen Seite zurückkehren**
+
+Der zuvor betrachtete AnkerGames-Katalog hält die Bedienelemente bei der Medienliste und nennt den Eintrag auf der Detailseite. Die PortWatch-Projektdokumentation ordnet Änderungen dem jeweiligen Eintrag zu. In 4cms führt der Navigationspfad zum Album zurück. Die Seite und Seitengröße bleiben beim Wechsel zwischen Medien und bei Leuchtkasten-Aktionen erhalten. Der offene AnkerGames-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich des Rückwegs nach einer geänderten Seitengröße steht aus.
+
 **Suche und neue Bilder · Rückweg von der Mediendetailseite**
 
 AnkerGames verlinkt von den Startseitenrubriken zu vollständigen Listen. Im öffentlichen WoltLab Plugin-Store bleiben die Seitenkontrollen beim Katalog. In 4cms öffnet „Neue Bilder“ den vollständigen gefilterten Katalog, und die Detailseite nennt ihn im Rücklink. Rückweg und Blätterlinks erhalten Seitengröße und Seite innerhalb derselben aktiven Suche. Eine neue Suche setzt ältere Trefferlinks außer Kraft. Das Suchformular erklärt den Rücksprung.

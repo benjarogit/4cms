@@ -1,6 +1,6 @@
 {
   "path": "categories.php",
-  "after": "9fda5ce2e5727a2cf31b3a88318c8edc116bae43259ab0d17c0af35065d7ee4f",
+  "after": "5cc03d5534caf0c7c73c305fc8010bfa39f5c57d6aadfcdfa06d1c53f76c9165",
   "inputs": {
     "82b74120e3cc3ac38eb5bc2bcfb001d0fa1b5651492a7f67a9f981d5e0723e54": [
       {
@@ -11,7 +11,7 @@
       {
         "offset": 6043,
         "length": 29,
-        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detailPage = $page > 1 ? '&amp;' . URL_PAGE . '=' . (int) $page : '';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $self_url = str_replace('&', '&amp;', fourcmsGalleryAlbumPagePath((int)$cat_id, $getpaging->page));\n  $detailPage = '&amp;from_album_size=' . (int)$perpage\n    . ($getpaging->page > 1 ? '&amp;' . URL_PAGE . '=' . $getpaging->page : '');\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
       },
       {
         "offset": 5926,
@@ -27,6 +27,11 @@
         "offset": 4707,
         "length": 0,
         "text": "$gallery_category_labels = $fourcms_category ? fourcmsGalleryCategoryLabels($config['language_dir']) : [];\n"
+      },
+      {
+        "offset": 4479,
+        "length": 80,
+        "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
       },
       {
         "offset": 4379,
@@ -52,6 +57,11 @@
         "offset": 1985,
         "length": 0,
         "text": "$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n\n"
+      },
+      {
+        "offset": 1783,
+        "length": 79,
+        "text": "$user_access = get_permission();\nif ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_album_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
       }
     ],
     "6bde53bcf0865bc7dc1cc4f58bada25d24e4dc991b1ad5f6bce2a5d5281c9708": [
@@ -63,7 +73,7 @@
       {
         "offset": 6059,
         "length": 29,
-        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detailPage = $page > 1 ? '&amp;' . URL_PAGE . '=' . (int) $page : '';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
+        "text": "  if ($can_list_category_images) {\n    $msg = $lang['no_images'];\n  }\n}\nelseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $self_url = str_replace('&', '&amp;', fourcmsGalleryAlbumPagePath((int)$cat_id, $getpaging->page));\n  $detailPage = '&amp;from_album_size=' . (int)$perpage\n    . ($getpaging->page > 1 ? '&amp;' . URL_PAGE . '=' . $getpaging->page : '');\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);\n    $thumbnails .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n  }\n  $thumbnails .= '</ul>';\n"
       },
       {
         "offset": 5942,
@@ -79,6 +89,11 @@
         "offset": 4723,
         "length": 0,
         "text": "$gallery_category_labels = $fourcms_category ? fourcmsGalleryCategoryLabels($config['language_dir']) : [];\n"
+      },
+      {
+        "offset": 4495,
+        "length": 80,
+        "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
       },
       {
         "offset": 4395,
@@ -99,6 +114,11 @@
         "offset": 1984,
         "length": 0,
         "text": "\n$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n"
+      },
+      {
+        "offset": 1783,
+        "length": 79,
+        "text": "$user_access = get_permission();\nif ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_album_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
       }
     ],
     "39ee34a8c267c1d9438d2a0ab86c2bfcd20ddeab689d9692a5cdf06305008a2c": [
@@ -110,7 +130,34 @@
       {
         "offset": 6776,
         "length": 177,
-        "text": "elseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $detailPage = $page > 1 ? '&amp;' . URL_PAGE . '=' . (int) $page : '';\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);"
+        "text": "elseif ($fourcms_category) {\n  $thumbnails = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n  $self_url = str_replace('&', '&amp;', fourcmsGalleryAlbumPagePath((int)$cat_id, $getpaging->page));\n  $detailPage = '&amp;from_album_size=' . (int)$perpage\n    . ($getpaging->page > 1 ? '&amp;' . URL_PAGE . '=' . $getpaging->page : '');\n  while ($image_row = $site_db->fetch_array($result)) {\n    show_image($image_row, '', 1, 0, $detailPage);"
+      },
+      {
+        "offset": 4786,
+        "length": 80,
+        "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
+      },
+      {
+        "offset": 1783,
+        "length": 79,
+        "text": "$user_access = get_permission();\nif ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_album_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
+      }
+    ],
+    "9fda5ce2e5727a2cf31b3a88318c8edc116bae43259ab0d17c0af35065d7ee4f": [
+      {
+        "offset": 6870,
+        "length": 72,
+        "text": "  $self_url = str_replace('&', '&amp;', fourcmsGalleryAlbumPagePath((int)$cat_id, $getpaging->page));\n  $detailPage = '&amp;from_album_size=' . (int)$perpage\n    . ($getpaging->page > 1 ? '&amp;' . URL_PAGE . '=' . $getpaging->page : '');"
+      },
+      {
+        "offset": 4786,
+        "length": 80,
+        "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
+      },
+      {
+        "offset": 1783,
+        "length": 79,
+        "text": "$user_access = get_permission();\nif ($config['template_dir'] === 'default_960px') {\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_album_size'] ?? null);\n}\ninclude(ROOT_PATH.'includes/page_header.php');"
       }
     ]
   }

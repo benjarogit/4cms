@@ -162,6 +162,10 @@ The rating ranking keeps the existing disclosure. Each row shows the average and
 
 The detail page provides a named return to saved media. It uses the same placement as the existing links to lists and rankings. The return retains the original page and size. If removal eliminates that page, the return opens the last available page. When no saved media remain, the return leads to the empty state. A direct comparison with a saved-items detail in the reference sites remains open.
 
+**Albums · keep the originating page**
+
+The previously viewed AnkerGames catalogue keeps browse controls by its media list and identifies the entry on the detail page. PortWatch’s project documentation locates changes alongside the corresponding item. 4cms uses the album breadcrumb for the return and keeps the originating page and size through media navigation and Lightbox actions. The open AnkerGames tab was unavailable for this check. Direct comparison of return after changing list size remains open.
+
 **Search and New Images · return from a media detail**
 
 AnkerGames links its home shelves to full lists. The public WoltLab Plugin-Store keeps page controls with its catalogue. In 4cms, the New Images shelf opens the full filtered catalogue and its details link back by name. The return and pagination retain page size and page within the same active search. A new search expires old result links and displays an explanation.

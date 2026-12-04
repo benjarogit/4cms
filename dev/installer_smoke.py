@@ -1265,6 +1265,72 @@ def check_public_lightbox(request, query, password):
               "image_media_file,image_thumb_file,image_date) VALUES "
               "(1819,1811,'Lower dock','','',1,'harbour.png','harbour.png',1700000012);"
               "UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")
+        query("UPDATE fixture_lightboxes SET lightbox_image_ids='1812' WHERE user_id=1816;")
+        album_path = "/categories.php?cat_id=1811&from_album_size=1&page=2"
+        request("/lightbox.php", {"setperpage": "2", "__csrf": token}, jar=jar)
+        status, album, _ = request(album_path, jar=jar)
+        card = re.findall(r'<article class="fourcms-gallery-image-card">.*?</article>', album, re.S)
+        require(status == 200 and len(card) == 1 and 'aria-current="page">2' in album
+                and re.search(r'href="[^"]*cat_id=1811[^"]*from_album_size=1[^"]*page=3', album),
+                "The album ignored its page size or lost it on its pagination links.")
+        invalid = request("/categories.php?cat_id=1811&from_album_size=99999999", jar=jar)[1]
+        require(invalid.count('<article class="fourcms-gallery-image-card">') == 2,
+                "The album used an excessive page size instead of the saved preference.")
+        beyond = album_path.replace("page=2", "page=99")
+        status, reset_page, _ = request(beyond, jar=jar)
+        first_card = re.search(r'<article class="fourcms-gallery-image-card">.*?</article>', reset_page, re.S)
+        require(status == 200 and first_card and 'aria-current="page">1' in reset_page
+                and "page=99" not in first_card[0] and "from_album_size=1" in first_card[0],
+                "The album exposed the requested out-of-range page in links from its first page.")
+        status, _, location = request(beyond, {"action": "addtolightbox", "id": "0", "__csrf": token},
+                                      jar=jar, header="location")
+        normalized = parse_qs(urlsplit(location).query)
+        require(status in (302, 303) and normalized.get("from_album_size") == ["1"]
+                and normalized.get("page", ["1"]) == ["1"] and query(stored) == "1812",
+                "The Lightbox redirect reused an out-of-range album page or changed saved items.")
+        status, _, location = request("/categories.php?cat_id=1815&from_album_size=1&page=2", {
+            "action": "addtolightbox", "id": "0", "__csrf": token,
+        }, jar=jar, header="location")
+        require(status in (302, 303) and urlsplit(location).path == "/index.php" and query(stored) == "1812",
+                "The Lightbox returned album pagination for a category denied to the member.")
+        anchor = re.search(r'class="fourcms-gallery-image-frame">\s*<a href="([^"]+)"', card[0])
+        require(anchor, "The album did not link its item to the detail page.")
+        detail_path = urlsplit(html.unescape(anchor[1]))
+        detail_params = parse_qs(detail_path.query)
+        album_image = detail_params["image_id"][0]
+        require(detail_params.get("from_album_size") == ["1"] and detail_params.get("page") == ["2"],
+                "The album thumbnail lost its page size or origin page.")
+        add = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>', card[0], re.S)
+        require(add and 'from_album_size=1' in add[1], "Saving from an album card lost its page size.")
+        album_action = urlsplit(html.unescape(add[1]))
+        status, _, location = request("/categories.php?" + album_action.query, {
+            "action": "addtolightbox", "id": album_image, "__csrf": FormValue("__csrf", add[0]).value,
+        }, jar=jar, header="location")
+        params = parse_qs(urlsplit(location).query)
+        require(status in (302, 303) and params.get("cat_id") == ["1811"]
+                and params.get("from_album_size") == ["1"] and params.get("page") == ["2"]
+                and album_image in query(stored).split(),
+                "Saving from the album returned to a different catalogue state.")
+        status, album_detail, _ = request("/details.php?" + detail_path.query, jar=jar)
+        trail, _ = gallery_trail(album_detail)
+        back_params = parse_qs(urlsplit(trail[-1][1]).query)
+        adjacent = re.search(r'class="fourcms-detail-(?:previous|next)" href="([^"]+)"', album_detail)
+        vote = re.search(r'<form class="fourcms-gallery-vote"[^>]*action="([^"]+)"', album_detail)
+        remove = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>', album_detail, re.S)
+        require(status == 200 and back_params.get("from_album_size") == ["1"] and back_params.get("page") == ["2"]
+                and adjacent and 'from_album_size=1' in adjacent[1] and 'page=2' in adjacent[1]
+                and vote and 'from_album_size=1' in vote[1] and 'page=2' in vote[1]
+                and remove and 'from_album_size=1' in remove[1],
+                "The detail page lost the original album size in its navigation or actions.")
+        action_url = urlsplit(html.unescape(remove[1]))
+        status, _, location = request("/details.php?" + action_url.query, {
+            "action": "removefromlightbox", "id": album_image, "__csrf": FormValue("__csrf", remove[0]).value,
+        }, jar=jar, header="location")
+        restored = parse_qs(urlsplit(location).query)
+        require(status in (302, 303) and restored.get("image_id") == [album_image]
+                and restored.get("from_album_size") == ["1"] and restored.get("page") == ["2"]
+                and query(stored) == "1812", "Removing from the detail changed its album context or another saved item.")
+        query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")
         status, third_page, _ = request("/lightbox.php?from_lightbox_size=1&page=3", jar=jar)
         result = re.search(r'class="fourcms-gallery-image-frame">\s*<a href="([^"]*details\.php\?image_id=1813[^"]*)"', third_page)
         require(status == 200 and result and 'aria-current="page">3' in third_page,

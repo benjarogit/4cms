@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the original album page and page size
+
+Album pagination and image links carry their page size so a change made in another tab cannot change those results. Breadcrumbs, neighbouring images and detail forms keep the album context, including when a member adds or removes an image in the Lightbox. If the requested page is no longer available, links and action returns follow the first page the gallery actually displays. Update the category and detail patches together with the gallery context and Lightbox helpers. No database changes are required.
+
 ### Return to the right published media results
 
 The published-media list keeps its filters, sort order and page when opening the editor or a deletion preview. The editor keeps that route through validation and saving. Single and batch deletion confirmations and receipts link back to the list where the selection began, including when a second tab opens a different search. Direct actions from outside the list lead to the general media list. Update the published-image list, edit and deletion modules and views together. No database changes are required.

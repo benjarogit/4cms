@@ -28,9 +28,14 @@ function fourcmsLightboxDetailQuery(int $page, int $size): string
     return '&from_lightbox_page=' . $page . '&from_lightbox_size=' . $size;
 }
 
+function fourcmsGalleryAlbumPagePath(int $category, int $page): string
+{
+    return 'categories.php?' . URL_CAT_ID . '=' . $category . ($page > 1 ? '&' . URL_PAGE . '=' . $page : '');
+}
+
 function fourcmsLightboxActionQuery(string $path): string
 {
-    global $mode, $fourcmsSearchQuery, $fourcmsLightboxQuery, $fourcmsRankingQuery, $perpage;
+    global $mode, $fourcmsSearchQuery, $fourcmsLightboxQuery, $fourcmsRankingQuery, $fourcmsAlbumQuery, $perpage;
 
     if (str_starts_with($path, 'details.php?')) {
         $context = match ($mode) {
@@ -38,7 +43,10 @@ function fourcmsLightboxActionQuery(string $path): string
             'lightbox' => 'mode=lightbox' . ($fourcmsLightboxQuery ?? ''),
             default => '',
         };
-        return ltrim($context . ($fourcmsRankingQuery ?? ''), '&');
+        return ltrim($context . ($fourcmsRankingQuery ?? '') . ($fourcmsAlbumQuery ?? ''), '&');
+    }
+    if (str_starts_with($path, 'categories.php?')) {
+        return 'from_album_size=' . (int)$perpage;
     }
     if ($path === 'lightbox.php' || str_starts_with($path, 'lightbox.php?')) {
         return 'from_lightbox_size=' . (int)$perpage;
@@ -168,7 +176,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
 
 function fourcmsLightboxHandleAction(): void
 {
-    global $action, $self_url, $site_sess, $user_info, $HTTP_POST_VARS;
+    global $action, $self_url, $site_sess, $user_info, $HTTP_POST_VARS, $cat_cache, $cat_id, $page, $perpage;
 
     $messages = [
         'addtolightbox' => ['lightbox_add_error', 'lightbox_add_success'],
@@ -192,6 +200,15 @@ function fourcmsLightboxHandleAction(): void
     $returnUrl = str_replace('&amp;', '&', $self_url);
     if (!preg_match('/\A(?:index|categories|search|top|lightbox|details|member)\.php(?:\?[a-zA-Z0-9_=&]*)?\z/', $returnUrl)) {
         $returnUrl = 'lightbox.php';
+    }
+    if (str_starts_with($returnUrl, 'categories.php?')) {
+        if (!$cat_id || !isset($cat_cache[$cat_id]) || !check_permission('auth_viewcat', $cat_id)) {
+            redirect('index.php');
+        }
+        require_once ROOT_PATH . 'includes/paging.php';
+        $count = check_permission('auth_viewimage', $cat_id) ? ($cat_cache[$cat_id]['num_images'] ?? 0) : 0;
+        $album = new Paging($page, $perpage, $count);
+        $returnUrl = fourcmsGalleryAlbumPagePath((int)$cat_id, $album->page);
     }
     $context = fourcmsLightboxActionQuery($returnUrl);
     if ($context !== '') {

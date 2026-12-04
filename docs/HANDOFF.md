@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Album browsing context
+
+Modern album links carry the validated page size in addition to the page. A size saved in another tab affects ordinary visits to an album without this context. Detail actions and neighbours keep the originating page and size. Album links and Lightbox redirects use the effective page computed by the existing pagination component. The return respects the same category and image viewing permissions as the album. Historical patch verification is in `.local/evidence/album-return-history.txt`. Runtime and browser evidence share the `album-return-` prefix.
+
 Published media return
 
 List actions carry a reference to their originating page in the administrator’s session. The session keeps up to twelve recent references. The edit form, save redirect and unavailable-image screen keep the route back. Deletion confirmation captures the resolved route in the existing confirmation and result records. Refreshing a used deletion receipt still returns to the original results while the list reference is available. If an action opens without a valid reference, its default destination is the general list. The source reference only controls navigation. Evidence is under `.local/evidence/published-return-*`.

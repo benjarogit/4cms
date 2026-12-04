@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Album return through media and Lightbox · Chromium and Firefox checked that changing the page size in a second tab keeps the originating album results. Tests cover three languages, light and dark modes and the narrow view without scripts. HTTP coverage includes adding and removing a saved item, detail navigation and voting form URLs, an excessive page size, a page beyond the available results and a category denied to the member. Evidence in `.local/evidence/album-return-*`.
+
 - Published media return · Chromium and Firefox checked that editing and cancelling deletion keep the original search after another tab loads different results. Tests cover three languages, light and dark modes and the narrow view without scripts. HTTP coverage includes validation, saving, an unavailable image, and the original return link after confirmed or refreshed batch deletion. Evidence in `.local/evidence/published-return-*`.
 
 - Media review return · Chromium and Firefox checked that two tabs keep their own results even when an unrelated queue is opened first and that a refresh does not replay a notice. Checks cover 320 to 1440 pixels, three languages, light and dark modes and the narrow view without scripts. HTTP fixtures cover distinct decisions, edited titles, retained filters on invalid input and a change to the item’s category while returning to the original queue. Evidence in `.local/evidence/review-return-*`.

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückkehr zur Albumseite
+
+Links in der modernisierten Galerie führen neben der Seite die geprüfte Seitengröße mit. Eine in einem anderen Tab gespeicherte Größe wirkt sich auf gewöhnliche Albumaufrufe ohne diesen Kontext aus. Detailaktionen und Nachbarbilder behalten die ursprüngliche Seite und Größe. Albumlinks und Weiterleitungen des Leuchtkastens verwenden die tatsächlich angezeigte Seite aus der bestehenden Seitennavigation. Für den Rückweg gelten dieselben Kategorie- und Bildrechte wie im Album. Die Prüfung historischer Patchstände steht in `.local/evidence/album-return-history.txt`. Laufzeit- und Browsernachweise beginnen mit `album-return-`.
+
 Rückkehr zur Liste veröffentlichter Medien
 
 Aktionen aus der Liste führen in der Administratorsitzung einen Verweis auf ihre ursprüngliche Seite mit. Die Sitzung hält bis zu zwölf solcher Verweise vor. Das Bearbeitungsformular, die Weiterleitung nach dem Speichern und die Meldung zu einem nicht verfügbaren Bild behalten den Rückweg. Die Löschbestätigung übernimmt ihn in die vorhandenen Bestätigungs- und Ergebnisdatensätze. Beim Neuladen einer bereits angezeigten Löschmeldung führt der Weg weiterhin zu den ursprünglichen Treffern, solange der Verweis verfügbar ist. Öffnet sich eine Aktion ohne gültigen Verweis, ist die allgemeine Liste das Standardziel. Der Verweis steuert nur die Navigation. Nachweise stehen in `.local/evidence/published-return-*`.

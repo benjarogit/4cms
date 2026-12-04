@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Albumseite und Seitengröße beibehalten
+
+Seitenlinks und Bildlinks eines Albums führen die Seitengröße mit. Eine Änderung in einem anderen Tab verändert diese Treffer dadurch nicht. Navigationspfad, Nachbarbilder und Detailformulare behalten den Albumkontext, auch wenn ein Mitglied ein Bild im Leuchtkasten speichert oder daraus entfernt. Ist die angeforderte Seite nicht mehr verfügbar, richten sich Links und Rückwege nach der tatsächlich angezeigten ersten Seite. Kategorie- und Detailintegration werden gemeinsam mit den Helfern für Galeriekontext und Leuchtkasten aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.
+
 ### Zur richtigen Trefferliste veröffentlichter Medien zurückkehren
 
 Beim Bearbeiten veröffentlichter Medien und beim Öffnen der Löschvorschau bleiben Filter, Sortierung und Seite erhalten. Die Bearbeitung behält den Rückweg bei Eingabefehlern und nach dem Speichern. Bestätigung und Ergebnis beim Löschen einzelner oder mehrerer Medien führen zur Liste zurück, in der die Auswahl begann. Das gilt auch, wenn in einem zweiten Tab eine andere Suche geöffnet wird. Direktaktionen außerhalb der Liste führen zur allgemeinen Medienübersicht. Listen-, Bearbeitungs- und Löschmodule werden mit ihren Ansichten gemeinsam aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.

@@ -76,7 +76,7 @@ function fourcmsGalleryTrail(string $current, array $parents = []): string
         . '</span></li></ol></nav>';
 }
 
-function fourcmsGalleryTrailAlbums(int $id, int $page = 1): array
+function fourcmsGalleryTrailAlbums(int $id, int $page = 1, ?int $pageSize = null): array
 {
     global $cat_cache, $site_sess;
 
@@ -87,8 +87,13 @@ function fourcmsGalleryTrailAlbums(int $id, int $page = 1): array
         }
         $album = $cat_cache[$id];
         $path = ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id;
-        if ($albums === [] && $page > 1) {
-            $path .= '&' . URL_PAGE . '=' . $page;
+        if ($albums === []) {
+            if ($page > 1) {
+                $path .= '&' . URL_PAGE . '=' . $page;
+            }
+            if ($pageSize !== null) {
+                $path .= '&from_album_size=' . $pageSize;
+            }
         }
         $albums[$id] = [$album['cat_name'], $site_sess->url($path, '&')];
         $id = (int) $album['cat_parent_id'];
@@ -151,6 +156,9 @@ function fourcmsGalleryRankingContext(mixed $metric, mixed $scope): ?array
 
 if (($main_template ?? '') === 'details') {
     $ranking = fourcmsGalleryRankingContext($_GET['from_rank'] ?? '', $_GET['from_rank_category'] ?? '0');
+    $fourcmsAlbumOriginSize = $mode === '' && $ranking === null
+        ? fourcmsGalleryPageSize($_GET['from_album_size'] ?? null) : null;
+    $fourcmsAlbumQuery = $fourcmsAlbumOriginSize !== null ? '&from_album_size=' . $fourcmsAlbumOriginSize : '';
     $fourcmsRankingQuery = '';
     $fourcmsRankingTrail = null;
     $fourcmsSearchQuery = '';
@@ -193,7 +201,7 @@ if (($main_template ?? '') === 'details') {
     }
     $rankingReturn = '';
     $detailAction = ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image_id
-        . ($page > 1 ? '&' . URL_PAGE . '=' . (int)$page : '');
+        . ($page > 1 ? '&' . URL_PAGE . '=' . (int)$page : '') . $fourcmsAlbumQuery;
     if ($mode === 'search') {
         $detailAction .= '&mode=search' . $fourcmsSearchQuery;
     } elseif ($mode === 'lightbox') {
