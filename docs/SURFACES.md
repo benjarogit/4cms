@@ -12,6 +12,12 @@ For each action record the user’s task, the actual reference screen and intera
 
 The category hierarchy combines WoltLab ACP handles with CrozzTube’s separation of page and row actions. Explicit placement complements dragging for keyboard and touch. Image ratings and discussion sit near the title as on the AnkerGames detail page. The brief summary follows PortWatch’s emphasis on immediate status. Retain the compact rankings. For each remaining view, assess tiles for visual comparison, lists for comparing precise values and disclosures for occasional detail. Keep errors and primary actions reachable.
 
+**ACP · Manual ordering and view switching**
+
+WoltLab's drag and drop is a reference for lists with a saved manual order. The 4cms category list shows an insertion marker, moves descendants with their branch, and offers explicit placement for keyboard and touch. Apply the same criteria to other manually ordered lists. Sorting by column and applying filters determine the current display.
+
+WoltLab's list and grid switching fits media lists. In 4cms image administration the grid helps compare artwork and the list helps compare names, categories and statuses. The same records, selection and actions carry across views. For each additional ACP list, assess which view helps with the specific task.
+
 **Editing and deleting gallery contributions**
 
 The public WoltLab Plugin Store gives the title and file information distinct places. The gallery applies this hierarchy to contributor actions where people need to verify the targeted image. The preview and identifying text sit together. Record details and consequences precede the deletion confirmation.
