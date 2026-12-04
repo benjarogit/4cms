@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorieverwaltung und direkte Albumlinks · `c14cf6b` · `585e3c7`
+
+- In der Verwaltung steht der Schalter zum Aufklappen direkt neben dem Kategorienamen. Beim Filtern zählt er die sichtbaren direkten Unterkategorien. Die Tab-Reihenfolge folgt den Werkzeugen und den Aktionen jeder Zeile. Kompakte Schalter lassen auf dem Handy mehr Platz für den Baum. Die Erklärung der Bildzahlen steht unter der Liste. Bleibt eine Suche erfolglos, erscheint ein Beispielpfad.
+- In der Galerie öffnet der Name einer übergeordneten Kategorie direkt das Album. Ein eigener Pfeil zeigt die Unteralben. Escape schließt jeweils eine Ebene und setzt den Fokus auf den zugehörigen Schalter zurück. Die Suche unterscheidet gleichnamige Alben anhand ihrer vollständigen Pfade und verwendet die für den Besucher verfügbaren Links.
+- Ohne JavaScript bleiben verschachtelte Kategorien in beiden Oberflächen über aufklappbare Listen erreichbar. Ansicht, Skripte und Styles gemeinsam über die geprüfte Integration aktualisieren und zwischengespeicherte Dateien erneuern. Datenbank, Berechtigungen und Medien bleiben unverändert.
+
+Die abschließende Kategorieansicht bestand die Ausgabe- und Bedienprüfungen mit Chromium unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Die umfangreicheren Installations- und Wiederherstellungstests liefen teilweise parallel zur Entwicklung. Die gezielten Prüfungen decken den abschließenden Stand ab. Chromium und Firefox prüften die Verwaltung auf Deutsch, Englisch und Spanisch bei 320, 390 und 1440 Pixeln in Hell und Dunkel in der bestehenden Demo unter PHP 8.5.13. Beide Browser prüften auch die direkte Galerienavigation und den Weg ohne JavaScript. Die unabhängige Prüfung umfasste Fokusreihenfolge, Trefferflächen und gefilterte Zähler.
+
+Echte Touchgeräte, Screenreader, die weitere gestalterische Prüfung und die Vertriebsrechte bleiben offen. Das Originalarchiv von 4images 1.11 weiterhin separat beziehen.
+
 ### Verwaltungsübersicht und direkte Aktionen
 
 `9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓

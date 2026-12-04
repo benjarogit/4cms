@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Kategorieverwaltung und direkte Albumlinks · `c14cf6b` · `585e3c7` · Die abschließende Kategorieansicht bestand die Ausgabe- und Bedienprüfungen mit Chromium unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Die umfangreicheren Installations- und Wiederherstellungstests liefen teilweise parallel zur Entwicklung. Die gezielten Prüfungen decken den abschließenden Stand ab. Chromium und Firefox prüften die Verwaltung auf Deutsch, Englisch und Spanisch bei 320, 390 und 1440 Pixeln in Hell und Dunkel in der bestehenden Demo unter PHP 8.5.13. Beide Browser prüften auch die direkte Galerienavigation und den Weg ohne JavaScript. Die unabhängige Prüfung umfasste Fokusreihenfolge, Trefferflächen und gefilterte Zähler. Echte Touchgeräte, Screenreader, die weitere gestalterische Prüfung und die Vertriebsrechte bleiben offen. Das Originalarchiv von 4images 1.11 weiterhin separat beziehen.
+
 - Verwaltungsübersicht und direkte Aktionen · `9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · Chromium und Firefox bestanden die Prüfungen auf Deutsch, Englisch und Spanisch in Hell und Dunkel. Geprüft wurden Tastatur, Links, Neuladen, getrennte Tabs und Breiten von 320 bis 1440 Pixeln. Die deutsche Navigation bestand auch ohne JavaScript. Echte Geräte und Screenreader stehen für diese Änderung noch aus.
 
 - Leuchtkasten, Gestaltungsvorgaben und Testbereinigung · `bf42a62` · `ccb9bf3` · Installation und Wiederherstellung bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Chromium und Firefox zeigten die englischen Testfälle für Gäste, leere, nicht verfügbare und gefüllte Sammlungen bei 320, 390, 768 und 1440 Pixeln in Hell und Dunkel. Echte Geräte, Screenreader und die Layoutprüfung der Übersetzungen stehen noch aus.

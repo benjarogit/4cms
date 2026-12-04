@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Category management and direct album links · `c14cf6b` · `585e3c7` · The final category view passed rendering and Chromium interaction checks on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. The broader installer and recovery runs overlapped development. The targeted checks cover the final revision. Chromium and Firefox exercised administration in English, German and Spanish at 320, 390 and 1440 px in light and dark modes on the existing PHP 8.5.13 demo. Both browsers also checked direct gallery navigation and the script-free path. Independent review covered focus order, target size and filtered counts. Physical touch devices, screen readers, the wider design review and distribution rights remain open. Keep the original 4images 1.11 archive separate.
+
 - Administration overview and direct actions · `9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · Chromium and Firefox passed English, German and Spanish checks in light and dark modes, including keyboard use, links, reloads, separate tabs and widths from 320 to 1440 px. German navigation also passed without scripts. Physical devices and screen readers remain untested for this change.
 
 - Saved items, interface guidance and test cleanup · `bf42a62` · `ccb9bf3` · Installer and recovery checks passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. Chromium and Firefox rendered English guest, empty, unavailable and populated fixtures at 320, 390, 768 and 1440 px in light and dark modes. Physical devices, screen readers and translated layout checks remain open.

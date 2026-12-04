@@ -8,6 +8,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Category management and direct album links · `c14cf6b` · `585e3c7`
+
+- In administration, each expandable category has a control beside its name. The count follows visible direct children while filtering. Keyboard order follows the toolbar and each row. Compact controls leave more room for the tree on phones. Count guidance is available below the list. A failed search shows an example path.
+- In the gallery, selecting a parent name opens its album directly. A separate arrow reveals children. Escape closes one level and returns focus to its control. Search retains full paths for duplicate names and uses the links already available to the visitor.
+- Without scripts, native disclosures keep nested categories reachable in both interfaces. Apply the matching view, scripts and styles together through the checked integration and refresh cached assets. No database, permission or media changes are required.
+
+The final category view passed rendering and Chromium interaction checks on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. The broader installer and recovery runs overlapped development. The targeted checks cover the final revision. Chromium and Firefox exercised administration in English, German and Spanish at 320, 390 and 1440 px in light and dark modes on the existing PHP 8.5.13 demo. Both browsers also checked direct gallery navigation and the script-free path. Independent review covered focus order, target size and filtered counts.
+
+Physical touch devices, screen readers, the wider design review and distribution rights remain open. Keep the original 4images 1.11 archive separate.
+
 ### Administration overview and direct actions
 
 `9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓
