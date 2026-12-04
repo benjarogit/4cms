@@ -1,6 +1,9 @@
 {
   "path": "admin/fourcms-admin-upload-limit.php",
-  "after": "d44726e0a7897865e2ad77ca2f955d605dce784bb6a1aff0e66f74d66b9e3bf8",
+  "after": "c81e84e1fd35e6d733985a20461a70d3d166360fc79bb4b33ba8d29a9bffe666",
   "source": "fourcms-admin-upload-limit.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "d44726e0a7897865e2ad77ca2f955d605dce784bb6a1aff0e66f74d66b9e3bf8"
+  ]
 }

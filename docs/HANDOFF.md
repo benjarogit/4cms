@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Continue pending images after a partial save
+
+The batch context stays constant. Input errors rotate the submission ticket, and a completed write consumes it. A busy writer preserves the ticket. The PHP session binds the context to the administrator and validates its timeout. The existing limit of six recent batches and 30-minute lifetime apply. The image editor recognizes the receipt directly in the session, so it remains reachable independently of image-list navigation. The form stays open when a saved record opens in another tab. The return link and a refresh restore the most recent server-received fields and errors. Select local files again after a failed upload. After a successful retry, the same receipt shows the accumulated results. Evidence under `.local/evidence/batch-resume-final-*`.
+
 Browser history after visiting a saved batch image
 
 On revision `d0c1fab` an isolated PHP 8.5.13 fixture saved the first image, forced a recoverable failure on the second and then opened the first in the ACP editor. Chromium restored the second image and its locally edited title through Back. Firefox opened a fresh batch. Reloading opened a fresh batch in both browsers. The editor’s Cancel link points to the image list. The local browser probe used a loopback HTTP relay with the original cache headers. This establishes where a dependable return path is needed. The comparison and open workflow decision are in the surface register. Evidence under `.local/evidence/batch-return-browser-run3.log`.

@@ -50,17 +50,42 @@ function fourcmsImagesRememberSource(string $route): string
     return $source;
 }
 
+function fourcmsImageCreateReceiptRoute(string $receipt): string
+{
+    return 'images.php?action=addimages&batch_receipt=' . $receipt;
+}
+
+function fourcmsImagesBatchReceipt(string $source): ?array
+{
+    global $site_sess, $user_info;
+    $batches = $site_sess->get_session_var('fourcms_image_create');
+    $batch = is_array($batches) ? ($batches[$source] ?? []) : [];
+    return isset($batch['receipt']) && $batch['expires'] >= time() && $batch['owner'] === (int) $user_info['user_id']
+        ? $batch['receipt'] : null;
+}
+
 function fourcmsImagesSource(mixed $source): ?string
 {
     global $site_sess;
     $sources = $site_sess->get_session_var('fourcms_image_list_sources');
     return is_string($source) && preg_match('/\A[a-f0-9]{32}\z/', $source) === 1
-        && is_array($sources) && isset($sources[$source]) ? $source : null;
+        && ((is_array($sources) && isset($sources[$source])) || fourcmsImagesBatchReceipt($source) !== null) ? $source : null;
+}
+
+function fourcmsImagesIsBatchRoute(string $route): bool
+{
+    return str_starts_with($route, 'images.php?action=addimages&batch_receipt=');
 }
 
 function fourcmsImagesBack(?string $source, ?int $imageId = null): string
 {
     global $site_sess;
+    if ($source !== null) {
+        $receipt = fourcmsImagesBatchReceipt($source);
+        if ($receipt !== null) {
+            return fourcmsImageCreateReceiptRoute($source) . ($receipt[0] !== [] ? '#image-create-entry-1' : '#image-create-results');
+        }
+    }
     $sources = $site_sess->get_session_var('fourcms_image_list_sources');
     $route = $sources[$source ?? ''] ?? null;
     if ($route === null) {

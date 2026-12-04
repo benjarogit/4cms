@@ -17,7 +17,8 @@ function fourcmsImageCreateViewCopy(): array
             'batch_entries' => 'Bilder im Stapel', 'entry_error' => 'Eingaben prüfen',
             'start_category' => 'Startkategorie',
             'back_to_entries' => 'Zur Bildauswahl',
-            'results' => 'Ergebnis der Stapelanlage', 'reselect' => 'Wähle die lokalen Dateien für die noch offenen Bilder erneut aus.',
+            'results' => 'Ergebnis der Stapelanlage', 'open_entries' => 'Offene Bilder',
+            'edit_in_tab' => 'Gespeicherte Bilder öffnen sich in einem neuen Tab. Der Stapel bleibt hier geöffnet.', 'reselect' => 'Wähle die lokalen Dateien für die noch offenen Bilder erneut aus.',
             'visibility' => 'Sichtbarkeit', 'optional' => 'optional', 'local_file' => 'Lokale Datei',
             'source' => 'Wähle eine lokale Datei oder gib einen Dateiverweis an.',
             'submitting' => 'Bilder werden übermittelt. Das Ergebnis erscheint auf der nächsten Seite.',
@@ -28,7 +29,8 @@ function fourcmsImageCreateViewCopy(): array
             'batch_entries' => 'Imágenes del lote', 'entry_error' => 'Revisar campos',
             'start_category' => 'Categoría inicial',
             'back_to_entries' => 'Volver a la selección de imágenes',
-            'results' => 'Resultado de la carga por lotes', 'reselect' => 'Vuelve a seleccionar los archivos locales de las imágenes pendientes.',
+            'results' => 'Resultado de la carga por lotes', 'open_entries' => 'Imágenes pendientes',
+            'edit_in_tab' => 'Las imágenes guardadas se abren en otra pestaña. Este lote permanece abierto.', 'reselect' => 'Vuelve a seleccionar los archivos locales de las imágenes pendientes.',
             'visibility' => 'Visibilidad', 'optional' => 'opcional', 'local_file' => 'Archivo local',
             'source' => 'Selecciona un archivo local o indica una referencia a un archivo.',
             'submitting' => 'Enviando imágenes. El resultado aparecerá en la siguiente página.',
@@ -39,7 +41,8 @@ function fourcmsImageCreateViewCopy(): array
             'batch_entries' => 'Images in batch', 'entry_error' => 'Review fields',
             'start_category' => 'Starting category',
             'back_to_entries' => 'Back to entry selection',
-            'results' => 'Batch results', 'reselect' => 'Select the local files again for the remaining images.',
+            'results' => 'Batch results', 'open_entries' => 'Pending images',
+            'edit_in_tab' => 'Saved images open in a new tab. Your batch stays open here.', 'reselect' => 'Select the local files again for the remaining images.',
             'visibility' => 'Visibility', 'optional' => 'optional', 'local_file' => 'Local file',
             'source' => 'Choose a local file or enter a file reference.',
             'submitting' => 'Submitting images. The result will appear on the next page.',
@@ -83,7 +86,7 @@ function fourcmsImageCreateRow(int $number, int $position, array $values, array 
     };
     $formats = (string) ($config['allowed_mediatypes'] ?? '');
     ?>
-    <section class="card" id="image-create-entry-<?= $number ?>" aria-labelledby="create-image-row-<?= $number ?>"
+    <section class="card" id="image-create-entry-<?= $number ?>" tabindex="-1" aria-labelledby="create-image-row-<?= $number ?>"
         data-image-create-entry<?= $errors !== [] ? ' data-entry-error' : '' ?>>
         <div class="card-header">
             <h2 class="card-title" id="create-image-row-<?= $number ?>"><?= $escape($lang['image']) ?> <?= $position ?></h2>
@@ -168,6 +171,38 @@ function fourcmsImageCreateRow(int $number, int $position, array $values, array 
     <?php
 }
 
+function fourcmsImageCreateChooser(int $count, ?int $destination): void
+{
+    global $site_sess, $l;
+    $escape = 'fourcmsAdminEscape';
+    $copy = fourcmsImageCreateViewCopy();
+    ?>
+    <form class="card" method="get" action="<?= fourcmsImagesHref('images.php') ?>#image-create-batch">
+        <input type="hidden" name="action" value="addimages">
+        <?php if ($destination !== null): ?>
+            <input type="hidden" name="cat_id" value="<?= $destination ?>">
+        <?php endif; ?>
+        <?php if ($site_sess->mode === 'get'): ?>
+            <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
+        <?php endif; ?>
+        <?php if (is_string($l) && $l !== ''): ?>
+            <input type="hidden" name="l" value="<?= $escape($l) ?>">
+        <?php endif; ?>
+        <div class="card-body fourcms-image-edit-fields">
+            <div>
+                <label class="form-label" for="image-create-count"><?= $escape($copy['count']) ?></label>
+                <select class="form-select" id="image-create-count" name="num_newimages">
+                    <?php for ($number = 1; $number <= 10; $number++): ?>
+                        <option value="<?= $number ?>"<?= $number === max(1, $count) ? ' selected' : '' ?>><?= $number ?></option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+            <button class="btn align-self-end" type="submit"><?= $escape($copy['new_batch']) ?></button>
+        </div>
+    </form>
+    <?php
+}
+
 function fourcmsImageCreateRender(
     array $rows,
     array $categories,
@@ -178,72 +213,32 @@ function fourcmsImageCreateRender(
     string $ticket = '',
     ?int $destination = null,
     array $positions = [],
+    ?string $receipt = null,
 ): never {
-    global $lang, $site_sess, $l, $config;
+    global $lang, $config;
     $escape = 'fourcmsAdminEscape';
     $edit = fourcmsImageEditViewCopy();
     $copy = fourcmsImageCreateViewCopy();
     $count = count($rows);
     $overallErrors = $errors[0] ?? [];
+    $hasSavedImages = array_filter(array_column($results, 'id')) !== [];
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">'
         . '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-create.js') . '"></script>'
         . '<script defer src="' . $escape(ROOT_PATH . 'templates/fourcms-upload-status.js') . '"></script>'
         . fourcmsAdminKeywordAssets());
     ?>
     <div class="fourcms-image-edit">
-        <form class="card" method="get" action="<?= fourcmsImagesHref('images.php') ?>#image-create-batch">
-            <input type="hidden" name="action" value="addimages">
-            <?php if ($destination !== null): ?>
-                <input type="hidden" name="cat_id" value="<?= $destination ?>">
-            <?php endif; ?>
-            <?php if ($site_sess->mode === 'get'): ?>
-                <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
-            <?php endif; ?>
-            <?php if (is_string($l) && $l !== ''): ?>
-                <input type="hidden" name="l" value="<?= $escape($l) ?>">
-            <?php endif; ?>
-            <div class="card-body fourcms-image-edit-fields">
-                <div>
-                    <label class="form-label" for="image-create-count"><?= $escape($copy['count']) ?></label>
-                    <select class="form-select" id="image-create-count" name="num_newimages">
-                        <?php for ($number = 1; $number <= 10; $number++): ?>
-                            <option value="<?= $number ?>"<?= $number === max(1, $count) ? ' selected' : '' ?>><?= $number ?></option>
-                        <?php endfor; ?>
-                    </select>
-                </div>
-                <button class="btn align-self-end" type="submit"><?= $escape($copy['new_batch']) ?></button>
-            </div>
-        </form>
+        <?php if ($receipt === null) { fourcmsImageCreateChooser($count, $destination); } ?>
 
         <?php if ($overallErrors !== []): ?>
-            <div class="alert alert-danger mb-0" role="alert">
+            <div class="alert alert-danger mb-0" role="alert"<?= $rows === [] && $results === [] ? ' id="image-create-results" tabindex="-1"' : '' ?>>
                 <?php foreach (array_unique($overallErrors) as $error): ?><p class="mb-0"><?= $escape($error) ?></p><?php endforeach; ?>
             </div>
         <?php endif; ?>
 
-        <?php if ($results !== []): ?>
-            <section class="card" aria-labelledby="image-create-results">
-                <div class="card-header">
-                    <h2 class="card-title" id="image-create-results"><?= $escape($copy['results']) ?></h2>
-                </div>
-                <ul class="list-group list-group-flush" role="list">
-                    <?php foreach ($results as $number => $result): ?>
-                        <li class="list-group-item fourcms-image-edit-heading">
-                            <?php if ($number > 0): ?><strong><?= $escape($lang['image']) ?> <?= (int) $number ?></strong><?php endif; ?>
-                            <span class="text-break"><?= $escape($result['message']) ?></span>
-                            <?php if ($result['id'] !== null): ?>
-                                <a class="btn btn-sm ms-lg-auto" href="<?= fourcmsImagesHref('images.php?action=editimage&image_id=' . (int) $result['id']) ?>"
-                                    aria-label="<?= $escape($lang['edit'] . ' · ' . $lang['image'] . ' ' . (int) $number) ?>"><?= $escape($lang['edit']) ?></a>
-                            <?php endif; ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </section>
-        <?php endif; ?>
-
         <?php if ($rows !== [] && $categories === []): ?>
             <div class="card" id="image-create-batch">
-                <div class="card-body">
+                <div class="card-body" id="image-create-entry-1" tabindex="-1">
                     <p><?= $escape($copy['empty']) ?></p>
                     <a class="btn btn-primary" href="<?= fourcmsImagesHref('categories.php?action=addcat') ?>"><?= $escape($lang['nav_categories_add']) ?></a>
                 </div>
@@ -255,7 +250,7 @@ function fourcmsImageCreateRender(
             <?php
                 $saveRoute = 'images.php?' . http_build_query([
                     'action' => 'saveimages', 'retry_count' => $count, 'retry_category' => $destination,
-                    'upload_lang' => $config['language_dir'],
+                    'upload_lang' => $config['language_dir'], 'batch_context' => $receipt,
                 ], '', '&', PHP_QUERY_RFC3986);
             ?>
             <form class="fourcms-image-edit-stack" method="post" enctype="multipart/form-data"
@@ -263,15 +258,23 @@ function fourcmsImageCreateRender(
                 <?php fourcmsImagesToken(); ?>
                 <input type="hidden" name="num_newimages" value="<?= $count ?>">
                 <input type="hidden" name="batch_ticket" value="<?= $escape($ticket) ?>">
+                <?php if ($receipt !== null): ?>
+                    <input type="hidden" name="batch_context" value="<?= $escape($receipt) ?>">
+                <?php endif; ?>
                 <section class="card fourcms-image-create-index" id="image-create-batch" tabindex="-1" aria-labelledby="image-create-batch-title">
                     <div class="card-body">
-                        <h2 id="image-create-batch-title">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M5 4h15v14H5zM2 7v14h15M8 15l3-3 2 2 2-3 3 4M10 8h.01"/>
-                            </svg>
-                            <?= $escape($copy['batch_entries']) ?> <span class="badge"><?= $count ?></span>
-                        </h2>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <h2 id="image-create-batch-title">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 4h15v14H5zM2 7v14h15M8 15l3-3 2 2 2-3 3 4M10 8h.01"/>
+                                </svg>
+                                <?= $escape($copy[$receipt === null ? 'batch_entries' : 'open_entries']) ?> <span class="badge"><?= $count ?></span>
+                            </h2>
+                            <?php if ($results !== []): ?>
+                                <a class="btn btn-sm" href="#image-create-results"><?= $escape($copy['results']) ?></a>
+                            <?php endif; ?>
+                        </div>
                         <?php if ($destination !== null): ?>
                             <p class="form-hint mt-1 mb-0 text-break">
                                 <?= $escape($copy['start_category']) ?>
@@ -309,6 +312,34 @@ function fourcmsImageCreateRender(
                 </div>
             </form>
         <?php endif; ?>
+        <?php if ($results !== []): ?>
+            <section class="card" aria-labelledby="image-create-results">
+                <div class="card-header">
+                    <h2 class="card-title" id="image-create-results" tabindex="-1"><?= $escape($copy['results']) ?></h2>
+                </div>
+                <?php if ($rows !== [] && $hasSavedImages): ?>
+                    <p class="form-hint px-3 pt-2 mb-0" id="image-create-editor-hint"><?= $escape($copy['edit_in_tab']) ?></p>
+                <?php endif; ?>
+                <ul class="list-group list-group-flush" role="list">
+                    <?php foreach ($results as $number => $result): ?>
+                        <li class="list-group-item fourcms-image-edit-heading">
+                            <?php if ($number > 0): ?><strong><?= $escape($lang['image']) ?> <?= (int) $number ?></strong><?php endif; ?>
+                            <?php if (isset($result['title'])): ?>
+                                <span class="fw-semibold text-break"><?= $escape($result['title']) ?></span>
+                            <?php endif; ?>
+                            <span class="text-break"><?= $escape($result['message']) ?></span>
+                            <?php if ($result['id'] !== null): ?>
+                                <a class="btn btn-sm ms-lg-auto" href="<?= fourcmsImagesHref(fourcmsImagesActionRoute('editimage', $receipt, (int) $result['id'])) ?>"
+                                    <?= $rows !== [] ? 'target="_blank" rel="noopener" aria-describedby="image-create-editor-hint"' : '' ?>
+                                    aria-label="<?= $escape($lang['edit'] . ' · ' . $lang['image'] . ' ' . (int) $number) ?>"><?= $escape($lang['edit']) ?></a>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
+
+        <?php if ($receipt !== null) { fourcmsImageCreateChooser(1, $destination); } ?>
     </div>
     <?php
     show_admin_footer();

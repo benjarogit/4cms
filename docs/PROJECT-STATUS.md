@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Batch receipt resume · PHP 8.4.28, 8.5.13 and 8.6.0 check partial and completed receipts, both editor return targets, validation and ticket rotation, blocked writers and oversized requests. Chromium at 918 pixels and Firefox at 360 pixels check the pending entry, the saved editor in a separate tab, the original tab’s draft and the return and refresh. Firefox exercises the path without JavaScript. Evidence under `.local/evidence/batch-resume-final-*`.
+
 - Batch receipt return-path check · An isolated browser test on PHP 8.5.13 and revision `d0c1fab` found different Back behaviour in Chromium and Firefox after opening the editor. Reload opens a fresh batch in both browsers. The result order and explicit return path remain open for joint review. Evidence under `.local/evidence/batch-return-browser-run3.log`.
 
 - Batch receipt edit links · The integration check follows the named Edit links after partial success and after a retry on PHP 8.4.28, 8.5.13 and 8.6.0. It compares both the accessible link name and the exact loaded title to the expected batch entry. Evidence under `.local/evidence/batch-receipt-link-*`.

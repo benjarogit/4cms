@@ -24,7 +24,7 @@ function fourcmsImageEditViewCopy(): array
             'comments_hint' => 'Ohne Häkchen blendet die Galerie die Diskussion aus.',
             'visibility_save' => 'Beide Einstellungen werden erst beim Speichern übernommen.',
             'apply_iptc' => 'IPTC-Vorschlag übernehmen', 'iptc_suggestion' => 'Vorschlag aus IPTC-Metadaten',
-            'review' => 'Prüfe die markierten Felder.', 'cancel' => 'Abbrechen',
+            'review' => 'Prüfe die markierten Felder.', 'cancel' => 'Abbrechen', 'back_to_batch' => 'Zurück zum Stapel',
         ],
         'spanish' => [
             'change_counters' => 'Cambiar los contadores y la valoración al guardar',
@@ -41,7 +41,7 @@ function fourcmsImageEditViewCopy(): array
             'comments_hint' => 'Al desmarcar la casilla, la galería oculta la conversación.',
             'visibility_save' => 'Los cambios se aplican al guardar.',
             'apply_iptc' => 'Usar sugerencia IPTC', 'iptc_suggestion' => 'Sugerencia de los metadatos IPTC',
-            'review' => 'Revisa los campos marcados.', 'cancel' => 'Cancelar',
+            'review' => 'Revisa los campos marcados.', 'cancel' => 'Cancelar', 'back_to_batch' => 'Volver al lote',
         ],
         default => [
             'change_counters' => 'Change counters and rating when saving',
@@ -58,7 +58,7 @@ function fourcmsImageEditViewCopy(): array
             'comments_hint' => 'Clearing this checkbox hides the discussion in the gallery.',
             'visibility_save' => 'Both settings take effect when you save.',
             'apply_iptc' => 'Use IPTC suggestion', 'iptc_suggestion' => 'Suggestion from IPTC metadata',
-            'review' => 'Review the marked fields.', 'cancel' => 'Cancel',
+            'review' => 'Review the marked fields.', 'cancel' => 'Cancel', 'back_to_batch' => 'Back to batch',
         ],
     };
 }
@@ -154,6 +154,7 @@ function fourcmsImageEditRender(
     $copy = fourcmsImageEditViewCopy();
     $id = (int) $row['image_id'];
     $back = fourcmsImagesBack($source, $id);
+    $fromBatch = fourcmsImagesIsBatchRoute($back);
     [$galleryState, $galleryRoute] = fourcmsImagesGalleryDestination($row, isset($categories[(int) $row['cat_id']]));
     $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
     $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
@@ -166,7 +167,7 @@ function fourcmsImageEditRender(
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">'
         . fourcmsAdminKeywordAssets(), [
         'title' => trim((string) $row['image_name']) !== '' ? $row['image_name'] : 'ID ' . $id,
-        'parents' => [[$lang['nav_images_edit'], $back]],
+        'parents' => [[$fromBatch ? $copy['back_to_batch'] : $lang['nav_images_edit'], $back]],
     ]);
     ?>
     <div class="fourcms-image-edit">
@@ -322,7 +323,7 @@ function fourcmsImageEditRender(
                 </div>
             </section>
             <div class="fourcms-image-edit-actions">
-                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($copy['cancel']) ?></a>
+                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($copy[$fromBatch ? 'back_to_batch' : 'cancel']) ?></a>
                 <button class="btn" type="reset"><?= $escape($lang['reset']) ?></button>
                 <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
             </div>

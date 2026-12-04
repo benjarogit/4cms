@@ -503,10 +503,11 @@ function fourcmsImageEditDispatch(string $action, array $input): never
     }
     if (!isset($row)) {
         http_response_code(404);
+        $back = fourcmsImagesBack($source);
         show_admin_header();
         echo '<p class="alert alert-warning" role="alert">', fourcmsAdminEscape($copy['missing']),
-            '</p><a class="btn" href="', fourcmsImagesHref(fourcmsImagesBack($source)), '">',
-            fourcmsAdminEscape($lang['nav_images_edit']), '</a>';
+            '</p><a class="btn" href="', fourcmsImagesHref($back), '">',
+            fourcmsAdminEscape(fourcmsImagesIsBatchRoute($back) ? fourcmsImageEditViewCopy()['back_to_batch'] : $lang['nav_images_edit']), '</a>';
         show_admin_footer();
         exit;
     }

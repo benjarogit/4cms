@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Offene Bilder nach einem Teilerfolg weiterbearbeiten
+
+Der Stapel behält seinen Belegschlüssel. Eingabefehler erzeugen ein neues Formular-Ticket, ein abgeschlossener Schreibversuch verbraucht es. Bei belegter Schreibsperre gilt das Ticket weiter. Die PHP-Sitzung bindet ihn an den Administrator und prüft die Ablaufzeit. Die bestehenden Grenzen von sechs jüngsten Stapeln und 30 Minuten gelten weiter. Der Bildeditor erkennt den Beleg direkt in der Sitzung. Die Navigation durch die Bildliste beeinflusst diesen Rückweg daher nicht. Das Formular bleibt offen, wenn ein gespeicherter Eintrag in einem anderen Tab geöffnet wird. Der Rücklink und Neuladen stellen die zuletzt am Server angekommenen Eingaben und Fehler wieder her. Lokale Dateien nach einem fehlgeschlagenen Upload erneut auswählen. Nach erfolgreicher Nachbearbeitung zeigt derselbe Beleg alle Ergebnisse. Nachweise unter `.local/evidence/batch-resume-final-*`.
+
 Browserverlauf nach dem Öffnen eines gespeicherten Stapelbildes
 
 Eine isolierte Testinstanz mit PHP 8.5.13 auf Revision `d0c1fab` speicherte das erste Bild, löste beim zweiten einen korrigierbaren Fehler aus und öffnete das erste im ACP-Editor. Chromium stellte über „Zurück“ das zweite Bild und seinen im Browser geänderten Titel wieder her. Firefox öffnete einen neuen Stapel. Nach Neuladen zeigten beide Browser einen neuen Stapel. „Abbrechen“ im Editor führt zur Bildliste. Die lokale Browserprobe nutzte einen lokalen HTTP-Proxy über Loopback, der die Cache-Header weitergab. Das zeigt, wo ein verlässlicher Rückweg nötig ist. Vergleich und offene Ablaufentscheidung stehen im Funktionsverzeichnis. Nachweis unter `.local/evidence/batch-return-browser-run3.log`.

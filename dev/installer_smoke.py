@@ -2112,6 +2112,10 @@ def check_upload_limit_notices(web):
             and 'images.php?action=addimages&amp;num_newimages=3&amp;cat_id=81&amp;l=deutsch' in body
             and 'class="fourcms-acp-sidebar"' not in body and '<form' not in body,
             "Apache did not return a neutral batch retry page with the original context.")
+    context = "4" * 32
+    body, status = upload("/admin/images.php?action=saveimages&retry_count=3&batch_context=" + context)
+    require(status == "413 no-store" and 'images.php?action=addimages&amp;batch_receipt=' + context in body,
+            "An oversized retry linked to a different batch.")
     body, status = upload("/admin/images.php?action=updateimage&retry_image=18&source[]=ignored&upload_lang=spanish")
     require(status == "413 no-store" and '<html lang="es">' in body and 'Volver a la edición' in body
             and 'images.php?action=editimage&amp;image_id=18&amp;l=spanish' in body and 'ignored' not in body,
@@ -4683,7 +4687,11 @@ def check_published_image_create(request, query, site, read_only, database=None)
         retry_uploads = {"file_1": uploads["file_2"], "thumb_file_1": uploads["thumb_file_2"]}
 
     def fields(page):
-        return {key: FormValue(key, page).value for key in ("__csrf", "batch_ticket", "num_newimages")}
+        values = {key: FormValue(key, page).value for key in ("__csrf", "batch_ticket", "num_newimages")}
+        context = FormValue("batch_context", page).value
+        if context is not None:
+            values["batch_context"] = context
+        return values
 
     def follow(location):
         target = urlsplit(urljoin(save_route, location))
@@ -4691,8 +4699,22 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 f"The batch redirected outside the ACP creation receipt. {location}")
         return target.path + "?" + target.query
 
-    def check_receipt_editor(page, position, title):
-        link = re.search(r'<a [^>]*href="([^"]*)"\s+aria-label="Edit · Image ' + str(position) + r'"', page)
+    def with_busy_writer(form, form_uploads):
+        key = hashlib.sha256(b"fresh_setup:4cms-review:fixture_images_temp").hexdigest()
+        with subprocess.Popen(["docker", "exec", "-i", database, "sh", "-ec",
+                               'exec mariadb --unbuffered --skip-column-names -u "$MARIADB_USER" '
+                               '--password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"'],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as locker:
+            try:
+                locker.stdin.write(f"SELECT GET_LOCK('{key}', 0);\n")
+                locker.stdin.flush()
+                require(locker.stdout.readline().strip() == "1", "The batch fixture could not hold the writer lock.")
+                return request(save_route, form, uploads=form_uploads)
+            finally:
+                locker.stdin.close()
+
+    def check_receipt_editor(page, position, title, receipt):
+        link = re.search(r'<a [^>]*href="([^"]*)"[^>]*aria-label="Edit · Image ' + str(position) + r'"', page)
         require(link is not None, f"The edit link did not identify batch image {position}.")
         target = urlsplit(urljoin(route, html.unescape(link[1])))
         params = parse_qs(target.query)
@@ -4701,9 +4723,18 @@ def check_published_image_create(request, query, site, read_only, database=None)
         status, editor, _ = request(target.path + "?" + target.query)
         require(status == 200 and FormValue("image_name", editor).value == title,
                 f"The link for batch image {position} did not open the corresponding saved image.")
+        back = re.search(r'<a [^>]*href="([^"]*)"[^>]*>Back to batch</a>', editor)
+        expected_anchor = "image-create-entry-1" if FormValue("batch_ticket", page).value else "image-create-results"
+        require(back and follow(html.unescape(back[1])) == receipt
+                and urlsplit(html.unescape(back[1])).fragment == expected_anchor,
+                "The saved image editor did not return to the same batch and visible section.")
+        _, returned, _ = request(receipt)
+        return returned
 
     try:
         require(request(save_route)[0] == 405, "Direct creation accepted GET.")
+        require(request(route + "?action=addimages&batch_receipt[]=1")[0] == 410,
+                "An invalid receipt did not show an expired batch.")
         require(request(route + "?action=addimages&num_newimages=11")[0] == 400,
                 "The direct creation form exceeded the supported batch size.")
         status, scoped, _ = request(form_route + "&cat_id=" + category)
@@ -4749,21 +4780,10 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 "Batch validation did not retain the draft or ran writes before validation.")
         posted |= fields(invalid)
         if database is not None:
-            key = hashlib.sha256(b"fresh_setup:4cms-review:fixture_images_temp").hexdigest()
-            with subprocess.Popen(["docker", "exec", "-i", database, "sh", "-ec",
-                                   'exec mariadb --unbuffered --skip-column-names -u "$MARIADB_USER" '
-                                   '--password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"'],
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as locker:
-                try:
-                    locker.stdin.write(f"SELECT GET_LOCK('{key}', 0);\n")
-                    locker.stdin.flush()
-                    require(locker.stdout.readline().strip() == "1", "The batch fixture could not hold the writer lock.")
-                    status, busy, _ = request(save_route, posted, uploads=uploads)
-                    require(status == 503 and fields(busy)["batch_ticket"] == posted["batch_ticket"]
-                            and name.replace("&", "&amp;") in busy and query("SELECT COUNT(*) " + rows) == "0",
-                            "A busy writer discarded the batch or made changes before acquiring its lock.")
-                finally:
-                    locker.stdin.close()
+            status, busy, _ = with_busy_writer(posted, uploads)
+            require(status == 503 and fields(busy)["batch_ticket"] == posted["batch_ticket"]
+                    and name.replace("&", "&amp;") in busy and query("SELECT COUNT(*) " + rows) == "0",
+                    "A busy writer discarded the batch or made changes before acquiring its lock.")
         query("DELIMITER //\n"
               "CREATE TRIGGER reject_batch_image AFTER INSERT ON fixture_images FOR EACH ROW "
               "BEGIN IF NEW.image_name = 'Batch evening' THEN "
@@ -4772,6 +4792,8 @@ def check_published_image_create(request, query, site, read_only, database=None)
         try:
             status, _, location = request(save_route, posted, uploads=uploads, header="location")
             require(status == 303, f"The partly rejected batch returned HTTP {status} instead of a receipt.")
+            require(urlsplit(location).fragment == "image-create-entry-1",
+                    "The partial receipt did not lead to the first pending image.")
         finally:
             query("DROP TRIGGER reject_batch_image;")
         receipt = follow(location)
@@ -4783,9 +4805,16 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 and 'name="cat_id" value="1851"' in body
                 and 'name="image_name_2"' not in body and query("SELECT COUNT(*) " + rows) == "1",
                 "The receipt did not separate the successful row from the safely rejected row.")
-        check_receipt_editor(body, 1, name)
-        require(request(receipt)[0] == 302 and request(save_route, posted, uploads=uploads)[0] == 409,
-                "A receipt or stale batch ticket could be reused.")
+        require(body.index('id="image-create-entry-1"') < body.index('id="image-create-results"')
+                and 'target="_blank" rel="noopener" aria-describedby="image-create-editor-hint"' in body
+                and html.escape(name) in body,
+                "The receipt did not put pending work before named, secondary result actions.")
+        returned = check_receipt_editor(body, 1, name, receipt)
+        require(fields(returned)["batch_ticket"] == retry["batch_ticket"]
+                and FormValue("batch_context", returned).value == retry["batch_context"]
+                and FormValue("image_name_1", returned).value == second
+                and request(save_route, posted, uploads=uploads)[0] == 409,
+                "Reading the receipt lost draft inputs or allowed an old submission to be reused.")
         require(query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
                       "JOIN fixture_images USING (image_id) WHERE cat_id=1851 AND word_text='batchtestingword';") == "1",
                 "A verified image was not indexed from its stored metadata.")
@@ -4795,19 +4824,40 @@ def check_published_image_create(request, query, site, read_only, database=None)
                     and (thumbs / "batch-image_2.png").read_bytes() == png
                     and not (media / second_source.name).exists() and not (thumbs / second_source.name).exists(),
                     "The local batch altered the original, mismatched paired filenames, or left files for a rejected row.")
-        retry |= {key[:-1] + "1": value for key, value in posted.items() if key.endswith("_2")}
+        retry |= fields(returned) | {key[:-1] + "1": value for key, value in posted.items() if key.endswith("_2")}
+        if database is not None:
+            edited = second + " during lock contention"
+            status, busy, _ = with_busy_writer(retry | {"image_name_1": edited}, retry_uploads)
+            _, reopened, _ = request(receipt)
+            require(status == 503 and fields(busy)["batch_ticket"] == retry["batch_ticket"]
+                    and FormValue("image_name_1", reopened).value == edited
+                    and query("SELECT COUNT(*) " + rows) == "1",
+                    "Lock contention lost the current draft or wrote a second image.")
+            retry |= fields(reopened)
         status, invalid, _ = request(save_route, retry | {"image_name_1": ""}, uploads=retry_uploads)
         require(status == 422 and 'id="create-image-row-1">Image 2</h2>' in invalid,
                 "Validation renumbered the remaining image.")
-        retry["batch_ticket"] = fields(invalid)["batch_ticket"]
+        current = fields(invalid)
+        _, reopened, _ = request(receipt)
+        require(fields(reopened)["batch_ticket"] == current["batch_ticket"]
+                and FormValue("batch_context", reopened).value == current["batch_context"]
+                and FormValue("image_name_1", reopened).value == "",
+                "Reopening the batch lost the latest validated form.")
+        require(request(save_route, retry, uploads=retry_uploads)[0] == 409,
+                "The form token from before validation could still write.")
+        retry |= fields(reopened)
         status, _, location = request(save_route, retry, uploads=retry_uploads, header="location")
-        require(status == 303, "The remaining row could not be saved as a new verified batch.")
-        _, body, _ = request(follow(location))
+        require(status == 303 and follow(location) == receipt and urlsplit(location).fragment == "image-create-results",
+                "The remaining row could not finish the same batch.")
+        _, body, _ = request(receipt)
         require("Image added" in body and '<strong>Image 2</strong>' in body and 'name="batch_ticket"' not in body and 'name="cat_id" value="1851"' in body
                 and query("SELECT CONCAT(user_id, ':', image_active, ':', image_allow_comments) "
                           + rows + " AND image_name='Batch evening';") == "-1:0:0",
                 "Retry did not preserve the owner and visibility choices.")
-        check_receipt_editor(body, 2, second)
+        require('<strong>Image 1</strong>' in body and html.escape(name) in body and html.escape(second) in body
+                and request(save_route, retry, uploads=retry_uploads)[0] == 409,
+                "The complete receipt lost the prior result or accepted a replay.")
+        check_receipt_editor(body, 2, second, receipt)
     finally:
         query("DELETE m FROM fixture_wordmatch m JOIN fixture_images i USING (image_id) WHERE i.cat_id=1851;"
               "DELETE FROM fixture_wordlist WHERE word_text='batchtestingword';"
@@ -7798,9 +7848,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         check_signout(request, query, admin_password)
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
-        # Only the four warnings from the deliberately oversized requests are expected.
+        # Only the five warnings from the deliberately oversized requests are expected.
         expected = rf"PHP Warning:\s+PHP Request Startup: POST Content-Length of {upload_limit + 1} bytes exceeds the limit of {upload_limit} bytes in Unknown on line 0"
-        logs, removed = re.subn(expected, "", logs, count=4)
+        logs, removed = re.subn(expected, "", logs, count=5)
         print(f"Expected oversized POST diagnostics matched: {removed}")
         diagnostics = ("PHP Fatal error", "PHP Warning", "PHP Notice", "PHP Deprecated")
         observed = sorted(kind for kind in diagnostics if kind in logs)

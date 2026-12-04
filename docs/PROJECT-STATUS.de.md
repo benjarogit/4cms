@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Fortsetzbarer Stapelbeleg · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen Teilbelege und abgeschlossene Belege, beide Editor-Rückziele, Eingabeprüfung und Ticketwechsel, belegte Schreibsperren sowie zu große Uploads. Chromium bei 918 Pixeln und Firefox bei 360 Pixeln prüfen den offenen Eintrag, den Editor im separaten Tab, den Entwurf im ursprünglichen Tab sowie Rückkehr und Neuladen. Firefox prüft den Ablauf ohne JavaScript. Nachweise unter `.local/evidence/batch-resume-final-*`.
+
 - Rückweg zum Stapelbeleg geprüft · Ein isolierter Browsertest auf PHP 8.5.13 und Revision `d0c1fab` zeigte nach dem Besuch des Editors unterschiedliches Verhalten von „Zurück“ in Chromium und Firefox. Nach Neuladen zeigten beide Browser einen neuen Stapel. Reihenfolge der Ergebnisse und ausdrücklicher Rückweg bleiben Gegenstand der gemeinsamen Durchsicht. Nachweis unter `.local/evidence/batch-return-browser-run3.log`.
 
 - Bearbeiten-Links im Stapelbeleg · Die Integrationsprüfung öffnet die benannten Bearbeiten-Links nach einem Teilerfolg und nach dem erneuten Speichern auf PHP 8.4.28, 8.5.13 und 8.6.0. Sie gleicht den zugänglichen Linknamen und den genauen geladenen Titel mit dem jeweiligen Stapeleintrag ab. Nachweise unter `.local/evidence/batch-receipt-link-*`.

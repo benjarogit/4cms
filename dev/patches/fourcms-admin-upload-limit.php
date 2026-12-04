@@ -44,6 +44,10 @@ function fourcmsAdminImageUploadLimitPage(string $action): never
         $hint .= ' ' . $batchHint;
         $query = ['action' => 'addimages', 'num_newimages' => fourcmsAdminImageUploadLimitValue('retry_count', 10),
             'cat_id' => fourcmsAdminImageUploadLimitValue('retry_category', 4294967295)];
+        $context = $_GET['batch_context'] ?? null;
+        if (is_string($context) && preg_match('/\A[a-f0-9]{32}\z/', $context)) {
+            $query = ['action' => 'addimages', 'batch_receipt' => $context];
+        }
         $label = $retry;
     } else {
         $id = fourcmsAdminImageUploadLimitValue('retry_image', 4294967295);

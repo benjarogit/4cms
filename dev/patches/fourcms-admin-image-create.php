@@ -149,14 +149,11 @@ function fourcmsImageCreateInsert(array $fields, array $uploads): array
     }
 }
 
-function fourcmsImageCreateRedirect(?string $receipt = null): never
+function fourcmsImageCreateRedirect(string $receipt, bool $hasOpenImages): never
 {
     global $site_sess;
-    $route = 'images.php?action=addimages';
-    if ($receipt !== null) {
-        $route .= '&batch_receipt=' . $receipt;
-    }
-    header('Location: ' . $site_sess->url($route, '&'), true, $receipt === null ? 302 : 303);
+    $route = fourcmsImageCreateReceiptRoute($receipt);
+    header('Location: ' . $site_sess->url($route, '&') . ($hasOpenImages ? '#image-create-entry-1' : '#image-create-results'), true, 303);
     exit;
 }
 
@@ -173,15 +170,23 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
     if (!is_string($count) || preg_match('/\A(?:[1-9]|10)\z/', $count) !== 1) {
         fourcmsReviewFail('bad_request', 400);
     }
-    $ticket = $input['batch_ticket'] ?? null;
+    $ticket = $writing ? ($input['batch_ticket'] ?? null) : null;
     $session = $site_sess->get_session_var('fourcms_image_create');
     $batches = is_array($session) ? $session : [];
-    $receipt = $input['batch_receipt'] ?? null;
+    $receipt = $input[$writing ? 'batch_context' : 'batch_receipt'] ?? null;
+    $batchKey = $receipt ?? $ticket;
+    $batch = is_string($batchKey) ? ($batches[$batchKey] ?? []) : [];
+    $owned = $batch !== [] && $batch['expires'] >= time() && $batch['owner'] === (int) $user_info['user_id'];
+    $hasReceipt = $owned && isset($batch['receipt']);
     $errors = $results = [];
 
-    if ($writing && (!is_string($ticket) || !isset($batches[$ticket]['count']) || $batches[$ticket]['count'] !== (int) $count
-        || $batches[$ticket]['expires'] < time() || $batches[$ticket]['owner'] !== (int) $user_info['user_id'])) {
+    if ($writing && (!is_string($ticket) || !$owned || ($batch['count'] ?? null) !== (int) $count
+        || ($receipt !== null ? !$hasReceipt || ($batch['ticket'] ?? null) !== $ticket : $hasReceipt))) {
         http_response_code(409);
+        fourcmsImageCreateRender([], [], [], [], [0 => ['general' => $copy['expired']]]);
+    }
+    if (!$writing && $receipt !== null && !$hasReceipt) {
+        http_response_code(410);
         fourcmsImageCreateRender([], [], [], [], [0 => ['general' => $copy['expired']]]);
     }
 
@@ -194,7 +199,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
         fourcmsImageCreateRender([], [], [], [], [0 => ['general' => $copy['unavailable']]]);
     }
 
-    $destination = $writing ? ($batches[$ticket]['destination'] ?? null) : null;
+    $destination = $writing || $hasReceipt ? ($batch['destination'] ?? null) : null;
     if (!$writing && $receipt === null && array_key_exists('cat_id', $input)) {
         $category = is_string($input['cat_id'])
             ? filter_var($input['cat_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
@@ -214,17 +219,13 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
         $defaults[$field] = $definition[1] === 'radio' ? '1' : '';
     }
     $rows = array_fill(1, (int) $count, $defaults);
-    $positions = $writing ? ($batches[$ticket]['positions'] ?? []) : [];
-
-    if (!$writing && $receipt !== null) {
-        if (!is_string($receipt) || !isset($batches[$receipt]['receipt'])
-            || $batches[$receipt]['expires'] < time() || $batches[$receipt]['owner'] !== (int) $user_info['user_id']) {
-            fourcmsImageCreateRedirect();
+    $positions = $writing || $hasReceipt ? ($batch['positions'] ?? []) : [];
+    if ($hasReceipt) {
+        $results = $batch['receipt'][2];
+        if (!$writing) {
+            [$rows, $errors] = $batch['receipt'];
+            $ticket = $batch['ticket'] ?? '';
         }
-        [$rows, $errors, $results] = $batches[$receipt]['receipt'];
-        $destination = $batches[$receipt]['destination'] ?? null;
-        $positions = $batches[$receipt]['positions'] ?? [];
-        unset($batches[$receipt]);
     }
     if ($destination !== null && !isset($categories[$destination])) {
         $destination = null;
@@ -235,12 +236,17 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
         if ($errors === []) {
             $lock = fourcmsCategoryWriteLock();
             if ($lock === null) {
+                $errors[0] = ['general' => fourcmsReviewLabels()['busy']];
+                if ($receipt !== null) {
+                    $batches[$receipt]['receipt'] = [$rows, $errors, $results];
+                    $site_sess->set_session_var('fourcms_image_create', $batches);
+                }
                 http_response_code(503);
                 fourcmsImageCreateRender($rows, $categories, $owners, $additional,
-                    [0 => ['general' => fourcmsReviewLabels()['busy']]], [], $ticket, $destination, $positions);
+                    $errors, $results, $ticket, $destination, $positions, $receipt);
             }
-            // The native PHP session lock serializes submissions of the same ticket.
-            unset($batches[$ticket]);
+            // Invalidate the current form under the session lock before writing any image.
+            unset($batches[$batchKey]);
             $site_sess->set_session_var('fourcms_image_create', $batches);
             try {
                 fourcmsReviewQuery('LOCK TABLES ' . CATEGORIES_TABLE . ' READ, ' . USERS_TABLE . ' READ, '
@@ -278,7 +284,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
                             default => $copy['attention'],
                         };
                         $position = $positions[$number - 1] ?? $number;
-                        $results[$position] = ['id' => $id, 'message' => $message];
+                        $results[$position] = ['id' => $id, 'message' => $message, 'title' => $image['image_name']];
                         unset($rows[$number]);
                     }
                 } finally {
@@ -301,19 +307,28 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
             if (isset($errors[0])) {
                 $retryErrors[0] = $errors[0];
             }
-            $receipt = bin2hex(random_bytes(16));
+            $receipt ??= bin2hex(random_bytes(16));
+            ksort($results);
             $batches[$receipt] = ['owner' => (int) $user_info['user_id'], 'expires' => time() + 1800,
+                'count' => count($retryRows), 'ticket' => $retryRows !== [] ? bin2hex(random_bytes(16)) : null,
                 'receipt' => [$retryRows, $retryErrors, $results], 'destination' => $destination, 'positions' => $retryPositions];
             $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
-            fourcmsImageCreateRedirect($receipt);
+            fourcmsImageCreateRedirect($receipt, $retryRows !== []);
         }
-        unset($batches[$ticket]);
+        unset($batches[$batchKey]);
         http_response_code(422);
     }
 
-    $ticket = bin2hex(random_bytes(16));
-    $batches[$ticket] = ['count' => count($rows), 'expires' => time() + 1800,
-        'owner' => (int) $user_info['user_id'], 'destination' => $destination, 'positions' => $positions];
-    $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
-    fourcmsImageCreateRender($rows, $categories, $owners, $additional, $errors, $results, $ticket, $destination, $positions);
+    if (!$hasReceipt || $writing || ($rows !== [] && $ticket === '')) {
+        $ticket = bin2hex(random_bytes(16));
+        $batch = ['count' => count($rows), 'expires' => time() + 1800,
+            'owner' => (int) $user_info['user_id'], 'destination' => $destination, 'positions' => $positions];
+        if ($receipt !== null) {
+            $batch['ticket'] = $ticket;
+            $batch['receipt'] = [$rows, $errors, $results];
+        }
+        $batches[$receipt ?? $ticket] = $batch;
+        $site_sess->set_session_var('fourcms_image_create', array_slice($batches, -6, null, true));
+    }
+    fourcmsImageCreateRender($rows, $categories, $owners, $additional, $errors, $results, $ticket, $destination, $positions, $receipt);
 }

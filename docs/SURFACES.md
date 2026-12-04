@@ -150,6 +150,8 @@ The batch opens at the visible entry count. Tabs retain draft fields and files d
 
 **Returning from the editor after a partial save.** The Cancel link in the saved image editor leads to the image list. In an isolated browser test, Chromium restored the pending entry and its edited title using Back. Firefox returned to a fresh batch. Reloading produced a fresh batch in both browsers. Priority for joint review is an explicit return to the same batch. Decide whether to lead with the next pending entry or the full result. The prior CrozzTube Reports review supports actions on each record. The prior WoltLab editor review supports showing the record name and an explicit way back. The equivalent partial-save state in either reference ACP remains unverified.
 
+**Owner decision · pending images first.** After a partial save, 4cms opens the first pending entry and puts the result list below its form. Saved images keep their title and original number. While entries remain, their editors open in a separate tab with an explicit return to the same batch. Completed receipts open at the results. The browser-history findings above describe the previous revision. The equivalent partial-save state of both reference ACPs remains open for comparison.
+
 **Category visibility and direct upload handoff**
 
 The category tree shows the effective visibility derived from the same rules as the gallery. It marks restrictions inherited from an ancestor and displays the image count as a link to the filtered image list. Pending review remains a separate count. Visibility labels apply to the category itself. Compact counts share a minimum width, and the category notes use a native disclosure with a recognizable information icon.
