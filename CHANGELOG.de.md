@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bild, Bilddaten und Diskussion auf der Detailseite
+
+`0773145`
+
+Auf breiten Bildschirmen stehen Bild und Informationen nebeneinander. Wer das Bild eingestellt hat und wann, steht vor Beschreibung und Schlagwörtern. Auf schmalen Geräten folgen die Daten unter dem Bild und seinen Aktionen. Hochformat, Querformat und quadratische Bilder bleiben vollständig sichtbar. Breite Tabellen in Beschreibungen lassen sich innerhalb des Feldes scrollen.
+
+Wenn Kommentare sichtbar sind, führt ihre Anzahl am Titel direkt zur Diskussion und setzt den Tastaturfokus dorthin. Das funktioniert ohne JavaScript. Bei fehlendem Leserecht entfällt der Link. In der Zufallsempfehlung folgt die Tab-Reihenfolge der sichtbaren Reihenfolge.
+
+Das Update ändert die Detailvorlage und das Galerie-Stylesheet im Set `default_960px`. Eigene Änderungen an beiden Dateien vorher sichern und abgleichen. Datenbank, Originalmedien und Berechtigungen bleiben unverändert.
+
+Chromium und Firefox prüften 60 Kombinationen aus Bildformat, Breite und Farbschema ohne JavaScript. Hinzu kamen Tastaturtests sowie Chromium-Prüfungen für Nachbarbilder, lange Kommentare und breite Beschreibungen. Die isolierten HTTP-Tests unter PHP 8.4.28, 8.5.13 und 8.6.0 prüften unter anderem gesperrte Diskussionen. Safari und Screenreader wurden für diesen Schritt nicht geprüft.
+
 ### Mehr Platz für Bilder in kleinen Kategorien
 
 `b284c15`

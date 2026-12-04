@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+View artwork alongside its details and jump to the discussion · `0773145` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/detail-run2-{84,85,86}.txt`, `detail-{live,tab,nav,cli,distribution}.txt`
+
+Run `node dev/tests/gallery-navigation.mjs --discussion` on the expanded local demo. Image 13 has two comments. Image 20 is portrait. Independent review found backwards keyboard traversal in the suggestion. Chromium and Firefox passed the keyboard check after correction. Safari and screen readers remain open.
+
 Give artwork more space in small categories · `b284c15` · Chromium / Firefox · `.local/evidence/albums-{layout,live,cli,distribution}.txt`
 
 Run `python3 -B dev/tests/category_layout.py` against the shipped CSS. Demo category 3 has children and category 10 has one image on page 2. Only CSS changed at runtime. The PHP matrix was not repeated for this step.

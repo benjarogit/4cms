@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bild, Bilddaten und Diskussion auf der Detailseite · `0773145` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/detail-run2-{84,85,86}.txt`, `detail-{live,tab,nav,cli,distribution}.txt`
+
 - Mehr Platz für Bilder in kleinen Kategorien · `b284c15` · Chromium / Firefox · `.local/evidence/albums-{layout,live,cli,distribution}.txt`
 
 - Vorlagen finden und Änderungen vor dem Speichern prüfen · `7095a90` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/templates-{rw,ro}{84,85,86}-3.txt`, `templates-{text,browser,cross,gtk,inventory,cli,distribution}.txt`

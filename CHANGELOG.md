@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### View artwork alongside its details and jump to the discussion
+
+`0773145`
+
+Wide screens place the image beside its information. Uploader and date precede the description and keywords. Narrow screens show the information after the viewer and its actions. Portrait, landscape and square images remain uncropped. Wide tables in descriptions scroll within their field.
+
+When comments are visible, their count beside the title links directly to the discussion and moves keyboard focus there without JavaScript. Visitors without read permission see no shortcut. The random suggestion follows visual order when tabbing.
+
+The update changes the detail template and gallery stylesheet in `default_960px`. Back up and reconcile local edits to both files. Database, original media and permissions are unchanged.
+
+Chromium and Firefox exercised 60 combinations of image shape, width and palette without JavaScript. Additional checks covered keyboard traversal and, in Chromium, adjacent images, long comments and wide descriptions. Isolated HTTP tests on PHP 8.4.28, 8.5.13 and 8.6.0 included restricted discussions. Safari and screen readers were not tested in this pass.
+
 ### Give artwork more space in small categories
 
 `b284c15`

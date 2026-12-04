@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bild, Bilddaten und Diskussion auf der Detailseite · `0773145` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/detail-run2-{84,85,86}.txt`, `detail-{live,tab,nav,cli,distribution}.txt`
+
+Mit `node dev/tests/gallery-navigation.mjs --discussion` die erweiterte lokale Demo prüfen. Bild 13 enthält zwei Kommentare. Bild 20 zeigt das Hochformat. Die unabhängige Prüfung fand einen Rücksprung beim Tabben in der Empfehlung. Nach der Korrektur bestanden Chromium und Firefox den Tastaturtest. Safari und Screenreader bleiben offen.
+
 Mehr Platz für Bilder in kleinen Kategorien · `b284c15` · Chromium / Firefox · `.local/evidence/albums-{layout,live,cli,distribution}.txt`
 
 Mit `python3 -B dev/tests/category_layout.py` das ausgelieferte CSS prüfen. Die Demo zeigt unter Kategorie 3 Unterkategorien und unter Kategorie 10 auf Seite 2 ein Einzelbild. Nur CSS geändert. Die PHP-Matrix wurde für diesen Schritt nicht wiederholt.

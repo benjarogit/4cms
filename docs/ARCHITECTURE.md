@@ -38,7 +38,9 @@ Preserve the complete feature set and existing data. Modernize information archi
 
 Use the owner’s CrozzTube design as a visual reference for color, typography and spacing. Adapt those choices independently to a media-first public gallery and to an administration area for frequent editing and review. Use WoltLab as an additional reference for the organization of administration workflows. Evaluate any asset proposed for reuse against the distribution file list and its own licence.
 
-Use the [AnkerGames start page](https://ankergames.net/) as a reference for the public home page’s content order. 4cms leads with a visible gallery image, then discovery, the image grid and categories. CrozzTube remains the reference for the visual language across the public gallery and administration.
+[AnkerGames](https://ankergames.net/) is the structural reference for the entire public frontend. The home page leads from featured artwork to collections and categories. Listings, search and nested categories should support discovery and comparison. Detail pages prioritize the work, its information and permitted actions. Implement these patterns with original gallery components.
+
+CrozzTube guides the visual language of both surfaces. The ACP takes its structure from WoltLab administration and the CrozzTube backend, with dedicated administrative navigation. Both surfaces support System, Light and Dark.
 
 ## Prioritized delivery
 
