@@ -27,6 +27,7 @@ function fourcmsReviewEditForm(string $action): never
 
     $id = (int) $row['image_id'];
     $label = fourcmsReviewLabels();
+    $dateInvalid = $outcome === 'invalid_date';
     $escape = 'fourcmsAdminEscape';
     $prefill = static function (string $field, ?string $initial = null) use ($posted, $row, $fourcmsReviewPost): string {
         if ($posted && is_string($fourcmsReviewPost[$field] ?? null)) {
@@ -47,7 +48,7 @@ function fourcmsReviewEditForm(string $action): never
     <a class="btn btn-outline-secondary" href="<?= fourcmsQueueHref('validateimages.php?action=validateimages') ?>"><?= $escape($lang['nav_images_validate']) ?></a>
     <h2 class="mb-0"><?= $escape($row['image_name']) ?></h2>
     <?php if ($outcome !== null): ?>
-        <p class="alert alert-danger mb-0" role="alert"><?= $escape($label[$outcome]) ?></p>
+        <p class="alert alert-danger mb-0" role="alert"><?= $escape($label[$dateInvalid ? 'bad_request' : $outcome]) ?></p>
     <?php endif; ?>
     <form method="post" enctype="multipart/form-data" action="<?= fourcmsQueueHref('validateimages.php?action=updateimage') ?>" class="fourcms-queue-edit-form">
         <?php fourcmsReviewToken(); ?>
@@ -91,11 +92,17 @@ function fourcmsReviewEditForm(string $action): never
                         </select>
                     </label>
                 </div>
-                <label>
-                    <span class="form-label"><?= $escape($lang['field_date']) ?></span>
-                    <input class="form-control" name="image_date" value="<?= $escape($prefill('image_date', date('Y-m-d H:i:s', (int) $row['image_date']))) ?>" aria-describedby="queue-editor-date-format">
-                    <small class="form-hint" id="queue-editor-date-format">YYYY-MM-DD HH:MM:SS · <?= $escape(strip_tags($lang['date_desc'])) ?></small>
-                </label>
+                <div>
+                    <label class="form-label" for="queue-editor-date"><?= $escape($lang['field_date']) ?></label>
+                    <input class="form-control<?= $dateInvalid ? ' is-invalid' : '' ?>" id="queue-editor-date" name="image_date"
+                        value="<?= $escape($prefill('image_date', date('Y-m-d H:i:s', (int) $row['image_date']))) ?>"
+                        aria-describedby="queue-editor-date-format<?= $dateInvalid ? ' queue-editor-date-error' : '' ?>"
+                        <?= $dateInvalid ? 'aria-invalid="true"' : '' ?>>
+                    <small class="form-hint" id="queue-editor-date-format">YYYY-MM-DD HH:MM:SS · <?= $escape($label['date_hint']) ?></small>
+                    <?php if ($dateInvalid): ?>
+                        <div class="invalid-feedback" id="queue-editor-date-error"><?= $escape($label['invalid_date']) ?></div>
+                    <?php endif; ?>
+                </div>
                 <?php foreach (($additional_image_fields ?? []) as $field => $definition): ?>
                     <?php if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $field) || !array_key_exists($field, $row)) continue; ?>
                     <label>

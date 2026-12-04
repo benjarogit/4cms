@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Pending image date validation · PHP 8.4.28, 8.5.13 and 8.6.0 checked retention of the first occurrence of the repeated Berlin hour, invalid calendar and out-of-range dates, the skipped hour and a valid leap day. Chromium and Firefox checked field feedback in German, English and Spanish. Evidence in `.local/evidence/pending-date-*`.
+
 - Keyword entry in five media forms · Chromium and Firefox verified adding, removing and pasting keywords by keyboard, retaining phrases and existing form values, and the script-free textarea at widths from 320 to 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verified comma-separated phrases in the index after direct uploads and edits to a member’s own images. Evidence in `.local/evidence/keyword-input-*`. Screen readers and physical touch devices remain open.
 
 - 4cms footer identity · Chromium and Firefox checked the localized development label and Sunny C.’s copyright in the gallery and ACP from 320 to 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verified both credits, signed-in and guest ACP, and the untouched credit in classic templates. Evidence in `.local/evidence/footer-identity-{chromium,firefox}-run2.log` and `footer-identity-php{84,85,86}-run2.log`.

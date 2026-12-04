@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Date validation for pending images
+
+Saving pending image metadata preserves the original timestamp when its displayed date and time are unchanged, including the repeated hour at the end of daylight saving time. An invalid date, a skipped local time or a date outside the database range is flagged next to the field. The form retains the submitted date and other text fields. The localized hint explains that an empty date uses the current time. Update the pending editor and its save handler together. No database changes are required.
+
 ### Keyword chips for media forms
 
 In the ACP, published-image editing, pending-image editing and each entry in batch creation use the same keyword input as gallery upload and own-image editing. Enter or a comma adds a removable chip. Pasted comma- or line-separated lists become individual keywords. Spaces stay inside phrases, and saving includes text still in the entry field. Without JavaScript, the comma-separated textarea remains available.

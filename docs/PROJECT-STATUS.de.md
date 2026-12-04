@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Datumsprüfung für wartende Bilder · PHP 8.4.28, 8.5.13 und 8.6.0 prüften den Erhalt des ersten Zeitpunkts der wiederholten Stunde in der Zeitzone Europe/Berlin, ungültige Kalendertage und Werte außerhalb des Datenbankbereichs, die übersprungene Stunde und einen gültigen Schalttag. Chromium und Firefox prüften die Rückmeldung am Feld auf Deutsch, Englisch und Spanisch. Nachweise in `.local/evidence/pending-date-*`.
+
 - Stichworteingabe in fünf Medienformularen · Chromium und Firefox prüften das Hinzufügen, Entfernen und Einfügen per Tastatur, den Erhalt von Mehrwortbegriffen und bisherigen Formularwerten sowie das Textfeld ohne Skripte von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften kommaseparierte Mehrwortbegriffe im Suchindex nach direkten Uploads und Änderungen an eigenen Bildern. Nachweise in `.local/evidence/keyword-input-*`. Screenreader und echte Touchgeräte bleiben offen.
 
 - 4cms-Produktangaben im Footer · Chromium und Firefox prüften die übersetzte Entwicklungskennzeichnung und das Copyright für Sunny C. in Galerie und ACP von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften beide Hinweise, das ACP mit und ohne Anmeldung sowie den ursprünglichen Hinweis klassischer Vorlagen. Nachweise in `.local/evidence/footer-identity-{chromium,firefox}-run2.log` und `footer-identity-php{84,85,86}-run2.log`.

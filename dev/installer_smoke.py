@@ -2346,6 +2346,22 @@ def check_image_review(request, query, site, read_only):
         require(csrf, "The editing form did not contain a session token.")
         return request(queue, edit | {"__csrf": csrf} | (extra or {}), uploads=uploads)
 
+    repeated_hour = "2024-10-27 02:30:00"
+    query("UPDATE fixture_images_temp SET image_date=1729989000 WHERE image_id=711;")
+    require(FormValue("image_date", request(editor)[1]).value == repeated_hour
+            and submit_edit({"image_date": repeated_hour})[0] == 302
+            and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1729989000",
+            "Editing pending metadata changed the original instant during the repeated local hour.")
+    for invalid_date in ("2024-02-31 13:15:00", "2024-03-31 02:30:00", "2120-01-01 01:00:00"):
+        status, response, _ = submit_edit({"image_date": invalid_date, "image_description": "Keep the review draft"})
+        require(status == 422 and 'aria-invalid="true"' in response and 'id="queue-editor-date-error"' in response
+                and FormValue("image_date", response).value == invalid_date and "Keep the review draft" in response
+                and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1729989000",
+                "The pending editor did not flag an invalid date, retain the draft or preserve the stored instant.")
+    require(submit_edit({"image_date": "2024-02-29 13:15:00"})[0] == 302
+            and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1709208900",
+            "The pending editor did not save a valid leap-day timestamp in the configured time zone.")
+
     edited_name = "Queue alpha 'one' \"two\" \\three"
     edited_description = "Description 'four' \"five\" \\six"
     expected_hex = "\t".join(value.encode().hex().upper() for value in (edited_name, edited_description))

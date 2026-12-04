@@ -20,6 +20,8 @@ function fourcmsReviewLabels(): array
             'attention' => 'Änderung konnte nicht vollständig bestätigt werden. Bitte Datenbank und Dateien vor einem neuen Versuch prüfen.',
             'cleanup' => 'Entscheidung gespeichert. Die Dateibereinigung oder der Suchindex braucht eine Prüfung.',
             'bad_request' => 'Die übermittelten Daten sind ungültig.', 'busy' => 'Die Bildfreischaltung ist gerade belegt. Bitte erneut versuchen.',
+            'invalid_date' => 'Gib ein gültiges Datum mit Uhrzeit im angegebenen Format ein.',
+            'date_hint' => 'Leer lassen, um das aktuelle Datum und die aktuelle Uhrzeit zu verwenden.',
             'post' => 'Diese Aktion erfordert das Freischaltungsformular.', 'csrf' => 'Die Sitzung konnte nicht bestätigt werden. Bitte das Formular erneut öffnen.',
         ],
         'es' => [
@@ -32,6 +34,8 @@ function fourcmsReviewLabels(): array
             'attention' => 'No se pudo confirmar el cambio completo. Revisa la base de datos y los archivos antes de reintentar.',
             'cleanup' => 'Decisión guardada. Comprueba la limpieza de archivos o el índice de búsqueda.',
             'bad_request' => 'Los datos enviados no son válidos.', 'busy' => 'La revisión está ocupada. Inténtalo de nuevo.',
+            'invalid_date' => 'Introduce una fecha y hora válidas con el formato indicado.',
+            'date_hint' => 'Déjalo en blanco para usar la fecha y hora actuales.',
             'post' => 'Esta acción requiere el formulario de revisión.', 'csrf' => 'No se pudo verificar la sesión. Abre de nuevo el formulario.',
         ],
         default => [
@@ -44,6 +48,8 @@ function fourcmsReviewLabels(): array
             'attention' => 'The change could not be fully confirmed. Check the database and files before retrying.',
             'cleanup' => 'Decision saved. File cleanup or the search index needs checking.',
             'bad_request' => 'The submitted data is invalid.', 'busy' => 'Image review is busy. Please try again.',
+            'invalid_date' => 'Enter a valid date and time in the format shown.',
+            'date_hint' => 'Leave blank to use the current date and time.',
             'post' => 'This action requires the review form.', 'csrf' => 'The session could not be verified. Open the form again.',
         ],
     };
@@ -461,14 +467,37 @@ function fourcmsReviewReplacement(string $field, string $root, string $column, b
     return fourcmsReviewPlaceFile($file['tmp_name'], $root, $name, IMAGES_TEMP_TABLE, $column, null, $created);
 }
 
+function fourcmsReviewEditorTimestamp(string $date, int $stored): ?int
+{
+    $format = 'Y-m-d H:i:s';
+    if ($date === '') {
+        return time();
+    }
+    if ($date === date($format, $stored)) {
+        // The same local time can represent two instants when daylight saving time ends.
+        return $stored;
+    }
+    if (!preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\z/', $date)) {
+        return null;
+    }
+    $time = DateTimeImmutable::createFromFormat('!' . $format, $date);
+    if (!$time || $time->format($format) !== $date) {
+        return null;
+    }
+    $timestamp = $time->getTimestamp();
+    return $timestamp >= 0 && $timestamp <= 4294967295 ? $timestamp : null;
+}
+
 function fourcmsReviewSaveEditor(array $row): string
 {
     global $site_db, $additional_image_fields, $user_info, $fourcmsReviewPost;
     $name = trim($fourcmsReviewPost['image_name']);
-    $date = trim($fourcmsReviewPost['image_date']);
-    $time = $date === '' ? null : DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $date);
-    if ($name === '' || ($date !== '' && ($time === false || $time->format('Y-m-d H:i:s') !== $date))) {
+    if ($name === '') {
         return 'bad_request';
+    }
+    $timestamp = fourcmsReviewEditorTimestamp(trim($fourcmsReviewPost['image_date'], " \t\r\n"), (int) $row['image_date']);
+    if ($timestamp === null) {
+        return 'invalid_date';
     }
     $download = trim($fourcmsReviewPost['image_download_url']);
     if ($download !== '' && $download !== $row['image_download_url']) {
@@ -486,7 +515,7 @@ function fourcmsReviewSaveEditor(array $row): string
         'image_name' => $name, 'image_description' => trim($fourcmsReviewPost['image_description']),
         'image_keywords' => implode(',', array_unique(array_filter(array_map('trim', preg_split('/[,\r\n]+/', $fourcmsReviewPost['image_keywords'])), 'strlen'))),
         'cat_id' => (int) $fourcmsReviewPost['cat_id'], 'user_id' => (int) $fourcmsReviewPost['user_id'] ?: (int) $user_info['user_id'],
-        'image_date' => $time?->getTimestamp() ?? time(), 'image_download_url' => $download,
+        'image_date' => $timestamp, 'image_download_url' => $download,
         'image_media_file' => $row['image_media_file'], 'image_thumb_file' => $row['image_thumb_file'],
     ];
     foreach (($additional_image_fields ?? []) as $column => $definition) {

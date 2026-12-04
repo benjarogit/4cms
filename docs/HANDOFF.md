@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Date validation for pending images
+
+The open editor uses the configured PHP time zone. Saving an unchanged local date keeps the stored instant. The server validates changed dates before writing any file or metadata. Invalid values get a localized message associated with the date field, and other text fields retain their drafts. A blank date continues to use the current time.
+
+Evidence · `.local/evidence/pending-date-php{84,85,86}.log` and `pending-date-browser-final.log`. The broader date-picker design is still a discussion item.
+
 Keyword chips for media forms
 
 The two shared browser assets are loaded only in the five metadata forms. The enhanced input sends the existing named textarea, preserves the original form value when the keyword list is unchanged and includes any unsaved draft at submission time. Enter, commas and pasted line breaks separate keywords. Search filters remain text fields with their existing matching rules.

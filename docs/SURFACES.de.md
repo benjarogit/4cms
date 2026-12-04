@@ -72,6 +72,10 @@ Für Medienlisten eignet sich WoltLabs Wechsel zwischen Liste und Raster. In der
 
 Die zuvor betrachtete Medienseite im WoltLab-ACP trennt Upload und Übersicht. Im CrozzTube-ACP bleiben die Aktionen beim jeweiligen Datensatz. 4cms nutzt die einzeln entfernbaren Einträge in den Metadatenformularen von Galerie und ACP. Suchfelder behalten ihre eigene Suchlogik. Ein direkter Vergleich der Stichworteingabe in den ACP-Referenzen und in entsprechenden öffentlichen Upload-Ansichten steht noch aus. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar.
 
+**Wartende Bilder · Rückmeldung zur Datumseingabe**
+
+Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen Feld. Der Server erhält ein unverändertes lokales Datum auch dann, wenn die Uhr eine Stunde wiederholt. Die Korrektur nutzt die bestehende Tabler-Formularrückmeldung. Der direkte Vergleich mit der Datumseingabe im WoltLab-ACP und CrozzTube-ACP steht aus. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar.
+
 **Eigene Bilder bearbeiten und löschen**
 
 Der öffentliche WoltLab Plugin-Store zeigt Titel und Datei-Informationen als getrennte Orientierungspunkte. Die Galerie verwendet diese Hierarchie auch in Beitragshandlungen, bei denen Nutzer prüfen müssen, welches Bild betroffen ist. Vor der Bestätigung stehen Vorschau und eindeutige Textangaben zusammen. Der bestehenden Löschprüfung gehen die Informationen über den Beitrag und die Folgen voraus.

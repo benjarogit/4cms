@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Datumsprüfung für wartende Bilder
+
+Der Editor nutzt die konfigurierte PHP-Zeitzone. Bleibt das Datum unverändert, wird der ursprüngliche Zeitpunkt gespeichert. Der Server prüft geänderte Datumswerte vor jedem Schreibzugriff auf Dateien oder Metadaten. Bei ungültigen Werten wird der übersetzte Fehlerhinweis dem Datumsfeld zugeordnet. Andere Texteingaben bleiben im Formular. Ein leeres Datum verwendet weiterhin die aktuelle Zeit.
+
+Nachweise · `.local/evidence/pending-date-php{84,85,86}.log` und `pending-date-browser-final.log`. Die Gestaltung einer übergreifenden Datumsauswahl bleibt ein Gesprächspunkt.
+
 Einzeln entfernbare Stichwörter in Medienformularen
 
 Die beiden gemeinsamen Browser-Dateien laden nur in den fünf Metadatenformularen. Die erweiterte Eingabe sendet weiter das bisherige benannte Textfeld. Bei unveränderter Stichwortliste erhält sie den ursprünglichen Formularwert und übergibt beim Speichern auch einen offenen Eintrag. Enter, Kommas und eingefügte Zeilenumbrüche trennen Stichwörter. Suchfilter bleiben Textfelder mit ihrer bisherigen Suchlogik.

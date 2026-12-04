@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Datumsprüfung für wartende Bilder
+
+Beim Speichern der Metadaten bleibt der ursprüngliche Zeitstempel erhalten, wenn das angezeigte Datum und die Uhrzeit unverändert sind. Das gilt auch für die doppelte Stunde am Ende der Sommerzeit. Ein ungültiges Datum, eine übersprungene Ortszeit oder ein Datum außerhalb des Datenbankbereichs wird direkt am Feld markiert. Das Formular behält das eingegebene Datum und die übrigen Texteingaben. Der übersetzte Hinweis erklärt, dass ein leeres Datum die aktuelle Zeit verwendet. Editor und Speicherlogik werden zusammen aktualisiert. Die Datenbank braucht keine Änderung.
+
 ### Einzeln entfernbare Stichwörter in Medienformularen
 
 Die Bearbeitung veröffentlichter und wartender Bilder, jeder Eintrag in der Stapelanlage, der Galerie-Upload und die Bearbeitung eigener Bilder nutzen dieselbe Stichworteingabe. Enter oder Komma fügt ein einzeln entfernbares Stichwort hinzu. Eingefügte Listen werden an Kommas und Zeilenumbrüchen getrennt. Leerzeichen bleiben innerhalb eines Begriffs erhalten. Beim Speichern wird auch ein noch offener Eintrag übernommen. Ohne JavaScript bleibt das kommaseparierte Textfeld verfügbar.

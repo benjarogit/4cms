@@ -72,6 +72,10 @@ WoltLab's list and grid switching fits media lists. In 4cms image administration
 
 The previously inspected WoltLab ACP Media page separates upload and browsing. The CrozzTube ACP Content view keeps record actions with each item. The 4cms editor uses a removable list only for stored media metadata, in both the ACP and gallery forms. Searches keep their own text semantics. A direct keyword-entry comparison with the ACP references and equivalent public upload screens remains open. The WoltLab tab was unavailable for this check.
 
+**Pending image editor · date feedback**
+
+The date keeps its typed format and shows validation beside the affected field. The server preserves an unchanged local date even when the clock repeats an hour. This correction uses the existing Tabler form feedback. A direct date-control comparison with WoltLab ACP and CrozzTube ACP remains open. The WoltLab tab was unavailable for this check.
+
 **Editing and deleting gallery contributions**
 
 The public WoltLab Plugin Store gives the title and file information distinct places. The gallery applies this hierarchy to contributor actions where people need to verify the targeted image. The preview and identifying text sit together. Record details and consequences precede the deletion confirmation.
