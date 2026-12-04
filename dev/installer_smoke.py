@@ -28,9 +28,20 @@ def execute(args, data=None, env=None):
     return subprocess.run(args, input=data, env=env, text=True, capture_output=True, check=True).stdout
 
 
+def stop_fixture(container_id):
+    execute(["docker", "stop", "--time", "2", container_id])
+    # Docker may acknowledge stop while --rm still holds the image and mounts.
+    # Wait only for this fixture. A daemon error must not count as removal.
+    deadline = time.monotonic() + 30
+    while execute(["docker", "ps", "-aq", "--filter", f"id={container_id}"]).strip():
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Docker did not remove fixture {container_id} after stopping it")
+        time.sleep(0.2)
+
+
 def container(stack, *args, env=None):
     container_id = execute(["docker", "run", "--pull=never", "--rm", "-d", *args], env=env).strip()
-    stack.callback(execute, ["docker", "stop", "--time", "2", container_id])
+    stack.callback(stop_fixture, container_id)
     return container_id
 
 
