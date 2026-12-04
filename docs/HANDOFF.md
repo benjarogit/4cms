@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ratings in shared media previews
+
+Rated media display their average on the thumbnail in home shelves, albums, search results and Lightbox. The compact view uses a smaller badge beside the existing New indicator. Spotlight previews show the average in the caption. The star is decorative and the rating has a localized accessible label. An average is shown once at least one vote exists. The detail page provides the vote count, and rankings use their selected metric.
+
+Chromium and Firefox checked grid, compact and large previews on home and album pages, narrow screens and the view without scripts. HTTP fixtures verify the correct rated image in the home shelves, album, search and Lightbox and distinguish unrated records. After backup, update the shared gallery context, thumbnail and spotlight templates and the compiled stylesheet together. Physical devices and screen readers remain open.
+
+The gallery checks passed on PHP 8.4.28 and 8.6.0 with a read-only application root and on PHP 8.5.13 with a writable application root. Local evidence · `.local/evidence/gallery-preview-rating-*`.
+
 Compact artwork and captions for random previews
 
 The standalone random preview and the narrow home feature place the title and metadata on a contrasting panel within the image. Artwork keeps a visible area above long captions, and the New badge stays on the image. Missing-thumbnail icons have their own space above the panel. The wide home slider retains its split composition. Category-specific random previews use the same presentation when enabled.

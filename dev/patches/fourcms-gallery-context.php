@@ -12,6 +12,7 @@ $site_template->register_vars([
     // show_error_page supplies the localized title only when rendering an error.
     'lang_error' => '',
     'fourcms_profile_label' => $lang['profile'],
+    'fourcms_gallery_rating_label' => rtrim($lang['rating'], ': '),
     'fourcms_mail_label' => rtrim($lang['email'], ': '),
     'fourcms_homepage_label' => rtrim($lang['homepage'], ': '),
     'fourcms_gallery_home_label' => fourcmsLightboxLabels($config['language_dir'])[1],

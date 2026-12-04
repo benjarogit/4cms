@@ -1345,6 +1345,40 @@ html:has(.fourcms-search-dialog[open]) {
     color: var(--gallery-link);
 }
 
+.fourcms-gallery-preview-rating {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: .1875rem;
+    padding: .125rem .375rem;
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+    color: var(--gallery-ink);
+    font-size: .75rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.fourcms-gallery-image-frame > .fourcms-gallery-preview-rating {
+    position: absolute;
+    inset-block-start: .25rem;
+    inset-inline-end: .25rem;
+    pointer-events: none;
+}
+
+.fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-frame > .fourcms-gallery-preview-rating {
+    inset-block-start: .1875rem;
+    inset-inline-end: .1875rem;
+    padding: .0625rem .25rem;
+    font-size: .6875rem;
+    line-height: 1.2;
+}
+
+.fourcms-gallery-spotlight-meta .fourcms-gallery-preview-rating {
+    background: var(--gallery-mat);
+}
+
 :is(.fourcms-gallery-image-frame, .fourcms-gallery-spotlight-media) > .fourcms-gallery-new {
     position: absolute;
     inset-block-start: .25rem;

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Preview ratings · Home and album badge placement checked in Chromium and Firefox. HTTP fixtures confirm the rated image in home, album, search results and Lightbox. Local evidence under `.local/evidence/gallery-preview-rating-*`.
+
 - Compact random previews · Chromium and Firefox checked the overlay on home, rankings, search, Lightbox, album and detail pages. Local evidence under `.local/evidence/compact-random-card-*`.
 
 - Media detail preview divider and actions · Chromium and Firefox checked neighbor counts, keyboard order and player exceptions. Chromium also checked a wide simulated touch layout. Local evidence under `.local/evidence/detail-preview-divider-*`.

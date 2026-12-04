@@ -217,6 +217,18 @@ try {
                     const author = grid.querySelector('.fourcms-gallery-image-author');
                     if (getComputedStyle(image).objectFit !== (view === 'grid' ? 'cover' : 'contain')) return false;
                     if (Boolean(bounds(author).width) !== (view !== 'grid')) return false;
+                    for (const rating of grid.querySelectorAll('.fourcms-gallery-image-frame > .fourcms-gallery-preview-rating')) {
+                        const score = bounds(rating);
+                        const frame = bounds(rating.parentElement);
+                        const badge = rating.parentElement.querySelector('.fourcms-gallery-new');
+                        if (score.left < frame.left || score.right > frame.right || score.top < frame.top || score.bottom > frame.bottom
+                            || getComputedStyle(rating).pointerEvents !== 'none') return false;
+                        if (badge) {
+                            const fresh = bounds(badge);
+                            if (score.left < fresh.right && score.right > fresh.left
+                                && score.top < fresh.bottom && score.bottom > fresh.top) return false;
+                        }
+                    }
                     if (view === 'list') {
                         const columns = innerWidth >= 992 ? 2 : 1;
                         if (bounds(grid.children[columns]).top <= bounds(grid.firstElementChild).top) return false;

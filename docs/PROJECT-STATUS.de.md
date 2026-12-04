@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Bewertungen in der Galerie · Chromium und Firefox prüften die Position auf Startseite und Album. HTTP-Prüfungen bestätigen die Zuordnung zum richtigen Medium auf Startseite, im Album, in Suchergebnissen und in der Lightbox. Lokale Nachweise unter `.local/evidence/gallery-preview-rating-*`.
+
 - Kompakte Zufallsbilder · Chromium und Firefox prüften die Textfläche auf Startseite, Rangliste, Suche, Lightbox, Album und Detailseite. Lokale Nachweise unter `.local/evidence/compact-random-card-*`.
 
 - Trenner und Aktionen auf der Mediendetailseite · Chromium und Firefox prüften die Anzahl der Vorschauen, die Reihenfolge per Tastatur und die Anordnung bei Playern. Chromium prüfte zusätzlich eine simulierte breite Touchansicht. Lokale Nachweise unter `.local/evidence/detail-preview-divider-*`.

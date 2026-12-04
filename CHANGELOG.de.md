@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bewertungen in gemeinsamen Medienvorschauen
+
+Bewertete Medien zeigen ihren Durchschnitt direkt auf dem Thumbnail in Startseitenlisten, Alben, Suchergebnissen und der Lightbox. In der kompakten Liste passt das kleinere Badge neben die vorhandene Neu-Markierung. Zufallsbilder und Slider zeigen den Durchschnitt bei den Bildangaben. Der Stern dient der visuellen Orientierung. Die Bewertung hat eine lokalisierte Beschriftung für Hilfstechniken. Der Durchschnitt erscheint ab der ersten Stimme. Auf der Detailseite steht die Stimmenzahl. Die Ranglisten nutzen weiterhin die gewählte Kennzahl.
+
+Chromium und Firefox prüften Raster, kompakte Liste und große Vorschauen auf Startseite und Album, schmale Bildschirme und die Ansicht ohne Skript. Die HTTP-Prüfungen prüfen die Zuordnung zum richtigen Medium auf Startseite, im Album, in Suchergebnissen und in der Lightbox sowie den Unterschied zwischen bewerteten und unbewerteten Einträgen. Nach einer Sicherung Galeriekontext, Thumbnail- und Zufallsbildvorlage und kompiliertes Stylesheet gemeinsam aktualisieren. Echte Geräte und Screenreader bleiben offen.
+
 ### Kompakte Zufallsbild-Vorschauen mit Text auf dem Motiv
 
 Die eigenständige Zufallsbild-Karte und der Startseiten-Slider auf schmalen Bildschirmen zeigen Titel und Metadaten auf einer kontrastreichen Fläche im Motiv. Über längeren Bildunterschriften bleibt ein Teil des Motivs frei. „Neu“ bleibt als Badge auf dem Bild. Ersatzsymbole für fehlende Vorschaubilder haben über dem Text ihren eigenen Platz. Der breite Startseiten-Slider behält die Anordnung mit Text und Motiv. Kategoriebezogene Zufallsbilder nutzen dieselbe Darstellung, wenn sie aktiviert sind.

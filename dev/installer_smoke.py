@@ -169,6 +169,15 @@ def check_public_rankings(request, query):
               " UPDATE fixture_categories SET cat_parent_id=1811,auth_viewimage=0 WHERE cat_id=1814;")
 
 
+def preview_rating(page, image_id):
+    cards = re.findall(r'<article class="fourcms-gallery-image-card">.*?</article>', page, re.S)
+    for card in cards:
+        if re.search(rf'details\.php\?image_id={image_id}(?:[&"])', card):
+            return re.search(r'class="fourcms-gallery-preview-rating">.*?</span>\s*'
+                             r'<span class="sr-only">[^<]+</span>([0-5](?:\.\d+)?)', card, re.S)
+    raise AssertionError(f"Expected a thumbnail card for fixture image {image_id}.")
+
+
 def check_public_search(request, query):
     jar = "/tmp/public-gallery-search.cookies"
     original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")
@@ -200,6 +209,9 @@ def check_public_search(request, query):
                 and '<span class="fourcms-search-criteria">“coastalquery”</span>' in results
                 and 'name="search_keywords" value="coastalquery"' in results,
                 "Keyword results did not preserve the visible catalogue, permissions or inline filters.")
+        rated = preview_rating(results, 1811)
+        require(rated and float(rated[1]) == 5,
+                "The search did not show the current rating on the correct thumbnail.")
         require(results.index('name="perpagebox"') < results.index('class="fourcms-gallery-grid"')
                 < results.index('class="fourcms-gallery-account-disclosure"'),
                 "Search controls must precede the grid and secondary account tools must follow it.")
@@ -980,6 +992,8 @@ def check_public_lightbox(request, query, password):
                 and page.index('download.php?action=lightbox') < page.index('fourcms-lightbox-toolbar')
                 < page.index('name="perpagebox"') < page.index('class="fourcms-gallery-grid"')
                 < page.index('class="fourcms-gallery-account-disclosure"'), "The Lightbox did not filter saved images or show available actions.")
+        rated = preview_rating(page, 1811)
+        require(rated and float(rated[1]) == 5, "The Lightbox lost the saved item's rating.")
         status, archive, disposition = request("/download.php?action=lightbox", jar=jar,
                                                header="content-disposition", binary=True)
         require(status == 200 and ".zip" in disposition and zipfile.is_zipfile(BytesIO(archive)),
@@ -1440,6 +1454,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             "The detail page did not render its labeled vote and CAPTCHA-enabled comment forms.")
     token = FormValue("__csrf", voting[0]).value
     require(token, "The detail rating form did not have a CSRF token.")
+    require(not preview_rating(home, 1811), "The home thumbnail printed a rating before the first vote.")
     vote_status, _, _ = request(detail_route, {"action": "rateimage", "id": "1811", "rating": "5", "__csrf": token}, jar=jar)
     require(vote_status in (200, 302) and query("SELECT image_votes FROM fixture_images WHERE image_id=1811;") == "1",
             "The detail page rating form did not submit to the existing action.")
@@ -1447,6 +1462,11 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(re.search(r'<strong>5(?:[.,]00)? / 5</strong> · Votes 1', scored)
             and 'No ratings yet' not in scored and 'class="fourcms-gallery-vote"' not in scored
             and 'href="#fourcms-gallery-rating"' not in scored, "The first vote did not replace the empty rating summary.")
+    for route in ("/", "/categories.php?cat_id=1811"):
+        status, catalogue, _ = request(route, jar=jar)
+        rated = preview_rating(catalogue, 1811)
+        require(status == 200 and rated and float(rated[1]) == 5 and not preview_rating(catalogue, 1813),
+                "The gallery did not distinguish rated and unrated thumbnails.")
     _, ranked_detail, _ = request(detail_route + "&from_rank=rating", jar=jar)
     ranked_form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*action="([^"]*)"[^>]*>.*?</form>',
                             ranked_detail, re.DOTALL)

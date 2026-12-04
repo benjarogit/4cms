@@ -92,6 +92,10 @@ Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den 
 
 AnkerGames zeigt den Titel und eine Aktion auf dem Startseitenmotiv. Die PortWatch-Projektdokumentation beschreibt knappe Statusangaben nahe beim Hauptinhalt. In 4cms sitzt der Text auf schmalen Startseiten und eigenständigen Zufallskarten auf einer deckenden Fläche im Motiv. Der Titel führt zur Detailseite. Das Badge „Neu“ nutzt den vorhandenen Status. Audio und Video verwenden ihre Vorschaubilder. Die breite Startseite behält die Anordnung von Motiv und Direktwahl. Angemeldete Referenzansichten und echte Geräte bleiben offen. [AnkerGames](https://ankergames.net/) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
 
+**Bewertungen in gemeinsamen Medienvorschauen**
+
+AnkerGames zeigt den Durchschnitt und die Zahl der Rezensionen beim Titel auf der Subnautica-Detailseite. Die PortWatch-Projektdokumentation ordnet ergänzende Informationen direkt der Kennzahl des jeweiligen Eintrags zu. In 4cms verwenden Startseite, Alben, Suche und Lightbox dasselbe Thumbnail-Badge in den jeweils angebotenen Ansichten. Zufallsbilder und Startseiten-Slider zeigen den Durchschnitt bei den Bildangaben. Die Rangliste behält ihre gewählte Kennzahl samt ergänzender Angaben. Die Detailseite zeigt Stimmenzahl und Bewertungsauswahl. Das Badge erscheint ab der ersten Stimme. Bewertungsstatistiken und Verwaltungslisten im ACP werden als eigene Abläufe geprüft. [AnkerGames · Subnautica](https://ankergames.net/game/subnautica) · [PortWatch](https://github.com/4lwayz/portwatch-vi)
+
 **Startseite · Slider und Direktwahl**
 
 Auf AnkerGames’ Startseite im bereitgestellten Screenshot stehen Positionswahl, Fortschritt und Pfeile unter dem großen Motiv. PortWatch stellt den laufenden Status und die numerische Orientierung unmittelbar beim Inhalt dar. 4cms belässt die Steuerung direkt unter dem Motiv und zeigt auf breiten Ansichten das jeweilige Bild als Auswahlhilfe. Die Mobilansicht verwendet Punkte mit Positionsangabe. Hochformate und Querformate werden in der Direktwahl vollständig gezeigt.

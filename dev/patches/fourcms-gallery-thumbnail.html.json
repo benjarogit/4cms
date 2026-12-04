@@ -1,10 +1,11 @@
 {
   "path": "templates/default_960px/thumbnail_bit.html",
-  "after": "561ace38e1a3cc6e8fe2b40b5ebdb82c520dcbb1083fdfcbaaab71535bc7f75a",
+  "after": "7c5fec694f8fbf64dc0326a5ee0eaebc4a20add3f3b0fa979c3b657acc40fefe",
   "source": "fourcms-gallery-thumbnail.html",
   "replaceInputs": [
     "be7114e6baf3c4a6e410f9ff103b09afdaaba31d0c5413471325669fbaccbe4c",
     "f4cf44ce61ea4a2b576dd9161d912bf71ce2b7d15e794188b2150ae3f5c82cf6",
-    "4b7b819ca2739af95627fc00b69db88e30d9c1105c1307cf466fa55cbd7ac367"
+    "4b7b819ca2739af95627fc00b69db88e30d9c1105c1307cf466fa55cbd7ac367",
+    "561ace38e1a3cc6e8fe2b40b5ebdb82c520dcbb1083fdfcbaaab71535bc7f75a"
   ]
 }
