@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Einzeln entfernbare Stichwörter in Medienformularen
+
+Die Bearbeitung veröffentlichter und wartender Bilder, jeder Eintrag in der Stapelanlage, der Galerie-Upload und die Bearbeitung eigener Bilder nutzen dieselbe Stichworteingabe. Enter oder Komma fügt ein einzeln entfernbares Stichwort hinzu. Eingefügte Listen werden an Kommas und Zeilenumbrüchen getrennt. Leerzeichen bleiben innerhalb eines Begriffs erhalten. Beim Speichern wird auch ein noch offener Eintrag übernommen. Ohne JavaScript bleibt das kommaseparierte Textfeld verfügbar.
+
+Die Eingabe sendet bei unveränderter Stichwortliste den ursprünglichen Formularwert, und der Server wendet seine bisherige Normalisierung an. Direkte Galerie-Uploads und Änderungen an eigenen Bildern erfassen kommaseparierte Mehrwortbegriffe einzeln im Suchindex. Bestehende Einträge lassen sich über „Suchindex neu erstellen“ im ACP aktualisieren. Die gemeinsamen Browser-Dateien, die Vorlagen und beide PHP-Helfer für den Suchindex werden zusammen aktualisiert. Das Datenbankschema bleibt gleich.
+
 ### 4cms-Entwicklungsversion in den Fußzeilen
 
 Galerie und Verwaltung kennzeichnen 4cms als Entwicklungsversion und zeigen den eigenen Copyright-Hinweis für Sunny C. Die Angabe steht getrennt von der installierten 4images-Version. Die Galerie behält den Originalhinweis und das Copyright von 4images. Die gemeinsame Kennzeichnung ist auf Deutsch, Englisch und Spanisch verfügbar und wird mit beiden Fußzeilen installiert. Die Datenbank braucht keine Änderung.

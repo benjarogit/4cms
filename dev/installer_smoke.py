@@ -663,7 +663,9 @@ def check_public_upload(request, query, site, password, read_only):
         require(status == 200 and csrf and cache == "no-store" and selector
                 and 'value="1832"' in selector[0] and 'value="1834"' in selector[0]
                 and 'value="1831"' not in selector[0] and 'value="1833"' not in selector[0]
-                and 'enctype="multipart/form-data"' in page and 'name="remote_thumb_file"' in page,
+                and 'enctype="multipart/form-data"' in page and 'name="remote_thumb_file"' in page
+                and 'data-fourcms-keywords="fourcms-upload-keywords-help"' in page
+                and 'templates/fourcms-keywords.js' in page,
                 "The upload form did not restrict its picker to authorized destinations.")
         status, hidden, _ = request(form_route + "&cat_id=1833", jar=jar)
         require(status == 403 and "Hidden upload target" not in hidden, "A hidden upload destination was disclosed.")
@@ -677,7 +679,7 @@ def check_public_upload(request, query, site, password, read_only):
         require(request(send_route, jar=jar)[0] == 405, "The upload writer accepted a GET request.")
         fields = {"action": "uploadimage", "cat_id": "1832", "fourcms_upload_change_category": "1",
                   "image_name": "Fixture queued image", "image_description": "Fixture text & detail",
-                  "image_keywords": "light, blue", "remote_media_file": "https://fixture.invalid/queued.png", "remote_thumb_file": ""}
+                  "image_keywords": "blue hour,light", "remote_media_file": "https://fixture.invalid/queued.png", "remote_thumb_file": ""}
         require(request(send_route, fields, jar=jar)[0] == 403, "The upload writer accepted a missing CSRF token.")
         fields["__csrf"] = csrf
         status, draft, _ = request(send_route, fields | {"remote_media_file": "https://fixture.invalid/not-an-image.zzz"}, jar=jar)
@@ -690,7 +692,8 @@ def check_public_upload(request, query, site, password, read_only):
         status, queued = submit_upload(fields)
         require(status == 200 and "Submitted for review" in queued and "View image" not in queued
                 and "https://fixture.invalid/queued.png" not in queued
-                and query("SELECT image_media_file FROM fixture_images_temp WHERE cat_id=1832;") == fields["remote_media_file"],
+                and query("SELECT image_media_file FROM fixture_images_temp WHERE cat_id=1832;") == fields["remote_media_file"]
+                and query("SELECT image_keywords FROM fixture_images_temp WHERE cat_id=1832;") == "blue hour,light",
                 "The moderated upload did not produce the private queue receipt.")
         if read_only:
             return
@@ -711,7 +714,8 @@ def check_public_upload(request, query, site, password, read_only):
         media_upload = {"media_file": "/var/www/html/data/media/upload-fixture.png;filename=upload-original.png;type=image/png"}
         invalid_thumb = {"thumb_file": "/var/www/html/data/media/upload-invalid.bin;filename=broken.png;type=image/png"}
         direct = fields | {"cat_id": "1834", "image_name": "Fixture direct image", "remote_media_file": "",
-                           "image_description": "Literal <em>caption</em> and [b]words[/b]"}
+                           "image_description": "Literal <em>caption</em> and [b]words[/b]",
+                           "image_keywords": "directtestingterm,Direct testing phrase"}
         status, rejected, _ = request(send_route, direct, jar=jar, uploads=media_upload | invalid_thumb)
         require(status == 200 and "Choose local files again" in rejected
                 and pending.read_bytes() == b"existing queued media" and not list(media_root.iterdir()),
@@ -739,7 +743,9 @@ def check_public_upload(request, query, site, password, read_only):
         image_id, filename, thumbnail = stored.split("\t")
         require(f"details.php?image_id={image_id}" in published and (media_root / filename).read_bytes() == png
                 and thumbnail and (thumb_root / thumbnail).is_file()
-                and query(f"SELECT COUNT(*) FROM fixture_wordmatch WHERE image_id={int(image_id)};") != "0",
+                and query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
+                          f"WHERE image_id={int(image_id)} AND keys_match=1 "
+                          "AND word_text IN ('directtestingterm','direct testing phrase');") == "2",
                 "The published upload did not retain the stored media, thumbnail and index.")
         status, detail, _ = request("/details.php?image_id=" + image_id, jar=jar)
         require(status == 200 and "Literal &lt;em&gt;caption&lt;/em&gt;" in detail and "&#91;b&#93;words" in detail,
@@ -822,6 +828,10 @@ def check_public_contributor(request, query, site, password, read_only):
             require(request(f"{route}?action={action}&{field}=1841", jar=visitor)[0] == 404,
                     f"The other member reached {action} for the owner's image.")
         edit = route + "?action=editimage&image_id=1841"
+        status, editor, _ = request(edit, jar=owner)
+        require(status == 200 and 'data-fourcms-keywords="fourcms-contributor-keywords-help"' in editor
+                and 'templates/fourcms-keywords.js' in editor,
+                "The own-image editor did not provide the shared keyword composer or its textarea.")
         query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;")
         try:
             status, inactive, _ = request(edit, jar=owner)
@@ -840,7 +850,7 @@ def check_public_contributor(request, query, site, password, read_only):
             query("UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1841;")
         image = get_form("editimage", "image_id") | {
             "action": "updateimage", "image_name": "Member's north {header}", "image_description": "<em>New field</em>",
-            "image_keywords": "membertestingterm, membertestingterm", "image_allow_comments": "1",
+            "image_keywords": "membertestingterm, Blue hour, membertestingterm", "image_allow_comments": "1",
         }
         require(request(route + "?action=deleteimage&image_id=1841", jar=owner)[0] == 405,
                 "Deleting a public image accepted GET.")
@@ -858,11 +868,11 @@ def check_public_contributor(request, query, site, password, read_only):
         get_form("removeimage", "image_id")
         query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='user_edit_image';")
         receipt(image, "Image edited")
-        require(query("SELECT CONCAT(image_name,'|',image_description,'|',image_keywords) FROM fixture_images WHERE image_id=1841;")
-                == "Member's north {header}|&lt;em&gt;New field&lt;/em&gt;|membertestingterm"
-                and query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
-                          "WHERE image_id=1841 AND word_text='membertestingterm';") == "1",
-                "The contributor image update lost literal text or failed to rebuild its index.")
+        stored = query("SELECT CONCAT(image_name,'|',image_description,'|',image_keywords) FROM fixture_images WHERE image_id=1841;")
+        indexed = query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
+                        "WHERE image_id=1841 AND keys_match=1 AND word_text IN ('membertestingterm','blue hour');")
+        require(stored == "Member's north {header}|&lt;em&gt;New field&lt;/em&gt;|membertestingterm,Blue hour" and indexed == "2",
+                f"The contributor image update lost literal text or its index: {stored!r}, index count {indexed}.")
 
         comment = get_form("editcomment", "comment_id") | {
             "action": "updatecomment", "comment_headline": "Updated by the image owner", "comment_text": "[b]Updated[/b] <em>literal</em>",
@@ -2320,6 +2330,7 @@ def check_image_review(request, query, site, read_only):
     editor = queue + "?action=editimage&image_id=711"
     status, image_form, _ = request(editor)
     require(status == 200 and 'class="fourcms-queue-edit-form"' in image_form
+            and 'data-fourcms-keywords="queue-editor-image_keywords-hint"' in image_form
             and "approve_thumb.png" in image_form and 'name="old_file_name"' not in image_form,
             "The image editor did not display the pending file without client-owned path fields.")
     require(request(queue + "?action=editimage&image_id=999")[0] == 404, "The editor did not handle a stale ID.")
@@ -2591,7 +2602,8 @@ def check_published_image_create(request, query, site, read_only, database=None)
         initial = fields(form)
         require(status == 200 and "no-store" in cache and all(initial.values())
                 and initial["num_newimages"] == "2" and 'name="file_2"' in form
-                and 'name="remote_thumb_file_2"' in form and '<table' not in form,
+                and 'name="remote_thumb_file_2"' in form and '<table' not in form
+                and form.count('data-fourcms-keywords="image-edit-image_keywords_') == 2,
                 "The ACP did not render two modern and protected image forms.")
         posted = fields(scoped) | {
             "image_name_1": name, "image_name_2": second, "cat_id_1": category, "cat_id_2": category,
@@ -3163,6 +3175,7 @@ def check_published_image_edit(request, query, site, web, read_only):
             and parse_qs(urlsplit(trail[-1][1]).query).get("action") == ["modifyimages"],
             "The published image editor lost its saved record name or list destination.")
     require('<details class="card fourcms-image-edit-counters">' in default_editor
+            and 'data-fourcms-keywords="image-edit-image_keywords-hint"' in default_editor
             and 'name="update_counters" value="1" checked' not in default_editor
             and 'The gallery displays values from 0 to 5 when votes exist.' in default_editor,
             "The image editor did not start with manual statistics collapsed and unselected.")

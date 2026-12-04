@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-image-editor.php",
-  "after": "f6218a443845888055bce6330beea52e5b0380cb00214b22ead47cd6ff677c6e",
-  "source": "fourcms-image-editor.php"
+  "after": "ea8d1c1e9c0c3d4e99632c5ba142b28a63a392ed006ac3555cfbf958fdd20f3e",
+  "source": "fourcms-image-editor.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "f6218a443845888055bce6330beea52e5b0380cb00214b22ead47cd6ff677c6e"
+  ]
 }

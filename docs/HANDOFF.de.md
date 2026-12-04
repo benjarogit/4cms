@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Einzeln entfernbare Stichwörter in Medienformularen
+
+Die beiden gemeinsamen Browser-Dateien laden nur in den fünf Metadatenformularen. Die erweiterte Eingabe sendet weiter das bisherige benannte Textfeld. Bei unveränderter Stichwortliste erhält sie den ursprünglichen Formularwert und übergibt beim Speichern auch einen offenen Eintrag. Enter, Kommas und eingefügte Zeilenumbrüche trennen Stichwörter. Suchfilter bleiben Textfelder mit ihrer bisherigen Suchlogik.
+
+Direkte Galerie-Uploads und Änderungen eigener Bilder nutzen den ursprünglichen Stichwortmodus des Suchindex. Der gemeinsame Helfer indexiert auch beim Bearbeiten veröffentlichter Bilder und bei der Stapelanlage im ACP. Beim Speichern wird der Index des betroffenen Bildes aktualisiert. Ältere Einträge lassen sich über „Suchindex neu erstellen“ im ACP auffrischen.
+
+Browser-Nachweise · `.local/evidence/keyword-input-{chromium,firefox}-verified.log`. HTTP-Nachweise · `.local/evidence/keyword-input-php85-verified.log` und `keyword-input-php{84,86}-writable.log` mit schreibbaren Medien sowie `keyword-input-php{84,86}-verified.log` mit schreibgeschütztem Webverzeichnis. Ohne Skripte bleibt das kommaseparierte Textfeld verfügbar. Screenreader und echte Touchgeräte bleiben offen.
+
 4cms-Entwicklungsversion in den Fußzeilen
 
 Die Galerie und das ACP einschließlich Anmeldung zeigen die übersetzte 4cms-Entwicklungskennzeichnung und den freigegebenen Copyright-Hinweis für Sunny C. In der Galerie bleibt der Originalhinweis von 4images samt Copyright erhalten. Die 4images-Version steht in beiden Bereichen separat. Die gemeinsame Produktkennzeichnung zusammen mit Verwaltung, Galeriekontext und Fußzeilenvorlage installieren. Eine eigene Versionsnummer wird bei der Freigabe zur Veröffentlichung vergeben.

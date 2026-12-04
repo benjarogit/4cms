@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Keyword chips for media forms
+
+The two shared browser assets are loaded only in the five metadata forms. The enhanced input sends the existing named textarea, preserves the original form value when the keyword list is unchanged and includes any unsaved draft at submission time. Enter, commas and pasted line breaks separate keywords. Search filters remain text fields with their existing matching rules.
+
+Direct gallery uploads and edits to a member’s own images now use the original keyword indexing mode. The shared edit indexer also serves the published ACP editor and ACP batch creation. The update refreshes keywords for the image being saved. The ACP’s search-index rebuild can refresh older entries.
+
+Browser evidence · `.local/evidence/keyword-input-{chromium,firefox}-verified.log`. HTTP evidence · `.local/evidence/keyword-input-php85-verified.log` and `keyword-input-php{84,86}-writable.log` with writable media, plus `keyword-input-php{84,86}-verified.log` with a read-only web root. The script-free field remains a comma-separated textarea. Screen readers and physical touch devices remain open.
+
 4cms development label in the footers
 
 The gallery footer and ACP, including sign-in, show the localized 4cms development label and the owner-approved copyright for Sunny C. The gallery keeps the original 4images credit and copyright. The 4images version is separately visible in both surfaces. Install the shared product label with the shell, context and footer template. An official release number is assigned when publication is approved.

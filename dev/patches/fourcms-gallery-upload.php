@@ -489,7 +489,7 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
 
 function fourcmsGalleryUploadIndex(int $imageId, array $columns): void
 {
-    global $search_match_fields;
+    global $search_match_fields, $search_index_types;
     require_once ROOT_PATH . 'includes/search_utils.php';
     $driver = new mysqli_driver();
     $previous = $driver->report_mode;

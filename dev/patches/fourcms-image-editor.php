@@ -40,7 +40,8 @@ function fourcmsReviewEditForm(string $action): never
         "SELECT $userId AS member_id, $userName AS member_name FROM " . USERS_TABLE . " u WHERE $userId <> ? ORDER BY $userName",
         [GUEST],
     )->fetch_all(MYSQLI_ASSOC);
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css">');
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css">'
+        . fourcmsAdminKeywordAssets());
     ?>
 <div class="fourcms-image-queue fourcms-queue-editor">
     <a class="btn btn-outline-secondary" href="<?= fourcmsQueueHref('validateimages.php?action=validateimages') ?>"><?= $escape($lang['nav_images_validate']) ?></a>
@@ -61,11 +62,16 @@ function fourcmsReviewEditForm(string $action): never
                 </label>
                 <?php foreach (['image_description' => 'field_description_ext', 'image_keywords' => 'field_keywords_ext'] as $field => $description): ?>
                     <?php $parts = preg_split('~<br\s*/?>~i', $lang[$description], 2); ?>
-                    <label>
-                        <span class="form-label"><?= $escape(strip_tags($parts[0])) ?></span>
-                        <textarea class="form-control" name="<?= $field ?>" rows="<?= $field === 'image_description' ? 5 : 2 ?>"><?= $escape($prefill($field)) ?></textarea>
-                        <?php if (isset($parts[1])): ?><small class="form-hint"><?= $escape(strip_tags($parts[1])) ?></small><?php endif; ?>
-                    </label>
+                    <?php $fieldId = 'queue-editor-' . $field; ?>
+                    <div>
+                        <label class="form-label" for="<?= $fieldId ?>"><?= $escape(strip_tags($parts[0])) ?></label>
+                        <textarea class="form-control" id="<?= $fieldId ?>" name="<?= $field ?>" rows="<?= $field === 'image_description' ? 5 : 2 ?>"
+                            <?php if (isset($parts[1]) || $field === 'image_keywords'): ?>aria-describedby="<?= $fieldId ?>-hint"<?php endif; ?>
+                            <?php if ($field === 'image_keywords'): ?>data-fourcms-keywords="<?= $fieldId ?>-hint"<?php endif; ?>><?= $escape($prefill($field)) ?></textarea>
+                        <?php if (isset($parts[1]) || $field === 'image_keywords'): ?>
+                            <small class="form-hint" id="<?= $fieldId ?>-hint"><?= $escape(strip_tags($parts[1] ?? '')) ?></small>
+                        <?php endif; ?>
+                    </div>
                 <?php endforeach; ?>
                 <div class="fourcms-queue-edit-columns">
                     <label>

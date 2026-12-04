@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keyword chips for media forms
+
+In the ACP, published-image editing, pending-image editing and each entry in batch creation use the same keyword input as gallery upload and own-image editing. Enter or a comma adds a removable chip. Pasted comma- or line-separated lists become individual keywords. Spaces stay inside phrases, and saving includes text still in the entry field. Without JavaScript, the comma-separated textarea remains available.
+
+The input submits the original form value when the keyword list is unchanged, and the server applies its usual normalization. Direct gallery uploads and edits to a member’s own image index comma-separated phrases individually. Existing index entries can be refreshed through the ACP’s search-index rebuild. Update the shared keyword assets, their templates and the two PHP indexing helpers together. No database schema changes are required.
+
 ### 4cms development label in the footers
 
 The gallery and administration identify the suite as a development build and display Sunny C.’s 4cms copyright. Their displays distinguish the suite from the installed 4images version, and the gallery preserves the original 4images credit and copyright. The shared label is available in English, German and Spanish. The integration installs it with both footers. No database changes are required.

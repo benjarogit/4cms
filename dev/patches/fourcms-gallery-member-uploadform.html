@@ -74,13 +74,12 @@
       <span>{lang_description}</span>
       <textarea name="image_description" rows="5">{image_description}</textarea>
     </label>
-    <label class="fourcms-account-field" for="fourcms-upload-keywords">
-      <span>{if fourcms_gallery_upload_keywords_label}{fourcms_gallery_upload_keywords_label}{endif fourcms_gallery_upload_keywords_label}{ifnot fourcms_gallery_upload_keywords_label}{lang_keywords}{endifnot fourcms_gallery_upload_keywords_label}</span>
-      <textarea id="fourcms-upload-keywords" name="image_keywords" rows="3"{if fourcms_gallery_upload_keywords_hint} aria-describedby="fourcms-upload-keywords-help"{endif fourcms_gallery_upload_keywords_hint}>{image_keywords}</textarea>
-    </label>
-    {if fourcms_gallery_upload_keywords_hint}
-    <p class="fourcms-account-help" id="fourcms-upload-keywords-help">{fourcms_gallery_upload_keywords_hint}</p>
-    {endif fourcms_gallery_upload_keywords_hint}
+    <div class="fourcms-account-field">
+      <label for="fourcms-upload-keywords">{if fourcms_gallery_upload_keywords_label}{fourcms_gallery_upload_keywords_label}{endif fourcms_gallery_upload_keywords_label}{ifnot fourcms_gallery_upload_keywords_label}{lang_keywords}{endifnot fourcms_gallery_upload_keywords_label}</label>
+      <textarea id="fourcms-upload-keywords" name="image_keywords" rows="3" aria-describedby="fourcms-upload-keywords-help"
+                data-fourcms-keywords="fourcms-upload-keywords-help">{image_keywords}</textarea>
+      <small class="fourcms-account-help" id="fourcms-upload-keywords-help">{fourcms_gallery_upload_keywords_hint}</small>
+    </div>
 
     {if fourcms_gallery_upload_extra_fields}
     <div class="fourcms-account-extra">{fourcms_gallery_upload_extra_fields}</div>

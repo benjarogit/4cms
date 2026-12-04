@@ -77,6 +77,9 @@ function fourcmsImageEditField(
     $attributes .= $error !== null ? ' aria-invalid="true"' : '';
     $attributes .= $required ? ' required' : '';
     $attributes .= $maxLength !== null ? ' maxlength="' . $maxLength . '"' : '';
+    if ($type === 'textarea' && preg_match('/\Aimage_keywords(?:_[0-9]+)?\z/', $field)) {
+        $attributes .= ' data-fourcms-keywords="' . $id . '-hint"';
+    }
     $invalid = $error !== null ? ' is-invalid' : '';
     ?>
     <div<?= $type === 'textarea' ? ' class="fourcms-image-edit-wide"' : '' ?>>
@@ -136,7 +139,8 @@ function fourcmsImageEditRender(
     $counterOptionError = $errors['update_counters'] ?? null;
     $updateCounters = ($values['update_counters'] ?? '0') === '1';
     $statisticsOpen = $updateCounters || $counterOptionError !== null || array_intersect_key($errors, $counterFields) !== [];
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">', [
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">'
+        . fourcmsAdminKeywordAssets(), [
         'title' => trim((string) $row['image_name']) !== '' ? $row['image_name'] : 'ID ' . $id,
         'parents' => [[$lang['nav_images_edit'], 'images.php?action=modifyimages']],
     ]);

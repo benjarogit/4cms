@@ -13,6 +13,8 @@ $site_template->register_vars([
     // show_error_page supplies the localized title only when rendering an error.
     'lang_error' => '',
     'fourcms_gallery_detail_action' => '',
+    'fourcms_gallery_keyword_input' => ($main_template ?? '') === 'fourcms_account'
+        && in_array($action ?? '', ['editimage', 'updateimage', 'uploadform', 'uploadimage'], true),
     'fourcms_gallery_list_ref' => $fourcmsSearchReference ?? '',
     'fourcms_profile_label' => $lang['profile'],
     'fourcms_gallery_rating_label' => rtrim($lang['rating'], ': '),

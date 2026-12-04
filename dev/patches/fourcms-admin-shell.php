@@ -13,6 +13,12 @@ function fourcmsAdminEscape(string $text): string
     return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function fourcmsAdminKeywordAssets(): string
+{
+    $base = fourcmsAdminEscape(ROOT_PATH . 'templates/fourcms-keywords');
+    return '<link rel="stylesheet" href="' . $base . '.css"><script defer src="' . $base . '.js"></script>';
+}
+
 function fourcmsAdminLabels(): array
 {
     global $config;

@@ -23,11 +23,12 @@
     <span>{lang_description}</span>
     <textarea name="image_description" rows="5">{image_description}</textarea>
   </label>
-  <label class="fourcms-account-field">
-    <span>{lang_keywords}</span>
-    <textarea name="image_keywords" rows="3" aria-describedby="fourcms-contributor-keywords-help">{image_keywords}</textarea>
+  <div class="fourcms-account-field">
+    <label for="fourcms-contributor-keywords">{lang_keywords}</label>
+    <textarea id="fourcms-contributor-keywords" name="image_keywords" rows="3" aria-describedby="fourcms-contributor-keywords-help"
+              data-fourcms-keywords="fourcms-contributor-keywords-help">{image_keywords}</textarea>
     <small class="fourcms-account-help" id="fourcms-contributor-keywords-help">{fourcms_gallery_contributor_keywords_hint}</small>
-  </label>
+  </div>
 
   <fieldset class="fourcms-contributor-choice">
     <legend>{lang_allow_comments}</legend>

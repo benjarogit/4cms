@@ -182,7 +182,8 @@ function fourcmsImageCreateRender(
     $count = count($rows);
     $overallErrors = $errors[0] ?? [];
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">'
-        . '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-create.js') . '"></script>');
+        . '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-create.js') . '"></script>'
+        . fourcmsAdminKeywordAssets());
     ?>
     <div class="fourcms-image-edit">
         <form class="card" method="get" action="<?= fourcmsImagesHref('images.php') ?>#image-create-batch">

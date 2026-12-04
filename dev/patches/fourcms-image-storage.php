@@ -156,7 +156,7 @@ function fourcmsImageEditReferencedPath(string $relative, string $name): bool
 
 function fourcmsImageEditIndex(int $id, array $row): bool
 {
-    global $search_match_fields;
+    global $search_match_fields, $search_index_types;
     require_once ROOT_PATH . 'includes/search_utils.php';
     $driver = new mysqli_driver();
     $report = $driver->report_mode;

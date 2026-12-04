@@ -1,0 +1,130 @@
+// Exercises the development catalogue without submitting edits or uploads.
+const assert = require("node:assert/strict");
+const playwright = require("playwright-core");
+const { base, signIn, closeAccountPage } = require("./acp-session.cjs");
+
+const publicBase = new URL("../", base).href;
+
+async function composer(page, nth = 0) {
+    const source = page.locator("textarea[data-fourcms-keywords]").nth(nth);
+    const editor = source.locator("xpath=following-sibling::*[1]");
+    const entry = editor.getByRole("textbox");
+    await entry.waitFor();
+    assert(await source.isHidden());
+    assert(await entry.evaluate(input => input.labels.length === 1 && input.labels[0].textContent.trim().length > 0));
+    return { source, editor, entry };
+}
+
+async function exercise({ source, editor, entry }) {
+    const original = await source.inputValue();
+    const before = await editor.getByRole("listitem").count();
+    await source.evaluate(el => {
+        el.form.dataset.submissions = "0";
+        el.form.addEventListener("submit", event => {
+            event.preventDefault();
+            el.form.dataset.submissions = String(Number(el.form.dataset.submissions) + 1);
+        });
+    });
+    await entry.fill("Blaue Stunde QA");
+    await entry.press("Enter");
+    assert.equal(await source.evaluate(el => el.form.dataset.submissions), "0");
+    assert.equal(await editor.getByRole("listitem").count(), before + 1);
+    assert((await source.inputValue()).split(",").includes("Blaue Stunde QA"));
+    await entry.pressSequentially("Nacht am Meer QA,");
+    assert((await source.inputValue()).split(",").includes("Nacht am Meer QA"));
+
+    await entry.evaluate(input => {
+        const data = new DataTransfer();
+        data.setData("text/plain", "Licht QA, Schatten QA\r\n0");
+        const paste = new Event("paste", { bubbles: true, cancelable: true });
+        Object.defineProperty(paste, "clipboardData", { value: data });
+        input.dispatchEvent(paste);
+    });
+    assert((await source.inputValue()).endsWith("Licht QA,Schatten QA,0"));
+    await entry.fill("Noch ohne Enter QA");
+    assert((await source.inputValue()).endsWith("0,Noch ohne Enter QA"));
+    const remove = editor.getByRole("button", { name: /Blaue Stunde QA$/ });
+    await remove.focus();
+    await remove.press("Enter");
+    assert(!(await source.inputValue()).includes("Blaue Stunde QA"));
+    assert(await editor.getByRole("button", { name: /Nacht am Meer QA$/ }).evaluate(el => el === document.activeElement));
+    await entry.fill("L".repeat(220));
+    await entry.press("Enter");
+    assert(await editor.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await source.evaluate(el => el.form.reset());
+    await entry.page().waitForFunction(({ id, count }) => {
+        const input = document.getElementById(id);
+        return input.value === "" && input.parentElement.querySelectorAll("li").length === count;
+    }, { id: await entry.getAttribute("id"), count: before });
+    assert.equal(await source.inputValue(), original);
+    assert.equal(await editor.getByRole("listitem").count(), before);
+}
+
+(async () => {
+    const engine = process.env.BROWSER || "chromium";
+    const browser = await playwright[engine].launch({ executablePath: process.env.BROWSER_BIN });
+    try {
+        for (const [width, language, colorScheme] of [[320, "deutsch", "dark"], [918, "english", "light"], [1440, "spanish", "dark"]]) {
+            const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
+            page.setDefaultTimeout(5000);
+            try {
+                await signIn(page, language);
+                await page.goto(base + "images.php?action=editimage&image_id=13&l=" + language);
+                await exercise(await composer(page));
+                await page.goto(base + "images.php?action=addimages&num_newimages=2&l=" + language);
+                const one = await composer(page, 0);
+                assert.equal(await page.locator("textarea[data-fourcms-keywords]").count(), 2);
+                await one.entry.fill("Nur erstes Bild QA");
+                await one.entry.press("Enter");
+                assert.equal(await page.locator("textarea[data-fourcms-keywords]").nth(1).inputValue(), "");
+                await page.goto(base + "validateimages.php?action=validateimages&l=" + language);
+                const pending = page.locator('a[href*="validateimages.php?action=editimage"]').first();
+                assert(await pending.count(), "The pending-media demo needs at least one entry.");
+                await page.goto(new URL(await pending.getAttribute("href"), base).href);
+                await exercise(await composer(page));
+
+                await page.goto(publicBase + "member.php?action=uploadform&l=" + language);
+                await exercise(await composer(page));
+                await page.goto(publicBase + "member.php?action=editimage&image_id=13&l=" + language);
+                await exercise(await composer(page));
+                await page.goto(base + "home.php");
+                console.log(engine, width, language, "published, batch, pending, upload and contributor inputs passed");
+            } finally { await closeAccountPage(page); }
+        }
+        const page = await browser.newPage({ viewport: { width: 320, height: 900 }, javaScriptEnabled: false });
+        try {
+            await signIn(page, "deutsch");
+            await page.goto(publicBase + "member.php?action=uploadform&l=deutsch");
+            const textarea = page.locator('textarea[name="image_keywords"]');
+            assert(await textarea.isVisible());
+            await textarea.fill("Blaue Stunde, Wasser");
+            assert.equal(await textarea.inputValue(), "Blaue Stunde, Wasser");
+            assert.equal(await page.locator(".fourcms-keywords").count(), 0);
+            await page.goto(base + "home.php");
+            console.log(engine, "comma-separated fallback passed");
+        } finally { await closeAccountPage(page); }
+        const legacy = await browser.newPage();
+        try {
+            const raw = " blue hour ,  film , 0 ";
+            await legacy.setContent('<form><label for="legacy">Keywords</label><textarea id="legacy" name="image_keywords" data-fourcms-keywords>'
+                + raw + '</textarea></form>');
+            await legacy.addScriptTag({ url: new URL("templates/fourcms-keywords.js", publicBase).href });
+            const { source, entry } = await composer(legacy);
+            await entry.fill("film");
+            assert.equal(await source.evaluate(el => new FormData(el.form).get("image_keywords")), raw);
+            await entry.press("Enter");
+            assert.equal(await source.inputValue(), raw);
+            await entry.evaluate(input => {
+                input.value = "夜景,";
+                input.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+            });
+            assert.equal(await source.inputValue(), raw);
+            await entry.evaluate(input => input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
+            assert.equal(await source.inputValue(), "blue hour,film,0,夜景");
+            console.log(engine, "legacy serialization with duplicate draft passed");
+        } finally { await legacy.close(); }
+    } finally { await browser.close(); }
+})().catch(error => {
+    console.error(error.name, error.stack?.match(/keyword-input\.cjs:\d+:\d+/g));
+    process.exitCode = 1;
+});

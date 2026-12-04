@@ -68,6 +68,10 @@ WoltLabs Drag-and-drop ist eine Referenz für Listen mit gespeicherter manueller
 
 Für Medienlisten eignet sich WoltLabs Wechsel zwischen Liste und Raster. In der 4cms-Bildverwaltung dient das Raster dem Vergleich von Motiven und die Liste dem Vergleich von Namen, Kategorien und Status. Beim Wechsel bleiben Treffer, Auswahl und Aktionen am selben Eintrag. Bei jeder weiteren ACP-Liste prüfen, welche Ansicht den konkreten Arbeitsschritt erleichtert.
 
+**Medienmetadaten · Stichworteingabe**
+
+Die zuvor betrachtete Medienseite im WoltLab-ACP trennt Upload und Übersicht. Im CrozzTube-ACP bleiben die Aktionen beim jeweiligen Datensatz. 4cms nutzt die einzeln entfernbaren Einträge in den Metadatenformularen von Galerie und ACP. Suchfelder behalten ihre eigene Suchlogik. Ein direkter Vergleich der Stichworteingabe in den ACP-Referenzen und in entsprechenden öffentlichen Upload-Ansichten steht noch aus. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar.
+
 **Eigene Bilder bearbeiten und löschen**
 
 Der öffentliche WoltLab Plugin-Store zeigt Titel und Datei-Informationen als getrennte Orientierungspunkte. Die Galerie verwendet diese Hierarchie auch in Beitragshandlungen, bei denen Nutzer prüfen müssen, welches Bild betroffen ist. Vor der Bestätigung stehen Vorschau und eindeutige Textangaben zusammen. Der bestehenden Löschprüfung gehen die Informationen über den Beitrag und die Folgen voraus.
@@ -368,6 +372,9 @@ admin/settings.php
 ~ lang/deutsch/email/ lang/english/email/ lang/spanish/email/
   postcard_message.html register_activation.html register_activation_admin.html
   register_activation_none.html
+
++ templates/
+  fourcms-keywords.css fourcms-keywords.js
 
 = templates/default/ templates/default_full/
   bbcode.html categories.html category_bit.html category_dropdown_form.html comment_bit.html

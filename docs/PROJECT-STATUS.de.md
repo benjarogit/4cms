@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Stichworteingabe in fünf Medienformularen · Chromium und Firefox prüften das Hinzufügen, Entfernen und Einfügen per Tastatur, den Erhalt von Mehrwortbegriffen und bisherigen Formularwerten sowie das Textfeld ohne Skripte von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften kommaseparierte Mehrwortbegriffe im Suchindex nach direkten Uploads und Änderungen an eigenen Bildern. Nachweise in `.local/evidence/keyword-input-*`. Screenreader und echte Touchgeräte bleiben offen.
+
 - 4cms-Produktangaben im Footer · Chromium und Firefox prüften die übersetzte Entwicklungskennzeichnung und das Copyright für Sunny C. in Galerie und ACP von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften beide Hinweise, das ACP mit und ohne Anmeldung sowie den ursprünglichen Hinweis klassischer Vorlagen. Nachweise in `.local/evidence/footer-identity-{chromium,firefox}-run2.log` und `footer-identity-php{84,85,86}-run2.log`.
 
 - Slider-Steuerung · Chromium und Firefox prüften mittige Pfeile, die ausgewählte Vorschau und den unabhängigen Tastaturfokus. Bei 918 Pixeln umfasste der Test auch erzwungene Farben. Die öffentliche Galerieprüfung bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. Nachweise in `.local/evidence/spotlight-controls-{chromium,firefox}-verified.log` und `spotlight-controls-php{84,85,86}.log`.

@@ -68,6 +68,10 @@ WoltLab's drag and drop is a reference for lists with a saved manual order. The 
 
 WoltLab's list and grid switching fits media lists. In 4cms image administration the grid helps compare artwork and the list helps compare names, categories and statuses. The same records, selection and actions carry across views. For each additional ACP list, assess which view helps with the specific task.
 
+**Media metadata · keyword entry**
+
+The previously inspected WoltLab ACP Media page separates upload and browsing. The CrozzTube ACP Content view keeps record actions with each item. The 4cms editor uses a removable list only for stored media metadata, in both the ACP and gallery forms. Searches keep their own text semantics. A direct keyword-entry comparison with the ACP references and equivalent public upload screens remains open. The WoltLab tab was unavailable for this check.
+
 **Editing and deleting gallery contributions**
 
 The public WoltLab Plugin Store gives the title and file information distinct places. The gallery applies this hierarchy to contributor actions where people need to verify the targeted image. The preview and identifying text sit together. Record details and consequences precede the deletion confirmation.
@@ -368,6 +372,9 @@ admin/settings.php
 ~ lang/deutsch/email/ lang/english/email/ lang/spanish/email/
   postcard_message.html register_activation.html register_activation_admin.html
   register_activation_none.html
+
++ templates/
+  fourcms-keywords.css fourcms-keywords.js
 
 = templates/default/ templates/default_full/
   bbcode.html categories.html category_bit.html category_dropdown_form.html comment_bit.html

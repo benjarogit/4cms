@@ -1,8 +1,9 @@
 {
   "path": "templates/default_960px/member_uploadform.html",
-  "after": "82e503bbd376c71cc57506f7303dccddc1a10824dbfca5c99558b05b96a03689",
+  "after": "6129d772b26222fb3b0f444339f5168ffaa7d44db5bbd0489a611785f830d262",
   "source": "fourcms-gallery-member-uploadform.html",
   "replaceInputs": [
-    "20687559a773d100d028935308f58d2d2986b18fd70341dabe6fa01d27b8f86f"
+    "20687559a773d100d028935308f58d2d2986b18fd70341dabe6fa01d27b8f86f",
+    "82e503bbd376c71cc57506f7303dccddc1a10824dbfca5c99558b05b96a03689"
   ]
 }

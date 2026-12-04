@@ -1,0 +1,62 @@
+.fourcms-keywords-source[hidden] {
+    display: none !important;
+}
+
+.fourcms-keywords ul[hidden] {
+    display: none;
+}
+
+.fourcms-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+    min-width: 0;
+}
+
+.fourcms-keywords ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.fourcms-keywords li {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: .5rem .125rem;
+    border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+    border-radius: .375rem;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    overflow-wrap: anywhere;
+}
+
+.fourcms-keywords-entry {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.fourcms-keywords li button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: .25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.fourcms-keywords li button:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
