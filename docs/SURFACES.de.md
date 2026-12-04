@@ -88,6 +88,10 @@ Eine Kategorieauswahl grenzt den Umfang ein, Checkboxen steuern unabhängige Pr�
 
 Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.
 
+**Seitengröße · Auswahl an die aktuelle Liste anpassen**
+
+Der ACP-Bereich „Bilder“ gruppiert die drei Zahlenfelder für Standardgröße und Auswahlstufen. In der Galerie stehen das beschriftete Auswahlfeld und „Übernehmen“ weiterhin bei der Seitennavigation. Das Feld zeigt die Größe der aktuellen Liste, auch wenn ein Link von der Detailseite einen eigenen Wert mitbringt. Die offenen ACP-Tabs von CrozzTube und WoltLab waren nicht erreichbar. Ein direkter Vergleich dieser Einstellungen steht aus.
+
 **Albumansichten · Darstellung auf der letzten Seite beibehalten**
 
 Der öffentliche AnkerGames-Katalog platziert die Bedienelemente vor seinen Ergebnissen. In 4cms bleibt die gewählte Ansicht über die serverseitig erzeugten Seiten hinweg verfügbar, auch nach der Rückkehr von einem Medium. Die Karten behalten ihre Proportionen auf einer kurzen letzten Seite. Der öffentliche Katalog war abrufbar. Die offenen Tabs von AnkerGames und PortWatch waren bei diesem Durchgang nicht erreichbar. [AnkerGames-Katalog](https://ankergames.net/games-list)
@@ -487,8 +491,8 @@ admin/settings.php
     cat_table_cellspacing(integer) cat_table_cellpadding(integer) num_subcats(integer)
   images
     image_order(select) image_sort(select) new_cutoff(integer) image_border(integer)
-    image_cells(integer) default_image_rows(integer) custom_row_steps(integer)
     image_table_width(width) image_table_cellspacing(integer) image_table_cellpadding(integer)
+    image_cells(integer) default_image_rows(integer) custom_row_steps(integer)
   uploads
     upload_mode(radio) allowed_mediatypes(text) max_thumb_width(integer) max_thumb_height(integer)
     max_thumb_size(integer) max_image_width(integer) max_image_height(integer)

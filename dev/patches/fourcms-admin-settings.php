@@ -26,8 +26,10 @@ function fourcmsSettingsSections(): array
         'images' => [
             '' => [
                 'image_order' => 'select', 'image_sort' => 'select', 'new_cutoff' => 'integer', 'image_border' => 'integer',
-                'image_cells' => 'integer', 'default_image_rows' => 'integer', 'custom_row_steps' => 'integer',
                 'image_table_width' => 'width', 'image_table_cellspacing' => 'integer', 'image_table_cellpadding' => 'integer',
+            ],
+            'gallery_page_size' => [
+                'image_cells' => 'integer', 'default_image_rows' => 'integer', 'custom_row_steps' => 'integer',
             ],
         ],
         'uploads' => [
@@ -85,6 +87,7 @@ function fourcmsSettingsCopy(): array
             'compression' => 'Kompression', 'files' => 'Dateitypen und Ablage', 'limits' => 'Größenlimits',
             'notifications' => 'Benachrichtigungen', 'thumbnails' => 'Vorschaubilder', 'permissions' => 'Benutzerrechte',
             'registration' => 'Registrierung', 'sessions' => 'Sitzungen und Anwesenheit',
+            'gallery_page_size' => 'Medien pro Galerieseite',
             'category_order_only' => 'Nur Kategoriereihenfolge',
             'retained' => 'Leer lassen, um das gespeicherte Passwort zu behalten.',
             'clear' => 'Gespeichertes SMTP-Passwort entfernen',
@@ -104,6 +107,7 @@ function fourcmsSettingsCopy(): array
             'compression' => 'Compresión', 'files' => 'Tipos de archivo y almacenamiento', 'limits' => 'Límites de tamaño',
             'notifications' => 'Notificaciones', 'thumbnails' => 'Miniaturas', 'permissions' => 'Permisos de usuario',
             'registration' => 'Registro', 'sessions' => 'Sesiones y actividad',
+            'gallery_page_size' => 'Archivos por página de la galería',
             'category_order_only' => 'Solo orden de categoría',
             'retained' => 'Déjalo vacío para conservar la contraseña guardada.',
             'clear' => 'Eliminar la contraseña SMTP guardada',
@@ -123,6 +127,7 @@ function fourcmsSettingsCopy(): array
             'compression' => 'Compression', 'files' => 'File types and storage', 'limits' => 'Size limits',
             'notifications' => 'Notifications', 'thumbnails' => 'Thumbnails', 'permissions' => 'User permissions',
             'registration' => 'Registration', 'sessions' => 'Sessions and presence',
+            'gallery_page_size' => 'Media per gallery page',
             'category_order_only' => 'Category order only',
             'retained' => 'Leave blank to keep the stored password.',
             'clear' => 'Remove the stored SMTP password',

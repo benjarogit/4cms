@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "1d4e7729e2002c6cb09ff1f9fcfa8cabda612e4a1e5cb1a2f5bd426f82d69d67",
+  "after": "98e9a2bf186dda5ee8c44f44f32ac0e5e7c1eb0ccbea11734343f0a47fec0ffb",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -44,9 +44,14 @@
         "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
+        "offset": 12484,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
         "offset": 11526,
-        "length": 225,
-        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+        "length": 584,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       },
       {
         "offset": 11358,
@@ -156,9 +161,14 @@
         "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
+        "offset": 12851,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
         "offset": 11893,
-        "length": 225,
-        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+        "length": 584,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       },
       {
         "offset": 11725,
@@ -263,9 +273,14 @@
         "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
+        "offset": 13353,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
         "offset": 12395,
-        "length": 225,
-        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+        "length": 584,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       },
       {
         "offset": 12227,
@@ -360,9 +375,14 @@
         "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
+        "offset": 13353,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
         "offset": 12395,
-        "length": 225,
-        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n"
+        "length": 584,
+        "text": "$setperpage_dropdown = \"\\n<select\".($fourcmsGalleryLivePermissions ? \"\" : \" onchange=\\\"if (this.options[this.selectedIndex].value != 0 && typeof forms['perpagebox'] != 'undefined'){ forms['perpagebox'].submit() }\\\"\").\" name=\\\"setperpage\\\" class=\\\"setperpageselect\\\">\\n\";\n$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       },
       {
         "offset": 12227,
@@ -457,6 +477,16 @@
         "text": "if (!$fourcmsGalleryLivePermissions) {\n  if ($action == \"addtolightbox\" && $id) {\n    if ($user_info['user_level'] >= USER) {\n      $msg = (add_to_lightbox($id)) ? $lang['lightbox_add_success'] : $lang['lightbox_add_error'];\n    }\n    else {\n      $msg = $lang['lightbox_register'];\n    }\n"
       },
       {
+        "offset": 13905,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13172,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
+      },
+      {
         "offset": 12733,
         "length": 112,
         "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
@@ -507,6 +537,16 @@
         "offset": 15190,
         "length": 257,
         "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      },
+      {
+        "offset": 13905,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13172,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       },
       {
         "offset": 12733,
@@ -561,6 +601,16 @@
         "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
+        "offset": 13996,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13263,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
+      },
+      {
         "offset": 12824,
         "length": 112,
         "text": "if ($fourcmsGalleryLivePermissions && isset($fourcmsBrowsePageSize) && !isset($HTTP_POST_VARS['setperpage'])) {\n  $perpage = $fourcmsBrowsePageSize;\n}\n\n//-----------------------------------------------------\n//--- Set Perpage Dropdown ----------------------------\n"
@@ -581,6 +631,16 @@
         "offset": 15433,
         "length": 257,
         "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      },
+      {
+        "offset": 14148,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13415,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       },
       {
         "offset": 12862,
@@ -605,6 +665,16 @@
         "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
       },
       {
+        "offset": 14148,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13415,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
+      },
+      {
         "offset": 2855,
         "length": 47,
         "text": "          if (!$fourcmsGalleryLivePermissions || check_permission(\"auth_viewimage\", $key)) {\n            $total_images += $val['num_images'];\n          }\n"
@@ -620,6 +690,16 @@
         "offset": 15540,
         "length": 257,
         "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      },
+      {
+        "offset": 14255,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13522,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       }
     ],
     "98bde186332b13a50a10ad5bcd7fe42044f4992a2eef54bc94042e9989b2d86d": [
@@ -627,6 +707,28 @@
         "offset": 15540,
         "length": 257,
         "text": "  [$lightboxMessage, $lightboxOpen] = fourcmsLightboxFeedback(defined('MAIN_SCRIPT') ? basename(MAIN_SCRIPT) : '');\n  $site_template->register_vars([\n    'fourcms_lightbox_message' => $lightboxMessage,\n    'fourcms_lightbox_open' => $lightboxOpen,\n  ]);\n"
+      },
+      {
+        "offset": 14255,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13522,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
+      }
+    ],
+    "1d4e7729e2002c6cb09ff1f9fcfa8cabda612e4a1e5cb1a2f5bd426f82d69d67": [
+      {
+        "offset": 14255,
+        "length": 88,
+        "text": "$setperpage_dropdown_form = $fourcmsGalleryLivePermissions && count($pageSizes) <= 1\n  ? ''\n  : $site_template->parse_template(\"setperpage_dropdown_form\");\n"
+      },
+      {
+        "offset": 13522,
+        "length": 359,
+        "text": "$pageSizes = [];\nfor ($i = 1; $i <= $config['custom_row_steps']; $i++) {\n  $pageSizes[] = $config['image_cells'] * $i;\n}\nif ($fourcmsGalleryLivePermissions && $pageSizes !== []) {\n  $pageSizes = array_unique([...$pageSizes, $default_page_size, (int) $perpage]);\n  sort($pageSizes, SORT_NUMERIC);\n}\nforeach ($pageSizes as $size) {\n  $selected = $size == $perpage ? ' selected=\"selected\"' : '';\n  $setperpage_dropdown .= '<option value=\"' . $size . '\"' . $selected . '>' . $size . \"</option>\\n\";\n"
       }
     ]
   }

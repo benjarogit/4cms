@@ -2651,6 +2651,44 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 "An unsupported page size changed the existing gallery pagination.")
     query(f"UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 
+    settings_path = "/admin/settings.php?action=modifysettings&section=images"
+    original_size = {key: query(f"SELECT setting_value FROM fixture_settings WHERE setting_name='{key}';")
+                     for key in ("image_cells", "default_image_rows", "custom_row_steps")}
+
+    def save_page_size(values):
+        status, settings_page, _ = request(settings_path + "&l=english")
+        require(status == 200 and "<h2>Media per gallery page</h2>" in settings_page
+                and 'id="settings-custom_row_steps-hint"' in settings_page,
+                "The ACP did not group or explain the gallery's page-size settings.")
+        status, _, _ = request("/admin/settings.php?action=updatesettings", {
+            "action": "updatesettings", "settings_section": "images",
+            "settings_revision": FormValue("settings_revision", settings_page).value,
+            "__csrf": FormValue("__csrf", settings_page).value,
+        } | {f"setting_item[{key}]": value for key, value in values.items()})
+        require(status == 302, f"The ACP rejected valid gallery page-size settings (HTTP {status}).")
+
+    def sizes(page):
+        form = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', page, re.S)
+        return [] if not form else re.findall(r'<option value="(\d+)"( selected="selected")?>', form[0])
+
+    gallery_jar = "/tmp/acp-gallery-page-size.cookies"
+    try:
+        save_page_size({"image_cells": "3", "default_image_rows": "5", "custom_row_steps": "2"})
+        status, with_default, _ = request(category_route, jar=gallery_jar)
+        require(status == 200 and sizes(with_default) == [("3", ""), ("6", ""), ("15", ' selected="selected"')],
+                "The gallery did not offer or select the configured default beyond the custom increments.")
+        status, one_at_a_time, _ = request(category_route + "&from_album_size=1&page=2", jar=gallery_jar)
+        require(status == 200 and sizes(one_at_a_time) == [
+            ("1", ' selected="selected"'), ("3", ""), ("6", ""), ("15", ""),
+        ] and 'aria-current="page">2' in one_at_a_time,
+                "The size control disagreed with the active value from the album URL.")
+        save_page_size({"custom_row_steps": "0"})
+        status, no_choices, _ = request(category_route + "&from_album_size=1&page=2", jar=gallery_jar)
+        require(status == 200 and 'name="perpagebox"' not in no_choices and 'aria-current="page">2' in no_choices,
+                "Disabling additional sizes left a blank form or broke an existing album link.")
+    finally:
+        save_page_size(original_size)
+
     feed_route = "/rss.php?action=images&cat_id=1811"
     original_email_visibility = query("SELECT user_showemail FROM fixture_users WHERE user_id=1;")
     query("UPDATE fixture_users SET user_showemail=0 WHERE user_id=1;"

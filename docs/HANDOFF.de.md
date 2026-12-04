@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Seitengröße der Galerie
+
+Der Seitenkopf ergänzt die konfigurierten Stufen der modernen Auswahl um Standardgröße und aktuelle Größe, entfernt doppelte Werte und sortiert die Optionen. Der bisherige Wertebereich, die Sitzung und der Rückweg aus der Detailseite bestimmen weiterhin die tatsächliche Seitengröße. Die Einstellungen im ACP verwenden dieselben Werte. Die Gruppe unter „Bilder“ erklärt die Auswahl für die Seiten von Medienlisten. Klassische Vorlagen behalten ihre Bedienung. Nachweise unter `.local/evidence/gallery-page-size-*`.
+
 Gewählte Ansicht auf Albumseiten mit einem Medium
 
 Die Galerie erkennt an der serverseitig erzeugten Seitennavigation, ob ein Album insgesamt ein Medium hat oder auf der aktuellen Seite lediglich eines übrig ist. Eine mehrseitige Liste behält die Ansichtsauswahl und verwendet im Raster eine reguläre Spalte. Die Auswahl gilt für den aktuellen Tab und steht auch nach dem Rückweg von der Detailseite wieder bereit. Ohne JavaScript funktionieren Seitennavigation und Medienlink weiterhin. Die Albumstile übernehmen für die Neu-Markierung wieder Vorder- und Hintergrundfarbe der gemeinsamen Galerievorschau. Nachweise unter `.local/evidence/album-page-view-*`.

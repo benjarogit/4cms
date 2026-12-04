@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Seitengröße in der Galerie · PHP 8.4.28, 8.5.13 und 8.6.0 speicherten die Einstellungen im ACP und prüften die gewählte Standardgröße, einen Link mit eigener Größe außerhalb der Stufen und eine funktionierende Seitennavigation bei ausgeblendeter Auswahl. Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln Beschriftungen, Tastaturbedienung und den Rückweg von der Detailseite. Beide prüften außerdem die native Auswahl für Gäste bei 320 Pixeln. Nachweise unter `.local/evidence/gallery-page-size-*`.
+
 - Albumansicht auf der letzten Seite · Chromium und Firefox prüften bei 320, 768 und 1440 Pixeln den Tastaturwechsel, den Rückweg von der Detailseite, die Kartenbreite und die gemeinsamen Farben der Neu-Markierung. Chromium prüfte außerdem ein Album mit zehn Medien auf zwei Seiten, die Einzelansicht und die Navigation ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften den serverseitig gerenderten Katalog, Seitennavigation, Berechtigungen und den Rückweg von der Detailseite. Nachweise unter `.local/evidence/album-page-view-*`.
 
 - Ziel beim Verschieben einer Kategorie · Chromium und Firefox prüften im lokalen ACP Tastaturauswahl, Fokusrückgabe und Abbruch bei 320, 918 und 1440 Pixeln im hellen und dunklen Design. Gerenderte Testdaten prüften die Suche nach Name, Pfad und ID, den Ausschluss eigener Unterkategorien, das vorgeschlagene Ziel beim Ziehen und die native Auswahl in der Bearbeitung. PHP 8.4.28, 8.5.13 und 8.6.0 prüften ungültige und veraltete Ziele sowie den Galerienavigationspfad nach dem Verschachteln und nach der Rückkehr zur Hauptebene. Nachweise unter `.local/evidence/category-move-picker-*`.

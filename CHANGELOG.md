@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the page size currently used by the gallery
+
+The modern gallery selects the size actually used by the list, including when a link carries a size outside the configured increments. The ACP default stays available even when it exceeds those increments. The selector is omitted when visitors have no alternative. The Images settings now group the increment, default rows and visitor choices with explanations. Existing settings and links continue to work. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep the selected view on the last album page
 
 A paginated album keeps its grid, compact list or large-preview view even when only one item is visible. In the grid that last card uses a normal column. An album with just one item still gives it a dedicated presentation. Album thumbnails use the shared New badge colours, which keep the label legible on dark backgrounds. Update the versioned gallery assets and header together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

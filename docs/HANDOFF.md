@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery page size
+
+The page header derives options from the configured increments, adds the default and active sizes when the modern selector is enabled, and sorts and deduplicates the result. The existing allowed interval, session behaviour and URL return context still govern the requested size. A save in the ACP Images section supplies the same values. The Images settings group explains the controls for paginated views. The classic templates retain their size controls. Evidence under `.local/evidence/gallery-page-size-*`.
+
 Selected view on sparse album pages
 
 The gallery uses the server-rendered pagination to distinguish a short page in a browsable album from an album with one item. The former keeps the common view selector and a regular column in grid mode. The choice remains local to the tab and survives a detail-page return. The native pagination and media link remain available with scripts disabled. The album stylesheet drops its thumbnail badge background override so the shared foreground and background colours apply together. Evidence under `.local/evidence/album-page-view-*`.

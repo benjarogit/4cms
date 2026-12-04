@@ -29,6 +29,25 @@ function fourcmsSettingLabel(string $key): array
             default => ['Subcategories per preview', 'Sets the number of direct links on category cards. Use 0 to hide those links. The category page lists every visible subcategory.'],
         };
     }
+    if (in_array($key, ['image_cells', 'default_image_rows', 'custom_row_steps'], true)) {
+        return match (fourcmsAdminLabels()[0]) {
+            'de' => [
+                'image_cells' => ['Schrittweite der Seitengröße', 'Für die Standardgröße wird dieser Wert mit den Standardzeilen multipliziert. In klassischen Vorlagen bestimmt er auch die Zahl der Spalten.'],
+                'default_image_rows' => ['Standardzeilen pro Seite', 'Legt zusammen mit der Schrittweite fest, wie viele Medien eine Galerieseite standardmäßig zeigt.'],
+                'custom_row_steps' => ['Auswahlstufen für Besucher', 'Die Stufen sind Vielfache der Schrittweite. Die Auswahl enthält auch die Standardgröße und die aktuell verwendete Größe. Bei 0 blendet die moderne Galerie die Auswahl aus.'],
+            ][$key],
+            'es' => [
+                'image_cells' => ['Incremento del tamaño de página', 'Se multiplica por las filas predeterminadas. Las plantillas clásicas también lo usan como número de columnas.'],
+                'default_image_rows' => ['Filas predeterminadas por página', 'Determina junto con el incremento cuántos archivos muestra por defecto cada página.'],
+                'custom_row_steps' => ['Incrementos disponibles para visitantes', 'Los niveles son múltiplos del incremento. La selección también incluye el tamaño predeterminado y el actual. El valor 0 oculta la selección en la galería moderna.'],
+            ][$key],
+            default => [
+                'image_cells' => ['Page size increment', 'Multiply this by the default rows to get the default page size. Classic templates also use it as the number of columns.'],
+                'default_image_rows' => ['Default rows per page', 'Together with the increment, this sets how many items each gallery page shows by default.'],
+                'custom_row_steps' => ['Size increments available to visitors', 'The configured steps are multiples of the increment. The selector also includes the default and active sizes. Use 0 to hide the selector in the modern gallery.'],
+            ][$key],
+        };
+    }
     [$title, $help] = array_pad(preg_split('~<br\s*/?>~i', $setting[$key] ?? $key, 2), 2, '');
     return [html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $help];
 }
@@ -269,8 +288,10 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
             <input type="hidden" name="settings_section" value="<?= $escape($section) ?>">
             <input type="hidden" name="settings_revision" value="<?= fourcmsSettingsRevision($stored, $fields) ?>">
             <div class="fourcms-settings-groups">
-                <?php foreach ($allSections[$section] as $group => $items): ?>
-                    <section class="fourcms-settings-group<?= $group === '' ? ' fourcms-settings-group-wide' : '' ?>">
+                <?php foreach ($allSections[$section] as $group => $items):
+                    $wideGroup = $group === '' || $group === 'gallery_page_size';
+                    ?>
+                    <section class="fourcms-settings-group<?= $wideGroup ? ' fourcms-settings-group-wide' : '' ?>">
                         <?php if ($group !== ''): ?><h2><?= $escape($copy[$group]) ?></h2><?php endif; ?>
                         <div class="fourcms-settings-fields">
                             <?php foreach ($items as $name => $type): ?>
