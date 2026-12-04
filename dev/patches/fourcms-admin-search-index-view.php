@@ -37,7 +37,7 @@ show_admin_header($header, ['title' => $copy['title']]);
                     <?php endif; ?>
                 </div>
                 <?php if (!$job['done']): ?>
-                    <form class="card-footer d-flex gap-2 flex-wrap justify-content-end" method="post" action="<?= $escape($route) ?>"<?= $auto ? ' data-index-auto' : '' ?>>
+                    <form class="card-footer d-flex gap-2 flex-wrap justify-content-end" method="post" action="<?= $escape($route) ?>"<?= $auto ? ' data-auto-continue' : '' ?>>
                         <?php fourcmsSearchIndexToken(); ?>
                         <input type="hidden" name="action" value="buildsearchindex">
                         <input type="hidden" name="cursor" value="<?= $escape($job['cursor']) ?>">

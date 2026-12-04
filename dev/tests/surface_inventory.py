@@ -21,6 +21,7 @@ HANDLERS = {
     'admin/index.php': ['admin/admin_global.php'],
     'admin/plugins/clear_cache.php': ['admin/fourcms-admin-cache.php'],
     'admin/plugins/migrate_keywords.php': ['admin/fourcms-admin-keyword-migration.php', 'admin/fourcms-admin-keyword-migration-view.php'],
+    'admin/plugins/files_check.php': ['admin/fourcms-admin-file-audit.php', 'admin/fourcms-admin-file-audit-view.php'],
     'admin/plugins/rebuild_searchindex.php': ['admin/fourcms-admin-search-index.php', 'admin/fourcms-admin-search-index-view.php'],
     'install.php': ['fourcms-setup.php'],
     'member.php': ['includes/fourcms-gallery-contributor-route.php', 'includes/fourcms-gallery-upload.php'],
@@ -92,8 +93,10 @@ def actions(page, code):
     for block in LIST.findall(source):
         found.update(re.findall(LITERAL, block))
     if page in {'admin/index.php', 'admin/plugins/clear_cache.php', 'admin/plugins/migrate_keywords.php',
-                'admin/plugins/rebuild_searchindex.php'}:
+                'admin/plugins/rebuild_searchindex.php', 'admin/plugins/files_check.php'}:
         found.update(re.findall(r'name="action" value="([a-z]+)"', source))
+    if page == 'admin/plugins/files_check.php':
+        found.update(re.findall(r'\?action=([a-z]+)', source))
     if page in {'rss.php', 'install.php'}:
         found.update(re.findall(r'\bcase\s+' + LITERAL, source))
     if page == 'admin/validateimages.php':

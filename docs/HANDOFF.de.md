@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Dateiprüfung und Übergabe an die Bild-Löschbestätigung
+
+Die Prüfung arbeitet in Stapeln nach Bild-ID bis zur beim Start erfassten Obergrenze. Sie zählt alle Auffälligkeiten und hält die ersten 500 zur Prüfung vor. Über Kategorie und Start-ID lassen sich spätere Einträge gezielt prüfen. Fehlende Dateien, nicht hinterlegte Vorschauen und ungeprüfte Pfade haben eigene Status. Die optionale Prüfung öffentlicher Links verwendet HEAD über HTTP oder HTTPS auf den Standardports. DNS-Antworten werden geprüft und die Verbindung wird an eine öffentliche Zieladresse gebunden. Weiterleitungen und Proxys sind deaktiviert. Das cURL-Limit von zwei Sekunden gilt nach der DNS-Auflösung. Lokale Fehlbefunde werden beim Öffnen der vorhandenen Löschbestätigung und vor deren Schreibvorgang erneut geprüft. Ausdrücklich gespeicherte relative Webpfade gelten ohne eindeutige Zuordnung zum Speicherort als ungeprüft. Nachweise unter `.local/evidence/acp-file-audit-*`. [Adressauflösung in libcurl](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html)
+
 Schlagwörter nach Vorschau migrieren
 
 Das Plugin listet mögliche alte Schlagwortlisten ohne Kommas. Die Verwaltung entscheidet je Eintrag, ob der angezeigte Text mehrere Schlagwörter enthält. Die Auswahl verweist auf eine begrenzte, sitzungsgebundene Vorschau mit Prüfsummen der ursprünglichen Schlagwörter. Der Server verifiziert alle ausgewählten Werte vor dem Schreiben und nutzt für die neuen Suchbegriffe dieselbe Reparaturlogik wie die Index-Wartung. InnoDB kann die Auswahl zurückrollen. Unter MyISAM zählt das Werkzeug abgeschlossene Einträge und stellt das fehlgeschlagene Bild soweit möglich wieder her. Die Warnung benennt eine nicht bestätigte Rückschreibung anhand der Bild-ID und verlinkt zur Index-Wartung. Nachweise unter `.local/evidence/acp-keywords-*`.

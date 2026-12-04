@@ -1,0 +1,13 @@
+{
+  "path": "admin/plugins/files_check.php",
+  "after": "27a10e9e309ffe3750a6af796b9ec16b685f275a413fe862309ab9bfea1f4209",
+  "inputs": {
+    "1e592f6c207d80e5184c75ae7655a25f563bf634aafd61f0785088097a591a0f": [
+      {
+        "offset": 1668,
+        "length": 20715,
+        "text": "\n\nrequire ROOT_PATH . 'admin/fourcms-admin-file-audit.php';\n"
+      }
+    ]
+  }
+}

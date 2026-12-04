@@ -1,6 +1,9 @@
 {
   "path": "admin/fourcms-admin-search-index-view.php",
-  "after": "c8e8cd1c911d5ca706d42e4caac7f587770ea24de8823b1659872da4370d99d1",
+  "after": "5cbdf17d7d957b7a8dc7829aecfcc9a1c5d2a6d4d2045ddcbf70715d5d59dfc3",
   "source": "fourcms-admin-search-index-view.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "c8e8cd1c911d5ca706d42e4caac7f587770ea24de8823b1659872da4370d99d1"
+  ]
 }

@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**File audit and affected images**
+
+Use category selection for scope, independent checkboxes for optional checks, and numeric inputs for precise limits. A result groups the original, thumbnail and relevant actions by image, with plain-language labels for each status. The linked public detail and ACP editor let staff verify the same record in both contexts. The removal selection uses the existing confirmation. Comparison with CrozzTube ACP and WoltLab ACP in equivalent file maintenance states is pending. The broad layout review remains open.
+
 **Long names and compact Lightbox actions in the gallery**
 
 Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.
@@ -309,7 +313,8 @@ The check verifies the archive digest, compares relevant integrated files agains
 ~ admin/phpinfo.php  –
 ~ admin/plugins/clear_cache.php  clearcache
     ↳ admin/fourcms-admin-cache.php
-= admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
+~ admin/plugins/files_check.php  checkimages deleteimage final intro removeimage
+    ↳ admin/fourcms-admin-file-audit.php, admin/fourcms-admin-file-audit-view.php
 ~ admin/plugins/migrate_keywords.php  migratekeywords
     ↳ admin/fourcms-admin-keyword-migration.php, admin/fourcms-admin-keyword-migration-view.php
 ~ admin/plugins/rebuild_searchindex.php  buildsearchindex emptyindex
@@ -423,24 +428,25 @@ admin/settings.php
   fourcms-admin-categories-view.php fourcms-admin-categories.css fourcms-admin-categories.js
   fourcms-admin-categories.php fourcms-admin-category-delete.php fourcms-admin-comments-view.php
   fourcms-admin-comments.css fourcms-admin-comments.js fourcms-admin-comments.php
-  fourcms-admin-dashboard.css fourcms-admin-dashboard.php fourcms-admin-groups-store.php
-  fourcms-admin-groups-view.php fourcms-admin-groups.php fourcms-admin-image-create-view.php
-  fourcms-admin-image-create.js fourcms-admin-image-create.php fourcms-admin-image-delete-view.php
-  fourcms-admin-image-delete.php fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css
-  fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
-  fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
-  fourcms-admin-keyword-migration-view.php fourcms-admin-keyword-migration.php
-  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
-  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
-  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
-  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
-  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
-  fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
-  fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
-  fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
-  fourcms-admin-user-delete.php fourcms-admin-users-view.php fourcms-admin-users.php
-  fourcms-admin.css fourcms-admin.js fourcms-image-editor.php fourcms-image-queue.css
-  fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css fourcms-tabler.min.css
+  fourcms-admin-dashboard.css fourcms-admin-dashboard.php fourcms-admin-file-audit-view.php
+  fourcms-admin-file-audit.php fourcms-admin-groups-store.php fourcms-admin-groups-view.php
+  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.js
+  fourcms-admin-image-create.php fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
+  fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
+  fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
+  fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-keyword-migration-view.php
+  fourcms-admin-keyword-migration.php fourcms-admin-raster.php fourcms-admin-resizer-view.php
+  fourcms-admin-resizer.php fourcms-admin-runtime.php fourcms-admin-search-index-view.php
+  fourcms-admin-search-index.js fourcms-admin-search-index.php fourcms-admin-settings-view.php
+  fourcms-admin-settings.css fourcms-admin-settings.js fourcms-admin-settings.php
+  fourcms-admin-shell.php fourcms-admin-stats-view.php fourcms-admin-stats.php
+  fourcms-admin-templates-view.php fourcms-admin-templates.js fourcms-admin-templates.php
+  fourcms-admin-thumbnailer-view.php fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php
+  fourcms-admin-user-delete-plan.php fourcms-admin-user-delete-view.php
+  fourcms-admin-user-delete-writer.php fourcms-admin-user-delete.php fourcms-admin-users-view.php
+  fourcms-admin-users.php fourcms-admin.css fourcms-admin.js fourcms-image-editor.php
+  fourcms-image-queue.css fourcms-image-queue.php fourcms-image-review.php fourcms-setup.css
+  fourcms-tabler.min.css
 
 = admin/
   browserSniffer.js calendar.js cpstyle.css
@@ -450,12 +456,13 @@ admin/settings.php
 
 + includes/
   fourcms-category-policy.php fourcms-category-upload-guard.php fourcms-comment-storage.php
-  fourcms-content-storage.php fourcms-gallery-account.php fourcms-gallery-context.php
-  fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php fourcms-gallery-lightbox.php
-  fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
-  fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
-  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
-  fourcms-public-search.php fourcms-upload-file-limit.php
+  fourcms-content-storage.php fourcms-file-audit-remote.php fourcms-gallery-account.php
+  fourcms-gallery-context.php fourcms-gallery-contributor-route.php fourcms-gallery-contributor.php
+  fourcms-gallery-lightbox.php fourcms-gallery-mail.php fourcms-gallery-postcard-route.php
+  fourcms-gallery-postcards.php fourcms-gallery-profile.php fourcms-gallery-rankings.php
+  fourcms-gallery-upload.php fourcms-image-deletion.php fourcms-image-storage.php
+  fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
+  fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

@@ -1,0 +1,6 @@
+{
+  "path": "admin/fourcms-admin-file-audit.php",
+  "after": "6eaf709896d1c211e793c08cc21e802a05c3215d391d87ba4c5093d30e73e872",
+  "source": "fourcms-admin-file-audit.php",
+  "createIfMissing": true
+}

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery file audit and removal handoff
+
+The audit scans batches by image ID up to a recorded upper bound. It counts every finding and retains the first 500 for review. A category filter and starting ID let administrators inspect later entries. The stored checks distinguish missing files, unassigned thumbnails and unverified paths. The optional public link check uses HEAD with HTTP or HTTPS on standard ports. DNS answers are validated and restricted to a public address pinned for the connection. Redirects and proxies are disabled. The two-second connection budget covers cURL after DNS resolution. Local paths are checked again before the existing removal form opens and before it writes. Explicitly stored relative web paths are unverified when they cannot be tied to the configured storage layout. Evidence under `.local/evidence/acp-file-audit-*`. [libcurl address resolution](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html)
+
 Keyword migration with review
 
 The plugin only lines up possible legacy lists without commas. The admin decides whether the visible text represents separate terms. The selection refers to a bounded, session-owned preview with a digest of the original keywords. The server verifies all selected values before making changes and uses the same repair code as the search-index tool to index the new keywords. InnoDB can roll back the selection. Under MyISAM, completed entries are counted and the failed image is restored when possible. The warning identifies a keyword restoration that could not be verified and links to index maintenance. Evidence under `.local/evidence/acp-keywords-*`.

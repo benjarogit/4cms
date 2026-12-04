@@ -2680,12 +2680,12 @@ def check_admin_search_index(request, query, password):
     post(start | {"batchsize": "101"}, token, 422)
     post({"action": "emptyindex"}, token, 422)
     first, token = post(start | {"autoredirect": "1"}, token)
-    require("Last image ID: 17101." in first and 'data-index-auto' in first and match("pineglade") == "17101"
+    require("Last image ID: 17101." in first and 'data-auto-continue' in first and match("pineglade") == "17101"
             and match("creekglade") == "", "The first batch did not respect its size and selection.")
     cursor = FormValue("cursor", first).value
     step = {"action": "buildsearchindex", "cursor": cursor}
     paused, token = post(step | {"pause_auto": "1"}, token)
-    require("Last image ID: 17101." in paused and 'data-index-auto' not in paused and match("creekglade") == "",
+    require("Last image ID: 17101." in paused and 'data-auto-continue' not in paused and match("creekglade") == "",
             "Pausing auto-advance wrote a batch or left auto-advance active.")
     post(step | {"cursor": "stale"}, token, 422)
     done, token = post(step, token)
@@ -2749,6 +2749,99 @@ def check_admin_search_index(request, query, password):
     require(query("SELECT COUNT(*) FROM fixture_wordmatch;") == "0",
             "A cursor from before a clear continued in a different administrator session.")
     print("ACP search index guards, sparse and nested batches, pause, gallery search, legacy retry and cross-session clear passed.")
+
+
+def check_admin_file_audit(request, query, site):
+    route = "/admin/plugins/files_check.php"
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,cat_parent_id) VALUES "
+          "(35000,'Audit root','',0),(35001,'Audit child','',35000),(35002,'Outside scope','',0); "
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) VALUES "
+          "(35001,35000,'File <A &>','','','existing.png','missing.png'),"
+          "(37001,35001,'Recovered original','','','restored.png',''),"
+          "(39001,35001,'Private link','','','http://127.0.0.1/file.png',''),"
+          "(41001,35002,'Outside audit','','','outside.png','');")
+    media = Path(site) / "data/media"
+    thumbs = Path(site) / "data/thumbnails/35000"
+    thumbs.mkdir(mode=0o755)
+    for path in (media / "35000", media / "35001"):
+        path.mkdir(mode=0o755)
+    (media / "35000/existing.png").write_bytes(b"synthetic file audit")
+    status, body, cache = request(route)
+    token = FormValue("__csrf", body).value
+    require(status == 200 and "no-store" in cache and token and "Audit child" in body
+            and request(route + "?action=checkimages")[0] == 405
+            and request(route, {"action": "checkimages"})[0] == 403,
+            "The audit form, scope or request protection is missing.")
+    scan = {"action": "checkimages", "__csrf": token, "cat": "35000", "subcat": "1", "thumbs": "1",
+            "imchksize": "2", "autoredirect": "1"}
+    require(request(route, scan)[0] == 303, "The file check could not start.")
+    _, body, _ = request(route)
+    cursor = FormValue("cursor", body).value
+    require(cursor and "data-auto-continue" in body and "Images checked: 2." in body
+            and "File &lt;A &amp;&gt;" in body and "Outside audit" not in body
+            and 'data-file-state="available"' in body and 'data-file-state="missing"' in body,
+            "The first batch did not display scoped, escaped results and distinct file states.")
+    continuation = {"action": "checkimages", "__csrf": token, "cursor": cursor}
+    require(request(route, continuation | {"pause_auto": "1"})[0] == 303
+            and "data-auto-continue" not in request(route)[1] and request(route, continuation)[0] == 303
+            and request(route, continuation)[0] == 409, "Pausing or replay protection failed.")
+    report_route = route + "?action=final&page=1"
+    _, body, _ = request(report_route)
+    report = FormValue("report", body).value
+    require(report and "Images checked: 3." in body and "Private link" in body
+            and "Not checked" in body and "No thumbnail assigned" in body and "Outside audit" not in body,
+            "The report did not preserve the checked count, subcategory or optional file states.")
+    selection = {"action": "removeimage", "__csrf": token, "report": report}
+    (media / "35001/restored.png").write_bytes(b"recovered after scan")
+    require(request(report_route, selection | {"images[]": "37001"})[0] == 409
+            and request(report_route, selection | {"images[]": "39001"})[0] == 409
+            and request(report_route, selection | {"images[]": "41001"})[0] == 422
+            and request(report_route, selection | {"report": "expired", "images[]": "35001"})[0] == 422,
+            "The audit accepted a repaired, remote, foreign or expired selection.")
+    status, _, location = request(report_route, selection | {"images[]": "35001"}, header="location")
+    target = urlsplit(urljoin(report_route, location))
+    confirmation = target.path + "?" + target.query
+    require(status == 303 and target.path == "/admin/images.php" and "action=removeimage" in target.query
+            and "35001" in target.query and "source=" in target.query and "audit=" in target.query,
+            "Removing a flagged record did not open the existing image confirmation.")
+    restored_thumb = thumbs / "missing.png"
+    restored_thumb.write_bytes(b"recovered before confirmation")
+    require(request(confirmation)[0] == 409, "A repair before confirmation did not invalidate the selection.")
+    restored_thumb.unlink()
+    status, body, _ = request(confirmation)
+    revision = FormValue("revision", body).value
+    require(status == 200 and revision, "The existing confirmation did not offer an explicit deletion revision.")
+    restored_thumb.write_bytes(b"recovered after confirmation")
+    require(request("/admin/images.php?action=deleteimage", {"__csrf": token, "revision": revision,
+                    "delfromserver": "0", "deleteimages[]": "35001"})[0] == 409,
+            "A repair after confirmation did not invalidate deletion.")
+    restored_thumb.unlink()
+    require(request(route, scan | {"remote": "1", "imchksize": "100", "start": "39001"})[0] == 303
+            and "Images checked: 1." in request(report_route)[1] and "Not checked" in request(report_route)[1]
+            and query("SELECT COUNT(*) FROM fixture_images WHERE image_id IN (35001,37001,39001,41001);") == "4",
+            "Remote opt-in failed to block a private address or the check changed image records.")
+    records = ",".join(f"({image_id},35002,'Overflow sample','','','missing.png','')"
+                       for image_id in range(42001, 42502))
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) "
+          f"VALUES {records};")
+    require(request(route, scan | {"cat": "35002", "start": "42001", "imchksize": "100"})[0] == 303,
+            "The audit could not open a large batch.")
+    for _ in range(5):
+        cursor = FormValue("cursor", request(route)[1]).value
+        require(cursor and request(route, continuation | {"cursor": cursor})[0] == 303,
+                "The audit did not finish paging through a large result.")
+    _, body, _ = request(report_route)
+    require("Images with findings: 501." in body and "first 500 findings" in body and "image #42501" in body
+            and len(re.findall(r'name="images\[\]"', body)) == 25,
+            "The report did not disclose its limit or bound each displayed page.")
+    query("DELETE FROM fixture_images WHERE image_id IN (35001,37001,39001,41001); "
+          "DELETE FROM fixture_images WHERE image_id BETWEEN 42001 AND 42501; "
+          "DELETE FROM fixture_categories WHERE cat_id BETWEEN 35000 AND 35002;")
+    (media / "35000/existing.png").unlink()
+    (media / "35001/restored.png").unlink()
+    (media / "35000").rmdir()
+    (media / "35001").rmdir()
+    thumbs.rmdir()
 
 
 def check_admin_keyword_migration(request, query):
@@ -6460,6 +6553,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
 
         check_admin_search_index(request, query, admin_password)
         check_admin_keyword_migration(request, query)
+        check_admin_file_audit(request, query, site)
         logs = subprocess.run(["docker", "logs", web], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, check=True).stdout
         # Only the four warnings from the deliberately oversized requests are expected.

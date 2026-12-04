@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Check gallery files in the ACP
+
+The file check reports the state of originals and thumbnails separately. Choose a category, include its subcategories, and control the starting image ID and batch size. Public link checks and automatic continuation are optional. The report links to the image editor and the public detail page. Confirmed missing local files can be reviewed using the existing image removal workflow. A repair or a changed reference invalidates that selection. The scan does not write image records or remove files. Update the plugin entry, its shared checks, the report and the image removal handler together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Review individual keyword conversions in the ACP
 
 The legacy keyword tool now previews stored and converted values side by side. It lists possible whitespace-separated entries and requires selecting and confirming individual images. Fields containing commas stay outside the review, and unselected phrases keep their wording. Confirmed edits update stored keywords and search matches together. A stale selection must be reviewed again. Update the plugin entry, its form and the shared index module together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

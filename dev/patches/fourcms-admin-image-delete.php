@@ -160,6 +160,7 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
     $ticket = $input['revision'] ?? null;
     $confirmation = is_string($ticket) ? ($state[$ticket] ?? []) : [];
     $removeFiles = true;
+    $auditFindings = null;
     if ($writing) {
         if (!isset($confirmation['version']) || $confirmation['owner'] !== $owner || $confirmation['expires'] < time()) {
             http_response_code(409);
@@ -174,11 +175,23 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
             fourcmsImageDeleteRender([], [], $back, notice: $copy['select'], isError: true);
         }
         $removeFiles = $mode === '1';
+        $auditFindings = $confirmation['audit_findings'] ?? null;
     } else {
         $ids = fourcmsImageDeleteIds(isset($input['image_id']) ? [$input['image_id']] : ($input['deleteimages'] ?? null));
         if ($ids === []) {
             http_response_code(422);
             fourcmsImageDeleteRender([], [], $back, notice: $copy['select'], isError: true);
+        }
+        if (isset($_GET['audit'])) {
+            $audit = $site_sess->get_session_var('fourcms_file_audit_removal');
+            $findings = $audit['findings'] ?? [];
+            if ($findings === [] || ($audit['ticket'] ?? null) !== ($_GET['audit'] ?? null)
+                || $audit['source'] !== $source || $audit['owner'] !== $owner || $audit['expires'] < time()
+                || count($ids) !== count($findings) || array_diff($ids, array_keys($findings)) !== []) {
+                http_response_code(409);
+                fourcmsImageDeleteRender([], [], $back, notice: $copy['expired'], isError: true);
+            }
+            $auditFindings = $findings;
         }
     }
 
@@ -203,9 +216,14 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
         }
 
         $images = fourcmsCategoryRowsFor(IMAGES_TABLE, 'image_id', $ids);
+        if ($auditFindings !== null) {
+            require_once ROOT_PATH . 'includes/fourcms-file-audit-remote.php';
+            $images = array_filter($images, static fn (array $row): bool =>
+                fourcmsFileAuditCurrent($row, $auditFindings[(int) $row['image_id']])['reviewable']);
+        }
         if (count($images) !== count($ids)) {
-            http_response_code($writing ? 409 : 404);
-            $notice = $copy['missing'];
+            http_response_code($writing || $auditFindings !== null ? 409 : 404);
+            $notice = $copy[$auditFindings !== null ? 'stale' : 'missing'];
         } else {
             usort($images, static fn (array $a, array $b): int => (int) $a['image_id'] <=> (int) $b['image_id']);
             $plan = fourcmsImageDeletionPlan($images);
@@ -267,7 +285,7 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
     }
     $ticket = bin2hex(random_bytes(24));
     $state[$ticket] = ['owner' => $owner, 'expires' => time() + 1800, 'back' => $back, 'source' => $source,
-        'ids' => $ids, 'version' => fourcmsImageDeleteVersion($plan)];
+        'ids' => $ids, 'version' => fourcmsImageDeleteVersion($plan), 'audit_findings' => $auditFindings];
     $site_sess->set_session_var('fourcms_image_delete', array_slice($state, -6, null, true));
     fourcmsImageDeleteRender(fourcmsImageDeleteRows($plan), $categories, $back, $ticket, $notice, $notice !== null,
         $removeFiles, source: $source);
