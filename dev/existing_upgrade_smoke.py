@@ -1,4 +1,4 @@
-"""Rehearse a 4images 1.11 upgrade and recovery without a schema migration."""
+"""Rehearse file updates, rollback and clean recovery from stock 1.11 or a prior suite."""
 
 import argparse
 from contextlib import ExitStack
@@ -7,15 +7,17 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import subprocess
 import tempfile
 from urllib.parse import urlencode
 import zipfile
 
 from baseline_smoke import FormValue, require
-from installer_smoke import ROOT, container, execute, stage, wait_for
+from installer_smoke import ROOT, container, execute, stage, stage_tools, wait_for
 from media_snapshot import backup as backup_media, restore as restore_media
 from migration_smoke import pixel
+from package import package_files, zip_bytes
 
 
 def gallery_config(schema, db_password):
@@ -62,6 +64,15 @@ def gallery_probe(database, site, php_image, media, password, modern):
                 "The installed catalogue did not yield the expected image and text.")
         require(("fourcms-gallery-detail" in page) == modern,
                 "The image detail page did not use the expected original or updated template.")
+        if modern:
+            template = site / "templates/default_960px/details.html"
+            layout, viewer = 'class="fourcms-detail-layout"', 'class="fourcms-detail-viewer"'
+            source = template.read_text()
+            require((page.index(layout) < page.index(viewer)) == (source.index(layout) < source.index(viewer)),
+                    "The rendered detail layout differs from the installed template.")
+            css = "templates/default_960px/fourcms-gallery.css"
+            require(subprocess.check_output([*curl, f"{base}/{css}"]) == (site / css).read_bytes(),
+                    "The served stylesheet differs from the installed suite.")
         published = ("data/media/9/koeln.png", "data/thumbnails/9/koeln-thumb.png")
         for path in published:
             response = subprocess.check_output([*curl, f"{base}/{path}"])
@@ -79,7 +90,6 @@ def gallery_probe(database, site, php_image, media, password, modern):
                 execute(["docker", "exec", "-i", web, *session, "--data-binary", "@-", base + "/admin/index.php"],
                         urlencode(values))
             except subprocess.CalledProcessError:
-                print(execute(["docker", "logs", web]))
                 raise RuntimeError("The ACP sign-in request failed.") from None
             target = "/admin/home.php" if modern else "/admin/index.php"
             page = execute(["docker", "exec", web, *session, base + target])
@@ -87,7 +97,62 @@ def gallery_probe(database, site, php_image, media, password, modern):
             require(expected in page, "The existing administrator could not sign in to the expected ACP.")
 
 
-def smoke(archive, php_image):
+def start_database(stack, db_image):
+    database = container(
+        stack, "--network", "none", "--tmpfs", "/var/lib/mysql", "--env", "MARIADB_ROOT_PASSWORD",
+        db_image, "--character-set-server=utf8mb3", "--collation-server=utf8mb3_general_ci",
+        env=os.environ | {"MARIADB_ROOT_PASSWORD": secrets.token_hex(24)},
+    )
+    wait_for(
+        lambda: subprocess.run(
+            ["docker", "exec", database, "healthcheck.sh", "--connect", "--innodb_initialized"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ).returncode == 0,
+        "MariaDB for the installed gallery",
+    )
+
+    return database
+
+
+def inventory(site):
+    # Compare every path, including empty directories and files outside the patch plan.
+    result = {}
+    for path in sorted(site.rglob("*")):
+        require(not path.is_symlink() and (path.is_dir() or path.is_file()), "Unexpected fixture file type.")
+        result[path.relative_to(site).as_posix()] = {
+            "mode": path.stat().st_mode & 0o777,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None,
+        }
+    return result
+
+
+def restore_clean_site(workspace, archive, backup, previous_digest):
+    # This fixture has exactly one local extension and one deliberately removed installer.
+    # Rebuild distributed code from its verified inputs, never from the rolled-back site.
+    if previous_digest:
+        package = (backup / "previous.zip").read_bytes()
+        require(hashlib.sha256(package).hexdigest() == previous_digest, "Previous suite package changed.")
+        site = stage(workspace, archive, package)
+    else:
+        site = stage(workspace, archive, pristine=True)
+    (site / "install.php").unlink()
+    expected = json.loads((backup / "inventory.json").read_text())
+    for name in ("config.php", "templates/local-workflow-note.txt"):
+        shutil.copyfile(backup / name, site / name)
+        (site / name).chmod(expected[name]["mode"])
+    restored = workspace / "verified-media"
+    manifest = restore_media(backup / "gallery-media.zip", backup / "gallery.sql", restored)
+    for name in sorted(manifest["directories"]):
+        (site / name).mkdir(exist_ok=True)
+        (site / name).chmod(expected[name]["mode"])
+    for name in manifest["files"]:
+        (restored / name).replace(site / name)
+        (site / name).chmod(expected[name]["mode"])
+    require(inventory(site) == expected, "Clean restore differs in paths, contents or permission bits.")
+    return site
+
+
+def smoke(archive, php_image, previous_revision=None):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     password = secrets.token_hex(24)
@@ -96,7 +161,23 @@ def smoke(archive, php_image):
 
     with ExitStack() as stack:
         workspace = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="fourcms-existing-upgrade-")))
-        site = stage(workspace, archive, pristine=True)
+        # Closing this scope removes the old gallery, update artifacts and test server together.
+        original_environment = stack.enter_context(ExitStack())
+        source = Path(original_environment.enter_context(tempfile.TemporaryDirectory(dir=workspace, prefix="source-")))
+        backup_dir = workspace / "backup"
+        backup_dir.mkdir(mode=0o700)
+        previous_digest = None
+        modern_source = previous_revision is not None
+        if modern_source:
+            files, manifest = package_files(previous_revision)
+            package = zip_bytes(files, manifest)
+            previous_digest = hashlib.sha256(package).hexdigest()
+            (backup_dir / "previous.zip").write_bytes(package)
+            print("Previous suite revision", manifest["suite_commit"])
+            stage_tools(source)
+            site = stage(source / "previous", archive, package)
+        else:
+            site = stage(source, archive, pristine=True)
         (site / "install.php").unlink()
         config = site / "config.php"
         config.write_bytes(gallery_config("installed_gallery", db_password))
@@ -105,22 +186,12 @@ def smoke(archive, php_image):
         media = seed_media(site)
 
         def update(mode):
-            output = execute(["php", str(workspace / "dev/integrate.php"), str(archive),
-                              mode, str(site), "existing-gallery-run1"])
-            return output
+            args = ["php", str(source / "dev/integrate.php"), str(archive), mode, str(site)]
+            if mode != "--plan-existing":
+                args.append("existing-gallery-run1")
+            return execute(args)
 
-        database = container(
-            stack, "--network", "none", "--tmpfs", "/var/lib/mysql", "--env", "MARIADB_ROOT_PASSWORD",
-            db_image, "--character-set-server=utf8mb3", "--collation-server=utf8mb3_general_ci",
-            env=os.environ | {"MARIADB_ROOT_PASSWORD": secrets.token_hex(24)},
-        )
-        wait_for(
-            lambda: subprocess.run(
-                ["docker", "exec", database, "healthcheck.sh", "--connect", "--innodb_initialized"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            ).returncode == 0,
-            "MariaDB for the installed gallery",
-        )
+        database = start_database(original_environment, db_image)
 
         def database_tool(tool, argv, data=None):
             return execute(
@@ -147,19 +218,21 @@ def smoke(archive, php_image):
             GRANT SELECT, INSERT, UPDATE, DELETE ON {installed}.* TO 'upgrade_gallery'@'%';
             GRANT SELECT, INSERT, UPDATE, DELETE ON {recovered}.* TO 'upgrade_gallery'@'%';
         """)
-        with zipfile.ZipFile(archive) as source:
-            schema = source.read("4images/data/database/default/mysqli_default.sql").decode()
+        with zipfile.ZipFile(archive) as vendor:
+            schema = vendor.read("4images/data/database/default/mysqli_default.sql").decode()
         sql(schema.replace("4images_", "gallery_"), installed)
         sql((ROOT / "dev/tests/migration-fixture.sql").read_text(), installed)
         sql(f"UPDATE gallery_users SET user_password='{legacy_hash}' WHERE user_id=1; "
             "UPDATE gallery_images SET image_hits=100 WHERE image_id=15;", installed)
         password_row = "SELECT user_password FROM gallery_users WHERE user_id=1;"
-        gallery_probe(database, site, php_image, media, password, modern=False)
-        require(sql(password_row, installed) == legacy_hash,
-                "The original gallery unexpectedly changed the original administrator credential.")
-
-        backup_dir = workspace / "backup"
-        backup_dir.mkdir(mode=0o700)
+        gallery_probe(database, site, php_image, media, password, modern=modern_source)
+        starting_hash = sql(password_row, installed)
+        require(starting_hash.startswith("$argon2id$") if modern_source else starting_hash == legacy_hash,
+                "Unexpected initial account format.")
+        custom.chmod(0o640)
+        (backup_dir / "templates").mkdir()
+        shutil.copyfile(custom, backup_dir / "templates/local-workflow-note.txt")
+        (backup_dir / "inventory.json").write_text(json.dumps(inventory(site)))
         original_sql = dump(installed)
         original_ddl = dump(installed, ddl_only=True)
         original_config = config.read_bytes()
@@ -169,18 +242,25 @@ def smoke(archive, php_image):
         config_backup.write_bytes(original_config)
         media_archive = backup_dir / "gallery-media.zip"
         media_manifest = backup_media(site, sql_path, media_archive)
-        restored_files = workspace / "restored-files"
+        restored_files = source / "restored-files"
         require(restore_media(media_archive, sql_path, restored_files) == media_manifest,
                 "The original media backup failed its restore test.")
-        sql(original_sql, recovered)
+        sql(sql_path.read_text(), recovered)
         require(dump(recovered) == original_sql, "The original SQL backup failed its restore test.")
+        preview = json.loads(update("--plan-existing"))
+        require(not preview["blockers"] and preview["changes"], "Expected a nonempty update without conflicts.")
         update("--stage-existing")
+        update("--verify-existing")
+        receipt = source / ".local/updates/existing-gallery-run1/integration.json"
+        require(json.loads(receipt.read_text())["changes"] == preview["changes"], "Staging differs from preview.")
         update("--checkpoint-existing")
+        update("--verify-checkpoint")
 
         activated = json.loads(update("--activate-existing"))
         require(activated["changed"] > 0 and activated["counts"] == {"after": activated["changed"]}
                 and config.read_bytes() == original_config and dump(installed) == original_sql,
                 "Managed file activation changed the existing database or configuration.")
+        require(not json.loads(update("--plan-existing"))["changes"], "Activated gallery still needs file changes.")
         gallery_probe(database, site, php_image, media, password, modern=True)
         require(dump(installed, ddl_only=True) == original_ddl
                 and sql(password_row, installed).startswith("$argon2id$")
@@ -190,6 +270,8 @@ def smoke(archive, php_image):
         require(dump(recovered) == original_sql, "Requests to the upgraded gallery reached the recovery database.")
 
         rolled_back = json.loads(update("--rollback-existing"))
+        require(inventory(site) == json.loads((backup_dir / "inventory.json").read_text()),
+                "Rollback changed a path, file or permission outside the expected starting state.")
         require(rolled_back["changed"] == activated["changed"]
                 and rolled_back["counts"] == {"before": activated["changed"]}
                 and config.read_bytes() == original_config
@@ -197,7 +279,7 @@ def smoke(archive, php_image):
                 "Managed file rollback did not restore the expected original file state.")
         require(sql(password_row, installed).startswith("$argon2id$"),
                 "The file-only rollback changed the installed database.")
-        # Use the verified pre-upgrade SQL restore for the stock PHP files, including its legacy credentials.
+        # File rollback alone cannot restore changed database rows.
         recovered_config = config_backup.read_bytes().replace(b"'installed_gallery'", b"'recovered_gallery'", 1)
         require(recovered_config == gallery_config(recovered, db_password),
                 "The saved configuration differs from the original outside the recovery database name.")
@@ -218,16 +300,39 @@ def smoke(archive, php_image):
                     f"The recovered gallery media differs from its manifest: {name}")
         require((site / "data/media/12").is_dir() and custom.read_text() == "Local file outside the 4cms patch inventory.\n",
                 "The managed upgrade changed files or directories outside its plan.")
-        gallery_probe(database, site, php_image, media, password, modern=False)
+        gallery_probe(database, site, php_image, media, password, modern=modern_source)
         result = json.loads(update("--inspect-recovery"))
         require(not result["conflicts"] and result["counts"] == {"before": activated["changed"]},
                 "The recovered file tree does not match the pre-upgrade plan.")
-        print("Existing 4images 1.11 upgraded on the same SQL schema and media. Original gallery and ACP verified after paired recovery.")
+        # Retire the first isolated server and the disposable gallery before rebuilding.
+        original_environment.close()
+        require(not source.exists(), "The original fixture is still present.")
+        clean = workspace / "clean"
+        clean.mkdir()
+        site = restore_clean_site(clean, archive, backup_dir, previous_digest)
+        current_tools = workspace / "current-tools"
+        current_tools.mkdir()
+        cli = stage_tools(current_tools) / "integrate.php"
+        restored_plan = execute(["php", str(cli), str(archive), "--plan-existing", str(site)])
+        require(json.loads(restored_plan) == preview, "Restored site has a different update plan.")
+        database = start_database(stack, db_image)
+        sql(f"""
+            CREATE DATABASE {installed};
+            CREATE USER 'upgrade_gallery'@'%' IDENTIFIED BY '{db_password}';
+            GRANT SELECT, INSERT, UPDATE, DELETE ON {installed}.* TO 'upgrade_gallery'@'%';
+        """)
+        sql(sql_path.read_text(), installed)
+        require(dump(installed) == original_sql and sql(password_row, installed) == starting_hash,
+                "New server differs from the pre-update SQL backup.")
+        gallery_probe(database, site, php_image, media, password, modern=modern_source)
+        print(f"Verified {activated['changed']} file changes, rollback and clean recovery on a new database server.")
+        print("All fixture paths, file contents, modes, SQL, public media and ACP sign-in passed.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=lambda path: Path(path).resolve(strict=True))
     parser.add_argument("--php-image", default="fourcms-dev-web:latest")
+    parser.add_argument("--previous-revision", help="Trusted earlier 4cms commit to rehearse instead of stock 1.11")
     args = parser.parse_args()
-    smoke(args.archive, args.php_image)
+    smoke(args.archive, args.php_image, args.previous_revision)
