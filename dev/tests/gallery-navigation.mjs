@@ -106,6 +106,7 @@ try {
     `);
     await expect("choices.length === 6 && selected(0) && !controls.hidden");
     await expect("[...feature.children].every(slide => slide.querySelector('canvas[aria-hidden=true]'))");
+    await expect("choices.every(button => button.querySelector('canvas[aria-hidden=true]') && button.title)");
     await evaluate(`
         const play = controls.querySelector('.fourcms-feature-play');
         const clock = controls.querySelector('.fourcms-feature-time span').getAnimations()[0];
@@ -154,6 +155,17 @@ try {
             const buttons = [...controls.querySelectorAll('button')];
             controls.scrollIntoView({block: 'center'});
             const top = bounds(controls).top;
+            for (const choice of choices) {
+                const canvas = choice.querySelector('canvas');
+                const visible = getComputedStyle(canvas).display !== 'none';
+                if (visible !== (innerWidth >= 768)) return false;
+                if (visible) {
+                    const image = bounds(canvas);
+                    const button = bounds(choice);
+                    if (image.left < button.left || image.top < button.top || image.right > button.right
+                        || image.bottom > button.bottom || getComputedStyle(choice, '::before').content !== 'none') return false;
+                }
+            }
             for (const [index, choice] of choices.entries()) {
                 choice.click();
                 if (!selected(index) || bounds(controls).top !== top) return false;

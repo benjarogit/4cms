@@ -278,7 +278,7 @@
 
     // Reuse the decoded thumbnail. A small decorative canvas needs no second
     // image request, pixel readback or original-file access.
-    function frameArtwork(item) {
+    function frameArtwork(item, preview) {
         const media = item.querySelector(".fourcms-gallery-spotlight-media");
         const image = media?.querySelector('img:not([src*="/icons/"])');
         if (!image) return;
@@ -294,6 +294,19 @@
             if (!context) return;
             context.drawImage(image, 0, 0, canvas.width, canvas.height);
             media.prepend(canvas);
+            if (preview) {
+                const scale = 96 / Math.max(image.naturalWidth, image.naturalHeight);
+                const tile = document.createElement("canvas");
+                tile.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                tile.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                tile.setAttribute("aria-hidden", "true");
+                const tileContext = tile.getContext("2d");
+                if (tileContext) {
+                    tileContext.drawImage(image, 0, 0, tile.width, tile.height);
+                    preview.append(tile);
+                    preview.classList.add("has-preview");
+                }
+            }
         }
         if (image.complete && image.naturalWidth) paint();
         else image.addEventListener("load", paint, { once: true });
@@ -485,8 +498,6 @@
         heading.textContent = label;
         // Reserve space for the longest caption so the controls stay under the pointer.
         stage.replaceChildren(...items);
-        // Images in template content only begin loading after insertion.
-        items.forEach(frameArtwork);
         const picker = document.createElement("div");
         picker.className = "fourcms-feature-picker";
         const choices = items.map((item, index) => {
@@ -497,6 +508,7 @@
             button.setAttribute("aria-label", (index + 1) + " / " + items.length + " · " + title);
             button.addEventListener("click", () => show(index));
             picker.append(button);
+            frameArtwork(item, button);
             return button;
         });
         let stopRotation = () => {};

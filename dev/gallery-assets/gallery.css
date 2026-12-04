@@ -2130,7 +2130,42 @@ html:has(.fourcms-search-dialog[open]) {
     background: var(--gallery-action);
 }
 
+.fourcms-feature-picker button canvas { display: none; }
+
+@media (min-width: 48rem) {
+    .fourcms-feature-picker { gap: .375rem; }
+
+    .fourcms-feature-picker button {
+        width: clamp(2.75rem, 5vw, 4.25rem);
+        border: 1px solid var(--gallery-input-rule);
+        border-radius: .375rem;
+        background: var(--gallery-surface);
+    }
+
+    .fourcms-feature-picker button[aria-current="true"] {
+        border-color: var(--gallery-ink);
+        outline: 1px solid var(--gallery-ink);
+    }
+
+    .fourcms-feature-picker button:focus-visible {
+        outline: 2px solid var(--gallery-focus);
+        outline-offset: 3px;
+    }
+
+    .fourcms-feature-picker button.has-preview::before { content: none; }
+
+    .fourcms-feature-picker button canvas {
+        display: block;
+        max-width: calc(100% - .375rem);
+        max-height: 2.25rem;
+        width: auto;
+        height: auto;
+        pointer-events: none;
+    }
+}
+
 @media (forced-colors: active) {
+    .fourcms-feature-picker button[aria-current="true"] { border-color: Highlight; }
     .fourcms-feature-picker button::before { outline: 2px solid ButtonText; }
 }
 
