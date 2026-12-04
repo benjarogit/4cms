@@ -41,6 +41,13 @@ Names have 1–63 characters and use lower-case ASCII letters, digits, underscor
 
 For a new installation, provide only the `site` directory to the web server in an isolated target environment, for example through a dedicated bind mount. Keep the private parent directories and the integration record outside the web root. A PHP worker running under a separate account needs access through the target environment. Then follow the installation guide. The command covers a fresh file integration from the original archive. Modernizing a running gallery, migrating an existing database, upgrading a configured instance and packaging a distribution have separate requirements.
 
+## Keep local template changes across updates
+
+1. Back up the original file and keep your edits under version control outside the web root. The confirmation creates no backup. The comparison shows source only. Check the rendered gallery separately.
+2. Use the ACP for UTF-8 files up to 2 MiB with consistent line endings. Browser line breaks and multipart framing can require a POST limit above 4 MiB. Edit other formats offline. Keep read-only deployments locked down. Saving requires a writable file and directory and disabled template PHP execution. Protected notices remain read-only.
+3. Coordinate external editors. Replacement preserves owner, group and ordinary permission bits, but writers ignoring advisory locks can race it. Manage files with ACLs or extended attributes offline.
+4. Before updating, compare the previous base, your edits and the incoming version separately. A managed file with local edits can fail preflight. Resolve the difference in staging without bypassing digest checks. Test the affected pages, media and languages before activation. Keep a verified restore point including custom files.
+
 ## Development utilities for existing galleries
 
 The following tools provide the local file checks, staging and recovery steps for an existing 4images 1.11 gallery. A supported upgrade workflow for installed galleries still needs a verified backup and an end-to-end acceptance test with the existing data and configuration.

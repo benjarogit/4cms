@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Vorlagen finden und Änderungen vor dem Speichern prüfen · `7095a90` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/templates-{rw,ro}{84,85,86}-3.txt`, `templates-{text,browser,cross,gtk,inventory,cli,distribution}.txt`
+
+Alle 195 lokalen Vorlagendateien aus drei Sets ließen sich lesen. Die Demo bleibt schreibgeschützt. Schreib- und Konflikttests nur mit Wegwerfdaten wiederholen. Firefox bestand den Tastaturtest. Das installierte WebKitGTK bestand den Vergleich, nachdem dem mitgelieferten Browser ICU 74 fehlte. Safari auf einem Gerät prüfen. Vor Updates angepasster Dateien die [Betriebshinweise](INTEGRATION.de.md) beachten.
+
 Statistikänderungen vor dem Speichern prüfen · `7f17611` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/stats-{release84,release85,release86,repeat,cli,distribution}.txt` · `.local/evidence/stats-{form,review}-{320,1100}.png`
 
 **Bedienung.** Unter Systemwerkzeuge → Statistiken zurücksetzen ersetzt ein responsives Tabler-Formular die sofortigen Einzeländerungen. Es funktioniert ohne JavaScript auf Deutsch, Englisch und Spanisch. Wähle ausdrücklich alle Kategorien oder eine Kategorie anhand von Nummer und Pfad. Bei einer Einzelkategorie bleiben Unterkategorien unberührt. Inaktive Bilder zählen mit. Ausstehende Uploads und die Abstimmungshistorie bleiben erhalten.

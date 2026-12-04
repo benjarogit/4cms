@@ -41,6 +41,13 @@ Namen haben 1–63 Zeichen. Sie verwenden kleingeschriebene ASCII-Buchstaben, Zi
 
 Stelle für eine Neuinstallation nur `site` in einer isolierten Zielumgebung für den Webserver bereit, etwa über einen eigenen Bind-Mount. Die privaten Elternverzeichnisse und das Integrationsprotokoll bleiben außerhalb des Webroots. Ein PHP-Prozess mit separatem Konto benötigt Zugriff über die Zielumgebung. Folge danach der Installationsanleitung. Der Befehl deckt die frische Dateiintegration aus dem Originalarchiv ab. Für die Modernisierung einer laufenden Galerie, die Migration einer vorhandenen Datenbank, die Aktualisierung einer eingerichteten Instanz und die Paketierung gelten eigene Anforderungen.
 
+## Eigene Vorlagen bei Updates erhalten
+
+1. Sichere die Ausgangsdatei und verwalte eigene Änderungen außerhalb des Webverzeichnisses in der Versionsverwaltung. Die Bestätigung erstellt keine Sicherung. Der Vergleich zeigt den Quelltext. Prüfe die Darstellung separat in der Galerie.
+2. Das ACP verarbeitet UTF-8 bis 2 MiB mit einheitlichen Zeilenenden. Browser-Zeilenumbrüche und Multipart-Daten können ein POST-Limit über 4 MiB erfordern. Bearbeite andere Formate lokal. Hebe bestehenden Schreibschutz dafür nicht auf. Speichern erfordert eine beschreibbare Datei samt Verzeichnis und deaktivierte PHP-Ausführung in Vorlagen. Geschützte Lizenzhinweise bleiben schreibgeschützt.
+3. Stimme externe Änderungen ab. Beim Ersetzen bleiben Eigentümer, Gruppe und normale Dateirechte erhalten. Externe Programme können die freiwillige Sperre ignorieren. Pflege Dateien mit ACLs oder erweiterten Attributen außerhalb des ACP.
+4. Vergleiche vor dem Update Ausgangsversion, eigene Anpassungen und neue Fassung. Lokale Änderungen an verwalteten Dateien können die Vorprüfung stoppen. Führe die Änderungen in einer Testumgebung zusammen und behalte die Prüfsummenkontrolle bei. Prüfe betroffene Seiten, Medien und Sprachen vor der Aktivierung. Halte eine geprüfte Sicherung einschließlich eigener Dateien zur Wiederherstellung bereit.
+
 ## Entwicklungswerkzeuge für bestehende Galerien
 
 Die folgenden Werkzeuge liefern lokale Dateiprüfung, Vorbereitung und Wiederherstellung für eine vorhandene 4images-1.11-Galerie. Ein unterstützter Upgrade-Ablauf für eingerichtete Galerien braucht noch eine verifizierte Sicherung und einen vollständigen Abnahmetest mit vorhandenen Daten und Konfiguration.

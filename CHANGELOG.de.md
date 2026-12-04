@@ -8,6 +8,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vorlagen finden und Änderungen vor dem Speichern prüfen
+
+`7095a90`
+
+Das ACP öffnet das konfigurierte Vorlagenset, trennt Mediendateien von den übrigen Vorlagen und filtert nach Dateinamen. Auch bei Schreibschutz lassen sich HTML, XML, CSS, JavaScript und Text einsehen. Hinweise auf leere Trefferlisten und nicht verfügbare Dateien gibt es auf Deutsch, Englisch und Spanisch.
+
+Vor dem Speichern vergleichst du den Quelltext und bestätigst die Sicherung. Der Editor nennt die erste geänderte Zeile. Mit JavaScript kannst du direkt dorthin springen. Der Server prüft Entwurf und Dateistand erneut, ersetzt die Datei und kontrolliert ihren Inhalt. Bei zwischenzeitlichen Änderungen kannst du deinen Entwurf kopieren und beide Fassungen abgleichen. Markup, Leerraum, eine vorhandene UTF-8-BOM und einheitliche Zeilenenden bleiben erhalten.
+
+Das Datenbankschema bleibt unverändert. Separat bezogenes 4images 1.11 bleibt Voraussetzung. Vor Veröffentlichung sind die Vertriebsrechte zu prüfen. Die [Integrationsanleitung](docs/INTEGRATION.de.md) erklärt Grenzen und den Umgang mit eigenen Anpassungen.
+
+Isolierte HTTP-Tests deckten beschreibbare und schreibgeschützte Installationen unter PHP 8.4.28, 8.5.13 und 8.6.0 ab. Chromium, Firefox 157 und WebKitGTK 2.54 prüften den Vergleich bei 320 und 1440 Pixeln mit und ohne JavaScript. Firefox bestand auch den Tastaturtest. Safari selbst ist noch ungeprüft.
+
 ### Statistikänderungen vor dem Speichern prüfen
 
 `7f17611`

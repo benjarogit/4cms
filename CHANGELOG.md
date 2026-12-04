@@ -8,6 +8,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find templates and check changes before saving
+
+`7095a90`
+
+The ACP opens the configured template set, separates media files and filters by filename. Administrators can inspect HTML, XML, CSS, JavaScript and text even on a read-only site. English, German and Spanish labels cover empty results and unavailable files.
+
+Direct saves now require a source comparison and backup confirmation. The editor identifies the first changed line. JavaScript adds a jump to that line. The server checks the reviewed draft and file revision again before replacing the file and verifying its contents. If another edit intervenes, copy the draft and reconcile both versions. Literal markup, whitespace, a UTF-8 BOM and consistent line endings survive the round trip.
+
+No schema change. Separately acquired 4images 1.11 remains required. Review distribution rights before publication. See [integration guidance](docs/INTEGRATION.md) for limits and how to retain local edits.
+
+Isolated HTTP tests covered writable and read-only installations on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium, Firefox 157 and WebKitGTK 2.54 exercised the comparison at 320 and 1440 pixels with and without JavaScript. Firefox also passed keyboard activation. Safari itself remains untested.
+
 ### Preview statistics changes before applying them
 
 `7f17611`

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Find templates and check changes before saving · `7095a90` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/templates-{rw,ro}{84,85,86}-3.txt`, `templates-{text,browser,cross,gtk,inventory,cli,distribution}.txt`
+
+All 195 local template sources decoded across three sets. Keep the demo read-only. Repeat write and conflict checks only on disposable fixtures. Firefox keyboard activation passed. System WebKitGTK passed after the bundled browser lacked ICU 74. Check Safari on a device. See [operator guidance](INTEGRATION.md) before updating edited files.
+
 Preview statistics changes before applying them · `7f17611` · PHP 8.4.28 / 8.5.13 / 8.6.0 · `.local/evidence/stats-{release84,release85,release86,repeat,cli,distribution}.txt` · `.local/evidence/stats-{form,review}-{320,1100}.png`
 
 **Workflow.** Under System tools → Reset stats, a responsive Tabler form replaces immediate individual writes. It works without JavaScript in English, German and Spanish. Explicitly select all categories or one category by number and path. A single category excludes descendants. Inactive images count. Pending uploads and voting history remain untouched.
