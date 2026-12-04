@@ -2,6 +2,16 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Long names and compact Lightbox actions in the gallery
+
+The compact list gives the image title one line and separates the album, author and comment count. The grid reserves two title lines and one album line. The rankings apply the same limits to their grid and compact list. Short and long names keep consistent card heights. Overflow is shown with an ellipsis and full names remain available as text, on pointer hover and in details. Large previews let the labels wrap normally.
+
+Compact rows place the Lightbox action alongside the captions as a 44-pixel square button at the standard text size. The accessible name describes adding or removing the item. Grid, full previews and the detail page retain the text label. The album is omitted from repeated metadata on its own album page.
+
+Chromium and Firefox checked short, long and unbroken names at 320 and 1440 pixels. The Chromium gallery run also checked the compact icon, text buttons in the other views, sorting, Lightbox navigation, reduced motion and script-free views. Update the gallery templates, Lightbox module, script and compiled stylesheet together after backup.
+
+Local evidence · `.local/evidence/long-gallery-names-*`.
+
 Image batches with visible progress
 
 Opening an image batch lands on its entry count and selection. The active tab uses a filled surface. On taller screens the selection stays in view while scrolling. Selecting an entry reveals its fields without discarding other text or files. Linked headings expose the same entries without scripts. Native validation opens the first entry that needs attention. Server errors mark the relevant entries and partial success retains the existing receipt.

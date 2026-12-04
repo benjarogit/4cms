@@ -109,8 +109,7 @@
 }
 
 /* Every image in this listing belongs to the album named above the grid. */
-.fourcms-category-images .fourcms-gallery-image-catalog a,
-.fourcms-category-images .fourcms-gallery-image-catalog:not(:has(.fourcms-gallery-new)),
+.fourcms-gallery .fourcms-category-images .fourcms-gallery-image-album,
 .fourcms-category-images .fourcms-gallery-image-actions:empty {
     display: none;
 }
@@ -132,12 +131,8 @@
     grid-column: 1 / -1;
 }
 
-.fourcms-category-images .fourcms-gallery-image-caption:has(.fourcms-gallery-new) .fourcms-gallery-image-author {
-    grid-area: 2 / 1;
-}
-
-.fourcms-category-images .fourcms-gallery-image-catalog {
-    grid-area: 2 / 2;
+.fourcms-category-images .fourcms-gallery-image-meta {
+    grid-column: 1 / -1;
 }
 
 .fourcms-category-images .fourcms-gallery-image-actions,
@@ -270,10 +265,6 @@
 
 .fourcms-category-images li:only-child .fourcms-gallery-image-caption .fourcms-gallery-image-author {
     grid-area: auto;
-}
-
-.fourcms-category-images li:only-child .fourcms-gallery-image-catalog {
-    grid-area: 1 / 1;
 }
 
 @media (min-width: 42rem) {

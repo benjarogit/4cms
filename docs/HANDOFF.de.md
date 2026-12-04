@@ -2,6 +2,16 @@
 
 [English](HANDOFF.md)
 
+Lange Namen und kompakte Lightbox-Aktionen in der Galerie
+
+Die kompakte Liste gibt dem Bildtitel eine Zeile und trennt Album, Autor und Kommentarzahl. Das Raster reserviert zwei Titelzeilen und eine Albumzeile. Die Ranglisten nutzen passende Begrenzungen in Raster und kompakter Liste. Kurze und lange Namen behalten einheitliche Kartenhöhen. Auslassungspunkte kennzeichnen Überlänge. Die vollen Namen sind als Text, bei Mauszeiger und in der Detailansicht verfügbar. Große Vorschauen lassen die Namen normal umbrechen.
+
+In kompakten Zeilen steht die Lightbox-Aktion als quadratischer Button mit 44 Pixeln bei Standardschriftgröße neben den Angaben. Der zugängliche Name beschreibt Hinzufügen oder Entfernen. Raster, große Vorschau und Detailansicht zeigen weiterhin den Text. Auf der Albumseite wird das Album bei seinen eigenen Bildern nicht wiederholt.
+
+Chromium und Firefox prüften kurze, lange und ungetrennte Namen bei 320 und 1440 Pixeln. Der Chromium-Galerielauf prüfte außerdem das kompakte Symbol, die Textbuttons in den anderen Ansichten, Sortierung, Lightbox-Navigation, reduzierte Bewegung und Ansichten ohne Skript. Nach einer Sicherung Galerievorlagen, Lightbox-Modul, Skript und gebautes Stylesheet gemeinsam aktualisieren.
+
+Lokale Nachweise · `.local/evidence/long-gallery-names-*`.
+
 Bilderstapel mit sichtbarer Eintragswahl
 
 Ein neuer Bilderstapel öffnet sich bei der Anzahl und der Auswahl der Einträge. Der aktive Tab erhält eine gefüllte Fläche. Auf höheren Bildschirmen bleibt die Auswahl beim Scrollen sichtbar. Der Wechsel zwischen Einträgen erhält Texte und ausgewählte Dateien. Sprunglinks erschließen dieselben Eingaben ohne Skript. Die Browserprüfung öffnet den ersten fehlerhaften Eintrag. Serverfehler markieren die betroffenen Einträge. Bei Teilerfolg zeigt die Ansicht weiterhin den Ergebnisbeleg.

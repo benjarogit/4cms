@@ -18,6 +18,10 @@ Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP 
 
 Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktueller Umfang, Ergebnis oder Zustand sowie die wichtigste nächste Aktion müssen auf den ersten Blick erkennbar sein. Lege Vergleichsinformationen an einheitliche Stellen. Ordne Nebenaktionen dem betroffenen Eintrag zu und halte sie bei Tastaturbedienung und auf schmalen Bildschirmen erreichbar. Prüfe die tatsächliche Darstellung vor und nach Änderungen in befüllten, leeren und eingeschränkten Zuständen.
 
+**Lange Namen und kompakte Lightbox-Aktionen in der Galerie**
+
+Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.
+
 **Kompaktere Galerielisten und aufgeräumte Kategoriezeilen**
 
 Die Galerie nutzt das Prinzip kompakter Medienlisten mit kleiner Vorschau und übersichtlichen Angaben daneben. Die beiden Listen der Startseite verwenden bei ausreichender Breite je zwei Spalten. Die Rasteransicht gleicht die Höhe der vollständigen Karten an. Im Slider dient die vorhandene Neu-Markierung als Badge am Bild. [Adobe Experience Manager Assets](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/manage/search-assets)

@@ -192,6 +192,19 @@ try {
             const featureBadges = [...stage.querySelectorAll('.fourcms-gallery-new')];
             if (!featureBadges.length || featureBadges.some(badge => !badge.parentElement.matches('.fourcms-gallery-spotlight-media')
                 || getComputedStyle(badge.parentElement).maskImage !== 'none')) return false;
+            const samples = grids.flatMap(grid => {
+                const cards = grid.querySelectorAll('.fourcms-gallery-image-card');
+                return [...cards[0].querySelectorAll('h3, .fourcms-gallery-image-album, .fourcms-gallery-image-author'),
+                    cards[1].querySelector('h3')];
+            });
+            const originals = samples.map(node => node.textContent);
+            samples.forEach((node, index) => {
+                // Change only text nodes in this disposable page to exercise
+                // pathological lengths without storing synthetic catalogue data.
+                const label = node.querySelector('a') ?? node;
+                label.firstChild.data = index % 4 === 3 ? 'Kurz' :
+                    ('Zwischen Licht und Schatten – ' + 'UngetrennterName'.repeat(8)).repeat(3);
+            });
             for (const view of ['grid', 'list', 'full', 'grid']) {
                 const button = switches[1].querySelector('[data-view="' + view + '"]');
                 button.scrollIntoView({block:'center'});
@@ -213,10 +226,13 @@ try {
                     if (view === 'grid') {
                         const cards = [...grid.querySelectorAll('.fourcms-gallery-image-card')];
                         if (cards.some(card => Math.abs(bounds(card).height - bounds(cards[0]).height) > 1)) return false;
+                        if (cards.some(card => Math.abs(bounds(card.querySelector('h3')).height
+                            - bounds(cards[0].querySelector('h3')).height) > 1)) return false;
                     }
                     if (view === 'grid' && innerWidth === 1440 && bounds(grid.lastElementChild).top !== bounds(grid.firstElementChild).top) return false;
                 }
             }
+            samples.forEach((node, index) => (node.querySelector('a') ?? node).firstChild.data = originals[index]);
             return document.documentElement.scrollWidth <= innerWidth;
         })()`);
         console.log("Feature choices, wrapping and hit targets passed at", width);
@@ -627,7 +643,9 @@ try {
             box.className = 'fourcms-gallery-lightbox-page';
             box.innerHTML = '<div class="fourcms-lightbox-toolbar"></div><div class="fourcms-lightbox-images"></div>';
             const grid = document.querySelector('.fourcms-gallery-grid').cloneNode(true);
-            grid.querySelector('.fourcms-gallery-image-actions').innerHTML = '<button type="button">Aus der Lightbox entfernen</button>';
+            grid.querySelector('.fourcms-gallery-image-actions').innerHTML = '<form class="fourcms-gallery-lightbox-action">'
+                + '<button class="fourcms-gallery-detail-action" type="button"><svg class="fourcms-lightbox-icon" width="18" height="18" aria-hidden="true"></svg>'
+                + '<span class="fourcms-lightbox-label">Aus der Lightbox entfernen</span></button></form>';
             box.lastElementChild.append(grid);
             document.querySelector('main').append(box);
             const tree = document.querySelector('.fourcms-gallery-category-tree');
@@ -678,6 +696,9 @@ try {
                 button.click();
                 const rect = action.getBoundingClientRect();
                 if (!rect.width || rect.right > innerWidth || action.scrollWidth > action.clientWidth + 1) return false;
+                const icon = action.querySelector(".fourcms-lightbox-icon");
+                if (!icon || (button.dataset.view === "list") !== (getComputedStyle(icon).display !== "none")) return false;
+                if (button.dataset.view === "list" && Math.abs(rect.width - rect.height) > 1) return false;
             }
             return true;
         })()`);

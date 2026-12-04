@@ -332,6 +332,9 @@
             const section = grid.closest(".fourcms-gallery-section, .fourcms-gallery-search-page, .fourcms-gallery-lightbox-page, .fourcms-rankings");
             const heading = section?.querySelector(".fourcms-gallery-section-heading, .fourcms-category-image-heading, .fourcms-search-title, .fourcms-lightbox-toolbar, .fourcms-ranking-toolbar");
             if (!heading) continue;
+            for (const label of grid.querySelectorAll(".fourcms-gallery-image-caption h3, .fourcms-gallery-image-album, .fourcms-gallery-image-author, .fourcms-ranking-name, .fourcms-ranking-credit > *")) {
+                if (!label.hasAttribute("title")) label.title = label.textContent.trim();
+            }
             const control = template.content.firstElementChild.cloneNode(true);
             for (const button of control.querySelectorAll("button")) {
                 switches.push(button);

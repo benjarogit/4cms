@@ -18,6 +18,10 @@ The category hierarchy combines WoltLab ACP handles with CrozzTube’s separatio
 
 Review every public and ACP screen from the visitor’s or editor’s perspective. Make the title and current scope, result or state, and primary next action apparent at a glance. Align comparable information across entries. Keep secondary actions with their entries and reachable by keyboard and on narrow screens. Compare the rendered screen before and after changes in populated, empty and restricted states.
 
+**Long names and compact Lightbox actions in the gallery**
+
+Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.
+
 **Compact gallery shelves and streamlined category rows**
 
 The gallery uses the compact media-list principle of presenting a small thumbnail beside scannable information. The two home shelves provide two compact columns when space permits. Grid equalizes complete cards. Featured slides use the existing New status. [Adobe Experience Manager Assets](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/manage/search-assets)

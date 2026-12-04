@@ -59,11 +59,17 @@ function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $save
 {
     $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
     $action = $saved ? 'removefromlightbox' : 'addtolightbox';
+    $caption = $escape($label);
+    $symbol = $saved ? 'M15 5h6' : 'M15 5h6m-3-3v6';
     return '<form class="fourcms-gallery-lightbox-action" method="post" action="' . $escape($url) . '">'
         . '<input type="hidden" name="action" value="' . $action . '">'
         . '<input type="hidden" name="id" value="' . $imageId . '">'
         . '<input type="hidden" name="mode" value="' . $escape($mode) . '">'
-        . '<button class="fourcms-gallery-detail-action" type="submit">' . $escape($label) . '</button>'
+        . '<button class="fourcms-gallery-detail-action" type="submit" title="' . $caption . '">'
+        . '<svg class="fourcms-lightbox-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+        . ' stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . '<path d="M12 4H5v16l5-3 5 3V11' . $symbol . '"/></svg>'
+        . '<span class="fourcms-lightbox-label">' . $caption . '</span></button>'
         . '</form>';
 }
 
