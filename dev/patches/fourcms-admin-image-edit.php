@@ -6,6 +6,7 @@ if (!defined('IN_CP')) {
 }
 
 require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+require_once ROOT_PATH . 'includes/fourcms-upload-file-limit.php';
 
 function fourcmsImageEditCopy(): array
 {
@@ -455,6 +456,16 @@ function fourcmsImageEditDispatch(string $action, array $input): never
                     } else {
                         [$fields, $fieldErrors] = fourcmsImageEditFields($row, $values, $categories, $owners, $additional);
                         $errors += $fieldErrors;
+                        $fileError = fourcmsUploadFileLimitError($_FILES['file'] ?? null);
+                        if ($fileError !== null) {
+                            $errors['file'] = $fileError;
+                        }
+                        if ($values['delete_thumb_file'] !== '1') {
+                            $thumbError = fourcmsUploadFileLimitError($_FILES['thumb_file'] ?? null);
+                            if ($thumbError !== null) {
+                                $errors['thumb_file'] = $thumbError;
+                            }
+                        }
                         if ($errors === []) {
                             $result = fourcmsImageEditApply($row, $values, $fields);
                         }

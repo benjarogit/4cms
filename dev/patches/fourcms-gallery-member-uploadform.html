@@ -31,10 +31,13 @@
       {if max_media_imageheight}<div><dt>{lang_max_imageheight}</dt><dd>{max_media_imageheight}</dd></div>{endif max_media_imageheight}
     </dl>
     <div class="fourcms-upload-fields">
-      <label class="fourcms-account-field">
-        <span>{fourcms_gallery_upload_file_label}</span>
-        <input type="file" name="media_file" aria-describedby="fourcms-upload-media-limits{if fourcms_gallery_upload_source_help} fourcms-upload-source-help{endif fourcms_gallery_upload_source_help}">
-      </label>
+      <div class="fourcms-account-field">
+        <label for="fourcms-upload-media-file">{fourcms_gallery_upload_file_label}</label>
+        <input type="file" id="fourcms-upload-media-file" name="media_file" aria-describedby="fourcms-upload-media-limits{if fourcms_gallery_upload_source_help} fourcms-upload-source-help{endif fourcms_gallery_upload_source_help}{if fourcms_gallery_upload_media_error} fourcms-upload-media-error{endif fourcms_gallery_upload_media_error}"{if fourcms_gallery_upload_media_error} aria-invalid="true"{endif fourcms_gallery_upload_media_error}>
+        {if fourcms_gallery_upload_media_error}
+        <span class="fourcms-account-help fourcms-upload-field-error" id="fourcms-upload-media-error">{fourcms_gallery_upload_media_error}</span>
+        {endif fourcms_gallery_upload_media_error}
+      </div>
       <label class="fourcms-account-field">
         <span>{fourcms_gallery_upload_url_label}</span>
         <input type="text" name="remote_media_file" value="{remote_media_file}" inputmode="url" autocomplete="off" spellcheck="false"
@@ -52,10 +55,13 @@
       {if max_thumb_imageheight}<div><dt>{lang_max_imageheight}</dt><dd>{max_thumb_imageheight}</dd></div>{endif max_thumb_imageheight}
     </dl>
     <div class="fourcms-upload-fields">
-      <label class="fourcms-account-field">
-        <span>{fourcms_gallery_upload_file_label}</span>
-        <input type="file" name="thumb_file" aria-describedby="fourcms-upload-thumb-limits">
-      </label>
+      <div class="fourcms-account-field">
+        <label for="fourcms-upload-thumb-file">{fourcms_gallery_upload_file_label}</label>
+        <input type="file" id="fourcms-upload-thumb-file" name="thumb_file" aria-describedby="fourcms-upload-thumb-limits{if fourcms_gallery_upload_thumb_error} fourcms-upload-thumb-error{endif fourcms_gallery_upload_thumb_error}"{if fourcms_gallery_upload_thumb_error} aria-invalid="true"{endif fourcms_gallery_upload_thumb_error}>
+        {if fourcms_gallery_upload_thumb_error}
+        <span class="fourcms-account-help fourcms-upload-field-error" id="fourcms-upload-thumb-error">{fourcms_gallery_upload_thumb_error}</span>
+        {endif fourcms_gallery_upload_thumb_error}
+      </div>
       <label class="fourcms-account-field">
         <span>{fourcms_gallery_upload_url_label}</span>
         <input type="text" name="remote_thumb_file" value="{remote_thumb_file}" inputmode="url" autocomplete="off" spellcheck="false"

@@ -68,6 +68,11 @@ function fourcmsImageCreateValidate(array $input, array $rows, array $categories
         foreach (['file' => false, 'thumb_file' => true] as $field => $thumbnail) {
             $reference = $values['remote_' . $field];
             $column = $thumbnail ? 'image_thumb_file' : 'image_media_file';
+            $sizeError = fourcmsUploadFileLimitError($_FILES[$field . '_' . $number] ?? null);
+            if ($sizeError !== null) {
+                $errors[$number][$field] = $sizeError;
+                continue;
+            }
             try {
                 $uploads[$number][$column] = fourcmsImageEditUpload($field . '_' . $number, $thumbnail);
             } catch (InvalidArgumentException) {

@@ -1,0 +1,6 @@
+{
+  "path": "includes/fourcms-upload-file-limit.php",
+  "after": "47d0d15d3a7b6971b9b35b9deb0e270e6ae3cf88aae8dd3f6bd5ec48ad058c9f",
+  "source": "fourcms-upload-file-limit.php",
+  "createIfMissing": true
+}

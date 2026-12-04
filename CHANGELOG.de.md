@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### PHP-Dateilimit am betroffenen Upload-Feld anzeigen
+
+Lehnt PHP eine einzelne Datei wegen ihrer Größe ab, nennen Galerie-Upload, ACP-Stapelanlage und Bildbearbeitung die genaue Servergrenze am Bild- oder Vorschaufeld. Der Stapel öffnet den ersten fehlerhaften Eintrag. Texteingaben bleiben erhalten. Abgelehnte Ersatzdateien verändern gespeicherte Dateien nicht. Das ausdrückliche Löschen einer Vorschau folgt weiterhin dem vorhandenen Bearbeitungsablauf. Upload-Handler, Galerievorlage und gebaute CSS-Datei gemeinsam aktualisieren. Es ist keine Datenbankänderung erforderlich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Erneuter Versuch nach Überschreiten des Upload-Limits
 
 Die Stapelanlage und Bildbearbeitung im ACP zeigen eine 413-Seite, wenn PHP eine zu große Anfrage verwirft. Der Rücklink zur Stapelanlage übernimmt Anzahl und Startkategorie. In der Bildbearbeitung führt er zum selben Bild und berücksichtigt den bisherigen Listenkontext, solange er verfügbar ist. Die moderne Galerie erklärt, dass Dateiauswahl und Bilddaten erneut eingegeben werden müssen. Die Rücklinks öffnen reguläre Seiten mit den dort geltenden Zugriffsprüfungen. Bildroute, Upload-Ansichten und Fehlermodul gemeinsam aktualisieren. Es ist keine Datenbankänderung erforderlich. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

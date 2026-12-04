@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fehler je Upload-Datei in ACP und Galerie
+
+Die gemeinsame Funktion meldet PHPs `UPLOAD_ERR_INI_SIZE` am zugehörigen Feld und liest die angezeigte Grenze aus `upload_max_filesize`. Die vorhandenen Tabs der ACP-Stapelanlage zeigen den ersten fehlerhaften Eintrag. Die Bearbeitung prüft Ersatzdateien vor Änderungen an gespeicherten Medien und berücksichtigt das ausdrückliche Löschen einer Vorschau. Die Galerie verknüpft Fehlerbeschreibungen über `aria-describedby` mit dem Eingabefeld. PHP-Anfragelimit, Galerieregeln und weitere Uploadfehler verwenden ihre jeweiligen Prüfungen. Nachweise unter `.local/evidence/upload-file-limit-*`.
+
 Upload-Limit und erneuter Versuch im ACP und in der Galerie
 
 Das ACP behandelt ausschließlich POST-Anfragen an `saveimages` und `updateimage`, deren bekannte Länge ein positives PHP-Limit `post_max_size` übersteigt und deren geparste Felder und Dateien leer sind. Es beantwortet sie vor dem ACP-Einstieg mit 413 und gibt einen relativen, begrenzten GET-Rücklink aus. Normale Übermittlungen und der Aufruf des Rückziels durchlaufen die vorhandenen ACP-Prüfungen. Angaben in der Anfrage erhalten Anzahl, Kategorie oder Bildkennung. Ohne Sitzungscookies kann eine erneute Anmeldung erforderlich sein, weil der ACP-Rücklink keine Sitzungskennung aus der URL übernimmt. Der Rücklink der modernen Galerie berücksichtigt weiterhin die Berechtigungen. Verwirft ein Webserver oder Proxy die Anfrage, bevor PHP läuft, bestimmt er seine eigene Fehlerseite.

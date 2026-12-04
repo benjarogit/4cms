@@ -637,6 +637,10 @@ def check_public_profile(request, query, password, mail_count, reject_mail):
     print("Public profile, private fields, protected contact, failed mail and email reactivation passed.")
 
 
+OVERSIZED_FILE = "/tmp/fourcms-oversized-file.png"
+FILE_LIMIT_MESSAGE = "This file exceeds the server limit of 2 MiB per file."
+
+
 def check_public_upload(request, query, site, password, read_only):
     jar = "/tmp/public-gallery-upload.cookies"
     route = "/member.php"
@@ -703,6 +707,12 @@ def check_public_upload(request, query, site, password, read_only):
         status, draft, _ = request(send_route, fields | {"remote_media_file": "https://fixture.invalid/not-an-image.zzz"}, jar=jar)
         require(status == 200 and "Check the media or thumbnail address" in draft and "Fixture text &amp; detail" in draft
                 and 'value="1832" selected' in draft, "A rejected upload lost its text and category.")
+        status, limited, _ = request(send_route, fields, jar=jar, uploads={"thumb_file": OVERSIZED_FILE})
+        require(status == 200 and re.search(r'name="thumb_file"[^>]*fourcms-upload-thumb-error[^>]*aria-invalid="true"', limited)
+                and f'id="fourcms-upload-thumb-error">{FILE_LIMIT_MESSAGE}' in limited
+                and 'id="fourcms-upload-media-error"' not in limited and "Fixture text &amp; detail" in limited
+                and query("SELECT COUNT(*) FROM fixture_images_temp WHERE cat_id=1832;") == "0",
+                "The gallery did not report the thumbnail's PHP limit or retain its form without creating a queue record.")
         if 'id="captcha_input"' in page:
             require(read_only and request("/captcha.php", jar=jar, binary=True)[0] == 200,
                     "The upload CAPTCHA was unavailable in the deterministic fixture.")
@@ -3352,6 +3362,11 @@ def check_published_image_create(request, query, site, read_only, database=None)
         missing_csrf = {key: value for key, value in posted.items() if key != "__csrf"}
         require(request(save_route, missing_csrf, uploads=uploads)[0] == 403,
                 "Direct creation accepted a POST without its CSRF token.")
+        status, limited, _ = request(save_route, posted, uploads={"file_2": OVERSIZED_FILE})
+        require(status == 422 and f'id="image-edit-file_2-error">{FILE_LIMIT_MESSAGE}' in limited
+                and 'data-entry-error' in limited and query("SELECT COUNT(*) " + rows) == "0",
+                "Batch creation did not identify the image field that exceeded the PHP file limit.")
+        posted |= fields(limited)
         incomplete = posted | {"image_name_2": ""}
         del incomplete["cat_id_1"]
         status, invalid, _ = request(save_route, incomplete, uploads=uploads)
@@ -3954,6 +3969,11 @@ def check_published_image_edit(request, query, site, web, read_only):
     title = 'Mosaic "after" \\ Nord'
     require(request(update + "&image_id=1911")[0] == 405 and request(update, {"image_id": "1911"})[0] == 403,
             "Image edit accepted GET or a missing form token.")
+    status, limited, _ = request(update, form | {"image_name": "Retain the draft"}, uploads={"file": OVERSIZED_FILE})
+    require(status == 422 and f'id="image-edit-file-error">{FILE_LIMIT_MESSAGE}' in limited
+            and 'value="Retain the draft"' in limited
+            and query("SELECT image_name FROM fixture_images WHERE image_id=1911;") != "Retain the draft",
+            "Image editing did not identify the PHP file limit while preserving the original and the draft.")
     require(request(update, form | {"image_date": "2025-02-31"})[0] == 422,
             "Image edit accepted an invalid date.")
     require(request(update, form | {"remote_file": "/fixtures/site-reference.png"})[0] == 422,
@@ -4040,7 +4060,11 @@ def check_published_image_edit(request, query, site, web, read_only):
     require(status == 500 and (source / "image.png").is_file() and (thumbs / "preview.png").is_file()
             and not list((site / "data/media/1991").iterdir()) and not list((site / "data/thumbnails/1991").iterdir()),
             "A failed published move left copies or removed a source.")
-    require(request(update, form | {"cat_id": "1991", "delete_thumb_file": "1"})[0] == 302
+    status, limited, _ = request(update, form | {"cat_id": "1991"}, uploads={"thumb_file": OVERSIZED_FILE})
+    require(status == 422 and f'id="image-edit-thumb_file-error">{FILE_LIMIT_MESSAGE}' in limited
+            and (thumbs / "preview.png").is_file() and (source / "image.png").is_file(),
+            "The over-limit replacement affected the original thumbnail or media.")
+    require(request(update, form | {"cat_id": "1991", "delete_thumb_file": "1"}, uploads={"thumb_file": OVERSIZED_FILE})[0] == 302
             and query("SELECT cat_id,image_media_file,image_thumb_file FROM fixture_images WHERE image_id=1911;") == "1991\timage.png"
             and (source / "image.png").is_file() and not (thumbs / "preview.png").exists(),
             "Moving a published image did not preserve its other reference or remove its unshared thumbnail.")
@@ -5852,6 +5876,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_public_account(request, admin_password)
         upload_limit = check_upload_limit_notices(web)
+        require(execute(["docker", "exec", web, "php", "-r",
+                        "echo ini_parse_quantity(ini_get('upload_max_filesize'));"]).strip() == "2097152"
+                and upload_limit > 2097153 + 4096,
+                "The fixture cannot exercise a single file just over its PHP limit.")
+        execute(["docker", "exec", web, "truncate", "-s", "2097153", OVERSIZED_FILE])
         require(request("/admin/images.php?action=saveimages&retry_count=3", {"image_name_1": "No token"})[0] == 403
                 and request("/admin/fourcms-admin-upload-limit.php")[0] == 404,
                 "The upload limit handler altered authorization for a normal request.")

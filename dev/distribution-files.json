@@ -279,6 +279,8 @@
     "dev/patches/fourcms-tabler-LICENSE.txt.json": "patch-manifest",
     "dev/patches/fourcms-tabler.min.css": "third-party-bundle-or-notice",
     "dev/patches/fourcms-tabler.min.css.json": "patch-manifest",
+    "dev/patches/fourcms-upload-file-limit.php": "suite-component",
+    "dev/patches/fourcms-upload-file-limit.php.json": "patch-manifest",
     "dev/patches/fourcms-upload-status.js": "suite-component",
     "dev/patches/fourcms-upload-status.js.json": "patch-manifest",
     "dev/patches/fresh-installer.json": "patch-manifest",

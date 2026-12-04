@@ -5,6 +5,8 @@ if (!defined('ROOT_PATH')) {
     exit;
 }
 
+require_once ROOT_PATH . 'includes/fourcms-upload-file-limit.php';
+
 function fourcmsUploadEscape(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -429,8 +431,12 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
         || max(strlen($media), strlen($thumb), strlen($download)) > 255) {
         $errors[] = fourcmsGalleryUploadLabels()['too_long'];
     }
-    if ($errors) {
-        return ['error' => implode('<br>', $errors)];
+    $fileErrors = array_filter([
+        'media' => fourcmsUploadFileLimitError($mediaUpload),
+        'thumb' => fourcmsUploadFileLimitError($thumbUpload),
+    ]);
+    if ($errors || $fileErrors) {
+        return ['error' => implode('<br>', $errors ?: [$lang['invalid_file_size']]), 'file_errors' => $fileErrors];
     }
 
     require_once ROOT_PATH . 'includes/fourcms-category-upload-guard.php';

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Per-file limits in upload forms · Multipart fixtures one byte above the PHP file limit cover a gallery thumbnail, an ACP batch entry and replacement files in the editor on PHP 8.4.28, 8.5.13 and 8.6.0. The tests verify retained fields, no new queue or media records, the original thumbnail on rejection and its deliberate removal when selected. Chromium at 320 pixels and Firefox at 918 pixels verified the active error tab, linked field descriptions and light and dark states. Evidence under `.local/evidence/upload-file-limit-*`.
+
 - Recovery after a discarded upload · Apache fixtures send multipart requests one byte above the PHP request limit. They cover the script-free gallery notice, both ACP recovery routes and ordinary CSRF rejection for other or smaller requests. The upload, edit and batch fixture checks ran on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium at 320 pixels and Firefox at 918 pixels checked keyboard retry, the original batch size, image and list context, and the light and dark palettes. Independent review covered early termination and the bounded retry links. Evidence under `.local/evidence/acp-upload-limit-*`.
 
 - Image submission feedback · PHP 8.4.28, 8.5.13 and 8.6.0 exercised the gallery upload and ACP batch creation with fixture files and server receipts. Chromium at 320 pixels in light mode and Firefox at 918 pixels in dark mode checked native validation, the multipart request, the status during a delayed response and returning to a cleared form. Independent source review confirmed that the enhancement leaves the native submit and focus intact. Evidence under `.local/evidence/upload-status-*`.

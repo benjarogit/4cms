@@ -103,6 +103,14 @@
     font: 400 .875rem/1.3 system-ui, sans-serif;
 }
 
+.fourcms-gallery-upload input[type="file"][aria-invalid="true"] {
+    border-color: var(--gallery-alert);
+}
+
+.fourcms-gallery-upload .fourcms-upload-field-error {
+    color: var(--gallery-alert);
+}
+
 .fourcms-gallery-upload input[type="file"]::file-selector-button {
     min-height: 2rem;
     max-width: 100%;

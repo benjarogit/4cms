@@ -1,9 +1,10 @@
 {
   "path": "admin/fourcms-admin-image-create.php",
-  "after": "88c04cd77dc16dada7968b11dbcf0e85ad6fdc3ed0d45fc42d841d3922599ad5",
+  "after": "2e08e79935515841556858484c9d40af28e303d280ec2f7fd4d4bebd351137c7",
   "source": "fourcms-admin-image-create.php",
   "createIfMissing": true,
   "replaceInputs": [
-    "4401c690505aa6c854fba380f804d8590753a31f15555c7f030e59258b8b5d24"
+    "4401c690505aa6c854fba380f804d8590753a31f15555c7f030e59258b8b5d24",
+    "88c04cd77dc16dada7968b11dbcf0e85ad6fdc3ed0d45fc42d841d3922599ad5"
   ]
 }

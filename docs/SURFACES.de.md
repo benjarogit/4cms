@@ -84,6 +84,10 @@ Das Datum bleibt direkt eingabefähig. Fehlermeldungen stehen beim betroffenen F
 
 Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. Im zuvor betrachteten CrozzTube-ACP bleiben Aktionen und Status am jeweiligen Eintrag. In 4cms stehen Lese- und Schreibrecht beieinander. Die Lesevoraussetzung ist direkt am Schreibrecht erklärt. Die modernisierte Galerie prüft dieselbe Voraussetzung beim Anzeigen des Formulars und beim Speichern. Zur Prüfung gehören auch die Kommentaroption am Bild und der öffentliche Kommentar-Feed. Ein direkter Vergleich dieser Rechtefelder steht aus.
 
+**Bilder hochladen · Größenfehler je Datei**
+
+ACP und Galerie zeigen das PHP-Limit neben der betroffenen Dateiauswahl. Die vorhandenen Stapel-Tabs öffnen den ersten fehlerhaften Eintrag. Die Galerie setzt ihre Fehlerfarbe ein und verknüpft den Hinweis mit dem Feld. Entsprechende Fehler bei Bild- und Vorschauersatz in den ACP- und öffentlichen Referenzen sind noch zu prüfen.
+
 **Bilder hochladen · Rückweg nach Überschreiten der Gesamtgröße**
 
 Stapel und Bildbearbeitung im ACP verlinken nach einer von PHP verworfenen Anfrage zum betroffenen Formular. In der Galerie berücksichtigt der Rücklink die Berechtigungen. Beide Seiten erklären die erneute Auswahl kleinerer Dateien und die erneute Eingabe. Das ACP verwendet seine Tabler-Farben, die Galerie die Gestaltung ihrer Wiederherstellungsseiten. Gleichartige Fehlerzustände in den ACP- und öffentlichen Referenzen sind noch zu prüfen.
@@ -434,6 +438,7 @@ admin/settings.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
   fourcms-image-deletion.php fourcms-image-storage.php fourcms-product.php fourcms-public-search.php
+  fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

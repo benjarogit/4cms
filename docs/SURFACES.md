@@ -84,6 +84,10 @@ The date keeps its typed format and shows validation beside the affected field. 
 
 The previously reviewed WoltLab ACP category form groups access choices separately. The previously reviewed CrozzTube ACP keeps actions and status attached to the record. In 4cms, the posting and reading fields remain adjacent, with the read requirement described on the posting field. The modern gallery applies the same condition to the editor and save path. The check covers the image-level discussion flag and the public comment feed. A live comparison of these permission controls remains open.
 
+**Image upload · individual file-size errors**
+
+The ACP and gallery show the PHP limit next to the specific local file input. The existing batch tabs open the first entry with errors. The gallery uses its alert palette with a field-linked description. Comparable errors for media and preview replacements in the ACP and public references remain open.
+
 **Image upload · request-size recovery**
 
 ACP batch creation and image editing link back to the affected form after a body discarded by PHP. The public gallery uses a permission-aware retry link. Both pages explain that the user should choose smaller files and enter the details again. The ACP uses its Tabler palette and the gallery its account recovery style. A directly comparable size error in the ACP and public references has yet to be verified.
@@ -434,6 +438,7 @@ admin/settings.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-upload.php
   fourcms-image-deletion.php fourcms-image-storage.php fourcms-product.php fourcms-public-search.php
+  fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

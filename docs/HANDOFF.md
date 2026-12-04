@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Per-file upload errors in ACP and gallery
+
+The shared helper reports PHP's `UPLOAD_ERR_INI_SIZE` on the corresponding field and derives the displayed limit from `upload_max_filesize`. The ACP batch marks the first invalid entry using its existing tabs. The editor checks the replacement before changing stored media and honors an explicit preview deletion. Gallery errors use descriptions linked to their input with `aria-describedby`. PHP request limits, local gallery rules and other upload errors keep their own checks. Evidence under `.local/evidence/upload-file-limit-*`.
+
 Upload limit and retry in the ACP and gallery
 
 The ACP handles only POSTs to `saveimages` and `updateimage` whose known content length exceeds a positive PHP `post_max_size` and whose parsed fields and files are empty. It returns a terminal 413 before the ACP bootstrap with a bounded relative GET link. Ordinary submissions and access to the retry destination go through the existing ACP checks. Request hints retain the batch size, category or image identity. A browser without session cookies may have to sign in again because the ACP recovery link omits URL-carried session identifiers. The modern gallery keeps its permission-aware retry link. A web server or proxy that rejects a request before PHP runs controls its own error page.
