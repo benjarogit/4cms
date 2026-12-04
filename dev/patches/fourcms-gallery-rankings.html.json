@@ -1,8 +1,9 @@
 {
   "path": "templates/default_960px/top.html",
-  "after": "4f04d445b6e0e239828d0a27ff8d2f98de13b4906fff629feabce05d03637ba1",
+  "after": "06131c5e4ecaf24c72ba3ac90d00891238ad4ea832f0fdf722d6f29f29c8abf5",
   "source": "fourcms-gallery-rankings.html",
   "replaceInputs": [
-    "9260c9a32542dd733a9102ce42aca20d38387d2e7b081fd631e63d41b95abe8d"
+    "9260c9a32542dd733a9102ce42aca20d38387d2e7b081fd631e63d41b95abe8d",
+    "4f04d445b6e0e239828d0a27ff8d2f98de13b4906fff629feabce05d03637ba1"
   ]
 }

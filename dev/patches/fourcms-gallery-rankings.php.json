@@ -1,5 +1,9 @@
 {
   "path": "includes/fourcms-gallery-rankings.php",
-  "after": "82fa5b6de9139299ff071efd26841cc64302a45a20bddf77d6fe0bb2bce19e5a",
-  "source": "fourcms-gallery-rankings.php"
+  "after": "efa74b8a4e6e706153aece94a52d9a167287618ae439284ac72eb06a4e1c2d96",
+  "source": "fourcms-gallery-rankings.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "82fa5b6de9139299ff071efd26841cc64302a45a20bddf77d6fe0bb2bce19e5a"
+  ]
 }

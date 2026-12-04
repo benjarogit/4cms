@@ -82,6 +82,15 @@
     text-decoration: underline;
 }
 
+.fourcms-category-ranking {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 2.75rem;
+    font-weight: 650;
+    text-underline-offset: .2em;
+}
+
 .fourcms-category-image-heading {
     display: flex;
     flex-wrap: wrap;

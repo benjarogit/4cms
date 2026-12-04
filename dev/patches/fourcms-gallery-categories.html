@@ -25,6 +25,7 @@
         <h2 id="fourcms-category-images">{fourcms_gallery_category_images}</h2>
         {ifnot fourcms_gallery_category_restricted}
         {if paging_stats}<div class="fourcms-category-paging-stats">{paging_stats}</div>{endif paging_stats}
+        {if thumbnails}<a class="fourcms-category-ranking" href="{url_top_cat_images}">{lang_top_images} <span aria-hidden="true">→</span></a>{endif thumbnails}
         {endifnot fourcms_gallery_category_restricted}
       </div>
       {ifnot fourcms_gallery_category_restricted}

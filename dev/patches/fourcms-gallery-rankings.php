@@ -136,7 +136,7 @@ function fourcmsRankingCards(array $allowed, string $metric, array $labels): str
 
 function fourcmsRenderRankings(): void
 {
-    global $HTTP_GET_VARS, $cat_id, $config, $lang, $msg, $site_sess, $site_template;
+    global $HTTP_GET_VARS, $cat_id, $cat_cache, $config, $lang, $msg, $site_sess, $site_template;
 
     $labels = fourcmsRankingLabels($config['language_dir']);
     $metrics = ['hits', 'rating', 'votes', 'downloads'];
@@ -158,6 +158,10 @@ function fourcmsRenderRankings(): void
     }
     $site_template->register_vars([
         'ranking_global' => !$category,
+        'ranking_scope' => !$category ? $labels['all']
+            : ($visible ? fourcmsRankingEscape($cat_cache[$category]['cat_name']) : $labels['unavailable']),
+        'ranking_reset' => $category
+            ? fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'top.php?rank=' . $metric)) : '',
         'msg' => $msg ?? '',
         'prepend_head_title' => $lang['top_images'] . ' · ' . $labels[$metric] . ' - ',
         'clickstream' => $trail . fourcmsRankingEscape($lang['top_images']),

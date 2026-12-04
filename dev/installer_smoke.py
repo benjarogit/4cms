@@ -98,8 +98,13 @@ def check_public_rankings(request, query):
             "Global rankings lost ordering, thumbnails, links or visibility filtering.")
     for category in (1812, 1814, 1815, 1817, 999999):
         empty = rankings(f"?cat_id={category}")
+        scope = re.search(r'<p class="fourcms-ranking-scope">.*?</p>', empty, re.S)
+        reset = re.search(r'href="([^"]+)"', scope[0]) if scope else None
+        reset_params = parse_qs(urlsplit(html.unescape(reset[1])).query) if reset else {}
         require(not cards(empty) and "No images are available for this selection." in empty
-                and f'value="{category}" selected' in empty and 'Hidden inlet' not in empty
+                and f'value="{category}" selected' in empty
+                and reset_params.get("rank") == ["hits"] and "cat_id" not in reset_params
+                and 'Hidden inlet' not in empty
                 and 'Behind closed inlet' not in empty and 'Restricted fixture image' not in empty,
                 "An empty or unavailable ranking scope widened to all images or disclosed a hidden category.")
 
@@ -115,6 +120,9 @@ def check_public_rankings(request, query):
         for metric, first in (("hits", 1920), ("rating", 1911), ("votes", 1912), ("downloads", 1913)):
             page = rankings(f"?rank={metric}&cat_id=1814&l=spanish")
             rows = cards(page)
+            scope = re.search(r'<p class="fourcms-ranking-scope">.*?</p>', page, re.S)
+            require(scope and f'top.php?rank={metric}' in scope[0] and 'cat_id=' not in scope[0]
+                    and 'Todas las categorías' in scope[0], "Clearing a ranking album lost the chosen metric.")
             require(len(rows) == 10 and f'image_id={first}' in rows[0] and 'image_id=1921' not in page
                     and 'member.php?action=showprofile&amp;user_id=1' in rows[0]
                     and 'fixtureadmin' in rows[0] and 'Empty inlet' in rows[0] and 'Tidal flats' not in page
@@ -1154,6 +1162,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(status == 200 and '<div class="fourcms-gallery-category-page">' in category
             and '<h1>Coastal studies</h1>' in category and "Fixture collection" in category
             and 'class="fourcms-gallery-grid"' in category and 'class="fourcms-gallery-category-grid"' in category
+            and re.search(r'class="fourcms-category-ranking" href="[^"]*top[.]php[?]cat_id=1811(?:&amp;[^"]*)?"', category)
             and "Empty inlet" in category and "Hidden inlet" not in category
             and 'class="fourcms-category-upload"' not in category and '/rss.php?action=images&amp;cat_id=1811' in category,
             "The category page lost its description, image grid, subcategories or upload permissions.")

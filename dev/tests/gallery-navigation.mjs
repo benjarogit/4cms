@@ -184,6 +184,9 @@ try {
         await expect(`(() => {
             const grids = [...document.querySelectorAll('.fourcms-gallery-home .fourcms-gallery-grid')];
             const switches = [...document.querySelectorAll('.fourcms-image-views')];
+            const shelfLabels = [...document.querySelectorAll('.fourcms-shelf-label')];
+            if (shelfLabels.length !== 2 || shelfLabels.some(label => bounds(label).width <= 12
+                || getComputedStyle(label).clipPath !== 'none')) return false;
             if (grids.length !== 2 || switches.length !== 2) return false;
             for (const view of ['grid', 'full', 'grid']) {
                 const button = switches[1].querySelector('[data-view="' + view + '"]');

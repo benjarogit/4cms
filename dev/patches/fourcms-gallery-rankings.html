@@ -2,7 +2,13 @@
 <div class="fourcms-rankings">
   <div class="fourcms-gallery-trail">{clickstream}</div>
   <div class="fourcms-ranking-heading">
-    <h1>{lang_top_images}</h1>
+    <div>
+      <h1>{lang_top_images}</h1>
+      <p class="fourcms-ranking-scope">
+        <span>{ranking_scope}</span>
+        {if ranking_reset}<a href="{ranking_reset}">{ranking_all} <span aria-hidden="true">→</span></a>{endif ranking_reset}
+      </p>
+    </div>
     <form class="fourcms-gallery-browse-form" action="{url_top_images}" method="get">
       {fourcms_gallery_category_query_fields}
       <input type="hidden" name="rank" value="{ranking_metric}">
