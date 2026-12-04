@@ -10,6 +10,38 @@ function fourcmsQueueRoute(array $filters): string
     return 'validateimages.php?' . http_build_query(['action' => 'validateimages'] + $filters);
 }
 
+function fourcmsQueueRedirectWithResults(array $filters, array $messages): never
+{
+    global $site_sess;
+    $receipt = bin2hex(random_bytes(16));
+    $receipts = $site_sess->get_session_var('fourcms_image_review_receipts');
+    $receipts = is_array($receipts) ? $receipts : [];
+    $receipts[$receipt] = ['filters' => $filters, 'messages' => $messages];
+    $site_sess->set_session_var('fourcms_image_review_receipts', array_slice($receipts, -12, null, true));
+    redirect(fourcmsQueueRoute($filters + ['receipt' => $receipt]));
+}
+
+function fourcmsQueueTakeResults(mixed $receipt, array $filters): array
+{
+    global $site_sess;
+    if ($receipt === null) {
+        $messages = $site_sess->get_session_var('fourcms_image_review_results');
+        $site_sess->drop_session_var('fourcms_image_review_results');
+        return is_array($messages) ? $messages : [];
+    }
+    if (!is_string($receipt) || preg_match('/\A[a-f0-9]{32}\z/', $receipt) !== 1) {
+        return [];
+    }
+    $receipts = $site_sess->get_session_var('fourcms_image_review_receipts');
+    if (!is_array($receipts) || ($receipts[$receipt]['filters'] ?? null) !== $filters) {
+        return [];
+    }
+    $messages = $receipts[$receipt]['messages'];
+    unset($receipts[$receipt]);
+    $site_sess->set_session_var('fourcms_image_review_receipts', $receipts);
+    return $messages;
+}
+
 function fourcmsQueueHref(string $route): string
 {
     global $site_sess;
@@ -42,9 +74,17 @@ function fourcmsQueuePreview(string $name, bool $thumbnail = false): ?string
     return $root . '/' . rawurlencode($name);
 }
 
-function fourcmsQueueFilters(array $order): array
+function fourcmsQueueOrder(): array
 {
-    $input = $_GET + $_POST;
+    global $lang;
+    return [
+        'i.image_date' => $lang['field_date'], 'i.image_name' => $lang['field_image_name'],
+        'i.cat_id' => $lang['field_category'], get_user_table_field('u.', 'user_name') => $lang['field_username'],
+    ];
+}
+
+function fourcmsQueueFilters(array $order, array $input): array
+{
     $integer = static function (string $key, int $default) use ($input): int {
         $value = $input[$key] ?? null;
         return is_string($value) && preg_match('/\A[0-9]{1,10}\z/', $value) ? (int) $value : $default;
@@ -91,23 +131,15 @@ function fourcmsQueueRender(string $action): never
     $escape = 'fourcmsAdminEscape';
     $userId = get_user_table_field('u.', 'user_id');
     $userName = get_user_table_field('u.', 'user_name');
-    $order = [
-        'i.image_date' => $lang['field_date'], 'i.image_name' => $lang['field_image_name'],
-        'i.cat_id' => $lang['field_category'], $userName => $lang['field_username'],
-    ];
-    $filters = fourcmsQueueFilters($order);
+    $order = fourcmsQueueOrder();
+    $filters = fourcmsQueueFilters($order, $_GET + $_POST);
     if ($action === 'saveimages') {
         fourcmsReviewRequirePost();
-        $site_sess->set_session_var('fourcms_image_review_results', fourcmsReviewApply());
-        redirect(fourcmsQueueRoute($filters));
+        fourcmsQueueRedirectWithResults($filters, fourcmsReviewApply());
     }
 
-    $messages = $site_sess->get_session_var('fourcms_image_review_results');
-    $publishedLinks = [];
-    if (is_array($messages)) {
-        $publishedLinks = fourcmsQueuePublishedLinks($messages);
-        $site_sess->drop_session_var('fourcms_image_review_results');
-    }
+    $messages = fourcmsQueueTakeResults($_GET['receipt'] ?? null, $filters);
+    $publishedLinks = fourcmsQueuePublishedLinks($messages);
 
     $conditions = $filters['cat_id'] === 0 ? '' : ' WHERE i.cat_id = ?';
     $parameters = $conditions === '' ? [] : [$filters['cat_id']];
@@ -130,7 +162,7 @@ function fourcmsQueueRender(string $action): never
     show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css">');
     ?>
 <div class="fourcms-image-queue">
-    <?php if (is_array($messages)): ?>
+    <?php if ($messages !== []): ?>
         <ul class="fourcms-queue-results" role="status">
             <?php foreach ($messages as $message): ?>
                 <?php
@@ -265,7 +297,7 @@ function fourcmsQueueRender(string $action): never
                                         <option value="0"><?= $escape($label['reject']) ?></option>
                                     </select>
                                 </label>
-                                <a class="btn btn-outline-secondary" aria-describedby="<?= $caption ?>" href="<?= fourcmsQueueHref('validateimages.php?action=editimage&image_id=' . $id) ?>"><?= $escape($lang['edit']) ?></a>
+                                <a class="btn btn-outline-secondary" aria-describedby="<?= $caption ?>" href="<?= fourcmsQueueHref('validateimages.php?' . http_build_query(['action' => 'editimage', 'image_id' => $id] + $filters)) ?>"><?= $escape($lang['edit']) ?></a>
                             </div>
                         </div>
                     </li>

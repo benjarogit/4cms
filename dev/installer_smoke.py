@@ -2406,19 +2406,34 @@ def check_image_review(request, query, site, read_only):
     require(request(queue + "?action=saveimages")[0] == 405 and request(queue, {"action": "saveimages"})[0] == 403,
             "The review queue accepted a write without POST and a CSRF token.")
 
-    def apply(decisions):
+    def submit_review(decisions, filters=None):
         csrf = FormValue("__csrf", request(queue)[1]).value
         require(csrf, "The review form did not contain a session token.")
-        data = {"action": "saveimages", "__csrf": csrf} | {
+        data = {"action": "saveimages", "__csrf": csrf} | (filters or {}) | {
             f"image_list[{image}]": decision for image, decision in decisions.items()
         }
         status, _, location = request(queue, data, header="location")
         require(status == 302 and location.startswith("http://4cms.localhost:8411" + queue + "?"),
                 f"The review operation did not return to its queue (HTTP {status}, location {location!r}).")
-        return request(location.removeprefix("http://4cms.localhost:8411"))[1]
+        result = urlsplit(location)
+        require(re.fullmatch(r"[a-f0-9]{32}", parse_qs(result.query).get("receipt", [""])[0]),
+                "The review result did not have its own receipt.")
+        return result.path + "?" + result.query
 
-    require("No decisions applied." in apply({713: "2"}), "Keeping an image pending changed its review state.")
-    require("is no longer available" in apply({999: "1"}), "The queue did not handle a stale selection.")
+    def apply(decisions):
+        return request(submit_review(decisions))[1]
+
+    kept = submit_review({713: "2"}, {"cat_id": "9", "limitnumber": "1", "page": "2"})
+    stale = submit_review({999: "1"})
+    wrong_queue = kept.replace("cat_id=9", "cat_id=1234")
+    require(kept != stale and parse_qs(urlsplit(kept).query)["page"] == ["2"]
+            and 'class="fourcms-queue-results"' not in request(queue)[1]
+            and 'class="fourcms-queue-results"' not in request(wrong_queue)[1]
+            and "is no longer available" in request(stale)[1]
+            and "No decisions applied." in request(kept)[1]
+            and 'class="fourcms-queue-results"' not in request(stale)[1]
+            and 'class="fourcms-queue-results"' not in request(kept)[1],
+            "The two review results were delivered to the wrong page or repeated.")
     missing = apply({714: "1"})
     require("image remains pending" in missing and 'class="alert-link"' not in missing,
             "A missing original was not reported or received a publication link.")
@@ -2435,12 +2450,30 @@ def check_image_review(request, query, site, read_only):
     finally:
         query("DROP TRIGGER review_inactive_fixture;")
 
-    editor = queue + "?action=editimage&image_id=711"
+    expected_filters = {"cat_id": ["9"], "orderby": ["i.image_name"], "direction": ["DESC"],
+                        "limitnumber": ["2"], "page": ["4"]}
+    filtered_queue = queue + "?" + urlencode({key: value[0] for key, value in expected_filters.items()})
+
+    def editor_route(markup, attribute, action, image_id=None):
+        for value in re.findall(r'\b' + attribute + r'="([^"]+)"', markup):
+            target = urlsplit(urljoin(queue, html.unescape(value)))
+            parameters = parse_qs(target.query)
+            if target.path == queue and parameters.get("action") == [action] and (
+                    image_id is None or parameters.get("image_id") == [image_id]):
+                require(all(parameters.get(key) == value for key, value in expected_filters.items()),
+                        "The pending editor lost the source queue filters.")
+                return target.path + "?" + target.query
+        raise AssertionError(f"Missing pending editor route {action}.")
+
+    editor = editor_route(request(filtered_queue)[1], "href", "editimage", image_id="711")
     status, image_form, _ = request(editor)
     require(status == 200 and 'class="fourcms-queue-edit-form"' in image_form
             and 'data-fourcms-keywords="queue-editor-image_keywords-hint"' in image_form
             and "approve_thumb.png" in image_form and 'name="old_file_name"' not in image_form,
             "The image editor did not display the pending file without client-owned path fields.")
+    editor_route(image_form.partition('<div class="fourcms-image-queue fourcms-queue-editor">')[2],
+                 "href", "validateimages")
+    editor_update = editor_route(image_form, "action", "updateimage")
     require(request(queue + "?action=editimage&image_id=999")[0] == 404, "The editor did not handle a stale ID.")
     require(request(queue + "?action=updateimage&image_id=711")[0] == 405, "The editor accepted a write over GET.")
     edit = {
@@ -2452,7 +2485,7 @@ def check_image_review(request, query, site, read_only):
     def submit_edit(extra=None, uploads=None):
         csrf = FormValue("__csrf", request(editor)[1]).value
         require(csrf, "The editing form did not contain a session token.")
-        return request(queue, edit | {"__csrf": csrf} | (extra or {}), uploads=uploads)
+        return request(editor_update, edit | {"__csrf": csrf} | (extra or {}), uploads=uploads, header="location")
 
     repeated_hour = "2024-10-27 02:30:00"
     query("UPDATE fixture_images_temp SET image_date=1729989000 WHERE image_id=711;")
@@ -2466,6 +2499,7 @@ def check_image_review(request, query, site, read_only):
                 and FormValue("image_date", response).value == invalid_date and "Keep the review draft" in response
                 and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1729989000",
                 "The pending editor did not flag an invalid date, retain the draft or preserve the stored instant.")
+        editor_route(response, "action", "updateimage")
     require(submit_edit({"image_date": "2024-02-29 13:15:00"})[0] == 302
             and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1709208900",
             "The pending editor did not save a valid leap-day timestamp in the configured time zone.")
@@ -2474,15 +2508,32 @@ def check_image_review(request, query, site, read_only):
     edited_description = "Description 'four' \"five\" \\six"
     expected_hex = "\t".join(value.encode().hex().upper() for value in (edited_name, edited_description))
     for _ in range(2):
-        status, _, _ = submit_edit({"image_name": edited_name, "image_description": edited_description})
+        status, _, location = submit_edit({"image_name": edited_name, "image_description": edited_description})
         require(status == 302, f"The pending editor rejected supported punctuation with HTTP {status}.")
         require(query("SELECT HEX(image_name), HEX(image_description) FROM fixture_images_temp WHERE image_id=711;")
                 == expected_hex,
                 "The pending editor corrupted quotes or backslashes on save or retry.")
+        returned = urlsplit(location)
+        parameters = parse_qs(returned.query)
+        require(returned.path == queue and all(parameters.get(key) == value for key, value in expected_filters.items())
+                and parameters.get("receipt"), "Saving pending metadata lost the filters or result receipt.")
+        result = request(returned.path + "?" + returned.query)[1]
+        notice = re.search(r'<ul class="fourcms-queue-results"[^>]*>.*?</ul>', result, re.DOTALL)
+        require(notice and edited_name in html.unescape(notice[0]), "The save receipt used the previous title.")
+    other_category = "1863"
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) "
+          "VALUES (1863,'Pending review destination','');")
+    status, _, location = submit_edit({"cat_id": other_category})
+    destination = urlsplit(location)
+    require(status == 302, f"Changing a pending item's category returned HTTP {status}.")
+    require(parse_qs(destination.query).get("cat_id") == ["9"], "The category change lost the original queue filter.")
+    require(query("SELECT cat_id FROM fixture_images_temp WHERE image_id=711;") == other_category,
+            "The original queue filter overrode the edited category.")
     require(submit_edit({"old_file_name": "reject.png"})[0] == 302
-            and query("SELECT image_description, image_media_file, image_thumb_file FROM fixture_images_temp "
-                      "WHERE image_id=711;") == "Edited description\tapprove.png\tapprove_thumb.png"
+            and query("SELECT cat_id, image_description, image_media_file, image_thumb_file FROM fixture_images_temp "
+                      "WHERE image_id=711;") == "9\tEdited description\tapprove.png\tapprove_thumb.png"
             and (pending_media / "reject.png").is_file(), "An edit changed a client-supplied path or lost its fields.")
+    query("DELETE FROM fixture_categories WHERE cat_id=1863;")
     status, _, _ = submit_edit(uploads={"thumb_file": "/var/www/html/data/media/dashboard-fixture.bin;filename=invalid.png"})
     require(status == 422 and (pending_media / "approve.png").is_file() and (pending_thumbs / "approve_thumb.png").is_file(),
             "A rejected replacement thumbnail changed the original or thumbnail.")

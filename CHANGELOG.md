@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep media review results with their queue
+
+Each saved review or pending-media edit has its own one-time result. Two open review tabs can display their respective outcomes, including the gallery link for a confirmed approval. Opening, correcting, leaving or saving the pending-media editor preserves the queue’s category, sort order, page size and page. The saved edit confirmation names the updated item. Update the queue and editor modules together. No database changes are required.
+
 ### Follow an approved upload into the gallery
 
 The gallery upload receipt explains that review is pending and that approved media follow the album’s visibility rules. After a successful approval, the ACP result links to the newly published media page while it is active and visible to the administrator. The link can accompany a warning about file cleanup or indexing when publication itself is confirmed. Pending, rejected and unconfirmed items have no publication link. Update both review modules and the gallery upload helper and receipt together. No database changes are required.

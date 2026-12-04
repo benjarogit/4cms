@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Media review return · Chromium and Firefox checked that two tabs keep their own results even when an unrelated queue is opened first and that a refresh does not replay a notice. Checks cover 320 to 1440 pixels, three languages, light and dark modes and the narrow view without scripts. HTTP fixtures cover distinct decisions, edited titles, retained filters on invalid input and a change to the item’s category while returning to the original queue. Evidence in `.local/evidence/review-return-*`.
+
 - Upload approval and gallery detail · The HTTP fixture submits an upload as a member, approves its pending record in the ACP and follows the link for the separately assigned published ID. It checks inactive and rejected cases, and a confirmed publication with an indexing warning. Chromium and Firefox checked the rendered receipt and approval fragments at 320 to 1440 pixels in light and dark modes and followed the approval link by keyboard without scripts. Evidence in `.local/evidence/upload-to-gallery-*`.
 
 - Comment search return · Chromium and Firefox checked that two searches stay distinct in separate tabs and that keyboard cancellation from the editor and bulk deletion preview restores the corresponding filters. Checks span 320 to 1440 pixels, three languages, light and dark modes and the narrow view without scripts. The browser check also exercised an expired search reference. HTTP fixtures cover successful edits, validation failures, stale write protection, the last page after deletion and successful bulk deletion. Evidence in `.local/evidence/comment-list-return-*`.

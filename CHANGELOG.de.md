@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Freigabeergebnisse der jeweiligen Warteschlange zuordnen
+
+Jede gespeicherte Freigabeentscheidung und jede Bearbeitung eines offenen Mediums erhält eine einmalige Ergebnismeldung. Zwei geöffnete Tabs zeigen damit jeweils ihr eigenes Ergebnis samt Galerielink, sofern eine Freigabe bestätigt wurde. Beim Öffnen, Korrigieren, Verlassen oder Speichern der Bearbeitung bleiben Kategorie, Sortierung, Seitengröße und Seite der Warteschlange erhalten. Die Speicherbestätigung nennt den aktualisierten Eintrag. Warteschlange und Bearbeitungsmodul werden zusammen aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.
+
 ### Freigegebene Uploads direkt in der Galerie öffnen
 
 Die Upload-Bestätigung erklärt, dass die Prüfung noch aussteht und freigegebene Medien den Sichtbarkeitsregeln der Kategorie folgen. Nach erfolgreicher Freigabe verlinkt das ACP die neu veröffentlichte Detailseite, solange das Medium aktiv und für den Administrator sichtbar ist. Ist die Veröffentlichung bestätigt, kann der Link auch neben einem Hinweis zur Dateibereinigung oder zum Suchindex erscheinen. Ausstehende, abgelehnte und unbestätigte Einträge erhalten keinen Veröffentlichungslink. Beide Freigabemodule sowie Upload-Helfer und Bestätigungsvorlage der Galerie werden zusammen aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.

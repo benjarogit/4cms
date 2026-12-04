@@ -88,6 +88,10 @@ Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Zugriffsrechte separat. 
 
 Im zuvor betrachteten CrozzTube-ACP lagen Aktionen in „Reports“ am Eintrag. Die Medienübersicht im WoltLab-ACP trennte den Upload vom vorhandenen Bestand. Die zuvor betrachtete AnkerGames-Detailseite zeigte den Kontext und die verfügbaren Aktionen am Eintrag. In 4cms beschreibt die Upload-Bestätigung die ausstehende Prüfung. Das ACP zeigt den Galerielink beim bestätigten Eintrag und berücksichtigt dessen aktuelle Sichtbarkeit. Der direkte Vergleich mit Freigabeergebnissen in den Referenz-ACPs und einem angemeldeten Upload-Ablauf in den öffentlichen Referenzen steht aus.
 
+**Medienfreigabe · Rückkehr nach einer Entscheidung oder Bearbeitung**
+
+In der zuvor betrachteten CrozzTube-Ansicht „Reports“ liegen Aktionen am jeweiligen Eintrag. Der zuvor betrachtete WoltLab-Editor zeigt den Namen des Eintrags und einen Rückweg. In 4cms bleibt die Auswahl der Warteschlange beim Bearbeiten erhalten. Beim Rücksprung erscheint das zugehörige Ergebnis. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich der Stapelergebnisse beider Referenz-ACPs steht aus.
+
 **Kommentarmoderation · ursprüngliche Diskussion prüfen**
 
 Das zuvor betrachtete CrozzTube-ACP ordnet in Content und Reports die Aktionen den jeweiligen Einträgen zu. Der zuvor betrachtete WoltLab-Kategorieeditor benennt den gespeicherten Eintrag oberhalb des Formulars. In 4cms steht das zugehörige Bild im Kommentarformular und in der Löschvorschau. Die Galerieaktion führt zur Moderation des einzelnen Kommentars. Das ACP verlinkt den Kommentar, wenn die Diskussion erreichbar ist. Ein erneuter Vergleich mit den Moderationsansichten von CrozzTube und WoltLab steht aus.

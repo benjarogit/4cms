@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückkehr zur Medienfreigabe
+
+Nach einer Entscheidung oder gespeicherten Bearbeitung führt ein eigener Verweis zur einmaligen Meldung in der Administratorsitzung. Sie gehört zu den ursprünglichen Filtern. Die Sitzung hält bis zu zwölf ungelesene Ergebnisse vor. Beim Neuladen, bei einem unbekannten Verweis oder bei abweichenden Filtern erscheint die Warteschlange ohne diese Meldung. Die Bearbeitung eines offenen Mediums führt die ursprünglichen Filter in ihren Links und im Formularziel mit. Diese steuern nur die Navigation. Die bearbeitete Kategorie stammt weiterhin aus den abgesendeten Formularfeldern. Verlässt ein Medium die Trefferliste, gelten die vorhandenen Seitengrenzen. Nachweise stehen in `.local/evidence/review-return-*`.
+
 Upload und Freigabe
 
 Die Upload-Bestätigung bleibt auf die einreichende Sitzung beschränkt und erklärt die Prüfung und die Sichtbarkeitsbedingungen. Die Freigabe übergibt die neu vergebene ID erst an das Ergebnis, wenn der offene Eintrag entfernt wurde. Das ACP kann auch frühere Meldungen ohne Veröffentlichungs-ID anzeigen. Vor dem Ausgeben der Links lädt es die aktiven veröffentlichten Datensätze gemeinsam und prüft dieselben Kategorie- und Bildrechte wie die Galerie. Schlägt diese zusätzliche Abfrage fehl, zeigt das ACP die gespeicherte Entscheidung weiterhin an. Die vorhandene Veröffentlichungs- und Wiederherstellungslogik bestimmt weiterhin das jeweilige Ergebnis. Nachweise stehen in `.local/evidence/upload-to-gallery-*`.

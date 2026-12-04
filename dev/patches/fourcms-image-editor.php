@@ -7,7 +7,10 @@ if (!defined('IN_CP')) {
 
 function fourcmsReviewEditForm(string $action): never
 {
-    global $lang, $config, $site_sess, $additional_image_fields, $fourcmsReviewPost;
+    global $lang, $config, $additional_image_fields, $fourcmsReviewPost;
+    $filters = fourcmsQueueFilters(fourcmsQueueOrder(), $_GET);
+    $backRoute = fourcmsQueueRoute($filters);
+    $saveRoute = 'validateimages.php?' . http_build_query(['action' => 'updateimage'] + $filters);
     $lock = null;
     $row = fourcmsReviewEditor($action, $lock);
     $posted = $action === 'updateimage';
@@ -19,8 +22,7 @@ function fourcmsReviewEditForm(string $action): never
             fourcmsReviewUnlock($lock);
         }
         if (in_array($outcome, ['updated', 'cleanup'], true)) {
-            $site_sess->set_session_var('fourcms_image_review_results', [[$outcome, $row['image_name']]]);
-            redirect('validateimages.php?action=validateimages');
+            fourcmsQueueRedirectWithResults($filters, [[$outcome, trim($fourcmsReviewPost['image_name'])]]);
         }
         http_response_code($outcome === 'attention' ? 409 : 422);
     }
@@ -45,12 +47,12 @@ function fourcmsReviewEditForm(string $action): never
         . fourcmsAdminKeywordAssets());
     ?>
 <div class="fourcms-image-queue fourcms-queue-editor">
-    <a class="btn btn-outline-secondary" href="<?= fourcmsQueueHref('validateimages.php?action=validateimages') ?>"><?= $escape($lang['nav_images_validate']) ?></a>
+    <a class="btn btn-outline-secondary" href="<?= fourcmsQueueHref($backRoute) ?>"><?= $escape($lang['nav_images_validate']) ?></a>
     <h2 class="mb-0"><?= $escape($row['image_name']) ?></h2>
     <?php if ($outcome !== null): ?>
         <p class="alert alert-danger mb-0" role="alert"><?= $escape($label[$dateInvalid ? 'bad_request' : $outcome]) ?></p>
     <?php endif; ?>
-    <form method="post" enctype="multipart/form-data" action="<?= fourcmsQueueHref('validateimages.php?action=updateimage') ?>" class="fourcms-queue-edit-form">
+    <form method="post" enctype="multipart/form-data" action="<?= fourcmsQueueHref($saveRoute) ?>" class="fourcms-queue-edit-form">
         <?php fourcmsReviewToken(); ?>
         <input type="hidden" name="action" value="updateimage">
         <input type="hidden" name="image_id" value="<?= $id ?>">

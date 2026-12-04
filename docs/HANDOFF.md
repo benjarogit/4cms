@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Media review return
+
+Each decision or saved edit returns to the queue with its own reference to a one-time notice in the administrator’s session. The notice applies to the originating filters. The session retains up to twelve unseen results. A refresh, an unknown reference or different filters shows the queue without that notice. The pending-media editor carries the source filters in its links and form action. They only affect navigation. The edited category still comes from the submitted form. The queue applies its existing page bounds when an item leaves the result set. Evidence is under `.local/evidence/review-return-*`.
+
 Gallery upload and approval
 
 The upload receipt remains private to the submitting session and describes the review and visibility conditions. The approval service passes the published row’s assigned ID to the review result only after the pending row has been removed. The ACP accepts older notices without a published ID. Before rendering links, it loads the active published rows together and applies the same category and image viewing permissions as the gallery. If that optional lookup fails, the ACP still shows the recorded decision. The existing publication and recovery logic still controls each outcome. Evidence is under `.local/evidence/upload-to-gallery-*`.
