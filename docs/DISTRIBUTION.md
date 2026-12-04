@@ -24,3 +24,16 @@ The distribution test unpacks the rehearsal into a fresh temporary tree, integra
 File policy version 3 adds `SHA256SUMS` covering every payload file and the manifest. Keep the ZIP digest printed by the build separately. For historical revisions with paths excluded by current policy, use the corresponding reviewed builder in isolation.
 
 The test also exercises missing and altered files. For packages with an update guide it prepares a second original installation with synthetic configuration. It compares staged scope to the preview, every activated file to fresh integration with explicit local exceptions, and restored files and modes to the starting inventory. Database and running web behaviour need separate checks.
+
+## Exercise the actual ZIP with a database
+
+Use Docker Compose, a locally available project web image and the test dependencies in the [project README](../README.md). Build `rehearsal-run1` from the selected commit first. Set `original` to the verified original ZIP, `revision` to the incoming commit and `previous` to a trusted earlier suite revision with recognized changes.
+
+```sh
+set -- --package .local/packages/rehearsal-run1.zip --package-revision "$revision"
+python3 -B dev/installer_smoke.py "$original" "$@" --read-only --recovery
+python3 -B dev/existing_upgrade_smoke.py "$original" "$@"
+python3 -B dev/existing_upgrade_smoke.py "$original" "$@" --previous-revision "$previous"
+```
+
+The tests compare the supplied ZIP byte for byte with the selected build before using its integration tools. The first command after `set` exercises fresh setup. The other two start from stock 1.11 and the previous suite respectively. They rehearse activation, rollback and restoration on a new database server using disposable fixtures. Host PHP runs the integration commands. Repeat with `--php-image` for each supported web runtime. Test real customizations separately on a private restore.

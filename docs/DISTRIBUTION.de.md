@@ -24,3 +24,16 @@ Der Distributionstest entpackt den Probelauf in einen frischen temporären Baum,
 Ab Dateilistenformat 3 enthält das ZIP zusätzlich `SHA256SUMS` für alle Nutzdateien und das Manifest. Halte die vom Build ausgegebene ZIP-Prüfsumme separat fest. Für ältere Stände, deren Dateien die heutige Paketregel ausschließt, verwende den damaligen geprüften Builder in Isolation.
 
 Der Test prüft auch fehlende und veränderte Dateien. Für Pakete mit Aktualisierungsanleitung richtet er eine zweite, synthetisch konfigurierte Originalinstallation ein. Er vergleicht den bereitgestellten Umfang mit der Vorschau, alle aktivierten Dateiinhalte mit der Neuinstallation einschließlich definierter lokaler Abweichungen und nach der Rücknahme die Dateien und Modi mit dem Ausgangszustand. Datenbank und laufender Webbetrieb benötigen eigene Prüfungen.
+
+## Das konkrete ZIP mit Datenbank prüfen
+
+Verwende Docker Compose, ein lokal verfügbares Web-Image des Projekts und die Testabhängigkeiten aus der [Projekt-README](../README.de.md). Erstelle zuerst `rehearsal-run1` aus dem gewählten Commit. Setze `original` auf das geprüfte Original-ZIP, `revision` auf den eingehenden Commit und `previous` auf einen vertrauenswürdigen früheren Suite-Stand mit erkannten Änderungen.
+
+```sh
+set -- --package .local/packages/rehearsal-run1.zip --package-revision "$revision"
+python3 -B dev/installer_smoke.py "$original" "$@" --read-only --recovery
+python3 -B dev/existing_upgrade_smoke.py "$original" "$@"
+python3 -B dev/existing_upgrade_smoke.py "$original" "$@" --previous-revision "$previous"
+```
+
+Die Tests vergleichen das angegebene ZIP byteweise mit dem gewählten Build, bevor sie dessen Integrationswerkzeuge verwenden. Der erste Befehl nach `set` prüft die Neuinstallation. Die beiden weiteren beginnen mit dem unveränderten 1.11-Dateistand beziehungsweise der früheren Suite. Sie erproben Aktivierung, Rücknahme und Wiederherstellung auf einem neuen Datenbankserver mit temporären Testdaten. Die Integrationsbefehle laufen mit dem PHP des Hosts. Wiederhole die Tests mit `--php-image` für jede unterstützte Web-Laufzeit. Prüfe reale Anpassungen separat an einer privaten Wiederherstellung.

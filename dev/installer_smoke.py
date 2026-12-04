@@ -4479,16 +4479,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         print(f"PHP {version}: prefix and lock checks, HTTP setup ({mode}), ACP login, legacy upgrades and profile password change passed.")
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=lambda path: Path(path).resolve(strict=True))
-    parser.add_argument("--php-image", default="fourcms-dev-web:latest")
-    parser.add_argument("--read-only", action="store_true")
-    parser.add_argument("--recovery", action="store_true")
-    parser.add_argument("--legacy-settings", action="store_true")
+def add_package_arguments(parser):
     parser.add_argument("--package", type=Path, help="exercise a verified local distribution rehearsal ZIP")
     parser.add_argument("--package-revision", help="source revision for the supplied ZIP (default: HEAD)")
-    args = parser.parse_args()
+
+
+def verified_package(parser, args):
     if args.package_revision and args.package is None:
         parser.error("--package-revision requires --package")
     package_bytes = None
@@ -4502,4 +4498,17 @@ if __name__ == "__main__":
         except (OSError, ValueError, KeyError, TypeError) as error:
             parser.error(str(error))
         print(f"Using verified rehearsal ZIP for {manifest['suite_commit']}.")
+    return package_bytes
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=lambda path: Path(path).resolve(strict=True))
+    parser.add_argument("--php-image", default="fourcms-dev-web:latest")
+    parser.add_argument("--read-only", action="store_true")
+    parser.add_argument("--recovery", action="store_true")
+    parser.add_argument("--legacy-settings", action="store_true")
+    add_package_arguments(parser)
+    args = parser.parse_args()
+    package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes)

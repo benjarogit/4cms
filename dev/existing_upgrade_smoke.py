@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 import zipfile
 
 from baseline_smoke import FormValue, require
-from installer_smoke import ROOT, container, execute, stage, stage_tools, wait_for
+from installer_smoke import ROOT, add_package_arguments, container, execute, stage, stage_tools, verified_package, wait_for
 from media_snapshot import backup as backup_media, restore as restore_media
 from migration_smoke import pixel
 from package import package_files, zip_bytes
@@ -126,7 +126,7 @@ def inventory(site):
     return result
 
 
-def restore_clean_site(workspace, archive, backup, previous_digest):
+def restore_clean_site(workspace, archive, backup, previous_digest, incoming):
     # This fixture has exactly one local extension and one deliberately removed installer.
     # Rebuild distributed code from its verified inputs, never from the rolled-back site.
     if previous_digest:
@@ -134,7 +134,7 @@ def restore_clean_site(workspace, archive, backup, previous_digest):
         require(hashlib.sha256(package).hexdigest() == previous_digest, "Previous suite package changed.")
         site = stage(workspace, archive, package)
     else:
-        site = stage(workspace, archive, pristine=True)
+        site = stage(workspace, archive, incoming, pristine=True)
     (site / "install.php").unlink()
     expected = json.loads((backup / "inventory.json").read_text())
     for name in ("config.php", "templates/local-workflow-note.txt"):
@@ -152,7 +152,7 @@ def restore_clean_site(workspace, archive, backup, previous_digest):
     return site
 
 
-def smoke(archive, php_image, previous_revision=None):
+def smoke(archive, php_image, previous_revision=None, incoming=None):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     password = secrets.token_hex(24)
@@ -174,10 +174,10 @@ def smoke(archive, php_image, previous_revision=None):
             previous_digest = hashlib.sha256(package).hexdigest()
             (backup_dir / "previous.zip").write_bytes(package)
             print("Previous suite revision", manifest["suite_commit"])
-            stage_tools(source)
+            stage_tools(source, incoming)
             site = stage(source / "previous", archive, package)
         else:
-            site = stage(source, archive, pristine=True)
+            site = stage(source, archive, incoming, pristine=True)
         (site / "install.php").unlink()
         config = site / "config.php"
         config.write_bytes(gallery_config("installed_gallery", db_password))
@@ -309,10 +309,10 @@ def smoke(archive, php_image, previous_revision=None):
         require(not source.exists(), "The original fixture is still present.")
         clean = workspace / "clean"
         clean.mkdir()
-        site = restore_clean_site(clean, archive, backup_dir, previous_digest)
+        site = restore_clean_site(clean, archive, backup_dir, previous_digest, incoming)
         current_tools = workspace / "current-tools"
         current_tools.mkdir()
-        cli = stage_tools(current_tools) / "integrate.php"
+        cli = stage_tools(current_tools, incoming) / "integrate.php"
         restored_plan = execute(["php", str(cli), str(archive), "--plan-existing", str(site)])
         require(json.loads(restored_plan) == preview, "Restored site has a different update plan.")
         database = start_database(stack, db_image)
@@ -334,5 +334,6 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=lambda path: Path(path).resolve(strict=True))
     parser.add_argument("--php-image", default="fourcms-dev-web:latest")
     parser.add_argument("--previous-revision", help="Trusted earlier 4cms commit to rehearse instead of stock 1.11")
+    add_package_arguments(parser)
     args = parser.parse_args()
-    smoke(args.archive, args.php_image, args.previous_revision)
+    smoke(args.archive, args.php_image, args.previous_revision, verified_package(parser, args))
