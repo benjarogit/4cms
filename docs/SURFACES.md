@@ -34,6 +34,8 @@ Choose controls by the data and action. Use multi-line fields for free-form desc
 
 **Editor follow-up · discussion pending.** Keep the approved Enter and comma behaviour. Evaluate placing existing tags and the typing area in one field, with simple editing and removal by mouse, keyboard and touch. Check whether a separate Add button is still needed on mobile and how to keep removal discoverable without persistent controls outside the field.
 
+**Exact tag navigation · current search check.** The text search index drops short terms such as “KI”, reserved terms such as “und”, and terms above its length limit. It normalizes “Größe” and “Groesse” to the same entry. The existing keyword-only filter uses this index. For a dedicated tag link, verify assigned whole tags against title-only matches, longer overlapping tags, phrases, permitted punctuation, short and long tags, and media visibility. A paginated result and its return link must keep the selected tag.
+
 The entry proposal comes from the owner's [ideas list](IDEEN.md). Record the owner's decision and rationale per item before scheduling any resulting implementation.
 
 **Gallery search · refine an empty result**

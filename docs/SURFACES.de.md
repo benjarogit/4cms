@@ -34,6 +34,8 @@ Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich 
 
 **Eingabe beim Bearbeiten · Besprechung offen.** Enter und Komma bleiben wie bestätigt. Bestehende Tags und die Texteingabe in einem Feld prüfen, mit einfachem Bearbeiten und Löschen per Maus, Tastatur und Touch. Klären, ob auf Mobilgeräten eine eigene Schaltfläche zum Hinzufügen nötig ist und wie das Löschen ohne dauerhaft sichtbare Bedienelemente außerhalb des Felds erkennbar bleibt.
 
+**Taggenaue Navigation · Prüfung der aktuellen Suche.** Der Textsuchindex lässt kurze Begriffe wie „KI“, reservierte Wörter wie „und“ und Begriffe oberhalb seiner Längengrenze aus. „Größe“ und „Groesse“ landen im selben Indexeintrag. Der vorhandene Filter „Nur Tags“ verwendet diesen Index. Für den direkten Tag-Link vollständige zugewiesene Tags gegen reine Titeltreffer, längere Tags mit demselben Wort, mehrteilige Tags, zulässige Satzzeichen, kurze und lange Tags sowie die Sichtbarkeit der Medien prüfen. Die Trefferliste und der Rückweg aus einer Detailseite müssen den ausgewählten Tag beim Seitenwechsel erhalten.
+
 Der Vorschlag zur Eingabe stammt aus der [Ideenliste](IDEEN.md). Vor der Planung einer Umsetzung je Punkt die Entscheidung des Eigentümers und den Grund festhalten.
 
 **Nach einem fehlgeschlagenen Galerie-Download weiterkommen**
