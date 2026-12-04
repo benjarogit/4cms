@@ -72,6 +72,18 @@ function search(value, expected) {
         .map(link => link.textContent);
     check(visible.join('|') === expected, value + ' returned ' + visible.join('|'));
 }
+const toggle = branches[0].parentElement.querySelector('.fourcms-branch-toggle');
+const initialCount = toggle.textContent;
+check(toggle.getAttribute('aria-label').includes('Stadt'), 'Branch lacks its category name');
+check(branches[0].querySelector('summary').hidden, 'Duplicate branch controls');
+toggle.scrollIntoView({block:'center'});
+const box = toggle.getBoundingClientRect();
+check(box.width >= 44 && box.height >= 44 &&
+    toggle.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)),
+    'Branch target is too small or covered');
+toggle.click();
+check(toggle.getAttribute('aria-expanded') === String(branches[0].open), 'Branch state diverged');
+toggle.click();
 const scope = document.querySelector('#category-scope');
 function choose(value) {
     scope.value = value;
@@ -98,6 +110,7 @@ check(!scope.value && branches.every(branch => !branch.open), 'Reset lost collap
 check(!document.querySelector('.fourcms-category-locate').checkVisibility(), 'Locate shown without a match');
 branches[0].open = true;
 search('PASSSTRASSEN', 'Stadt|Wege|Passstraßen');
+check(toggle.textContent === '1' && toggle.title.endsWith('(1)'), 'Branch includes filtered children');
 check(document.querySelector('#category-path-hint').hidden, 'Example competes with results');
 check(document.querySelectorAll('.fourcms-category-match').length === 1, 'Ancestor counted as match');
 const menu = document.querySelector('.fourcms-category-match details');
@@ -118,6 +131,7 @@ check(document.activeElement === input && !input.value, 'Clear did not restore f
 check(branches[0].open && !branches[1].open, 'Original expansion lost');
 search('#3', 'Stadt|Wege|Passstraßen');
 input.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}));
+check(toggle.textContent === initialCount, 'Reset lost the full child count');
 check(!input.value && branches[0].open && !branches[1].open, 'Escape did not restore tree');
 branches[0].open = false;
 branches[2].open = true;
@@ -248,7 +262,12 @@ def exercise(name, source, checks, enhance=True):
 if __name__ == "__main__":
     exercise("filter", LIST, CHECKS)
     exercise("native inventory", LIST, r"""
-        if (!document.querySelector('.fourcms-category-filter').checkVisibility()
+        const branch = document.querySelector('.fourcms-category-branch');
+        const summary = branch.querySelector('summary');
+        const open = branch.open;
+        summary.click();
+        if (summary.checkVisibility() && branch.open !== open
+            && !document.querySelector('.fourcms-category-filter').checkVisibility()
             && document.querySelector('.fourcms-category-count[href*="findimages"]')
             && document.querySelector('.fourcms-category-pending[href*="validateimages"]')) {
             parent.document.body.dataset.result = 'passed';

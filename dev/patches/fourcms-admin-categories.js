@@ -167,6 +167,34 @@ function enableParentPicker(select) {
     };
 }
 
+// Put the disclosure first in keyboard order. Without scripts the native
+// summary follows the row and still opens the same list.
+function enableBranch(item, branch) {
+    const summary = branch.querySelector("summary");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "fourcms-branch-toggle";
+    const count = document.createElement("span");
+    button.append(count);
+    const label = summary.dataset.branchLabel;
+    const expanded = () => button.setAttribute("aria-expanded", String(branch.open));
+    button.addEventListener("click", () => {
+        branch.open = !branch.open;
+        expanded();
+    });
+    branch.addEventListener("toggle", expanded);
+    item.prepend(button);
+    summary.hidden = true;
+    return () => {
+        button.hidden = branch.hidden;
+        const visible = branch.querySelectorAll(":scope > ul > li:not([hidden])").length;
+        count.textContent = String(visible);
+        button.title = label + " (" + visible + ")";
+        button.setAttribute("aria-label", button.title);
+        expanded();
+    };
+}
+
 function enableCategoryFilter(container) {
     const filter = container.querySelector(".fourcms-category-filter");
     if (!filter) return;
@@ -182,12 +210,13 @@ function enableCategoryFilter(container) {
     const byItem = new Map();
     for (const item of container.querySelectorAll("li[data-category-id]")) {
         const link = item.querySelector(".fourcms-category-name");
+        const branch = item.querySelector(":scope > .fourcms-category-branch");
         byItem.set(item, {
             states: item.dataset.categoryStates.split(" "),
             item, link, locate: item.querySelector(".fourcms-category-locate"),
             name: normalize(link.textContent),
             parent: byItem.get(item.parentElement.closest("li[data-category-id]")),
-            branch: item.querySelector(":scope > .fourcms-category-branch"),
+            branch, refresh: branch && enableBranch(item, branch),
             wasOpen: false,
         });
     }
@@ -216,6 +245,7 @@ function enableCategoryFilter(container) {
                 branch.hidden = active && !hasChildren;
                 if (active) branch.open = hasChildren;
                 else if (filtering) branch.open = entry.wasOpen;
+                entry.refresh();
             }
             item.hidden = active && !match && !hasChildren;
             item.classList.toggle("fourcms-category-match", match);
