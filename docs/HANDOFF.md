@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+File previews and MP3 playback in the modern gallery
+
+The modern media view registers the file type, a local thumbnail and status before parsing the template. The same template handles documents, archives, older formats and an unreadable media preview. File cards contain no source-file requests. The download remains a separate authorized gallery action. A missing local original with no alternate target loses its gallery download actions and token. An existing local file outside the enabled preview formats and a configured alternate can still be downloaded under the original permission checks. Individual media patch manifests replace only the known stock templates. WAV and MP3 share the native audio template. Evidence uses the `file-preview-` prefix under `.local/evidence/`.
+
 Member comment moderation and gallery return
 
 The modern details page includes the validated gallery origin in the image owner’s comment links. The contributor form carries it in the POST URL. The confirmation uses the existing per-action session record and checks current media and discussion visibility. The exact anchor also requires that the edited comment still belongs to the image. Removal and a missing comment use the discussion anchor while the discussion is visible. The same receipt reader accepts records created before this change. ACP comment actions still use their own routes. Evidence uses the `comment-moderation-return-` prefix under `.local/evidence/`.

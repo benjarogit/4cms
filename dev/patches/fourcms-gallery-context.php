@@ -511,6 +511,61 @@ function fourcmsGalleryLocalPreview(?array $row): string
     return $path ? htmlspecialchars(dirname($path) . '/' . rawurlencode($file), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
 }
 
+function fourcmsGalleryMissingLocalOriginal(string $filename, int $category): bool
+{
+    if ($filename === '') {
+        return true;
+    }
+    if ($category < 1 || basename($filename) !== $filename || str_contains($filename, '\\')) {
+        return false;
+    }
+
+    return !is_file(MEDIA_PATH . '/' . $category . '/' . $filename);
+}
+
+function fourcmsGalleryRegisterFilePreview(?string $extension, int $category, string $previewFile): void
+{
+    global $config, $site_template;
+
+    $kind = match ($extension) {
+        'pdf', 'ppt' => 'document',
+        'zip' => 'archive',
+        'mid', 'ra', 'rm', 'swf' => 'legacy',
+        null => 'missing',
+        default => null,
+    };
+    if ($kind === null) {
+        return;
+    }
+
+    $labels = match ($config['language_dir']) {
+        'deutsch' => [
+            'document' => 'Dokument', 'archive' => 'Archiv', 'legacy' => 'Älteres Medienformat',
+            'missing' => 'Vorschau nicht verfügbar', 'unavailable' => 'Die Mediendatei konnte nicht geladen werden.',
+            'download' => 'Diese Datei kannst du herunterladen.', 'restricted' => 'Für diese Datei ist kein Download verfügbar.',
+        ],
+        'spanish' => [
+            'document' => 'Documento', 'archive' => 'Archivo comprimido', 'legacy' => 'Formato multimedia antiguo',
+            'missing' => 'Vista previa no disponible', 'unavailable' => 'No se pudo cargar el archivo multimedia.',
+            'download' => 'Puedes descargar este archivo.', 'restricted' => 'La descarga de este archivo no está disponible.',
+        ],
+        default => [
+            'document' => 'Document', 'archive' => 'Archive', 'legacy' => 'Legacy media format',
+            'missing' => 'Preview unavailable', 'unavailable' => 'The media file could not be loaded.',
+            'download' => 'You can download this file.', 'restricted' => 'This file is unavailable for download.',
+        ],
+    };
+    $message = $kind === 'missing' ? 'unavailable' : (check_permission('auth_download', $category) ? 'download' : 'restricted');
+    $site_template->register_vars([
+        'fourcms_file_format' => strtoupper($extension ?? ''),
+        'fourcms_file_title' => $labels[$kind],
+        'fourcms_file_message' => $labels[$message],
+        'fourcms_file_thumbnail' => fourcmsGalleryLocalPreview(['cat_id' => $category, 'image_thumb_file' => $previewFile]),
+        'iptc_info' => '',
+        'exif_info' => '',
+    ]);
+}
+
 // Resolve one local preview per displayed branch including nested albums.
 function fourcmsGalleryCovers(array $roots, array $children): array
 {

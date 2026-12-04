@@ -154,6 +154,10 @@ Bei AnkerGames führen Sammlungen zu einzelnen Medien. Die Spielseite zeigt den 
 
 Der bereitgestellte Screenshot von AnkerGames zeigt die Angaben zur Website nach der Navigation. In der 4cms-Galerie stehen der Hinweis zur 4images-Basis und die Angaben zur 4cms-Entwicklungsversion samt Copyright in getrennten Blöcken. Das ACP verwendet dieselbe Übersetzung und nennt daneben die installierte 4images-Version. Ein direkter Vergleich der Versionsangaben in den Fußzeilen von CrozzTube und WoltLab steht noch aus.
 
+**Mediendetails · Dateien, Vorschau und Download-Aktionen**
+
+AnkerGames zeigt den Download oberhalb der ausführlichen Beschreibung. Im WoltLab Plugin-Store steht die Download- oder Kaufaktion bei den Versionsangaben, und Dateiinformationen haben einen eigenen Abschnitt. In 4cms bleibt der Download bei den Medienaktionen. Die kompakte Dateikarte nennt Typ und Format und nutzt ein vorhandenes lokales Vorschaubild. Der Status berücksichtigt fehlende Downloads und Vorschauen. MP3 verwendet den vorhandenen Browser-Player. Browserprüfungen decken die modernen Dateikarten ab. Eine separate HTTP-Prüfung prüft die bisherige klassische ZIP-Seite. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [WoltLab Plugin-Store](https://www.woltlab.com/pluginstore/file/9081-saison-stile/)
+
 **Bilddiskussion · Rückweg nach Bearbeiten oder Löschen eines Kommentars**
 
 Die betrachtete AnkerGames-Detailseite zeigt den Katalogkontext beim Eintrag. Die PortWatch-Projektdokumentation beschreibt Statusinformationen am einzelnen Eintrag. In 4cms führt die Bestätigung zurück zum bearbeiteten Kommentar oder nach einer Löschung zur verbleibenden Diskussion. Sie behält den Einstieg aus der Galerie bei und berücksichtigt, ob die Diskussion weiterhin sichtbar ist. Moderation und Rückwege im angemeldeten Zustand bleiben bei den Referenzen ungeprüft. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch-Projektdokumentation](https://github.com/4lwayz/portwatch-vi)
@@ -239,7 +243,7 @@ Für jede interaktive Ansicht Route, Testbestand, Rolle, Sprache, Fenstergröße
 ## Offene Punkte
 
 1. Die moderne Galerie zielt auf `default_960px`. Die beiden anderen Familien behalten die meisten ursprünglichen Ansichten. Eine Vorlage kann für einen alternativen Zweig erhalten bleiben, während der moderne Weg einen Ersatz nutzt. Vor Änderung oder Entfernung den aktiven Zweig prüfen.
-2. In default_960px verwenden sechs Medienvorlagen die Browserwiedergabe. Elf bleiben unverändert, ebenso alle 17 je weiterer Familie. Darstellung und Ersatzansicht für Bilder, Hoch- und Querformatvideos, Audio, Dokumente, Archive und ungeeignete Formate einzeln prüfen. Eine aufgeführte Endung sagt nichts über Decoder, Uploadregeln oder eine funktionierende Vorschau aus.
+2. In default_960px verwenden sieben Medienvorlagen die Browserwiedergabe und sieben Medienvorlagen die Dateikarte. Die drei Bildvorlagen bleiben unverändert, ebenso alle 17 je weiterer Familie. Darstellung und Ersatzansicht für Bilder, Hoch- und Querformatvideos, Audio, Dokumente, Archive und ungeeignete Formate einzeln prüfen. Eine aufgeführte Endung sagt nichts über Decoder, Uploadregeln oder eine funktionierende Vorschau aus.
 3. Backup, Rundmail, PHP-Informationen, Fortschritt und mitgelieferte Wartungsskripte behalten ihre ursprünglichen Einstiegsdateien. Änderungen am gemeinsamen Rahmen können ihre Darstellung beeinflussen. Formulare, Tabellen, Meldungen, Fortschritt und Rückwege direkt prüfen.
 4. Hervorgehobene Galerieinhalte, ACP-Rahmen und Installer haben unterschiedliche Aufgaben. Gemeinsame Typografie, Abstände, Fokus und Aktionen durchgängig prüfen und die Navigation an der jeweiligen Aufgabe ausrichten. Dynamische Erweiterungen, fremde Vorlagen und installationsabhängige Rechte erfordern einen eigenen Durchlauf in der tatsächlichen Installation.
 
@@ -460,9 +464,9 @@ admin/settings.php
 
 + templates/default_960px/
   fourcms-gallery.css fourcms-gallery.js fourcms_account.html fourcms_contributor_delete.html
-  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html fourcms_postcard_card.html
-  fourcms_postcard_compose.html fourcms_postcard_preview.html fourcms_ranking_card.html
-  fourcms_upload_receipt.html
+  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html fourcms_gallery_file.html
+  fourcms_postcard_card.html fourcms_postcard_compose.html fourcms_postcard_preview.html
+  fourcms_ranking_card.html fourcms_upload_receipt.html
 
 = templates/default_960px/
   bbcode.html exif_bit.html iptc_bit.html member.html member_deletecomment.html
@@ -479,9 +483,10 @@ admin/settings.php
   user_loginform.html whos_online.html
 
 = templates/default_960px/media/
-  gif.html jpg.html mid.html mp3.html pdf.html png.html ppt.html ra.html rm.html swf.html zip.html
+  gif.html jpg.html png.html
 
 ~ templates/default_960px/media/
-  aif.html au.html avi.html mov.html mpg.html wav.html
+  aif.html au.html avi.html mid.html mov.html mp3.html mpg.html pdf.html ppt.html ra.html rm.html
+  swf.html wav.html zip.html
 ```
 <!-- /surface-inventory -->

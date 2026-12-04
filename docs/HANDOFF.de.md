@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Dateivorschauen und MP3-Wiedergabe in der modernen Galerie
+
+Die moderne Medienansicht übergibt Dateiformat, lokales Vorschaubild und Status an die Vorlage. Dieselbe Vorlage stellt Dokumente, Archive, ältere Formate und eine nicht ladbare Medienvorschau dar. Die Dateikarten rufen die Originaldatei nicht auf. Der Download bleibt eine separat berechtigte Galerie-Aktion. Fehlen das lokale Original und ein Alternativziel, entfallen Download-Aktionen und Downloadfreigabe. Eine vorhandene Datei mit deaktiviertem Vorschauformat und ein hinterlegtes Alternativziel bleiben unter den bisherigen Berechtigungen abrufbar. Die einzelnen Medien-Patches ersetzen nur die geprüften Originalvorlagen. WAV und MP3 verwenden dieselbe Vorlage mit Browser-Player. Nachweise unter `.local/evidence/` beginnen mit `file-preview-`.
+
 Kommentarmoderation und Rückkehr zur Galerie
 
 Die moderne Detailseite übernimmt den geprüften Galerie-Einstieg in die Moderationslinks für Bildbesitzer. Das Formular verwendet ihn in der POST-URL. Die Bestätigung nutzt den bestehenden Sitzungseintrag pro Aktion und prüft erneut, ob Bild und Diskussion sichtbar sind. Der direkte Sprung zum Kommentar setzt voraus, dass er noch zum Bild gehört. Nach einer Löschung oder bei einem inzwischen fehlenden Kommentar führt der Rückweg zur sichtbaren Diskussion. Der Abruf unterstützt auch ältere Bestätigungen. Die Kommentarverwaltung im ACP verwendet ihre eigenen Routen. Nachweise unter `.local/evidence/` beginnen mit `comment-moderation-return-`.

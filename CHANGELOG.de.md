@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Dateien in der modernen Galerie anzeigen und MP3 abspielen
+
+PDF, PPT, ZIP, MIDI, RealMedia und Flash haben jetzt eine Dateikarte in der modernen Galerie. Sie zeigt das Format, ein vorhandenes lokales Vorschaubild und die Verfügbarkeit des Downloads. Kann die Galerie eine Vorschau nicht laden, erscheint ein entsprechender Hinweis. Fehlt das lokale Original und gibt es kein Alternativziel, entfallen die Download-Aktionen. Vorhandene Dateien bleiben mit dem aktuellen Downloadrecht abrufbar, wenn ihr Vorschauformat deaktiviert wurde. MP3 verwendet denselben Browser-Player wie WAV. Downloadrecht, Downloadroute und die Liste zugelassener Uploadformate gelten weiter. Das Update ersetzt die geprüften Originalvorlagen als Gruppe. Bei angepassten Vorlagen stoppt die Installation zur Prüfung. Die klassischen Vorlagenfamilien behalten ihre bisherige Darstellung. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Nach der Kommentarmoderation zur Diskussion zurückkehren
 
 Bei eigenen Bildern springen Abbrechen und Speichern zum Kommentar zurück. Album, Suche, Rangliste oder Leuchtkasten bleiben als Einstieg erhalten. Nach dem Löschen führt die Bestätigung zur Diskussion. Auch wenn der bearbeitete Kommentar inzwischen entfernt wurde, öffnet sich die Diskussion. Sind Kommentare nicht mehr verfügbar, führt der Link zum sichtbaren Bild oder zu einer zugänglichen Galerieansicht. Detail-Patch und Bearbeitungsmodule gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

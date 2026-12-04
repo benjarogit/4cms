@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "b82d1b0105ad56f5640e5d1854ca3686f8b46a9c1ddcaf08c1e33922e91f56ea",
+  "after": "b532daa177e2e9a4ab3ae5ed36265018e05f171be7fd0de681c6b761273bfdc4",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -121,12 +121,42 @@
       {
         "offset": 23687,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 21584,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 21139,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 20929,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 20925,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 20870,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 20862,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
       },
       {
         "offset": 20807,
         "length": 0,
-        "text": ", $preview_file = ''"
+        "text": ", $preview_file = '', $resolvedMedia = null"
       },
       {
         "offset": 20203,
@@ -141,7 +171,7 @@
       {
         "offset": 19027,
         "length": 0,
-        "text": ", $image_row['image_thumb_file'] ?? ''"
+        "text": ", $image_row['image_thumb_file'] ?? '', $resolvedMedia"
       },
       {
         "offset": 17799,
@@ -177,6 +207,16 @@
         "offset": 13991,
         "length": 323,
         "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+      },
+      {
+        "offset": 13150,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13144,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
         "offset": 13020,
@@ -303,12 +343,42 @@
       {
         "offset": 23687,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 21584,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 21139,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 20929,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 20925,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 20870,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 20862,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
       },
       {
         "offset": 20807,
         "length": 0,
-        "text": ", $preview_file = ''"
+        "text": ", $preview_file = '', $resolvedMedia = null"
       },
       {
         "offset": 20203,
@@ -323,7 +393,7 @@
       {
         "offset": 19027,
         "length": 0,
-        "text": ", $image_row['image_thumb_file'] ?? ''"
+        "text": ", $image_row['image_thumb_file'] ?? '', $resolvedMedia"
       },
       {
         "offset": 17799,
@@ -359,6 +429,16 @@
         "offset": 13991,
         "length": 323,
         "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+      },
+      {
+        "offset": 13150,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13144,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
         "offset": 13020,
@@ -405,12 +485,42 @@
       {
         "offset": 23687,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 21584,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 21139,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 20929,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 20925,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 20870,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 20862,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
       },
       {
         "offset": 20807,
         "length": 0,
-        "text": ", $preview_file = ''"
+        "text": ", $preview_file = '', $resolvedMedia = null"
       },
       {
         "offset": 20203,
@@ -425,7 +535,7 @@
       {
         "offset": 19027,
         "length": 0,
-        "text": ", $image_row['image_thumb_file'] ?? ''"
+        "text": ", $image_row['image_thumb_file'] ?? '', $resolvedMedia"
       },
       {
         "offset": 17799,
@@ -463,6 +573,16 @@
         "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
       },
       {
+        "offset": 13150,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13144,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
         "offset": 13020,
         "length": 119,
         "text": ""
@@ -497,12 +617,42 @@
       {
         "offset": 24910,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 22807,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 22362,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 22152,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 22148,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 22093,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 22085,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
       },
       {
         "offset": 22030,
         "length": 0,
-        "text": ", $preview_file = ''"
+        "text": ", $preview_file = '', $resolvedMedia = null"
       },
       {
         "offset": 21426,
@@ -517,7 +667,7 @@
       {
         "offset": 20250,
         "length": 0,
-        "text": ", $image_row['image_thumb_file'] ?? ''"
+        "text": ", $image_row['image_thumb_file'] ?? '', $resolvedMedia"
       },
       {
         "offset": 19022,
@@ -543,6 +693,16 @@
         "offset": 15169,
         "length": 208,
         "text": ""
+      },
+      {
+        "offset": 13195,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13189,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
         "offset": 13065,
@@ -574,12 +734,42 @@
       {
         "offset": 25390,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 23287,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 22842,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 22632,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 22628,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 22573,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 22565,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
       },
       {
         "offset": 22510,
         "length": 0,
-        "text": ", $preview_file = ''"
+        "text": ", $preview_file = '', $resolvedMedia = null"
       },
       {
         "offset": 21906,
@@ -594,7 +784,7 @@
       {
         "offset": 20730,
         "length": 0,
-        "text": ", $image_row['image_thumb_file'] ?? ''"
+        "text": ", $image_row['image_thumb_file'] ?? '', $resolvedMedia"
       },
       {
         "offset": 19502,
@@ -615,6 +805,16 @@
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
+        "offset": 13883,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13877,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
         "offset": 10985,
@@ -626,12 +826,42 @@
       {
         "offset": 25390,
         "length": 0,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n"
+      },
+      {
+        "offset": 23287,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 22842,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 22632,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 22628,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 22573,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 22565,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
       },
       {
         "offset": 22510,
         "length": 0,
-        "text": ", $preview_file = ''"
+        "text": ", $preview_file = '', $resolvedMedia = null"
       },
       {
         "offset": 21906,
@@ -646,7 +876,7 @@
       {
         "offset": 20730,
         "length": 0,
-        "text": ", $image_row['image_thumb_file'] ?? ''"
+        "text": ", $image_row['image_thumb_file'] ?? '', $resolvedMedia"
       },
       {
         "offset": 19502,
@@ -667,6 +897,16 @@
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
+      },
+      {
+        "offset": 13883,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13877,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       },
       {
         "offset": 10985,
@@ -681,9 +921,44 @@
         "text": "        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n"
       },
       {
+        "offset": 25499,
+        "length": 0,
+        "text": "'mp3', "
+      },
+      {
+        "offset": 23287,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 22842,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 22632,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 22628,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 22573,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 22565,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
+      },
+      {
         "offset": 22510,
         "length": 0,
-        "text": ", $preview_file = ''"
+        "text": ", $preview_file = '', $resolvedMedia = null"
       },
       {
         "offset": 21906,
@@ -698,7 +973,7 @@
       {
         "offset": 20730,
         "length": 0,
-        "text": ", $image_row['image_thumb_file'] ?? ''"
+        "text": ", $image_row['image_thumb_file'] ?? '', $resolvedMedia"
       },
       {
         "offset": 19502,
@@ -721,12 +996,62 @@
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
       },
       {
+        "offset": 13883,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13877,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
         "offset": 10985,
         "length": 81,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "dd2fdd4834bc603300f2784c52262ab0431d08a3cda351c39ecffe11aff39af7": [
+      {
+        "offset": 25557,
+        "length": 0,
+        "text": "'mp3', "
+      },
+      {
+        "offset": 23345,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 22900,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 22690,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 22686,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 22631,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 22623,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
+      },
+      {
+        "offset": 22568,
+        "length": 0,
+        "text": ", $resolvedMedia = null"
+      },
       {
         "offset": 21944,
         "length": 449,
@@ -738,6 +1063,11 @@
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
       },
       {
+        "offset": 20768,
+        "length": 0,
+        "text": ", $resolvedMedia"
+      },
+      {
         "offset": 19502,
         "length": 203,
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
@@ -758,12 +1088,62 @@
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n"
       },
       {
+        "offset": 13883,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13877,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
         "offset": 10985,
         "length": 81,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
       }
     ],
     "0840a8b5fee68c92d9def6c834fd7603bd799a654c4b760079ea4686e8b6ff91": [
+      {
+        "offset": 25903,
+        "length": 0,
+        "text": "'mp3', "
+      },
+      {
+        "offset": 23691,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 23246,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 23036,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 23032,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 22977,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 22969,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
+      },
+      {
+        "offset": 22914,
+        "length": 0,
+        "text": ", $resolvedMedia = null"
+      },
       {
         "offset": 22290,
         "length": 449,
@@ -773,6 +1153,11 @@
         "offset": 21141,
         "length": 149,
         "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+      },
+      {
+        "offset": 21114,
+        "length": 0,
+        "text": ", $resolvedMedia"
       },
       {
         "offset": 19848,
@@ -790,6 +1175,16 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 13883,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13877,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
         "offset": 10985,
         "length": 81,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
@@ -797,9 +1192,121 @@
     ],
     "b5c31de6b6ab0edf8b631019f99f495bc79c9d7f4794784fdd635fec83f8d6b0": [
       {
+        "offset": 25928,
+        "length": 0,
+        "text": "'mp3', "
+      },
+      {
+        "offset": 23716,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 23271,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 23061,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 23057,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 23002,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 22994,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
+      },
+      {
+        "offset": 22939,
+        "length": 0,
+        "text": ", $resolvedMedia = null"
+      },
+      {
+        "offset": 21177,
+        "length": 0,
+        "text": ", $resolvedMedia"
+      },
+      {
+        "offset": 13902,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 13896,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
+      },
+      {
         "offset": 10985,
         "length": 100,
         "text": "function fourcmsGalleryPageSize(mixed $value): ?int {\n  global $config;\n\n  $max = max(1, (int)ceil($config['default_image_rows'] * $config['image_cells']),\n    $config['image_cells'] * $config['custom_row_steps']);\n  $size = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $max]]);\n  return $size === false ? null : $size;\n}\n\nfunction show_image($image_row, $mode = \"\", $show_link = 1, $detailed_view = 0, $detail_args = \"\") {"
+      }
+    ],
+    "b82d1b0105ad56f5640e5d1854ca3686f8b46a9c1ddcaf08c1e33922e91f56ea": [
+      {
+        "offset": 26294,
+        "length": 0,
+        "text": "'mp3', "
+      },
+      {
+        "offset": 24082,
+        "length": 0,
+        "text": "    if ($fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview((string)$file_extension, (int)$cat_id, (string)$preview_file);\n    }\n"
+      },
+      {
+        "offset": 23637,
+        "length": 0,
+        "text": "$resolvedMedia ?? "
+      },
+      {
+        "offset": 23427,
+        "length": 0,
+        "text": "    if ($detailed_view && $fourcmsFilePreview) {\n      fourcmsGalleryRegisterFilePreview(null, (int)$cat_id, (string)$preview_file);\n      return $site_template->parse_template('fourcms_gallery_file');\n    }\n"
+      },
+      {
+        "offset": 23423,
+        "length": 0,
+        "text": ")"
+      },
+      {
+        "offset": 23368,
+        "length": 0,
+        "text": "($resolvedMedia ?? "
+      },
+      {
+        "offset": 23360,
+        "length": 0,
+        "text": "\n  $fourcmsFilePreview = ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview');\n"
+      },
+      {
+        "offset": 23305,
+        "length": 0,
+        "text": ", $resolvedMedia = null"
+      },
+      {
+        "offset": 21543,
+        "length": 0,
+        "text": ", $resolvedMedia"
+      },
+      {
+        "offset": 14268,
+        "length": 0,
+        "text": "$downloadUnavailable || "
+      },
+      {
+        "offset": 14262,
+        "length": 0,
+        "text": "  $resolvedMedia = $detailed_view && $config['template_dir'] === 'default_960px'\n    && function_exists('fourcmsGalleryRegisterFilePreview')\n    ? get_file_path($image_row['image_media_file'], 'media', $image_row['cat_id'], 0, 0)\n    : null;\n  $downloadUnavailable = $resolvedMedia === 0 && empty($image_row['image_download_url'])\n    && fourcmsGalleryMissingLocalOriginal((string)$image_row['image_media_file'], (int)$image_row['cat_id']);\n"
       }
     ]
   }

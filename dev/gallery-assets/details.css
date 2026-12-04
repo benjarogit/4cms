@@ -192,7 +192,7 @@
     background: var(--gallery-mat);
 }
 
-.fourcms-detail-media:has(audio) {
+.fourcms-detail-media:has(audio, .fourcms-file-stage) {
     min-height: 0;
     padding-block: clamp(1.5rem, 5vw, 4rem);
 }
@@ -217,6 +217,60 @@
 
 .fourcms-detail-media :is(iframe, table, embed, object, audio) {
     max-width: 100%;
+}
+
+.fourcms-file-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(.75rem, 3vw, 1.5rem);
+    width: min(100%, 34rem);
+    padding: clamp(.75rem, 3vw, 1.5rem);
+    border: 1px solid var(--gallery-rule);
+    border-radius: .5rem;
+    background: var(--gallery-surface);
+}
+
+.fourcms-file-symbol,
+.fourcms-detail-media .fourcms-file-art {
+    display: grid;
+    place-items: center;
+    inline-size: clamp(3rem, 12vw, 6rem);
+    block-size: clamp(3rem, 12vw, 6rem);
+    border-radius: .375rem;
+    background: var(--gallery-mat);
+    color: var(--gallery-action);
+}
+
+.fourcms-file-symbol svg {
+    max-inline-size: 64%;
+    block-size: auto;
+}
+
+.fourcms-file-caption {
+    overflow-wrap: anywhere;
+}
+
+.fourcms-file-caption h2 {
+    margin: 0;
+    font-size: clamp(1rem, 2vw, 1.375rem);
+    line-height: 1.2;
+}
+
+.fourcms-file-caption p {
+    margin: .25rem 0 0;
+    color: var(--gallery-muted);
+}
+
+.fourcms-file-format {
+    display: inline-block;
+    margin-block-end: .375rem;
+    padding: .125rem .375rem;
+    border-radius: .25rem;
+    background: var(--gallery-mat);
+    color: var(--gallery-link);
+    font-size: .75rem;
+    font-weight: 680;
 }
 
 .fourcms-playback {
@@ -318,7 +372,7 @@
 
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
     /* Keep controls beside audio and video players and within reach on touch. */
-    .fourcms-detail-viewer:has(.fourcms-detail-admin):has(.fourcms-detail-media img):not(:has(.fourcms-detail-media :is(audio, video, iframe, object, embed))) {
+    .fourcms-detail-viewer:has(.fourcms-detail-admin):has(.fourcms-detail-media img):not(:has(.fourcms-detail-media :is(audio, video, iframe, object, embed, .fourcms-file-stage))) {
         position: relative;
         isolation: isolate;
 

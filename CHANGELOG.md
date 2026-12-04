@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Preview files and play MP3 in the modern gallery
+
+PDF, PPT, ZIP, MIDI, RealMedia and Flash now have a file card in the modern gallery. It shows the format, the available local thumbnail and whether downloading is permitted. The gallery explains when it cannot load a preview. It hides download actions when the local original is missing and no alternative is configured. An existing file remains downloadable under the current permissions if the preview format is disabled. MP3 uses the same native audio player as WAV. The existing download permission, route and upload format list still apply. The verified stock media templates are updated as a group. Custom files require review before installation will replace them. The classic template families retain their existing renderers. No schema change is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Return to the discussion after moderating a comment
 
 On an image you own, cancelling or saving an edit returns to the comment with the original album, search, ranking or Lightbox context. The confirmation after removal opens the discussion. If the edited comment has since disappeared, the confirmation opens the discussion. If comments have become unavailable, it opens the visible image or returns to an accessible gallery view. Update the detail patch and contributor modules together. No schema change is required. [Verification](docs/PROJECT-STATUS.md)

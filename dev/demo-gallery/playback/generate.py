@@ -66,6 +66,11 @@ def audio(folder):
     with wave.open(str(folder / "tone.wav"), "wb") as stream:
         stream.setparams((1, 2, RATE, len(samples), "NONE", ""))
         stream.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-i", str(folder / "tone.wav"), "-map_metadata", "-1",
+        "-c:a", "libmp3lame", "-b:a", "64k", "-write_xing", "0", "-id3v2_version", "0",
+        str(folder / "tone.mp3"),
+    ], check=True)
 
     image = Image.new("RGB", (560, 560), "#17293F")
     draw = ImageDraw.Draw(image)
@@ -110,6 +115,9 @@ def verify(path):
     if path.suffix == ".wav":
         valid = (stream["codec_name"] == "pcm_s16le" and int(stream["sample_rate"]) == RATE
                  and stream["channels"] == 1 and float(stream["duration"]) == 3)
+    elif path.suffix == ".mp3":
+        valid = (stream["codec_name"] == "mp3" and int(stream["sample_rate"]) == RATE
+                 and stream["channels"] == 1 and 3 <= float(stream["duration"]) <= 3.1)
     else:
         valid = (stream["codec_name"] == "h264" and stream["pix_fmt"] == "yuv420p"
                  and (stream["width"], stream["height"]) == VIDEOS[path.stem]
@@ -127,7 +135,7 @@ def verify(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="Replace the six sample files after validation.")
+    parser.add_argument("--write", action="store_true", help="Replace the sample files after validation.")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix=".playback-", dir=ROOT) as directory:
         folder = Path(directory)

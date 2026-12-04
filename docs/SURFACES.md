@@ -138,6 +138,10 @@ AnkerGames collections link to individual media details. The game detail places 
 
 The supplied AnkerGames home screenshot places site credits after navigation. In 4cms, the public credit for the 4images base and the suite’s development label and copyright occupy separate blocks. The ACP uses the same translated label and shows the installed 4images version beside it. Direct verification of footer versions in CrozzTube and WoltLab administration remains open.
 
+**Media details · files, previews and download actions**
+
+AnkerGames shows its scoped download above the extended review. The WoltLab Plugin Store keeps the download or purchase next to version information and groups file facts in their own section. The 4cms detail keeps the actual download with the media actions. A compact file card names the kind and format and uses local artwork where available. Its status covers denied downloads and missing previews. MP3 uses the existing native audio player. Browser checks cover the modern file cards. A separate HTTP check compares the unchanged classic ZIP page. [AnkerGames detail](https://ankergames.net/game/subnautica) · [WoltLab Plugin Store detail](https://www.woltlab.com/pluginstore/file/9081-saison-stile/)
+
 **Image discussion · return after editing or removing a comment**
 
 Previously observed AnkerGames details keep the catalogue context near the item. PortWatch’s project documentation describes item-level status. In 4cms, the confirmation returns to the edited comment or to the remaining discussion after removal. It retains the originating gallery context and honours current discussion visibility. The signed-in moderation and return flows on the reference sites remain unverified. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
@@ -239,7 +243,7 @@ For every interactive surface record the route, fixture, role, locale, viewport,
 ## Gaps to carry forward
 
 1. The modern gallery targets `default_960px`. The other two families retain most original views. A template may remain for an alternate branch even when the modern route uses a replacement. Verify the active branch before changing or removing anything.
-2. Six default_960px media templates use native playback. Eleven remain unchanged, as do all 17 in each other family. Check real rendering and fallback separately for still images, portrait and landscape video, audio, documents, archives and unsupported formats. A file extension in this list says nothing about decoder support, upload policy or a working preview.
+2. Seven default_960px media templates use native playback and seven use file cards. The three still-image templates remain unchanged, as do all 17 in each other family. Check real rendering and fallback separately for still images, portrait and landscape video, audio, documents, archives and unsupported formats. A file extension in this list says nothing about decoder support, upload policy or a working preview.
 3. Backup, bulk mail, PHP information, progress and the bundled maintenance scripts retain their original entry files. Shared shell changes may affect them. Inspect their inner forms, tables, notices, progress and return paths directly.
 4. A gallery feature area, the ACP shell and the installer are separate contexts. Verify common typography, spacing, focus and actions across them while keeping their navigation task-specific. Dynamic extensions, third-party templates and deployment-specific permissions require a separate run against the actual installation.
 
@@ -460,9 +464,9 @@ admin/settings.php
 
 + templates/default_960px/
   fourcms-gallery.css fourcms-gallery.js fourcms_account.html fourcms_contributor_delete.html
-  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html fourcms_postcard_card.html
-  fourcms_postcard_compose.html fourcms_postcard_preview.html fourcms_ranking_card.html
-  fourcms_upload_receipt.html
+  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html fourcms_gallery_file.html
+  fourcms_postcard_card.html fourcms_postcard_compose.html fourcms_postcard_preview.html
+  fourcms_ranking_card.html fourcms_upload_receipt.html
 
 = templates/default_960px/
   bbcode.html exif_bit.html iptc_bit.html member.html member_deletecomment.html
@@ -479,9 +483,10 @@ admin/settings.php
   user_loginform.html whos_online.html
 
 = templates/default_960px/media/
-  gif.html jpg.html mid.html mp3.html pdf.html png.html ppt.html ra.html rm.html swf.html zip.html
+  gif.html jpg.html png.html
 
 ~ templates/default_960px/media/
-  aif.html au.html avi.html mov.html mpg.html wav.html
+  aif.html au.html avi.html mid.html mov.html mp3.html mpg.html pdf.html ppt.html ra.html rm.html
+  swf.html wav.html zip.html
 ```
 <!-- /surface-inventory -->
