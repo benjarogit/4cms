@@ -348,6 +348,27 @@ try {
         await expect("document.querySelector('h1')?.textContent === " + JSON.stringify(title));
         console.log("Adjacent previews and return navigation passed at", width);
     }
+    // Remove optional blocks only in this disposable page. A lone related
+    // preview should use the available width on both sides of the breakpoint.
+    await evaluate(`document.querySelectorAll('#comments, .fourcms-detail-discussion-link, .fourcms-detail-actions')
+        .forEach(element => element.remove())`);
+    for (const width of [927, 928]) {
+        await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
+        await expect(`(() => {
+            const rect = selector => document.querySelector(selector).getBoundingClientRect();
+            const title = rect('.fourcms-detail-title');
+            const viewer = rect('.fourcms-detail-viewer');
+            const info = rect('.fourcms-detail-information');
+            const preview = rect('.fourcms-gallery-related-preview');
+            const layout = rect('.fourcms-detail-layout');
+            if (preview.top < Math.max(info.bottom, viewer.bottom) || document.documentElement.scrollWidth > innerWidth) return false;
+            return innerWidth < 928
+                ? title.bottom <= viewer.top && viewer.bottom <= info.top
+                : title.left >= viewer.right && title.top === viewer.top && info.top >= title.bottom
+                    && Math.abs(preview.width - layout.width) < 1;
+        })()`);
+    }
+    console.log("Detail layout without comments or actions passed at 927 and 928");
     if (discussionUrl) {
         await page("Page.navigate", { url: discussionUrl });
         const posts = "Array.from(document.querySelectorAll('#comments .fourcms-comment'))";
@@ -376,8 +397,10 @@ try {
                     if (media && links[0] !== media &&
                         media.getBoundingClientRect().top < links[0].getBoundingClientRect().top) return false;
                 }
-                return (innerWidth >= 928 ? facts.left >= viewer.right && facts.top === viewer.top
-                    : facts.top >= viewer.bottom) && discussion.top >= Math.max(viewer.bottom, facts.bottom)
+                const title = document.querySelector('.fourcms-detail-title').getBoundingClientRect();
+                return (innerWidth >= 928 ? facts.left >= viewer.right && title.left === facts.left
+                    && title.top === viewer.top && facts.top >= title.bottom
+                    : viewer.top >= title.bottom && facts.top >= viewer.bottom) && discussion.top >= Math.max(viewer.bottom, facts.bottom)
                     && getComputedStyle(image).objectFit === 'contain';
             })()`);
             // Imported descriptions can contain tables wider than the information column.

@@ -1,80 +1,81 @@
 {header}
 <article class="fourcms-gallery-detail">
-  <header class="fourcms-detail-heading">
-    <div class="fourcms-gallery-trail">{clickstream}</div>
-    <div class="fourcms-detail-title">
-      <h1>{image_name}</h1>
-      {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
-      {if allow_comments}
-      <a class="fourcms-detail-discussion-link" href="#comments">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/></svg>
-        {fourcms_discussion_label} ({fourcms_comment_count})
-      </a>
-      {endif allow_comments}
-    </div>
-  </header>
+  <div class="fourcms-gallery-trail">{clickstream}</div>
 
   {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
 
   <div class="fourcms-detail-layout">
-    <div class="fourcms-detail-viewer">
-      <div class="fourcms-detail-media">{image}</div>
-      {if fourcms_gallery_detail_has_actions}
-      <div class="fourcms-detail-actions">
-        {lightbox_button}
-        {postcard_button}
-        {download_button}
-        {download_zip_button}
-        {if admin_links}<div class="fourcms-detail-admin">{admin_links}</div>{endif admin_links}
+    <div class="fourcms-detail-overview">
+      <div class="fourcms-detail-title">
+        <h1>{image_name}</h1>
+        {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
+        {if allow_comments}
+        <a class="fourcms-detail-discussion-link" href="#comments">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/></svg>
+          {fourcms_discussion_label} ({fourcms_comment_count})
+        </a>
+        {endif allow_comments}
       </div>
-      {endif fourcms_gallery_detail_has_actions}
 
-      {if fourcms_gallery_detail_has_neighbors}
-      <nav class="fourcms-detail-adjacent" aria-label="{fourcms_gallery_detail_navigation}">
-        {if prev_image_name}
-        <a class="fourcms-detail-previous" href="{prev_image_url}" rel="prev">
-          {if fourcms_prev_preview}<img src="{fourcms_prev_preview}" width="80" height="80" loading="lazy" alt="">{endif fourcms_prev_preview}
-          <span><b aria-hidden="true">←</b> {lang_prev_image}</span>
-          <strong>{prev_image_name}</strong>
-        </a>
-        {endif prev_image_name}
-        {if next_image_name}
-        <a class="fourcms-detail-next" href="{next_image_url}" rel="next">
-          {if fourcms_next_preview}<img src="{fourcms_next_preview}" width="80" height="80" loading="lazy" alt="">{endif fourcms_next_preview}
-          <span>{lang_next_image} <b aria-hidden="true">→</b></span>
-          <strong>{next_image_name}</strong>
-        </a>
-        {endif next_image_name}
-      </nav>
-      {endif fourcms_gallery_detail_has_neighbors}
+      <div class="fourcms-detail-viewer">
+        <div class="fourcms-detail-media">{image}</div>
+        {if fourcms_gallery_detail_has_neighbors}
+        <nav class="fourcms-detail-adjacent" aria-label="{fourcms_gallery_detail_navigation}">
+          {if prev_image_name}
+          <a class="fourcms-detail-previous" href="{prev_image_url}" rel="prev">
+            {if fourcms_prev_preview}<img src="{fourcms_prev_preview}" width="80" height="80" loading="lazy" alt="">{endif fourcms_prev_preview}
+            <span><b aria-hidden="true">←</b> {lang_prev_image}</span>
+            <strong>{prev_image_name}</strong>
+          </a>
+          {endif prev_image_name}
+          {if next_image_name}
+          <a class="fourcms-detail-next" href="{next_image_url}" rel="next">
+            {if fourcms_next_preview}<img src="{fourcms_next_preview}" width="80" height="80" loading="lazy" alt="">{endif fourcms_next_preview}
+            <span>{lang_next_image} <b aria-hidden="true">→</b></span>
+            <strong>{next_image_name}</strong>
+          </a>
+          {endif next_image_name}
+        </nav>
+        {endif fourcms_gallery_detail_has_neighbors}
+      </div>
+
+      <section class="fourcms-detail-information" aria-labelledby="fourcms-detail-information">
+        <h2 id="fourcms-detail-information" class="sr-only">{fourcms_gallery_detail_information}</h2>
+        {if fourcms_gallery_detail_has_actions}
+        <div class="fourcms-detail-actions">
+          {lightbox_button}
+          {postcard_button}
+          {download_button}
+          {download_zip_button}
+          {if admin_links}<div class="fourcms-detail-admin">{admin_links}</div>{endif admin_links}
+        </div>
+        {endif fourcms_gallery_detail_has_actions}
+
+        <dl class="fourcms-detail-facts">
+          <div><dt>{lang_added_by}</dt><dd>{user_name_link}</dd></div>
+          <div><dt>{lang_date}</dt><dd>{image_date}</dd></div>
+          {if image_description}<div class="fourcms-detail-fact-wide"><dt>{lang_description}</dt><dd>{image_description}</dd></div>{endif image_description}
+          {if image_keywords}<div class="fourcms-detail-fact-wide"><dt>{lang_keywords}</dt><dd>{image_keywords}</dd></div>{endif image_keywords}
+          <div><dt>{lang_file_size}</dt><dd>{image_file_size}</dd></div>
+          <div><dt>{lang_hits}</dt><dd>{image_hits}</dd></div>
+          <div><dt>{lang_downloads}</dt><dd>{image_downloads}</dd></div>
+          <div><dt>{lang_rating}</dt><dd>{image_rating} ({image_votes} {lang_votes})</dd></div>
+        </dl>
+        {if iptc_info}
+        <details class="fourcms-detail-metadata">
+          <summary id="fourcms-detail-iptc">IPTC</summary>
+          <table aria-labelledby="fourcms-detail-iptc"><tbody>{iptc_info}</tbody></table>
+        </details>
+        {endif iptc_info}
+        {if exif_info}
+        <details class="fourcms-detail-metadata">
+          <summary id="fourcms-detail-exif">EXIF</summary>
+          <table aria-labelledby="fourcms-detail-exif"><tbody>{exif_info}</tbody></table>
+        </details>
+        {endif exif_info}
+        {if rate_form}<div class="fourcms-detail-rating">{rate_form}</div>{endif rate_form}
+      </section>
     </div>
-
-    <section class="fourcms-detail-information" aria-labelledby="fourcms-detail-information">
-      <h2 id="fourcms-detail-information">{fourcms_gallery_detail_information}</h2>
-      <dl class="fourcms-detail-facts">
-        <div><dt>{lang_added_by}</dt><dd>{user_name_link}</dd></div>
-        <div><dt>{lang_date}</dt><dd>{image_date}</dd></div>
-        {if image_description}<div class="fourcms-detail-fact-wide"><dt>{lang_description}</dt><dd>{image_description}</dd></div>{endif image_description}
-        {if image_keywords}<div class="fourcms-detail-fact-wide"><dt>{lang_keywords}</dt><dd>{image_keywords}</dd></div>{endif image_keywords}
-        <div><dt>{lang_file_size}</dt><dd>{image_file_size}</dd></div>
-        <div><dt>{lang_hits}</dt><dd>{image_hits}</dd></div>
-        <div><dt>{lang_downloads}</dt><dd>{image_downloads}</dd></div>
-        <div><dt>{lang_rating}</dt><dd>{image_rating} ({image_votes} {lang_votes})</dd></div>
-      </dl>
-      {if iptc_info}
-      <details class="fourcms-detail-metadata">
-        <summary id="fourcms-detail-iptc">IPTC</summary>
-        <table aria-labelledby="fourcms-detail-iptc"><tbody>{iptc_info}</tbody></table>
-      </details>
-      {endif iptc_info}
-      {if exif_info}
-      <details class="fourcms-detail-metadata">
-        <summary id="fourcms-detail-exif">EXIF</summary>
-        <table aria-labelledby="fourcms-detail-exif"><tbody>{exif_info}</tbody></table>
-      </details>
-      {endif exif_info}
-      {if rate_form}<div class="fourcms-detail-rating">{rate_form}</div>{endif rate_form}
-    </section>
 
     {if allow_comments}
     <section class="fourcms-detail-comments" id="comments" tabindex="-1" aria-labelledby="fourcms-detail-comments">

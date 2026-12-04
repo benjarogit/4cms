@@ -1246,10 +1246,10 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     detail_body = detail.split('<article class="fourcms-gallery-detail">', 1)[1]
     account_panel = re.search(r'<details class="fourcms-gallery-account-disclosure">.*?</details>', detail_body, re.DOTALL)
     adjacent = re.search(r'<nav class="fourcms-detail-adjacent"[^>]*>.*?</nav>', detail_body, re.DOTALL)
-    require(detail_body.index('href="#comments"') < detail_body.index('class="fourcms-detail-layout"')
+    require(detail_body.index('class="fourcms-detail-layout"') < detail_body.index('href="#comments"')
             < detail_body.index('class="fourcms-detail-viewer"') < detail_body.index('class="fourcms-detail-media"')
-            < detail_body.index('class="fourcms-detail-actions"') < detail_body.index('class="fourcms-detail-adjacent"')
-            < detail_body.index('class="fourcms-detail-information"') < detail_body.index('id="comments" tabindex="-1"')
+            < detail_body.index('class="fourcms-detail-adjacent"') < detail_body.index('class="fourcms-detail-information"')
+            < detail_body.index('class="fourcms-detail-actions"') < detail_body.index('id="comments" tabindex="-1"')
             < detail_body.index('class="fourcms-detail-tools"')
             and adjacent and re.search(r'href="[^"]*details\.php\?image_id=1813[^"]*" rel="(?:prev|next)"', adjacent[0])
             and 'src="./data/thumbnails/1811/harbour.png"' in adjacent[0] and 'alt=""' in adjacent[0]
