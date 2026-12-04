@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Administration overview and direct actions · `9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓
+
+The installer fixtures cover empty and populated data. Browser checks use the existing PHP 8.5.13 demo. Keep online details closed in shared screenshots. Test denied storage with `node dev/tests/acp-theme.mjs` and browser behavior with `node dev/tests/acp-page-search.cjs`. Chromium and Firefox passed English, German and Spanish checks in light and dark modes, including keyboard use, links, reloads, separate tabs and widths from 320 to 1440 px. German navigation also passed without scripts. Physical devices and screen readers remain untested for this change.
+
+`.local/evidence/overview-{84,85,86,chromium,firefox,storage,plan,distribution}.txt`
+
 Saved items, interface guidance and test cleanup · `bf42a62` · `ccb9bf3`
 
 Installer and recovery checks passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. Chromium and Firefox rendered English guest, empty, unavailable and populated fixtures at 320, 390, 768 and 1440 px in light and dark modes. Physical devices, screen readers and translated layout checks remain open. The browser fixtures used minimal replacement artwork. The runtime matrix covered the lightbox revision before the separate cleanup change. Repeat packaging and rights review for any release candidate.

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Verwaltungsübersicht und direkte Aktionen · `9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓ · Chromium und Firefox bestanden die Prüfungen auf Deutsch, Englisch und Spanisch in Hell und Dunkel. Geprüft wurden Tastatur, Links, Neuladen, getrennte Tabs und Breiten von 320 bis 1440 Pixeln. Die deutsche Navigation bestand auch ohne JavaScript. Echte Geräte und Screenreader stehen für diese Änderung noch aus.
+
 - Leuchtkasten, Gestaltungsvorgaben und Testbereinigung · `bf42a62` · `ccb9bf3` · Installation und Wiederherstellung bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Chromium und Firefox zeigten die englischen Testfälle für Gäste, leere, nicht verfügbare und gefüllte Sammlungen bei 320, 390, 768 und 1440 Pixeln in Hell und Dunkel. Echte Geräte, Screenreader und die Layoutprüfung der Übersetzungen stehen noch aus.
 
 - Mobiles Verwaltungsmenü · `464cada` · `.local/evidence/drawer-plan.txt` · Chromium und Firefox bestanden die Prüfungen für Tastatur, Scrollen, Schließen, Größenwechsel, Navigation und Suche auf Englisch, Deutsch und Spanisch in Hell und Dunkel sowie die deutsche Navigation ohne JavaScript. Bestehende Instanz mit PHP 8.5.13. PHP 8.4 und 8.6 wurden nicht erneut getestet. Echte Mobilgeräte und Screenreader stehen noch aus.

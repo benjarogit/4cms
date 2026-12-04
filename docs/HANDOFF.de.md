@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Verwaltungsübersicht und direkte Aktionen · `9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓
+
+Die Installationstests prüfen leere und gefüllte Datenbestände. Die Browsertests nutzen die bestehende Demo mit PHP 8.5.13. Sitzungsdetails für geteilte Screenshots geschlossen halten. Gesperrten Speicher mit `node dev/tests/acp-theme.mjs` und das Browserverhalten mit `node dev/tests/acp-page-search.cjs` prüfen. Chromium und Firefox bestanden die Prüfungen auf Deutsch, Englisch und Spanisch in Hell und Dunkel. Geprüft wurden Tastatur, Links, Neuladen, getrennte Tabs und Breiten von 320 bis 1440 Pixeln. Die deutsche Navigation bestand auch ohne JavaScript. Echte Geräte und Screenreader stehen für diese Änderung noch aus.
+
+`.local/evidence/overview-{84,85,86,chromium,firefox,storage,plan,distribution}.txt`
+
 Leuchtkasten, Gestaltungsvorgaben und Testbereinigung · `bf42a62` · `ccb9bf3`
 
 Installation und Wiederherstellung bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Chromium und Firefox zeigten die englischen Testfälle für Gäste, leere, nicht verfügbare und gefüllte Sammlungen bei 320, 390, 768 und 1440 Pixeln in Hell und Dunkel. Echte Geräte, Screenreader und die Layoutprüfung der Übersetzungen stehen noch aus. Die Browsertests verwendeten minimalistische Ersatzbilder. Die PHP-Prüfungen umfassten die Leuchtkasten-Änderung vor der separaten Anpassung der Testbereinigung. Paketprüfung und Rechteprüfung für jeden Veröffentlichungskandidaten wiederholen.

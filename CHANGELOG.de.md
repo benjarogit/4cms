@@ -8,6 +8,17 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Verwaltungsübersicht und direkte Aktionen
+
+`9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓
+
+- Ausstehende Freigaben bleiben sichtbar. Auf breiten Bildschirmen steht die Warteschlange neben dem Bestand. Die Zahlen führen zur Verwaltung von Kategorien, Bildern und Benutzern. Kategorien und Bilder lassen sich direkt aus der Übersicht anlegen.
+- Speicher, aktuelle Sitzungen und Ranglisten lassen sich einzeln aufklappen. Die Online-Zahlen bleiben bei geschlossenen Sitzungsdetails sichtbar. Der Browser merkt sich die Anzeige von Speicher und Ranglisten lokal und die Sitzungsansicht im Tab-Speicher. Gespeichert wird nur der Zustand offen oder geschlossen. Das betrifft ausschließlich die Darstellung. Der Server liefert weiterhin dieselben zulässigen Details.
+- Ranglisten mit positiven Werten stehen zuerst und verwenden die Farben der Verwaltung. Jede gefüllte Rangliste lässt sich einzeln aufklappen. Listen ohne positive Werte starten geschlossen und verzichten auf leere Balken. Einträge, Summen und Links bleiben verfügbar. Beim Seitenwechsel gilt für einzelne Ranglisten wieder die Vorgabe.
+- Aufklappen und Verlinkungen funktionieren ohne JavaScript. Ist der Browserspeicher gesperrt, bleibt die Bedienung auf der aktuellen Seite möglich. Bei beschreibbarem Speicher bleibt die letzte Auswahl auch beim sofortigen Neuladen erhalten.
+- Vor dem Update sichern und die Änderungen in der Vorschau prüfen. PHP und CSS der Übersicht sowie das gemeinsame Verwaltungsskript zusammen aktualisieren. Caches erneuern. Die Integration akzeptiert bekannte frühere Dateiprüfsummen und erhält unbekannte Änderungen. Datenbank und Berechtigungen bleiben unverändert. Vertriebsrechte und Freigabe zur Veröffentlichung sind noch offen.
+- Chromium und Firefox bestanden die Prüfungen auf Deutsch, Englisch und Spanisch in Hell und Dunkel. Geprüft wurden Tastatur, Links, Neuladen, getrennte Tabs und Breiten von 320 bis 1440 Pixeln. Die deutsche Navigation bestand auch ohne JavaScript. Echte Geräte und Screenreader stehen für diese Änderung noch aus.
+
 ### Leuchtkasten, Gestaltungsvorgaben und Testbereinigung
 
 `bf42a62` · `ccb9bf3`

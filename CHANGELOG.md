@@ -8,6 +8,17 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Administration overview and direct actions
+
+`9e91d9e` · PHP 8.4.28 ✓ · PHP 8.5.13 ✓ · PHP 8.6.0 ✓
+
+- Pending uploads remain visible. On wide screens the review queue sits beside inventory. Counts link to category, image and user management. Editors can start a category or image directly from the overview.
+- Storage, current sessions and rankings expand independently. Online totals remain visible when session details are closed. The browser remembers storage and ranking panel choices locally and the activity panel in tab storage. Only open or closed is stored. These controls change presentation only. The server still renders the same authorized details.
+- Rankings with positive scores appear first and use the administration palette. Each populated metric can be expanded separately. Lists without positive scores start closed and omit empty bars. Entries, totals and links remain available. Individual metric choices reset on navigation.
+- Native disclosures and links work without scripts. If preference storage is unavailable, changes still work on the current page. Immediate reloads retain the latest choice when storage is writable.
+- Back up and preview changes before updating the dashboard PHP, dashboard CSS and shared administration script together. Refresh cached assets. The integration accepts known earlier file hashes and preserves unknown edits. No database or permission changes. Distribution rights and release approval remain open.
+- Chromium and Firefox passed English, German and Spanish checks in light and dark modes, including keyboard use, links, reloads, separate tabs and widths from 320 to 1440 px. German navigation also passed without scripts. Physical devices and screen readers remain untested for this change.
+
 ### Saved items, interface guidance and test cleanup
 
 `bf42a62` · `ccb9bf3`
