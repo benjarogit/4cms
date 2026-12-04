@@ -2685,6 +2685,25 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             < home.index('id="fourcms-gallery-account"')
             and "thumbnails/1811/harbour.png" in home and "details.php?image_id=1811" in home,
             "The public spotlight, image grid, category grid or account area did not preserve the expected content and order.")
+    excerpts = re.findall(r'<p class="fourcms-gallery-spotlight-excerpt">(.*?)</p>', spotlight[0])
+    require(set(excerpts) == {"Synthetic gallery fixture", "Adjacent image"}
+            and 'fourcms-gallery-spotlight-excerpt' not in home[spotlight.end():],
+            "Each home slide needs its own description in the spotlight.")
+    try:
+        query("UPDATE fixture_images SET image_description=CONCAT('<style>.ignored { color: red }</style>', "
+              "'[b]Coastal[/b]', CHAR(10), "
+              "'wind & {header}. ', REPEAT('tide ', 70)) WHERE image_id=1811;"
+              "UPDATE fixture_images SET image_description='' WHERE image_id=1813;"
+              "UPDATE fixture_images SET image_description='Restricted excerpt fixture' WHERE image_id=1812;")
+        status, excerpt_home, _ = request("/", jar="/tmp/modern-gallery.cookies")
+        excerpts = set(re.findall(r'<p class="fourcms-gallery-spotlight-excerpt">(.*?)</p>', excerpt_home))
+        require(status == 200 and len(excerpts) == 1
+                and re.fullmatch(r'Coastal wind &amp; &#123;header&#125;\. (?:tide ){21,25}tide…', next(iter(excerpts)))
+                and 'Restricted excerpt fixture' not in excerpt_home,
+                "The spotlight excerpt must remain optional, brief, plain text and limited to visible media.")
+    finally:
+        query("UPDATE fixture_images SET image_description=CASE image_id WHEN 1811 THEN 'Synthetic gallery fixture' "
+              "WHEN 1813 THEN 'Adjacent image' ELSE '' END WHERE image_id IN (1811,1812,1813);")
     original_credit = re.compile(r'<p id="copyright"[^>]*>\s*Powered by <b>4images</b> 1\.11\b.*?'
                                  r'Copyright &copy; 2002-\d{4} <a href="http://www\.4homepages\.de"[^>]*>4homepages\.de</a>', re.S)
     for path in ("/categories.php?cat_id=1811", "/details.php?image_id=1811", "/search.php", "/top.php"):

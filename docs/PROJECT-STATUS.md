@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Home spotlight descriptions · PHP 8.4.28, 8.5.13 and 8.6.0 verify per-item descriptions, omitted empty excerpts, normalized and escaped text, truncation and excluded restricted media. Chromium and Firefox check the selected description and stable controls at 320, 918 and 1280 pixels, plus the first server-rendered preview at 390 pixels with scripts disabled. The local demo uses the ACP editor to index its sample descriptions. Evidence under `.local/evidence/spotlight-excerpt-*`.
+
 - Search page-size changes · PHP 8.4.28, 8.5.13 and 8.6.0 run the gallery suite and verify the size redirect, last valid page, language, retained keyword and tag filters, profile media and expired results. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard focus, two tabs with separate sizes, reload and return from a media detail. Firefox runs with scripts disabled. The regression check failed on the previous build. Evidence under `.local/evidence/search-size-*`.
 
 - Album page-size changes · PHP 8.4.28, 8.5.13 and 8.6.0 run the gallery suite and verify size, language, the last available page and the detail breadcrumb. Chromium at 1200 pixels and Firefox at 360 pixels check keyboard focus, reload and return after moving to an adjacent medium. Firefox runs with scripts disabled. The regression check failed on the previous build. Evidence under `.local/evidence/album-size-*`.

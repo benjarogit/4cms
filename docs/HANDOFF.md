@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Home spotlight descriptions
+
+The shared media renderer passes the formatted description to the modern home template. The excerpt removes formatting, normalizes whitespace, bounds the text at 150 graphemes plus an ellipsis when truncated and escapes it for the gallery template. The existing public media query determines which slides are eligible. The demo loader uses the ACP editor to seed descriptions for six matching examples and update their search index. Evidence under `.local/evidence/spotlight-excerpt-*`.
+
 Search page-size changes
 
 The search checks any supplied result reference and validates the form before responding. The page-size control always submits the reference. A direct submission without a reference continues to use the current session search. After counting the visible results, an accepted size change returns HTTP 303 with the current reference, selected size and page clamped to the last available. The new address applies to result types such as exact tags and profile media. A replaced search still expires its old form. Evidence under `.local/evidence/search-size-*`.

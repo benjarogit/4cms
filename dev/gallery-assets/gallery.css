@@ -1778,6 +1778,15 @@ html:has(.fourcms-search-dialog[open]) {
     font-size: .875rem;
 }
 
+.fourcms-gallery .fourcms-gallery-spotlight-excerpt {
+    max-inline-size: 42ch;
+    margin: .75rem 0 0;
+    color: var(--gallery-ink);
+    font-size: .9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
 :is(.fourcms-category-spotlight, .fourcms-gallery-related-preview) {
     max-width: 52rem;
 }

@@ -103,6 +103,31 @@ def register_category(client, category, images):
                 f"The ACP did not register the demo image: {filename}")
 
 
+def describe_image(client, category, filename, title, description):
+    eligible = (f"cat_id={category} AND image_active=1 AND BINARY image_name=BINARY {sql_text(title)} "
+                f"AND image_media_file={sql_text(filename)} AND image_thumb_file={sql_text(filename)}")
+    exact = f"BINARY image_description=BINARY {sql_text(description)}"
+    indexed = ("EXISTS (SELECT 1 FROM 4images_wordmatch "
+               "WHERE 4images_wordmatch.image_id=4images_images.image_id AND desc_match=1)")
+    pending = (f"SELECT image_id FROM 4images_images WHERE {eligible} AND (image_description='' OR "
+               f"({exact} AND NOT {indexed}))")
+    image = query(pending)
+    if not image:
+        return
+    require(image.isdecimal(), f"Duplicate demo image eligible for description: {filename}")
+    route = "/admin/images.php"
+    edit = request(client, route + f"?action=editimage&image_id={image}")
+    form = {name: FormValue(name, edit).value for name in ("__csrf", "revision")}
+    require(all(form.values()), f"The ACP did not provide an edit revision for {filename}.")
+    if query(pending) != image:
+        return
+    request(client, route + "?action=updateimage",
+            form | {"image_id": image, "image_description": description})
+    require(query(f"SELECT image_id FROM 4images_images WHERE image_id={image} "
+                  f"AND {eligible} AND {exact} AND {indexed}") == image,
+            f"The ACP did not save and index the demo description: {filename}")
+
+
 def demo_discussion_sql(category):
     # Seed only an untouched demo discussion. Never attribute sample posts to a real account.
     samples = [
@@ -174,6 +199,8 @@ def demo_categories():
                 f"Demo categories need unique names and must follow their parent: {name}")
         require(row.get("visibility", "public") in {"public", "administrators"},
                 f"Unexpected visibility for demo category: {name}")
+        require(row.get("image_descriptions", {}).keys() <= row["images"].keys(),
+                f"Demo description refers to an unknown image: {name}")
         names.add(name)
     return categories
 
@@ -242,6 +269,8 @@ def main():
             ids[item["name"]] = int(category)
             stage_media(category, files, item["images"], predecessor)
             register_category(client, category, item["images"])
+            for filename, description in item.get("image_descriptions", {}).items():
+                describe_image(client, category, filename, item["images"][filename], description)
             print(f"{category}\t{item['name']}\t{len(item['images'])}")
         if args.discussion:
             add_demo_discussion(ids["Form und Farbe"])

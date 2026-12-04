@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Beschreibungen im Spotlight · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die passende Beschreibung je Motiv, den Wegfall leerer Auszüge, vereinheitlichten und maskierten Text, gekürzte Beschreibungen und ausgeblendete Beschreibungen eingeschränkter Medien. Chromium und Firefox prüfen Direktwahl und Standort der Steuerzeile bei 320, 918 und 1280 Pixeln sowie die erste serverseitige Vorschau bei 390 Pixeln ohne JavaScript. Der lokale Demoimport indexiert die Beispielbeschreibungen über den ACP-Editor. Nachweise unter `.local/evidence/spotlight-excerpt-*`.
+
 - Seitengröße in der Galeriesuche · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Größenweiterleitung, letzter gültiger Seite, Sprache, erhaltenen Suchwort- und Tag-Filtern, Profilmedien und abgelaufenen Treffern. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, zwei Tabs mit verschiedenen Größen, Neuladen und Rückweg aus dem Mediendetail. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/search-size-*`.
 
 - Seitengröße in Alben · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerie mit Seitengröße, Sprache, letzter verfügbarer Seite und Detail-Navigationspfad. Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen Tastaturfokus, Neuladen und Rückweg nach dem Wechsel zum Nachbarmedium. Firefox läuft mit deaktiviertem JavaScript. Der Regressionstest schlug im vorherigen Stand fehl. Nachweise unter `.local/evidence/album-size-*`.

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medienbeschreibungen im Spotlight der Startseite anzeigen
+
+Ein kurzer Auszug gibt bei vorgestellten Bildern, Videos und Dateien Kontext, bevor Besucher die Detailseite öffnen. Jede Vorschau verwendet ihre eigene Beschreibung. Die erste Vorschau funktioniert auch bei deaktiviertem JavaScript. Die lokale Demo enthält Beschreibungen für sechs geometrische Illustrationen. Integrationspatch, gemeinsame Spotlight-Vorlage und neu gebautes Stylesheet zusammen aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Seitengröße mit den aktuellen Suchtreffern verknüpfen
 
 Nach einer Größenänderung öffnet die Galerie dieselbe Suche unter der aktualisierten Adresse und setzt den Fokus auf die Ergebnissteuerung. Beim Neuladen und beim Rückweg von einem Medium bleiben Suche, Seite und Seitengröße erhalten. Zwei Tabs mit derselben Suche können unterschiedliche Größen verwenden. Formulare aus einer abgelösten Suche zeigen weiterhin den vorhandenen Hinweis. Suchpatch, Template und gebautes Galerie-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

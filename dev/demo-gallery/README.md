@@ -10,6 +10,10 @@ Führe `python3 -B dev/demo_gallery.py` im Repository-Stamm mit der dedizierten 
 
 ## What to try / Beispiele zum Ausprobieren
 
+Six illustrations across **Form und Farbe**, **Küstenlicht** and **Nachtlicht** have sample descriptions for the homepage spotlight. The loader uses the ACP editor to fill matching empty descriptions, index the new words and preserve existing text.
+
+Sechs Illustrationen in **Form und Farbe**, **Küstenlicht** und **Nachtlicht** zeigen Beispielbeschreibungen für das Spotlight. Der Import ergänzt passende leere Beschreibungen über den ACP-Editor, indexiert die neuen Wörter und erhält bestehenden Text.
+
 - **Form und Farbe** has ten images. With the default nine per page, follow the next link to the last image. Seven public top-level albums activate the two-column desktop menu.
 - **Architektur → Bögen und Treppen** combines a parent image with a populated child. **Stadt und Wege → Fernwege → Passstraßen** demonstrates three levels. Its sibling **Touren in Vorbereitung** is empty. Guests should never see **Interne Auswahl**.
 - Run `node dev/tests/gallery-navigation.mjs` with Chromium and the populated local demo to compare filenames and titles on both pages at three widths. The test expects the default page size and the supplied album contents.

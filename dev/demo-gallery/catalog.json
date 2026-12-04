@@ -4,6 +4,9 @@
     "description": "Licht und Wasser an der Atlantikküste.",
     "images": {
       "tidal-light.jpg": "Letztes Licht am Leuchtturm"
+    },
+    "image_descriptions": {
+      "tidal-light.jpg": "Ein warmer Lichtpunkt steht über der kühlen Küste. Horizont und Wasser teilen das Motiv in ruhige Flächen."
     }
   },
   {
@@ -75,6 +78,11 @@
       "mobile.jpg": "Schwebende Formen",
       "eclipse.jpg": "Finsternis",
       "interval.jpg": "Intervalle in Blau und Koralle"
+    },
+    "image_descriptions": {
+      "orbit.jpg": "Zwei feine Umlaufbahnen umkreisen einen warmen Mittelpunkt. Kleine Farbakzente setzen die Bahnen gegeneinander ab.",
+      "weave.jpg": "Petrolblaue und orangefarbene Streifen kreuzen sich. An ihren Schnittpunkten wechseln die Farben wie die Fäden eines Gewebes.",
+      "interval.jpg": "Kühle Blautöne und warme Korallentöne wechseln sich in einer grafischen Studie über Rhythmus und Pausen ab."
     }
   },
   {
@@ -98,6 +106,10 @@
     "images": {
       "observatory.jpg": "Sternwarte über dem See",
       "moon-pines.jpg": "Mond über den Kiefern"
+    },
+    "image_descriptions": {
+      "observatory.jpg": "Die Kuppel der Sternwarte und ein schmaler Lichtstreifen heben sich vom dunklen See und den Bergen ab.",
+      "moon-pines.jpg": "Eine helle Mondscheibe steht über gestaffelten Kiefern. Die Silhouetten verdichten sich zum unteren Bildrand."
     }
   }
 ]

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Beschreibungen im Spotlight der Startseite
+
+Der gemeinsame Medienrenderer übergibt die formatierte Beschreibung an die moderne Startseitenvorlage. Der Auszug entfernt Formatierungen, vereinheitlicht Leerraum, kürzt auf höchstens 150 Graphemcluster zuzüglich Auslassungszeichen und maskiert den Text für die Galerievorlage. Die bestehende öffentliche Medienabfrage bestimmt die sichtbaren Vorschauen. Der Demoimport ergänzt Beschreibungen bei sechs passenden Beispielen über den ACP-Editor und aktualisiert dabei ihren Suchindex. Nachweise unter `.local/evidence/spotlight-excerpt-*`.
+
 Seitengröße in der Suche ändern
 
 Die Suche prüft das Formular und eine mitgelieferte Ergebnisreferenz. Die Seitensteuerung übermittelt diese Referenz immer. Eine direkt abgesendete Größenänderung ohne Referenz verwendet weiterhin die aktuelle Suche der Sitzung. Nach dem Zählen sichtbarer Treffer führt eine gültige Größenänderung per HTTP 303 zur aktuellen Suche mit der neuen Größe und einer gültigen Seitennummer. Das gilt auch für exakte Tags und Profilmedien. Formulare aus einer abgelösten Suche laufen weiterhin ab. Nachweise unter `.local/evidence/search-size-*`.

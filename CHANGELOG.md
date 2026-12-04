@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the media description in the home spotlight
+
+A short excerpt gives visitors context before they open the featured image, video or file. Each slide uses its own description. The initial preview also works with JavaScript disabled. The local demo includes descriptions for six geometric illustrations. Apply the integration patch, shared spotlight template and rebuilt stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep search page size with the current results
 
 After changing the page size, the gallery opens the same search at its updated address and focuses the result controls. Reloading and returning from a media detail keep the result reference, page size and page. Two tabs with the same search can use different sizes. Forms from a replaced search continue to show the existing expiry notice. Update the search patch, template and compiled gallery stylesheet together. [Verification](docs/PROJECT-STATUS.md)

@@ -701,7 +701,28 @@ function fourcmsGalleryMediaPlaceholder(string|false|null $extension): string
         . '</span></span>';
 }
 
-function fourcmsGalleryMediaPresentation(string $filename): array
+function fourcmsGalleryFeatureExcerpt(string $description): string
+{
+    $description = preg_replace('~<(script|style)\b[^>]*>.*?(?:</\1\s*>|\z)~is', ' ', $description) ?? '';
+    $description = preg_replace('~<br\s*/?>|</(?:p|div|li|h[1-6])>~i', ' ', $description) ?? '';
+    $text = html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = trim(preg_replace('/[\p{Z}\s]+/u', ' ', $text) ?? '');
+
+    // Keep an intact grapheme at the limit and prefer a nearby word boundary.
+    if (preg_match('/\A((?:\X){150})(?=\X)/u', $text, $match)) {
+        $excerpt = $match[1];
+        if (preg_match('/\A((?:\X){115,150})\s/u', $excerpt, $word)) {
+            $excerpt = $word[1];
+        }
+        $text = rtrim($excerpt) . '…';
+    }
+
+    return strtr(htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), [
+        '{' => '&#123;', '}' => '&#125;',
+    ]);
+}
+
+function fourcmsGalleryMediaPresentation(string $filename, string $description = ''): array
 {
     global $config;
 
@@ -718,10 +739,11 @@ function fourcmsGalleryMediaPresentation(string $filename): array
         'file', 'archive' => strtoupper($extension),
         default => '',
     };
+    $home = defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'index.php';
     return [
         'fourcms_gallery_media_kind' => $badge,
-        'fourcms_gallery_feature_action' => defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'index.php'
-            ? $actions[$kind === 'archive' ? 'file' : $kind] : '',
+        'fourcms_gallery_feature_action' => $home ? $actions[$kind === 'archive' ? 'file' : $kind] : '',
+        'fourcms_gallery_feature_excerpt' => $home && $description !== '' ? fourcmsGalleryFeatureExcerpt($description) : '',
     ];
 }
 
