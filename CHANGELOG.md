@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the saved category in context across the ACP and gallery
+
+Creation, editing and reordering now identify the saved category by its hierarchy path. The confirmation provides direct links to the tree and gallery and preserves the upload shortcut after creation. Its tree action reveals the row through active filters. The editor keeps a direct link to the saved gallery record in a new tab, so an open draft stays in place. Cancelling editing, subcategory creation or deletion review returns to the relevant row. Update the category controller, view and versioned assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Confirm a list page-size change on the home page
 
 The home form identifies the preference as a size for full lists. It brings the visitor back to the control after submission and explains whether the change took effect. Home shelves keep their preview lengths, and subsequent lists use the saved session preference. The modern gallery validates the submitted number and checks the form token before changing the preference. Update the versioned gallery assets, context and templates together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

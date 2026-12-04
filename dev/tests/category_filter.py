@@ -18,6 +18,7 @@ $keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categ
 $lang = array_combine($keys, $keys);
 function fourcmsAdminEscape($text) { return htmlspecialchars($text); }
 function fourcmsCategoryHref($url) { return fourcmsAdminEscape($url); }
+function fourcmsCategoryOutlineRoute($id) { return "categories.php?action=modifycats&opencat=$id#category-$id"; }
 function fourcmsCategoryId($value) { return null; }
 function fourcmsCategoryToken() {}
 function fourcmsCategoryHeader() {}
@@ -415,11 +416,20 @@ if __name__ == "__main__":
     """, enhance=False)
     saved = LIST.replace("$_GET['closeall'] = '1';", "").replace(
         "fourcmsCategoryList($rows, $children, null, 4);",
-        "fourcmsCategoryList($rows, $children, ['success', 'Saved', 4], 4);",
+        "fourcmsCategoryList($rows, $children, ['style'=>'success','message'=>'Saved','record'=>4,'created'=>false], 4);",
     )
     exercise("saved position", saved, r"""
-        const grip = document.querySelector('[data-category-id="4"] .fourcms-sort-handle');
-        if (grip.checkVisibility() && document.activeElement === grip) {
+        const notice = document.querySelector('#category-result');
+        const row = document.querySelector('#category-4');
+        const search = document.querySelector('#category-filter');
+        const locate = document.querySelector('.fourcms-category-receipt a[href$="#category-4"]');
+        const focused = document.activeElement === notice;
+        search.value = 'Bögen';
+        search.dispatchEvent(new Event('input'));
+        const filtered = row.hidden;
+        locate.click();
+        if (focused && notice.textContent.includes('Stadt › #Sommer')
+            && filtered && !row.hidden && row.checkVisibility() && search.value === '') {
             parent.document.body.dataset.result = 'passed';
         }
     """)

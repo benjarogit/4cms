@@ -332,10 +332,7 @@ function enableCategoryFilter(container) {
             reset();
         }
     });
-    container.addEventListener("click", event => {
-        const button = event.target.closest(".fourcms-category-locate");
-        if (!button || !filtering) return;
-        const entry = byItem.get(button.closest("li[data-category-id]"));
+    function reveal(entry) {
         // Restore unrelated branches, then expose the requested row and its children.
         container.querySelectorAll(".fourcms-category-menu[open]").forEach(menu => { menu.open = false; });
         scope.value = "";
@@ -344,6 +341,24 @@ function enableCategoryFilter(container) {
         for (let cursor = entry; cursor; cursor = cursor.parent) {
             if (cursor.branch) cursor.branch.open = true;
         }
+    }
+    container.addEventListener("click", event => {
+        const result = event.target.closest("[data-category-result-locate]");
+        if (result && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            const entry = byItem.get(document.getElementById(result.hash.slice(1)));
+            if (entry) {
+                event.preventDefault();
+                reveal(entry);
+                location.hash = result.hash;
+                entry.item.focus({ preventScroll: true });
+                entry.item.scrollIntoView({ block: "start", inline: "nearest" });
+            }
+            return;
+        }
+        const button = event.target.closest(".fourcms-category-locate");
+        if (!button || !filtering) return;
+        const entry = byItem.get(button.closest("li[data-category-id]"));
+        reveal(entry);
         entry.link.focus({preventScroll: true});
         entry.link.scrollIntoView({block: "center", inline: "nearest"});
     });
@@ -520,11 +535,9 @@ function enableCategoryOrdering(container) {
     position.addEventListener("change", updateSave);
     form.querySelector("[data-cancel-move]").addEventListener("click", () => dialog.close());
     hint.hidden = false;
-    const sorted = container.dataset.sorted;
-    if (sorted && !container.classList.contains("fourcms-category-filtering")) {
-        const grip = container.querySelector('[data-category-id="' + sorted + '"] > .fourcms-category-row .fourcms-sort-handle');
-        grip?.focus();
-    }
 }
 
-if (categoryWorkspace) enableCategoryOrdering(categoryWorkspace);
+if (categoryWorkspace) {
+    enableCategoryOrdering(categoryWorkspace);
+    categoryWorkspace.querySelector("#category-result")?.focus();
+}

@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Gespeicherte Kategorie im Zusammenhang · Chromium und Firefox prüften bei 320 und 1440 Pixeln den Rückweg per Tastatur zur selben verschachtelten Kategorie und das Öffnen des gespeicherten Albums neben dem Entwurf. Gerenderte Testdaten prüften den Fokus der Rückmeldung und das Freilegen einer ausgefilterten Zeile. PHP 8.4.28, 8.5.13 und 8.6.0 prüften Anlegen, Bearbeiten, Verschachteln und den Galerienavigationspfad mit geerbten Berechtigungen. Nachweise unter `.local/evidence/category-saved-context-*`.
+
 - Startseite mit Rückmeldung zur Seitengröße · Chromium und Firefox prüften das Absenden per Tastatur, den Fokus auf dem zurückgegebenen Hinweis, die unveränderten Vorschauen und die wirksame Größe im Album auf Deutsch, Englisch und Spanisch. Die Ansicht mit 320 Pixeln lief auch ohne JavaScript. PHP 8.4.28, 8.5.13 und 8.6.0 prüften erfolgreiches Speichern, ungültige Eingaben, die 403-Antwort ohne Formularfreigabe und die beibehaltene Einstellung nach einer Abweisung. Nachweise unter `.local/evidence/home-size-feedback-*`.
 
 - Seitengröße in der Galerie · PHP 8.4.28, 8.5.13 und 8.6.0 speicherten die Einstellungen im ACP und prüften die gewählte Standardgröße, einen Link mit eigener Größe außerhalb der Stufen und eine funktionierende Seitennavigation bei ausgeblendeter Auswahl. Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln Beschriftungen, Tastaturbedienung und den Rückweg von der Detailseite. Beide prüften außerdem die native Auswahl für Gäste bei 320 Pixeln. Nachweise unter `.local/evidence/gallery-page-size-*`.

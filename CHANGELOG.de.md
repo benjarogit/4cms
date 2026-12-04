@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Nach Kategorieänderungen beim richtigen Eintrag bleiben
+
+Nach Anlegen, Bearbeiten und Verschieben nennt die Rückmeldung den Pfad der gespeicherten Kategorie. Sie führt direkt in den Baum und zur Galerie. Nach dem Anlegen steht auch der Upload für diese Kategorie bereit. „Im Baum zeigen“ legt die Zeile bei aktivem Filter frei. Aus der Bearbeitung lässt sich das gespeicherte Album in einem neuen Tab öffnen, während der Entwurf offen bleibt. Abbrechen führt bei Bearbeitung, Unterkategorie-Anlage und Löschprüfung zum betreffenden Eintrag zurück. Steuerung, Ansicht und versionierte Dateien der Kategorieverwaltung gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Die Seitengröße für Listen auf der Startseite bestätigen
 
 Das Formular auf der Startseite benennt die Einstellung als Seitengröße für vollständige Listen. Nach dem Absenden führt der Browser zum Feld zurück und zeigt das Ergebnis an. Die Startseitenvorschauen behalten ihren Umfang. Vollständige Listen verwenden die in der Sitzung gespeicherte Größe. Die moderne Galerie prüft die Zahl und die Formularfreigabe, bevor sie die Einstellung ändert. Versionierte Galeriedateien, Kontext und Vorlagen gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

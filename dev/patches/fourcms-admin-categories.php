@@ -88,15 +88,21 @@ function fourcmsCategoryHref(string $route): string
     return fourcmsAdminEscape($site_sess->url($route, '&'));
 }
 
-function fourcmsCategoryHeader(?string $title = null, array $parents = []): void
+function fourcmsCategoryOutlineRoute(int $id = 0): string
+{
+    $route = 'categories.php?action=modifycats';
+    return $id > 0 ? $route . '&opencat=' . $id . '#category-' . $id : $route;
+}
+
+function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $returnId = 0): void
 {
     global $lang;
     $page = $title === null ? null : [
         'title' => $title,
-        'parents' => [[$lang['nav_categories_edit'], 'categories.php?action=modifycats'], ...$parents],
+        'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=2a6a7f411aea">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=2ffbf96c0416"></script>', $page);
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=640c35317eb7">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=f6ada3b8d11f"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void
@@ -583,13 +589,18 @@ function fourcmsCategoryLocked(array $tables, callable $work): array
     }
 }
 
-function fourcmsCategoryRedirect(string $code, ?int $sorted = null, ?int $created = null): never
+function fourcmsCategoryRedirect(string $code, ?int $record = null): never
 {
     global $site_sess;
     $success = in_array($code, ['created', 'updated', 'ordered', 'moved', 'deleted'], true);
     $style = $success ? 'success' : ($code === 'unchanged' ? 'info' : 'warning');
-    $site_sess->set_session_var('fourcms_category_result', [$style, fourcmsCategoryCopy()[$code], $sorted, $created]);
-    redirect('categories.php?action=modifycats');
+    $site_sess->set_session_var('fourcms_category_result', [
+        'style' => $style,
+        'message' => fourcmsCategoryCopy()[$code],
+        'record' => $record,
+        'created' => $code === 'created',
+    ]);
+    redirect(fourcmsCategoryOutlineRoute());
 }
 
 function fourcmsCategoryDispatch(string $action, array $rawPost): never
@@ -654,8 +665,12 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
         if ($status !== null) {
             fourcmsCategoryFail($code, $status);
         }
-        $sorted = in_array($code, ['ordered', 'moved'], true) && ($rawPost['move'] ?? null) === 'position' ? $id : null;
-        fourcmsCategoryRedirect($code, $sorted, $code === 'created' ? $result[0] : null);
+        $record = match ($code) {
+            'created' => $result[0],
+            'updated', 'ordered', 'moved', 'unchanged' => $id,
+            default => null,
+        };
+        fourcmsCategoryRedirect($code, $record);
     }
 
     try {
@@ -686,5 +701,5 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
     }
     $flash = $site_sess->get_session_var('fourcms_category_result');
     $site_sess->drop_session_var('fourcms_category_result');
-    fourcmsCategoryList($rows, $children, is_array($flash) ? $flash : null, $awaiting);
+    fourcmsCategoryList($rows, $children, isset($flash['message']) ? $flash : null, $awaiting);
 }

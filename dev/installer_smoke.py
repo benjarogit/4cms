@@ -5695,8 +5695,11 @@ def check_categories(request, query, site, web, database, read_only):
     status, created_page, _ = request(route)
     receipt = re.search(r'<div class="[^"]*fourcms-category-receipt"[^>]*>(.*?)</div>', created_page, re.S)
     require(status == 200 and receipt and 'Category created.' in receipt[1]
+            and title in html.unescape(receipt[1])
+            and f'#category-{alpha}"' in receipt[1]
+            and f'../categories.php?cat_id={alpha}' in receipt[1]
             and f'images.php?action=addimages&amp;cat_id={alpha}#image-create-batch' in receipt[1],
-            "The category receipt did not link to the new upload destination.")
+            "The creation receipt lost the saved name, tree, gallery or upload link.")
     require((site / "data/media" / str(alpha)).is_dir() and (site / "data/thumbnails" / str(alpha)).is_dir(),
             "Category creation did not provision both media directories.")
     status, gallery, _ = request(f"/categories.php?cat_id={alpha}")
@@ -5713,6 +5716,8 @@ def check_categories(request, query, site, web, database, read_only):
     status, inherited, _ = request(child_form)
     require(status == 200 and re.search(r'name="auth_viewcat"[^>]*>\s*.*?<option value="3"\s+selected', inherited, re.DOTALL),
             "The subcategory form did not inherit the parent's visibility setting.")
+    require(f'action=modifycats&amp;opencat={alpha}' in inherited and f'#category-{alpha}">Cancel</a>' in inherited,
+            "Cancelling subcategory creation did not return to its existing parent.")
     require('id="category-details-heading"' in inherited and 'id="category-placement-heading"' in inherited
             and 'id="category-permissions-heading"' in inherited
             and 'data-category-parent="0"' in inherited and 'action=savecat' in inherited,
@@ -5752,7 +5757,7 @@ def check_categories(request, query, site, web, database, read_only):
 
     move = {"cat_id": str(alpha), "move": "position", "order_revision": revision(), "position": str(len(before))}
     post("ordercat", move)
-    require(f'data-sorted="{alpha}"' in request(route)[1], "Lost the moved category after saving.")
+    require(f'#category-{alpha}"' in request(route)[1], "Lost the moved category after saving.")
     post("ordercat", move | {"position": "1"}, expected=409)
     move["order_revision"] = revision()
     post("ordercat", move | {"position": str(len(before) + 1)}, expected=422)
@@ -5798,8 +5803,14 @@ def check_categories(request, query, site, web, database, read_only):
     require(gallery_status == 200 and current == "Category beta"
             and [label for label, _ in links[1:]] == [title, "Category child"],
             "The public breadcrumb did not follow the saved nested placement.")
+    guest_status, _, guest_redirect = request(f"/categories.php?cat_id={beta}", jar="/tmp/category-placement-guest.cookies",
+                                              header="location")
+    require(guest_status == 302 and urlsplit(guest_redirect).path.endswith("/index.php"),
+            "The saved move exposed a category to guests beneath a restricted ancestor.")
     saved = request(route)[1]
-    require(f'data-sorted="{beta}"' in saved and "Category moved." in saved, "Missing saved move feedback.")
+    require("Category moved." in saved
+            and "Category child › Category beta" in saved and f'#category-{beta}"' in saved,
+            "The saved move receipt lost the new path or its category anchor.")
     root_revision = re.search(r'data-root-revision="([a-f0-9]{64})"', saved)
     require(root_revision, "Missing top-level placement revision.")
     source_revision = hashlib.sha256(f"{child}/{beta}".encode()).hexdigest()
@@ -5824,6 +5835,8 @@ def check_categories(request, query, site, web, database, read_only):
     status, custom, _ = request(edit_child)
     require(status == 200 and re.search(r'name="auth_download"[^>]*>(?:(?!</select>).)*<option value="7" selected', custom, re.S),
             "The editor failed to select the stored custom permission.")
+    require(f'../categories.php?cat_id={child}' in custom and f'#category-{child}">Cancel</a>' in custom,
+            "The editor lost the links to the saved gallery record or its place in the tree.")
     status, nested, _ = request(add + f"&cat_parent_id={child}")
     require(status == 200 and re.search(r'name="auth_download"[^>]* required[^>]*>\s*<option value="" selected', nested),
             "An unsupported inherited permission needs an explicit choice.")
@@ -5832,6 +5845,9 @@ def check_categories(request, query, site, web, database, read_only):
          edit_child)
     require(query(f"SELECT auth_download FROM fixture_categories WHERE cat_id={child};") == "7",
             "Renaming changed the stored custom permission.")
+    renamed = request(route)[1]
+    require("Renamed child" in renamed and f'#category-{child}"' in renamed and "Category saved." in renamed,
+            "The edit receipt did not identify the saved name and permit inspection in the tree.")
 
     query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (9,{child},1);")
     draft = "Unsaved name after validation"

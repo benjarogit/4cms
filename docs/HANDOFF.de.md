@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Gespeicherte Kategorie im Zusammenhang prüfen
+
+Die Rückmeldung in der Übersicht zeigt den gespeicherten Pfad und verlinkt auf den Baum, das Album und nach dem Anlegen auf den Upload. Nach dem Speichern erhält sie den Tastaturfokus. Ihr Baumlink legt die Kategorie über dieselbe Funktion wie die Trefferaktion frei. Ohne JavaScript führt ein normaler Link mit Anker zum passenden Zweig. Der Editor öffnet das gespeicherte Album getrennt vom Entwurf. Die Zugriffsrechte der Kategorie gelten weiterhin für Gäste. Abbrechen und der Übersichtslink im Navigationspfad führen zur betroffenen Zeile. Die Ausgangsansichten und die aktuellen Aufnahmen des verschachtelten Beispiels liegen lokal. Nachweise unter `.local/evidence/category-saved-context-*` und `.local/evidence/category-workflow-before-*`.
+
 Bestätigung der Seitengröße für Listen auf der Startseite
 
 Das Startseitenformular verwendet dieselbe native Auswahl wie die Galerie, mit eigener Beschriftung und einem Anker für die Rückkehr. Nach dem Absenden erhält der Bereich mit der Rückmeldung den Fokus. Der Umfang der Startseitenvorschauen hängt nicht von der Einstellung ab. Die Rückmeldung zeigt die Größe der aktuellen Antwort. Gültige Anfragen speichern die Einstellung erst nach der vorhandenen Formularprüfung. Abgewiesene Anfragen ändern den Sitzungswert nicht. Nachweise unter `.local/evidence/home-size-feedback-*`.

@@ -100,6 +100,10 @@ The ACP Images section groups the three numeric inputs that set the default and 
 
 The public AnkerGames catalogue places browsing options at the top of its results. In 4cms the selected view stays available across the server-generated pages, including after a return from media detail. A short last page keeps the chosen card proportions. The public catalogue markup was accessible, while the open AnkerGames and PortWatch tabs could not be inspected in this pass. [AnkerGames catalogue](https://ankergames.net/games-list)
 
+**Category management · from the tree to the saved gallery**
+
+Earlier reviews found ordering handles and a record breadcrumb in WoltLab ACP and row-specific actions in CrozzTube ACP. In 4cms creation, editing and moving now lead to a visible receipt with the saved path, a link to the affected row and a link to the gallery. The editor opens the saved album beside the draft. Cancel navigates to the associated row, including when creating a child or reviewing deletion. The gallery applies the saved category and inherited permissions. The current reference tabs could not be reopened, so this pass used the existing page structure and the previously recorded reference observations.
+
 **Find the parent when moving a category**
 
 Earlier inspection of WoltLab ACP showed ordering handles, and CrozzTube ACP kept row actions distinct from page actions. In 4cms the category editor and move dialog share the destination search. It allows name, path and ID, shows the selected branch, and keeps sibling position separate. The result appears in the public gallery breadcrumb after saving. Direct comparison with the two current ACP reference tabs remains open because the chat could not reopen them for this pass.

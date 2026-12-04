@@ -100,6 +100,10 @@ Der ACP-Bereich „Bilder“ gruppiert die drei Zahlenfelder für Standardgröß
 
 Der öffentliche AnkerGames-Katalog platziert die Bedienelemente vor seinen Ergebnissen. In 4cms bleibt die gewählte Ansicht über die serverseitig erzeugten Seiten hinweg verfügbar, auch nach der Rückkehr von einem Medium. Die Karten behalten ihre Proportionen auf einer kurzen letzten Seite. Der öffentliche Katalog war abrufbar. Die offenen Tabs von AnkerGames und PortWatch waren bei diesem Durchgang nicht erreichbar. [AnkerGames-Katalog](https://ankergames.net/games-list)
 
+**Kategorieverwaltung · vom Baum zum gespeicherten Album**
+
+Bei früheren Prüfungen zeigte das WoltLab-ACP Sortiergriffe und einen Navigationspfad am Datensatz. Im CrozzTube-ACP lagen Aktionen am jeweiligen Eintrag. In 4cms führen Anlegen, Bearbeiten und Verschieben jetzt zu einer sichtbaren Rückmeldung mit dem gespeicherten Pfad und Links zur Zeile und Galerie. Der Editor öffnet den gespeicherten Eintrag neben dem Entwurf. Abbrechen führt zur passenden Zeile, auch beim Anlegen einer Unterkategorie und bei der Löschprüfung. Die Galerie verwendet die gespeicherte Kategorie und ihre geerbten Rechte. Die aktuellen Referenztabs waren nicht erreichbar. Für diesen Durchgang dienten die bisherige Seitenstruktur und die dokumentierten Beobachtungen als Grundlage.
+
 **Oberkategorie beim Verschieben finden**
 
 Im zuvor betrachteten WoltLab-ACP gab es Griffe zum Sortieren. Das CrozzTube-ACP unterschied Aktionen der Zeile von Aktionen der Seite. In 4cms teilen sich Kategorie-Bearbeitung und Verschieben-Dialog die Zielsuche. Sie findet Name, Pfad und ID, zeigt den ausgewählten Zweig und bietet eine eigene Auswahl für die Position. Nach dem Speichern erscheint die neue Hierarchie im Galerienavigationspfad. Der direkte Vergleich mit den beiden aktuellen ACP-Referenztabs bleibt offen, weil dieser Chat sie für diesen Durchgang nicht öffnen konnte.

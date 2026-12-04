@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Saved category context
+
+The overview receipt renders the current saved hierarchy and leads to the tree, the saved public route, and the upload form after creation. The receipt receives keyboard focus after a save. Its tree link opens the relevant branch with the existing reveal logic. A regular URL with a fragment provides the same destination without scripts. The editor opens the saved gallery page separately from the draft, and category permissions still govern guest access. Cancel and the editor's overview breadcrumb return to a named row. Before snapshots and current screenshots for the nested category walkthrough are local. Evidence under `.local/evidence/category-saved-context-*` and `.local/evidence/category-workflow-before-*`.
+
 Home confirmation for list page size
 
 The home form reuses the native gallery size control with its own label and return fragment. The fragment focuses the control's feedback region after a submission. The home shelf lengths are independent of this preference. The feedback uses the size used on the current response. A valid modern request writes the preference only after the existing form-token check. Rejections leave the current session value intact. Evidence under `.local/evidence/home-size-feedback-*`.
