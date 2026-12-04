@@ -8,6 +8,15 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategoriebearbeitung, Rechte und Eingabefelder der Verwaltung · `48fc0a3` · `06b771d`
+
+- Auf breiten Bildschirmen stehen Name und Beschreibung neben der Auswahl der Oberkategorie und der Reihenfolge. Auf dem Handy folgen die Bereiche untereinander. Gespeicherter Name und ID kennzeichnen den Eintrag. Der bearbeitbare Aufrufzähler steht getrennt von der Beschreibung und lässt auf dem Handy Platz für Speichern und Abbrechen.
+- Die Rechte sind nach Sichtbarkeit, Beiträgen und Diskussion gruppiert. Zusätzliche Felder erhalten eine eigene Gruppe. Gespeicherte Sonderwerte bleiben beim Bearbeiten ausgewählt. Zuvor konnte der Browser die erste Option wählen und beim Speichern den Zugriff erweitern. Übernimmt eine neue Unterkategorie einen unbekannten Wert, ist eine ausdrückliche Auswahl erforderlich.
+- Die üblichen Eingabefelder der Verwaltung nutzen im dunklen Modus die gemeinsame Hintergrundfarbe und haben deutlichere Umrisse. Nach dem gemeinsamen Einspielen von Ansicht und Styles eigene Designs prüfen und den Cache aktualisieren. Das Datenbankschema bleibt unverändert. Bei möglicherweise betroffenen früheren Änderungen die Kategorienrechte prüfen. Frühere Einstellungen lassen sich daraus nicht automatisch rekonstruieren.
+- Das [Seitenverzeichnis](docs/SURFACES.de.md) führt die gestalterische Prüfung für jede Aktion einschließlich Rückweg und Zwischenzuständen getrennt.
+
+Die unabhängige Prüfung und Testdaten mit gemischten Rechten decken den Erhalt der Felder ab. PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0 bestanden die Ausgabe-, Bedien- und Speicherprüfungen einschließlich einer Umbenennung mit Sonderrecht. Chromium und Firefox prüften Anlegen und Bearbeiten auf Deutsch, Englisch und Spanisch bei 320, 390 und 1440 Pixeln in beiden Darstellungen. Die abschließende Änderung der mobilen Aktionszeile wurde auf Deutsch erneut geprüft. Echte Geräte, Screenreader, weitere Ansichten mit gemeinsamen Eingabefeldern und Vertriebsrechte bleiben offen.
+
 ### Kategorieverwaltung und direkte Albumlinks · `c14cf6b` · `585e3c7`
 
 - In der Verwaltung steht der Schalter zum Aufklappen direkt neben dem Kategorienamen. Beim Filtern zählt er die sichtbaren direkten Unterkategorien. Die Tab-Reihenfolge folgt den Werkzeugen und den Aktionen jeder Zeile. Kompakte Schalter lassen auf dem Handy mehr Platz für den Baum. Die Erklärung der Bildzahlen steht unter der Liste. Bleibt eine Suche erfolglos, erscheint ein Beispielpfad.

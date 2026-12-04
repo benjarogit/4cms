@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Category editor, permissions and administration fields · `48fc0a3` · `06b771d`
+
+Independent review and mixed-permission fixtures cover field preservation. PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0 passed category rendering, interaction and save checks, including a rename with a custom permission. Chromium and Firefox exercised create and edit views in English, German and Spanish at 320, 390 and 1440 px in both themes. The final mobile footer adjustment was checked again in German. Physical devices, screen readers, other views using shared fields and distribution rights remain open.
+
+CrozzTube’s Reports and Roles & Permissions pages separate page actions from individual records. The category editor keeps access choices grouped near the record. Platform-wide metrics would distract from editing one category. WoltLab’s content menu leads to article categories. Opening the list requested sign-in, so comparison of that editor remains open.
+
+`.local/evidence/editor-{render-,php,write-php}{84,85,86}.txt` · `.local/evidence/editor-{browser-final,footer-browser,shell-chromium,shell-firefox,plan,inventory,distribution}.txt`
+
 Category management and direct album links · `c14cf6b` · `585e3c7`
 
 The final category view passed rendering and Chromium interaction checks on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. The broader installer and recovery runs overlapped development. The targeted checks cover the final revision. Chromium and Firefox exercised administration in English, German and Spanish at 320, 390 and 1440 px in light and dark modes on the existing PHP 8.5.13 demo. Both browsers also checked direct gallery navigation and the script-free path. Independent review covered focus order, target size and filtered counts.

@@ -4,6 +4,18 @@
 
 Use this register to plan and review changes across the integrated application. Each line in the source list is an item to inspect. File presence, a modified checksum and a passing request test establish different things. None alone demonstrates that a screen works well.
 
+## Design review by function
+
+Every action in the register below starts with its visual review open. Record separate findings for listing, creating, editing, confirming, cancelling and recovering from errors, even when they share a route. A shared layout change or a passing request leaves those reviews open. Include dialogs, menus, permission variants, plugins, setup and standalone notices.
+
+For each action record the user’s task, the actual reference screen and interaction inspected, what fits 4cms, what was left out and why. Compare the resulting screen and its return path on desktop and mobile. Attach the revision, observed states, evidence and remaining issues to the handoff. Keep local screenshots private. If a necessary comparison is missing, leave the decision open and consult the owner before a fundamental redesign.
+
+- **Administration.** Compare the corresponding workflows in both CrozzTube administration and WoltLab ACP. Check where the task starts, which controls stay visible, how related records are selected and where focus returns after saving or cancelling.
+- **Gallery.** Compare the corresponding discovery, detail and account interactions in AnkerGames and PortWatch. Check the route from a preview to the full item, how context survives the return trip and when supporting information becomes useful. Use CrozzTube’s visual language across both areas.
+- **Current evidence.** The gallery album menu separates opening a destination from expanding its children. The administration tree exposes visible child counts and keeps row actions nearby. The category editor separates placement from content and groups access decisions. These are implemented changes. Direct comparisons of the individual editor states and the full gallery journeys remain open. No other action inherits their results.
+
+CrozzTube’s Reports and Roles & Permissions pages separate page actions from individual records. The category editor keeps access choices grouped near the record. Platform-wide metrics would distract from editing one category. WoltLab’s content menu leads to article categories. Opening the list requested sign-in, so comparison of that editor remains open.
+
 ## What to inspect
 
 The integrated tree has 14 public entry files, one gallery installer and 22 administration entries including the four bundled maintenance plugins. The archive wizard runs separately from the checkout or package. Count a page with several tasks once here. Review each task and its intermediate states separately.

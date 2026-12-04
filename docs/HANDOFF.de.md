@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Kategoriebearbeitung, Rechte und Eingabefelder der Verwaltung · `48fc0a3` · `06b771d`
+
+Die unabhängige Prüfung und Testdaten mit gemischten Rechten decken den Erhalt der Felder ab. PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0 bestanden die Ausgabe-, Bedien- und Speicherprüfungen einschließlich einer Umbenennung mit Sonderrecht. Chromium und Firefox prüften Anlegen und Bearbeiten auf Deutsch, Englisch und Spanisch bei 320, 390 und 1440 Pixeln in beiden Darstellungen. Die abschließende Änderung der mobilen Aktionszeile wurde auf Deutsch erneut geprüft. Echte Geräte, Screenreader, weitere Ansichten mit gemeinsamen Eingabefeldern und Vertriebsrechte bleiben offen.
+
+CrozzTube trennt in der Meldungsübersicht und der Rollenverwaltung die Seitenaktionen von einzelnen Einträgen. In der Kategoriebearbeitung bleiben die Rechte beim jeweiligen Eintrag gruppiert. Plattformweite Kennzahlen würden hier von der Bearbeitung ablenken. Das Inhaltsmenü von WoltLab führt zu den Artikelkategorien. Beim Öffnen der Liste war eine erneute Anmeldung erforderlich. Der Vergleich dieser Bearbeitungsmaske bleibt offen.
+
+`.local/evidence/editor-{render-,php,write-php}{84,85,86}.txt` · `.local/evidence/editor-{browser-final,footer-browser,shell-chromium,shell-firefox,plan,inventory,distribution}.txt`
+
 Kategorieverwaltung und direkte Albumlinks · `c14cf6b` · `585e3c7`
 
 Die abschließende Kategorieansicht bestand die Ausgabe- und Bedienprüfungen mit Chromium unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Die umfangreicheren Installations- und Wiederherstellungstests liefen teilweise parallel zur Entwicklung. Die gezielten Prüfungen decken den abschließenden Stand ab. Chromium und Firefox prüften die Verwaltung auf Deutsch, Englisch und Spanisch bei 320, 390 und 1440 Pixeln in Hell und Dunkel in der bestehenden Demo unter PHP 8.5.13. Beide Browser prüften auch die direkte Galerienavigation und den Weg ohne JavaScript. Die unabhängige Prüfung umfasste Fokusreihenfolge, Trefferflächen und gefilterte Zähler.

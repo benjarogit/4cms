@@ -4,6 +4,18 @@
 
 Dieses Verzeichnis hilft bei Planung und Prüfung von Änderungen an der integrierten Anwendung. Jede Zeile der Quellliste benennt einen Prüfgegenstand. Eine vorhandene Datei, eine geänderte Prüfsumme und ein erfolgreicher HTTP-Test belegen jeweils unterschiedliche Dinge. Die Bedienqualität einer Seite bleibt gesondert zu prüfen.
 
+## Gestaltungsprüfung je Funktion
+
+Für jede Aktion im folgenden Verzeichnis bleibt die gestalterische Prüfung zunächst offen. Auflisten, Anlegen, Bearbeiten, Bestätigen, Abbrechen und Fehlerkorrektur getrennt dokumentieren, auch wenn dieselbe Seite dafür zuständig ist. Änderungen am gemeinsamen Layout oder erfolgreiche Seitenaufrufe lassen diese Prüfungen offen. Dialoge, Menüs, unterschiedliche Berechtigungen, Plugins, Einrichtung und eigenständige Hinweise gehören dazu.
+
+Je Aktion die Aufgabe des Nutzers, die tatsächlich betrachtete Referenzansicht und deren Bedienung festhalten. Begründen, was zu 4cms passt und was entfällt. Ergebnis und Rückweg auf Desktop und Mobilgerät vergleichen. Stand, beobachtete Zustände, Nachweise und offene Probleme in der Übergabe festhalten. Lokale Screenshots privat halten. Fehlt ein notwendiger Vergleich, die Entscheidung offenlassen und grundlegende Umgestaltungen mit dem Eigentümer abstimmen.
+
+- **Verwaltung.** Die entsprechenden Abläufe in der CrozzTube-Verwaltung und im WoltLab-ACP vergleichen. Einstieg, dauerhaft sichtbare Aktionen, Auswahl verwandter Einträge und Fokus nach dem Speichern oder Abbrechen prüfen.
+- **Galerie.** Die passenden Abläufe zum Entdecken, zur Detailansicht und zum eigenen Konto bei AnkerGames und PortWatch vergleichen. Den Weg von der Vorschau zum Inhalt prüfen, ebenso den Erhalt der Ausgangsansicht beim Zurückkehren und den passenden Zeitpunkt für ergänzende Informationen. Die Gestaltung beider Bereiche orientiert sich an CrozzTube.
+- **Bisherige Nachweise.** Im Galeriemenü lassen sich Alben direkt öffnen und Unteralben getrennt ausklappen. Der Verwaltungsbaum zeigt die Zahl sichtbarer direkter Unterkategorien und die Aktionen am Eintrag. Die Bearbeitungsmaske trennt Einordnung und Inhalt und gruppiert die Rechte. Diese Änderungen sind umgesetzt. Direkte Vergleiche der einzelnen Formularzustände und der vollständigen Wege durch die Galerie bleiben offen. Die Ergebnisse gelten jeweils nur für die geprüfte Aktion.
+
+CrozzTube trennt in der Meldungsübersicht und der Rollenverwaltung die Seitenaktionen von einzelnen Einträgen. In der Kategoriebearbeitung bleiben die Rechte beim jeweiligen Eintrag gruppiert. Plattformweite Kennzahlen würden hier von der Bearbeitung ablenken. Das Inhaltsmenü von WoltLab führt zu den Artikelkategorien. Beim Öffnen der Liste war eine erneute Anmeldung erforderlich. Der Vergleich dieser Bearbeitungsmaske bleibt offen.
+
 ## Was zu prüfen ist
 
 Die integrierte Anwendung enthält 14 öffentliche Einstiegsdateien, einen Galerie-Installer und 22 Einstiege in die Administration einschließlich der vier mitgelieferten Wartungsplugins. Der Archivassistent läuft separat aus dem Checkout oder Paket. Eine Seite mit mehreren Aufgaben zählt hier einmal. Jede Aufgabe und ihre Zwischenzustände sind einzeln zu prüfen.

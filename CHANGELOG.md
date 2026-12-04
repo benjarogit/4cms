@@ -8,6 +8,15 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Category editor, permissions and administration fields · `48fc0a3` · `06b771d`
+
+- Wide screens show the name and description beside parent selection and ordering. Phones stack these tasks. The saved name and ID identify the record. The editable hit counter stays separate from the description and leaves room for Save and Cancel on phones.
+- Permissions are grouped by viewing, contributions and discussion. Additional fields have a fallback group. A stored custom permission remains selected when editing. Previously the browser could select the first option and broaden access on save. A new child with an unsupported inherited value now requires an explicit choice.
+- Standard administration fields use the shared dark background and clearer outlines. Review custom themes and refresh cached assets after applying the matching view and styles. No schema change is needed. Review historical category permissions if previous edits may have changed them. This update cannot infer or restore earlier choices.
+- The [surface register](docs/SURFACES.md) tracks visual review separately for every action, including return paths and intermediate states.
+
+Independent review and mixed-permission fixtures cover field preservation. PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0 passed category rendering, interaction and save checks, including a rename with a custom permission. Chromium and Firefox exercised create and edit views in English, German and Spanish at 320, 390 and 1440 px in both themes. The final mobile footer adjustment was checked again in German. Physical devices, screen readers, other views using shared fields and distribution rights remain open.
+
 ### Category management and direct album links · `c14cf6b` · `585e3c7`
 
 - In administration, each expandable category has a control beside its name. The count follows visible direct children while filtering. Keyboard order follows the toolbar and each row. Compact controls leave more room for the tree on phones. Count guidance is available below the list. A failed search shows an example path.
