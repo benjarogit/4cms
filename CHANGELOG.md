@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Administration breadcrumbs and navigation settings
+
+Administration pages identify the current view in a named breadcrumb. Category editors, subcategory forms and category deletion confirmations link through the saved hierarchy. A rejected edit continues to identify the saved category and parent. The image editor names the record, and image deletion retains the filtered return to the image list.
+
+Removed the category separator from the navigation form, settings finder and accepted form fields. Breadcrumb separators come from the stylesheets. The previous database value is retained for separately selected classic templates. After backup, update the administration shell, affected views, settings and stylesheet together. No schema changes are required.
+
 ### Automatic gallery breadcrumbs
 
 The gallery shows an ordered path to the current page with consistent chevrons. Album paths link to accessible ancestors. Media details link back to the originating album page, search, ranking or Lightbox. Category-scoped uploads show the album path while the general upload starts at the gallery. The home template omits the unused breadcrumb slot.

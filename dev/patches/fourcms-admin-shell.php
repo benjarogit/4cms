@@ -159,12 +159,17 @@ function fourcmsAdminIcon(string $name): void
     echo '<svg class="fourcms-acp-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">', $paths, '</svg>';
 }
 
-/** @param array{title: string, parentLabel: string, parentRoute: string}|null $page */
+/** @param array{title: string, parents?: list<array{string, string}>, parentLabel?: string, parentRoute?: string}|null $page */
 function fourcmsAdminOpen(?array $page = null): void
 {
     global $action, $lang, $site_sess, $user_info, $fourcmsSettingsPost;
 
-    [, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel, $system, $light, $dark] = fourcmsAdminLabels();
+    [$locale, $admin, $overview, $menu, $appearance, , $skip, $galleryLabel, $system, $light, $dark] = fourcmsAdminLabels();
+    $breadcrumb = match ($locale) {
+        'de' => 'Navigationspfad',
+        'es' => 'Ruta de navegación',
+        default => 'Breadcrumb',
+    };
     $escape = 'fourcmsAdminEscape';
     $signedIn = ($user_info['user_level'] ?? null) == ADMIN && !defined('FOURCMS_ACP_SIGNIN');
     $current = fourcmsAdminScript();
@@ -206,6 +211,9 @@ function fourcmsAdminOpen(?array $page = null): void
     }
     $home = $escape($site_sess->url(ROOT_PATH . 'admin/home.php', '&'));
     $gallery = $escape($site_sess->url(ROOT_PATH . 'index.php', '&'));
+    $title = $page['title'] ?? $currentLabel;
+    $parents = $page['parents'] ?? (isset($page['parentLabel'], $page['parentRoute'])
+        ? [[$page['parentLabel'], $page['parentRoute']]] : []);
     ?>
 <a class="fourcms-acp-skip" href="#acp-content"><?= $escape($skip) ?></a>
 <div class="fourcms-acp<?= $signedIn ? '' : ' fourcms-acp-guest' ?>">
@@ -271,17 +279,20 @@ function fourcmsAdminOpen(?array $page = null): void
         <?php if ($signedIn): ?>
             <header class="fourcms-acp-pagehead">
                 <?php if ($currentGroup !== ''): ?>
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="<?= $home ?>"><?= $escape($overview) ?></a></li>
-                        <li class="breadcrumb-item active"><?= $escape($currentGroup) ?></li>
-                        <?php if ($page !== null): ?>
-                            <li class="breadcrumb-item">
-                                <a href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $page['parentRoute'], '&')) ?>"><?= $escape($page['parentLabel']) ?></a>
-                            </li>
-                        <?php endif; ?>
-                    </ol>
+                    <nav class="fourcms-acp-trail" aria-label="<?= $escape($breadcrumb) ?>">
+                        <ol role="list">
+                            <li><a href="<?= $home ?>"><?= $escape($overview) ?></a></li>
+                            <?php if ($page !== null || $currentGroup !== $title): ?>
+                                <li><span><?= $escape($currentGroup) ?></span></li>
+                            <?php endif; ?>
+                            <?php foreach ($parents as [$label, $route]): ?>
+                                <li><a href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $route, '&')) ?>"><?= $escape($label) ?></a></li>
+                            <?php endforeach; ?>
+                            <li><span aria-current="page"><?= $escape($title) ?></span></li>
+                        </ol>
+                    </nav>
                 <?php endif; ?>
-                <h1 class="fourcms-acp-title"><?= $escape($page['title'] ?? $currentLabel) ?></h1>
+                <h1 class="fourcms-acp-title"><?= $escape($title) ?></h1>
             </header>
         <?php endif; ?>
 <?php

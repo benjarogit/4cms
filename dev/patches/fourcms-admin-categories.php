@@ -88,13 +88,12 @@ function fourcmsCategoryHref(string $route): string
     return fourcmsAdminEscape($site_sess->url($route, '&'));
 }
 
-function fourcmsCategoryHeader(?string $categoryName = null): void
+function fourcmsCategoryHeader(?string $title = null, array $parents = []): void
 {
     global $lang;
-    $page = $categoryName === null ? null : [
-        'title' => $categoryName,
-        'parentLabel' => $lang['nav_categories_edit'],
-        'parentRoute' => 'categories.php?action=modifycats',
+    $page = $title === null ? null : [
+        'title' => $title,
+        'parents' => [[$lang['nav_categories_edit'], 'categories.php?action=modifycats'], ...$parents],
     ];
     show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css">'
         . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js"></script>', $page);
@@ -666,7 +665,7 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
             $plan = fourcmsCategoryDeletePlan($children, $id);
             $problem = $plan[4] === null ? fourcmsCategoryCopy()['untracked'] : null;
             fourcmsCategoryConfirm(
-                $rows[$id], count($plan[0]) - 1, $plan[1], count($plan[2]), fourcmsCategoryDeleteRevision($plan), $problem,
+                $rows, $id, count($plan[0]) - 1, $plan[1], count($plan[2]), fourcmsCategoryDeleteRevision($plan), $problem,
             );
         }
     } catch (RuntimeException) {

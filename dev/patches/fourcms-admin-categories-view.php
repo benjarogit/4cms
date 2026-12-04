@@ -55,6 +55,7 @@ function fourcmsCategoryViewLabels(): array
             'unlinked' => 'Kategorien außerhalb der Baumstruktur',
             'pending' => 'Bilder in der Freigabe',
             'permission_defaults' => 'Die Startwerte stammen aus der übergeordneten Kategorie. Gespeichert werden die hier ausgewählten Rechte.',
+            'delete_title' => 'Kategorie löschen',
             'delete_warning' => 'Dieser Vorgang entfernt die Kategorie, ihre Unterkategorien und die zugehörigen Bilder, Kommentare und Postkarten.',
             'delete_pending' => 'Bearbeite die ausstehenden Bilder in der Bildfreischaltung, bevor du diese Kategorie löschst.',
             'cancel' => 'Abbrechen',
@@ -107,6 +108,7 @@ function fourcmsCategoryViewLabels(): array
             'unlinked' => 'Categorías fuera de la jerarquía',
             'pending' => 'Imágenes pendientes de aprobación',
             'permission_defaults' => 'Los valores iniciales proceden de la categoría superior. Se guardarán los permisos seleccionados aquí.',
+            'delete_title' => 'Eliminar categoría',
             'delete_warning' => 'Esta acción elimina la categoría, sus subcategorías y las imágenes, los comentarios y las postales asociados.',
             'delete_pending' => 'Revisa las imágenes pendientes en la cola de aprobación antes de eliminar esta categoría.',
             'cancel' => 'Cancelar',
@@ -159,6 +161,7 @@ function fourcmsCategoryViewLabels(): array
             'unlinked' => 'Categories outside the hierarchy',
             'pending' => 'Images awaiting approval',
             'permission_defaults' => 'Initial values come from the parent category. The permissions selected here are saved.',
+            'delete_title' => 'Delete category',
             'delete_warning' => 'This action removes the category, its subcategories, and their images, comments, and postcards.',
             'delete_pending' => 'Review the pending images in the validation queue before deleting this category.',
             'cancel' => 'Cancel',
@@ -370,16 +373,29 @@ function fourcmsCategoryOrderRevision(int $parent, array $siblings): string
     return hash('sha256', $parent . '/' . implode(',', $siblings));
 }
 
-function fourcmsCategoryTargetRevision(array $rows, array $children, int $parent): ?string
+function fourcmsCategoryPath(array $rows, int $start): ?array
 {
     $path = [];
-    for ($id = $parent; $id !== 0; $id = (int) $rows[$id]['cat_parent_id']) {
+    for ($id = $start; $id !== 0; $id = (int) $rows[$id]['cat_parent_id']) {
         if (!isset($rows[$id]) || isset($path[$id])) {
             return null;
         }
         $path[$id] = true;
     }
-    return hash('sha256', implode(',', array_keys($path)) . '/' . implode(',', $children[$parent] ?? []));
+    return array_keys($path);
+}
+
+function fourcmsCategoryTrailParents(array $rows, int $parent): array
+{
+    $ids = array_reverse(fourcmsCategoryPath($rows, $parent) ?? []);
+    return array_map(static fn (int $id): array => [$rows[$id]['cat_name'],
+        'categories.php?action=editcat&' . URL_CAT_ID . '=' . $id], $ids);
+}
+
+function fourcmsCategoryTargetRevision(array $rows, array $children, int $parent): ?string
+{
+    $path = fourcmsCategoryPath($rows, $parent);
+    return $path === null ? null : hash('sha256', implode(',', $path) . '/' . implode(',', $children[$parent] ?? []));
 }
 
 function fourcmsCategoryRenderTree(
@@ -639,7 +655,13 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
     ];
     $groups[] = array_diff(array_keys($permissions), ...$groups);
     $action = $editing ? 'updatecat' : 'savecat';
-    fourcmsCategoryHeader($editing ? $rows[$id]['cat_name'] : null);
+    if ($editing) {
+        fourcmsCategoryHeader($rows[$id]['cat_name'], fourcmsCategoryTrailParents($rows, $snapshotParent));
+    } elseif ($selectedParent !== 0 && !isset($errors['cat_parent_id'])) {
+        fourcmsCategoryHeader($lang['nav_categories_add'], fourcmsCategoryTrailParents($rows, $selectedParent));
+    } else {
+        fourcmsCategoryHeader();
+    }
     ?>
     <div class="fourcms-categories">
         <?php if ($errors !== []): ?>
@@ -752,12 +774,13 @@ function fourcmsCategoryForm(array $rows, array $children, array $values, bool $
     exit;
 }
 
-function fourcmsCategoryConfirm(array $row, int $descendants, int $images, int $pending, string $revision, ?string $problem = null): never
+function fourcmsCategoryConfirm(array $rows, int $id, int $descendants, int $images, int $pending, string $revision, ?string $problem = null): never
 {
     global $lang;
     $escape = 'fourcmsAdminEscape';
     $labels = fourcmsCategoryViewLabels();
-    fourcmsCategoryHeader();
+    $row = $rows[$id];
+    fourcmsCategoryHeader($labels['delete_title'], fourcmsCategoryTrailParents($rows, $id));
     ?>
     <div class="fourcms-categories">
         <form class="card fourcms-category-confirm" action="<?= fourcmsCategoryHref('categories.php?action=deletecat') ?>" method="post">

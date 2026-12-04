@@ -10,6 +10,7 @@ function fourcmsImageDeleteViewCopy(): array
     global $config;
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
+            'title' => 'Bilder löschen',
             'confirm' => 'Bilder dauerhaft löschen',
             'impact' => 'Die ausgewählten Bilder, ihre Kommentare und Postkarten werden dauerhaft gelöscht. Die Galerie entfernt die Bilder auch aus der Merkliste und dem Suchindex.',
             'files' => 'Dateien auf dem Server',
@@ -21,6 +22,7 @@ function fourcmsImageDeleteViewCopy(): array
             'back' => 'Zurück zur Bildsuche',
         ],
         'spanish' => [
+            'title' => 'Eliminar imágenes',
             'confirm' => 'Eliminar imágenes definitivamente',
             'impact' => 'Las imágenes seleccionadas, sus comentarios y sus postales se eliminarán definitivamente. La galería también retirará las imágenes de la lista de guardados y del índice de búsqueda.',
             'files' => 'Archivos en el servidor',
@@ -32,6 +34,7 @@ function fourcmsImageDeleteViewCopy(): array
             'back' => 'Volver a la búsqueda de imágenes',
         ],
         default => [
+            'title' => 'Delete images',
             'confirm' => 'Permanently delete images',
             'impact' => 'The selected images, their comments and their e-cards will be permanently deleted. The gallery will also remove the images from the Lightbox and search index.',
             'files' => 'Files on the server',
@@ -59,10 +62,14 @@ function fourcmsImageDeleteRender(
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImageDeleteViewCopy();
     $confirming = $revision !== null && $rows !== [];
-    $backHref = fourcmsImagesHref($back === 'images.php' || str_starts_with($back, 'images.php?')
-        ? $back : 'images.php?action=modifyimages');
+    $backRoute = $back === 'images.php' || str_starts_with($back, 'images.php?')
+        ? $back : 'images.php?action=modifyimages';
+    $backHref = fourcmsImagesHref($backRoute);
     $noticeStyle = $isError ? 'alert-danger' : ($isWarning ? 'alert-warning' : 'alert-success');
-    show_admin_header('');
+    show_admin_header('', [
+        'title' => $copy['title'],
+        'parents' => [[$lang['nav_images_edit'], $backRoute]],
+    ]);
     ?>
     <div class="d-grid gap-3">
         <?php if ($notice !== null && $notice !== ''): ?>

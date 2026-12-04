@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- ACP-Navigationspfade und Navigationseinstellungen · Chromium und Firefox prüften Kategoriehierarchie, Rückwege, Einstellungen und Bilddetails von 320 bis 1440 Pixeln. Das Trennzeichenfeld fehlt im Navigationsformular und in der Einstellungssuche. HTTP-Prüfungen auf PHP 8.4.28, 8.5.13 und 8.6.0 lehnen eine veraltete Anfrage ab und prüfen das Speichern der verbleibenden Seitennavigation. Browser-Nachweise in `.local/evidence/acp-breadcrumbs-{chromium,firefox}-run2.log`. HTTP-Nachweise in `acp-breadcrumbs-php{84,85,86}-run2.log`.
+
 - Automatische Navigationspfade in der Galerie · Chromium und Firefox prüften Tastaturbedienung, aktuelle Seite und Oberalben, lange Namen sowie die schmale Ansicht ohne Skripte von 320 bis 1440 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüften Galerienavigation und ursprüngliche Rückwege. Alle 30 erkannten Controller-Stände führten aus dem Originalarchiv und der Git-Historie zum selben Ergebnis. Nachweise in `.local/evidence/gallery-breadcrumbs-browser-run2.log`, `gallery-breadcrumbs-php{84,85,86}-run4.log` und `gallery-breadcrumbs-history.log`.
 
 - Bewertungen auf hervorgehobenen Bildern und in weiteren Ranglisten · Der Durchschnitt steht im Spotlight auf dem Bild. In der Aufruf- und Download-Rangliste steht eine gültige Bewertung bei der Hauptkennzahl. Chromium und Firefox prüften die Bewertung auf dem Bild bei aktivem Slider sowie ohne Skripte den Badge-Bereich, die Kacheln und die Ranglisten. Beide Prüfungen umfassten 320, 390 und 1440 Pixel in Hell und Dunkel. Lokale Nachweise unter `.local/evidence/ratings-coverage-*`.

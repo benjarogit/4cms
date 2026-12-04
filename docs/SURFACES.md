@@ -48,6 +48,12 @@ The category editor groups permissions by task and adds a colour accent to each 
 
 The tree adds row dragging and a destination dialog alongside the visible handle. Row links and secondary actions remain individually actionable. The gallery applies the list and grid concepts to the same content, with a large-preview option for detailed browsing and the configured New state on the thumbnail. Ranking views share the same scope and numerical rank.
 
+**ACP · breadcrumbs and navigation settings**
+
+The inspected WoltLab category editor identifies the saved record and links back from its heading. The CrozzTube Reports and Content screens previously reviewed keep record actions separate from their list context. The 4cms path links saved category ancestors, identifies the current page and preserves the filtered image return for deletion. This chat could not reopen either reference tab for the current pass. Direct comparisons for a rejected category move and image deletion remain open.
+
+When a component takes over a previously configurable behaviour, check the settings form, finder, write validation and any remaining template consumers in the same work package. The ACP navigation section retains pagination. The obsolete separator field is removed and the classic template data is preserved.
+
 **ACP · Inventory and tree controls**
 
 The ACP category inventory and primary action sit above tree filtering and disclosure controls. The grouping follows the observed separation of page and row actions in CrozzTube administration. WoltLab’s list controls are the reference for filters and manual order. The inventory uses data already available in the category view.
@@ -288,7 +294,7 @@ admin/settings.php
     badword_list(textarea) badword_replace_char(text) wordwrap_comments(integer)
     html_comments(radio) bb_comments(radio) bb_img_comments(radio)
   navigation
-    category_separator(text) paging_range(integer)
+    paging_range(integer)
   accounts
     user_edit_image(radio) user_delete_image(radio) user_edit_comments(radio)
     user_delete_comments(radio) account_activation(radio) activation_time(integer)

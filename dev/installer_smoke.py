@@ -1806,6 +1806,18 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     print("Public gallery: themes, categories, pagination, RSS, search, rankings, details, votes, comments, Lightbox and breadcrumbs passed.")
 
 
+def acp_trail(page):
+    trail = re.search(r'<nav class="fourcms-acp-trail" aria-label="[^"]+">(.*?)</nav>', page, re.S)
+    require(trail, "The ACP did not render its named navigation trail.")
+    current = re.findall(r'<span aria-current="page">([^<]+)</span>', trail[1])
+    require(len(current) == 1, "The ACP trail did not mark exactly one current page.")
+    links = [(html.unescape(label), html.unescape(href))
+             for href, label in re.findall(r'<li><a href="([^"]+)">([^<]+)</a></li>', trail[1])]
+    require(links and urlsplit(links[0][1]).path.endswith('/admin/home.php'),
+            "The ACP trail did not start at the overview.")
+    return links, html.unescape(current[0])
+
+
 def check_dashboard(request, query, site):
     status, empty, _ = request("/admin/home.php")
     require(status == 200 and empty.count("No entries found.") == 4 and "No ratings yet." in empty,
@@ -2709,6 +2721,11 @@ def check_published_image_delete(request, query, site, read_only):
                 and 'image_name=Removal%20fixture' in confirmation
                 and 'name="delfromserver"' in confirmation and "Keep all files" in confirmation,
                 "The batch did not produce an exact, local-preview-only confirmation with both file choices.")
+        trail, current = acp_trail(confirmation)
+        filters = parse_qs(urlsplit(trail[-1][1]).query)
+        require(current == "Delete images" and filters.get("action") == ["findimages"]
+                and filters.get("image_name") == ["Removal fixture"],
+                "The deletion breadcrumb did not return to the same filtered image list.")
         require(request(remove, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
                 "Published-image deletion accepted missing CSRF.")
         require(request(remove, data | {"deleteimages[]": ["1857", "1859"]})[0] == 400,
@@ -3121,6 +3138,10 @@ def check_published_image_edit(request, query, site, web, read_only):
 
     form = inputs()
     _, default_editor, _ = request(edit)
+    trail, current = acp_trail(default_editor)
+    require(current == "North's \\ Panorama" and trail[-1][0] == "Edit images"
+            and parse_qs(urlsplit(trail[-1][1]).query).get("action") == ["modifyimages"],
+            "The published image editor lost its saved record name or list destination.")
     require('<details class="card fourcms-image-edit-counters">' in default_editor
             and 'name="update_counters" value="1" checked' not in default_editor
             and 'The gallery displays values from 0 to 5 when votes exist.' in default_editor,
@@ -3371,10 +3392,27 @@ def check_categories(request, query, site, web, database, read_only):
             and re.search(r'<a href="[^"]*categories\.php\?action=modifycats[^"]*">Edit categories</a>', heading[1])
             and 'id="category-details-heading">Name and description</h2>' in editor,
             "The category editor lost its escaped record heading, overview breadcrumb or form section heading.")
+    parent = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Fixture & albums';"))
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_parent_id,cat_description) "
+          f"VALUES (1791,'Breadcrumb & branch',{parent},''),(1792,'Breadcrumb leaf',1791,'');")
+    try:
+        for action, category, expected in (("editcat", 1792, "Breadcrumb leaf"),
+                                           ("addcat", 1791, "Add categories"),
+                                           ("removecat", 1791, "Delete category")):
+            category_key = "cat_parent_id" if action == "addcat" else "cat_id"
+            status, state, _ = request(f"{route}?action={action}&{category_key}={category}")
+            links, current = acp_trail(state)
+            ids = [parse_qs(urlsplit(url).query).get("cat_id") for _, url in links[2:]]
+            require(status == 200 and current == expected and ids == [[str(parent)], ["1791"]]
+                    and [label for label, _ in links[2:]] == ["Fixture & albums", "Breadcrumb & branch"],
+                    f"The {action} breadcrumb lost its ordered, escaped category links.")
+    finally:
+        query("DELETE FROM fixture_categories WHERE cat_id IN (1791,1792);")
     status, script, _ = request("/admin/fourcms-admin-categories.js")
     require(status == 200 and 'syncPositions' in script, "The category workspace script did not load.")
     status, guest, _ = request(route, jar="/tmp/categories-guest.cookies")
-    require(status == 200 and 'name="loginusername"' in guest and '<div class="fourcms-categories">' not in guest,
+    require(status == 200 and 'name="loginusername"' in guest and '<div class="fourcms-categories">' not in guest
+            and 'fourcms-acp-trail' not in guest,
             "The category list was exposed before administrator sign-in.")
 
     def post(action, fields, form=route, expected=302):
@@ -3569,12 +3607,21 @@ def check_categories(request, query, site, web, database, read_only):
             "An invalid edit lost its saved record heading or the submitted draft.")
     require(query(f"SELECT cat_parent_id FROM fixture_categories WHERE cat_id={alpha};") == "0",
             "The category write introduced a parent cycle.")
+    unsaved_move = post("updatecat", fields | {"cat_id": str(child), "cat_name": draft, "cat_parent_id": str(beta),
+                                             "cat_hits": "invalid", "cat_position": "last", "auth_viewcat": "3"},
+                        edit_child, 422)
+    links, current = acp_trail(unsaved_move)
+    require(current == "Renamed child" and links[-1][0] == title and FormValue("cat_name", unsaved_move).value == draft,
+            "The breadcrumb presented a rejected name or parent as a saved location.")
     post("updatecat", fields | {"cat_id": str(child), "cat_name": "Category child", "cat_parent_id": str(beta),
                                 "cat_hits": "12", "cat_position": "keep", "auth_viewcat": "3"},
          route + f"?action=editcat&cat_id={child}")
     require(query(f"SELECT cat_parent_id,cat_hits,auth_viewcat FROM fixture_categories WHERE cat_id={child};")
             == f"{beta}\t12\t3" and query(f"SELECT COUNT(*) FROM fixture_groupaccess WHERE cat_id={child};") == "1",
             "Moving a category lost its metadata or group assignment.")
+    links, current = acp_trail(request(edit_child)[1])
+    require(current == "Category child" and links[-1][0] == "Category beta",
+            "The category breadcrumb did not follow its confirmed move.")
 
     query(f"INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_active,image_allow_comments) "
           f"VALUES (801,{child},'Category fixture','','','held.png',1,1);"
@@ -3801,7 +3848,7 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
 
     with zipfile.ZipFile(archive) as source:
         baseline = source.read("4images/admin/settings.php").decode()
-    expected = set(re.findall(r'show_setting_row\("([a-z_]+)"', baseline))
+    expected = set(re.findall(r'show_setting_row\("([a-z_]+)"', baseline)) - {"category_separator"}
     seen = set()
     destinations = set()
     indexes = []
@@ -3812,7 +3859,7 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
                 f"The {section} settings did not render as a separate form.")
         active = re.search(r'<a class="fourcms-acp-link" href="([^"]*)" aria-current="page">', page)
         expected_link = route + ("&section=" + section if section != "general" else "")
-        require(page.count('<nav ') == 1 and active and html.unescape(active[1]).endswith(expected_link),
+        require(page.count('class="fourcms-acp-sidebar"') == 1 and active and html.unescape(active[1]).endswith(expected_link),
                 f"The {section} settings did not show a single current link in the main navigation.")
         group = set(re.findall(r'name="setting_item\[([a-z_]+)\]"', page))
         require(group and not seen.intersection(group), f"The {section} settings overlap another settings section.")
@@ -3822,7 +3869,7 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
         finder = page.split('id="settings-matches"', 1)[1].split("</ul>", 1)[0]
         links = re.findall(r'<a href="([^"]*)#settings-([a-z_]+)">', finder)
         require(len(links) == len(expected) and {key for _, key in links} == expected,
-                "The finder omitted or duplicated a stock setting.")
+                "The finder omitted or duplicated a supported setting.")
         require(all(f'id="settings-{key}"' in page for key in group),
                 "A finder destination has no matching field.")
         destinations.update((section, key) for key in group)
@@ -3839,6 +3886,9 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
     require(status == 200 and 'name="loginusername"' in guest and 'name="setting_item[site_name]"' not in guest,
             "The settings form was exposed without login.")
     settings_destination = route + '&section=uploads'
+    status, uploads, _ = request(settings_destination)
+    require(status == 200 and acp_trail(uploads)[1] == "Upload settings",
+            "The settings breadcrumb did not mark the active section.")
     for destination in ('settings.php?section=uploads', 'settings.php?action=modifysettings&section=uploads'):
         deep_link = '/admin/index.php?' + urlencode({'goto': destination})
         status, _, location = request(deep_link, header='location')
@@ -3875,6 +3925,18 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
 
     def value(key):
         return query(f"SELECT setting_value FROM fixture_settings WHERE setting_name='{key}';")
+
+    navigation = request(route + "&section=navigation")[1]
+    require("category_separator" not in navigation and "Category delimiter" not in navigation,
+            "The retired separator was still exposed in the navigation section or settings finder.")
+    separator = value("category_separator")
+    paging_range = value("paging_range")
+    require(post_settings({"category_separator": "obsolete form", "paging_range": "9"}, "navigation")[0] == 422
+            and value("category_separator") == separator and value("paging_range") == paging_range,
+            "A stale form reached the retired separator or partially updated pagination.")
+    save({"paging_range": "9"}, "navigation")
+    require(value("paging_range") == "9", "The remaining navigation setting could not be saved.")
+    save({"paging_range": paging_range}, "navigation")
 
     original_name = value("site_name")
     partial_template = site / "templates/fixture-incomplete"

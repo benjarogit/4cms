@@ -118,7 +118,6 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     $classes = $error === null ? '' : ' is-invalid';
     $wide = in_array($type, ['textarea', 'password'], true) || in_array($key, [
         'site_name', 'site_email', 'use_smtp', 'allowed_mediatypes', 'convert_tool_path', 'upload_emails',
-        'category_separator',
     ], true);
     ?>
     <<?= $type === 'radio' ? 'fieldset id="' . $id . '"' : 'div' ?> class="fourcms-settings-field<?= $wide ? ' fourcms-settings-field-wide' : '' ?>">

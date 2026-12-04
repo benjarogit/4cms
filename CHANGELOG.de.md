@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Navigationspfade und Navigationseinstellungen im ACP
+
+Die Verwaltung kennzeichnet die aktuelle Ansicht in einem benannten Navigationspfad. Kategorie-Editor, Unterkategorie-Formular und Löschbestätigung verlinken die gespeicherte Hierarchie. Nach einer abgelehnten Änderung zeigt der Pfad weiterhin die gespeicherte Kategorie und ihr Oberalbum. Der Bildeditor nennt den Datensatz. Beim Löschen von Bildern führt der Pfad zur gefilterten Bildliste zurück.
+
+Das Trennzeichenfeld wurde aus dem Navigationsformular, der Einstellungssuche und den akzeptierten Formularfeldern entfernt. Die Trenner gehören zu den Stylesheets. Der vorhandene Datenbankwert bleibt für separat ausgewählte klassische Vorlagen erhalten. Nach einer Sicherung Verwaltung, betroffene Ansichten, Einstellungen und Stylesheet gemeinsam aktualisieren. Das Datenbankschema braucht keine Änderung.
+
 ### Automatische Navigationspfade in der Galerie
 
 Die Galerie zeigt einen geordneten Pfad zur aktuellen Seite mit einheitlichen Pfeiltrennern. Albumpfade verlinken erreichbare Oberalben. Mediendetails führen zur ursprünglichen Albumseite, Suche, Rangliste oder zum Leuchtkasten zurück. Beim Upload aus einem Album erscheint dessen Pfad. Der allgemeine Upload beginnt bei der Galerie. Die Startseitenvorlage kommt ohne den ungenutzten Platzhalter für den Navigationspfad aus.

@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Administration breadcrumbs and navigation settings
+
+The ACP uses a named, ordered path and marks the active page. An existing category uses its saved name and parent even when validation returns a draft. The Add subcategory and category deletion paths include the enclosing record links. The image editor links to its image list, and deletion uses the same server-selected search as Cancel. The category separator is absent from both the page and the finder. Posts that still submit it are rejected before writes. The stored legacy value remains for classic templates.
+
+Browser evidence · `.local/evidence/acp-breadcrumbs-{chromium,firefox}-run2.log`. The settings screenshot at 918 pixels is `acp-breadcrumbs-navigation-settings-918.png`. HTTP evidence · `acp-breadcrumbs-php{84,85,86}-run2.log`. Screen readers and physical touch devices remain open.
+
 Automatic gallery breadcrumbs
 
 The public gallery renders a named navigation landmark with one current item. Category trails are checked against the viewer's grants. The album list includes the originating page in the media link so returning works even without a referrer. Search and Lightbox share the URLs used by their existing return links. A scoped ranking can appear in the detail breadcrumb only for a matching image category. Uploads from a fixed category use the visible hierarchy, while generic account and error templates link to the gallery root.

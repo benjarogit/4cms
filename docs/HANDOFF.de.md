@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Navigationspfade und Navigationseinstellungen im ACP
+
+Das ACP nutzt einen benannten, geordneten Pfad und markiert die aktuelle Seite. Eine bestehende Kategorie zeigt ihren gespeicherten Namen und ihr Oberalbum auch dann, wenn eine Validierung den Entwurf erneut anzeigt. Beim Anlegen oder Löschen einer Kategorie bleiben die übergeordneten Datensätze verlinkt. Der Bildeditor verlinkt die Bildliste. Beim Löschen führt der Pfad zur selben gefilterten Suche wie „Abbrechen“. Das Trennzeichenfeld fehlt im Formular und in der Suche. Übermittelt ein altes Formular das Feld trotzdem, lehnt der Server die Anfrage vor dem Speichern ab. Der gespeicherte Wert bleibt für klassische Vorlagen erhalten.
+
+Browser-Nachweise · `.local/evidence/acp-breadcrumbs-{chromium,firefox}-run2.log`. Die Einstellung bei 918 Pixeln ist in `acp-breadcrumbs-navigation-settings-918.png` dokumentiert. HTTP-Nachweise · `acp-breadcrumbs-php{84,85,86}-run2.log`. Screenreader und echte Touchgeräte bleiben offen.
+
 Automatische Navigationspfade in der Galerie
 
 Die öffentliche Galerie rendert einen benannten Navigationsbereich mit genau einem aktuellen Eintrag. Albumpfade beachten die Rechte der betrachtenden Person. Die Albumliste übergibt die ursprüngliche Seite im Medienlink, sodass der Rückweg auch ohne Herkunftsheader funktioniert. Suche und Leuchtkasten verwenden dieselben URLs wie ihre bestehenden Rücklinks. Eine auf ein Album begrenzte Rangliste kann im Detailpfad nur bei einem Bild aus diesem Album erscheinen. Uploads aus einer festen Kategorie zeigen die sichtbare Hierarchie. Allgemeine Kontoseiten und Fehlermeldungen verlinken zur Galeriestartseite.

@@ -48,6 +48,12 @@ Der Kategorieeditor gruppiert die Berechtigungen nach Aufgabe und markiert die b
 
 Die Kategorienliste ergänzt das Ziehen an der Zeile und einen Zieldialog neben dem sichtbaren Griff. Zeilenlinks und Nebenaktionen bleiben einzeln erreichbar. Die Galerie verwendet dieselben Inhalte für Raster, kompakte Liste und große Vorschauen mit Angaben. Die Neu-Markierung sitzt auf dem Vorschaubild. Die Ranglistenansichten verwenden denselben Umfang und dieselbe Rangfolge.
 
+**ACP · Navigationspfade und Navigationseinstellungen**
+
+Der betrachtete Kategorieeditor von WoltLab benennt den gespeicherten Datensatz und bietet einen Rückweg im Seitenkopf. Bei den zuvor betrachteten CrozzTube-Ansichten „Reports“ und „Content“ bleiben Aktionen am Datensatz vom Listenkontext getrennt. 4cms verlinkt die gespeicherten Oberkategorien, markiert die aktuelle Seite und erhält beim Löschen den Rückweg zur gefilterten Bildliste. Die beiden Referenz-Tabs ließen sich in diesem Chat für diesen Schritt nicht erneut öffnen. Direkte Vergleiche für einen abgelehnten Kategorieumzug und das Löschen von Bildern bleiben offen.
+
+Wenn eine Komponente eine bisher einstellbare Funktion übernimmt, im selben Arbeitspaket Formular, Einstellungssuche, Speicherprüfung und die übrigen Vorlagen prüfen, die den Wert verwenden. Im ACP bleibt die Einstellung für die Seitennavigation erhalten. Das überholte Trennzeichenfeld ist entfernt, die Daten für klassische Vorlagen bleiben bestehen.
+
 **ACP · Bestand und Baumsteuerung**
 
 Bestand und Hauptaktion der ACP-Kategorien sind nun vom Filtern und Aufklappen des Baums abgesetzt. Das folgt der beobachteten Trennung von Seitenaktionen und Eintragsaktionen im CrozzTube-ACP. WoltLabs eigenständige Listensteuerung bleibt Referenz für Filter und manuelle Reihenfolge. Die Bestandszahlen verwenden bereits vorhandene Daten.
@@ -288,7 +294,7 @@ admin/settings.php
     badword_list(textarea) badword_replace_char(text) wordwrap_comments(integer)
     html_comments(radio) bb_comments(radio) bb_img_comments(radio)
   navigation
-    category_separator(text) paging_range(integer)
+    paging_range(integer)
   accounts
     user_edit_image(radio) user_delete_image(radio) user_edit_comments(radio)
     user_delete_comments(radio) account_activation(radio) activation_time(integer)

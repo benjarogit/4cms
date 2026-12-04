@@ -136,13 +136,13 @@ function fourcmsImageEditRender(
     $counterOptionError = $errors['update_counters'] ?? null;
     $updateCounters = ($values['update_counters'] ?? '0') === '1';
     $statisticsOpen = $updateCounters || $counterOptionError !== null || array_intersect_key($errors, $counterFields) !== [];
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">');
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css') . '">', [
+        'title' => trim((string) $row['image_name']) !== '' ? $row['image_name'] : 'ID ' . $id,
+        'parents' => [[$lang['nav_images_edit'], 'images.php?action=modifyimages']],
+    ]);
     ?>
     <div class="fourcms-image-edit">
-        <div class="fourcms-image-edit-heading">
-            <h2><?= $escape((string) $row['image_name']) ?></h2>
-            <span class="text-secondary">ID <?= $id ?></span>
-        </div>
+        <p class="text-secondary mb-0">ID <?= $id ?></p>
         <?php if ($notice !== null && $notice !== ''): ?>
             <p class="alert alert-info mb-0" role="status"><?= $escape($notice) ?></p>
         <?php endif; ?>

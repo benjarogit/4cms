@@ -49,7 +49,7 @@ function fourcmsSettingsSections(): array
             ],
         ],
         'navigation' => [
-            '' => ['category_separator' => 'text', 'paging_range' => 'integer'],
+            '' => ['paging_range' => 'integer'],
         ],
         'accounts' => [
             'permissions' => [
@@ -276,7 +276,6 @@ function fourcmsSettingsValid(string $name, string $type, string $value, array $
             static fn ($email) => $email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)),
         'allowed_mediatypes' => preg_match('/\A[a-z0-9]+(?: *, *[a-z0-9]+)*\z/i', $value) === 1,
         'convert_tool_path' => $value === '' || preg_match('~\A(?:[A-Za-z]:)?/[A-Za-z0-9._/-]*\z~', $value) === 1,
-        'category_separator' => !str_contains($value, '<'),
         default => true,
     };
 }
