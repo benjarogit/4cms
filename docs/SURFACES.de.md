@@ -16,6 +16,16 @@ Für die Kategoriehierarchie verbindet die Liste die Griffe aus dem WoltLab-ACP 
 
 Prüfe jede Ansicht in Frontend und ACP zuerst aus Nutzersicht. Titel und aktueller Umfang, Ergebnis oder Zustand sowie die wichtigste nächste Aktion müssen auf den ersten Blick erkennbar sein. Lege Vergleichsinformationen an einheitliche Stellen. Ordne Nebenaktionen dem betroffenen Eintrag zu und halte sie bei Tastaturbedienung und auf schmalen Bildschirmen erreichbar. Prüfe die tatsächliche Darstellung vor und nach Änderungen in befüllten, leeren und eingeschränkten Zuständen.
 
+**Kompaktere Galerielisten und aufgeräumte Kategoriezeilen**
+
+Die Galerie nutzt das Prinzip kompakter Medienlisten mit kleiner Vorschau und übersichtlichen Angaben daneben. Die beiden Listen der Startseite verwenden bei ausreichender Breite je zwei Spalten. Die Rasteransicht gleicht die Höhe der vollständigen Karten an. Im Slider dient die vorhandene Neu-Markierung als Badge am Bild. [Adobe Experience Manager Assets](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/manage/search-assets)
+
+Der Kategoriebaum bündelt Unterkategorie anlegen, Galerie öffnen, Reihenfolge ändern und Löschprüfung in einem sichtbaren Aktionsmenü. Die Zielauswahl lässt sich auch über den sichtbaren Griff öffnen. Das Menü öffnet sich ohne Größenänderung oder Verschiebung der Zeile. Die Anleitung zum Ziehen steht unter „Hinweise zur Kategorieübersicht“.
+
+**Bilder hinzufügen · Rückmeldung zur Stapelanlage**
+
+Der Betreiber meldet, dass „Open a new batch“ unterhalb der Startauswahl neue Eingaben anlegt und die Rückmeldung und der direkte Weg zu den Einträgen fehlen. Die Ansicht zeigt die nummerierten Formulare unterhalb der Auswahl. Registerkarten mit Zählern, eine dauerhaft sichtbare Zusammenfassung und eine kurze Rückmeldung prüfen. Fokus, erhaltene Eingaben, Fehler je Eintrag, Teilerfolg und die Bedienung ohne Skript vor der Designwahl prüfen.
+
 **Kategorien verschachteln und Galerieansichten wählen**
 
 Die Kategorienliste ergänzt das Ziehen an der Zeile und einen Zieldialog neben dem sichtbaren Griff. Zeilenlinks und Nebenaktionen bleiben einzeln erreichbar. Die Galerie verwendet dieselben Inhalte für Raster, kompakte Liste und große Vorschauen mit Angaben. Die Neu-Markierung sitzt auf dem Vorschaubild. Die Ranglistenansichten verwenden denselben Umfang und dieselbe Rangfolge.

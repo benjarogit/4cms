@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kompaktere Galerielisten und aufgeräumte Kategoriezeilen
+
+Der Kategoriebaum bündelt Unterkategorie anlegen, Galerie öffnen, Reihenfolge ändern und Löschprüfung in einem sichtbaren Aktionsmenü. Die Zielauswahl lässt sich auch über den sichtbaren Griff öffnen. Das Menü öffnet sich ohne Größenänderung oder Verschiebung der Zeile. Die Anleitung zum Ziehen steht unter „Hinweise zur Kategorieübersicht“.
+
+Im Galerieraster haben die vollständigen Karten über alle Zeilen dieselbe Höhe. Die kompakte Liste verwendet kleinere Vorschauen und bündelt die Angaben in einer kurzen Zeile neben dem Bild. Auf breiten Startseiten stehen die Listen in zwei Spalten. Schmale Ansichten verwenden eine Spalte. Die Ranglistenansicht ordnet Titel, Kennzahlen und Herkunftsangaben auf breiten Ansichten in Spalten an. Der Slider zeigt die vorhandene Neu-Markierung bei den entsprechenden Motiven als Badge am Bild. Der Albumlink erhält eine eigene Farbfläche. „Neu“ liegt oberhalb des Bildverlaufs und bleibt auch bei breiten Slider-Ansichten sichtbar.
+
+Chromium und Firefox prüften Karten, Vorschaugröße, Badge am aktiven Motiv und das Aktionsmenü bei 320 und 1440 Pixeln. Die Kategorieprüfung deckt auch das Öffnen per Tastatur und das Abbrechen der Platzierung ab. Echte Touchgeräte und Screenreader bleiben offen. Nach einer Sicherung Kategorieansicht und Stylesheet sowie Galerievorschau und Stylesheet gemeinsam aktualisieren. Vertriebsrechte und Freigabe zur Veröffentlichung stehen aus.
+
 ### Bildaktionen an der Zeile und Rückmeldung im Kategoriebaum
 
 Die Bildverwaltung zeigt an jedem Treffer einen Stift zum Bearbeiten und einen Papierkorb, der zur Löschprüfung führt. Auf breiten Ansichten mit Maus erscheinen die Aktionen beim Überfahren der Zeile oder bei Tastaturfokus. Auf schmalen Ansichten und Touchgeräten sind sie direkt sichtbar. Die Symbole haben übersetzte zugängliche Namen mit Bildtitel und ID. Unter den Bildangaben lassen sich die gespeicherten Medien- und Vorschaudateinamen aufklappen. In der Liste stehen die Aktionen neben dem Eintrag. Im Raster liegen sie mit der Auswahl am Vorschaubild.

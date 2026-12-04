@@ -3091,7 +3091,7 @@ def check_categories(request, query, site, web, database, read_only):
             and 'class="btn btn-sm fourcms-category-locate" hidden' in folded
             and f'aria-label="Show in tree: Category child (#{child})"' in folded
             and f'data-category-id="{child}"' in folded and 'class="fourcms-category-visibility"' in folded
-            and 'class="btn btn-sm fourcms-category-add-child"' in folded
+            and 'class="fourcms-category-menu-add-child"' in folded
             and f'action=addcat&amp;cat_parent_id={alpha}' in folded,
             "The category tree lost its progressive filter, visibility label or direct child action.")
 
@@ -3204,7 +3204,7 @@ def check_categories(request, query, site, web, database, read_only):
         status, inventory, _ = request(route)
         require(status == 200 and 'id="category-scope"' in inventory, "Missing category inventory filters.")
         def inventory_row(category):
-            return inventory.split(f'<li data-category-id="{category}"', 1)[1].split('class="btn btn-sm fourcms-category-add-child"', 1)[0]
+            return inventory.split(f'<li data-category-id="{category}"', 1)[1].split('class="fourcms-category-menu"', 1)[0]
 
         parent_row = inventory_row(beta)
         child_row = inventory_row(child)

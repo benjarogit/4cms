@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Kompaktere Galerielisten und aufgeräumte Kategoriezeilen · Chromium und Firefox prüften einheitliche Kartenhöhen, kleinere Vorschaubilder, den Badge am aktiven Motiv und das Kategoriemenü bei 320 und 1440 Pixeln. Unter PHP 8.4.28 und 8.6.0 bestanden die schreibgeschützte Integration und Kontowiederherstellung. Unter PHP 8.5.13 bestanden die schreibbare Integration und die Kontowiederherstellung. `.local/evidence/compact-media-refine-*`.
+
 - Bildaktionen und Rückmeldung im Kategoriebaum · Die Browserprüfungen deckten beide Bildansichten, Maus, Tastaturfokus, eine breite Touch-Simulation und den Platzierungsdialog ab. Die Bildaktionen sind mindestens 44 Pixel groß, auch am Vorschaubild. Die Beschriftung der Pfadvorschau erreichte 5,2:1 im hellen und 6,3:1 im dunklen Design. Die Integration und Kontowiederherstellung bestanden unter PHP 8.4.28 und 8.6.0 mit schreibgeschütztem Webverzeichnis. Unter PHP 8.5.13 bestanden die schreibbare Integration und die Kontowiederherstellung. Nachweise unter `.local/evidence/acp-row-icons-*` und `.local/evidence/acp-placement-polish-*`.
 
 - Kategorieplatzierung und Galerieansichten · Chromium und Firefox prüften das Verschachteln am Griff und an der freien Zeilenfläche, die Tastaturbedienung bei 320 Pixeln und alle drei Galerieansichten bei 320 und 1440 Pixeln. Unter PHP 8.4.28 und 8.6.0 bestanden die schreibgeschützte Integration und Kontowiederherstellung. Unter PHP 8.5.13 bestanden die schreibbare Integration, Kategorieverschiebungen, Konfliktbehandlung und Wiederherstellung sowie die Kontowiederherstellung. `.local/evidence/acp-category-nesting-*` · `.local/evidence/gallery-image-views-*`.

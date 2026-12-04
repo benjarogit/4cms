@@ -247,7 +247,6 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                     </div>
                 </div>
             </div>
-            <p class="fourcms-sort-hint mb-0" hidden><?= $escape($labels['move_hint']) ?></p>
             <dialog class="fourcms-sort-dialog" aria-labelledby="sort-title"
                 data-move="<?= $escape($labels['move_to']) ?>" data-start="<?= $escape($labels['start']) ?>"
                 data-after="<?= $escape($labels['after_item']) ?>" data-root="<?= $escape($labels['move_root']) ?>"
@@ -301,6 +300,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
             <details class="fourcms-category-help">
                 <summary><?= $escape($labels['list_help']) ?></summary>
                 <p id="category-counts-hint" class="text-secondary mb-0"><?= $escape($labels['counts_hint']) ?></p>
+                <p class="fourcms-sort-hint mb-0" hidden><?= $escape($labels['move_hint']) ?></p>
             </details>
         <?php endif; ?>
     </div>
@@ -399,19 +399,8 @@ function fourcmsCategoryRenderTree(
                     <button type="button" class="btn btn-sm fourcms-category-locate" hidden
                         aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
                 </div>
-                <a class="btn btn-sm fourcms-category-add-child"
-                    href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"
-                    aria-label="<?= $escape($lang['add_subcategory'] . ': ' . $name) ?>"
-                    title="<?= $escape($lang['add_subcategory']) ?>">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                        <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
-                        <path d="M12 10v7m-3.5-3.5h7"/>
-                    </svg>
-                </a>
                 <details class="fourcms-category-menu" name="fourcms-category-actions">
-                    <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>">
-                        <span><?= $escape($labels['actions']) ?></span>
+                    <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>" title="<?= $escape($labels['actions']) ?>">
                         <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
                             <circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/>
                         </svg>

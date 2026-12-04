@@ -108,7 +108,12 @@ dialog.querySelector('[type=button]').click();
 check(!dialog.open && !first.dataset.insert && !grip.closest('li').hasAttribute('data-dragging')
     && first === first.parentElement.firstElementChild, 'Cancel changed tree');
 const rowMenu = grip.closest('.fourcms-category-row').querySelector('.fourcms-category-menu');
+const rowSummary = rowMenu.querySelector('summary');
+const rowBox = rowMenu.parentElement.getBoundingClientRect();
+check(getComputedStyle(rowSummary).opacity === '1', 'Actions are hidden on an idle row');
 rowMenu.open = true;
+check(rowMenu.parentElement.getBoundingClientRect().height === rowBox.height
+    && rowMenu.querySelector('.fourcms-category-menu-add-child').checkVisibility(), 'Menu resized the row or hid subcategory creation');
 rowMenu.querySelector('[data-move-category]').click();
 check(dialog.open && !rowMenu.open, 'Actions menu did not open manual placement');
 dialog.close();

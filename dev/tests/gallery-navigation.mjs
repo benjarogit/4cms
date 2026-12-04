@@ -188,6 +188,10 @@ try {
             if (shelfLabels.length !== 2 || shelfLabels.some(label => bounds(label).width <= 12
                 || getComputedStyle(label).clipPath !== 'none')) return false;
             if (grids.length !== 2 || switches.length !== 2) return false;
+            const stage = document.querySelector('.fourcms-feature-stage');
+            const featureBadges = [...stage.querySelectorAll('.fourcms-gallery-new')];
+            if (!featureBadges.length || featureBadges.some(badge => !badge.parentElement.matches('.fourcms-gallery-spotlight-media')
+                || getComputedStyle(badge.parentElement).maskImage !== 'none')) return false;
             for (const view of ['grid', 'list', 'full', 'grid']) {
                 const button = switches[1].querySelector('[data-view="' + view + '"]');
                 button.scrollIntoView({block:'center'});
@@ -200,8 +204,16 @@ try {
                     const author = grid.querySelector('.fourcms-gallery-image-author');
                     if (getComputedStyle(image).objectFit !== (view === 'grid' ? 'cover' : 'contain')) return false;
                     if (Boolean(bounds(author).width) !== (view !== 'grid')) return false;
-                    if (view === 'list' && bounds(grid.children[1]).top <= bounds(grid.firstElementChild).top) return false;
+                    if (view === 'list') {
+                        const columns = innerWidth >= 992 ? 2 : 1;
+                        if (bounds(grid.children[columns]).top <= bounds(grid.firstElementChild).top) return false;
+                        if (columns === 2 && bounds(grid.children[1]).top !== bounds(grid.firstElementChild).top) return false;
+                    }
                     if (view === 'grid' && bounds(grid.children[1]).top !== bounds(grid.firstElementChild).top) return false;
+                    if (view === 'grid') {
+                        const cards = [...grid.querySelectorAll('.fourcms-gallery-image-card')];
+                        if (cards.some(card => Math.abs(bounds(card).height - bounds(cards[0]).height) > 1)) return false;
+                    }
                     if (view === 'grid' && innerWidth === 1440 && bounds(grid.lastElementChild).top !== bounds(grid.firstElementChild).top) return false;
                 }
             }
@@ -688,6 +700,7 @@ try {
                     || positions() !== before || document.documentElement.scrollWidth > innerWidth) return false;
                 const frames = [...grid.querySelectorAll('.fourcms-gallery-image-frame')];
                 if (view === 'grid' && frames.some(frame => Math.abs(frame.offsetWidth - frame.offsetHeight) > 1)) return false;
+                if (view === 'grid' && [...grid.children].some(card => Math.abs(card.offsetHeight - grid.firstElementChild.offsetHeight) > 1)) return false;
                 if (!frames.some(frame => {
                     const badge = frame.querySelector('.fourcms-gallery-new');
                     return badge?.offsetParent === frame && badge.textContent.trim();

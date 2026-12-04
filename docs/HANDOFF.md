@@ -2,6 +2,16 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Compact gallery shelves and streamlined category rows
+
+The category tree uses one always-visible Actions control for subcategory creation, gallery access, ordering and deletion review. The visible drag handle also opens destination selection. The action panel opens without widening or moving the row. Drag instructions appear under About this category list.
+
+Gallery cards in Grid have uniform heights across rows. The compact gallery list uses smaller thumbnails and groups attribution on a short line next to the artwork. Wide home shelves use two columns and narrow views use one. The ranking list aligns the title, measures and credits in columns on wide screens. The featured slider displays the existing New status as a badge on the artwork of eligible slides. The album link has a tinted surface. The New badge sits above the artwork treatment, including on wide featured slides.
+
+Chromium and Firefox checked cards, thumbnail size, live slide badges and the category action panel at 320 and 1440 pixels. The category DOM checks also cover keyboard opening and cancelling a move. Physical touch devices and screen readers remain open. After a backup, update the category view and stylesheet and the gallery preview template and stylesheet together. Distribution rights and release sign-off remain open.
+
+Local evidence · `.local/evidence/compact-media-refine-*`.
+
 Image row actions and category placement feedback
 
 The image library gives each result a pencil for editing and a bin that opens the deletion review. On larger screens with a mouse, hovering or focusing a row reveals its actions. On narrow screens and touch devices, the actions stay visible. The icons carry localized accessible names with the image title and ID. Expand File names under the image metadata for the stored media and thumbnail names. List actions sit beside the record. Grid actions sit on the thumbnail alongside the selection control.

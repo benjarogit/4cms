@@ -16,6 +16,16 @@ The category hierarchy combines WoltLab ACP handles with CrozzTube’s separatio
 
 Review every public and ACP screen from the visitor’s or editor’s perspective. Make the title and current scope, result or state, and primary next action apparent at a glance. Align comparable information across entries. Keep secondary actions with their entries and reachable by keyboard and on narrow screens. Compare the rendered screen before and after changes in populated, empty and restricted states.
 
+**Compact gallery shelves and streamlined category rows**
+
+The gallery uses the compact media-list principle of presenting a small thumbnail beside scannable information. The two home shelves provide two compact columns when space permits. Grid equalizes complete cards. Featured slides use the existing New status. [Adobe Experience Manager Assets](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/manage/search-assets)
+
+The category tree uses one always-visible Actions control for subcategory creation, gallery access, ordering and deletion review. The visible drag handle also opens destination selection. The action panel opens without widening or moving the row. Drag instructions appear under About this category list.
+
+**Add images · feedback when opening a batch**
+
+The owner reports that Open a new batch creates fields below the start control without a visible acknowledgement or direct route to the new entries. The current view renders numbered forms under that control. Review entry tabs with counts, a persistent entry summary and a brief announcement. Verify focus, retained inputs, per-entry errors, partial success and the script-free flow before selecting a design.
+
 **Category placement and gallery views**
 
 The tree adds row dragging and a destination dialog alongside the visible handle. Row links and secondary actions remain individually actionable. The gallery applies the list and grid concepts to the same content, with a large-preview option for detailed browsing and the configured New state on the thumbnail. Ranking views share the same scope and numerical rank.
