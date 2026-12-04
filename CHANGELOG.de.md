@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medienseiten ohne Vorschauvorlage nutzbar halten
+
+Die moderne Galerie zeigt eine Dateikarte, wenn keine nutzbare Vorschau verfügbar ist. Sie zeigt das Format, sofern es als Kurzbezeichnung vorliegt, und unterscheidet eine fehlende Originaldatei, ein deaktiviertes Vorschauformat und ein Format ohne Vorlage. Die Karte nennt dieselbe Download-Verfügbarkeit wie die Download-Aktion. Alben und andere Vorschauansichten greifen bei fehlender Vorlage auf das Vorschaubild oder ein lokales Symbol zurück. Eine installierte eigene Vorlage hat Vorrang. JPEG nutzt die JPG-Vorlage, falls es keine eigene gibt. Gemeinsamen Medienrenderer, Galeriekontext und Dateivorlagen zusammen aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Hindernisse und übersprungene Entscheidungen bei der Freigabe anzeigen
 
 Die Warteschlange erklärt am betroffenen Eintrag, wenn das zugewiesene Album fehlt oder eine Mediendatei oder Vorschau fehlt oder nicht unterstützt wird. Die Freigabe ist dann gesperrt. Bearbeiten, Ablehnen und Zurückstellen bleiben möglich. Der Server prüft die Verfügbarkeit vor dem Speichern erneut. Wenn ein unklarer Ausgang den Stapel anhält, nennt die Rückmeldung jede übersprungene Entscheidung mit ihrer ID. Bereits bestätigte Entscheidungen behalten ihre eigene Rückmeldung. Warteschlange, Prüfhelfer und Stylesheet gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

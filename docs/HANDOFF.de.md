@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Medien ohne installierte Vorschau
+
+Die moderne Galerie ermittelt die verfügbare Vorlage vor dem Rendern. Installierte eigene Vorlagen haben Vorrang. Fehlt bei JPEG die eigene Vorlage, nutzt die Galerie JPG. Ist keine Vorlage nutzbar, zeigt die Detailseite die gemeinsame Dateikarte. Alben und hervorgehobene Medien verwenden die vorhandene Darstellung für Vorschaubilder. Die Karte unterscheidet Dateiverfügbarkeit und Vorschau-Einstellungen und zeigt den bereitgestellten Status `allow_download`. Sie lädt dabei nur ein lokales Vorschaubild. Der Download bleibt an die vorhandene Berechtigungsprüfung gebunden. Nachweise unter `.local/evidence/media-detail-fallback-*`.
+
 Freigabehindernisse und angehaltene Stapel
 
 Die Warteschlange prüft das zugewiesene Album und verwendet dieselbe Einordnung der Quelldateien wie die Freigabe. Eine leere Vorschau ist zulässig. URL-Verweise werden anhand ihres Formats geprüft und dabei nicht abgerufen. Die Hinweise zeigen bekannte Hindernisse vor der Freigabe. Die bestehenden Rechte-, Datei- und Datenbankprüfungen bestimmen weiterhin das tatsächliche Ergebnis. Ist ein Vorgang nicht sicher bestätigt, vermerkt der Stapel jede verbleibende Freigabe- oder Ablehnungsentscheidung als übersprungen und versucht keinen weiteren Schreibvorgang. Die Warteschlange liest den Beleg nach dem Laden der Ergebnisse. Scheitert der Aufruf, bleibt der Beleg verfügbar. Die Upload-Bestätigung bleibt privat. Nach erfolgreicher Freigabe erscheint der Link, wenn die Galeriedetailseite erreichbar ist. Nachweise unter `.local/evidence/review-readiness-*`.

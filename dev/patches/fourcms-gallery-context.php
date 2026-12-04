@@ -662,15 +662,32 @@ function fourcmsGalleryMissingLocalOriginal(string $filename, int $category): bo
     return !is_file(MEDIA_PATH . '/' . $category . '/' . $filename);
 }
 
-function fourcmsGalleryRegisterFilePreview(?string $extension, int $category, string $previewFile): void
+function fourcmsGalleryMediaTemplate(string $extension): ?string
+{
+    global $site_template;
+
+    foreach ($extension === 'jpeg' ? ['jpeg', 'jpg'] : [$extension] as $format) {
+        if (!preg_match('/\A[a-z0-9][a-z0-9_-]*\z/', $format)) {
+            continue;
+        }
+        $template = 'media/' . $format;
+        $path = $site_template->template_path . '/' . $template . '.' . $site_template->template_extension;
+        if (isset($site_template->template_cache[$template]) || (is_file($path) && is_readable($path) && filesize($path) > 0)) {
+            return $template;
+        }
+    }
+    return null;
+}
+
+function fourcmsGalleryRegisterFilePreview(?string $extension, int $category, string $previewFile, ?string $problem = null): void
 {
     global $config, $site_template;
 
-    $kind = match ($extension) {
+    $problem ??= $extension === null ? 'missing' : null;
+    $kind = $problem !== null ? 'unavailable' : match ($extension) {
         'pdf', 'ppt' => 'document',
         'zip' => 'archive',
         'mid', 'ra', 'rm', 'swf' => 'legacy',
-        null => 'missing',
         default => null,
     };
     if ($kind === null) {
@@ -680,25 +697,33 @@ function fourcmsGalleryRegisterFilePreview(?string $extension, int $category, st
     $labels = match ($config['language_dir']) {
         'deutsch' => [
             'document' => 'Dokument', 'archive' => 'Archiv', 'legacy' => 'Älteres Medienformat',
-            'missing' => 'Vorschau nicht verfügbar', 'unavailable' => 'Die Mediendatei konnte nicht geladen werden.',
+            'unavailable' => 'Vorschau nicht verfügbar', 'missing' => 'Die Mediendatei konnte nicht geladen werden.',
+            'format' => 'Für dieses Format ist keine Vorschau eingerichtet.',
+            'disabled' => 'Für dieses Format ist die Vorschau deaktiviert.',
             'download' => 'Diese Datei kannst du herunterladen.', 'restricted' => 'Für diese Datei ist kein Download verfügbar.',
         ],
         'spanish' => [
             'document' => 'Documento', 'archive' => 'Archivo comprimido', 'legacy' => 'Formato multimedia antiguo',
-            'missing' => 'Vista previa no disponible', 'unavailable' => 'No se pudo cargar el archivo multimedia.',
+            'unavailable' => 'Vista previa no disponible', 'missing' => 'No se pudo cargar el archivo multimedia.',
+            'format' => 'No hay una vista previa configurada para este formato.',
+            'disabled' => 'La vista previa de este formato está desactivada.',
             'download' => 'Puedes descargar este archivo.', 'restricted' => 'La descarga de este archivo no está disponible.',
         ],
         default => [
             'document' => 'Document', 'archive' => 'Archive', 'legacy' => 'Legacy media format',
-            'missing' => 'Preview unavailable', 'unavailable' => 'The media file could not be loaded.',
+            'unavailable' => 'Preview unavailable', 'missing' => 'The media file could not be loaded.',
+            'format' => 'No preview is configured for this format.',
+            'disabled' => 'Preview is disabled for this format.',
             'download' => 'You can download this file.', 'restricted' => 'This file is unavailable for download.',
         ],
     };
-    $message = $kind === 'missing' ? 'unavailable' : (check_permission('auth_download', $category) ? 'download' : 'restricted');
+    $format = $extension !== null && preg_match('/\A[a-z0-9]{1,12}\z/', $extension) ? strtoupper($extension) : '';
     $site_template->register_vars([
-        'fourcms_file_format' => strtoupper($extension ?? ''),
+        'fourcms_file_format' => $format,
         'fourcms_file_title' => $labels[$kind],
-        'fourcms_file_message' => $labels[$message],
+        'fourcms_file_message' => $problem === null ? '' : $labels[$problem],
+        'fourcms_file_download' => $labels['download'],
+        'fourcms_file_no_download' => $labels['restricted'],
         'fourcms_file_placeholder' => fourcmsGalleryMediaPlaceholder($extension),
         'fourcms_file_thumbnail' => fourcmsGalleryLocalPreview(['cat_id' => $category, 'image_thumb_file' => $previewFile]),
         'iptc_info' => '',

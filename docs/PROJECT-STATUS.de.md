@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Fehlende Medienvorlage · PHP 8.4.28, 8.5.13 und 8.6.0 prüften ein reines Dateialbum, fehlende und deaktivierte Vorschauen, fehlende Originale, erlaubte Original- und Alternativdownloads, eine eigene Vorlage, JPEG sowie die bestehende Audio- und Videowiedergabe. Chromium und Firefox prüften gerenderte Dateikarten, den Tastaturzugang zu verfügbaren Downloads und die JPEG-Anzeige bei 320, 390 und 1440 Pixeln. Nachweise unter `.local/evidence/media-detail-fallback-*`.
+
 - Freigabehindernisse und angehaltene Stapel · PHP 8.4.28, 8.5.13 und 8.6.0 prüften fehlende Alben und Dateien, freigabefähige Einträge und einen erzwungenen Schreibfehler mit vorher bestätigten und danach übersprungenen Entscheidungen. Dieselben Tests prüften die öffentliche Upload-Bestätigung und den Galerieaufruf nach der Freigabe. Chromium und Firefox prüften das native Auswahlmenü, den Aufbau und den Textkontrast in gerenderten Testansichten bei 320, 390 und 1440 Pixeln. Lesefehler einzelner Einträge und beim Laden der Warteschlange wurden im Quellcode überprüft. Nachweise unter `.local/evidence/review-readiness-*`.
 
 - Galerieverfügbarkeit in der ACP-Bildbearbeitung · PHP 8.4.28, 8.5.13 und 8.6.0 prüften veröffentlichte und ausgeblendete Bilder, Einträge ohne Album, eine abgelehnte Änderung der Sichtbarkeit und die Galeriedetailseite nach einer gespeicherten Änderung. Chromium und Firefox öffneten die gespeicherte Galerieseite aus dem Editor und behielten den Entwurf bei Breiten von 320 bis 1440 Pixeln. Bei 320 Pixeln wurden die nativen Bedienelemente ohne JavaScript geprüft. Nachweise unter `.local/evidence/image-gallery-target-*`.

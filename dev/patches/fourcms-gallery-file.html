@@ -8,6 +8,8 @@
   <div class="fourcms-file-caption">
     {if fourcms_file_format}<span class="fourcms-file-format">{fourcms_file_format}</span>{endif fourcms_file_format}
     <h2>{fourcms_file_title}</h2>
-    <p>{fourcms_file_message}</p>
+    {if fourcms_file_message}<p>{fourcms_file_message}</p>{endif fourcms_file_message}
+    {if allow_download}<p>{fourcms_file_download}</p>{endif allow_download}
+    {ifnot allow_download}<p>{fourcms_file_no_download}</p>{endifnot allow_download}
   </div>
 </div>

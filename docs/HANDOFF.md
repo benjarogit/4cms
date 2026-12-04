@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Media without an installed preview
+
+The modern media view resolves the installed template before parsing it. It keeps installed custom renderers and tries JPG for JPEG if a separate JPEG renderer is absent. If no renderer can be used, detail pages use the common file card, and album and spotlight calls use the existing thumbnail renderer. The card distinguishes file resolution from preview policy and shows the registered `allow_download` state. The file card itself only loads local thumbnail artwork. It neither contacts the original nor relaxes the download check. Evidence under `.local/evidence/media-detail-fallback-*`.
+
 Upload review blockers and stopped batches
 
 The queue joins the assigned album and shares the staged source classification used by approval. An omitted preview is allowed. A URL reference is checked for its supported form without fetching it. The hints describe known blockers before approval. The existing permission, file and database checks still determine the operation’s result. If it cannot be confirmed, the batch adds a separate skipped result for each remaining approval or rejection without attempting another write. The queue reads the receipt after loading its results, so a failed load keeps it available. The public upload receipt remains private, and successful approvals still offer a link when the gallery detail is accessible. Evidence under `.local/evidence/review-readiness-*`.

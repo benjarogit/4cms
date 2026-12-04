@@ -2188,7 +2188,7 @@ def check_media_file_views(request, query, site):
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_download) "
           "VALUES (1892,'File collection','',0,0,9);")
     previous_types = query("SELECT HEX(setting_value) FROM fixture_settings WHERE setting_name='allowed_mediatypes';")
-    query("UPDATE fixture_settings SET setting_value=CONCAT(setting_value,',ppt') WHERE setting_name='allowed_mediatypes';")
+    query("UPDATE fixture_settings SET setting_value=CONCAT(setting_value,',ppt,bin,jpeg') WHERE setting_name='allowed_mediatypes';")
     archive = BytesIO()
     with zipfile.ZipFile(archive, "w") as bundle:
         bundle.writestr(zipfile.ZipInfo("Readme.txt"), "A synthetic 4cms file fixture.\n")
@@ -2207,7 +2207,10 @@ def check_media_file_views(request, query, site):
         pdf.extend(f"{offset:010d} 00000 n \n".encode())
     pdf.extend(f"trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode())
     (directory / "sample.pdf").write_bytes(pdf)
-    shutil.copyfile(Path(__file__).parent / "demo-gallery/playback/wide.jpg", previews / "File cover.jpg")
+    sample_jpeg = Path(__file__).parent / "demo-gallery/playback/wide.jpg"
+    shutil.copyfile(sample_jpeg, previews / "File cover.jpg")
+    shutil.copyfile(sample_jpeg, directory / "sample.jpeg")
+    (directory / "sample.bin").write_bytes(b"Placeholder for a download-only fixture.\n")
     cases = (
         ("sample.pdf", "PDF", "deutsch", "Dokument", "File cover.jpg"),
         ("sample.zip", "ZIP", "english", "Archive", ""),
@@ -2216,7 +2219,8 @@ def check_media_file_views(request, query, site):
         ("sample.ra", "RA", "english", "Legacy media format", ""),
         ("sample.rm", "RM", "english", "Legacy media format", ""),
         ("sample.swf", "SWF", "english", "Legacy media format", ""),
-        ("missing.pdf", "", "english", "Preview unavailable", ""),
+        ("missing.pdf", "PDF", "english", "Preview unavailable", ""),
+        ("sample.bin", "BIN", "english", "Preview unavailable", ""),
     )
     try:
         for index, (filename, extension, language, title, thumbnail) in enumerate(cases, 1892):
@@ -2230,17 +2234,53 @@ def check_media_file_views(request, query, site):
                     and '<embed ' not in body and '<object ' not in body and '<iframe ' not in body
                     and f"/1892/{filename}" not in body and 'href="./download.php' not in body,
                     f"The {extension or 'missing'} file view loaded the original or lost its presentation.")
-            if extension:
-                require(f'<span class="fourcms-file-format">{extension}</span>' in body, "The file format was lost.")
-            else:
-                require('class="fourcms-file-format"' not in body and "The media file could not be loaded." in body,
+            require(f'<span class="fourcms-file-format">{extension}</span>' in body, "The file format was lost.")
+            if filename == "missing.pdf":
+                require("The media file could not be loaded." in body and "This file is unavailable for download." in body,
                         "A missing file was shown as an available attachment.")
+            if filename == "sample.bin":
+                require("No preview is configured for this format." in body
+                        and "This file is unavailable for download." in body,
+                        "An available file without a renderer did not explain both states.")
             if thumbnail:
                 require('src="./data/thumbnails/1892/File%20cover.jpg"' in body, "The local file preview was missing.")
+        query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1891,'No renderer album','');"
+              " UPDATE fixture_images SET cat_id=1891 WHERE image_id=1900;")
+        (site / "data/media/1891").mkdir()
+        shutil.copyfile(directory / "sample.bin", site / "data/media/1891/sample.bin")
+        try:
+            status, album, _ = request("/categories.php?cat_id=1891", jar="/tmp/file-view.cookies")
+            require(status == 200 and 'details.php?image_id=1900' in album
+                    and 'class="fourcms-media-placeholder"' in album and "Template Error" not in album,
+                    "A file without a renderer interrupted the album or its preview.")
+        finally:
+            query("UPDATE fixture_images SET cat_id=1892 WHERE image_id=1900;"
+                  " DELETE FROM fixture_categories WHERE cat_id=1891;")
+            shutil.rmtree(site / "data/media/1891")
+        query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+              "image_media_file,image_thumb_file) VALUES (1901,1892,'JPEG sample','','',1,'sample.jpeg','');")
+        status, jpeg, _ = request("/details.php?image_id=1901", jar="/tmp/file-view.cookies")
+        require(status == 200 and 'src="./data/media/1892/sample.jpeg"' in jpeg and 'fourcms-file-stage' not in jpeg,
+                "The JPEG alias did not use the installed still-image renderer.")
+        custom = site / "templates/default_960px/media/bin.html"
+        try:
+            custom.write_text('<p class="fixture-custom-preview">Fixture template</p>')
+            status, configured, _ = request("/details.php?image_id=1900", jar="/tmp/file-view.cookies")
+            require(status == 200 and "Fixture template" in configured and "No preview is configured" not in configured,
+                    "The fallback overrode an installed media template.")
+        finally:
+            custom.unlink(missing_ok=True)
         query("UPDATE fixture_categories SET auth_download=0 WHERE cat_id=1892;")
         status, body, _ = request("/details.php?image_id=1893&l=english", jar="/tmp/file-download.cookies")
         require(status == 200 and "You can download this file." in body
                 and body.count('href="./download.php?image_id=1893') == 1, "The archive lost its allowed download.")
+        status, file_only, _ = request("/details.php?image_id=1900&l=deutsch", jar="/tmp/file-download.cookies")
+        require(status == 200 and "Für dieses Format ist keine Vorschau eingerichtet." in file_only
+                and 'href="./download.php?image_id=1900' in file_only,
+                "An authorized download disappeared because the original had no preview renderer.")
+        status, original, _ = request("/download.php?image_id=1900", jar="/tmp/file-download.cookies", binary=True)
+        require(status == 200 and original == (directory / "sample.bin").read_bytes(),
+                "The downloadable file without a renderer did not deliver the original bytes.")
         status, content, disposition = request("/download.php?image_id=1893", jar="/tmp/file-download.cookies",
                                                binary=True, header="content-disposition")
         require(status == 200 and content == archive.getvalue() and "sample.zip" in disposition,
@@ -2285,14 +2325,16 @@ def check_media_file_views(request, query, site):
                 "A missing file without an alternative still offered a download.")
         query("UPDATE fixture_images SET image_download_url='./data/media/1892/sample.zip' WHERE image_id=1899;")
         status, alternate, _ = request("/details.php?image_id=1899&l=english", jar="/tmp/file-download.cookies")
-        require(status == 200 and "Preview unavailable" in alternate and 'href="./download.php?image_id=1899' in alternate,
+        require(status == 200 and "Preview unavailable" in alternate and "You can download this file." in alternate
+                and 'href="./download.php?image_id=1899' in alternate,
                 "The missing preview suppressed the configured alternate download.")
         status, content, _ = request("/download.php?image_id=1899", jar="/tmp/file-download.cookies", binary=True)
         require(status == 200 and content == archive.getvalue(), "The configured alternate file was not delivered.")
         query("UPDATE fixture_settings SET setting_value=TRIM(BOTH ',' FROM "
               "REPLACE(CONCAT(',',setting_value,','),',zip,',',')) WHERE setting_name='allowed_mediatypes';")
         status, blocked_preview, _ = request("/details.php?image_id=1893&l=english", jar="/tmp/file-download.cookies")
-        require(status == 200 and "Preview unavailable" in blocked_preview and 'href="./download.php?image_id=1893' in blocked_preview,
+        require(status == 200 and "Preview is disabled for this format." in blocked_preview
+                and 'href="./download.php?image_id=1893' in blocked_preview,
                 "Changing the preview format policy suppressed an existing file's download.")
         status, content, _ = request("/download.php?image_id=1893", jar="/tmp/file-download.cookies", binary=True)
         require(status == 200 and content == archive.getvalue(), "The existing archive was lost after a preview policy change.")

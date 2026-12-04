@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep media pages usable without a preview template
+
+The modern gallery shows a file card when a detail has no usable preview. It shows a format label when available and distinguishes a missing original, a disabled preview format and a format without a renderer. The file card describes download availability using the same decision as the download action. Albums and other previews use their thumbnail or a local symbol when the renderer is missing. An installed custom renderer takes precedence, and JPEG uses the JPG renderer if it has no separate template. Update the shared renderer, gallery context and file templates together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show approval blockers and skipped decisions in the upload queue
 
 The queue explains missing albums and missing or unsupported staged originals and previews beside the affected entry. It disables approval for those entries and still offers editing, rejection and leaving them pending. The server checks availability again before storing changes. If an uncertain result stops a batch, the receipt lists each remaining decision by ID as skipped. Previously confirmed decisions retain their own result. Update the queue, review helper and queue styles together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
