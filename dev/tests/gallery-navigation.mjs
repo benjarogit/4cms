@@ -69,7 +69,15 @@ try {
         const category = albums.querySelector('summary');
         const search = document.querySelector('.fourcms-gallery-header-search summary');
         const links = menu.querySelector('nav');
-        const tree = albums.querySelector('ul');
+        const tree = albums.querySelector('.fourcms-gallery-category-tree');
+        const filter = albums.querySelector('.fourcms-album-filter');
+        const query = filter.querySelector('input');
+        const matches = filter.querySelector('ul');
+        const findAlbum = value => {
+            query.focus();
+            query.value = value;
+            query.dispatchEvent(new Event('input', { bubbles: true }));
+        };
         const originalRows = [...tree.children];
         const bounds = node => node.getBoundingClientRect();
     `);
@@ -132,6 +140,22 @@ try {
     for (const width of [320, 390, 959, 960, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 600, deviceScaleFactor: 1, mobile: false });
         await expect("menu.open === (innerWidth >= 960)");
+        await evaluate("if (!menu.open) toggle.click(); category.click()");
+        await expect("albums.open && !filter.hidden");
+        await evaluate("findAlbum('PASSSTRASSEN stadt')");
+        await expect(`matches.childElementCount === 1 && !bounds(tree).width
+            && matches.querySelector('small').textContent === 'Stadt und Wege › Fernwege'
+            && matches.querySelector('a').href === [...tree.querySelectorAll('a')].find(a => a.textContent === 'Passstraßen').href`);
+        await page("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+        await page("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+        await expect("document.activeElement === matches.querySelector('a')");
+        await escape();
+        await expect("albums.open && document.activeElement === query && !query.value && bounds(tree).width > 0");
+        await evaluate("findAlbum('Interne Auswahl')");
+        await expect("matches.hidden && filter.querySelector('[role=status]').textContent === 'Keine passende Kategorie gefunden.'");
+        await evaluate("findAlbum('bogen')");
+        await expect("matches.querySelector('small')?.textContent === 'Architektur'");
+        await evaluate("filter.querySelector('button').click(); category.click(); if (innerWidth < 960) toggle.click()");
         if (width < 960) {
             await expect("Math.abs(bounds(toggle).top - bounds(search).top) < 2");
             await evaluate("toggle.click(); category.focus(); category.click()");
@@ -337,6 +361,29 @@ try {
     await expect(scheme + " === 'dark'");
     console.log("A regular gallery visit restores the saved palette for standalone pages");
 
+    // Give two leaves the same name in this disposable document before enhancement.
+    await page("Page.enable");
+    const fixture = await page("Page.addScriptToEvaluateOnNewDocument", { source: `
+        document.addEventListener('DOMContentLoaded', () => {
+            for (const a of document.querySelectorAll('.fourcms-gallery-category-tree a')) {
+                if (['Nahverkehr', 'Passstraßen'].includes(a.textContent)) a.textContent = 'Studien';
+            }
+        }, { once: true });
+    ` });
+    await page("Page.navigate", { url: home });
+    await expect("document.querySelector('.fourcms-album-filter')?.hidden === false");
+    await page("Page.removeScriptToEvaluateOnNewDocument", { identifier: fixture.identifier });
+    await expect(`(() => {
+        const filter = document.querySelector('.fourcms-album-filter');
+        const input = filter.querySelector('input');
+        input.value = 'Studien';
+        input.dispatchEvent(new Event('input'));
+        const links = [...filter.querySelectorAll('a')];
+        return links.length === 2 && links[0].href !== links[1].href
+            && links.map(a => a.querySelector('small').textContent).join('|') === 'Stadt und Wege|Stadt und Wege › Fernwege';
+    })()`);
+    console.log("Identically named albums retain distinct paths and destinations");
+
     await page("Network.enable");
     await page("Network.setBlockedURLs", { urls: ["*fourcms-gallery.js*"] });
     await page("Page.navigate", { url: home });
@@ -345,7 +392,8 @@ try {
         await prefer(os);
         await expect(scheme + " === " + JSON.stringify(os));
     }
-    console.log("Gallery follows system changes without its script");
+    await expect("document.querySelector('.fourcms-album-filter').hidden && document.querySelector('.fourcms-gallery-category-tree a')");
+    console.log("Gallery follows system changes and retains category links without its script");
 
     // The chart must work with just the server markup. Exercise sparse albums
     // by trimming this disposable document, leaving the demo database intact.

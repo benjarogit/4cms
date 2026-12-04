@@ -158,6 +158,15 @@ $site_template->register_vars(fourcmsGalleryCategoryNavigation(
 ));
 unset($galleryOpenAlbum, $galleryCurrentAlbum);
 
+$site_template->register_vars(array_combine(
+    ['fourcms_album_filter', 'fourcms_album_clear', 'fourcms_album_matches', 'fourcms_album_empty'],
+    match ($config['language_dir'] ?? '') {
+        'deutsch' => ['Kategorien durchsuchen', 'Filter löschen', 'Treffer', 'Keine passende Kategorie gefunden.'],
+        'spanish' => ['Buscar categorías', 'Borrar filtro', 'Resultados', 'No se encontraron categorías.'],
+        default => ['Find categories', 'Clear filter', 'Matches', 'No matching categories.'],
+    },
+));
+
 function fourcmsGalleryDetailLabels(string $language): array
 {
     $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download', 'zip'];

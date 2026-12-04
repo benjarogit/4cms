@@ -400,6 +400,7 @@ html.dark .fourcms-gallery {
 }
 
 .fourcms-gallery-category-tree,
+.fourcms-album-filter ul,
 .fourcms-gallery-category-tree ul {
     margin: 0;
     padding: 0;
@@ -410,6 +411,56 @@ html.dark .fourcms-gallery {
     margin-inline-start: .5rem;
     padding-inline-start: .5rem;
     border-inline-start: 1px solid var(--gallery-rule);
+}
+
+.fourcms-album-filter label,
+.fourcms-album-filter [role="status"]:not(:empty) {
+    display: block;
+    padding: .375rem .5rem;
+    font-size: .875rem;
+}
+
+.fourcms-album-filter > div {
+    position: relative;
+    margin: 0 .25rem .5rem;
+}
+
+.fourcms-album-filter input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .5rem 3rem .5rem .75rem;
+    border: 1px solid var(--gallery-input-rule);
+    border-radius: .5rem;
+    background: var(--gallery-paper);
+    color: var(--gallery-ink);
+    font-size: 1rem;
+}
+
+.fourcms-album-filter button {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 2.75rem;
+    border: 0;
+    background: transparent;
+    font-size: 1.5rem;
+    color: var(--gallery-link);
+    cursor: pointer;
+}
+
+.fourcms-album-filter button:hover {
+    background: var(--gallery-mat);
+}
+
+.fourcms-album-filter li a {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-album-filter small {
+    color: var(--gallery-muted);
+    font-weight: 400;
 }
 
 .fourcms-gallery-category-tree a {
@@ -1242,7 +1293,8 @@ html.dark .fourcms-gallery {
         padding: .75rem;
     }
 
-    .fourcms-gallery-category-tree:has(> li:nth-child(7)) {
+    .fourcms-gallery-category-panel:has(.fourcms-gallery-category-tree > li:nth-child(7)) .fourcms-album-filter ul:not([hidden]),
+    .fourcms-gallery-category-tree:not([hidden]):has(> li:nth-child(7)) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;

@@ -984,6 +984,11 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(status == 200 and "Restricted studies" in restricted and "Restricted fixture image" not in restricted
             and 'id="fourcms-gallery-random"' not in restricted and 'id="fourcms-gallery-popular"' not in restricted,
             "The gallery exposed a restricted image when it was the only spotlight and ranking candidate.")
+    category_header = restricted.split('<header', 1)[1].split('</header>', 1)[0]
+    require('class="fourcms-album-filter" hidden' in category_header and 'Find categories' in category_header
+            and 'Outer bay' in category_header and 'Hidden inlet' not in category_header
+            and 'Behind closed inlet' not in category_header,
+            "Category filtering needs the visible tree only and must stay hidden without scripts.")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
           "image_media_file,image_thumb_file,image_date,image_allow_comments,image_comments) VALUES "
           "(1811,1811,'Harbour & light','Synthetic gallery fixture','coastal',1,'harbour.png','harbour.png',1700000010,1,1),"
@@ -1083,7 +1088,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and account_panel and 'name="user_name"' in account_panel[0] and 'name="user_password"' in account_panel[0]
             and 'name="jumpbox"' in category_body,
             "The category lost the album-first order, image controls or supplementary navigation.")
-    page_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', category, re.DOTALL)
+    page_menu = re.search(r'<ul class="fourcms-gallery-category-tree">.*?</ul>\s*</div>', category, re.DOTALL)
     require(page_menu and all(label in page_menu[0] for label in ('Coastal studies', 'Empty inlet', 'Outer bay'))
             and all(label not in page_menu[0] for label in ('Hidden inlet', 'Behind closed inlet'))
             and re.search(r'cat_id=1811[^"]*" aria-current="page"', page_menu[0]),
@@ -1093,7 +1098,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and directory.count('aria-current="page"') == 1,
             "The footer lost its direct children or current root.")
     _, nested_page, _ = request("/categories.php?cat_id=1818&l=spanish", jar=category_jar)
-    nested_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', nested_page, re.DOTALL)
+    nested_menu = re.search(r'<ul class="fourcms-gallery-category-tree">.*?</ul>\s*</div>', nested_page, re.DOTALL)
     require(nested_menu and nested_menu[0].count('class="fourcms-gallery-category-branch" open') == 2
             and re.search(r'cat_id=1818[^"]*l=spanish[^"]*" aria-current="page">Outer bay', nested_menu[0])
             and 'Abrir álbum' in nested_menu[0],
@@ -1107,7 +1112,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(status == 200 and 'class="fourcms-category-upload"' in admin_category
             and 'member.php?action=uploadform&amp;cat_id=1811' in admin_category,
             "The category page lost its authorized upload action.")
-    admin_menu = re.search(r'<div class="fourcms-gallery-category-panel">.*?</div>', admin_category, re.DOTALL)
+    admin_menu = re.search(r'<ul class="fourcms-gallery-category-tree">.*?</ul>\s*</div>', admin_category, re.DOTALL)
     require(admin_menu and 'Behind closed inlet' in admin_menu[0],
             "The administrator did not see the restricted branch in the header category tree.")
     status, empty_category, _ = request("/categories.php?cat_id=1814", jar=category_jar)

@@ -9,6 +9,78 @@
     let transient = false;
     let selector;
 
+    function enableAlbumFilter(panel) {
+        const filter = panel?.querySelector(".fourcms-album-filter");
+        const tree = panel?.querySelector(".fourcms-gallery-category-tree");
+        if (!filter || !tree || tree.querySelectorAll("a").length < 2) return;
+        const input = filter.querySelector("input");
+        const clear = filter.querySelector("button");
+        const status = filter.querySelector('[role="status"]');
+        const results = filter.querySelector("ul");
+        const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss");
+
+        // Use only links already visible to this visitor. A branch's first link
+        // opens the branch itself and gets its name from the enclosing summary.
+        const entries = Array.from(tree.querySelectorAll("a"), link => {
+            const path = [];
+            let branch = link.closest("details.fourcms-gallery-category-branch");
+            if (branch?.querySelector("a") !== link) path.push(link.textContent.trim());
+            while (branch) {
+                path.unshift(branch.querySelector("summary").textContent.trim());
+                branch = branch.parentElement.closest("details.fourcms-gallery-category-branch");
+            }
+            const key = fold(path.join(" "));
+            const name = path.pop();
+            return { link, key, name, parent: path.join(" › ") };
+        });
+
+        function update() {
+            const query = fold(input.value.trim());
+            clear.hidden = !input.value;
+            tree.hidden = Boolean(query);
+            results.replaceChildren();
+            if (query) {
+                const terms = query.split(/\s+/);
+                for (const entry of entries) {
+                    if (!terms.every(term => entry.key.includes(term))) continue;
+                    const row = document.createElement("li");
+                    const link = entry.link.cloneNode(false);
+                    link.removeAttribute("aria-label");
+                    link.textContent = entry.name;
+                    if (entry.parent) {
+                        const trail = document.createElement("small");
+                        trail.textContent = entry.parent;
+                        link.append(trail);
+                    }
+                    row.append(link);
+                    results.append(row);
+                }
+            }
+            const count = results.childElementCount;
+            results.hidden = !count;
+            status.textContent = !query ? "" : count ? status.dataset.count + " · " + count : status.dataset.empty;
+        }
+        function reset() {
+            input.value = "";
+            update();
+            input.focus();
+        }
+        input.addEventListener("input", update);
+        clear.addEventListener("click", reset);
+        panel.addEventListener("keydown", event => {
+            if (event.isComposing) return;
+            if (event.key === "Escape" && input.value) {
+                event.preventDefault();
+                reset();
+            } else if (event.key === "Enter" && event.target === input) {
+                event.preventDefault();
+                results.querySelector("a")?.focus();
+            }
+        });
+        update();
+        filter.hidden = false;
+    }
+
     function read(storage, key) {
         try {
             const value = window[storage].getItem(key);
@@ -227,7 +299,7 @@
             };
             menu.dataset.enhanced = "";
             menu.addEventListener("keydown", event => {
-                if (mobile.matches && menu.open && event.key === "Escape" && !event.defaultPrevented) {
+                if (mobile.matches && menu.open && event.key === "Escape" && !event.defaultPrevented && !event.isComposing) {
                     event.preventDefault();
                     menu.open = false;
                     toggle.focus();
@@ -241,6 +313,7 @@
             mobile.addEventListener("change", adapt);
             adapt();
         }
+        enableAlbumFilter(document.querySelector(".fourcms-gallery-category-panel"));
         const disclosures = [...document.querySelectorAll(".fourcms-gallery-header-search, .fourcms-gallery-category-nav")];
         for (const disclosure of disclosures) {
             const toggle = disclosure.querySelector("summary");
@@ -253,7 +326,7 @@
                 if (document.activeElement === toggle) input?.focus();
             });
             disclosure.addEventListener("keydown", event => {
-                if (event.key === "Escape" && disclosure.open) {
+                if (event.key === "Escape" && disclosure.open && !event.defaultPrevented && !event.isComposing) {
                     event.preventDefault();
                     disclosure.open = false;
                     toggle.focus();

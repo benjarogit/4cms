@@ -62,6 +62,15 @@
           <details class="fourcms-gallery-category-nav">
             <summary>{lang_categories}</summary>
             <div class="fourcms-gallery-category-panel">
+              <div class="fourcms-album-filter" hidden>
+                <label for="fourcms-album-query">{fourcms_album_filter}</label>
+                <div>
+                  <input id="fourcms-album-query" type="text" autocomplete="off" enterkeyhint="go">
+                  <button type="button" aria-label="{fourcms_album_clear}" title="{fourcms_album_clear}" hidden>×</button>
+                </div>
+                <span role="status" data-count="{fourcms_album_matches}" data-empty="{fourcms_album_empty}"></span>
+                <ul hidden></ul>
+              </div>
               {fourcms_gallery_category_navigation}
             </div>
           </details>
