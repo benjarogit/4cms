@@ -1,9 +1,10 @@
 {
   "path": "admin/fourcms-image-queue.php",
-  "after": "5063192768bb089e0270a76bc162976cc35423f4a3ced95046a18f4333544e64",
+  "after": "490bbd2f148f00fba86420a266fc4c8719031a13b57a4b6db11ea15424febbb9",
   "source": "fourcms-image-queue.php",
   "replaceInputs": [
-    "08a16d0256409edd9d21c7d05ada83b1e781c0775c288939e3e027d416978246"
+    "08a16d0256409edd9d21c7d05ada83b1e781c0775c288939e3e027d416978246",
+    "5063192768bb089e0270a76bc162976cc35423f4a3ced95046a18f4333544e64"
   ],
   "createIfMissing": true
 }

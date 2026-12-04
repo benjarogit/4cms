@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Upload und Freigabe
+
+Die Upload-Bestätigung bleibt auf die einreichende Sitzung beschränkt und erklärt die Prüfung und die Sichtbarkeitsbedingungen. Die Freigabe übergibt die neu vergebene ID erst an das Ergebnis, wenn der offene Eintrag entfernt wurde. Das ACP kann auch frühere Meldungen ohne Veröffentlichungs-ID anzeigen. Vor dem Ausgeben der Links lädt es die aktiven veröffentlichten Datensätze gemeinsam und prüft dieselben Kategorie- und Bildrechte wie die Galerie. Schlägt diese zusätzliche Abfrage fehl, zeigt das ACP die gespeicherte Entscheidung weiterhin an. Die vorhandene Veröffentlichungs- und Wiederherstellungslogik bestimmt weiterhin das jeweilige Ergebnis. Nachweise stehen in `.local/evidence/upload-to-gallery-*`.
+
 Rückkehr zur Kommentarsuche
 
 Gefilterte Trefferseiten halten die geprüften Kriterien und die Seite in der Administratorsitzung. Aktionslinks und Formulare führen einen kurzen Verweis darauf mit. Das gilt für die Löschvorschau einzelner und mehrerer Kommentare, Eingabefehler, abgebrochene Formulare und erfolgreiche Änderungen. Bei der Rückkehr zur Suche erscheint die jüngste Erfolgsmeldung für deren Filter und Seite einmal. Das gilt auch, wenn die Seitennummer nach dem Löschen zurückgesetzt werden muss. Die zwölf zuletzt erzeugten Suchkontexte bleiben innerhalb der Sitzung verfügbar. Ein fehlender oder abgelaufener Verweis führt zu den allgemeinen Ergebnissen. Bei Moderationslinks aus der Galerie bleibt die allgemeine Übersicht der Rückweg. Der Suchkontext steuert nur die Navigation. Nachweise stehen in `.local/evidence/comment-list-return-*`.

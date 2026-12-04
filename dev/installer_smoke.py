@@ -708,9 +708,34 @@ def check_public_upload(request, query, site, password, read_only):
         status, queued = submit_upload(fields)
         require(status == 200 and "Submitted for review" in queued and "View image" not in queued
                 and "https://fixture.invalid/queued.png" not in queued
+                and "If approved, it follows the category" in queued
                 and query("SELECT image_media_file FROM fixture_images_temp WHERE cat_id=1832;") == fields["remote_media_file"]
                 and query("SELECT image_keywords FROM fixture_images_temp WHERE cat_id=1832;") == "blue hour,light",
                 "The moderated upload did not produce the private queue receipt.")
+        pending_id = query("SELECT image_id FROM fixture_images_temp WHERE cat_id=1832;")
+        require(pending_id and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id=1832;") == "0",
+                "The submission was available in the gallery before review.")
+        review = "/admin/validateimages.php?cat_id=1832"
+        status, review_form, _ = request(review)
+        require(status == 200 and f'name="image_list[{pending_id}]"' in review_form,
+                "The gallery submission was missing from its ACP queue.")
+        status, _, location = request(review, {"action": "saveimages",
+            "__csrf": FormValue("__csrf", review_form).value, f"image_list[{pending_id}]": "1"}, header="location")
+        destination = urlsplit(location)
+        require(status == 302 and destination.path == "/admin/validateimages.php",
+                "Approval did not return to the ACP queue.")
+        result_route = destination.path + "?" + destination.query
+        status, decision, _ = request(result_route)
+        published_id = query("SELECT image_id FROM fixture_images WHERE cat_id=1832 AND user_id=1839;")
+        link = re.search(r'<a class="alert-link" href="([^"]+)"', decision)
+        require(status == 200 and published_id and published_id != pending_id and link and "Image approved." in decision
+                and urljoin(result_route, html.unescape(link[1])) == "/details.php?image_id=" + published_id
+                and query("SELECT COUNT(*) FROM fixture_images_temp WHERE cat_id=1832;") == "0",
+                "The ACP approval did not link the actual published record.")
+        status, visible, _ = request("/details.php?image_id=" + published_id, jar=jar)
+        require(status == 200 and "Fixture queued image" in visible and "uploadfixture" in visible
+                and 'class="alert-link"' not in request(result_route)[1],
+                "The approved upload was unavailable to its author or its notice repeated.")
         if read_only:
             return
 
@@ -768,8 +793,8 @@ def check_public_upload(request, query, site, password, read_only):
                 "The uploaded description was interpreted as markup.")
         print("Public local upload preserved colliding media, compensated errors and published indexed media.")
     finally:
-        query("DELETE w FROM fixture_wordmatch w JOIN fixture_images i USING (image_id) WHERE i.cat_id=1834;"
-              " DELETE FROM fixture_images WHERE cat_id=1834; DELETE FROM fixture_images_temp WHERE cat_id=1832;"
+        query("DELETE w FROM fixture_wordmatch w JOIN fixture_images i USING (image_id) WHERE i.cat_id IN (1832,1834);"
+              " DELETE FROM fixture_images WHERE cat_id IN (1832,1834); DELETE FROM fixture_images_temp WHERE cat_id=1832;"
               " DELETE FROM fixture_categories WHERE cat_id BETWEEN 1831 AND 1834; DELETE FROM fixture_users WHERE user_id=1839;")
         if not read_only:
             for path in (pending, original, invalid):
@@ -2361,7 +2386,8 @@ def check_image_review(request, query, site, read_only):
             (715, 9, 'Queue remote', '', '', 1, 1000000004, 'https://fixture.invalid/photo.png', ''),
             (716, 9, 'Queue shared', '', '', 1, 1000000005, 'shared.png', ''),
             (717, 9, 'Queue collision', '', '', 1, 1000000006, 'collision.png', ''),
-            (718, 9, 'Queue compensate', '', '', 1, 1000000007, 'compensate.png', '');
+            (718, 9, 'Queue compensate', '', '', 1, 1000000007, 'compensate.png', ''),
+            (719, 9, 'Queue inactive', '', '', 1, 1000000008, 'https://fixture.invalid/inactive.png', '');
     """)
 
     status, page, _ = request(queue + "?cat_id=9&orderby=i.image_name&direction=DESC&limitnumber=2")
@@ -2393,10 +2419,21 @@ def check_image_review(request, query, site, read_only):
 
     require("No decisions applied." in apply({713: "2"}), "Keeping an image pending changed its review state.")
     require("is no longer available" in apply({999: "1"}), "The queue did not handle a stale selection.")
-    require("image remains pending" in apply({714: "1"}), "A missing original was not reported.")
+    missing = apply({714: "1"})
+    require("image remains pending" in missing and 'class="alert-link"' not in missing,
+            "A missing original was not reported or received a publication link.")
     require("Image approved." in apply({715: "1"}) and
             query("SELECT image_media_file FROM fixture_images WHERE image_name = 'Queue remote';")
             == "https://fixture.invalid/photo.png", "A remote reference was not preserved.")
+    query("CREATE TRIGGER review_inactive_fixture BEFORE INSERT ON fixture_images FOR EACH ROW "
+          "SET NEW.image_active=IF(NEW.image_name='Queue inactive',0,NEW.image_active);")
+    try:
+        inactive = apply({719: "1"})
+        require("Image approved." in inactive and 'class="alert-link"' not in inactive
+                and query("SELECT image_active FROM fixture_images WHERE image_name='Queue inactive';") == "0",
+                "An inactive publication received a gallery link.")
+    finally:
+        query("DROP TRIGGER review_inactive_fixture;")
 
     editor = queue + "?action=editimage&image_id=711"
     status, image_form, _ = request(editor)
@@ -2470,7 +2507,8 @@ def check_image_review(request, query, site, read_only):
     print("ACP pending-image editor passed protected metadata changes, rejected thumbnails and compensated upload failure.")
 
     response = apply({711: "1", 712: "0", 716: "0"})
-    require("Image approved." in response and response.count("Image rejected.") == 2,
+    require("Image approved." in response and response.count("Image rejected.") == 2
+            and response.count('class="alert-link"') == 1,
             "Mixed review decisions did not report their separate outcomes.")
     require((gallery / "approve.png").read_bytes() == png and (thumbnails / "approve.png").read_bytes() == png
             and not (pending_media / "approve.png").exists() and not (pending_thumbs / "replacement.png").exists()
@@ -2511,7 +2549,9 @@ def check_image_review(request, query, site, read_only):
     query("DROP TRIGGER review_fixture;")
     query("CREATE TRIGGER review_index_fixture BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
           "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='review fixture';")
-    require("search index needs checking" in apply({718: "1"}) and (gallery / "compensate.png").is_file()
+    warning = apply({718: "1"})
+    require("search index needs checking" in warning and 'class="alert-link"' in warning
+            and (gallery / "compensate.png").is_file()
             and query("SELECT COUNT(*) FROM fixture_images WHERE image_name='Queue compensate';") == "1",
             "An index failure was hidden or rolled back a confirmed publication.")
     query("DROP TRIGGER review_index_fixture;")

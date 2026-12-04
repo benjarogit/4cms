@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery upload and approval
+
+The upload receipt remains private to the submitting session and describes the review and visibility conditions. The approval service passes the published row’s assigned ID to the review result only after the pending row has been removed. The ACP accepts older notices without a published ID. Before rendering links, it loads the active published rows together and applies the same category and image viewing permissions as the gallery. If that optional lookup fails, the ACP still shows the recorded decision. The existing publication and recovery logic still controls each outcome. Evidence is under `.local/evidence/upload-to-gallery-*`.
+
 Comment search return
 
 A filtered results page keeps its validated criteria and page in the administrator’s session. The action links and forms carry a short reference to that state. It applies to the single and bulk deletion preview, edit validation, cancelled forms and successful writes. Returning from moderation shows the last success notice for that filter and page once, including when pagination has to move back after deletion. The twelve most recently created result contexts remain available for the session. A missing or expired reference leads to the general results. The gallery’s moderation links retain their overview route. The search context influences navigation only. Evidence is under `.local/evidence/comment-list-return-*`.

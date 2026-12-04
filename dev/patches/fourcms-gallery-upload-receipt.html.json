@@ -1,5 +1,9 @@
 {
   "path": "templates/default_960px/fourcms_upload_receipt.html",
-  "after": "8ec50572915ab615ee07df548044be9a9090319811651fc995ebf1a3729ec5c6",
-  "source": "fourcms-gallery-upload-receipt.html"
+  "after": "ff948732e3398e94a5bdf8d52654f261efa5e7cd8120915a4b6891d072547558",
+  "source": "fourcms-gallery-upload-receipt.html",
+  "replaceInputs": [
+    "8ec50572915ab615ee07df548044be9a9090319811651fc995ebf1a3729ec5c6"
+  ],
+  "createIfMissing": true
 }

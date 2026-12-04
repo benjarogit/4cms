@@ -16,6 +16,7 @@ function fourcmsReviewLabels(): array
             'missing' => 'Eintrag nicht mehr verfügbar.', 'no_file' => 'Datei fehlt oder ist nicht verfügbar.',
             'empty' => 'Keine ausstehenden Bilder für diese Auswahl.', 'unchanged' => 'Keine Entscheidungen angewendet.',
             'approved' => 'Bild freigegeben.', 'rejected' => 'Bild abgelehnt.', 'updated' => 'Bild gespeichert.',
+            'view_published' => 'In der Galerie ansehen',
             'failed' => 'Änderung fehlgeschlagen. Der Eintrag bleibt in der Warteschlange.',
             'attention' => 'Änderung konnte nicht vollständig bestätigt werden. Bitte Datenbank und Dateien vor einem neuen Versuch prüfen.',
             'cleanup' => 'Entscheidung gespeichert. Die Dateibereinigung oder der Suchindex braucht eine Prüfung.',
@@ -30,6 +31,7 @@ function fourcmsReviewLabels(): array
             'missing' => 'El elemento ya no está disponible.', 'no_file' => 'Archivo ausente o no disponible.',
             'empty' => 'No hay imágenes pendientes para esta selección.', 'unchanged' => 'No se aplicaron decisiones.',
             'approved' => 'Imagen aprobada.', 'rejected' => 'Imagen rechazada.', 'updated' => 'Imagen guardada.',
+            'view_published' => 'Ver en la galería',
             'failed' => 'No se pudo guardar. La imagen sigue pendiente.',
             'attention' => 'No se pudo confirmar el cambio completo. Revisa la base de datos y los archivos antes de reintentar.',
             'cleanup' => 'Decisión guardada. Comprueba la limpieza de archivos o el índice de búsqueda.',
@@ -44,6 +46,7 @@ function fourcmsReviewLabels(): array
             'missing' => 'This item is no longer available.', 'no_file' => 'File missing or unavailable.',
             'empty' => 'No pending images match this selection.', 'unchanged' => 'No decisions applied.',
             'approved' => 'Image approved.', 'rejected' => 'Image rejected.', 'updated' => 'Image saved.',
+            'view_published' => 'View in gallery',
             'failed' => 'Could not save the change. The image remains pending.',
             'attention' => 'The change could not be fully confirmed. Check the database and files before retrying.',
             'cleanup' => 'Decision saved. File cleanup or the search index needs checking.',
@@ -253,14 +256,15 @@ function fourcmsReviewDropPending(int $id): bool
     return $connection->affected_rows === 1;
 }
 
-function fourcmsReviewApprove(array $row, array $files): string
+/** @return array{string, ?int} Status and confirmed published ID. */
+function fourcmsReviewApprove(array $row, array $files): array
 {
     global $site_db, $additional_image_fields, $search_match_fields;
     $id = (int) $row['image_id'];
     $category = (int) $row['cat_id'];
     $connection = $site_db->connection;
     if (!fourcmsReviewQuery('SELECT 1 FROM ' . CATEGORIES_TABLE . ' WHERE cat_id = ?', [$category])->fetch_row()) {
-        return 'failed';
+        return ['failed', null];
     }
 
     $fields = [
@@ -297,7 +301,7 @@ function fourcmsReviewApprove(array $row, array $files): string
             );
         }
     } catch (RuntimeException) {
-        return fourcmsReviewDiscard($created) ? 'failed' : 'attention';
+        return [fourcmsReviewDiscard($created) ? 'failed' : 'attention', null];
     }
 
     try {
@@ -308,7 +312,7 @@ function fourcmsReviewApprove(array $row, array $files): string
         );
         $published = $connection->insert_id;
         if ($connection->affected_rows !== 1 || $published <= 0) {
-            return 'attention';
+            return ['attention', null];
         }
     } catch (FourcmsReviewQueryError) {
         // MyISAM can retain writes even when a later part of the statement fails.
@@ -320,17 +324,17 @@ function fourcmsReviewApprove(array $row, array $files): string
                 [$category, $fields['image_media_file'], $fields['image_thumb_file']],
             )->fetch_row();
             if ($reference === null) {
-                return fourcmsReviewDiscard($created) ? 'failed' : 'attention';
+                return [fourcmsReviewDiscard($created) ? 'failed' : 'attention', null];
             }
         } catch (FourcmsReviewQueryError) {
             // An uncertain outcome needs operator reconciliation.
         }
-        return 'attention';
+        return ['attention', null];
     }
 
     try {
         if (!fourcmsReviewDropPending($id)) {
-            return 'attention';
+            return ['attention', null];
         }
     } catch (FourcmsReviewQueryError) {
         // Compensate only after confirming the source record still exists.
@@ -338,13 +342,13 @@ function fourcmsReviewApprove(array $row, array $files): string
             if (fourcmsReviewRow($id) !== null) {
                 fourcmsReviewQuery('DELETE FROM ' . IMAGES_TABLE . ' WHERE image_id = ?', [$published]);
                 if ($connection->affected_rows === 1) {
-                    return fourcmsReviewDiscard($created) ? 'failed' : 'attention';
+                    return [fourcmsReviewDiscard($created) ? 'failed' : 'attention', null];
                 }
             }
         } catch (FourcmsReviewQueryError) {
             // The source is intentionally retained when the outcome is uncertain.
         }
-        return 'attention';
+        return ['attention', null];
     }
 
     $clean = fourcmsReviewClean($files);
@@ -359,7 +363,7 @@ function fourcmsReviewApprove(array $row, array $files): string
     } finally {
         $driver->report_mode = $report;
     }
-    return $clean ? 'approved' : 'cleanup';
+    return [$clean ? 'approved' : 'cleanup', $published];
 }
 
 function fourcmsReviewApply(): array
@@ -387,9 +391,10 @@ function fourcmsReviewApply(): array
                 continue;
             }
             $files = fourcmsReviewFiles($row);
+            $publishedId = null;
             try {
                 if ($decision === '1') {
-                    $result = fourcmsReviewApprove($row, $files);
+                    [$result, $publishedId] = fourcmsReviewApprove($row, $files);
                 } elseif (!fourcmsReviewDropPending($id)) {
                     $result = 'missing';
                 } else {
@@ -398,7 +403,7 @@ function fourcmsReviewApply(): array
             } catch (FourcmsReviewQueryError) {
                 $result = 'attention';
             }
-            $messages[] = [$result, $row['image_name']];
+            $messages[] = [$result, $row['image_name'], $publishedId];
             if ($result === 'attention') {
                 break;
             }

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Upload approval and gallery detail · The HTTP fixture submits an upload as a member, approves its pending record in the ACP and follows the link for the separately assigned published ID. It checks inactive and rejected cases, and a confirmed publication with an indexing warning. Chromium and Firefox checked the rendered receipt and approval fragments at 320 to 1440 pixels in light and dark modes and followed the approval link by keyboard without scripts. Evidence in `.local/evidence/upload-to-gallery-*`.
+
 - Comment search return · Chromium and Firefox checked that two searches stay distinct in separate tabs and that keyboard cancellation from the editor and bulk deletion preview restores the corresponding filters. Checks span 320 to 1440 pixels, three languages, light and dark modes and the narrow view without scripts. The browser check also exercised an expired search reference. HTTP fixtures cover successful edits, validation failures, stale write protection, the last page after deletion and successful bulk deletion. Evidence in `.local/evidence/comment-list-return-*`.
 
 - Comment moderation links · Chromium and Firefox checked keyboard navigation from the ACP list to a specific gallery comment, through its moderation link to the edit form, and back to the same comment. The checks cover 320 to 1440 pixels, three languages, light and dark modes and the narrow view without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 exercised available, inactive and missing images, a hidden discussion, form validation and both ACP destinations. Both previous modules upgrade to the current checksums, and an unknown local file is preserved. Evidence in `.local/evidence/moderation-link-*`.

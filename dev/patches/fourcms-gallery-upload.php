@@ -20,7 +20,7 @@ function fourcmsGalleryUploadLabels(): array
     global $config, $lang;
     $keys = ['file_label', 'url_label', 'source_help', 'retry_files', 'metadata_label', 'optional',
         'keywords_hint', 'no_categories', 'invalid_url', 'too_large', 'pending', 'published', 'saved',
-        'view_image', 'again', 'category_unavailable', 'collision', 'too_long', 'uncertain'];
+        'view_image', 'again', 'category_unavailable', 'collision', 'too_long', 'uncertain', 'review_help'];
     $labels = match ($config['language_dir']) {
         'deutsch' => ['Datei auswählen', 'Medien-URL', 'Wähle eine lokale Datei oder gib eine HTTP(S)-Adresse ein.',
             'Wähle lokale Dateien nach einem Fehler erneut aus.', 'Bilddaten', 'optional', 'Trenne Stichwörter durch Kommas.',
@@ -29,7 +29,8 @@ function fourcmsGalleryUploadLabels(): array
             'Bild gespeichert', 'Bild ansehen', 'Weiteres Bild hochladen',
             'Die Kategorie ist nicht mehr verfügbar. Wähle eine andere Kategorie oder versuche es erneut.',
             'Eine Datei mit diesem Namen ist bereits vorhanden.', 'Bildname, Beschreibung, Stichwörter oder Adresse sind zu lang.',
-            'Der Server konnte den Upload nicht bestätigen. Prüfe zuerst die Galerie oder frage die Verwaltung, bevor du es erneut versuchst.'],
+            'Der Server konnte den Upload nicht bestätigen. Prüfe zuerst die Galerie oder frage die Verwaltung, bevor du es erneut versuchst.',
+            'Ein Administrator prüft die Einreichung. Nach einer Freigabe gelten die Sichtbarkeitsregeln der Kategorie.'],
         'spanish' => ['Seleccionar archivo', 'URL del archivo', 'Selecciona un archivo local o indica una dirección HTTP(S).',
             'Vuelve a seleccionar los archivos locales después de un error.', 'Datos de la imagen', 'opcional',
             'Separa las palabras clave con comas.', 'No se puede subir a ninguna categoría visible en este momento.',
@@ -38,7 +39,8 @@ function fourcmsGalleryUploadLabels(): array
             'Imagen guardada', 'Ver imagen', 'Subir otra imagen',
             'La categoría no está disponible. Selecciona otra o inténtalo de nuevo.',
             'Ya existe un archivo con ese nombre.', 'El título, la descripción, las palabras clave o una dirección son demasiado largos.',
-            'El servidor no pudo confirmar la carga. Consulta la galería o pregunta a la administración antes de volver a intentarlo.'],
+            'El servidor no pudo confirmar la carga. Consulta la galería o pregunta a la administración antes de volver a intentarlo.',
+            'Un administrador revisará el envío. Si se aprueba, se aplican las reglas de visibilidad de la categoría.'],
         default => ['Choose a file', 'Media URL', 'Choose a local file or enter an HTTP(S) address.',
             'Choose local files again after an error.', 'Image details', 'optional', 'Separate keywords with commas.',
             'Uploads are currently unavailable in the visible categories.',
@@ -46,7 +48,8 @@ function fourcmsGalleryUploadLabels(): array
             'Submitted for review', 'Image published', 'Image saved', 'View image', 'Upload another image',
             'The category is no longer available. Choose another category or try again.',
             'A file already uses that name.', 'The title, description, keywords or an address is too long.',
-            'The server could not confirm the upload. Check the gallery or ask an administrator before trying again.'],
+            'The server could not confirm the upload. Check the gallery or ask an administrator before trying again.',
+            'An administrator will review your submission. If approved, it follows the category’s visibility rules.'],
     };
     return array_combine($keys, $labels) + ['keywords_label' => $lang['keywords']];
 }

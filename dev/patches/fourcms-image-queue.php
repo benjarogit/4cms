@@ -58,6 +58,32 @@ function fourcmsQueueFilters(array $order): array
     return ['cat_id' => $category, 'orderby' => $sort, 'direction' => $direction, 'limitnumber' => $limit, 'page' => $page];
 }
 
+function fourcmsQueuePublishedLinks(array $messages): array
+{
+    $ids = array_values(array_filter(array_column($messages, 2), 'is_int'));
+    if ($ids === []) {
+        return [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    try {
+        $images = fourcmsReviewQuery('SELECT image_id, cat_id FROM ' . IMAGES_TABLE
+            . ' WHERE image_active = 1 AND image_id IN (' . $placeholders . ')', $ids);
+    } catch (FourcmsReviewQueryError) {
+        error_log('4cms could not load gallery links for media approval results.');
+        return [];
+    }
+    $links = [];
+    while ($image = $images->fetch_assoc()) {
+        $category = (int) $image['cat_id'];
+        if (check_permission('auth_viewcat', $category) && check_permission('auth_viewimage', $category)) {
+            $id = (int) $image['image_id'];
+            $links[$id] = fourcmsQueueHref(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $id);
+        }
+    }
+    return $links;
+}
+
 function fourcmsQueueRender(string $action): never
 {
     global $config, $lang, $cat_cache, $site_sess, $url_show_profile;
@@ -77,7 +103,9 @@ function fourcmsQueueRender(string $action): never
     }
 
     $messages = $site_sess->get_session_var('fourcms_image_review_results');
+    $publishedLinks = [];
     if (is_array($messages)) {
+        $publishedLinks = fourcmsQueuePublishedLinks($messages);
         $site_sess->drop_session_var('fourcms_image_review_results');
     }
 
@@ -104,8 +132,11 @@ function fourcmsQueueRender(string $action): never
 <div class="fourcms-image-queue">
     <?php if (is_array($messages)): ?>
         <ul class="fourcms-queue-results" role="status">
-            <?php foreach ($messages as [$result, $name]): ?>
-                <?php $style = match ($result) {
+            <?php foreach ($messages as $message): ?>
+                <?php
+                [$result, $name] = $message;
+                $publishedLink = $publishedLinks[$message[2] ?? 0] ?? null;
+                $style = match ($result) {
                     'approved', 'rejected', 'updated' => 'success',
                     'attention', 'failed' => 'danger',
                     'cleanup' => 'warning',
@@ -114,6 +145,11 @@ function fourcmsQueueRender(string $action): never
                 <li class="alert alert-<?= $style ?>">
                     <?php if ($name !== ''): ?><strong><?= $escape($name) ?></strong><?php endif; ?>
                     <?= $escape($label[$result]) ?>
+                    <?php if ($publishedLink !== null): ?>
+                        <div class="mt-1">
+                            <a class="alert-link" href="<?= $publishedLink ?>" aria-label="<?= $escape($label['view_published'] . ' · ' . $name) ?>"><?= $escape($label['view_published']) ?></a>
+                        </div>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
