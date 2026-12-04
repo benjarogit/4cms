@@ -49,6 +49,27 @@
     display: none !important;
 }
 
+.fourcms-categories .fourcms-category-locate {
+    display: none;
+    max-width: 100%;
+    min-height: 2.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-categories .fourcms-category-locate:not([hidden]) {
+    display: inline-flex;
+}
+
+.fourcms-categories .fourcms-category-name:focus {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: .2rem;
+}
+
+.fourcms-categories .fourcms-category-path-hint {
+    font-size: .875rem;
+}
+
 .fourcms-categories .fourcms-category-match > .fourcms-category-row {
     box-shadow: inset .1875rem 0 var(--tblr-primary);
     padding-inline-start: .75rem;

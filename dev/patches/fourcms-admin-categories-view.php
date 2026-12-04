@@ -10,11 +10,12 @@ function fourcmsCategoryViewLabels(): array
     global $config;
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
-            'filter' => 'Name oder #ID suchen',
+            'filter' => 'Name, Pfad oder #ID',
+            'show' => 'Im Baum zeigen',
+            'path_hint' => 'Beispiel für einen Pfad: Stadt / Wege',
             'clear' => 'Suche löschen',
             'matches' => 'Treffer',
             'no_matches' => 'Keine passende Kategorie gefunden.',
-            'filter_hint' => 'Zum Sortieren oder Löschen die Suche leeren.',
             'empty' => 'Lege eine Kategorie an, um Bilder in der Galerie zu organisieren.',
             'up' => 'Nach oben', 'down' => 'Nach unten', 'keep' => 'Position beibehalten',
             'open_all' => 'Alle aufklappen', 'close_all' => 'Alle zuklappen',
@@ -30,11 +31,12 @@ function fourcmsCategoryViewLabels(): array
             'details' => 'Name und Beschreibung', 'placement' => 'Platz im Kategoriebaum',
         ],
         'spanish' => [
-            'filter' => 'Buscar por nombre o #ID',
+            'filter' => 'Nombre, ruta o #ID',
+            'show' => 'Mostrar en el árbol',
+            'path_hint' => 'Ejemplo de ruta: Ciudad / Caminos',
             'clear' => 'Borrar búsqueda',
             'matches' => 'Coincidencias',
             'no_matches' => 'No se encontraron categorías.',
-            'filter_hint' => 'Borra la búsqueda para ordenar o eliminar categorías.',
             'empty' => 'Crea una categoría para organizar las imágenes de la galería.',
             'up' => 'Subir', 'down' => 'Bajar', 'keep' => 'Conservar la posición',
             'open_all' => 'Expandir todas', 'close_all' => 'Contraer todas',
@@ -50,11 +52,12 @@ function fourcmsCategoryViewLabels(): array
             'details' => 'Nombre y descripción', 'placement' => 'Ubicación en la jerarquía',
         ],
         default => [
-            'filter' => 'Search by name or #ID',
+            'filter' => 'Name, path or #ID',
+            'show' => 'Show in tree',
+            'path_hint' => 'Example path: City / Roads',
             'clear' => 'Clear search',
             'matches' => 'Matches',
             'no_matches' => 'No matching categories.',
-            'filter_hint' => 'Clear the search to reorder or delete categories.',
             'empty' => 'Create a category to organize images in the gallery.',
             'up' => 'Move up', 'down' => 'Move down', 'keep' => 'Keep position',
             'open_all' => 'Expand all', 'close_all' => 'Collapse all',
@@ -118,7 +121,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
                 <div class="fourcms-category-filter" hidden>
                     <label class="visually-hidden" for="category-filter"><?= $escape($labels['filter']) ?></label>
                     <input class="form-control" type="search" id="category-filter" autocomplete="off"
-                        placeholder="<?= $escape($labels['filter']) ?>">
+                        placeholder="<?= $escape($labels['filter']) ?>" aria-describedby="category-path-hint">
                     <button class="btn btn-outline-secondary" type="button" hidden
                         aria-label="<?= $escape($labels['clear']) ?>" title="<?= $escape($labels['clear']) ?>">
                         <span><?= $escape($labels['clear']) ?></span>
@@ -133,9 +136,9 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash): never
                     <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&closeall=1') ?>"><?= $escape($labels['close_all']) ?></a>
                 </div>
             </div>
+            <p id="category-path-hint" class="fourcms-category-path-hint text-secondary mb-0" hidden><?= $escape($labels['path_hint']) ?></p>
             <p class="fourcms-category-results mb-0" role="status" aria-atomic="true"
-                data-matches="<?= $escape($labels['matches']) ?>" data-empty="<?= $escape($labels['no_matches']) ?>"
-                data-hint="<?= $escape($labels['filter_hint']) ?>"></p>
+                data-matches="<?= $escape($labels['matches']) ?>" data-empty="<?= $escape($labels['no_matches']) ?>"></p>
             <?php fourcmsCategoryRenderTree($children[0] ?? [], $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch); ?>
             <?php if (count($seen) < count($rows)): ?>
                 <h2 class="fourcms-category-unlinked h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>
@@ -190,6 +193,8 @@ function fourcmsCategoryRenderTree(
                     <?php if (isset($row['num_images'])): ?>
                         <span class="fourcms-category-count"><?= $escape($lang['images']) ?> <?= (int) $row['num_images'] ?></span>
                     <?php endif; ?>
+                    <button type="button" class="btn btn-sm fourcms-category-locate" hidden
+                        aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
                 </div>
                 <a class="btn btn-sm fourcms-category-add-child"
                     href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"

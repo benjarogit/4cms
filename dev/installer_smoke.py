@@ -2633,6 +2633,9 @@ def check_categories(request, query, site, web, database, read_only):
             and "Category child" in folded, "Collapse all broke the category tree.")
     require('class="fourcms-category-filter" hidden' in folded and 'id="category-filter"' in folded
             and 'class="fourcms-category-results mb-0" role="status"' in folded
+            and 'aria-describedby="category-path-hint"' in folded and 'Example path: City / Roads' in folded
+            and 'class="btn btn-sm fourcms-category-locate" hidden' in folded
+            and f'aria-label="Show in tree: Category child (#{child})"' in folded
             and f'data-category-id="{child}"' in folded and 'class="fourcms-category-visibility"' in folded
             and 'class="btn btn-sm fourcms-category-add-child"' in folded
             and f'action=addcat&amp;cat_parent_id={alpha}' in folded,
