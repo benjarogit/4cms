@@ -48,6 +48,9 @@
   </div>
 
   <div class="fourcms-search-actions">
+    {if fourcms_gallery_search_reset_profile}
+    <a class="fourcms-search-reset" href="{fourcms_gallery_search_reset_profile}">{fourcms_gallery_search_reset_profile_label}</a>
+    {endif fourcms_gallery_search_reset_profile}
     {if fourcms_gallery_search_can_reset}
     <a class="fourcms-search-reset" href="{url_search}">{fourcms_gallery_search_reset_label}</a>
     {endif fourcms_gallery_search_can_reset}

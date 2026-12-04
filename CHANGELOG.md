@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Recover from an empty gallery search
+
+The search distinguishes missing criteria, an unavailable album and an unmatched query. When the query can be refined, the form opens with the active criteria so it can be corrected immediately. Profile searches distinguish an unavailable account from an account without visible media. A filtered profile search can reset its criteria within the same profile or start a separate gallery-wide search. The gallery hides result pagination controls and the unrelated random preview in these empty states. Update the search route, templates, renderer and gallery styles together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Use a consistent placeholder when a thumbnail is absent
 
 Gallery cards, rankings and spotlights use local symbols for images, audio, video, archives and other files when no usable thumbnail is available. The file detail uses the same symbol style. Preview links retain the item name for assistive technology. The placeholder stays within the preview slot and works without scripts. Update the shared renderer, affected templates, header and compiled gallery assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

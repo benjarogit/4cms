@@ -11,13 +11,22 @@
         {ifnot fourcms_gallery_search_has_results}<h1>{lang_search}</h1>{endifnot fourcms_gallery_search_has_results}
         {if paging_stats}<div class="fourcms-search-paging-stats">{paging_stats}</div>{endif paging_stats}
       </div>
-      {if fourcms_gallery_search_filters}{setperpage_dropdown_form}{endif fourcms_gallery_search_filters}
+      {if paging_stats}{setperpage_dropdown_form}{endif paging_stats}
     </div>
   </header>
 
   {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
+  {if fourcms_gallery_search_outcome_title}
+  <section class="fourcms-search-outcome" aria-labelledby="fourcms-search-outcome-title" data-search-outcome="{fourcms_gallery_search_outcome_kind}">
+    <h2 id="fourcms-search-outcome-title">{fourcms_gallery_search_outcome_title}</h2>
+    <p>{fourcms_gallery_search_outcome_help}</p>
+    {if fourcms_gallery_search_outcome_action}
+    <div><a class="fourcms-search-reset" href="{url_search}">{fourcms_gallery_search_outcome_action}</a></div>
+    {endif fourcms_gallery_search_outcome_action}
+  </section>
+  {endif fourcms_gallery_search_outcome_title}
   {if fourcms_gallery_search_filters}
-  <details class="fourcms-search-refine">
+  <details class="fourcms-search-refine"{if fourcms_gallery_search_outcome_title} open{endif fourcms_gallery_search_outcome_title}>
     <summary>
       <span>{fourcms_gallery_search_filter}</span>
       <span class="fourcms-search-criteria">{fourcms_gallery_search_criteria}</span>
@@ -31,6 +40,7 @@
   <nav class="fourcms-search-pagination" aria-label="{fourcms_gallery_search_pages}">{paging}</nav>
   {endif paging}
 
+  {ifnot fourcms_gallery_search_outcome_title}
   {ifnot fourcms_gallery_search_profile_active}
   {if random_image}
   <section class="fourcms-gallery-random fourcms-gallery-related-preview" aria-labelledby="fourcms-search-random">
@@ -39,6 +49,7 @@
   </section>
   {endif random_image}
   {endifnot fourcms_gallery_search_profile_active}
+  {endifnot fourcms_gallery_search_outcome_title}
 
   <div class="fourcms-gallery-browse-tools fourcms-search-browse">
     {category_dropdown_form}

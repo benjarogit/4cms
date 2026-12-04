@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Leere Galeriesuche · PHP 8.4.28, 8.5.13 und 8.6.0 prüften profilbezogene Filter, Suchversuche in gesperrten Alben, Suchen ohne Kriterien, unverfügbare und leere Profile sowie bestehende Galerieabläufe. Chromium und Firefox prüften das geöffnete Formular und die Korrektur per Tastatur auf Deutsch, Englisch und Spanisch bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln liefen die Prüfungen ohne Skripte. Nachweise unter `.local/evidence/gallery-search-refine-*`.
+
 - Ersatzansichten in der Galerie · PHP 8.4.28, 8.5.13 und 8.6.0 prüften ein echtes Vorschaubild, dessen späteres Fehlen, Symbole für die unterstützten Medientypen, ein fehlendes Original und gesperrte Beiträge. Die bestehenden Wiedergabe- und Galerieabläufe bestanden. Chromium und Firefox prüften die tatsächlichen Symbole, zugängliche Vorschaulinks, Spotlights und Ranglisten bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln war JavaScript deaktiviert. Nachweise unter `.local/evidence/gallery-media-placeholder-*`.
 
 - Vorschauen für verschiedene Medientypen · HTTP-Tests prüfen Standbild, Audio, Video, PDF, ZIP und unbekannte Formate sowie vorhandene und fehlende Originale, gesperrte Kategorien und ein einzelnes serverseitig gerendertes Spotlight. PHP 8.4.28, 8.5.13 und 8.6.0 prüften diesen Testbestand und die bestehenden Galerieabläufe. Chromium und Firefox prüften Tastaturauswahl, Aktionsnamen und lange Ranglistentitel bei 320, 918 und 1440 Pixeln. Bei 320 Pixeln war JavaScript deaktiviert und der native Link bedienbar. Nachweise unter `.local/evidence/gallery-media-kind-*`.

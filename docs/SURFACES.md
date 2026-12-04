@@ -20,6 +20,10 @@ Review every public and ACP screen from the visitor’s or editor’s perspectiv
 
 Choose controls by the data and action. Use multi-line fields for free-form descriptions, labelled selection for discrete choices, and sliders for bounded ranges where an approximate value is useful. Offer an exact input when precision matters. Keep status text visible when colour or icons carry meaning.
 
+**Gallery search · refine an empty result**
+
+AnkerGames distinguishes direct search by title or Steam ID from its filter action, and its company directory puts the criteria before the result list. The WoltLab Plugin Store states the search scope. PortWatch's project documentation associates status with the corresponding entry. In 4cms the search shows the criteria before results and opens the same form when correction is possible. Profile searches offer a scope-preserving reset when relevant. The allowed album selection follows ACP category permissions. Direct comparison with the live PortWatch view and empty results on the reference sites remains open. [AnkerGames search](https://ankergames.net/) · [AnkerGames directory](https://ankergames.net/companies) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
+
 **Media previews · absent thumbnail**
 
 The AnkerGames company directory uses a small letter mark alongside names in its cards. The WoltLab file page groups thumbnails separately from file facts. PortWatch's project documentation locates the current state on each entry. In 4cms, a common local symbol fills the preview slot for the stored media type. It keeps the title available on the preview link. The spotlights reserve separate space for the symbol and caption. Direct comparison with the live PortWatch view remains open. [AnkerGames directory](https://ankergames.net/companies) · [WoltLab file detail](https://www.woltlab.com/pluginstore/file/9081-saison-stile/) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)

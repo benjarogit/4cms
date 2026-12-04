@@ -82,15 +82,14 @@ function fourcmsPublicSearchProfileScope(?int $author): ?array
     if ($author === null) {
         return null;
     }
-    [$title, $back, $empty, $unavailable] = match ($config['language_dir']) {
-        'deutsch' => ['Medien von %s', 'Zurück zum Profil', 'Keine sichtbaren Medien entsprechen diesen Filtern.', 'Dieses Profil ist nicht verfügbar.'],
-        'spanish' => ['Archivos de %s', 'Volver al perfil', 'No hay archivos visibles que coincidan con los filtros.', 'Este perfil no está disponible.'],
-        default => ['Media by %s', 'Back to profile', 'No visible media matches these filters.', 'This profile is unavailable.'],
+    [$title, $back, $unavailable] = match ($config['language_dir']) {
+        'deutsch' => ['Medien von %s', 'Zurück zum Profil', 'Dieses Profil ist nicht verfügbar.'],
+        'spanish' => ['Archivos de %s', 'Volver al perfil', 'Este perfil no está disponible.'],
+        default => ['Media by %s', 'Back to profile', 'This profile is unavailable.'],
     };
     $name = fourcmsPublicSearchProfileName($author);
     return [
         'title' => $name === '' ? $unavailable : htmlspecialchars(sprintf($title, $name), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-        'notice' => $name === '' ? '' : $empty,
         'url' => $name === '' ? '' : htmlspecialchars(
             $site_sess->url(ROOT_PATH . 'member.php?action=showprofile&' . URL_USER_ID . '=' . $author, '&'),
             ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'
@@ -151,6 +150,50 @@ function fourcmsPublicSearchExpiredLabel(string $language): string
     };
 }
 
+function fourcmsPublicSearchHasFilters(array $values): bool
+{
+    return $values['keywords'] !== '' || $values['user'] !== '' || $values['category'] || $values['new'];
+}
+
+function fourcmsPublicSearchOutcome(array $values, ?array $profile): array
+{
+    global $config, $cat_cache;
+
+    $category = $values['category'];
+    $kind = match (true) {
+        $profile !== null && $profile['url'] === '' => 'profile',
+        $category && (!isset($cat_cache[$category]) || !check_permission('auth_viewcat', $category)) => 'category',
+        $profile !== null && !fourcmsPublicSearchHasFilters($values) => 'profile-empty',
+        $profile === null && !fourcmsPublicSearchHasFilters($values) => 'empty',
+        default => 'no-matches',
+    };
+    $labels = match ($config['language_dir']) {
+        'deutsch' => [
+            'profile' => ['Keine Medien verfügbar', 'Starte eine neue Suche in der Galerie.', 'In der gesamten Galerie suchen'],
+            'profile-empty' => ['Keine sichtbaren Medien', 'Dieses Profil hat zurzeit keine Medien, die du ansehen kannst.', 'In der gesamten Galerie suchen'],
+            'category' => ['Album nicht verfügbar', 'Wähle ein anderes Album oder suche in allen Alben.'],
+            'empty' => ['Suchkriterien auswählen', 'Gib ein Stichwort oder einen Benutzernamen ein, wähle ein Album oder beschränke die Suche auf neue Medien.'],
+            'no-matches' => ['Keine Treffer', 'Ändere einen Suchbegriff oder entferne einen Filter.'],
+        ],
+        'spanish' => [
+            'profile' => ['No hay archivos disponibles', 'Inicia una nueva búsqueda en la galería.', 'Buscar en toda la galería'],
+            'profile-empty' => ['No hay archivos visibles', 'Este perfil no tiene archivos que puedas ver en este momento.', 'Buscar en toda la galería'],
+            'category' => ['Álbum no disponible', 'Elige otro álbum o busca en todos los álbumes.'],
+            'empty' => ['Elige algún criterio de búsqueda', 'Introduce una palabra clave o un usuario, elige un álbum o limita la búsqueda a archivos nuevos.'],
+            'no-matches' => ['No hay resultados', 'Cambia un término de búsqueda o elimina un filtro.'],
+        ],
+        default => [
+            'profile' => ['No media available', 'Start a new search in the gallery.', 'Search the entire gallery'],
+            'profile-empty' => ['No visible media', 'This profile currently has no media you can view.', 'Search the entire gallery'],
+            'category' => ['Album unavailable', 'Choose another album or search across all albums.'],
+            'empty' => ['Choose search criteria', 'Enter a keyword or username, choose an album, or limit the search to new media.'],
+            'no-matches' => ['No matches', 'Change a search term or remove a filter.'],
+        ],
+    };
+    [$title, $help, $action] = array_pad($labels[$kind], 3, '');
+    return compact('kind', 'title', 'help', 'action');
+}
+
 function fourcmsPublicSearchFieldLabels(array $fields): array
 {
     global $lang;
@@ -171,7 +214,7 @@ function fourcmsPublicSearchFieldLabels(array $fields): array
 
 function fourcmsPublicSearchForm(array $values, array $fields): array
 {
-    global $config, $lang;
+    global $config, $lang, $site_sess;
 
     $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     [$newSearch, $allWords, $anyWord, $operators] = fourcmsPublicSearchRefinementLabels($config['language_dir']);
@@ -182,6 +225,16 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
         $options .= '<option value="' . $escape($field) . '"' . $selected . '>' . $escape($label) . '</option>';
     }
 
+    $author = $values['profile_author'];
+    $hasFilters = fourcmsPublicSearchHasFilters($values) || $values['all'] || $values['fields'] !== 'all';
+    [$clearFilters, $searchAll] = match ($config['language_dir']) {
+        'deutsch' => ['Profilfilter zurücksetzen', 'In der gesamten Galerie suchen'],
+        'spanish' => ['Restablecer filtros del perfil', 'Buscar en toda la galería'],
+        default => ['Reset profile filters', 'Search the entire gallery'],
+    };
+    $resetProfile = $author > 0 && $hasFilters && fourcmsPublicSearchProfileName($author) !== ''
+        ? $escape($site_sess->url(ROOT_PATH . 'search.php?show_result=1&profile_author=' . $author, '&')) : '';
+
     $form = [
         'search_keywords' => $escape($values['keywords']),
         'search_user' => $escape($values['user']),
@@ -189,11 +242,12 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
         'fourcms_gallery_search_profile_author' => (string) $values['profile_author'],
         'category_dropdown' => get_category_dropdown($values['category']),
         'fourcms_gallery_search_new_only' => $values['new'],
-        'fourcms_gallery_search_reset_label' => $newSearch,
+        'fourcms_gallery_search_reset_label' => $author === null ? $newSearch : $searchAll,
+        'fourcms_gallery_search_reset_profile' => $resetProfile,
+        'fourcms_gallery_search_reset_profile_label' => $clearFilters,
         'fourcms_gallery_search_all_label' => $allWords,
         'fourcms_gallery_search_any_label' => $anyWord,
-        'fourcms_gallery_search_can_reset' => $values['keywords'] !== '' || $values['user'] !== ''
-            || $values['profile_author'] !== null || $values['category'] || $values['new'] || $values['all'] || $values['fields'] !== 'all',
+        'fourcms_gallery_search_can_reset' => $hasFilters || $author !== null,
         'fourcms_gallery_search_match_all' => $values['all'],
         'fourcms_gallery_search_field_options' => $options,
     ];
@@ -202,7 +256,7 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
         $form['fourcms_gallery_search_' . $field . '_label'] = $escape(rtrim(strip_tags($label), ': '));
         $form['fourcms_gallery_search_' . $field . '_hint'] = $escape(strip_tags($hint));
     }
-    $form['fourcms_gallery_search_keyword_hint'] .= ' ' . $escape($operators);
+    $form['fourcms_gallery_search_keyword_hint'] = $escape($operators);
     return $form;
 }
 
@@ -210,13 +264,13 @@ function fourcmsPublicSearchRefinementLabels(string $language): array
 {
     return match ($language) {
         'deutsch' => ['Neue Suche', 'Alle Wörter', 'Mindestens ein Wort',
-            'AND, OR und NOT wirken in „Mindestens ein Wort“. „Alle Wörter“ verknüpft die Suchwörter mit UND.',
+            'Mit * findest du Wortteile. AND, OR und NOT wirken in „Mindestens ein Wort“.',
             'Standardmäßig mindestens ein Wort'],
         'spanish' => ['Nueva búsqueda', 'Todas las palabras', 'Al menos una palabra',
-            'AND, OR y NOT se aplican con «Al menos una palabra». «Todas las palabras» combina las palabras con AND.',
+            'Usa * para buscar partes de palabras. AND, OR y NOT se aplican en «Al menos una palabra».',
             'Al menos una palabra por defecto'],
         default => ['New search', 'All words', 'At least one word',
-            'AND, OR and NOT apply in “At least one word” mode. “All words” combines search words with AND.',
+            'Use * to match part of a word. AND, OR and NOT apply in “At least one word” mode.',
             'At least one word by default'],
     };
 }

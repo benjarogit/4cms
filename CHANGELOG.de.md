@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Leere Galeriesuchen direkt korrigieren
+
+Die Suche unterscheidet fehlende Kriterien, ein nicht verfügbares Album und eine Suche ohne Treffer. Wenn sich die Suche verfeinern lässt, öffnet sich das Formular mit den gewählten Kriterien zur direkten Korrektur. Die Profilsuche erkennt unverfügbare Konten und erreichbare Profile ohne sichtbare Medien. Bei einer gefilterten Profilsuche lassen sich die Kriterien für dasselbe Profil zurücksetzen oder eine neue Suche in der ganzen Galerie starten. In diesen Leerzuständen blendet die Galerie die Seitengröße und das kontextfremde Zufallsbild aus. Suchroute, Vorlagen, Renderer und Galeriestile gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Gemeinsame Ersatzansicht für Beiträge ohne Vorschaubild
 
 Medienkarten, Ranglisten und Spotlights zeigen lokale Symbole für Bild, Audio, Video, Archiv oder Datei, wenn kein nutzbares Vorschaubild vorliegt. Die Dateidetailseite verwendet dieselbe Symbolgestaltung. Vorschaulinks behalten den Namen des Beitrags für assistive Technik. Das Symbol bleibt im vorgesehenen Vorschaubereich und funktioniert ohne Skripte. Den gemeinsamen Renderer, die betroffenen Vorlagen, den Galeriekopf und die gebauten Galerieelemente gemeinsam aktualisieren. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

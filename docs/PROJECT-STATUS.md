@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery search recovery · PHP 8.4.28, 8.5.13 and 8.6.0 verified scoped filters, attempts to search restricted albums, search without criteria, missing and empty profiles and continued gallery workflows. Chromium and Firefox verified the open form and keyboard correction in English, German and Spanish at 320, 918 and 1440 pixels. The 320-pixel checks ran without scripts. Evidence under `.local/evidence/gallery-search-refine-*`.
+
 - Gallery placeholders · PHP 8.4.28, 8.5.13 and 8.6.0 verified a real thumbnail, its subsequent absence, symbolic previews for the supported media classes, a missing original and restricted records. Existing playback and gallery workflows passed. Chromium and Firefox checked actual symbol markup, accessible preview links, spotlights and rankings at 320, 918 and 1440 pixels. The 320-pixel checks used no scripts. Evidence under `.local/evidence/gallery-media-placeholder-*`.
 
 - Mixed media previews · HTTP fixtures verify image, audio, video, PDF, ZIP, unknown types, allowed and missing originals, restricted categories and a single server-rendered spotlight. PHP 8.4.28, 8.5.13 and 8.6.0 exercised the mixed fixture and existing gallery workflows. Chromium and Firefox checked keyboard selection, typed action names and long ranking titles at 320, 918 and 1440 pixels. The 320-pixel checks used no scripts and verified the native link. Evidence under `.local/evidence/gallery-media-kind-*`.

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Leere Suchergebnisse und Profilbezug
+
+Die Suchroute erhält Stichwörter, Kontobezug, zulässige Albumauswahl und Formularoptionen. Ein natives Aufklappelement öffnet sich, wenn eine Korrektur möglich ist. Namen fehlender oder gesperrter Alben erscheinen nicht unter den Kriterien. Unverfügbare oder leere Profile bieten den direkten Wechsel zur allgemeinen Suche. Bei aktiven Filtern für ein verfügbares Profil setzt eine eigene Aktion die Suche für dieselbe Konto-ID zurück. Die geltenden ACP-Berechtigungen bestimmen weiterhin die Sichtbarkeit von Kategorien. Nachweise unter `.local/evidence/gallery-search-refine-*`.
+
 Ersatzansichten bei fehlenden Vorschaubildern
 
 Die moderne Vorschau und die Ranglistenkarten verwenden je nach gespeichertem Medientyp dasselbe lokale Symbol. Ein Vorschaulink behält den Medientitel als zugänglichen Namen. Die Symbole benötigen weder eine Netzwerkanfrage noch ein Skript. Wenn die bestehende Vorschauprüfung ein Bild findet, rendert die Galerie es über den normalen Bildpfad. Die Detailseite bestimmt weiterhin, ob das Original angezeigt oder abgespielt werden kann. Die klassischen Vorlagen verwenden ihre bisherigen Dateisymbole. Nachweise unter `.local/evidence/gallery-media-placeholder-*`.

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Empty search results and profile scope
+
+The search route preserves the submitted keywords, account scope, permitted album and form choices. One native disclosure opens on a recoverable empty result. Missing or restricted album names are omitted from the criteria. An unavailable or empty profile offers a direct route to a general search. When refinements are active on an available profile, a separate reset uses the same account ID. The ACP controls category visibility through the existing permissions. Evidence under `.local/evidence/gallery-search-refine-*`.
+
 Gallery placeholders for absent thumbnails
 
 The modern thumbnail renderer and the ranking cards use the same local symbol for each stored media type. A preview link still has the media title as its accessible name. The symbols make no network request and need no script. When a preview was accepted by the existing thumbnail lookup, it is rendered through the ordinary image path. Existing media detail checks determine whether the original can be shown or played. The legacy template family still uses its existing file icons. Evidence under `.local/evidence/gallery-media-placeholder-*`.

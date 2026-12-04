@@ -58,6 +58,27 @@
     min-width: 0;
 }
 
+.fourcms-search-outcome {
+    display: grid;
+    gap: .375rem;
+    padding: .875rem 1rem;
+    border: 1px solid var(--gallery-rule);
+    border-inline-start: .25rem solid var(--gallery-action);
+    border-radius: .5rem;
+    background: var(--gallery-surface);
+}
+
+.fourcms-search-outcome h2 {
+    margin: 0;
+    color: var(--gallery-ink);
+    font-size: 1.125rem;
+}
+
+.fourcms-search-outcome p {
+    margin: 0;
+    color: var(--gallery-muted);
+}
+
 .fourcms-search-refine > summary {
     padding: .75rem 1rem;
     border: 1px solid var(--gallery-rule);

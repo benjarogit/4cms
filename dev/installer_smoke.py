@@ -291,6 +291,23 @@ def check_public_search(request, query):
         token = FormValue("__csrf", search_form[0]).value
         require(token, "The gallery search form did not have a CSRF token.")
 
+        recovery_jar = "/tmp/public-gallery-search-recovery.cookies"
+        status, empty, _ = request("/search.php?show_result=1", jar=recovery_jar)
+        require(status == 200 and 'data-search-outcome="empty"' in empty and "Choose search criteria" in empty
+                and '<details class="fourcms-search-refine" open>' in empty
+                and empty.count('<form class="fourcms-search-form"') == 1 and 'name="setperpage"' not in empty,
+                "The empty search did not explain how to choose filters.")
+        status, blocked, _ = request("/search.php?show_result=1&cat_id=1815", jar=recovery_jar)
+        require(status == 200 and 'data-search-outcome="category"' in blocked and "Album unavailable" in blocked
+                and "Hidden inlet" not in blocked and 'fourcms-gallery-grid' not in blocked,
+                "An unavailable album leaked its name or showed unrelated results.")
+        status, unmatched, _ = request("/search.php?search_keywords=fixture-nonmatching-term", jar=recovery_jar)
+        require(status == 200 and 'data-search-outcome="no-matches"' in unmatched
+                and '<details class="fourcms-search-refine" open>' in unmatched
+                and '“fixture-nonmatching-term”' in unmatched and 'value="fixture-nonmatching-term"' in unmatched
+                and 'fourcms-search-random' not in unmatched and 'class="fourcms-search-reset"' in unmatched,
+                "A search without matches lost its criteria or suggested unrelated content.")
+
         status, results, _ = request(route, {
             "search_keywords": "coastalquery", "search_terms": "any", "search_fields": "all",
             "show_result": "1", "__csrf": token,
@@ -399,14 +416,14 @@ def check_public_search(request, query):
         require(status == 200 and 'class="fourcms-gallery-grid"' in resized
                 and 'class="fourcms-search-pagination"' not in resized,
                 "Changing the page size discarded the keyword or user filter.")
-        for filters in (
-            {"search_keywords": "coastalquery", "search_user": "unknownfixtureuser"},
-            {"search_keywords": "unknownfixtureword", "search_user": "fixtureadmin"},
-            {"search_keywords": "coastalquery", "cat_id": "1815"},
-            {"search_keywords": ""},
+        for filters, outcome in (
+            ({"search_keywords": "coastalquery", "search_user": "unknownfixtureuser"}, "no-matches"),
+            ({"search_keywords": "unknownfixtureword", "search_user": "fixtureadmin"}, "no-matches"),
+            ({"search_keywords": "coastalquery", "cat_id": "1815"}, "category"),
+            ({"search_keywords": ""}, "empty"),
         ):
             status, empty, _ = request(route, filters | {"show_result": "1", "__csrf": token}, jar=jar)
-            require(status == 200 and "Su búsqueda no ha devuelto ningún resultado." in empty
+            require(status == 200 and f'data-search-outcome="{outcome}"' in empty
                     and 'class="fourcms-gallery-grid"' not in empty,
                     f"A search without matching results dropped a filter or reused stale results. {filters}")
         status, scoped, _ = request(route, {
@@ -637,9 +654,21 @@ def check_profile_media_search(request, query):
         token = FormValue("__csrf", results).value
         status, refined, _ = request("/search.php", {"__csrf": token, "show_result": "1",
             "profile_author": "41501", "search_user": "WildXCard", "search_keywords": "unmatchedkeyword"}, jar=jar)
-        require(status == 200 and "No visible media matches these filters." in refined
+        require(status == 200 and 'data-search-outcome="no-matches"' in refined
+                and 'class="fourcms-search-refine" open' in refined
                 and FormValue("profile_author", refined).value == "41501" and "Similar name preview" not in refined,
                 "Refining a profile search replaced the selected author.")
+        reset = re.search(r'class="fourcms-search-reset" href="([^"]+)">Reset profile filters</a>', refined)
+        require(reset and "Search the entire gallery" in refined, "The author search did not distinguish the two reset paths.")
+        target = urlsplit(urljoin(route, html.unescape(reset[1])))
+        status, cleared, _ = request(target.path + "?" + target.query, jar=jar)
+        require(status == 200 and "Media by Renamed author" in cleared and "Exact author preview" in cleared
+                and 'data-search-outcome=' not in cleared and 'Reset profile filters' not in cleared,
+                "Resetting filters did not restore the author catalogue.")
+        status, general, _ = request("/search.php", jar=jar)
+        require(status == 200 and FormValue("profile_author", general).value is None
+                and 'name="search_user"' in general, "Starting a general search retained a hidden author.")
+
         status, invalid, _ = request("/search.php?show_result=1&profile_author%5B%5D=41501", jar=jar)
         require(status == 200 and "This profile is unavailable." in invalid and "Exact author preview" not in invalid,
                 "A malformed profile scope widened the search.")
@@ -654,8 +683,15 @@ def check_profile_media_search(request, query):
         _, orphan, _ = request(destination.path + "?" + destination.query, jar=jar)
         _, unavailable, _ = request(route, jar=jar)
         require("This profile is unavailable." in unavailable and "Exact author preview" not in unavailable
+                and 'data-search-outcome="profile"' in unavailable
+                and "Search the entire gallery" in unavailable and 'class="fourcms-search-refine"' not in unavailable
                 and 'class="fourcms-detail-search-return"' not in orphan,
                 "A deleted profile remained active in the search or its detail navigation.")
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=41502;")
+        status, empty_author, _ = request("/search.php?show_result=1&profile_author=41502", jar=jar)
+        require(status == 200 and 'data-search-outcome="profile-empty"' in empty_author
+                and "Search the entire gallery" in empty_author and 'class="fourcms-search-refine"' not in empty_author,
+                "A profile with no visible media offered filters that could not return a result.")
     finally:
         query("DELETE FROM fixture_images WHERE image_id BETWEEN 41501 AND 41505;"
               "DELETE FROM fixture_categories WHERE cat_id IN (41501,41502);"

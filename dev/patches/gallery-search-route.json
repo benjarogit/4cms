@@ -1,12 +1,12 @@
 {
   "path": "search.php",
-  "after": "a1cb37097f874943ae77a4d2596b89a3b770ad74eac61f2cae2d2a3c39da03f4",
+  "after": "e663365bee1d6fb6f7b1330f49100422f31d440585055182efdaaa0e31596e34",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
         "offset": 12916,
         "length": 0,
-        "text": "if ($fourcms_search) {\n  [$results_label, $edit_label, $pages_label] = fourcmsPublicSearchLabels($config['language_dir']);\n  $site_template->register_vars([\n    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n    'fourcms_gallery_search_filter' => $edit_label,\n    'fourcms_gallery_search_pages' => $pages_label,\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $num_rows_all && $show_result == 1 ? $search_form : '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n  ]);\n}\n"
+        "text": "if ($fourcms_search) {\n  [$results_label, $edit_label, $pages_label] = fourcmsPublicSearchLabels($config['language_dir']);\n  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n  $site_template->register_vars([\n    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n    'fourcms_gallery_search_filter' => $edit_label,\n    'fourcms_gallery_search_pages' => $pages_label,\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n  ]);\n}\n"
       },
       {
         "offset": 12395,
@@ -16,7 +16,7 @@
       {
         "offset": 12164,
         "length": 60,
-        "text": "  if ($fourcms_search) {\n    $site_template->register_vars(fourcmsPublicSearchForm($form_values, $search_match_fields));\n  }\n  $search_form = $site_template->parse_template(\"search_form\");\n  if (!$num_rows_all || $show_result != 1) {\n    $content = $search_form;\n  }\n"
+        "text": "  if ($fourcms_search) {\n    $site_template->register_vars(fourcmsPublicSearchForm($form_values, $search_match_fields));\n  }\n  $search_form = $site_template->parse_template(\"search_form\");\n  if (!$num_rows_all || $show_result != 1) {\n    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n  }\n"
       },
       {
         "offset": 10939,
@@ -64,9 +64,9 @@
         "text": "  $list_args = $fourcms_search ? fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference) : '';\n  $link_arg = $site_sess->url(ROOT_PATH.\"search.php?show_result=1\".str_replace('&', '&amp;', $list_args));"
       },
       {
-        "offset": 7907,
-        "length": 138,
-        "text": "  $msg = $profileScope !== null ? $profileScope['notice'] : ($fourcms_search\n    ? str_replace($site_template->start . 'search_keywords' . $site_template->end,\n                  htmlspecialchars($form_values['keywords'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n                  $lang['search_no_results'])\n    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']));\n"
+        "offset": 7863,
+        "length": 182,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 7655,
@@ -178,12 +178,17 @@
       {
         "offset": 16082,
         "length": 251,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $num_rows_all && $show_result == 1 ? $search_form : '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n"
+        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n"
       },
       {
         "offset": 15922,
         "length": 56,
         "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n"
+      },
+      {
+        "offset": 15888,
+        "length": 0,
+        "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
       },
       {
         "offset": 15244,
@@ -193,7 +198,7 @@
       {
         "offset": 15013,
         "length": 60,
-        "text": "  $search_form = $site_template->parse_template(\"search_form\");\n  if (!$num_rows_all || $show_result != 1) {\n    $content = $search_form;\n  }\n"
+        "text": "  $search_form = $site_template->parse_template(\"search_form\");\n  if (!$num_rows_all || $show_result != 1) {\n    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n  }\n"
       },
       {
         "offset": 13663,
@@ -216,14 +221,9 @@
         "text": "  $list_args = $fourcms_search ? fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference) : '';\n  $link_arg = $site_sess->url(ROOT_PATH.\"search.php?show_result=1\".str_replace('&', '&amp;', $list_args));"
       },
       {
-        "offset": 9829,
-        "length": 135,
-        "text": "    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']));\n"
-      },
-      {
-        "offset": 9575,
-        "length": 25,
-        "text": "  $msg = $profileScope !== null ? $profileScope['notice'] : ($fourcms_search\n"
+        "offset": 9531,
+        "length": 433,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 9323,
@@ -294,13 +294,18 @@
       },
       {
         "offset": 16564,
-        "length": 63,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n"
+        "length": 159,
+        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 16373,
         "length": 87,
         "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n"
+      },
+      {
+        "offset": 16339,
+        "length": 0,
+        "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
       },
       {
         "offset": 15627,
@@ -311,6 +316,11 @@
         "offset": 15454,
         "length": 172,
         "text": "$new_gallery = $fourcms_search && $show_result == 1 && fourcmsPublicSearchIsNew($form_values);"
+      },
+      {
+        "offset": 15250,
+        "length": 29,
+        "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
         "offset": 12291,
@@ -328,14 +338,9 @@
         "text": "  $list_args = $fourcms_search ? fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference) : '';\n  $link_arg = $site_sess->url(ROOT_PATH.\"search.php?show_result=1\".str_replace('&', '&amp;', $list_args));"
       },
       {
-        "offset": 9829,
-        "length": 135,
-        "text": "    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']));\n"
-      },
-      {
-        "offset": 9575,
-        "length": 25,
-        "text": "  $msg = $profileScope !== null ? $profileScope['notice'] : ($fourcms_search\n"
+        "offset": 9531,
+        "length": 433,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 9323,
@@ -406,8 +411,8 @@
       },
       {
         "offset": 17879,
-        "length": 63,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n"
+        "length": 159,
+        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 17688,
@@ -415,19 +420,24 @@
         "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n"
       },
       {
+        "offset": 17654,
+        "length": 0,
+        "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
+      },
+      {
+        "offset": 16478,
+        "length": 29,
+        "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
         "offset": 11581,
         "length": 78,
         "text": "    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n    $self_url = 'search.php?show_result=1'\n      . ($getpaging->page > 1 ? '&amp;' . URL_PAGE . '=' . $getpaging->page : '');"
       },
       {
-        "offset": 10736,
-        "length": 135,
-        "text": "    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']));\n"
-      },
-      {
-        "offset": 10482,
-        "length": 25,
-        "text": "  $msg = $profileScope !== null ? $profileScope['notice'] : ($fourcms_search\n"
+        "offset": 10438,
+        "length": 433,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10230,
@@ -483,8 +493,8 @@
       },
       {
         "offset": 17874,
-        "length": 63,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n"
+        "length": 159,
+        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 17683,
@@ -492,19 +502,24 @@
         "text": "    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n"
       },
       {
+        "offset": 17649,
+        "length": 0,
+        "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
+      },
+      {
+        "offset": 16473,
+        "length": 29,
+        "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
         "offset": 11576,
         "length": 78,
         "text": "    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n    $self_url = 'search.php?show_result=1'\n      . ($getpaging->page > 1 ? '&amp;' . URL_PAGE . '=' . $getpaging->page : '');"
       },
       {
-        "offset": 10731,
-        "length": 135,
-        "text": "    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']));\n"
-      },
-      {
-        "offset": 10477,
-        "length": 25,
-        "text": "  $msg = $profileScope !== null ? $profileScope['notice'] : ($fourcms_search\n"
+        "offset": 10433,
+        "length": 433,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10225,
@@ -560,8 +575,8 @@
       },
       {
         "offset": 18124,
-        "length": 63,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n"
+        "length": 159,
+        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 17933,
@@ -569,19 +584,24 @@
         "text": "    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n"
       },
       {
+        "offset": 17649,
+        "length": 0,
+        "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
+      },
+      {
+        "offset": 16473,
+        "length": 29,
+        "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
         "offset": 11576,
         "length": 78,
         "text": "    $site_sess->set_session_var('fourcms_search_page', (int)$getpaging->page);\n    $self_url = 'search.php?show_result=1'\n      . ($getpaging->page > 1 ? '&amp;' . URL_PAGE . '=' . $getpaging->page : '');"
       },
       {
-        "offset": 10731,
-        "length": 135,
-        "text": "    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']));\n"
-      },
-      {
-        "offset": 10477,
-        "length": 25,
-        "text": "  $msg = $profileScope !== null ? $profileScope['notice'] : ($fourcms_search\n"
+        "offset": 10433,
+        "length": 433,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10225,
@@ -637,8 +657,8 @@
       },
       {
         "offset": 18504,
-        "length": 63,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n"
+        "length": 159,
+        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 18313,
@@ -646,14 +666,19 @@
         "text": "    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n"
       },
       {
-        "offset": 10985,
-        "length": 135,
-        "text": "    : preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']));\n"
+        "offset": 18029,
+        "length": 0,
+        "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
       },
       {
-        "offset": 10731,
-        "length": 25,
-        "text": "  $msg = $profileScope !== null ? $profileScope['notice'] : ($fourcms_search\n"
+        "offset": 16853,
+        "length": 29,
+        "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
+        "offset": 10687,
+        "length": 433,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       },
       {
         "offset": 10479,
@@ -694,6 +719,28 @@
         "offset": 2697,
         "length": 0,
         "text": "$profileAuthor = $fourcms_search && $show_result == 1\n  ? fourcmsPublicSearchProfileId($HTTP_POST_VARS['profile_author'] ?? $HTTP_GET_VARS['profile_author'] ?? null)\n  : null;\n"
+      }
+    ],
+    "a1cb37097f874943ae77a4d2596b89a3b770ad74eac61f2cae2d2a3c39da03f4": [
+      {
+        "offset": 19429,
+        "length": 96,
+        "text": "    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
+      },
+      {
+        "offset": 18691,
+        "length": 0,
+        "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
+      },
+      {
+        "offset": 17515,
+        "length": 29,
+        "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
+        "offset": 11296,
+        "length": 486,
+        "text": "if (!$fourcms_search && !$num_rows_all && $show_result == 1) {\n  $msg = preg_replace(\"/\".$site_template->start.\"search_keywords\".$site_template->end.\"/\", $search_keywords, $lang['search_no_results']);\n"
       }
     ]
   }
