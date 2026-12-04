@@ -1,12 +1,24 @@
 {
   "path": "admin/plugins/migrate_keywords.php",
-  "after": "c313a0bfe44e034214720234932f3e858f556dc0c2618371d9bea1b6df97fb1b",
+  "after": "ebfb8875da6bf47eb540e2e45500085bcc0f90b0c767284a1310f559f30c5cc0",
   "inputs": {
     "ddbd9c291b3281d0d7ac62fdc9a9268d10bf54b3a05ffbb13de1dc5dc6dd7e5e": [
       {
         "offset": 1673,
         "length": 2279,
         "text": "\n\nrequire ROOT_PATH . 'admin/fourcms-admin-keyword-migration.php';\n"
+      },
+      {
+        "offset": 23,
+        "length": 16,
+        "text": "Convert Legacy Tags"
+      }
+    ],
+    "c313a0bfe44e034214720234932f3e858f556dc0c2618371d9bea1b6df97fb1b": [
+      {
+        "offset": 23,
+        "length": 16,
+        "text": "Convert Legacy Tags"
       }
     ]
   }

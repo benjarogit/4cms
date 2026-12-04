@@ -15,7 +15,7 @@ function fourcmsSearchIndexCopy(): array
         'de' => [
             'title' => 'Suchindex neu aufbauen', 'overview' => 'Bestand des Suchindex', 'words' => 'Suchbegriffe',
             'matches' => 'Verknüpfungen mit Bildern', 'search' => 'Galeriesuche öffnen',
-            'repair' => 'Index aktualisieren', 'hint' => 'Aktualisiert die Suchbegriffe aus Bildtitel, Beschreibung und Stichwörtern. Die Suche bleibt zwischen den Durchgängen verfügbar.',
+            'repair' => 'Index aktualisieren', 'hint' => 'Aktualisiert die Suchbegriffe aus Bildtitel, Beschreibung und Tags. Die Suche bleibt zwischen den Durchgängen verfügbar.',
             'category' => 'Kategorie', 'all' => 'Alle Kategorien', 'branch' => 'Unterkategorien einbeziehen',
             'start' => 'Erste Bild-ID', 'size' => 'Bilder pro Durchgang', 'auto' => 'Automatisch fortfahren',
             'continue' => 'Nächsten Durchgang starten', 'pause' => 'Automatik anhalten',
@@ -35,7 +35,7 @@ function fourcmsSearchIndexCopy(): array
         'es' => [
             'title' => 'Reconstruir el índice de búsqueda', 'overview' => 'Estado del índice de búsqueda', 'words' => 'Términos de búsqueda',
             'matches' => 'Coincidencias con imágenes', 'search' => 'Abrir búsqueda en la galería',
-            'repair' => 'Actualizar índice', 'hint' => 'Actualiza los términos a partir del título, la descripción y las palabras clave. La búsqueda sigue disponible entre lotes.',
+            'repair' => 'Actualizar índice', 'hint' => 'Actualiza los términos a partir del título, la descripción y las etiquetas. La búsqueda sigue disponible entre lotes.',
             'category' => 'Categoría', 'all' => 'Todas las categorías', 'branch' => 'Incluir subcategorías',
             'start' => 'Primer ID de imagen', 'size' => 'Imágenes por lote', 'auto' => 'Continuar automáticamente',
             'continue' => 'Procesar el siguiente lote', 'pause' => 'Detener avance automático',
@@ -55,7 +55,7 @@ function fourcmsSearchIndexCopy(): array
         default => [
             'title' => 'Rebuild search index', 'overview' => 'Search index inventory', 'words' => 'Search terms',
             'matches' => 'Image matches', 'search' => 'Open gallery search',
-            'repair' => 'Update index', 'hint' => 'Update search terms from image titles, descriptions and keywords. Search stays available between batches.',
+            'repair' => 'Update index', 'hint' => 'Update search terms from image titles, descriptions and tags. Search stays available between batches.',
             'category' => 'Category', 'all' => 'All categories', 'branch' => 'Include subcategories',
             'start' => 'First image ID', 'size' => 'Images per batch', 'auto' => 'Continue automatically',
             'continue' => 'Process the next batch', 'pause' => 'Pause automatic updates',

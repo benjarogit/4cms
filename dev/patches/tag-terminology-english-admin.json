@@ -1,0 +1,28 @@
+{
+  "path": "lang/english/admin.php",
+  "after": "2e5e5c73e40d4c11763152d97f5b893f1532259eba775cc58dee489b3dc470da",
+  "inputs": {
+    "da77f2166335d9d60280d824b3cade475829d5e3e997d38552a4ed2055ed0c48": [
+      {
+        "offset": 22231,
+        "length": 28,
+        "text": "Import IPTC keywords as tags"
+      },
+      {
+        "offset": 7848,
+        "length": 16,
+        "text": "Tags contain"
+      },
+      {
+        "offset": 7106,
+        "length": 84,
+        "text": "Tags<br /><span class=\\\"smalltext\\\">Separate tags with commas.</span>"
+      },
+      {
+        "offset": 7064,
+        "length": 8,
+        "text": "Tags"
+      }
+    ]
+  }
+}

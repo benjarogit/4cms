@@ -5,13 +5,14 @@ const { base, signIn, closeAccountPage } = require("./acp-session.cjs");
 
 const publicBase = new URL("../", base).href;
 
-async function composer(page, nth = 0) {
+async function composer(page, label, nth = 0) {
     const source = page.locator("textarea[data-fourcms-keywords]").nth(nth);
     const editor = source.locator("xpath=following-sibling::*[1]");
     const entry = editor.getByRole("textbox");
     await entry.waitFor();
     assert(await source.isHidden());
-    assert(await entry.evaluate(input => input.labels.length === 1 && input.labels[0].textContent.trim().length > 0));
+    const labels = await entry.evaluate(input => Array.from(input.labels, item => item.textContent.trim().replace(/:$/, "")));
+    assert.deepEqual(labels, [label]);
     return { source, editor, entry };
 }
 
@@ -88,15 +89,20 @@ async function exercise({ source, editor, entry }) {
     const engine = process.env.BROWSER || "chromium";
     const browser = await playwright[engine].launch({ executablePath: process.env.BROWSER_BIN });
     try {
-        for (const [width, language, colorScheme] of [[320, "deutsch", "dark"], [918, "english", "light"], [1440, "spanish", "dark"]]) {
+        const scenarios = [
+            [320, "deutsch", "dark", "Tags", "Tags enthalten", "Nur Tags"],
+            [918, "english", "light", "Tags", "Tags contain", "Tags only"],
+            [1440, "spanish", "dark", "Etiquetas", "Las etiquetas contienen", "Solo etiquetas"],
+        ];
+        for (const [width, language, colorScheme, label, filterLabel, searchOption] of scenarios) {
             const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, hasTouch: width === 320 });
             page.setDefaultTimeout(5000);
             try {
                 await signIn(page, language);
                 await page.goto(base + "images.php?action=editimage&image_id=13&l=" + language);
-                await exercise(await composer(page));
+                await exercise(await composer(page, label));
                 await page.goto(base + "images.php?action=addimages&num_newimages=2&l=" + language);
-                const one = await composer(page, 0);
+                const one = await composer(page, label);
                 assert.equal(await page.locator("textarea[data-fourcms-keywords]").count(), 2);
                 await one.entry.fill("Nur erstes Bild QA");
                 await one.entry.press("Enter");
@@ -105,12 +111,17 @@ async function exercise({ source, editor, entry }) {
                 const pending = page.locator('a[href*="validateimages.php?action=editimage"]').first();
                 assert(await pending.count(), "The pending-media demo needs at least one entry.");
                 await page.goto(new URL(await pending.getAttribute("href"), base).href);
-                await exercise(await composer(page));
+                await exercise(await composer(page, label));
+
+                await page.goto(base + "images.php?action=modifyimages&l=" + language);
+                assert.equal(await page.getByLabel(filterLabel, { exact: true }).count(), 1);
 
                 await page.goto(publicBase + "member.php?action=uploadform&l=" + language);
-                await exercise(await composer(page));
+                await exercise(await composer(page, label));
                 await page.goto(publicBase + "member.php?action=editimage&image_id=13&l=" + language);
-                await exercise(await composer(page));
+                await exercise(await composer(page, label));
+                await page.goto(publicBase + "search.php?l=" + language);
+                assert.equal(await page.locator('select[name="search_fields"] option[value="image_keywords"]').textContent(), searchOption);
                 await page.goto(base + "home.php");
                 console.log(engine, width, language, "published, batch, pending, upload and contributor inputs passed");
             } finally { await closeAccountPage(page); }
@@ -133,7 +144,7 @@ async function exercise({ source, editor, entry }) {
             await legacy.setContent('<form><label for="legacy">Keywords</label><textarea id="legacy" name="image_keywords" data-fourcms-keywords>'
                 + raw + '</textarea></form>');
             await legacy.addScriptTag({ url: new URL("templates/fourcms-keywords.js", publicBase).href });
-            const { source, entry } = await composer(legacy);
+            const { source, entry } = await composer(legacy, "Keywords");
             await entry.fill("film");
             assert.equal(await source.evaluate(el => new FormData(el.form).get("image_keywords")), raw);
             await entry.press("Enter");

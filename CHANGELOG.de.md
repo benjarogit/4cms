@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medien-Tags einheitlich benennen
+
+Galerie und ACP nennen zugewiesene Medien-Stichwörter jetzt „Tags“. Das gilt für Upload, Bearbeitung, Moderation, Filter, den Suchbereich und die Indexpflege. Auf Spanisch heißt die Funktion „Etiquetas“. In der allgemeinen Suche steht „Suchbegriffe“. Beim Import bleibt erkennbar, dass IPTC-Stichwörter als Quelle für Tags dienen. Vorhandene Tags und Links behalten ihr Format. Sprachdateien und versionierte Oberflächendateien gemeinsam aktualisieren. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Kategorieentwürfe bei einem geänderten Stand erhalten
 
 Der Editor zeigt gespeicherte und geplante Sichtbarkeit zusammen, sobald sie sich unterscheiden. Hat sich die Kategorie oder eine für ihre Platzierung relevante Sichtbarkeitsstufe geändert, bleibt der Entwurf bei der abgewiesenen Speicherung sichtbar. Der aktuelle Stand lässt sich zum Abgleich in einem neuen Tab öffnen. Der Hinweis nennt eine Oberkategorie oder Position, die inzwischen nicht mehr gewählt werden kann. Beim Speichern anderer Änderungen bleiben die seit dem Öffnen gezählten Galerieaufrufe erhalten. Kategorieansicht, Steuerung und versionierte Dateien gemeinsam aktualisieren. Die Datenbankstruktur bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)

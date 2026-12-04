@@ -26,7 +26,7 @@ function fourcmsAdminMediaPending(): void
 function fourcmsAdminKeywordAssets(): string
 {
     $base = fourcmsAdminEscape(ROOT_PATH . 'templates/fourcms-keywords');
-    return '<link rel="stylesheet" href="' . $base . '.css?v=53fc20703830"><script defer src="' . $base . '.js?v=bec9e9cf52d7"></script>';
+    return '<link rel="stylesheet" href="' . $base . '.css?v=53fc20703830"><script defer src="' . $base . '.js?v=f9d6df3771ab"></script>';
 }
 
 function fourcmsAdminLabels(): array

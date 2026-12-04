@@ -1,9 +1,10 @@
 {
   "path": "templates/fourcms-keywords.js",
-  "after": "bec9e9cf52d7855acd8e70df90b66afc887cf93c7dc03b3e4b83c4a0823e98fd",
+  "after": "f9d6df3771ab167b6d568f7ccae3e850e89132e05f1219a1dafc0e1c91192c22",
   "source": "fourcms-keywords.js",
   "createIfMissing": true,
   "replaceInputs": [
-    "02fcd4d91e8d98f6a3bb8c4f5c84b8fc823e9bbca478b70c2afaaf8cdaa2d491"
+    "02fcd4d91e8d98f6a3bb8c4f5c84b8fc823e9bbca478b70c2afaaf8cdaa2d491",
+    "bec9e9cf52d7855acd8e70df90b66afc887cf93c7dc03b3e4b83c4a0823e98fd"
   ]
 }

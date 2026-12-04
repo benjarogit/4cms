@@ -1,0 +1,28 @@
+{
+  "path": "lang/english/main.php",
+  "after": "49f872b8264c8d2f02164b7247d16009438069c81f4ad9da65c77144380fb3df",
+  "inputs": {
+    "8f58fd31415a3d56f2b41568a22e7e5c5873067ec72845816a1c7aa55cd913a6": [
+      {
+        "offset": 20323,
+        "length": 13,
+        "text": "Tags only"
+      },
+      {
+        "offset": 19693,
+        "length": 18,
+        "text": "Search terms:"
+      },
+      {
+        "offset": 15833,
+        "length": 85,
+        "text": "Tags:<br /><span class=\\\"smalltext\\\">Separate tags with commas.</span>"
+      },
+      {
+        "offset": 4991,
+        "length": 9,
+        "text": "Tags:"
+      }
+    ]
+  }
+}

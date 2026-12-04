@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bezeichnung der Medien-Tags
+
+Die vereinbarte Bezeichnung läuft auf der lokalen Instanz. Die Patch-Manifeste erfassen die originalen deutschen, englischen und spanischen Sprachdateien. Galerie und ACP verweisen auf die aktualisierten Texte. Als eigene Punkte sind Platzierung und taggenaue Suche von der Detailseite, die kompaktere Eingabe und der Tag-Status der ACP-Bildliste offen. Nachweise unter `.local/evidence/tag-terminology-*`.
+
 Kategorieentwurf mit dem aktuellen Stand abgleichen
 
 Innerhalb der Kategoriesperre vergleicht der Editor den Datensatzstand und die wirksame Sichtbarkeit der gewählten Oberkategorie mit dem Formularstand. Auch das native Formular enthält diese Vergleichswerte. Bei einem Konflikt bleibt der Entwurf sichtbar und verlorene Platzierungswerte werden genannt. Die aktuelle Bearbeitung lässt sich separat öffnen. Die gespeicherte Sichtbarkeit erscheint neben der Vorschau, sobald sie abweicht. Der anfängliche Aufrufwert unterscheidet bewusste Zähleränderungen von zwischenzeitlichen Galerieaufrufen. Zeigt das Formular nach einer ungültigen Eingabe einen Ersatzwert, dient dieser als neue Vergleichsbasis. Nachweise unter `.local/evidence/category-editor-draft-*`.

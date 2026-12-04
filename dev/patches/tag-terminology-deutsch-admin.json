@@ -1,0 +1,28 @@
+{
+  "path": "lang/deutsch/admin.php",
+  "after": "557c51c0b27d0ecb44449ecda8c34f6bafc865d7669097fa46084e74ee4bbb57",
+  "inputs": {
+    "d46b0fe9559477c66cbdccdb183ce4aacb83ae7a40773a1ef728cfcce45d6e5b": [
+      {
+        "offset": 25131,
+        "length": 42,
+        "text": "IPTC-Stichwörter als Tags übernehmen"
+      },
+      {
+        "offset": 8021,
+        "length": 26,
+        "text": "Tags enthalten"
+      },
+      {
+        "offset": 7242,
+        "length": 104,
+        "text": "Tags<br /><span class=\\\"smalltext\\\">Trenne Tags durch Kommas.</span>"
+      },
+      {
+        "offset": 7191,
+        "length": 17,
+        "text": "Tags"
+      }
+    ]
+  }
+}

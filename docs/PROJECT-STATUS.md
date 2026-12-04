@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Media tag terminology · Chromium and Firefox verified the labels and entry behaviour in published edits, batch creation, moderation, gallery upload and contributor edits. They also checked the ACP filter and gallery search scope in German, English and Spanish at 320, 918 and 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 verified the language values, preservation of the IPTC field label and syntax for the changed PHP files. Browser checks used the PHP 8.5.13 development instance. Evidence under `.local/evidence/tag-terminology-*`.
+
 - Category editor draft · Chromium and Firefox checked that a draft parent selection shows its effect alongside the saved visibility at 320 and 1440 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 exercised category changes made in parallel, altered visibility at the proposed parent, retained draft choices and visits recorded while the editor was open. Rendered fixtures also checked the native form. Evidence under `.local/evidence/category-editor-draft-*`.
 
 - Visibility before category placement · Chromium and Firefox checked keyboard selection, current and prospective visibility, cancellation and keeping Save reachable at 320 × 600 and 1440 × 900. Rendered fixtures also checked drag placement and the no-change state for sibling ordering. PHP 8.4.28, 8.5.13 and 8.6.0 exercised rejected placements after a rule changed and the public album under inherited permissions. Evidence under `.local/evidence/category-move-access-*`.

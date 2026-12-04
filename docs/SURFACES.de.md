@@ -26,7 +26,7 @@ Bedienelemente nach Datentyp und Aktion wählen. Mehrzeilige Felder eignen sich 
 2. **Darstellung auf der Detailseite · Besprechung offen.** Aktuell zeigt die Seite eine kommaseparierte Linkliste. Platzierung und Darstellung einzeln bewerten.
 3. **Suche von der Detailseite · Besprechung offen.** Die Links öffnen derzeit die allgemeine Galeriesuche. Die erweiterte Suche bietet zusätzlich einen Suchbereich für Stichwörter. Gemeinsam entscheiden, ob ein Klick auf ein Stichwort gezielt Medien mit diesem zugewiesenen Stichwort finden soll.
 
-**Bezeichnung · entschieden.** In der Galerie und im ACP heißen zugewiesene Medien-Stichwörter „Tags“. Die sichtbare Bezeichnung betrifft Upload, Bearbeitung, Moderation, Filter und Suche. Eingebettete IPTC-Schlüsselwörter sind Metadaten der Quelldatei. Für die Textänderung ist keine Datenmigration nötig.
+**Bezeichnung · lokal umgesetzt.** In der Galerie und im ACP heißen zugewiesene Medien-Stichwörter „Tags“. Die sichtbare Bezeichnung betrifft Upload, Bearbeitung, Moderation, Filter und Suche. Eingebettete IPTC-Schlüsselwörter sind Metadaten der Quelldatei. Für die Textänderung ist keine Datenmigration nötig.
 
 **WoltLab-Vergleich.** Das 6.3-Core-Template zeigt eine eigene Liste für getaggte Inhalte und bietet einen Wechsel zwischen Inhaltstypen mit Trefferzahlen. Das Datenbank-Handbuch dokumentiert getrennte Optionen für die Vergabe und Anzeige von Tags. Für 4cms den direkten Weg vom Tag auf der Detailseite zu Medien mit diesem Tag besprechen. Den Wechsel zwischen Inhaltstypen prüfen, sobald mehrere Typen gemeinsam durchsuchbar sind. Der geöffnete WoltLab-Tab war für diesen Chat nicht erreichbar. Die genaue Position auf der WoltLab-Detailseite ist daher noch ungeprüft. [Template für getaggte Inhalte](https://github.com/WoltLab/WCF/blob/6.3/com.woltlab.wcf/templates/taggedListView.tpl) · [WoltLab-Handbuch zu Datenbanken](https://manual.woltlab.com/de/wsdb-databases/)
 
@@ -605,7 +605,10 @@ admin/settings.php
   image_utils.php page_header.php paging.php security_utils.php sessions.php zip.php
 
 = lang/deutsch/ lang/english/ lang/spanish/
-  admin.php install.php main.php
+  install.php
+
+~ lang/deutsch/ lang/english/ lang/spanish/
+  admin.php main.php
 
 = lang/deutsch/email/ lang/english/email/ lang/spanish/email/
   activation_success.html admin_activation.html admin_email.html lost_password.html

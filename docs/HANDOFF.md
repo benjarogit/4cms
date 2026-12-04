@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Media tag terminology
+
+The approved wording is locally deployed. Patch manifests cover the original German, English and Spanish language files, and both UI bundles reference the updated copy. The pending design topics are tag placement and exact matching from the detail page, the compact editor and tag presence in the ACP image list. Evidence under `.local/evidence/tag-terminology-*`.
+
 Reconcile a category editor draft
 
 Under the category lock, the editor compares the stored record revision and the effective visibility of the selected parent with the submitted snapshot. The native form carries that snapshot as well. A conflict response keeps the draft visible, identifies a lost placement, and offers the current editor separately. The saved visibility is added when the client-side proposal differs. The hits baseline distinguishes an explicit counter change from visits logged while the editor was open. A replacement counter value on a validation response becomes the new baseline. Evidence under `.local/evidence/category-editor-draft-*`.

@@ -1,6 +1,9 @@
 {
   "path": "admin/fourcms-admin-keyword-migration-view.php",
-  "after": "4f0bff8fd8cb62601c52e715b049e52c35f5ef41188a9ff65cc2e1beb722241e",
+  "after": "68ac0ab839e4726e37293bb2736b2753d48a4b45eb010b397736fe5beba711f5",
   "source": "fourcms-admin-keyword-migration-view.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "4f0bff8fd8cb62601c52e715b049e52c35f5ef41188a9ff65cc2e1beb722241e"
+  ]
 }

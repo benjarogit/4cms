@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Use Tags consistently for media
+
+The gallery and ACP now call assigned media keywords “Tags” across uploads, editing, moderation, filters, search scope and index maintenance. Spanish uses “Etiquetas”. General search asks for search terms. The import action identifies IPTC keywords as the source for tags. Existing tags and links keep their format. Update the versioned language and UI files together. No database migration is required. [Verification](docs/PROJECT-STATUS.md)
+
 ### Keep category drafts available when the saved state changes
 
 The editor shows saved and proposed visibility together when they differ. If the record or a relevant category visibility level changed while the editor was open, the save is rejected and the draft stays visible. The current record can be opened in a new tab to reconcile the changes. The warning identifies a proposed parent or position that can no longer be selected. Saving an unrelated edit preserves gallery views recorded since the editor opened. Update the category view, controller and versioned assets together. No schema update is required. [Verification](docs/PROJECT-STATUS.md)

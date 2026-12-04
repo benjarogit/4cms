@@ -4,28 +4,28 @@
     const language = document.documentElement.lang.split("-")[0];
     const copy = {
         de: {
-            help: "Mit „Hinzufügen“, Enter oder Komma übernimmst du ein Stichwort.",
-            add: "Hinzufügen", addLabel: "Stichwort hinzufügen", remove: "Stichwort entfernen",
+            help: "Mit „Hinzufügen“, Enter oder Komma übernimmst du einen Tag.",
+            add: "Hinzufügen", addLabel: "Tag hinzufügen", remove: "Tag entfernen",
             added: keyword => `„${keyword}“ hinzugefügt.`,
-            batch: count => `${count} Stichwörter hinzugefügt.`,
+            batch: count => `${count} Tags hinzugefügt.`,
             removed: keyword => `„${keyword}“ entfernt.`,
-            duplicate: "Diese Stichwörter sind bereits in der Liste.",
+            duplicate: "Diese Tags sind bereits in der Liste.",
         },
         es: {
-            help: "Usa «Añadir», Intro o una coma para añadir una palabra clave.",
-            add: "Añadir", addLabel: "Añadir palabra clave", remove: "Eliminar palabra clave",
+            help: "Usa «Añadir», Intro o una coma para añadir una etiqueta.",
+            add: "Añadir", addLabel: "Añadir etiqueta", remove: "Eliminar etiqueta",
             added: keyword => `Se añadió «${keyword}».`,
-            batch: count => `Se añadieron ${count} palabras clave.`,
+            batch: count => `Se añadieron ${count} etiquetas.`,
             removed: keyword => `Se eliminó «${keyword}».`,
-            duplicate: "Estas palabras clave ya están en la lista.",
+            duplicate: "Estas etiquetas ya están en la lista.",
         },
     }[language] ?? {
-        help: "Use Add, Enter or a comma to add a keyword.",
-        add: "Add", addLabel: "Add keyword", remove: "Remove keyword",
+        help: "Use Add, Enter or a comma to add a tag.",
+        add: "Add", addLabel: "Add tag", remove: "Remove tag",
         added: keyword => `Added “${keyword}”.`,
-        batch: count => `Added ${count} keywords.`,
+        batch: count => `Added ${count} tags.`,
         removed: keyword => `Removed “${keyword}”.`,
-        duplicate: "These keywords are already in the list.",
+        duplicate: "These tags are already in the list.",
     };
 
     function enhance(source) {

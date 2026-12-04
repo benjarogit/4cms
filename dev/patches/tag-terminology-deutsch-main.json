@@ -1,0 +1,28 @@
+{
+  "path": "lang/deutsch/main.php",
+  "after": "6002d6990582b1c7f162caae0f923981df06beb1e56572ae7e01a7392392bb95",
+  "inputs": {
+    "9392930dd94c814fb5ccfac54a873053df45366c54c34b115edfeba42d5b2c53": [
+      {
+        "offset": 22583,
+        "length": 21,
+        "text": "Nur Tags"
+      },
+      {
+        "offset": 21888,
+        "length": 26,
+        "text": "Suchbegriffe:"
+      },
+      {
+        "offset": 17672,
+        "length": 113,
+        "text": "Tags:<br /><span class=\\\"smalltext\\\">Trenne Tags durch Kommas.</span>"
+      },
+      {
+        "offset": 5433,
+        "length": 22,
+        "text": "Tags:"
+      }
+    ]
+  }
+}

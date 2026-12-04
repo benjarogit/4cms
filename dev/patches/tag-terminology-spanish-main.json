@@ -1,0 +1,28 @@
+{
+  "path": "lang/spanish/main.php",
+  "after": "34e4ae5f6d7d0d700a09e2addc362fa79500faf962cf9175a433ab81908cfe70",
+  "inputs": {
+    "84539e49155f479ea5c1b632f30ad55d2f80d01842625dfc286ab4c7e406cf35": [
+      {
+        "offset": 22401,
+        "length": 19,
+        "text": "Solo etiquetas"
+      },
+      {
+        "offset": 21571,
+        "length": 27,
+        "text": "Términos de búsqueda:"
+      },
+      {
+        "offset": 17297,
+        "length": 95,
+        "text": "Etiquetas:<br /><span class=\\\"smalltext\\\">Separa las etiquetas con comas.</span>"
+      },
+      {
+        "offset": 5243,
+        "length": 15,
+        "text": "Etiquetas:"
+      }
+    ]
+  }
+}
