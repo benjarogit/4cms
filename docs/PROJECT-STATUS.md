@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Lightbox actions on rankings · HTTP checks cover adding and removing in the downloads ranking, keeping its album filter, hiding the action for guests and rejecting an old form after access is withdrawn, including a conflicting POST category. Chromium and Firefox checked keyboard focus, the named 44-pixel target and the scoped action at 320, 918 and 1440 pixels in light and dark modes, including the narrow layout without scripts. Evidence under `.local/evidence/ranking-actions-*`. The final gallery checks passed on PHP 8.4.28, 8.5.13 and 8.6.0. Upgrade checks cover the preceding commit and older files recoverable from Git. Eleven accepted historical inputs were unavailable for replay.
+
 - Search results and the Lightbox · HTTP checks save an image from the second results page and verify the same page, size and search on return. Replaced searches and forms without a reference leave the saved selection intact. Chromium and Firefox checked that the card action carries its result context, that the keyboard path returns from the detail, and that a replaced search shows the expiry notice. Evidence in `.local/evidence/search-saved-return-*`.
 
 - Album return through media and Lightbox · Chromium and Firefox checked that changing the page size in a second tab keeps the originating album results. Tests cover three languages, light and dark modes and the narrow view without scripts. HTTP coverage includes adding and removing a saved item, detail navigation and voting form URLs, an excessive page size, a page beyond the available results and a category denied to the member. Evidence in `.local/evidence/album-return-*`.

@@ -1131,7 +1131,7 @@ html:has(.fourcms-search-dialog[open]) {
     margin: 0;
 }
 
-.fourcms-gallery .fourcms-gallery-grid[data-view="list"] .fourcms-gallery-lightbox-action .fourcms-gallery-detail-action:not([hidden]) {
+.fourcms-gallery :is(.fourcms-gallery-grid[data-view="list"], .fourcms-ranking-attribution) .fourcms-gallery-lightbox-action .fourcms-gallery-detail-action:not([hidden]) {
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -1142,7 +1142,7 @@ html:has(.fourcms-search-dialog[open]) {
     color: var(--gallery-link);
 }
 
-.fourcms-gallery .fourcms-gallery-grid[data-view="list"] .fourcms-gallery-lightbox-action .fourcms-gallery-detail-action:is(:hover, :focus-visible) {
+.fourcms-gallery :is(.fourcms-gallery-grid[data-view="list"], .fourcms-ranking-attribution) .fourcms-gallery-lightbox-action .fourcms-gallery-detail-action:is(:hover, :focus-visible) {
     border-color: var(--gallery-link);
     background: var(--gallery-mat);
 }
@@ -1151,11 +1151,11 @@ html:has(.fourcms-search-dialog[open]) {
     display: none;
 }
 
-.fourcms-gallery-grid[data-view="list"] .fourcms-lightbox-icon {
+:is(.fourcms-gallery-grid[data-view="list"], .fourcms-ranking-attribution) .fourcms-lightbox-icon {
     display: block;
 }
 
-.fourcms-gallery-grid[data-view="list"] .fourcms-lightbox-label {
+:is(.fourcms-gallery-grid[data-view="list"], .fourcms-ranking-attribution) .fourcms-lightbox-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2661,6 +2661,19 @@ html:has(.fourcms-search-dialog[open]) {
     text-underline-offset: .18em;
 }
 
+.fourcms-ranking-attribution {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+}
+
+.fourcms-ranking-attribution .fourcms-ranking-credit {
+    flex: 1 1 5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .fourcms-ranking-grid[data-view="grid"] {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(8rem, 20vw, 12rem)), 1fr));
     grid-auto-rows: 1fr;
@@ -2668,6 +2681,13 @@ html:has(.fourcms-search-dialog[open]) {
 
 .fourcms-ranking-grid[data-view="grid"] .fourcms-ranking-card {
     grid-column: auto;
+}
+
+@container rankings (max-width: 32rem) {
+    .fourcms-ranking-grid[data-view="grid"] .fourcms-ranking-attribution .fourcms-ranking-credit {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+    }
 }
 
 .fourcms-ranking-grid[data-view="grid"] .fourcms-ranking-name {

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Leuchtkasten-Aktionen auf Ranglistenkarten
+
+Ranglistenkarten verwenden das vorhandene serverseitige Leuchtkasten-Formular für berechtigte Mitglieder. Ausgabe und Verarbeitung verwenden dieselben Hilfsfunktionen für Kennzahl und URL. Die Verarbeitung liest das Album aus der Aktions-URL und prüft den Ranglistenbereich vor jeder Änderung. Bei entzogenem Zugriff führt der Rückweg zur ungefilterten Rangliste derselben Kennzahl. Der Bildtitel ist Teil der für Hilfstechnik lesbaren Schaltflächenbeschriftung. Die kompakte Symbolschaltfläche übernimmt die Gestaltung der Albumliste. Im schmalen Raster stehen Album und Name des Beitragenden untereinander neben der Schaltfläche. Die Nachweise beginnen mit `ranking-actions-` unter `.local/evidence/`.
+
 Leuchtkasten-Aktionen aus der Trefferliste
 
 Die Formulare der Suchkarten führen den aktiven Suchverweis, die gewählte Seitengröße und die tatsächlich angezeigte Seite mit. Die Suche prüft Suchverweis und Größe aus der Aktionsadresse, bevor der gemeinsame Leuchtkasten-Helfer Änderungen speichern kann. Eine Aktion aus der Trefferliste mit fehlendem oder ersetztem Verweis nutzt den vorhandenen Hinweis zur nicht mehr aktiven Suche. Das Formular zur Seitengröße sendet seinen Suchverweis weiterhin in den eigenen POST-Feldern. Für direkt geöffnete Bilddetails, den Leuchtkasten und Alben gelten die jeweiligen Kontextregeln. Laufzeit-, Browser- und Patchnachweise stehen in `.local/evidence/search-saved-return-*`.

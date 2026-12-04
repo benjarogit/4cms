@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder direkt aus einer Rangliste im Leuchtkasten speichern
+
+Mitglieder können ein Bild direkt auf seiner Ranglistenkarte im Leuchtkasten speichern oder daraus entfernen. Kennzahl und Album bleiben nach der Aktion ausgewählt. Wurde der Zugriff auf das Album entzogen, zeigt die Galerie die ungefilterte Rangliste derselben Kennzahl und belässt die Auswahl im Leuchtkasten. In kompakten Ansichten hat die beschriftete Symbolschaltfläche eine 44 Pixel große Bedienfläche. Controller und Karte der Rangliste, Galeriekontext, Leuchtkasten und Galerie-Stylesheet gemeinsam aktualisieren. Die Datenbank bleibt beim Update unverändert. Laufzeit- und Browserprüfungen stehen im [Projektstatus](docs/PROJECT-STATUS.de.md).
+
 ### Suchtreffer beim Speichern im Leuchtkasten beibehalten
 
 Wer ein Bild aus der Suche oder aus „Neue Bilder“ im Leuchtkasten speichert oder entfernt, kehrt zu denselben Treffern, derselben Seitengröße und derselben Seite zurück. Hat eine neuere Suche die Ergebnisse ersetzt, öffnet die alte Aktion das Suchformular mit einem Hinweis. Die gespeicherten Bilder bleiben dabei unverändert. Derselbe Rückweg gilt für Suchkarten, die während einer Aktualisierung offen bleiben. Suchintegration und Leuchtkasten-Helfer werden gemeinsam aktualisiert. Eine Datenbankänderung ist dafür nicht nötig.

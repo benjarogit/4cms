@@ -100,13 +100,14 @@ function fourcmsLightboxIds(string $ids): array
     return array_values(array_unique(array_filter($numbers, static fn(int $id): bool => $id > 0)));
 }
 
-function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $saved, string $label): string
+function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $saved, string $label, ?string $itemName = null): string
 {
     global $self_url;
 
     $escape = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
     $action = $saved ? 'removefromlightbox' : 'addtolightbox';
     $caption = $escape($label);
+    $accessibleName = $itemName === null ? '' : ' aria-label="' . $escape($label . ' · ' . $itemName) . '"';
     $symbol = $saved ? 'M15 5h6' : 'M15 5h6m-3-3v6';
     $context = fourcmsLightboxActionQuery($self_url);
     if ($context !== '') {
@@ -116,7 +117,7 @@ function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $save
         . '<input type="hidden" name="action" value="' . $action . '">'
         . '<input type="hidden" name="id" value="' . $imageId . '">'
         . '<input type="hidden" name="mode" value="' . $escape($mode) . '">'
-        . '<button class="fourcms-gallery-detail-action" type="submit" title="' . $caption . '">'
+        . '<button class="fourcms-gallery-detail-action" type="submit" title="' . $caption . '"' . $accessibleName . '>'
         . '<svg class="fourcms-lightbox-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
         . ' stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         . '<path d="M12 4H5v16l5-3 5 3V11' . $symbol . '"/></svg>'
@@ -182,6 +183,7 @@ function fourcmsLightboxChange(string $action, int $imageId, int $userId): bool
 function fourcmsLightboxHandleAction(): void
 {
     global $action, $self_url, $site_sess, $user_info, $HTTP_POST_VARS, $cat_cache, $cat_id, $page, $perpage;
+    global $main_template, $HTTP_GET_VARS;
 
     $messages = [
         'addtolightbox' => ['lightbox_add_error', 'lightbox_add_success'],
@@ -197,12 +199,22 @@ function fourcmsLightboxHandleAction(): void
         redirect('lightbox.php');
     }
 
+    $rankingReturn = null;
+    if ($main_template === 'top') {
+        $metric = fourcmsGalleryRankingMetric($HTTP_GET_VARS['rank'] ?? null);
+        $ranking = fourcmsGalleryRankingContext($metric, $HTTP_GET_VARS[URL_CAT_ID] ?? '0');
+        if ($ranking === null) {
+            redirect(fourcmsGalleryRankingPath($metric, 0));
+        }
+        $rankingReturn = fourcmsGalleryRankingPath($metric, $ranking['category']);
+    }
+
     $imageId = (int)filter_var($HTTP_POST_VARS['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $success = ($imageId > 0 || $action === 'clearlightbox')
         && fourcmsLightboxChange($action, $imageId, (int)$user_info['user_id']);
     $site_sess->set_session_var('fourcms_lightbox_status', $messages[$action][(int)$success]);
 
-    $returnUrl = str_replace('&amp;', '&', $self_url);
+    $returnUrl = $rankingReturn ?? str_replace('&amp;', '&', $self_url);
     if (!preg_match('/\A(?:index|categories|search|top|lightbox|details|member)\.php(?:\?[a-zA-Z0-9_=&]*)?\z/', $returnUrl)) {
         $returnUrl = 'lightbox.php';
     }

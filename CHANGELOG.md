@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Save images to the Lightbox from a ranking
+
+Members can save or remove an image directly on its ranking card. The same ranking metric and album remain selected after the action. If access to the album was withdrawn, the gallery opens the unfiltered ranking for that metric and leaves the saved selection intact. The compact layouts use a named icon button with a 44-pixel target. Update the ranking controller, card, gallery context, Lightbox helper and gallery stylesheet together. No database changes are required. Runtime and browser checks are recorded in the [project status](docs/PROJECT-STATUS.md).
+
 ### Keep search results when saving images to the Lightbox
 
 Saving or removing an image from Search or New Images returns to the same results, page size and page. If a newer search has replaced those results, the old action opens the search form with an explanation and leaves the saved images unchanged. An older search card left open during an update follows the same fallback. Update the search controller patch and Lightbox helper together. No database changes are required.

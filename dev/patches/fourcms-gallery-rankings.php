@@ -86,7 +86,7 @@ function fourcmsRankingScope(int $category, string $unavailable): array
 
 function fourcmsRankingCards(array $allowed, string $metric, int $category, array $labels): string
 {
-    global $config, $lang, $site_db, $site_template, $site_sess;
+    global $config, $lang, $site_db, $site_template, $site_sess, $user_info;
 
     if (!$allowed) {
         return '';
@@ -110,6 +110,8 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
     $cards = '';
     $rank = 0;
     $origin = '&from_rank=' . $metric . ($category > 0 ? '&from_rank_category=' . $category : '');
+    $lightboxLabels = $user_info['user_level'] >= USER ? fourcmsGalleryDetailLabels($config['language_dir']) : [];
+    $actionUrl = $site_sess->url(ROOT_PATH . fourcmsGalleryRankingPath($metric, $category), '&');
     $cutoff = time() - 86400 * $config['new_cutoff'];
     while ($image = $site_db->fetch_array($result)) {
         $votes = (int) $image['image_votes'];
@@ -131,6 +133,12 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
             }
             $values .= '<div><dt>' . $labels[$key] . '</dt><dd>' . fourcmsRankingEscape((string)$value) . '</dd></div>';
         }
+        $lightbox = '';
+        if ($lightboxLabels !== []) {
+            $saved = check_lightbox($image['image_id']);
+            $lightbox = fourcmsLightboxForm($actionUrl, '', (int)$image['image_id'], $saved,
+                $lightboxLabels[$saved ? 'remove' : 'save'], $image['image_name']);
+        }
         $site_template->register_vars([
             'ranking_position' => ++$rank,
             'ranking_image' => fourcmsRankingEscape($image['image_name']),
@@ -142,6 +150,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
             'ranking_album' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'])),
             'ranking_author' => fourcmsRankingAuthor($image),
             'ranking_values' => $values,
+            'ranking_lightbox' => $lightbox,
         ]);
         $cards .= $site_template->parse_template('fourcms_ranking_card');
     }
@@ -155,14 +164,13 @@ function fourcmsRenderRankings(): void
 
     $labels = fourcmsRankingLabels($config['language_dir']);
     $metrics = fourcmsGalleryRankingMetrics();
-    $requested = $HTTP_GET_VARS['rank'] ?? '';
-    $metric = in_array($requested, $metrics, true) ? $requested : 'hits';
+    $metric = fourcmsGalleryRankingMetric($HTTP_GET_VARS['rank'] ?? null);
     $category = (int)$cat_id;
     $links = '';
     foreach ($metrics as $key) {
-        $path = ROOT_PATH . 'top.php?rank=' . $key . ($category ? '&amp;' . URL_CAT_ID . '=' . $category : '');
+        $path = ROOT_PATH . fourcmsGalleryRankingPath($key, $category);
         $current = $metric === $key ? ' aria-current="page"' : '';
-        $links .= '<a href="' . fourcmsRankingEscape($site_sess->url($path)) . '"' . $current . '>' . $labels[$key] . '</a>';
+        $links .= '<a href="' . fourcmsRankingEscape($site_sess->url($path, '&')) . '"' . $current . '>' . $labels[$key] . '</a>';
     }
 
     [$options, $allowed, $visible] = fourcmsRankingScope($category, $labels['unavailable']);
@@ -171,7 +179,7 @@ function fourcmsRenderRankings(): void
         'ranking_scope' => !$category ? $labels['all']
             : ($visible ? fourcmsRankingEscape($cat_cache[$category]['cat_name']) : $labels['unavailable']),
         'ranking_reset' => $category
-            ? fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'top.php?rank=' . $metric)) : '',
+            ? fourcmsRankingEscape($site_sess->url(ROOT_PATH . fourcmsGalleryRankingPath($metric, 0))) : '',
         'msg' => $msg ?? '',
         'prepend_head_title' => $lang['top_images'] . ' · ' . $labels[$metric] . ' - ',
         'fourcms_gallery_trail' => fourcmsGalleryTrail($lang['top_images'], $visible ? fourcmsGalleryTrailAlbums($category) : []),

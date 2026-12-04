@@ -127,6 +127,16 @@ function fourcmsGalleryRankingMetrics(): array
     return ['hits', 'rating', 'votes', 'downloads'];
 }
 
+function fourcmsGalleryRankingMetric(mixed $requested): string
+{
+    return in_array($requested, fourcmsGalleryRankingMetrics(), true) ? $requested : 'hits';
+}
+
+function fourcmsGalleryRankingPath(string $metric, int $category): string
+{
+    return 'top.php?rank=' . $metric . ($category > 0 ? '&' . URL_CAT_ID . '=' . $category : '');
+}
+
 /** @return array{rank: string, category: int}|null */
 function fourcmsGalleryRankingContext(mixed $metric, mixed $scope): ?array
 {
@@ -209,10 +219,9 @@ if (($main_template ?? '') === 'details') {
     }
     if ($ranking !== null) {
         $fourcmsRankingQuery = '&from_rank=' . $ranking['rank'];
-        $rankingPath = ROOT_PATH . 'top.php?rank=' . $ranking['rank'];
+        $rankingPath = ROOT_PATH . fourcmsGalleryRankingPath($ranking['rank'], $ranking['category']);
         if ($ranking['category'] > 0) {
             $fourcmsRankingQuery .= '&from_rank_category=' . $ranking['category'];
-            $rankingPath .= '&' . URL_CAT_ID . '=' . $ranking['category'];
         }
         $rankingReturn = htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $fourcmsRankingTrail = ['category' => $ranking['category'], 'url' => $rankingReturn];

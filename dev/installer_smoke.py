@@ -1190,6 +1190,10 @@ def check_public_lightbox(request, query, password):
         status, guest_detail, _ = request("/details.php?image_id=1811&mode=lightbox&from_lightbox_page=2&from_lightbox_size=1", jar=jar)
         require(status == 200 and 'fourcms-detail-lightbox-return' not in guest_detail,
                 "A guest detail URL offered a return into a signed-in Lightbox.")
+        status, guest_rank, _ = request("/top.php?rank=downloads&cat_id=1811", jar=jar)
+        require(status == 200 and 'class="fourcms-ranking-card"' in guest_rank
+                and 'class="fourcms-gallery-lightbox-action"' not in guest_rank,
+                "The ranking offered a member-only Lightbox action to a guest.")
         token = FormValue("__csrf", guest).value
         require(token, "The Lightbox sign-in form did not have a CSRF token.")
         status, _, _ = request("/login.php", {
@@ -1220,6 +1224,39 @@ def check_public_lightbox(request, query, password):
         require(query(stored) == "", "A rejected POST changed the saved list.")
         request(image_route, {"action": "addtolightbox", "id": "1812", "__csrf": token}, jar=jar)
         require(query(stored) == "", "The Lightbox accepted an image without visibility.")
+        ranking_path = "/top.php?rank=downloads&cat_id=1811"
+        def ranking_button(body):
+            return re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>'
+                             r'(?:(?!</form>).)*?name="id" value="1811"(?:(?!</form>).)*?</form>', body, re.S)
+
+        status, ranking, _ = request(ranking_path, jar=jar)
+        button = ranking_button(ranking)
+        require(status == 200 and button and 'aria-label="Add to lightbox · Harbour &amp; light"' in button[0],
+                "The ranked image did not offer an identified Lightbox action.")
+        query_args = parse_qs(urlsplit(html.unescape(button[1])).query)
+        require(query_args.get("rank") == ["downloads"] and query_args.get("cat_id") == ["1811"],
+                "The ranking action did not identify its metric and album.")
+        fields = {"id": "1811", "__csrf": FormValue("__csrf", button[0]).value, "action": "addtolightbox"}
+        status, _, location = request(ranking_path, fields, jar=jar, header="location")
+        destination = urlsplit(location)
+        require(status == 302 and destination.path == "/top.php"
+                and parse_qs(destination.query) == {"rank": ["downloads"], "cat_id": ["1811"]}
+                and query(stored) == "1811", "Saving returned to the wrong ranking or lost the saved item.")
+        status, ranking, _ = request(destination.path + "?" + destination.query, jar=jar)
+        button = ranking_button(ranking)
+        require(status == 200 and button and 'name="action" value="removefromlightbox"' in button[0],
+                "The ranked image did not show that it was saved.")
+        query("UPDATE fixture_categories SET auth_viewcat=9 WHERE cat_id=1811;")
+        try:
+            status, _, location = request(ranking_path, fields | {"action": "removefromlightbox", "cat_id": "0"},
+                                          jar=jar, header="location")
+            require(status == 302 and parse_qs(urlsplit(location).query) == {"rank": ["downloads"]}
+                    and query(stored) == "1811", "Changing category access or the form scope changed the saved selection.")
+        finally:
+            query("UPDATE fixture_categories SET auth_viewcat=0 WHERE cat_id=1811;")
+        status, _, location = request(ranking_path, fields | {"action": "removefromlightbox"}, jar=jar, header="location")
+        require(status == 302 and parse_qs(urlsplit(location).query) == query_args and query(stored) == "",
+                "Removing an item from the rank lost its metric or album.")
         ranked_route = image_route + "&from_rank=downloads&from_rank_category=1811"
         status, ranked, _ = request(ranked_route, jar=jar)
         form = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>', ranked, re.S)

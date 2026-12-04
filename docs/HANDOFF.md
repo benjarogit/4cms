@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ranking card actions in the Lightbox
+
+Ranking cards use the existing server-rendered Lightbox form for eligible members. Both the renderer and the handler use the shared metric and URL helpers. The handler takes the album from the action URL and checks the ranking scope before any write. If the member lost access, it returns to the unfiltered ranking for the same metric. The media title is part of the button's accessible name. The compact icon shares its style with album rows. The narrow grid stacks category and contributor credits next to the button. Evidence uses the `ranking-actions-` prefix under `.local/evidence/`.
+
 Search result actions in the Lightbox
 
 Result-card forms carry the active search reference, chosen page size and effective page. Search validates the reference and size from the action URL before the shared Lightbox handler can write. A missing or replaced reference on a result-card action leads to the existing expired-search response. The page-size form still sends its search reference in its own POST fields. Direct Detail, Lightbox and album routes keep their own context rules. Runtime, browser and historical patch evidence is under `.local/evidence/search-saved-return-*`.
