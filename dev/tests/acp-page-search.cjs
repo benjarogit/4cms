@@ -22,6 +22,7 @@ async function signIn(page, lang) {
 
 async function closeAccountPage(page) {
     try {
+        if (await page.locator(".fourcms-acp-drawer[open]").count()) await page.keyboard.press("Escape");
         const logout = page.locator('.fourcms-acp-tools button[name="logout"]');
         if (await logout.count()) {
             // A failed assertion may have left the compact search open.
@@ -33,6 +34,63 @@ async function closeAccountPage(page) {
     } finally {
         await page.context().close();
     }
+}
+
+async function checkDrawer(page, lang, scheme) {
+    const trigger = page.locator(".fourcms-acp-menu");
+    const drawer = page.locator(".fourcms-acp-drawer");
+    const close = drawer.locator("button");
+    const main = page.locator(".fourcms-acp-main");
+    const current = drawer.locator('a[aria-current]').first();
+    const focused = element => element === document.activeElement;
+    await page.setViewportSize({ width: 320, height: 480 });
+    await trigger.waitFor();
+    const top = (await main.boundingBox()).y;
+    await trigger.press("Enter");
+    await close.waitFor();
+    assert(await close.evaluate(focused));
+    assert(await drawer.evaluate(d => d.matches(":modal") && d.scrollWidth <= d.clientWidth));
+    assert.equal((await main.boundingBox()).y, top);
+    await page.keyboard.press("Tab");
+    // Firefox includes the scrollable navigation region in the tab order.
+    if (await drawer.locator("nav").evaluate(focused)) await page.keyboard.press("Tab");
+    assert(await drawer.locator(".fourcms-acp-overview").evaluate(focused));
+    const lastGroup = drawer.locator(".fourcms-acp-group > summary").last();
+    await lastGroup.focus();
+    assert(await drawer.locator("nav").evaluate(nav => nav.scrollTop > 0));
+    assert(await close.evaluate(button => button.getBoundingClientRect().top >= 0));
+    await current.focus();
+    await page.keyboard.press("Escape");
+    await drawer.waitFor({ state: "hidden" });
+    assert(await trigger.evaluate(focused));
+    await trigger.click();
+    await close.click();
+    assert(await trigger.evaluate(focused));
+    await trigger.click();
+    await close.waitFor();
+    await page.mouse.click(315, 200);
+    await drawer.waitFor({ state: "hidden" });
+    await page.setViewportSize({ width: 390, height: 720 });
+    await trigger.click();
+    await close.waitFor();
+    if (process.env.DRAWER_CAPTURE && lang === "deutsch" && scheme === "dark") {
+        await page.screenshot({ path: process.env.DRAWER_CAPTURE });
+    }
+    await current.focus();
+    await page.setViewportSize({ width: 980, height: 720 });
+    await drawer.waitFor({ state: "hidden" });
+    assert(await page.locator('.fourcms-acp-sidebar a[aria-current]').first().evaluate(focused));
+    assert.equal(await page.locator(".fourcms-acp-sidebar nav").count(), 1);
+    await page.setViewportSize({ width: 390, height: 720 });
+    await trigger.click();
+    await close.waitFor();
+    await drawer.evaluate(dialog => dialog.close());
+    await page.locator(".fourcms-acp-sidebar:not([open]) > nav").waitFor({ state: "attached" });
+    await trigger.click();
+    const overview = drawer.locator(".fourcms-acp-overview");
+    const url = await overview.evaluate(a => a.href);
+    await overview.press("Enter");
+    await page.waitForURL(url);
 }
 
 async function check(browser, lang, label, scheme) {
@@ -117,8 +175,9 @@ async function check(browser, lang, label, scheme) {
         assert(await links.first().evaluate(e => e === document.activeElement));
         await page.keyboard.press("Enter");
         await page.waitForURL(url => url.pathname.endsWith("/categories.php") && url.searchParams.get("action") === "modifycats");
+        await checkDrawer(page, lang, scheme);
         assert.deepEqual(errors, []);
-        console.log(lang, scheme, "navigation, focus, resizing and category destination passed");
+        console.log(lang, scheme, "search, drawer, focus, resizing and category destination passed");
     } finally {
         await closeAccountPage(page);
     }

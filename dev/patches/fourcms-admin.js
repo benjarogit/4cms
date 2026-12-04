@@ -86,6 +86,68 @@
         applyTheme();
     });
 
+    // Move the original navigation so permissions, plugin links and expanded
+    // groups stay identical across layouts. Native details remains the fallback.
+    function enableDrawer(sidebar, toggle, compact) {
+        const nav = sidebar.querySelector("nav");
+        if (!nav || !window.HTMLDialogElement?.prototype.showModal) return;
+        const drawer = document.createElement("dialog");
+        drawer.className = "fourcms-acp-drawer";
+        const title = nav.getAttribute("aria-label");
+        drawer.setAttribute("aria-label", title);
+        const bar = document.createElement("div");
+        bar.textContent = title;
+        const close = document.createElement("button");
+        close.type = "button";
+        close.textContent = "×";
+        close.setAttribute("aria-label", {
+            de: "Menü schließen", es: "Cerrar menú",
+        }[(root.lang || "").split("-")[0]] || "Close menu");
+        bar.append(close);
+        drawer.append(bar);
+        sidebar.append(drawer);
+
+        const dismiss = () => {
+            if (!drawer.contains(nav)) return;
+            const focused = document.activeElement;
+            drawer.close();
+            drawer.before(nav);
+            sidebar.open = !compact.matches;
+            if (compact.matches) toggle.focus();
+            else if (nav.contains(focused)) focused.focus();
+            else (nav.querySelector(".fourcms-acp-group-active > summary") || nav.querySelector("a"))?.focus();
+        };
+        close.addEventListener("click", dismiss);
+        drawer.addEventListener("cancel", event => {
+            event.preventDefault();
+            dismiss();
+        });
+        drawer.addEventListener("click", event => {
+            if (event.target !== drawer) return;
+            const rect = drawer.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX >= rect.right) dismiss();
+        });
+        compact.addEventListener("change", dismiss);
+        const sync = () => {
+            if (!compact.matches || !sidebar.open) return dismiss();
+            if (drawer.open) return;
+            drawer.append(nav);
+            drawer.showModal();
+            close.focus();
+        };
+        // Open in the activation task, before the inline menu can shift the page.
+        toggle.addEventListener("click", event => {
+            if (!compact.matches) return;
+            event.preventDefault();
+            sidebar.open = true;
+            sync();
+        });
+        sidebar.addEventListener("toggle", sync);
+        drawer.addEventListener("close", () => {
+            if (!drawer.open) dismiss();
+        });
+    }
+
     function enablePageSearch(sidebar) {
         const tools = document.querySelector(".fourcms-acp-tools");
         const nav = sidebar.querySelector("nav");
@@ -253,6 +315,7 @@
             const compact = window.matchMedia("(width < 980px)");
             const toggle = sidebar.querySelector(".fourcms-acp-menu");
 
+            enableDrawer(sidebar, toggle, compact);
             const adapt = () => {
                 const focused = document.activeElement;
                 if (compact.matches && sidebar.contains(focused)) {
@@ -272,7 +335,7 @@
             adapt();
 
             sidebar.addEventListener("keydown", event => {
-                if (event.key === "Escape" && compact.matches && sidebar.open) {
+                if (event.key === "Escape" && compact.matches && sidebar.open && !sidebar.querySelector("dialog[open]")) {
                     toggle.focus();
                     sidebar.open = false;
                     event.preventDefault();
