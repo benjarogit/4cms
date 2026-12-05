@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Eingabeprüfung für offene Bilder · Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen ohne Skripte den Fokus auf der Übersicht, drei Tastatur-Sprunglinks, den erhaltenen Text und das korrigierte Speichern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt mehrere Feldfehler in einer Antwort, die Korrektur der Kontoauswahl, die erhaltene Zuordnung eines früher gespeicherten entfallenen Kontos und eine abgelehnte Ersatzvorschau. Ein Test unter PHP 8.5.13 prüft zusätzlich ein eigenes Datums-Zusatzfeld mit getrenntem Fehlerlink und gespeichertem Wert. Nachweise unter `.local/evidence/pending-editor-feedback-*`.
+
 - Rückweg zum offenen Bild · Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen ohne Skripte die Tastaturrückkehr aus Editor und Speicherbestätigung zum richtigen Eintrag auf Seite zwei. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt die erhaltenen Filter, HEAD vor GET und den Hinweis nach einem Albumwechsel. Nachweise unter `.local/evidence/review-row-return-*`.
 
 - Feldfehler beim Galerie-Upload · Chromium bei 1280 Pixeln und Firefox bei 320 Pixeln prüfen ohne JavaScript den Fokus auf der Fehlerübersicht, die Tastatur-Sprunglinks zu beiden URL-Feldern, erhaltene Eingaben und einen erfolgreichen erneuten Upload. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt Feldlinks und Meldungen, geschweifte Klammern im Entwurf und die Meldung bei ungültigen Vorschaudateien samt Dateibereinigung sowie die Veröffentlichung nach der Freigabe. Das Originalarchiv und alle zwölf weiteren erkannten Ausgangsstände erzeugen dieselbe Mitgliedsroute. Nachweise unter `.local/evidence/upload-field-feedback-*`.

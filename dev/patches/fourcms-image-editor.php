@@ -7,18 +7,19 @@ if (!defined('IN_CP')) {
 
 function fourcmsReviewEditForm(string $action): never
 {
-    global $lang, $config, $additional_image_fields, $fourcmsReviewPost;
+    global $lang, $config, $fourcmsReviewPost;
     $filters = fourcmsQueueFilters(fourcmsQueueOrder(), $_GET);
-    $saveRoute = 'validateimages.php?' . http_build_query(['action' => 'updateimage'] + $filters);
+    $saveRoute = 'validateimages.php?' . http_build_query(['action' => 'updateimage'] + $filters) . '#queue-editor-feedback';
     $lock = null;
     $row = fourcmsReviewEditor($action, $lock);
     $id = (int) $row['image_id'];
     $backRoute = fourcmsQueueReturnToImage($filters, $id);
     $posted = $action === 'updateimage';
     $outcome = null;
+    $errors = [];
     if ($posted) {
         try {
-            $outcome = fourcmsReviewSaveEditor($row);
+            $outcome = fourcmsReviewSaveEditor($row, $errors);
         } finally {
             fourcmsReviewUnlock($lock);
         }
@@ -29,8 +30,33 @@ function fourcmsReviewEditForm(string $action): never
     }
 
     $label = fourcmsReviewLabels();
-    $dateInvalid = $outcome === 'invalid_date';
     $escape = 'fourcmsAdminEscape';
+    $extraFields = fourcmsReviewEditorExtraFields($row);
+    $fieldId = static fn(string $field): string => isset($extraFields[$field])
+        ? 'queue-editor-extra-' . $field : 'queue-editor-' . ($field === 'image_date' ? 'date' : $field);
+    $invalid = static fn(string $field): string => isset($errors[$field]) ? ' is-invalid' : '';
+    $describe = static function (string $field, string $help = '') use ($errors, $fieldId): string {
+        $invalid = isset($errors[$field]);
+        $ids = trim($help . ($invalid ? ' ' . $fieldId($field) . '-error' : ''));
+        return ($invalid ? ' aria-invalid="true"' : '') . ($ids === '' ? '' : ' aria-describedby="' . $ids . '"');
+    };
+    $feedback = static function (string $field) use ($errors, $escape, $fieldId): void {
+        if (isset($errors[$field])) {
+            echo '<small class="invalid-feedback d-block mb-0" id="', $fieldId($field), '-error">', $escape($errors[$field]), '</small>';
+        }
+    };
+    $fieldLabels = [
+        'image_name' => $lang['field_image_name'], 'cat_id' => $lang['field_category'],
+        'user_id' => $lang['user'], 'image_date' => $lang['field_date'],
+        'image_download_url' => $lang['field_download_url'], 'file' => $lang['image_file'],
+        'thumb_file' => $lang['thumb_file'], 'remote_file' => $lang['image_file'] . ' · URL',
+        'remote_thumb_file' => $lang['thumb_file'] . ' · URL',
+    ];
+    foreach ($extraFields as $field => $definition) {
+        $fieldLabels[$field] ??= strip_tags($definition[0]);
+    }
+    $retryFiles = $outcome !== null && array_filter(array_intersect_key($_FILES, ['file' => true, 'thumb_file' => true]),
+        static fn(array $file): bool => ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE);
     $prefill = static function (string $field, ?string $initial = null) use ($posted, $row, $fourcmsReviewPost): string {
         if ($posted && is_string($fourcmsReviewPost[$field] ?? null)) {
             return $fourcmsReviewPost[$field];
@@ -43,6 +69,10 @@ function fourcmsReviewEditForm(string $action): never
         "SELECT $userId AS member_id, $userName AS member_name FROM " . USERS_TABLE . " u WHERE $userId <> ? ORDER BY $userName",
         [GUEST],
     )->fetch_all(MYSQLI_ASSOC);
+    $selectedAccount = (int) $prefill('user_id');
+    $savedAccount = (int) $row['user_id'];
+    $orphaned = $savedAccount !== GUEST && $savedAccount !== 0
+        && !in_array($savedAccount, array_map('intval', array_column($users, 'member_id')), true);
     show_admin_header(fourcmsQueueStylesheet()
         . fourcmsAdminKeywordAssets());
     ?>
@@ -50,7 +80,20 @@ function fourcmsReviewEditForm(string $action): never
     <a class="btn btn-outline-secondary" href="<?= fourcmsQueueHref($backRoute) ?>"><?= $escape($label['return_image']) ?></a>
     <h2 class="mb-0"><?= $escape($row['image_name']) ?></h2>
     <?php if ($outcome !== null): ?>
-        <p class="alert alert-danger mb-0" role="alert"><?= $escape($label[$dateInvalid ? 'bad_request' : $outcome]) ?></p>
+        <section class="alert alert-danger mb-0" id="queue-editor-feedback" tabindex="-1" aria-labelledby="queue-editor-feedback-title">
+            <h3 class="h4 mb-2" id="queue-editor-feedback-title"><?= $escape($errors === [] ? $label[$outcome] : $label['review_fields']) ?></h3>
+            <?php if ($errors !== []): ?>
+                <ul class="mb-0 ps-3">
+                    <?php foreach ($errors as $field => $message): ?>
+                        <li><a class="alert-link" href="#<?= $fieldId($field) ?>"><?= $escape($fieldLabels[$field]) ?></a>
+                            · <?= $escape($message) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+            <?php if ($retryFiles && $outcome !== 'attention'): ?>
+                <p class="mb-0 mt-2"><?= $escape($label['retry_files']) ?></p>
+            <?php endif; ?>
+        </section>
     <?php endif; ?>
     <form method="post" enctype="multipart/form-data" action="<?= fourcmsQueueHref($saveRoute) ?>" class="fourcms-queue-edit-form">
         <?php fourcmsReviewToken(); ?>
@@ -59,67 +102,76 @@ function fourcmsReviewEditForm(string $action): never
         <section class="card" aria-labelledby="queue-editor-details">
             <div class="card-body fourcms-queue-fieldset">
                 <h3 id="queue-editor-details"><?= $escape($lang['nav_images_edit']) ?></h3>
-                <label>
-                    <span class="form-label"><?= $escape($lang['field_image_name']) ?></span>
-                    <input class="form-control" name="image_name" value="<?= $escape($prefill('image_name')) ?>" maxlength="255" required>
-                </label>
+                <div>
+                    <label class="form-label" for="<?= $fieldId('image_name') ?>"><?= $escape($lang['field_image_name']) ?></label>
+                    <input class="form-control<?= $invalid('image_name') ?>" id="<?= $fieldId('image_name') ?>" name="image_name"
+                        value="<?= $escape($prefill('image_name')) ?>" maxlength="255" required<?= $describe('image_name') ?>>
+                    <?php $feedback('image_name'); ?>
+                </div>
                 <?php foreach (['image_description' => 'field_description_ext', 'image_keywords' => 'field_keywords_ext'] as $field => $description): ?>
                     <?php $parts = preg_split('~<br\s*/?>~i', $lang[$description], 2); ?>
-                    <?php $fieldId = 'queue-editor-' . $field; ?>
+                    <?php $textId = $fieldId($field); ?>
                     <div>
-                        <label class="form-label" for="<?= $fieldId ?>"><?= $escape(strip_tags($parts[0])) ?></label>
-                        <textarea class="form-control" id="<?= $fieldId ?>" name="<?= $field ?>" rows="<?= $field === 'image_description' ? 5 : 2 ?>"
-                            <?php if (isset($parts[1]) || $field === 'image_keywords'): ?>aria-describedby="<?= $fieldId ?>-hint"<?php endif; ?>
-                            <?php if ($field === 'image_keywords'): ?>data-fourcms-keywords="<?= $fieldId ?>-hint"<?php endif; ?>><?= $escape($prefill($field)) ?></textarea>
+                        <label class="form-label" for="<?= $textId ?>"><?= $escape(strip_tags($parts[0])) ?></label>
+                        <textarea class="form-control" id="<?= $textId ?>" name="<?= $field ?>" rows="<?= $field === 'image_description' ? 5 : 2 ?>"
+                            <?php if (isset($parts[1]) || $field === 'image_keywords'): ?>aria-describedby="<?= $textId ?>-hint"<?php endif; ?>
+                            <?php if ($field === 'image_keywords'): ?>data-fourcms-keywords="<?= $textId ?>-hint"<?php endif; ?>><?= $escape($prefill($field)) ?></textarea>
                         <?php if (isset($parts[1]) || $field === 'image_keywords'): ?>
-                            <small class="form-hint" id="<?= $fieldId ?>-hint"><?= $escape(strip_tags($parts[1] ?? '')) ?></small>
+                            <small class="form-hint" id="<?= $textId ?>-hint"><?= $escape(strip_tags($parts[1] ?? '')) ?></small>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
                 <div class="fourcms-queue-edit-columns">
-                    <label>
-                        <span class="form-label"><?= $escape($lang['field_category']) ?></span>
-                        <select class="form-select" name="cat_id" required>
+                    <div>
+                        <label class="form-label" for="<?= $fieldId('cat_id') ?>"><?= $escape($lang['field_category']) ?></label>
+                        <select class="form-select<?= $invalid('cat_id') ?>" id="<?= $fieldId('cat_id') ?>" name="cat_id"
+                            required<?= $describe('cat_id') ?>>
                             <option value=""><?= $escape($lang['select_category']) ?></option>
-                            <?= fourcmsQueueCategoryOptions((int) $prefill('cat_id')) ?>
+                            <?= fourcmsQueueCategoryOptions(isset($errors['cat_id']) ? 0 : (int) $prefill('cat_id')) ?>
                         </select>
-                    </label>
-                    <label>
-                        <span class="form-label"><?= $escape($lang['user']) ?></span>
-                        <select class="form-select" name="user_id">
-                            <option value="<?= GUEST ?>" <?= (int) $prefill('user_id') === GUEST ? 'selected' : '' ?>><?= $escape($lang['userlevel_guest']) ?></option>
+                        <?php $feedback('cat_id'); ?>
+                    </div>
+                    <div>
+                        <label class="form-label" for="<?= $fieldId('user_id') ?>"><?= $escape($lang['user']) ?></label>
+                        <select class="form-select<?= $invalid('user_id') ?>" id="<?= $fieldId('user_id') ?>" name="user_id" required
+                            <?= $describe('user_id') ?>>
+                            <?php if (isset($errors['user_id'])): ?>
+                                <option value="" selected disabled>—</option>
+                            <?php endif; ?>
+                            <?php if ($orphaned): ?>
+                                <option value="<?= $savedAccount ?>" <?= !isset($errors['user_id']) && $selectedAccount === $savedAccount ? 'selected' : '' ?>><?= $escape($label['unavailable_account']) ?> · <?= $savedAccount ?></option>
+                            <?php endif; ?>
+                            <option value="<?= GUEST ?>" <?= !isset($errors['user_id']) && $selectedAccount === GUEST ? 'selected' : '' ?>><?= $escape($lang['userlevel_guest']) ?></option>
                             <?php foreach ($users as $user): ?>
-                                <option value="<?= (int) $user['member_id'] ?>" <?= (int) $user['member_id'] === (int) $prefill('user_id') ? 'selected' : '' ?>><?= format_text($user['member_name'], 2) ?></option>
+                                <option value="<?= (int) $user['member_id'] ?>" <?= !isset($errors['user_id']) && (int) $user['member_id'] === $selectedAccount ? 'selected' : '' ?>><?= format_text($user['member_name'], 2) ?></option>
                             <?php endforeach; ?>
                         </select>
-                    </label>
+                        <?php $feedback('user_id'); ?>
+                    </div>
                 </div>
                 <div>
                     <label class="form-label" for="queue-editor-date"><?= $escape($lang['field_date']) ?></label>
-                    <input class="form-control<?= $dateInvalid ? ' is-invalid' : '' ?>" id="queue-editor-date" name="image_date"
+                    <input class="form-control<?= $invalid('image_date') ?>" id="queue-editor-date" name="image_date"
                         value="<?= $escape($prefill('image_date', date('Y-m-d H:i:s', (int) $row['image_date']))) ?>"
-                        aria-describedby="queue-editor-date-format<?= $dateInvalid ? ' queue-editor-date-error' : '' ?>"
-                        <?= $dateInvalid ? 'aria-invalid="true"' : '' ?>>
+                        <?= $describe('image_date', 'queue-editor-date-format') ?>>
                     <small class="form-hint" id="queue-editor-date-format">YYYY-MM-DD HH:MM:SS · <?= $escape($label['date_hint']) ?></small>
-                    <?php if ($dateInvalid): ?>
-                        <div class="invalid-feedback" id="queue-editor-date-error"><?= $escape($label['invalid_date']) ?></div>
-                    <?php endif; ?>
+                    <?php $feedback('image_date'); ?>
                 </div>
-                <?php foreach (($additional_image_fields ?? []) as $field => $definition): ?>
-                    <?php if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $field) || !array_key_exists($field, $row)) continue; ?>
-                    <label>
-                        <span class="form-label"><?= $escape(strip_tags($definition[0])) ?></span>
+                <?php foreach ($extraFields as $field => $definition): ?>
+                    <div>
+                        <label class="form-label" for="<?= $fieldId($field) ?>"><?= $escape(strip_tags($definition[0])) ?></label>
                         <?php if ($definition[1] === 'textarea'): ?>
-                            <textarea class="form-control" name="<?= $field ?>" <?= ($definition[2] ?? 0) == 1 ? 'required' : '' ?>><?= $escape($prefill($field)) ?></textarea>
+                            <textarea class="form-control<?= $invalid($field) ?>" id="<?= $fieldId($field) ?>" name="<?= $field ?>" <?= ($definition[2] ?? 0) == 1 ? 'required' : '' ?><?= $describe($field) ?>><?= $escape($prefill($field)) ?></textarea>
                         <?php elseif ($definition[1] === 'radio'): ?>
-                            <select class="form-select" name="<?= $field ?>">
+                            <select class="form-select<?= $invalid($field) ?>" id="<?= $fieldId($field) ?>" name="<?= $field ?>"<?= $describe($field) ?>>
                                 <option value="1" <?= $prefill($field) === '0' ? '' : 'selected' ?>><?= $escape($lang['yes']) ?></option>
                                 <option value="0" <?= $prefill($field) === '0' ? 'selected' : '' ?>><?= $escape($lang['no']) ?></option>
                             </select>
                         <?php else: ?>
-                            <input class="form-control" name="<?= $field ?>" value="<?= $escape($prefill($field)) ?>" <?= ($definition[2] ?? 0) == 1 ? 'required' : '' ?>>
+                            <input class="form-control<?= $invalid($field) ?>" id="<?= $fieldId($field) ?>" name="<?= $field ?>" value="<?= $escape($prefill($field)) ?>" <?= ($definition[2] ?? 0) == 1 ? 'required' : '' ?><?= $describe($field) ?>>
                         <?php endif; ?>
-                    </label>
+                        <?php $feedback($field); ?>
+                    </div>
                 <?php endforeach; ?>
             </div>
         </section>
@@ -138,17 +190,22 @@ function fourcmsReviewEditForm(string $action): never
                             <img class="fourcms-queue-preview" src="<?= $escape($preview) ?>" alt="" width="128" height="96">
                         <?php endif; ?>
                         <?php if ($row[$column] !== ''): ?><p class="mb-2"><?= $escape($row[$column]) ?></p><?php endif; ?>
-                        <label class="d-block mb-2">
-                            <span class="form-label"><?= $escape($title) ?></span>
-                            <input class="form-control" type="file" name="<?= $field ?>">
-                            <small class="form-hint"><?= $escape($lang['allowed_mediatypes_desc'] . $formats) ?></small>
-                        </label>
-                        <label class="d-block">
-                            <span class="form-label">URL</span>
-                            <input class="form-control" name="remote_<?= $field ?>" type="url" value="<?= $escape($prefill(
-                                'remote_' . $field, fourcmsReviewRemote($row[$column], $thumbnail) ? $row[$column] : '',
-                            )) ?>">
-                        </label>
+                        <div class="mb-2">
+                            <label class="form-label" for="<?= $fieldId($field) ?>"><?= $escape($title) ?></label>
+                            <input class="form-control<?= $invalid($field) ?>" id="<?= $fieldId($field) ?>" type="file" name="<?= $field ?>"
+                                <?= $describe($field, $fieldId($field) . '-hint') ?>>
+                            <small class="form-hint" id="<?= $fieldId($field) ?>-hint"><?= $escape($lang['allowed_mediatypes_desc'] . $formats) ?></small>
+                            <?php $feedback($field); ?>
+                        </div>
+                        <div>
+                            <?php $remoteField = 'remote_' . $field; ?>
+                            <label class="form-label" for="<?= $fieldId($remoteField) ?>"><?= $escape($fieldLabels[$remoteField]) ?></label>
+                            <input class="form-control<?= $invalid($remoteField) ?>" id="<?= $fieldId($remoteField) ?>" name="<?= $remoteField ?>"
+                                type="url" value="<?= $escape($prefill(
+                                    $remoteField, fourcmsReviewRemote($row[$column], $thumbnail) ? $row[$column] : '',
+                                )) ?>"<?= $describe($remoteField) ?>>
+                            <?php $feedback($remoteField); ?>
+                        </div>
                         <?php if ($thumbnail && $row[$column] !== ''): ?>
                             <label class="form-check mt-2">
                                 <input class="form-check-input" type="checkbox" name="delete_thumb_file" value="1" <?= ($posted && ($fourcmsReviewPost['delete_thumb_file'] ?? '') === '1') ? 'checked' : '' ?>>
@@ -157,11 +214,14 @@ function fourcmsReviewEditForm(string $action): never
                         <?php endif; ?>
                     </fieldset>
                 <?php endforeach; ?>
-                <label>
-                    <span class="form-label"><?= $escape($lang['field_download_url']) ?></span>
-                    <input class="form-control" name="image_download_url" value="<?= $escape($prefill('image_download_url')) ?>">
-                    <small class="form-hint"><?= $escape(strip_tags(str_replace('<br>', ' ', $lang['download_url_desc']))) ?></small>
-                </label>
+                <div>
+                    <label class="form-label" for="<?= $fieldId('image_download_url') ?>"><?= $escape($lang['field_download_url']) ?></label>
+                    <input class="form-control<?= $invalid('image_download_url') ?>" id="<?= $fieldId('image_download_url') ?>"
+                        name="image_download_url" value="<?= $escape($prefill('image_download_url')) ?>"
+                        <?= $describe('image_download_url', 'queue-editor-image_download_url-hint') ?>>
+                    <small class="form-hint" id="queue-editor-image_download_url-hint"><?= $escape(strip_tags(str_replace('<br>', ' ', $lang['download_url_desc']))) ?></small>
+                    <?php $feedback('image_download_url'); ?>
+                </div>
             </div>
         </section>
         <div class="fourcms-queue-apply">

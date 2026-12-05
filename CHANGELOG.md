@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Correct rejected edits to pending images in place
+
+An unsuccessful save focuses a summary with links to the relevant editor inputs. Field messages retain the existing date and file guidance. The text draft and valid choices remain in the editor. A saved assignment to a missing account is shown explicitly. A new assignment requires an existing account or the Guest option. Rejected local replacements are identified beside the file control, with a reminder to choose files again. Structural request failures keep their existing response. Update the review service, queue editor and versioned stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the pending image after editing
 
 The pending editor opens the original queue at the affected entry, with its filter, sort and page preserved. A header-only request leaves the confirmation available for the next page visit. A save receipt links to the entry when it still appears on that page. If the entry moved or was removed, the editor link focuses a notice above the queue. Update the queue, editor, review labels and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

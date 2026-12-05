@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Abgelehnte Änderungen an offenen Bildern direkt korrigieren
+
+Nach einem fehlgeschlagenen Speicherversuch führt der Fokus zur Übersicht mit Links zu den betroffenen Eingaben. Die Feldmeldungen ergänzen die vorhandenen Datums- und Dateihinweise. Texte und gültige Auswahlen bleiben im Editor. Ein bereits zugeordnetes, nicht mehr verfügbares Konto wird ausdrücklich angezeigt. Eine neue Zuordnung erfordert ein vorhandenes Konto oder die Auswahl „Gast“. Bei einer abgelehnten Ersatzdatei steht die Meldung direkt am Dateifeld. Ein Hinweis erinnert daran, lokale Dateien erneut auszuwählen. Fehlerhafte Anfragestrukturen behalten ihre bisherige Antwort. Prüfdienst, Warteschlangeneditor und versioniertes Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Nach dem Bearbeiten zum offenen Bild zurückkehren
 
 Der Editor öffnet die ursprüngliche Warteschlange direkt am bearbeiteten Eintrag. Filter, Sortierung und Seite bleiben erhalten. Ein Abruf der HTTP-Kopfzeilen lässt die Bestätigung für den nächsten Seitenaufruf verfügbar. Die Speicherbestätigung verweist auf den Eintrag, solange er auf dieser Seite steht. Ist das Bild verschoben oder entfernt worden, führt der Editorlink zu einem Hinweis oberhalb der Warteschlange. Warteschlange, Editor, Meldungstexte und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

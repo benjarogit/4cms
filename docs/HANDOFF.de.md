@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Feldeingaben für offene Medien korrigieren
+
+Titel, Album, Konto, Datum und URLs werden vor dem Dateiaustausch und dem Schreiben in die Datenbank geprüft. Das Kontoverzeichnis wird nur bei einer neuen Zuordnung abgefragt. „Gast“ und die vorhandene Voreinstellung für das Administratorkonto bleiben möglich. Der Editor kennzeichnet ein entfallenes Konto und erhält seine gespeicherte Zuordnung. Zusatzfelder verwenden im Editor und beim Speichern dieselbe Liste zulässiger Tabellenspalten. Nach einer abgelehnten Ersatzdatei wird der Austausch zurückgenommen und das betroffene Dateifeld markiert. Ist das Ergebnis des Speicherns oder der Rücknahme unklar, zeigt die Übersicht den vorhandenen Prüfhinweis. Der Formularsprung setzt den Fokus auf die Übersicht. Ihre Links führen zu den jeweiligen Eingaben. Nachweise unter `.local/evidence/pending-editor-feedback-*`.
+
 Zum offenen Bild in der Warteschlange zurückkehren
 
 Der Editor übergibt die ID des offenen Bildes als Navigationshinweis an die ursprüngliche Warteschlange. Die Ergebnisse der aktuellen Seite bestimmen, ob der Eintrag oder ein kurzer Hinweis den Fokus erhält. Der Hinweis verändert weder die Abfrage noch die Freigabe. Speicherbestätigungen erhalten zuerst den Fokus. Erst ein GET-Aufruf verbraucht sie. Editor und Warteschlange verwenden denselben Stylesheet-Link mit einer Versionskennung aus dem Dateiinhalt. Eine optionale ID ergänzt den Rücksprung, wenn der Eintrag auf der aktuellen Seite steht. Nachweise unter `.local/evidence/review-row-return-*`.

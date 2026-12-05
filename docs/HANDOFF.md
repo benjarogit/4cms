@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Pending media correction
+
+Field checks for title, album, account, date and URLs run before file replacement and the database update. Only a new assignment is checked against the account directory. The explicit Guest and existing administrative default are retained. The form names saved accounts that disappeared without silently changing their assignment. Additional fields use the same schema-backed allowlist in the editor and writer. File validation reports the affected input after compensating any staged replacement. If compensation or persistence is uncertain, the summary retains the existing attention message. The native form fragment focuses the summary and each link targets its input. Evidence under `.local/evidence/pending-editor-feedback-*`.
+
 Replace the generic pending-media return
 
 The editor passes the pending ID as a navigation hint in the original queue route. The bounded result set determines whether to focus the entry or a short notice. The hint never alters the query or the approval payload. Save receipts still focus the confirmation first and only a GET consumes them. The editor and queue use the same stylesheet URL with a content-derived version. An optional pending ID adds the return link when the row remains on the effective page. Evidence under `.local/evidence/review-row-return-*`.

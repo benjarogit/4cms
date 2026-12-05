@@ -7,7 +7,7 @@ if (!defined('IN_CP')) {
 
 function fourcmsQueueStylesheet(): string
 {
-    return '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css?v=91b1ea3926d7">';
+    return '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css?v=282277bdc292">';
 }
 
 function fourcmsQueueRoute(array $filters): string

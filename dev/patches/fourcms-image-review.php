@@ -22,6 +22,14 @@ function fourcmsReviewLabels(): array
             'approved' => 'Bild freigegeben.', 'rejected' => 'Bild abgelehnt.', 'updated' => 'Bild gespeichert.',
             'result_title' => 'Ergebnis der Bildprüfung',
             'return_image' => 'Zurück zum Eintrag', 'return_missing' => 'Dieses Bild steht nicht mehr auf dieser Seite der Warteschlange.',
+            'review_fields' => 'Prüfe deine Eingaben',
+            'required_field' => 'Fülle dieses Feld aus.',
+            'invalid_album' => 'Wähle ein vorhandenes Album.',
+            'invalid_account' => 'Wähle ein Konto aus der Liste.',
+            'unavailable_account' => 'Konto nicht verfügbar',
+            'invalid_download' => 'Gib eine gültige Adresse für diesen Download ein.',
+            'invalid_remote' => 'Gib eine HTTP(S)-Adresse mit passender Dateiendung ein.',
+            'retry_files' => 'Wähle lokale Ersatzdateien vor dem erneuten Speichern noch einmal aus.',
             'view_published' => 'In der Galerie ansehen',
             'failed' => 'Änderung fehlgeschlagen. Der Eintrag bleibt in der Warteschlange.',
             'attention' => 'Änderung konnte nicht vollständig bestätigt werden. Bitte Datenbank und Dateien vor einem neuen Versuch prüfen.',
@@ -43,6 +51,14 @@ function fourcmsReviewLabels(): array
             'approved' => 'Imagen aprobada.', 'rejected' => 'Imagen rechazada.', 'updated' => 'Imagen guardada.',
             'result_title' => 'Resultado de la revisión',
             'return_image' => 'Volver al elemento', 'return_missing' => 'Esta imagen ya no está en esta página de la cola.',
+            'review_fields' => 'Revisa los datos introducidos',
+            'required_field' => 'Completa este campo.',
+            'invalid_album' => 'Selecciona un álbum existente.',
+            'invalid_account' => 'Selecciona una cuenta de la lista.',
+            'unavailable_account' => 'Cuenta no disponible',
+            'invalid_download' => 'Introduce una dirección válida para esta descarga.',
+            'invalid_remote' => 'Introduce una dirección HTTP(S) con una extensión de archivo compatible.',
+            'retry_files' => 'Vuelve a seleccionar los archivos locales de reemplazo antes de guardar.',
             'view_published' => 'Ver en la galería',
             'failed' => 'No se pudo guardar. La imagen sigue pendiente.',
             'attention' => 'No se pudo confirmar el cambio completo. Revisa la base de datos y los archivos antes de reintentar.',
@@ -64,6 +80,14 @@ function fourcmsReviewLabels(): array
             'approved' => 'Image approved.', 'rejected' => 'Image rejected.', 'updated' => 'Image saved.',
             'result_title' => 'Image review result',
             'return_image' => 'Return to the entry', 'return_missing' => 'This image is no longer on this page of the queue.',
+            'review_fields' => 'Check your entries',
+            'required_field' => 'Complete this field.',
+            'invalid_album' => 'Choose an existing album.',
+            'invalid_account' => 'Choose an account from the list.',
+            'unavailable_account' => 'Account unavailable',
+            'invalid_download' => 'Enter a valid address for this download.',
+            'invalid_remote' => 'Enter an HTTP(S) address with a supported file extension.',
+            'retry_files' => 'Select local replacement files again before saving.',
             'view_published' => 'View in gallery',
             'failed' => 'Could not save the change. The image remains pending.',
             'attention' => 'The change could not be fully confirmed. Check the database and files before retrying.',
@@ -451,7 +475,7 @@ function fourcmsReviewApply(): array
 
 function fourcmsReviewEditor(string $action, ?string &$lock): array
 {
-    global $cat_cache, $fourcmsReviewPost;
+    global $fourcmsReviewPost;
 
     $write = $action === 'updateimage';
     if ($write) {
@@ -477,10 +501,6 @@ function fourcmsReviewEditor(string $action, ?string &$lock): array
         if (!is_string($fourcmsReviewPost[$field] ?? null)) {
             fourcmsReviewFail('bad_request', 400);
         }
-    }
-    if (!ctype_digit($fourcmsReviewPost['cat_id']) || !isset($cat_cache[(int) $fourcmsReviewPost['cat_id']]['cat_name'])
-        || !preg_match('/\A-?[0-9]{1,10}\z/', $fourcmsReviewPost['user_id'])) {
-        fourcmsReviewFail('bad_request', 400);
     }
     return $row;
 }
@@ -528,16 +548,45 @@ function fourcmsReviewEditorTimestamp(string $date, ?int $stored, int $displayOf
     return $timestamp >= 0 && $timestamp <= 4294967295 ? $timestamp : null;
 }
 
-function fourcmsReviewSaveEditor(array $row): string
+function fourcmsReviewEditorExtraFields(array $row): array
 {
-    global $site_db, $additional_image_fields, $user_info, $fourcmsReviewPost;
+    global $additional_image_fields;
+    $reserved = ['action', 'image_id', 'cat_id', 'user_id', 'image_name', 'image_description', 'image_keywords', 'image_date',
+        'image_media_file', 'image_thumb_file', 'image_download_url', 'image_allow_comments', 'image_active',
+        'image_hits', 'image_downloads', 'image_votes', 'image_rating', 'image_comments', 'file', 'thumb_file',
+        'remote_file', 'remote_thumb_file', 'delete_thumb_file'];
+    return array_filter(array_diff_key(array_intersect_key($additional_image_fields ?? [], $row), array_flip($reserved)),
+        static fn(string $name): bool => preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $name) === 1, ARRAY_FILTER_USE_KEY);
+}
+
+function fourcmsReviewSaveEditor(array $row, array &$errors): string
+{
+    global $site_db, $user_info, $fourcmsReviewPost, $cat_cache, $lang;
+    $labels = fourcmsReviewLabels();
     $name = trim($fourcmsReviewPost['image_name']);
     if ($name === '') {
-        return 'bad_request';
+        $errors['image_name'] = $labels['required_field'];
+    }
+    if (!ctype_digit($fourcmsReviewPost['cat_id']) || !isset($cat_cache[(int) $fourcmsReviewPost['cat_id']]['cat_name'])) {
+        $errors['cat_id'] = $labels['invalid_album'];
+    }
+    $account = (int) $fourcmsReviewPost['user_id'];
+    if (!preg_match('/\A-?[0-9]{1,10}\z/', $fourcmsReviewPost['user_id'])) {
+        $errors['user_id'] = $labels['invalid_account'];
+    } elseif ($account !== GUEST && $account !== 0 && $account !== (int) $row['user_id']) {
+        $userId = get_user_table_field('u.', 'user_id');
+        try {
+            $available = fourcmsReviewQuery('SELECT 1 FROM ' . USERS_TABLE . " u WHERE $userId = ?", [$account])->num_rows === 1;
+        } catch (FourcmsReviewQueryError) {
+            return 'failed';
+        }
+        if (!$available) {
+            $errors['user_id'] = $labels['invalid_account'];
+        }
     }
     $timestamp = fourcmsReviewEditorTimestamp(trim($fourcmsReviewPost['image_date'], " \t\r\n"), (int) $row['image_date']);
     if ($timestamp === null) {
-        return 'invalid_date';
+        $errors['image_date'] = $labels['invalid_date'];
     }
     $download = trim($fourcmsReviewPost['image_download_url']);
     if ($download !== '' && $download !== $row['image_download_url']) {
@@ -547,26 +596,40 @@ function fourcmsReviewSaveEditor(array $row): string
         $local = $parts !== false && array_diff(array_keys($parts), ['path', 'query']) === []
             && preg_match('~\A/?[A-Za-z0-9_/-]+\.[A-Za-z0-9]{1,8}\z~', $parts['path'] ?? '') === 1;
         if (!$web && !$local) {
-            return 'bad_request';
+            $errors['image_download_url'] = $labels['invalid_download'];
         }
     }
 
     $fields = [
         'image_name' => $name, 'image_description' => trim($fourcmsReviewPost['image_description']),
         'image_keywords' => implode(',', array_unique(array_filter(array_map('trim', preg_split('/[,\r\n]+/', $fourcmsReviewPost['image_keywords'])), 'strlen'))),
-        'cat_id' => (int) $fourcmsReviewPost['cat_id'], 'user_id' => (int) $fourcmsReviewPost['user_id'] ?: (int) $user_info['user_id'],
+        'cat_id' => (int) $fourcmsReviewPost['cat_id'], 'user_id' => $account ?: (int) $user_info['user_id'],
         'image_date' => $timestamp, 'image_download_url' => $download,
         'image_media_file' => $row['image_media_file'], 'image_thumb_file' => $row['image_thumb_file'],
     ];
-    foreach (($additional_image_fields ?? []) as $column => $definition) {
-        if (array_key_exists($column, $fields) || !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $column)
-            || !array_key_exists($column, $row) || !array_key_exists($column, $fourcmsReviewPost)) {
+    foreach (fourcmsReviewEditorExtraFields($row) as $column => $definition) {
+        if (!array_key_exists($column, $fourcmsReviewPost)) {
             continue;
         }
         if (!is_string($fourcmsReviewPost[$column]) || (($definition[2] ?? 0) == 1 && trim($fourcmsReviewPost[$column]) === '')) {
-            return 'bad_request';
+            $errors[$column] = $labels['required_field'];
+            continue;
         }
         $fields[$column] = trim($fourcmsReviewPost[$column]);
+    }
+
+    $deleteThumbnail = ($fourcmsReviewPost['delete_thumb_file'] ?? '') === '1';
+    $references = [
+        'file' => trim($fourcmsReviewPost['remote_file']),
+        'thumb_file' => $deleteThumbnail ? '' : trim($fourcmsReviewPost['remote_thumb_file']),
+    ];
+    foreach ($references as $field => $remote) {
+        if ($remote !== '' && !fourcmsReviewRemote($remote, $field === 'thumb_file')) {
+            $errors['remote_' . $field] = $labels['invalid_remote'];
+        }
+    }
+    if ($errors !== []) {
+        return 'bad_request';
     }
 
     $id = (int) $row['image_id'];
@@ -577,19 +640,25 @@ function fourcmsReviewSaveEditor(array $row): string
             ['file', 'image_media_file', MEDIA_TEMP_PATH, false],
             ['thumb_file', 'image_thumb_file', THUMB_TEMP_PATH, true],
         ] as [$field, $column, $root, $thumbnail]) {
-            if ($thumbnail && ($fourcmsReviewPost['delete_thumb_file'] ?? '') === '1') {
+            if ($thumbnail && $deleteThumbnail) {
                 $fields[$column] = '';
             } else {
-                $remote = trim($fourcmsReviewPost['remote_' . $field]);
-                if ($remote !== '' && !fourcmsReviewRemote($remote, $thumbnail)) {
-                    throw new InvalidArgumentException('Invalid remote media reference.');
-                }
+                $remote = $references[$field];
                 $fields[$column] = fourcmsReviewReplacement($field, $root, $column, $thumbnail, $created)
                     ?? ($remote !== '' ? $remote : $fields[$column]);
             }
         }
     } catch (InvalidArgumentException) {
-        return fourcmsReviewDiscard($created) ? 'bad_request' : 'attention';
+        if (!fourcmsReviewDiscard($created)) {
+            return 'attention';
+        }
+        $uploadError = $_FILES[$field]['error'] ?? null;
+        $errors[$field] = match ($uploadError) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => $lang['invalid_file_size'],
+            UPLOAD_ERR_OK => $lang['invalid_file_type'],
+            default => $lang['file_upload_error'],
+        };
+        return 'bad_request';
     } catch (RuntimeException) {
         return fourcmsReviewDiscard($created) ? 'failed' : 'attention';
     }

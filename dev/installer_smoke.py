@@ -4965,6 +4965,40 @@ def check_image_review(request, query, site, read_only):
         require(csrf, "The editing form did not contain a session token.")
         return request(editor_update, edit | {"__csrf": csrf} | (extra or {}), uploads=uploads, header="location")
 
+    status, field_errors, _ = submit_edit({
+        "image_name": "", "cat_id": "9999999", "user_id": "invalid",
+        "image_date": "2024-02-31 13:15:00", "remote_file": "https://fixture.invalid/media.unsupported",
+        "remote_thumb_file": "https://fixture.invalid/preview.unsupported",
+        "image_download_url": "invalid download", "image_description": "Keep all pending edits & details",
+    })
+    require(status == 422 and 'id="queue-editor-feedback" tabindex="-1"' in field_errors
+            and '#queue-editor-feedback"' in field_errors
+            and "Keep all pending edits &amp; details" in field_errors
+            and query("SELECT image_name, cat_id FROM fixture_images_temp WHERE image_id=711;") == "Queue alpha\t9",
+            "The pending editor did not retain the draft without changing the saved record.")
+    for field in ("image_name", "cat_id", "user_id", "date", "remote_file", "remote_thumb_file", "image_download_url"):
+        target = "queue-editor-" + field
+        require(f'href="#{target}"' in field_errors and f'id="{target}-error"' in field_errors
+                and re.search(rf'id="{target}"[^>]+aria-invalid="true"[^>]+aria-describedby="[^"]*{target}-error', field_errors),
+                f"The pending editor did not connect feedback to {target}.")
+
+    unknown_account = "13457209"
+    status, owner_feedback, _ = submit_edit({"user_id": unknown_account})
+    require(status == 422 and 'href="#queue-editor-user_id"' in owner_feedback
+            and re.search(r'name="user_id" required\s+aria-invalid="true"', owner_feedback)
+            and query("SELECT user_id FROM fixture_images_temp WHERE image_id=711;") == "1",
+            "The pending editor allowed a new missing owner or did not require a replacement selection.")
+    require(submit_edit({"user_id": ""})[0] == 422, "An empty account correction lost the recoverable form.")
+    query(f"UPDATE fixture_images_temp SET user_id={unknown_account} WHERE image_id=711;")
+    try:
+        orphan = request(editor)[1]
+        require(f'value="{unknown_account}" selected>Account unavailable' in orphan
+                and submit_edit({"user_id": unknown_account, "image_description": "Keep the former owner"})[0] == 302
+                and query("SELECT user_id FROM fixture_images_temp WHERE image_id=711;") == unknown_account,
+                "The pending editor could not preserve the saved unavailable owner.")
+    finally:
+        query("UPDATE fixture_images_temp SET user_id=1 WHERE image_id=711;")
+
     repeated_hour = "2024-10-27 02:30:00"
     query("UPDATE fixture_images_temp SET image_date=1729989000 WHERE image_id=711;")
     require(FormValue("image_date", request(editor)[1]).value == repeated_hour
@@ -5026,9 +5060,11 @@ def check_image_review(request, query, site, read_only):
                       "WHERE image_id=711;") == "9\tEdited description\tapprove.png\tapprove_thumb.png"
             and (pending_media / "reject.png").is_file(), "An edit changed a client-supplied path or lost its fields.")
     query("DELETE FROM fixture_categories WHERE cat_id=1863;")
-    status, _, _ = submit_edit(uploads={"thumb_file": "/var/www/html/data/media/dashboard-fixture.bin;filename=invalid.png"})
-    require(status == 422 and (pending_media / "approve.png").is_file() and (pending_thumbs / "approve_thumb.png").is_file(),
-            "A rejected replacement thumbnail changed the original or thumbnail.")
+    status, file_feedback, _ = submit_edit(uploads={"thumb_file": "/var/www/html/data/media/dashboard-fixture.bin;filename=invalid.png"})
+    require(status == 422 and (pending_media / "approve.png").is_file() and (pending_thumbs / "approve_thumb.png").is_file()
+            and 'href="#queue-editor-thumb_file"' in file_feedback and 'id="queue-editor-thumb_file-error"' in file_feedback
+            and "Select local replacement files again" in file_feedback,
+            "A rejected replacement thumbnail changed a file or was missing its field-specific feedback.")
 
     if read_only:
         require("image remains pending" in apply({711: "1"}) and (pending_media / "approve.png").is_file()
