@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery cache confirmations
+
+Clearing the cache creates a random receipt key before processing files. The session keeps up to twelve results, each bound to the ACP account. A matching GET consumes its result. A normal visit or HEAD request leaves the pending confirmations available. The redirect targets the focusable feedback region. The inventory reads the current cache directory using the same managed-file rules as the clear action. Evidence under `.local/evidence/acp-cache-receipts-*`.
+
 Gallery sign-in return
 
 The guest menu carries a relative gallery view and its navigation parameters. The login controller validates the return again before using it. It keeps the explicit form value on retry and falls back to the gallery home for unsupported destinations. The route and query allowlists keep form actions and session identifiers out of the nested target. Search uses the existing reference and expiry behaviour, and album and media routes check current permissions at the destination. Evidence under `.local/evidence/gallery-login-origin-*`.

@@ -280,7 +280,9 @@ The publication search is reachable from the inventory. Updating index batches k
 
 **Maintenance · gallery cache**
 
-The overview shows the affected cache, its activation state, the managed file count and an explicit clear action. It covers empty, missing and unwritable directories and reports the outcome on return. The design uses the existing ACP status and action components. A corresponding operational comparison with CrozzTube and WoltLab ACP remains open.
+The overview shows the affected cache, its activation state, the managed file count and an explicit clear action. It covers empty, missing and unwritable directories and reports the outcome on return. The design uses the existing ACP status and action components.
+
+CrozzTube places Clear Cache in Maintenance Mode alongside Server Status. The local WoltLab ACP returned its sign-in screen. 4cms keeps the current file count alongside the outcome of the requested operation and focuses that confirmation on return. The reference check reached the CrozzTube control. The outcome of clearing there and the authenticated WoltLab equivalent remain open. [CrozzTube ACP maintenance](https://crozztube.local:8443/admin/system-settings?section=maintenance) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/)
 
 **Image upload · individual file-size errors**
 

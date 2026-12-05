@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Jeden Cache-Vorgang mit seiner eigenen Bestätigung anzeigen
+
+Nach dem Leeren erhält die Bestätigung mit der Zahl entfernter und fehlgeschlagener Dateien den Tastaturfokus. Darunter steht der aktuelle Bestand, auch wenn ihn ein späterer Vorgang geändert hat. Normale Seitenaufrufe, andere Vorgänge und HEAD-Anfragen lassen die Bestätigung verfügbar. Beim erneuten Öffnen der Adresse erscheinen ein Hinweis und der aktuelle Bestand. Cache-Werkzeug und ACP-Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Nach der Anmeldung zur aktuellen Galerieansicht zurückkehren
 
 Das Galeriemenü übergibt das aktuelle Album, Medium, die Rangliste, Suche oder den Leuchtkasten an die Anmeldung. Bei einer abgelehnten Anmeldung bleiben Ziel und Benutzername für den nächsten Versuch erhalten. Eine aktive Suche verwendet ihre Sitzungsreferenz. Sind die Ergebnisse inzwischen abgelaufen, erscheint ein entsprechender Hinweis. Der Rückweg übernimmt den Anzeigekontext und leitet ausschließlich Navigationsparameter lokaler Galerieansichten weiter. Anmelderoute, Kontohelfer, Galeriekontext und Kopfvorlage gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

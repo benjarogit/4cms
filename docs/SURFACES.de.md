@@ -280,7 +280,9 @@ Die Galeriesuche ist direkt aus der Bestandsübersicht erreichbar. Die Aktualisi
 
 **Wartung · Galerie-Cache**
 
-Die Übersicht zeigt den betroffenen Cache, den Aktivierungszustand, die Zahl erkannter Dateien und die ausdrückliche Aktion zum Leeren. Sie behandelt leere, fehlende und nicht beschreibbare Verzeichnisse und zeigt anschließend das Ergebnis. Gestaltung und Bedienung nutzen die vorhandenen ACP-Statusanzeigen und Schaltflächen. Der direkte Vergleich mit der Cache-Wartung im CrozzTube- und WoltLab-ACP steht aus.
+Die Übersicht zeigt den betroffenen Cache, den Aktivierungszustand, die Zahl erkannter Dateien und die ausdrückliche Aktion zum Leeren. Sie behandelt leere, fehlende und nicht beschreibbare Verzeichnisse und zeigt anschließend das Ergebnis. Gestaltung und Bedienung nutzen die vorhandenen ACP-Statusanzeigen und Schaltflächen.
+
+CrozzTube zeigt die Aktion zum Leeren im Wartungsmodus neben dem Serverstatus. Das lokale WoltLab-ACP öffnete seine Anmeldung. 4cms zeigt den aktuellen Bestand neben dem Ergebnis des angeforderten Vorgangs und setzt beim Rücksprung den Fokus auf die Bestätigung. In CrozzTube wurde die Schaltfläche geprüft. Das Ergebnis des Leerens dort und der entsprechende Bereich im angemeldeten WoltLab-ACP bleiben offen. [CrozzTube-ACP Wartung](https://crozztube.local:8443/admin/system-settings?section=maintenance) · [WoltLab-ACP](https://shr1nkr-qa.localhost/acp/)
 
 **Bilder hochladen · Größenfehler je Datei**
 

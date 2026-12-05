@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep each gallery-cache confirmation with its operation
+
+Each cache clear opens a focused confirmation with its own removed and failed file counts. The current inventory remains visible below, including when a later operation has changed it. Ordinary page visits, other operations and HEAD requests leave the confirmation available. Reopening its address shows an explanation and the current inventory. Update the cache tool and ACP stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the current gallery view after signing in
 
 The gallery menu passes the current album, media, ranking, search or Lightbox view to sign-in. A rejected sign-in keeps the destination and user name for the next attempt. An active search uses its existing session reference, with an explanation if those results have since expired. The return preserves the display context and forwards only navigation parameters of local gallery views. Update the gallery login controller, account helper, gallery context and header together. [Validation](docs/PROJECT-STATUS.md)

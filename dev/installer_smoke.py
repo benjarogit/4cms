@@ -4109,7 +4109,7 @@ def check_dashboard(request, query, site):
     print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
 
 
-def check_admin_cache(request, web):
+def check_admin_cache(request, web, query, password):
     route = "/admin/plugins/clear_cache.php"
     directory = "/var/www/html/cache"
 
@@ -4127,11 +4127,24 @@ def check_admin_cache(request, web):
 
     def clear(token):
         status, _, location = request(route, {"action": "clearcache", "__csrf": token}, header="location")
-        require(status == 303 and urlsplit(urljoin(route, location)).path == route,
-                "The cache action did not return to its status page.")
-        return request(route)[1]
+        target = urlsplit(urljoin(route, location))
+        key = parse_qs(target.query).get("receipt", [""])[0]
+        require(status == 303 and target.path == route and target.fragment == "gallery-cache-feedback"
+                and re.fullmatch(r"[a-f0-9]{32}", key),
+                "The cache action did not return to its own confirmation.")
+        return route + "?" + target.query
 
     try:
+        query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+              "SELECT 25100,'cachefixtureadmin','cache-admin@example.invalid',user_password,9 "
+              "FROM fixture_users WHERE user_id=1;")
+        other_admin = "/tmp/cache-other-admin.cookies"
+        status, login, _ = request("/admin/index.php", jar=other_admin)
+        other_token = FormValue("__csrf", login).value
+        require(status == 200 and other_token and request("/admin/index.php", {
+            "loginusername": "cachefixtureadmin", "loginpassword": password, "__csrf": other_token,
+        }, jar=other_admin)[0] == 302, "The second cache test administrator could not sign in.")
+
         status, page, cache = request(route)
         token = FormValue("__csrf", page).value
         count = re.search(r'data-cache-count>([0-9]+)</dd>', page)
@@ -4148,12 +4161,24 @@ def check_admin_cache(request, web):
                 "An unauthorised or read-only request accessed the clear action.")
 
         cache_command("chmod 0555 .")
-        partial = clear(token)
-        require("Cache files removed: 0." in partial and f"Cache files that could not be removed: {expected}." in partial
-                and f'data-cache-count>{expected}</dd>' in partial,
-                "An unwritable directory reported a successful cache clear.")
+        first = clear(token)
+        status, current, _ = request(route)
+        other_status, other_receipt, _ = request(first, jar=other_admin)
+        require(status == 200 and f'data-cache-count>{expected}</dd>' in current
+                and 'id="gallery-cache-feedback"' not in current
+                and request(first, head=True)[0] == 200
+                and "Cache files removed:" not in request(first, jar="/tmp/cache-guest.cookies")[1]
+                and other_status == 200 and "The confirmation is no longer available." in other_receipt
+                and "Cache files removed:" not in other_receipt,
+                "A regular load, HEAD or another account interfered with a cache confirmation.")
         cache_command("chmod 0777 .")
-        receipt = clear(FormValue("__csrf", partial).value)
+        second = clear(FormValue("__csrf", current).value)
+        require(second != first, "Two cache operations shared one confirmation address.")
+        partial = request(first)[1]
+        require("Cache files removed: 0." in partial and f"Cache files that could not be removed: {expected}." in partial
+                and 'id="gallery-cache-feedback" tabindex="-1"' in partial and 'data-cache-count>0</dd>' in partial,
+                "The first confirmation lost its failures or misrepresented the currently empty cache.")
+        receipt = request(second)[1]
         require(f"Cache files removed: {expected}." in receipt and 'data-cache-count>0</dd>' in receipt
                 and "There are no gallery cache files." in receipt and "Cache files removed:" not in request(route)[1]
                 and "verified" == cache_command("test ! -e page.rss.policy2.123456.images.0.0.10; "
@@ -4161,11 +4186,17 @@ def check_admin_cache(request, web):
                                                "test -L page.index.policy2.123456; test -d data.dropdown_selfjump.123456; "
                                                'test "$(cat fixture-note.txt)" = fixture; echo verified'),
                 "The clear action claimed the wrong outcome or touched an unmanaged entry.")
+        replay = request(first)[1]
+        require('id="gallery-cache-feedback" tabindex="-1"' in replay
+                and "The confirmation is no longer available." in replay and "Cache files removed:" not in replay,
+                "A repeated request showed the old confirmation or lost its focus target.")
         cache_command("chmod 0000 .")
         status, missing, _ = request(route)
         require(status == 503 and "The cache directory is unavailable." in missing and 'data-cache-count' not in missing,
                 "An unreadable cache directory appeared to be empty and available.")
     finally:
+        query("DELETE FROM fixture_sessions WHERE session_user_id=25100;"
+              " DELETE FROM fixture_users WHERE user_id=25100;")
         cache_command(f"chmod {int(directory_mode)} .; "
                       "rm -f -- page.rss.policy2.123456.images.0.0.10 data.auth_and_info.123456 "
                       ".fixture-hidden fixture-note.txt page.index.policy2.123456; rmdir data.dropdown_selfjump.123456")
@@ -8861,7 +8892,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         if not read_only:
             check_admin_backup(request, query, web)
         check_admin_mail(request, query, web)
-        check_admin_cache(request, web)
+        check_admin_cache(request, web, query, admin_password)
         check_admin_stats(request, query)
         check_admin_templates(request, site, web, read_only)
         check_image_review(request, query, site, read_only)

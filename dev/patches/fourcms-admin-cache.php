@@ -37,6 +37,7 @@ $copy = match (fourcmsAdminLabels()[0]) {
         'unavailable' => 'Das Cache-Verzeichnis ist nicht verfügbar. Prüfe den eingestellten Speicherort und die Leserechte.',
         'invalid' => 'Starte die Aktion über die Schaltfläche auf dieser Seite.',
         'session' => 'Die Sitzung konnte nicht bestätigt werden. Lade die Seite neu und versuche es erneut.',
+        'receipt_unavailable' => 'Die Bestätigung ist nicht mehr verfügbar. Unten siehst du den aktuellen Cache-Stand.',
     ],
     'es' => [
         'title' => 'Vaciar caché', 'scope' => 'Caché de la galería', 'files' => 'Archivos de caché detectados',
@@ -47,6 +48,7 @@ $copy = match (fourcmsAdminLabels()[0]) {
         'unavailable' => 'El directorio de caché no está disponible. Comprueba la ubicación y los permisos de lectura.',
         'invalid' => 'Inicia la acción con el botón de esta página.',
         'session' => 'No se pudo verificar la sesión. Recarga la página y vuelve a intentarlo.',
+        'receipt_unavailable' => 'La confirmación ya no está disponible. Debajo se muestra el estado actual de la caché.',
     ],
     default => [
         'title' => 'Clear cache', 'scope' => 'Gallery cache', 'files' => 'Recognized cache files',
@@ -57,6 +59,7 @@ $copy = match (fourcmsAdminLabels()[0]) {
         'unavailable' => 'The cache directory is unavailable. Check the configured location and read permissions.',
         'invalid' => 'Start the action using the button on this page.',
         'session' => 'The session could not be verified. Reload the page and try again.',
+        'receipt_unavailable' => 'The confirmation is no longer available. The current cache status is shown below.',
     ],
 };
 
@@ -64,6 +67,8 @@ header('Cache-Control: no-store');
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 $route = 'admin/plugins/clear_cache.php';
 $error = $result = null;
+$receiptMissing = false;
+$account = (int) $user_info['user_id'];
 if ($method === 'POST') {
     if (!is_string($_POST[$csrf_protection_name] ?? null)) {
         http_response_code(403);
@@ -77,6 +82,7 @@ if ($method === 'POST') {
             csrf_check();
         }
         try {
+            $receiptKey = bin2hex(random_bytes(16));
             $removed = $failed = 0;
             foreach (fourcmsAdminCacheFiles($cache_path) as $file) {
                 if (@unlink($file)) {
@@ -88,8 +94,10 @@ if ($method === 'POST') {
                     }
                 }
             }
-            $site_sess->set_session_var('fourcms_cache_notice', [$removed, $failed]);
-            header('Location: ' . $site_sess->url(ROOT_PATH . $route, '&'), true, 303);
+            $receipts = (array) $site_sess->get_session_var('fourcms_cache_receipts');
+            $receipts[$receiptKey] = ['account' => $account, 'removed' => $removed, 'failed' => $failed];
+            $site_sess->set_session_var('fourcms_cache_receipts', array_slice($receipts, -12, null, true));
+            header('Location: ' . $site_sess->url(ROOT_PATH . $route . '?receipt=' . $receiptKey . '#gallery-cache-feedback', '&'), true, 303);
             exit;
         } catch (RuntimeException) {
             http_response_code(503);
@@ -101,8 +109,18 @@ if ($method === 'POST') {
     http_response_code(405);
     $error = $copy['invalid'];
 } elseif ($method === 'GET') {
-    $result = $site_sess->get_session_var('fourcms_cache_notice');
-    $site_sess->drop_session_var('fourcms_cache_notice');
+    $receiptKey = $_GET['receipt'] ?? null;
+    if (is_string($receiptKey) && preg_match('/\A[a-f0-9]{32}\z/', $receiptKey)) {
+        $receipts = (array) $site_sess->get_session_var('fourcms_cache_receipts');
+        $receipt = $receipts[$receiptKey] ?? null;
+        if (($receipt['account'] ?? null) === $account) {
+            $result = $receipt;
+            unset($receipts[$receiptKey]);
+            $site_sess->set_session_var('fourcms_cache_receipts', $receipts);
+        } else {
+            $receiptMissing = true;
+        }
+    }
 }
 
 try {
@@ -120,14 +138,20 @@ show_admin_header('', ['title' => $copy['title']]);
 ?>
 <div class="row">
     <div class="col-12 col-xl-8">
-        <?php if ($error !== null): ?>
-            <p class="alert alert-danger" role="alert"><?= $escape($error) ?></p>
-        <?php endif; ?>
-        <?php if (is_array($result)): ?>
-            <div class="alert <?= $result[1] > 0 ? 'alert-warning' : 'alert-success' ?>" role="status">
-                <?= $escape(sprintf($copy['result'], $result[0])) ?>
-                <?php if ($result[1] > 0): ?>
-                    <?= $escape(sprintf($copy['partial'], $result[1])) ?>
+        <?php if ($error !== null || $result !== null || $receiptMissing): ?>
+            <div id="gallery-cache-feedback" tabindex="-1">
+                <?php if ($error !== null): ?>
+                    <p class="alert alert-danger" role="alert"><?= $escape($error) ?></p>
+                <?php endif; ?>
+                <?php if ($result !== null): ?>
+                    <div class="alert <?= $result['failed'] > 0 ? 'alert-warning' : 'alert-success' ?>" role="status">
+                        <?= $escape(sprintf($copy['result'], $result['removed'])) ?>
+                        <?php if ($result['failed'] > 0): ?>
+                            <?= $escape(sprintf($copy['partial'], $result['failed'])) ?>
+                        <?php endif; ?>
+                    </div>
+                <?php elseif ($receiptMissing): ?>
+                    <p class="alert alert-info" role="status"><?= $escape($copy['receipt_unavailable']) ?></p>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
@@ -155,7 +179,7 @@ show_admin_header('', ['title' => $copy['title']]);
             <?php if ($count === 0): ?>
                 <div class="card-footer text-secondary"><?= $escape($copy['empty']) ?></div>
             <?php elseif ($count !== null): ?>
-                <form class="card-footer d-flex justify-content-end" method="post" action="<?= $escape($site_sess->url(ROOT_PATH . $route, '&')) ?>">
+                <form class="card-footer d-flex justify-content-end" method="post" action="<?= $escape($site_sess->url(ROOT_PATH . $route . '#gallery-cache-feedback', '&')) ?>">
                     <?php if (!$csrf_protection_enable || !$csrf_protection_backend): ?>
                         <?= csrf_form_input() ?>
                     <?php endif; ?>

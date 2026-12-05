@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bestätigungen für das Leeren des Galerie-Caches
+
+Vor der Verarbeitung erhält jeder Vorgang eine Zufallskennung. Die Sitzung hält bis zu zwölf Ergebnisse fest, jeweils dem ACP-Konto zugeordnet. Ein passender GET-Aufruf verbraucht sein Ergebnis. Normale Aufrufe und HEAD-Anfragen lassen ausstehende Bestätigungen verfügbar. Die Weiterleitung setzt den Fokus auf den Rückmeldebereich. Der angezeigte Bestand liest das aktuelle Cache-Verzeichnis nach denselben Dateiregeln wie der Löschvorgang. Nachweise unter `.local/evidence/acp-cache-receipts-*`.
+
 Rücksprung nach der Galerieanmeldung
 
 Das Gästemenü übergibt eine relative Galerieansicht und ihre Navigationsparameter. Die Anmelderoute prüft das Ziel vor dem Rücksprung erneut. Ein Wiederholungsversuch behält den Formularwert. Bei nicht unterstützten Zielen öffnet sich die Startseite. Die erlaubten Routen und Parameter schließen Formularaktionen und Sitzungskennungen im verschachtelten Ziel aus. Die Suche verwendet ihre vorhandene Referenz mit der Ablaufprüfung. Album- und Medienseiten prüfen am Ziel die aktuellen Berechtigungen. Nachweise unter `.local/evidence/gallery-login-origin-*`.
