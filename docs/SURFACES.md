@@ -70,6 +70,8 @@ Choose controls by the data and action. Use multi-line fields for free-form desc
 
 **Exact tag navigation · current search check.** The text search index drops short terms such as “KI”, reserved terms such as “und”, and terms above its length limit. It normalizes “Größe” and “Groesse” to the same entry. The existing keyword-only filter uses this index. The dedicated tag link searches full assigned tags. The local checks cover title-only matches, overlapping tags, phrases, punctuation, short and long tags, media visibility, pagination and return from a media detail.
 
+**Shared review · consistent tag interpretation.** A read-only probe on the existing PHP 8.5.13 and MariaDB 10.11 development services compared the input parser, ACP presence filter and count, and exact gallery match with synthetic strings, without submitting a browser form. They agree on separator-only data, nonbreaking spaces, the full multiword tag and the tag named `0`. Two invisible characters expose a difference. The input parser trims U+FEFF at the edge. PHP and MariaDB retain it as part of a tag. PHP and MariaDB trim U+0085, while the input parser retains it. Neither appeared in the 25 images or the one pending image in the current demo. The existing ACP count treats duplicate occurrences on one medium as one tag. If we proceed with the tag overview, agree on one interpretation for entry, counts and exact results before sharing the data with that view. No stored values were modified in this check. Evidence under `.local/evidence/tag-management-consistency-*`.
+
 The entry proposal comes from the owner's [ideas list](IDEEN.md). Record the owner's decision and rationale per item before scheduling any resulting implementation.
 
 **Gallery search · refine an empty result**
