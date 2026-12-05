@@ -142,6 +142,10 @@ The 4cms demo saved “Signal in Senfgelb” from its image detail, followed the
 
 On AnkerGames’ signed-in Subnautica detail, opening the menu showed the Collections link. Its Favorite control remains with the item. On PortWatch at `/#watchlist`, opening “Show 26 projects” exposed the Watchlist table. The two references show where to place an entry-level action and a destination. Private collections and their ZIP export were not demonstrated in either reference. In 4cms the navigation link opens the saved list. The remove controls are proportional to the cards, and the ZIP action reports the checked local scope. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Watchlist](https://portwatch-vi.xyz/#watchlist) · [Verification](PROJECT-STATUS.md#saved-images-and-zip-count)
 
+**Media detail · original download and guest access**
+
+On revision `4e49f9a`, the signed-in demo used “Herunterladen” on “Serpentinen im Abendlicht”. The received JPEG matched the stored 56,491-byte original. The album requires membership for downloads. The guest could view the same image and the download controls were absent. Opening the download URL directly as a guest returned HTTP 403, a reason and a link back to the image. Local captures are in `.local/evidence/download-demo-{guest,denied}.png`. The detail also offers a single-file ZIP in its Download Options disclosure. Its usefulness is open for discussion under I-23.
+
 **Media detail · rating feedback and return**
 
 The signed-in AnkerGames detail makes score actions visible beside the title and keeps review filters further down. PortWatch places the score and its meaning together and labels related actions separately, as seen in the live Race section. 4cms keeps the average and count readable beside an explicit link to the form or receipt. The target comes before file facts. The signed-in comparison inspected the displayed controls. External votes were left untouched. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch Race](https://portwatch-vi.xyz/#race)
