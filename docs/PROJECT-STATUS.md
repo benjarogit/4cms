@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP file-check return · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify without scripts that the results heading receives focus and editing returns to the original row. Chromium saves an edit, Firefox cancels, and both verify focused feedback after starting another check. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify running and completed reports, report-scoped selection, cancellation, a single-record deletion receipt on page two and the fallback for a missing record. Evidence under `.local/evidence/acp-file-audit-return-*`.
+
 - Gallery cache confirmations · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify without scripts that the corresponding success or partial notice receives focus and a reload opens the neutral state. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify two pending results in one session, HEAD and ordinary reads, guest and second-administrator isolation, the current file count and undeleted unmanaged entries. Evidence under `.local/evidence/acp-cache-receipts-*`.
 
 - Gallery sign-in return · Chromium at 1200 pixels verifies retry, return to the same search and the expired-search notice. Firefox at 320 pixels verifies retry and return to the German media detail with its ranking context. Both run without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify allowed destinations, normalized ranking and Spotlight context, a search reference without the query text, and rejected external or malformed targets. Both recognized login controllers produce the same patched file. Evidence under `.local/evidence/gallery-login-origin-*`.

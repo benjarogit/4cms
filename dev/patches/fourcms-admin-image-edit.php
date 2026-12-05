@@ -519,10 +519,14 @@ function fourcmsImageEditDispatch(string $action, array $input): never
     if (!isset($row)) {
         http_response_code(404);
         $back = fourcmsImagesBack($source);
+        $fromAudit = fourcmsImagesIsAuditRoute($back);
+        $back = $fromAudit ? fourcmsImagesBack($source, $id) : $back;
+        $backLabel = $fromAudit ? fourcmsImagesAuditBackLabel()
+            : (fourcmsImagesIsBatchRoute($back) ? fourcmsImageEditViewCopy()['back_to_batch'] : $lang['nav_images_edit']);
         show_admin_header();
         echo '<p class="alert alert-warning" id="image-edit-response" role="alert" tabindex="-1">', fourcmsAdminEscape($copy['missing']),
             '</p><a class="btn" href="', fourcmsImagesHref($back), '">',
-            fourcmsAdminEscape(fourcmsImagesIsBatchRoute($back) ? fourcmsImageEditViewCopy()['back_to_batch'] : $lang['nav_images_edit']), '</a>';
+            fourcmsAdminEscape($backLabel), '</a>';
         show_admin_footer();
         exit;
     }

@@ -77,6 +77,20 @@ function fourcmsImagesIsBatchRoute(string $route): bool
     return str_starts_with($route, 'images.php?action=addimages&batch_receipt=');
 }
 
+function fourcmsImagesIsAuditRoute(string $route): bool
+{
+    return str_starts_with($route, 'plugins/files_check.php?') || $route === 'plugins/files_check.php';
+}
+
+function fourcmsImagesAuditBackLabel(): string
+{
+    return match (fourcmsAdminLabels()[0]) {
+        'de' => 'Zurück zur Dateiprüfung',
+        'es' => 'Volver a la comprobación de archivos',
+        default => 'Back to the file check',
+    };
+}
+
 function fourcmsImagesBack(?string $source, ?int $imageId = null): string
 {
     global $site_sess;
@@ -90,6 +104,15 @@ function fourcmsImagesBack(?string $source, ?int $imageId = null): string
     $route = $sources[$source ?? ''] ?? null;
     if ($route === null) {
         return 'images.php?action=modifyimages';
+    }
+    if (fourcmsImagesIsAuditRoute($route)) {
+        if (!preg_match('/[?&]report=/', $route)) {
+            $route .= (str_contains($route, '?') ? '&' : '?') . 'report=0';
+        }
+        if ($imageId === null) {
+            return $route . '#audit-results';
+        }
+        return $route . (str_contains($route, '?') ? '&' : '?') . 'return_image=' . $imageId . '#audit-return';
     }
     return $imageId === null ? $route : $route . '&return_image=' . $imageId . '#image-search-return';
 }

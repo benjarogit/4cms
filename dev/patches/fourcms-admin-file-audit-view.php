@@ -22,6 +22,9 @@ $copy = match (fourcmsAdminLabels()[0]) {
         'gone' => 'Die Datensätze auf dieser Berichtsseite sind inzwischen nicht mehr vorhanden.',
         'edit' => 'Bild bearbeiten', 'gallery' => 'In Galerie öffnen', 'remove' => 'Löschauswahl prüfen',
         'previous' => 'Vorherige Ergebnisse', 'next' => 'Weitere Ergebnisse',
+        'stale_report' => 'Dieser Prüfbericht ist nicht mehr verfügbar.',
+        'open_current' => 'Aktuelle Dateiprüfung öffnen',
+        'return_missing' => 'Das Bild ist auf dieser Berichtsseite nicht mehr verfügbar.',
         'session' => 'Lade die Seite neu, um die Sitzung zu bestätigen.', 'review' => 'Öffne die Aktion über das Formular.',
         'select' => 'Wähle die zu prüfenden Datensätze im aktuellen Bericht aus.', 'stale' => 'Dieser Durchgang ist veraltet. Verwende den aktuellen Bericht.',
         'invalid' => 'Prüfe die Kategorie und die Anzahl. Pro Durchgang sind 1 bis 100 Bilder möglich.',
@@ -43,6 +46,9 @@ $copy = match (fourcmsAdminLabels()[0]) {
         'gone' => 'Los registros de esta página ya no están disponibles.',
         'edit' => 'Editar imagen', 'gallery' => 'Abrir en la galería', 'remove' => 'Revisar la selección para eliminar',
         'previous' => 'Resultados anteriores', 'next' => 'Más resultados',
+        'stale_report' => 'Este informe ya no está disponible.',
+        'open_current' => 'Abrir la comprobación actual',
+        'return_missing' => 'La imagen ya no está disponible en esta página del informe.',
         'session' => 'Recarga la página para confirmar la sesión.', 'review' => 'Inicia la acción desde el formulario.',
         'select' => 'Selecciona las entradas del informe actual.', 'stale' => 'Este lote ya no está vigente. Usa el informe actual.',
         'invalid' => 'Comprueba la categoría y la cantidad. Se permiten entre 1 y 100 imágenes por lote.',
@@ -64,6 +70,9 @@ $copy = match (fourcmsAdminLabels()[0]) {
         'gone' => 'The records on this report page are no longer available.',
         'edit' => 'Edit image', 'gallery' => 'Open in gallery', 'remove' => 'Review selected records for removal',
         'previous' => 'Previous results', 'next' => 'More results',
+        'stale_report' => 'This file check report is no longer available.',
+        'open_current' => 'Open the current file check',
+        'return_missing' => 'The image is no longer available on this report page.',
         'session' => 'Reload the page to confirm the session.', 'review' => 'Start this action from the form.',
         'select' => 'Select records from the current report.', 'stale' => 'This batch is out of date. Use the current report.',
         'invalid' => 'Check the category and batch size. A batch can contain 1 to 100 images.',
@@ -83,15 +92,24 @@ $escape = 'fourcmsAdminEscape';
 $done = $job['done'] ?? false;
 $auto = $error === null && $action !== 'intro' && $job !== null && !$done && $job['auto'];
 $header = $auto ? '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-search-index.js') . '"></script>' : '';
-$report = $route . ($done ? '?action=final&page=' . $page : '');
-$source = $rows !== [] && $method !== 'HEAD' ? fourcmsImagesRememberSource($report) : null;
-$auditLink = static fn (int $number): string => $escape($site_sess->url(ROOT_PATH . 'admin/' . $route . '?action=final&page=' . $number, '&'));
+$source = $rows !== [] && $method !== 'HEAD'
+    ? fourcmsImagesRememberSource(fourcmsFileAuditReportRoute($route, $job, $page)) : null;
+$auditLink = static fn (int $number): string => $escape($site_sess->url(
+    ROOT_PATH . 'admin/' . fourcmsFileAuditReportRoute($route, $job, $number) . '#audit-results', '&',
+));
+$returnFound = $returnImage !== null && in_array($returnImage, array_map('intval', array_column($rows, 'image_id')), true);
 show_admin_header($header, ['title' => $copy['title']]);
 ?>
-<?php if ($error !== null): ?>
+<?php if ($error === 'stale_report'): ?>
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2"
+        id="<?= isset($_GET['return_image']) ? 'audit-return' : 'audit-results' ?>" tabindex="-1">
+        <p class="mb-0" role="status"><?= $escape($copy['stale_report']) ?></p>
+        <a class="btn btn-sm" href="<?= $escape($url) ?>"><?= $escape($copy['open_current']) ?></a>
+    </div>
+<?php elseif ($error !== null): ?>
     <p class="alert alert-warning" role="alert"><?= $escape($copy[$error]) ?></p>
 <?php endif; ?>
-<?php if ($job === null || $action === 'intro' || in_array($error, ['invalid', 'unavailable'], true)): ?>
+<?php if ($error !== 'stale_report' && ($job === null || $action === 'intro' || in_array($error, ['invalid', 'unavailable'], true))): ?>
     <form class="card mb-3" method="post" action="<?= $escape($url) ?>">
         <?php fourcmsFileAuditToken(); ?>
         <input type="hidden" name="action" value="checkimages">
@@ -137,11 +155,14 @@ show_admin_header($header, ['title' => $copy['title']]);
 <?php if ($job !== null && $action !== 'intro'): ?>
     <section class="card" aria-labelledby="audit-results">
         <div class="card-header">
-            <h2 class="card-title" id="audit-results"><?= $escape($copy[$done ? 'report' : 'current']) ?></h2>
+            <h2 class="card-title" id="audit-results" tabindex="-1"><?= $escape($copy[$done ? 'report' : 'current']) ?></h2>
         </div>
         <div class="card-body">
             <p class="fw-semibold mb-1" role="status"><?= $escape(sprintf($copy['checked'], $job['count'])) ?> <?= $escape(sprintf($copy['issues'], $job['findings'])) ?></p>
             <p class="text-secondary mb-0"><?= $escape($copy['at_time']) ?></p>
+            <?php if ($returnImage !== null && !$returnFound): ?>
+                <p class="alert alert-info mt-2 mb-0" id="audit-return" tabindex="-1" role="status"><?= $escape($copy['return_missing']) ?></p>
+            <?php endif; ?>
             <?php if ($done && $job['findings'] > count($issues)): ?>
                 <p class="alert alert-warning mt-2 mb-0"><?= $escape(sprintf($copy['limited'], count($issues), array_key_last($issues) + 1)) ?></p>
             <?php endif; ?>
@@ -158,7 +179,7 @@ show_admin_header($header, ['title' => $copy['title']]);
             <ul class="list-group list-group-flush">
                 <?php foreach ($rows as $row): ?>
                     <?php $id = (int) $row['image_id']; ?>
-                    <li class="list-group-item">
+                    <li class="list-group-item"<?= $returnFound && $id === $returnImage ? ' id="audit-return" tabindex="-1"' : '' ?>>
                         <?php if ($done && $row['reviewable']): ?>
                             <label class="form-check">
                                 <input class="form-check-input" type="checkbox" name="images[]" value="<?= $id ?>">

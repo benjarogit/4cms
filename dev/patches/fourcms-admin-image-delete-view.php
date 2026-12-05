@@ -69,7 +69,7 @@ function fourcmsImageDeleteRender(
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImageDeleteViewCopy();
     $confirming = $revision !== null && $rows !== [];
-    $backRoute = $back === 'images.php' || str_starts_with($back, 'images.php?')
+    $backRoute = $back === 'images.php' || str_starts_with($back, 'images.php?') || fourcmsImagesIsAuditRoute($back)
         ? $back : 'images.php?action=modifyimages';
     if ($confirming && count($rows) === 1 && $source !== null) {
         $rowRoute = fourcmsImagesBack($source, (int) $rows[0]['image_id']);
@@ -82,10 +82,12 @@ function fourcmsImageDeleteRender(
     }
     $backHref = fourcmsImagesHref($backRoute);
     $fromBatch = fourcmsImagesIsBatchRoute($backRoute);
+    $fromAudit = fourcmsImagesIsAuditRoute($backRoute);
+    $backLabel = $fromAudit ? fourcmsImagesAuditBackLabel() : $copy[$fromBatch ? 'back_to_batch' : 'back'];
     $noticeStyle = $isError ? 'alert-danger' : ($isWarning ? 'alert-warning' : 'alert-success');
     show_admin_header('', [
         'title' => $copy['title'],
-        'parents' => [[$fromBatch ? $copy['back_to_batch'] : $lang['nav_images_edit'], $backRoute]],
+        'parents' => [[$fromBatch || $fromAudit ? $backLabel : $lang['nav_images_edit'], $backRoute]],
     ]);
     ?>
     <div class="d-grid gap-3">
@@ -154,7 +156,7 @@ function fourcmsImageDeleteRender(
                 </div>
             </form>
         <?php else: ?>
-            <div><a class="btn" href="<?= $backHref ?>"><?= $escape($copy[$fromBatch ? 'back_to_batch' : 'back']) ?></a></div>
+            <div><a class="btn" href="<?= $backHref ?>"><?= $escape($backLabel) ?></a></div>
         <?php endif; ?>
     </div>
     <?php

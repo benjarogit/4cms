@@ -1,6 +1,9 @@
 {
   "path": "admin/fourcms-admin-file-audit-view.php",
-  "after": "08972805fe9caa87fc0f757bbde9c3301f331edee2dd8de5b23f2b7995586529",
+  "after": "62fd9fe6111e9546704cee287f7e324a64d8c40efe72765abacf58bf815d9166",
   "source": "fourcms-admin-file-audit-view.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "08972805fe9caa87fc0f757bbde9c3301f331edee2dd8de5b23f2b7995586529"
+  ]
 }

@@ -196,6 +196,9 @@ function fourcmsImageDeleteDispatch(bool $writing, array $input): never
                 fourcmsImageDeleteRender([], [], $back, notice: $copy['expired'], isError: true);
             }
             $auditFindings = $findings;
+            if (count($ids) === 1) {
+                $back = fourcmsImagesBack($source, $ids[0]);
+            }
         }
     }
 

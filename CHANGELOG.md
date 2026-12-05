@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the original finding in the ACP file check
+
+Editing or reviewing the removal of one image leads back to the same report page and finding. A multi-image selection returns to the report heading. The file-check link focuses a short explanation if the record was removed or the report has been replaced. An older link without a report identifier offers the current check explicitly. New batches and report pagination focus the results heading. Update the file-check controller and view, image navigation, edit and removal controllers and views, and the ACP stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep each gallery-cache confirmation with its operation
 
 Each cache clear opens a focused confirmation with its own removed and failed file counts. The current inventory remains visible below, including when a later operation has changed it. Ordinary page visits, other operations and HEAD requests leave the confirmation available. Reopening its address shows an explanation and the current inventory. Update the cache tool and ACP stylesheet together. [Validation](docs/PROJECT-STATUS.md)

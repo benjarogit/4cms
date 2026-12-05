@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rücksprung in die ACP-Dateiprüfung
+
+Die Sitzung hält den aktuellen Prüflauf und eine begrenzte Ergebnisliste bereit. Die Berichtslinks enthalten die genaue Durchgangskennung und Seite. Der gemeinsame Rückweg der Bildverwaltung führt von der Bearbeitung, Speicherbestätigung und einzelnen Löschung zum ursprünglichen Befund. Die Dateiprüfung prüft auch in laufenden Durchgängen, ob die Ergebniszeile noch verfügbar ist. Bei einem ersetzten Durchgang oder einem älteren Link ohne Kennung erhält ein Hinweis mit einem Link zur aktuellen Prüfung den Fokus. Die Löschprüfung verwendet die geschützte Auswahl des Berichts. Nachweise unter `.local/evidence/acp-file-audit-return-*`.
+
 Bestätigungen für das Leeren des Galerie-Caches
 
 Vor der Verarbeitung erhält jeder Vorgang eine Zufallskennung. Die Sitzung hält bis zu zwölf Ergebnisse fest, jeweils dem ACP-Konto zugeordnet. Ein passender GET-Aufruf verbraucht sein Ergebnis. Normale Aufrufe und HEAD-Anfragen lassen ausstehende Bestätigungen verfügbar. Die Weiterleitung setzt den Fokus auf den Rückmeldebereich. Der angezeigte Bestand liest das aktuelle Cache-Verzeichnis nach denselben Dateiregeln wie der Löschvorgang. Nachweise unter `.local/evidence/acp-cache-receipts-*`.

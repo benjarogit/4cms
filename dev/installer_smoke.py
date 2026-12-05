@@ -4332,13 +4332,30 @@ def check_admin_file_audit(request, query, site):
             "The audit form, scope or request protection is missing.")
     scan = {"action": "checkimages", "__csrf": token, "cat": "35000", "subcat": "1", "thumbs": "1",
             "imchksize": "2", "autoredirect": "1"}
-    require(request(route, scan)[0] == 303, "The file check could not start.")
+    status, _, first_location = request(route, scan, header="location")
+    first_report = urlsplit(urljoin(route, first_location))
+    require(status == 303 and first_report.path == route and first_report.fragment == "audit-results"
+            and re.fullmatch(r"[a-f0-9]{32}", parse_qs(first_report.query).get("report", [""])[0]),
+            "The file check did not focus its specific batch.")
     _, body, _ = request(route)
     cursor = FormValue("cursor", body).value
     require(cursor and "data-auto-continue" in body and "Images checked: 2." in body
             and "File &lt;A &amp;&gt;" in body and "Outside audit" not in body
             and 'data-file-state="available"' in body and 'data-file-state="missing"' in body,
             "The first batch did not display scoped, escaped results and distinct file states.")
+    batch_return = first_report.path + "?" + first_report.query + "&return_image=37001"
+    status, active_return, _ = request(batch_return)
+    require(status == 200 and '<li class="list-group-item" id="audit-return" tabindex="-1">' in active_return,
+            "The in-progress report did not locate the affected result.")
+    query("DELETE FROM fixture_images WHERE image_id=37001;")
+    try:
+        status, unavailable, _ = request(batch_return)
+        require(status == 200 and "The image is no longer available on this report page." in unavailable
+                and "Recovered original · #37001" not in unavailable,
+                "The in-progress report focused a finding whose record had already been removed.")
+    finally:
+        query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) "
+              "VALUES (37001,35001,'Recovered original','','','restored.png','');")
     continuation = {"action": "checkimages", "__csrf": token, "cursor": cursor}
     require(request(route, continuation | {"pause_auto": "1"})[0] == 303
             and "data-auto-continue" not in request(route)[1] and request(route, continuation)[0] == 303
@@ -4349,6 +4366,20 @@ def check_admin_file_audit(request, query, site):
     require(report and "Images checked: 3." in body and "Private link" in body
             and "Not checked" in body and "No thumbnail assigned" in body and "Outside audit" not in body,
             "The report did not preserve the checked count, subcategory or optional file states.")
+    editor = re.search(r'href="([^"]*images\.php\?action=editimage&amp;image_id=35001[^"]*)"', body)
+    require(editor, "The report did not offer to edit the reported image.")
+    editor_target = urlsplit(urljoin(report_route, html.unescape(editor[1])))
+    status, editor_page, _ = request(editor_target.path + "?" + editor_target.query)
+    editor_back = re.search(r'href="([^"]+)">Back to the file check</a>', editor_page)
+    require(status == 200 and editor_back, "The editor did not name the originating file check.")
+    back = urlsplit(urljoin(editor_target.path, html.unescape(editor_back[1])))
+    back_path = back.path + "?" + back.query
+    status, returned, _ = request(back_path)
+    require(status == 200 and back.path == route and back.fragment == "audit-return"
+            and parse_qs(back.query).get("report") == [report]
+            and parse_qs(back.query).get("page") == ["1"]
+            and re.search(r'<li[^>]*id="audit-return"[^>]*>[^<]*\s*<label.*?File &lt;A &amp;&gt; · #35001', returned, re.S),
+            "The image editor return did not focus the original result on its report page.")
     selection = {"action": "removeimage", "__csrf": token, "report": report}
     (media / "35001/restored.png").write_bytes(b"recovered after scan")
     require(request(report_route, selection | {"images[]": "37001"})[0] == 409
@@ -4368,7 +4399,11 @@ def check_admin_file_audit(request, query, site):
     restored_thumb.unlink()
     status, body, _ = request(confirmation)
     revision = FormValue("revision", body).value
-    require(status == 200 and revision, "The existing confirmation did not offer an explicit deletion revision.")
+    cancel = re.search(r'href="([^"]+)">Cancel</a>', body)
+    require(status == 200 and revision and cancel
+            and urlsplit(urljoin(target.path, html.unescape(cancel[1]))).query == back.query
+            and urlsplit(html.unescape(cancel[1])).fragment == "audit-return",
+            "The deletion confirmation did not protect its revision or return to its original finding.")
     restored_thumb.write_bytes(b"recovered after confirmation")
     require(request("/admin/images.php?action=deleteimage", {"__csrf": token, "revision": revision,
                     "delfromserver": "0", "deleteimages[]": "35001"})[0] == 409,
@@ -4378,6 +4413,11 @@ def check_admin_file_audit(request, query, site):
             and "Images checked: 1." in request(report_route)[1] and "Not checked" in request(report_route)[1]
             and query("SELECT COUNT(*) FROM fixture_images WHERE image_id IN (35001,37001,39001,41001);") == "4",
             "Remote opt-in failed to block a private address or the check changed image records.")
+    status, replaced, _ = request(back_path)
+    require(status == 409 and 'id="audit-return" tabindex="-1"' in replaced
+            and "This file check report is no longer available." in replaced
+            and "Open the current file check" in replaced and "Private link" not in replaced,
+            "An old editor return silently opened a different report.")
     records = ",".join(f"({image_id},35002,'Overflow sample','','','missing.png','')"
                        for image_id in range(42001, 42502))
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_media_file,image_thumb_file) "
@@ -4392,6 +4432,46 @@ def check_admin_file_audit(request, query, site):
     require("Images with findings: 501." in body and "first 500 findings" in body and "image #42501" in body
             and len(re.findall(r'name="images\[\]"', body)) == 25,
             "The report did not disclose its limit or bound each displayed page.")
+    next_page = re.search(r'rel="next" href="([^"]+)"', body)
+    require(next_page, "The findings did not expose a second page.")
+    page_two = urlsplit(urljoin(report_route, html.unescape(next_page[1])))
+    page_two_route = page_two.path + "?" + page_two.query
+    _, page_two_body, _ = request(page_two_route)
+    editor = re.search(r'href="([^"]*images\.php\?action=editimage&amp;image_id=42026[^"]*)"', page_two_body)
+    page_two_report = FormValue("report", page_two_body).value
+    require(editor and page_two_report, "The second findings page lost its editor or protected selection.")
+    status, _, location = request(page_two_route, {
+        "action": "removeimage", "__csrf": token, "report": page_two_report, "images[]": "42026",
+    }, header="location")
+    confirmation_url = urlsplit(urljoin(page_two.path, location))
+    require(status == 303 and confirmation_url.path == "/admin/images.php",
+            "The second report page did not open a deletion confirmation.")
+    status, confirm_page, _ = request(confirmation_url.path + "?" + confirmation_url.query)
+    revision = FormValue("revision", confirm_page).value
+    require(status == 200 and revision, "The second report page did not get a confirmation revision.")
+    status, _, location = request("/admin/images.php?action=deleteimage", {
+        "__csrf": token, "revision": revision, "delfromserver": "0", "deleteimages[]": "42026",
+    }, header="location")
+    receipt_url = urlsplit(urljoin("/admin/images.php", location))
+    require(status == 303 and parse_qs(receipt_url.query).get("delete_receipt"),
+            "Deleting a synthetic finding did not create its result receipt.")
+    status, deleted_page, _ = request(receipt_url.path + "?" + receipt_url.query)
+    receipt_back = re.search(r'href="([^"]+)">Back to the file check</a>', deleted_page)
+    require(status == 200 and receipt_back, "The deletion receipt lost the direct return to the file check.")
+    return_url = urlsplit(urljoin(receipt_url.path, html.unescape(receipt_back[1])))
+    editor_url = urlsplit(urljoin(page_two.path, html.unescape(editor[1])))
+    status, missing_editor, _ = request(editor_url.path + "?" + editor_url.query)
+    require(status == 404 and html.escape(return_url.query) in missing_editor,
+            "The unavailable editor did not retain the missing finding's report and page.")
+    status, missing_row, _ = request(return_url.path + "?" + return_url.query)
+    require(status == 200 and page_two.fragment == "audit-results"
+            and return_url.fragment == "audit-return" and parse_qs(return_url.query).get("page") == ["2"]
+            and parse_qs(return_url.query).get("report") == [page_two_report]
+            and parse_qs(return_url.query).get("return_image") == ["42026"]
+            and 'id="audit-return" tabindex="-1"' in missing_row
+            and "The image is no longer available on this report page." in missing_row
+            and "Overflow sample · #42027" in missing_row,
+            "The return to a missing finding did not explain its absence on the original page.")
     query("DELETE FROM fixture_images WHERE image_id IN (35001,37001,39001,41001); "
           "DELETE FROM fixture_images WHERE image_id BETWEEN 42001 AND 42501; "
           "DELETE FROM fixture_categories WHERE cat_id BETWEEN 35000 AND 35002;")

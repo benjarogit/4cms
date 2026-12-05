@@ -158,6 +158,8 @@ AnkerGames shows the discussion within the open Subnautica detail. PortWatch adv
 
 Use category selection for scope, independent checkboxes for optional checks, and numeric inputs for precise limits. A result groups the original, thumbnail and relevant actions by image, with plain-language labels for each status. The linked public detail and ACP editor let staff verify the same record in both contexts. The removal selection uses the existing confirmation. Comparison with CrozzTube ACP and WoltLab ACP in equivalent file maintenance states is pending. The broad layout review remains open.
 
+CrozzTube Content puts editing and deletion in the selected row menu. The local WoltLab ACP media list returned its sign-in page. 4cms combines the per-record entry point with a return to the exact audit row after editing or reviewing removal. When the report or row is no longer available, the focus goes to an explanation. The authenticated WoltLab flow and an equivalent file-check return in CrozzTube remain unverified. [CrozzTube ACP Content](https://crozztube.local:8443/admin/content) · [WoltLab ACP media](https://shr1nkr-qa.localhost/acp/index.php?media-list/)
+
 **Long names and compact Lightbox actions in the gallery**
 
 Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.

@@ -162,6 +162,8 @@ function fourcmsImageEditRender(
     $id = (int) $row['image_id'];
     $back = fourcmsImagesBack($source, $id);
     $fromBatch = fourcmsImagesIsBatchRoute($back);
+    $fromAudit = fourcmsImagesIsAuditRoute($back);
+    $backLabel = $fromAudit ? fourcmsImagesAuditBackLabel() : $copy[$fromBatch ? 'back_to_batch' : 'back_to_list'];
     [$galleryState, $galleryRoute] = fourcmsImagesGalleryDestination($row, isset($categories[(int) $row['cat_id']]));
     $preview = fourcmsImagesPreview((int) $row['cat_id'], $row['image_thumb_file']);
     $yesNo = ['1' => $lang['yes'], '0' => $lang['no']];
@@ -194,7 +196,7 @@ function fourcmsImageEditRender(
     show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-image-edit.css?v=5c52aa617943') . '">'
         . fourcmsAdminKeywordAssets(), [
         'title' => trim((string) $row['image_name']) !== '' ? $row['image_name'] : 'ID ' . $id,
-        'parents' => [[$fromBatch ? $copy['back_to_batch'] : $lang['nav_images_edit'], $back]],
+        'parents' => [[$fromBatch || $fromAudit ? $backLabel : $lang['nav_images_edit'], $back]],
     ]);
     ?>
     <div class="fourcms-image-edit">
@@ -210,7 +212,7 @@ function fourcmsImageEditRender(
         <?php if ($saved): ?>
             <div class="alert alert-info mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <p class="mb-0" id="image-edit-response" role="status" tabindex="-1"><?= $escape($notice) ?></p>
-                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($copy[$fromBatch ? 'back_to_batch' : 'back_to_list']) ?></a>
+                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($backLabel) ?></a>
             </div>
         <?php elseif ($notice !== null && $notice !== ''): ?>
             <p class="alert alert-info mb-0" role="status"<?= $errors === [] ? ' id="image-edit-response" tabindex="-1"' : '' ?>><?= $escape($notice) ?></p>
@@ -363,7 +365,7 @@ function fourcmsImageEditRender(
                 </div>
             </section>
             <div class="fourcms-image-edit-actions">
-                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($copy[$fromBatch ? 'back_to_batch' : 'cancel']) ?></a>
+                <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $escape($fromBatch || $fromAudit ? $backLabel : $copy['cancel']) ?></a>
                 <button class="btn" type="reset"><?= $escape($lang['reset']) ?></button>
                 <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
             </div>

@@ -158,6 +158,8 @@ AnkerGames zeigt die Diskussion auf der geöffneten Subnautica-Detailseite. Port
 
 Eine Kategorieauswahl grenzt den Umfang ein, Checkboxen steuern unabhängige Prüfoptionen, Zahlenfelder nehmen genaue Werte auf. Das Ergebnis gruppiert Original, Vorschau und passende Aktionen pro Bild. Jeder Status ist ausgeschrieben. Öffentliche Detailseite und Bildeditor erlauben denselben Datensatz in beiden Ansichten zu prüfen. Die Löschauswahl führt zur vorhandenen Bestätigung. Der Vergleich mit den entsprechenden Wartungsabläufen im CrozzTube-ACP und WoltLab-ACP steht aus. Die übergreifende Layoutprüfung bleibt offen.
 
+CrozzTube bietet Bearbeiten und Löschen im Menü der jeweiligen Medienzeile an. Die Medienliste des lokalen WoltLab-ACP führte zur Anmeldung. 4cms verbindet den Einstieg am Fund mit dem Rücksprung zur passenden Berichtszeile nach dem Bearbeiten oder der Löschprüfung. Ist ein Bericht oder eine Zeile nicht mehr verfügbar, erhält ein Hinweis den Fokus. Der angemeldete WoltLab-Ablauf und ein entsprechender Rücksprung aus der Dateiprüfung in CrozzTube bleiben offen. [CrozzTube-ACP Inhalte](https://crozztube.local:8443/admin/content) · [WoltLab-ACP Medien](https://shr1nkr-qa.localhost/acp/index.php?media-list/)
+
 **Lange Namen und kompakte Lightbox-Aktionen in der Galerie**
 
 Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.

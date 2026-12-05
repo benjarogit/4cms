@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP file-check return
+
+The session holds the current check and bounded findings. Report links carry the exact batch cursor and page. The shared image source leads to the same finding through the editor, save receipt and single-record removal. The audit route rechecks whether the row is available, including during an unfinished batch. A replaced batch or an older source without a cursor leads to a focused explanation and a link to the current check. Removal from the report uses its protected selection. Evidence under `.local/evidence/acp-file-audit-return-*`.
+
 Gallery cache confirmations
 
 Clearing the cache creates a random receipt key before processing files. The session keeps up to twelve results, each bound to the ACP account. A matching GET consumes its result. A normal visit or HEAD request leaves the pending confirmations available. The redirect targets the focusable feedback region. The inventory reads the current cache directory using the same managed-file rules as the clear action. Evidence under `.local/evidence/acp-cache-receipts-*`.

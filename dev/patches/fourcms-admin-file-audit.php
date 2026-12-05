@@ -63,6 +63,12 @@ function fourcmsFileAuditBatch(array $job): array
     return $job;
 }
 
+function fourcmsFileAuditReportRoute(string $route, array $job, int $page): string
+{
+    $scope = $job['done'] ? '?action=final&page=' . $page . '&' : '?';
+    return $route . $scope . 'report=' . rawurlencode($job['cursor']);
+}
+
 header('Cache-Control: no-store');
 $route = 'plugins/files_check.php';
 $url = $site_sess->url(ROOT_PATH . 'admin/' . $route, '&');
@@ -77,6 +83,8 @@ $action = $_POST['action'] ?? $_GET['action'] ?? '';
 $values = $job ?? ['category' => 0, 'size' => 50, 'start' => 0, 'branch' => true, 'thumbs' => true, 'remote' => false, 'auto' => false];
 $error = null;
 $page = fourcmsFileAuditNumber($_GET['page'] ?? '1', 1, 4294967295) ?? 1;
+$reading = in_array($method, ['GET', 'HEAD'], true);
+$returnImage = $reading ? fourcmsFileAuditNumber($_GET['return_image'] ?? null, 1, 4294967295) : null;
 
 try {
     [$categories] = fourcmsImagesCategories();
@@ -86,7 +94,12 @@ try {
     $error = 'unavailable';
 }
 
-if ($error === null && $method === 'POST') {
+if (isset($_GET['report']) && ($reading || $action === 'removeimage')
+    && ($job === null || $_GET['report'] !== $job['cursor'])) {
+    http_response_code(409);
+    $error = 'stale_report';
+    $job = null;
+} elseif ($error === null && $method === 'POST') {
     if (!is_string($_POST[$csrf_protection_name] ?? null)) {
         http_response_code(403);
         $error = 'session';
@@ -113,7 +126,7 @@ if ($error === null && $method === 'POST') {
                         }
                     }
                     if (count($eligible) === count($ids)) {
-                        $source = fourcmsImagesRememberSource($route . '?action=final&page=' . $page);
+                        $source = fourcmsImagesRememberSource(fourcmsFileAuditReportRoute($route, $job, $page));
                         $ticket = bin2hex(random_bytes(16));
                         $site_sess->set_session_var('fourcms_file_audit_removal', [
                             'ticket' => $ticket, 'source' => $source, 'owner' => $owner, 'expires' => time() + 1800,
@@ -169,7 +182,8 @@ if ($error === null && $method === 'POST') {
                         $job['cursor'] = bin2hex(random_bytes(16));
                     }
                     $site_sess->set_session_var($stateKey, $job);
-                    header('Location: ' . $site_sess->url(ROOT_PATH . 'admin/' . $route . ($job['done'] ? '?action=final' : ''), '&'), true, 303);
+                    $destination = fourcmsFileAuditReportRoute($route, $job, 1) . '#audit-results';
+                    header('Location: ' . $site_sess->url(ROOT_PATH . 'admin/' . $destination, '&'), true, 303);
                     exit;
                 } catch (InvalidArgumentException) {
                     http_response_code(422);
@@ -202,6 +216,25 @@ if ($job !== null && $job['done']) {
         } catch (RuntimeException) {
             http_response_code(503);
             $error = 'unavailable';
+        }
+    }
+} elseif ($returnImage !== null) {
+    foreach ($rows as $offset => $snapshot) {
+        if ((int) $snapshot['image_id'] === $returnImage) {
+            unset($rows[$offset]);
+            try {
+                $current = fourcmsFileAuditRecords([$returnImage])->fetch_assoc();
+                if (is_array($current)) {
+                    $rows[$offset] = $current + fourcmsFileAuditCurrent($current, [
+                        $snapshot['media_state'], $snapshot['thumb_state'], fourcmsFileAuditIdentity($snapshot),
+                    ]);
+                    ksort($rows);
+                }
+            } catch (RuntimeException) {
+                http_response_code(503);
+                $error = 'unavailable';
+            }
+            break;
         }
     }
 }
