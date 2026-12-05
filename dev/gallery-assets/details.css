@@ -474,6 +474,15 @@
         gap: .5rem;
     }
 
+    .fourcms-gallery-detail .fourcms-detail-adjacent .fourcms-detail-next {
+        grid-template-columns: auto minmax(0, 1fr);
+        text-align: start;
+    }
+
+    .fourcms-detail-next .fourcms-detail-neighbor-preview {
+        order: -1;
+    }
+
     .fourcms-detail-adjacent .fourcms-detail-previous + .fourcms-detail-next {
         position: relative;
     }
@@ -507,6 +516,11 @@
     color: var(--gallery-muted);
     font-size: .8125rem;
     overflow-wrap: anywhere;
+}
+
+.fourcms-detail-neighbor-direction:dir(rtl) b {
+    display: inline-block;
+    transform: scaleX(-1);
 }
 
 .fourcms-detail-adjacent strong {

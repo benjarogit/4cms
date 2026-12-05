@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fokus beim Wechsel zum Nachbarmedium
+
+Die moderne Detailvorlage hängt den vorhandenen Sprungpunkt für den Medientitel an beide Nachbarlinks. Der Browser setzt den Fokus damit auch ohne Skripte auf die Überschrift. Der Controller bestimmt weiterhin die Ziele und berücksichtigt die Berechtigungen. Der Rücklink zum ursprünglichen Spotlight oder zum Katalog behält sein eigenes Ziel. Auf schmalen Bildschirmen beginnen beide Vorschauen und Titel bündig. Auf breiten Bildschirmen rahmen die Vorschauen weiterhin die Links ein. Nachweise unter `.local/evidence/detail-neighbor-arrival-*`.
+
 Reihenfolge und Leserichtung im Spotlight
 
 Das Skript setzt die Bildauswahl vor die erste Pfeiltaste auf der obersten Ebene der Steuerung. Das Raster folgt dieser Fokusreihenfolge auf schmalen und breiten Ansichten. Die kompakte Auswahl hält sechs Punkte in einer Zeile, solange Platz für ihre Mindestgrößen bleibt. Der erweiterte Bildbereich nutzt horizontales Wischen zur Auswahl und erlaubt vertikales Scrollen sowie Zwei-Finger-Zoom. Pfeile, Fortschritt und horizontale Eingaben berücksichtigen die geerbte Leserichtung. Die erste Vorschau funktioniert weiterhin ohne Skripte. Nachweise unter `.local/evidence/spotlight-controls-order-*`.

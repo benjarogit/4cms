@@ -3096,7 +3096,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     return_link = re.search(r'class="fourcms-detail-search-return" href="([^"]*#fourcms-spotlight-return)"', detail)
     adjacent = re.search(r'class="fourcms-detail-(?:next|previous)" href="([^"]*image_id=1813[^"]*)"', detail)
     require(status == 200 and return_link and 'feature=1811' in return_link[1] and 'l=deutsch' in return_link[1]
-            and adjacent and 'from_spotlight=1811' in adjacent[1],
+            and adjacent and 'from_spotlight=1811' in adjacent[1] and adjacent[1].endswith('#fourcms-detail-title'),
             "Spotlight details must retain the selected image through the album's neighbor link.")
     status, neighbor, _ = request(urljoin("/", html.unescape(adjacent[1])), jar=spotlight_jar)
     require(status == 200 and 'feature=1811' in neighbor and '#fourcms-spotlight-return' in neighbor,

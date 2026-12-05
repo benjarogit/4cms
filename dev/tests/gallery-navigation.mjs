@@ -577,10 +577,22 @@ try {
         const nextTitle = await evaluate(next + ".querySelector('strong').textContent");
         await evaluate(next + ".click()");
         await expect("document.querySelector('h1')?.textContent === " + JSON.stringify(nextTitle));
+        await expect("location.hash === '#fourcms-detail-title' && document.activeElement.id === 'fourcms-detail-title'");
         await expect(nav + "?.querySelector('[rel=prev] strong')?.textContent === " + JSON.stringify(title));
         await evaluate(nav + ".querySelector('[rel=prev]').click()");
         await expect("document.querySelector('h1')?.textContent === " + JSON.stringify(title));
-        console.log("Adjacent previews and return navigation passed at", width);
+        await expect("location.hash === '#fourcms-detail-title' && document.activeElement.id === 'fourcms-detail-title'");
+        if (width <= 576) {
+            await expect(`(() => {
+                const neighbors = ${nav};
+                const rect = node => node.getBoundingClientRect();
+                const previews = [...neighbors.querySelectorAll('.fourcms-detail-neighbor-preview')].map(rect);
+                const captions = [...neighbors.querySelectorAll('.fourcms-detail-neighbor-caption')].map(rect);
+                return previews[0].left === previews[1].left && captions[0].left === captions[1].left
+                    && previews[1].right <= captions[1].left;
+            })()`);
+        }
+        console.log("Adjacent previews, title focus and return navigation passed at", width);
     }
     // Imported descriptions may contain wide preformatted text or fixed-width tables.
     await page("Emulation.setDeviceMetricsOverride", { width: 320, height: 850, deviceScaleFactor: 1, mobile: false });

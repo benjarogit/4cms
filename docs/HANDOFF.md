@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Neighbouring media arrival
+
+The modern detail template appends the existing title fragment to both neighbour URLs. The fragment lets the browser focus the heading with scripts disabled. The controller still builds the routes and their permission-filtered context. The return link to the original Spotlight or catalogue retains its separate destination. On narrow screens the two thumbnails and captions line up at the start of their rows. At wider sizes the previews continue to frame the adjacent links. Evidence under `.local/evidence/detail-neighbor-arrival-*`.
+
 Spotlight control order and direction
 
 The script inserts the slide tab list before the first top-level step button. The control grid follows that focus order at narrow and wide sizes. The compact picker fits six dots in one line when there is room for their minimum hit targets. The enhanced stage reserves horizontal swipes while allowing vertical pan and pinch zoom. The chevrons, progress and horizontal input use the inherited direction. The initial server preview still works without scripts. Evidence under `.local/evidence/spotlight-controls-order-*`.

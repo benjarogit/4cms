@@ -55,7 +55,7 @@
         {if fourcms_gallery_detail_has_neighbors}
         <nav class="fourcms-detail-adjacent" aria-label="{fourcms_gallery_detail_navigation}">
           {if prev_image_name}
-          <a class="fourcms-detail-previous" href="{prev_image_url}" rel="prev">
+          <a class="fourcms-detail-previous" href="{prev_image_url}#fourcms-detail-title" rel="prev">
             <span class="fourcms-detail-neighbor-preview" aria-hidden="true">{fourcms_prev_preview}</span>
             <span class="fourcms-detail-neighbor-caption">
               <span class="fourcms-detail-neighbor-direction"><b aria-hidden="true">←</b> {fourcms_gallery_detail_previous}</span>
@@ -64,7 +64,7 @@
           </a>
           {endif prev_image_name}
           {if next_image_name}
-          <a class="fourcms-detail-next" href="{next_image_url}" rel="next">
+          <a class="fourcms-detail-next" href="{next_image_url}#fourcms-detail-title" rel="next">
             <span class="fourcms-detail-neighbor-caption">
               <span class="fourcms-detail-neighbor-direction">{fourcms_gallery_detail_next} <b aria-hidden="true">→</b></span>
               <strong>{next_image_name}</strong>

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Neighbouring media arrival · Chromium and Firefox verify the native title focus from a Spotlight neighbour and focus on the Spotlight region with the original slide restored, at 320 pixels in dark German and 1200 pixels in light English with scripts disabled. The checks cover compact alignment, wide placement and mirrored RTL arrows. The Chromium suite also follows both directions from the album. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify the neighbour fragment, original Spotlight selection and protected gallery routes. Evidence under `.local/evidence/detail-neighbor-arrival-*`.
+
 - Spotlight controls · Chromium and Firefox verify visual and keyboard order from 280 to 1440 pixels in light, dark and forced colours. Chromium verifies native swipes in both directions and the 320-pixel layout with doubled text. Firefox checks the swipe logic with synthetic touch events. Both confirm the script-free initial preview. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify the integrated gallery and permission-filtered Spotlight previews. Evidence under `.local/evidence/spotlight-controls-order-*`.
 
 - ACP settings confirmations · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify without scripts that the confirmation receives focus below the header, reload shows the neutral notice and the form stays responsive. PHP 8.4.28 with MyISAM and PHP 8.5.13 and 8.6.0 with InnoDB verify two outstanding submissions with different outcomes, HEAD, ordinary visits, guest and section isolation, replay and the saved value. Evidence under `.local/evidence/settings-receipts-*`.

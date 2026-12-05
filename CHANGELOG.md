@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Start at the media title after following a neighbour
+
+Previous and next links in the modern gallery focus the new media title on arrival. The original catalogue or Spotlight return remains available. Narrow layouts align both previews and labels, while the directional arrows follow the reading direction. Update the detail template, gallery stylesheet and header together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Align the Spotlight controls with keyboard and touch navigation
 
 On narrow screens the playback button and slide choices sit together, with the position and previous and next actions below. The keyboard reaches playback, the selected choice, the arrows and then the active slide. The six choices fit the tested 320-pixel layout with doubled text size. Right-to-left layouts mirror the arrows and progress direction and use the matching swipe direction. Update the gallery stylesheet, script and header together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
