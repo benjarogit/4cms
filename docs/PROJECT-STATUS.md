@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery album sections · Chromium at 1200 pixels in dark mode and Firefox at 360 pixels in light mode verify both section jumps, the child-only album, and focus on the original media controls after changing page size and browsing a neighboring detail. Both run without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify direct-subalbum and media counts, an empty leaf, restricted media, an explicitly granted album below a denied ancestor, and the media return with its original page and size. Evidence under `.local/evidence/album-sections-*`.
+
 - Gallery search card return · Chromium at 1200 pixels in dark mode and Firefox at 360 pixels in light mode verify focus and the visible outline on the original card after browsing to a neighbor, plus the explanation at the results header when the card is absent. Both run without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify filtered returns, localized feedback, quoted and braced card names, excluded media, expired references and the contributor receipt after unpublishing. Evidence under `.local/evidence/search-card-return-*`.
 
 - ACP comment moderation · Chromium at 1280 pixels in light mode and Firefox at 320 pixels in dark mode verify keyboard focus for search, pagination, empty results, edit cancellation and field links after rejected filters and edits, all without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify filtered returns, selection feedback, exact links to the gallery, protected writes, rollback and receipt availability after HEAD. Evidence under `.local/evidence/comment-navigation-*`.

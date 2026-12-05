@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Abschnittsnavigation im Album
+
+Die Links im Albumkopf erscheinen, wenn Unteralben und Medien sichtbar sind. Die Anzahl der Unteralben stammt aus denselben nach Berechtigungen gefilterten Einträgen wie die gerenderten Karten. Das gilt auch bei direkter Freigabe unter einem ausgeblendeten Oberalbum. Für die Medien gilt dieselbe Gesamtzahl wie für die Seitennavigation. Native Sprungmarken fokussieren die Unteralbenüberschrift oder die vorhandene Mediensteuerung. Der Navigationspfad eines aus dem Album geöffneten Mediums behält Seite und Seitengröße und verwendet dasselbe Sprungziel. Nachweise unter `.local/evidence/album-sections-*`.
+
 Rückkehr aus den Details zur Suchkarte
 
 Der Detailkontext enthält die Karten-ID zusammen mit Suchreferenz, Seite und Seitengröße. Nachbarlinks und Detailaktionen behalten diesen Ursprung bei. Beim Rückweg prüft der Server die ID beim Rendern der aktuellen Treffer. Eine native Sprungmarke verweist auf die passende Karte oder den Ergebniskopf. Der Hinweis auf einen fehlenden Treffer benötigt keine Abfrage seines Titels. Der Bearbeitungsbeleg nutzt denselben Rückweg, wenn das Medium inzwischen ausgeblendet ist. Geschweifte Klammern bleiben im zugänglichen Kartennamen beim Rendern der 4images-Vorlage erhalten. Nachweise unter `.local/evidence/search-card-return-*`.

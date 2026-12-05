@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Reach subalbums and media from the album heading
+
+Albums containing both subalbums and media show a short navigation with the count for each section. The counts reflect visible direct subalbums and the album's own media. Albums containing only subalbums point visitors to those albums. The overflow link and the media breadcrumb place focus at the corresponding section. Update the category route, shared gallery modules, album and header templates, and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the media card that opened the details
 
 The return link and breadcrumb restore the original search page, size and card, even after browsing to a neighboring result. If the card is no longer on the page, the results heading receives focus and describes what changed. The target uses only results visible to the visitor, including when a contributor opens the editing receipt after the media becomes unavailable. Update the search and detail patches, shared gallery and contributor modules, gallery templates and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

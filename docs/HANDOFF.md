@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Album section navigation
+
+The header links appear when both the child and media lists are present. The child count comes from the same permission-filtered rows as the rendered subalbum cards. This also covers a direct grant below an unlisted ancestor. The media count uses the same direct result total as pagination. Native fragments focus the subalbum heading or the existing media controls. A media breadcrumb with an album origin preserves its page and size and uses the same target. Evidence under `.local/evidence/album-sections-*`.
+
 Return to the search card from the details
 
 The detail origin carries the card ID with its existing search reference, page and size. Neighbor links and detail actions retain the origin. On return the server checks the ID while rendering the current results. One native fragment names the matching card or the results header. A missing result is explained without looking up its title. The contributor receipt uses this same return when the media becomes unavailable. The accessible card name preserves literal braces through 4images template rendering. Evidence under `.local/evidence/search-card-return-*`.

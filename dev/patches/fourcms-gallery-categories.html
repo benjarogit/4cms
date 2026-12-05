@@ -7,14 +7,28 @@
       {if upload_url}<a class="fourcms-category-upload" href="{upload_url}">{fourcms_gallery_category_upload}</a>{endif upload_url}
     </div>
     {if cat_description}<div class="fourcms-category-description">{cat_description}</div>{endif cat_description}
-    <dl class="fourcms-category-views">
-      <div><dt>{fourcms_gallery_category_views}</dt><dd>{cat_hits}</dd></div>
-    </dl>
+    <div class="fourcms-category-meta">
+      {if categories}
+      {if thumbnails}
+      <nav class="fourcms-category-sections" aria-label="{fourcms_gallery_category_sections}">
+        <a href="#fourcms-category-children">{lang_sub_categories}
+          <span class="fourcms-category-section-count">{fourcms_gallery_category_children_total}</span>
+        </a>
+        <a href="#fourcms-category-options">{fourcms_gallery_category_images}
+          <span class="fourcms-category-section-count">{fourcms_gallery_category_media_total}</span>
+        </a>
+      </nav>
+      {endif thumbnails}
+      {endif categories}
+      <dl class="fourcms-category-views">
+        <div><dt>{fourcms_gallery_category_views}</dt><dd>{cat_hits}</dd></div>
+      </dl>
+    </div>
   </header>
 
   {if categories}
   <section class="fourcms-gallery-section fourcms-category-children" aria-labelledby="fourcms-category-children">
-    <h2 id="fourcms-category-children">{lang_sub_categories}</h2>
+    <h2 id="fourcms-category-children" tabindex="-1">{lang_sub_categories}</h2>
     {categories}
   </section>
   {endif categories}

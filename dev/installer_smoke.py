@@ -3006,6 +3006,12 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and 'class="fourcms-category-upload"' not in category and '/rss.php?action=images&amp;cat_id=1811' in category,
             "The category page lost its description, image grid, subcategories or upload permissions.")
     category_body = category.split('<div class="fourcms-gallery-category-page">', 1)[1]
+    shortcuts = re.search(r'<nav class="fourcms-category-sections"[^>]*>.*?</nav>', category_body, re.DOTALL)
+    require(shortcuts and 'aria-label="In this album"' in shortcuts[0]
+            and re.findall(r'href="(#[^"]+)"', shortcuts[0]) == ["#fourcms-category-children", "#fourcms-category-options"]
+            and re.findall(r'class="fourcms-category-section-count">(\d+)</span>', shortcuts[0]) == ["1", "2"]
+            and '<h2 id="fourcms-category-children" tabindex="-1">' in category_body,
+            "The album shortcuts do not reflect the visible direct subalbums or own media.")
     account_panel = re.search(r'<details class="fourcms-category-account">.*?</details>', category_body, re.DOTALL)
     require(category_body.index('id="fourcms-category-children"') < category_body.index('id="fourcms-category-images"')
             < category_body.index('name="perpagebox"') < category_body.index('class="fourcms-gallery-grid"')
@@ -3043,15 +3049,53 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(admin_menu and 'Behind closed inlet' in admin_menu[0],
             "The administrator did not see the restricted branch in the header category tree.")
     status, empty_category, _ = request("/categories.php?cat_id=1814", jar=category_jar)
-    require(status == 200 and "There are no images in this category." in empty_category
-            and 'class="fourcms-gallery-grid"' not in empty_category and 'name="perpagebox"' not in empty_category,
-            "The empty visible category did not explain its state.")
+    require(status == 200 and "This album contains subalbums. Open one to browse its contents." in empty_category
+            and 'class="fourcms-category-sections"' not in empty_category and 'name="perpagebox"' not in empty_category
+            and "Outer bay" in empty_category,
+            "An album that contains only subalbums was not presented as a collection.")
+    status, empty_leaf, _ = request("/categories.php?cat_id=1818", jar=category_jar)
+    require(status == 200 and "There are no images in this category." in empty_leaf
+            and 'class="fourcms-category-sections"' not in empty_leaf and 'id="fourcms-category-children"' not in empty_leaf,
+            "The empty leaf did not preserve its distinct empty state.")
     status, blocked_category, _ = request("/categories.php?cat_id=1812", jar=category_jar)
     require(status == 200 and "You do not have permission to view images in this category." in blocked_category
             and "Restricted fixture image" not in blocked_category and 'class="fourcms-gallery-grid"' not in blocked_category
+            and 'class="fourcms-category-sections"' not in blocked_category
             and 'class="fourcms-category-paging-stats"' not in blocked_category
             and 'name="perpagebox"' not in blocked_category and 'id="fourcms-category-random"' not in blocked_category,
             "The category page exposed images or pagination without image visibility.")
+
+    # A direct grant can open an album below an ancestor that is absent from the navigation tree.
+    member = "/tmp/album-section-direct-grant.cookies"
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 1853,'directalbumfixture','album@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_groups (group_id,group_name,group_type) VALUES (17011,'Direct album fixture',1);"
+          "INSERT INTO fixture_groupmatch (group_id,user_id) VALUES (17011,1853);"
+          "INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,auth_viewcat,auth_viewimage) VALUES "
+          "(1851,0,'Unlisted ancestor','',3,0),(1852,1851,'Directly granted album','',3,0),"
+          "(1853,1852,'Directly granted subalbum','',3,0);"
+          "INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES (17011,1852,1),(17011,1853,1);"
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) "
+          "VALUES (1853,1852,'Direct album fixture media','','',1);")
+    try:
+        _, login, _ = request("/login.php", jar=member)
+        require(request("/login.php", {
+            "user_name": "directalbumfixture", "user_password": admin_password,
+            "__csrf": FormValue("__csrf", login).value,
+        }, jar=member)[0] == 302, "The directly granted album fixture could not sign in.")
+        status, allowed, _ = request("/categories.php?cat_id=1852", jar=member)
+        navigation = re.search(r'<nav class="fourcms-category-sections"[^>]*>.*?</nav>', allowed, re.S)
+        require(status == 200 and navigation
+                and re.findall(r'class="fourcms-category-section-count">(\d+)</span>', navigation[0]) == ["1", "1"]
+                and "Directly granted subalbum" in allowed and "Unlisted ancestor" not in allowed,
+                "The direct album grant lost its visible subalbum count or exposed its unlisted ancestor.")
+        require(request("/categories.php?cat_id=1851", jar=member)[0] == 302,
+                "A child grant also opened its restricted ancestor.")
+    finally:
+        query("DELETE FROM fixture_images WHERE image_id=1853;"
+              "DELETE FROM fixture_groupaccess WHERE group_id=17011; DELETE FROM fixture_groupmatch WHERE group_id=17011;"
+              "DELETE FROM fixture_groups WHERE group_id=17011; DELETE FROM fixture_categories WHERE cat_id IN (1851,1852,1853);"
+              "DELETE FROM fixture_users WHERE user_id=1853;")
 
     # Two existing roots plus six or seven temporary roots exercise the disclosure boundary.
     for index in range(7):
@@ -3117,7 +3161,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     target = urlsplit(html.unescape(resized_links[-1]))
     status, resized_detail, _ = request("/details.php?" + target.query, jar=category_jar)
     trail, _ = gallery_trail(resized_detail)
-    require(status == 200 and parse_qs(urlsplit(trail[-1][1]).query) == parse_qs(resized.query),
+    require(status == 200 and parse_qs(urlsplit(trail[-1][1]).query) == parse_qs(resized.query)
+            and urlsplit(trail[-1][1]).fragment == "fourcms-category-options",
             "The resized album's media detail lost the album's return address.")
     query(f"UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 

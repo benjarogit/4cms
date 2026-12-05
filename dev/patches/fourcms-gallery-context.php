@@ -93,7 +93,7 @@ function fourcmsGalleryTrailAlbums(int $id, int $page = 1, ?int $pageSize = null
                 $path .= '&' . URL_PAGE . '=' . $page;
             }
             if ($pageSize !== null) {
-                $path .= '&from_album_size=' . $pageSize;
+                $path .= '&from_album_size=' . $pageSize . '#fourcms-category-options';
             }
         }
         $albums[$id] = [$album['cat_name'], $site_sess->url($path, '&')];
@@ -721,11 +721,14 @@ unset($galleryKey, $galleryLabel);
 
 function fourcmsGalleryCategoryLabels(string $language): array
 {
-    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary'];
+    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary', 'sections', 'empty_parent'];
     $labels = match ($language) {
-        'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s'],
-        'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s'],
-        default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s'],
+        'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s',
+            'In diesem Album', 'Dieses Album enthält Unteralben. Öffne eines davon, um seine Inhalte anzusehen.'],
+        'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s',
+            'En este álbum', 'Este álbum contiene subálbumes. Abre uno para ver su contenido.'],
+        default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s',
+            'In this album', 'This album contains subalbums. Open one to browse its contents.'],
     };
     return array_combine($keys, $labels);
 }

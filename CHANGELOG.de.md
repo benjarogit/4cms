@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Unteralben und Medien aus dem Albumkopf erreichen
+
+Alben mit Unteralben und Medien zeigen eine kurze Navigation mit der Anzahl pro Abschnitt. Sie zählt sichtbare direkte Unteralben und Medien im geöffneten Album. Enthält ein Album nur Unteralben, weist es auf diese hin. Der Link zu weiteren Unteralben und der Navigationspfad auf Mediendetailseiten setzen den Fokus am jeweiligen Abschnitt. Kategorieroute, gemeinsame Galeriemodule, Album- und Kopfvorlage sowie Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Zur geöffneten Medienkarte zurückkehren
 
 Rücklink und Navigationspfad führen zur ursprünglichen Suchseite mit derselben Seitengröße und Medienkarte. Das gilt auch nach dem Blättern zu einem Nachbarmedium. Ist die Karte dort nicht mehr vorhanden, erhält der Ergebniskopf den Fokus und erklärt die Änderung. Das Sprungziel richtet sich nach den für den Besucher sichtbaren Treffern. Das gilt auch beim Bearbeitungsbeleg, wenn das Medium inzwischen ausgeblendet wurde. Such- und Detail-Patches, gemeinsame Galerie- und Beitragsmodule, Galerievorlagen und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
