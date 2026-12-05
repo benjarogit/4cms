@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Publish image credits after confirmation
+
+Local JPEGs can suggest a creator, credit line, source and copyright from IPTC. The gallery upload receipt shows the proposal to the uploader and accepts a separate confirmation. The ACP batch result links to the image editor, where administrators can confirm or hide the credit. Modern and classic server imports offer a per-image opt-in. The gallery shows a compact line under the image once approved and leaves technical EXIF available in its expandable section. Unreviewed IPTC values are no longer rendered publicly. Original files stay byte-identical. Fresh setup includes the schema. Existing installations use migration 003. [Verification](docs/PROJECT-STATUS.md#confirmed-image-credits) · [Update guide](docs/UPDATING.md#enable-image-credits)
+
 ### Show and generate thumbnails during server import
 
 The ACP server-import report shows whether an importable file has a thumbnail, needs one or has an unsupported format for automatic previews. “Generate missing thumbnails” is selected by default and uses the gallery's size, quality and fit settings. Turning it off still preserves valid existing thumbnails. The import leaves original bytes intact. The classic import keeps IPTC and additional fields. Resizing or annotating the original is unavailable from that import action. No database migration is needed. [Verification](docs/PROJECT-STATUS.md#thumbnails-during-server-import)

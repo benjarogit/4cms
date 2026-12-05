@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Bestätigte Bildnachweise
+
+Code-Revision `bade6c8` wurde in der bestehenden Demo geprüft. Beide Bildtabellen brauchen ihre Nachweisspalte. Galerie-Beleg, Detailvorlage und ACP-Komponenten gehören beim Ausrollen zusammen. Eine Bestätigung vor der Moderation wandert in den veröffentlichten Eintrag. Geht die Moderation voraus, bleibt der alte Upload-Beleg ohne Freigabe und der aktuelle Vorschlag kann im ACP-Bildeditor bestätigt werden. Die Nachweise enthalten Revision, Laufzeiten, lokale Screenshots und Dateiprüfsummen. [Prüfung](PROJECT-STATUS.de.md#bestätigte-bildnachweise) · [Nachweisindex](../.local/evidence/image-credit-verification.log)
+
 Vorschaubilder beim Serverimport
 
 Die moderne Ordnerprüfung zeigt den Vorschaustatus vor der Auswahl. Die gemeinsamen Galerie-Vorgaben gelten für ausgewählte Dateien ohne passende Vorschau, sofern die Erzeugung aktiv ist. Die erzeugten Dateien nutzen die vorhandene Rücknahme des Bildimports. Der klassische Import behält IPTC- und Zusatzfelder und sperrt Änderungen an Originalbildern. [Prüfung](PROJECT-STATUS.de.md#vorschaubilder-beim-serverimport) · [Geprüfte Revision und Nachweise](../.local/evidence/import-previews-verification.log)

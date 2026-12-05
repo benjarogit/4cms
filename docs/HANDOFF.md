@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Confirmed image credits
+
+Code revision `bade6c8` was verified on the existing demo. Keep the two credit columns available in both image tables and deploy the gallery receipt, detail template and ACP components together. Confirming a pending credit before moderation carries the approval to the published row. When moderation wins the race, the old uploader receipt fails closed and the published ACP editor can confirm the current proposal. Evidence includes revision, runtimes, local screenshots and byte checks. [Verification](PROJECT-STATUS.md#confirmed-image-credits) · [Evidence index](../.local/evidence/image-credit-verification.log)
+
 Thumbnails during server import
 
 The modern directory scan reports thumbnail status before selection. The import applies the shared gallery thumbnail defaults only to selected files without a matching thumbnail and with generation enabled. Generated files participate in the existing file rollback. Classic import keeps IPTC and additional fields and blocks transforms on originals. [Verification](PROJECT-STATUS.md#thumbnails-during-server-import) · [Tested revision and evidence](../.local/evidence/import-previews-verification.log)
