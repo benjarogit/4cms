@@ -71,6 +71,9 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 **Upload-Pipeline.** Bei der späteren Überarbeitung den vollständigen Medien-Upload in WoltLab live prüfen. Dateiauswahl, Einzel- und Stapelverarbeitung, Fortschritt, Fehlermeldungen, Wiederaufnahme und Weiterarbeit mit den hochgeladenen Medien mit den Abläufen in Galerie und ACP von 4cms abgleichen.
 
+- **I-64** · **Bildnachweis und Wasserzeichen.** Sichtbaren Bildnachweis und eingebrannte Wasserzeichen separat prüfen. Entscheiden, welche Vorschauen und Downloads betroffen sind, wie vorhandene Dateien behandelt werden und wie das Original erhalten bleibt.
+- **I-65** · **Intervention Image für die Bildverarbeitung prüfen.** Thumbnail-Erzeugung, Verkleinern, Upload, Formatkonvertierung und Wasserzeichen gegen die vorhandenen Verarbeitungspfade abgleichen. Relevante PHP-Laufzeiten, Bildtreiber, Paketierung und Ressourcenbedarf anhand realer Dateien prüfen. Gehört fachlich zu I-09. Quelle aus dem Ideeneingang: [Intervention Image](https://github.com/Intervention/image).
+
 ### Später · Kommunikation und Community
 
 - **I-29** · Ticketsystem.
@@ -105,6 +108,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 - **Abgenommen im besprochenen Umfang · Bildbewertung (I-47, I-61).** Die Sterne, der Durchschnitt und die Stimmenzahl stehen am Bildtitel. Die Auswahl wird ausdrücklich abgesendet. Rückmeldung und Gastansicht sind in der Demo geprüft.
 - **Lokal umgesetzt · Merkliste und Sammeldownload (I-23).** „Merken“, „Merkliste“, kompakte Kartenaktionen und geprüfte ZIP-Anzahl sind in der Demo sichtbar. Mehrere benannte Listen bleiben unter I-35 offen.
 - **Entschieden und lokal umgesetzt · Einzel-Download (I-23).** Automatisch erzeugte Einzel-ZIPs sind entfallen. Am Bild steht der direkte Dateidownload. Für die Merkliste gibt es weiterhin den Sammeldownload als ZIP.
+- **Nächster Gesprächsvorschlag · Vorschaubilder erzeugen (I-09, I-64, I-65).** Galerie und ACP anhand desselben Bildes gemeinsam prüfen. „Serpentinen im Abendlicht“ hat ein eigenes Thumbnail mit 560 × 374 Pixeln. Der Auto-Thumbnailer meldete bei 25 geprüften Demo-Einträgen vorhandene Vorschauen. Zuerst an einem fehlenden Thumbnail zeigen, welche Datei erzeugt wird und wann der manuelle Reparaturlauf sinnvoll ist. Danach die Regeln für Formate, Originale und mögliche Wasserzeichen besprechen.
 - **Zusätzliche Ideen zur Galerie.** Lazyload gehört zur Ladeleistung der bestehenden Medienansichten. Masonry ist eine mögliche weitere Ansicht. Die vorgeschlagenen Slider-Beispiele gehören zu I-32 und I-59.
 - **Separat entscheiden · Statistik.** Zuerst bestimmen, welche Aufgaben ein Dashboard beantworten soll. Erst daraus ergeben sich Kennzahlen, Zeiträume und Gruppierungen.
 - **Separat entscheiden · Migration.** Der neue Vorschlag und die bisherige Neuinstallationsentscheidung stehen bei I-55. Das Dateiformat und die Kosten einer Migration hängen davon ab, welche Installationen und Daten überhaupt unterstützt werden sollen.
