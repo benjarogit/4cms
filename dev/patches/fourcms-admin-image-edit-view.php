@@ -18,7 +18,7 @@ function fourcmsImageEditViewCopy(): array
             'files' => 'Dateien', 'current' => 'Aktuelle Datei', 'replacement' => 'Datei ersetzen',
             'reference' => 'Dateiverweis', 'reference_hint' => 'Alternativ zum Hochladen einer Ersatzdatei.',
             'keywords_hint' => 'Trenne Tags durch Kommas.',
-            'date_hint' => 'Zeitzone %s. YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS. Leer lassen für den aktuellen Zeitpunkt.',
+            'date_hint' => 'Zeitzone %s. Leer lassen für den aktuellen Zeitpunkt.',
             'remove_thumb' => 'Aktuelles Vorschaubild entfernen', 'visible' => 'In der Galerie veröffentlichen',
             'open_gallery' => 'Galerieseite in neuem Tab öffnen',
             'visible_hint' => 'Die Zugriffsrechte des Albums gelten weiterhin.',
@@ -37,7 +37,7 @@ function fourcmsImageEditViewCopy(): array
             'files' => 'Archivos', 'current' => 'Archivo actual', 'replacement' => 'Reemplazar archivo',
             'reference' => 'Referencia a archivo', 'reference_hint' => 'Alternativa a subir un archivo de reemplazo.',
             'keywords_hint' => 'Separa las etiquetas con comas.',
-            'date_hint' => 'Zona horaria %s. YYYY-MM-DD o YYYY-MM-DD HH:MM:SS. Si dejas el campo vacío, se usa la hora actual.',
+            'date_hint' => 'Zona horaria %s. Si dejas el campo vacío, se usa la hora actual.',
             'remove_thumb' => 'Eliminar la miniatura actual', 'visible' => 'Publicar en la galería',
             'open_gallery' => 'Abrir la página de galería en otra pestaña',
             'visible_hint' => 'Los permisos del álbum siguen aplicándose.',
@@ -56,7 +56,7 @@ function fourcmsImageEditViewCopy(): array
             'files' => 'Files', 'current' => 'Current file', 'replacement' => 'Replace file',
             'reference' => 'File reference', 'reference_hint' => 'An alternative to uploading a replacement file.',
             'keywords_hint' => 'Separate tags with commas.',
-            'date_hint' => 'Time zone %s. YYYY-MM-DD or YYYY-MM-DD HH:MM:SS. Leave blank to use the current time.',
+            'date_hint' => 'Time zone %s. Leave blank to use the current time.',
             'remove_thumb' => 'Remove current thumbnail', 'visible' => 'Publish in the gallery',
             'open_gallery' => 'Open gallery page in a new tab',
             'visible_hint' => 'The album’s access rules still apply.',
@@ -85,6 +85,9 @@ function fourcmsImageEditField(
     $name = $escape($field);
     $id = 'image-edit-' . $name;
     $error = $errors[$field] ?? null;
+    if ($type === 'datetime-local') {
+        [$type, $value] = fourcmsAdminEditorTimeInput($value, $error !== null);
+    }
     $hasSuggestion = $suggestion !== null && $suggestion !== '';
     $described = array_filter([
         $hint !== '' ? $id . '-hint' : '',
@@ -122,7 +125,8 @@ function fourcmsImageEditField(
         <?php elseif ($type === 'file'): ?>
             <input class="form-control<?= $invalid ?>" type="file" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
         <?php elseif ($type !== 'checkbox'): ?>
-            <input class="form-control<?= $invalid ?>" type="text" id="<?= $id ?>" name="<?= $name ?>" value="<?= $escape($value) ?>"<?= $attributes ?>
+            <input class="form-control<?= $invalid ?>" type="<?= $type === 'datetime-local' ? 'datetime-local' : 'text' ?>" id="<?= $id ?>" name="<?= $name ?>" value="<?= $escape($value) ?>"<?= $attributes ?>
+                <?= $type === 'datetime-local' ? 'step="1"' : '' ?>
                 <?= in_array($type, ['numeric', 'decimal'], true) ? 'inputmode="' . $type . '"' : '' ?>>
         <?php endif; ?>
         <?php if ($hint !== ''): ?>
@@ -259,7 +263,7 @@ function fourcmsImageEditRender(
                         fourcmsImageEditField('user_id', $fieldLabels['user_id'], $values['user_id'], $errors, options: $owners);
                         fourcmsImageEditField('image_description', $fieldLabels['image_description'], $values['image_description'], $errors, 'textarea', suggestion: $iptc['image_description'] ?? null);
                         fourcmsImageEditField('image_keywords', $fieldLabels['image_keywords'], $values['image_keywords'], $errors, 'textarea', hint: $copy['keywords_hint'], suggestion: $iptc['image_keywords'] ?? null);
-                        fourcmsImageEditField('image_date', $fieldLabels['image_date'], $values['image_date'], $errors,
+                        fourcmsImageEditField('image_date', $fieldLabels['image_date'], $values['image_date'], $errors, 'datetime-local',
                             hint: sprintf($copy['date_hint'], fourcmsAdminDateZone()), suggestion: $iptc['image_date'] ?? null);
                         ?>
                     </div>

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP timestamp editors · The signed-in WoltLab article field was operated and confirmed as a native combined date/time input. Chromium and Firefox verify the native control in all four 4cms editors, including seconds, and check the published image input in Light and Dark at 320 and 1180 pixels and without scripts. Installer fixtures verify save and reopen of published and pending images, comments and account timestamps, including existing timestamp precision and concurrent last activity. The final focused fixture verifies that an unrenderable comment timestamp remains stored. Evidence and revision under `.local/evidence/acp-timestamp-*`.
+
 - ACP user date filters · PHP 8.4.28, 8.5.13 and 8.6.0 verify independent registration and activity columns, overlapping filters, calendar bounds on a repeated-hour day, one-sided selection, field validation, precise legacy times and pagination via the existing search ticket. Chromium and Firefox verify local native controls, field errors and resubmission with and without scripts at 320 pixels and the desktop layout at 1180 pixels. Evidence under `.local/evidence/acp-user-date-range-*`.
 
 - ACP calendar filters · The image filter is labelled “Date shown in the gallery” and filters the date recorded on the image. Comment filtering uses the comment display date. PHP 8.4.28, 8.5.13 and 8.6.0 verify same-day and open ranges, existing timestamps, field errors and a day with a repeated hour. Chromium and Firefox verify keyboard access to the range, native fields, reflow at 320 pixels and script-free correction. A PHP 8.5.13 full writable fixture also checked the published image and comment editors and the gallery time offset. Evidence under `.local/evidence/acp-date-range-*`.

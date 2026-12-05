@@ -92,15 +92,23 @@ function fourcmsCommentsId(mixed $value): ?int
     return (int) $value;
 }
 
-function fourcmsCommentsEditorTimestamp(string $value): ?int
+function fourcmsCommentsTimestamp(string $value, bool $verifyWallTime = false): ?int
 {
     $format = strlen($value) === 10 ? 'Y-m-d' : 'Y-m-d H:i:s';
     $date = DateTimeImmutable::createFromFormat('!' . $format, $value, new DateTimeZone('UTC'));
     if (!$date || $date->format($format) !== $value) {
         return null;
     }
-    $timestamp = fourcmsCommentsQuery('SELECT UNIX_TIMESTAMP(?)', [$value])->fetch_row()[0];
-    return $timestamp === null || (int) $timestamp > 4294967295 ? null : (int) $timestamp;
+    $result = fourcmsCommentsQuery(
+        'SELECT instant, FROM_UNIXTIME(instant) AS local_time FROM (SELECT UNIX_TIMESTAMP(?) AS instant) AS parsed',
+        [$value],
+    )->fetch_assoc();
+    $timestamp = $result['instant'];
+    if ($timestamp === null || (int) $timestamp > 4294967295
+        || ($verifyWallTime && $result['local_time'] !== $date->format('Y-m-d H:i:s'))) {
+        return null;
+    }
+    return (int) $timestamp;
 }
 
 function fourcmsCommentsRoute(string $action, ?string $listContext, ?int $commentId = null): string
@@ -181,7 +189,7 @@ function fourcmsCommentsList(array $input, bool $isSearch, ?string $returningCon
             }
         }
     }
-    $dates = fourcmsAdminDateRange($input, fourcmsCommentsEditorTimestamp(...));
+    $dates = fourcmsAdminDateRange($input, fourcmsCommentsTimestamp(...));
     $filters += $dates['values'];
     $errors += $dates['errors'];
     if ($dates['intervals'] !== []) {
@@ -268,8 +276,14 @@ function fourcmsCommentsEditValues(array $post, array $row): array
         }
     }
     $date = $post['comment_date'] ?? null;
+    $originalDate = (string) $row['displayed_date'];
     $row['displayed_date'] = is_string($date) && strlen($date) <= 19 && !str_contains($date, "\0") ? trim($date) : '';
-    $timestamp = $row['displayed_date'] === '' ? time() : fourcmsCommentsEditorTimestamp($row['displayed_date']);
+    $submittedDate = fourcmsAdminNormalizeEditorTime($row['displayed_date']);
+    $timestamp = match (true) {
+        $submittedDate === $originalDate => (int) $row['comment_date'],
+        $submittedDate === '' => time(),
+        default => fourcmsCommentsTimestamp($submittedDate, verifyWallTime: true),
+    };
     if (!is_string($date) || strlen($date) > 19 || str_contains($date, "\0") || $timestamp === null) {
         $errors['comment_date'] = $copy['date'];
     }

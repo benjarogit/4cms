@@ -2,6 +2,12 @@
 
 [English](HANDOFF.md)
 
+Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
+
+ACP-Editoren für genaue Zeitpunkte
+
+Die Formulare für veröffentlichte und wartende Bilder, Kommentare und Konten verwenden ihre vorhandenen Feldhelfer für die native Datum-Uhrzeit-Eingabe. Die gemeinsame Normalisierung verarbeitet Browserwerte mit und ohne Sekunden. Die Speicherregeln und Zeitzonen der jeweiligen Editoren gelten weiter. Der vorhandene Installationstest prüft native Felder, Speichern und Wiederöffnen. Browsernachweise und Revision liegen unter `.local/evidence/acp-timestamp-*`. [Editorvergleich](SURFACES.de.md) · [Prüfung](PROJECT-STATUS.de.md)
+
 ACP-Kalenderfilter für Bilder und Kommentare
 
 Der gemeinsame Helfer verwendet für Tagesgrenzen die Zeitzone und den Anzeigeversatz der Listen. Er bildet Kalendertage auf Zeitstempelintervalle mit ausschließender Obergrenze ab. Uhrzeiten in bestehenden Links behalten ihre ausschließenden Grenzen. Für genaue Kommentarfilter gilt weiterhin die Zeitzone der Datenbanksitzung wie im Kommentarformular. Beide Editoren erlauben weiterhin genaue Zeitstempel. Der Datumsfiltertest deckt beide Listeneinstiege, einseitige Zeiträume, lokale Zeitumstellungen, Feldprüfung und bestehende Uhrzeit-Links ab. [Projektstatus](PROJECT-STATUS.de.md)

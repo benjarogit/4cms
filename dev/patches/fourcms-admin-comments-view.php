@@ -111,6 +111,9 @@ function fourcmsCommentsField(
     $escape = 'fourcmsAdminEscape';
     $id = 'comments-' . $name;
     $error = $errors[$name] ?? null;
+    if ($type === 'datetime-local') {
+        [$type, $value] = fourcmsAdminEditorTimeInput($value, $error !== null);
+    }
     $described = array_filter([$hint !== '' ? $id . '-hint' : '', $error !== null ? $id . '-error' : '']);
     $attributes = $described === [] ? '' : ' aria-describedby="' . implode(' ', $described) . '"';
     $attributes .= $error !== null ? ' aria-invalid="true"' : '';
@@ -128,7 +131,7 @@ function fourcmsCommentsField(
         <?php elseif ($type === 'textarea'): ?>
             <textarea class="form-control<?= $invalid ?>" id="<?= $id ?>" name="<?= $name ?>" rows="8"<?= $attributes ?>><?= $escape($value) ?></textarea>
         <?php else: ?>
-            <input class="form-control<?= $invalid ?>" type="text" id="<?= $id ?>" name="<?= $name ?>" value="<?= $escape($value) ?>"<?= $attributes ?><?= $type === 'numeric' ? ' inputmode="numeric"' : '' ?>>
+            <input class="form-control<?= $invalid ?>" type="<?= $type === 'datetime-local' ? 'datetime-local' : 'text' ?>" id="<?= $id ?>" name="<?= $name ?>" value="<?= $escape($value) ?>"<?= $attributes ?><?= $type === 'datetime-local' ? ' step="1"' : '' ?><?= $type === 'numeric' ? ' inputmode="numeric"' : '' ?>>
         <?php endif; ?>
         <?php if ($hint !== ''): ?>
             <p class="form-hint mb-0" id="<?= $id ?>-hint"><?= $escape($hint) ?></p>
@@ -352,7 +355,7 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
                 fourcmsCommentsField('comment_headline', $lang['field_headline'], (string) $row['comment_headline'], $errors, required: true);
                 fourcmsCommentsField('comment_text', $lang['field_comment'], (string) $row['comment_text'], $errors, 'textarea', required: true);
                 fourcmsCommentsField('comment_ip', $lang['field_ip'], (string) $row['comment_ip'], $errors);
-                fourcmsCommentsField('comment_date', $lang['field_date'], (string) $row['comment_date'], $errors, hint: 'YYYY-MM-DD HH:MM:SS');
+                fourcmsCommentsField('comment_date', $lang['field_date'], (string) $row['comment_date'], $errors, 'datetime-local');
                 ?>
             </div>
             <div class="card-footer fourcms-comments-actions">

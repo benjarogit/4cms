@@ -18,7 +18,7 @@ function fourcmsAccountViewCopy(): array
             'privacy' => 'Sichtbarkeit und Kontakt',
             'extra' => 'Zusatzfelder',
             'dates' => 'Registrierung und letzte Aktivität',
-            'date_hint' => 'JJJJ-MM-TT HH:MM (Sekunden optional). Leere Felder behalten den aktuellen Wert. Gib bei der Zeitumstellung eine eindeutige Uhrzeit ein.',
+            'date_hint' => 'Leere Felder behalten den aktuellen Wert. Gib bei der Zeitumstellung eine eindeutige Uhrzeit ein.',
             'password_hint' => 'Lass das Feld frei, um das aktuelle Passwort beizubehalten.',
             'password_retry' => 'Gib die Passwörter vor dem erneuten Speichern wieder ein.',
             'notify' => 'Bei Freischaltung eine E-Mail senden',
@@ -36,7 +36,7 @@ function fourcmsAccountViewCopy(): array
             'privacy' => 'Visibilidad y contacto',
             'extra' => 'Campos adicionales',
             'dates' => 'Registro y última actividad',
-            'date_hint' => 'AAAA-MM-DD HH:MM (segundos opcionales). Los campos vacíos conservan su valor actual. Durante el cambio de hora, indica una hora inequívoca.',
+            'date_hint' => 'Los campos vacíos conservan su valor actual. Durante el cambio de hora, indica una hora inequívoca.',
             'password_hint' => 'Deja el campo en blanco para conservar la contraseña actual.',
             'password_retry' => 'Vuelve a introducir las contraseñas antes de guardar.',
             'notify' => 'Enviar un correo al activar la cuenta',
@@ -54,7 +54,7 @@ function fourcmsAccountViewCopy(): array
             'privacy' => 'Visibility and contact',
             'extra' => 'Additional fields',
             'dates' => 'Registration and last activity',
-            'date_hint' => 'YYYY-MM-DD HH:MM (seconds optional). Blank fields keep their current values. Enter an unambiguous time during clock changes.',
+            'date_hint' => 'Blank fields keep their current values. Enter an unambiguous time during clock changes.',
             'password_hint' => 'Leave blank to keep the current password.',
             'password_retry' => 'Enter the passwords again before saving.',
             'notify' => 'Send an email when activating the account',
@@ -81,6 +81,9 @@ function fourcmsAccountField(
     $nameAttribute = $escape($name);
     $id = 'acp-account-' . $nameAttribute;
     $error = $errors[$name] ?? null;
+    if ($type === 'datetime-local') {
+        [$type, $value] = fourcmsAdminEditorTimeInput($value, $error !== null);
+    }
     $invalid = $error === null ? '' : ' is-invalid';
     $described = array_filter([$hint !== '' ? $id . '-hint' : $hintId, $error !== null ? $id . '-error' : null]);
     $attributes = $described === [] ? '' : ' aria-describedby="' . implode(' ', $described) . '"';
@@ -115,7 +118,7 @@ function fourcmsAccountField(
             <input class="form-control<?= $invalid ?>" type="password" id="<?= $id ?>" name="<?= $nameAttribute ?>" autocomplete="new-password"<?= $attributes ?><?= $requiredAttribute ?>>
         <?php else: ?>
             <input class="form-control<?= $invalid ?>" type="<?= $escape($type) ?>" id="<?= $id ?>" name="<?= $nameAttribute ?>"
-                value="<?= $escape($value) ?>"<?= $attributes ?><?= $requiredAttribute ?>>
+                value="<?= $escape($value) ?>"<?= $attributes ?><?= $requiredAttribute ?><?= $type === 'datetime-local' ? ' step="1"' : '' ?>>
         <?php endif; ?>
     <?php endif; ?>
     <?php if ($hint !== ''): ?><p class="form-hint mb-0" id="<?= $id ?>-hint"><?= $escape($hint) ?></p><?php endif; ?>
@@ -191,8 +194,8 @@ function fourcmsAccountViewRow(
                     <summary class="fw-semibold"><?= $escape($copy['dates']) ?></summary>
                     <p class="form-hint mt-2" id="acp-account-date-hint"><?= $escape($copy['date_hint']) ?></p>
                     <div class="row g-3">
-                        <div class="col-md-6"><?php $render('user_joindate', $lang['field_joindate'], hintId: 'acp-account-date-hint'); ?></div>
-                        <div class="col-md-6"><?php $render('user_lastaction', $lang['field_lastaction'], hintId: 'acp-account-date-hint'); ?></div>
+                        <div class="col-md-6"><?php $render('user_joindate', $lang['field_joindate'], 'datetime-local', hintId: 'acp-account-date-hint'); ?></div>
+                        <div class="col-md-6"><?php $render('user_lastaction', $lang['field_lastaction'], 'datetime-local', hintId: 'acp-account-date-hint'); ?></div>
                     </div>
                 </details>
             <?php endif; ?>

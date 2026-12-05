@@ -150,11 +150,14 @@ function fourcmsReviewEditForm(string $action): never
                     </div>
                 </div>
                 <div>
+                    <?php [$dateType, $dateValue] = fourcmsAdminEditorTimeInput(
+                        $prefill('image_date', date('Y-m-d H:i:s', (int) $row['image_date'])), isset($errors['image_date']),
+                    ); ?>
                     <label class="form-label" for="queue-editor-date"><?= $escape($lang['field_date']) ?></label>
-                    <input class="form-control<?= $invalid('image_date') ?>" id="queue-editor-date" name="image_date"
-                        value="<?= $escape($prefill('image_date', date('Y-m-d H:i:s', (int) $row['image_date']))) ?>"
+                    <input class="form-control<?= $invalid('image_date') ?>" type="<?= $dateType ?>" id="queue-editor-date" name="image_date"
+                        value="<?= $escape($dateValue) ?>"<?= $dateType === 'datetime-local' ? ' step="1"' : '' ?>
                         <?= $describe('image_date', 'queue-editor-date-format') ?>>
-                    <small class="form-hint" id="queue-editor-date-format">YYYY-MM-DD HH:MM:SS · <?= $escape($label['date_hint']) ?></small>
+                    <small class="form-hint" id="queue-editor-date-format"><?= $escape($label['date_hint']) ?></small>
                     <?php $feedback('image_date'); ?>
                 </div>
                 <?php foreach ($extraFields as $field => $definition): ?>

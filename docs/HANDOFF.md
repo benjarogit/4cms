@@ -2,6 +2,12 @@
 
 [Deutsch](HANDOFF.de.md)
 
+When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
+
+ACP timestamp editors
+
+The published image, pending image, comment and account forms render native date/time input through the existing field helpers. The shared normalizer accepts native submissions with or without seconds and leaves each editor's storage and time-zone policy in place. The normal installer test checks native-field markup, saving and reopening. The browser evidence and revision are under `.local/evidence/acp-timestamp-*`. [Editor comparison](SURFACES.md) · [Verification](PROJECT-STATUS.md)
+
 ACP calendar filters for images and comments
 
 The shared helper interprets day bounds in the same time zone and display offset as the lists. It maps calendar bounds to half-open stored timestamp intervals. Exact times in existing links stay exclusive. For comment links the precise legacy path retains the database session conversion used by the comment editor. Both editors still accept precise saved timestamps. The date-range smoke fixture covers both list entry points and one-sided ranges, local transition days, validation and legacy times. [Project status](PROJECT-STATUS.md)

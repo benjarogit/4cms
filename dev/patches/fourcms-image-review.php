@@ -6,6 +6,7 @@ if (!defined('IN_CP')) {
 }
 
 require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+require_once ROOT_PATH . 'admin/fourcms-admin-date-range.php';
 
 function fourcmsReviewLabels(): array
 {
@@ -521,6 +522,7 @@ function fourcmsReviewReplacement(string $field, string $root, string $column, b
 
 function fourcmsReviewEditorTimestamp(string $date, ?int $stored, int $displayOffset = 0): ?int
 {
+    $date = fourcmsAdminNormalizeEditorTime($date);
     $format = 'Y-m-d H:i:s';
     if ($date === '') {
         return time();

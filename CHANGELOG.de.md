@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Datum und Uhrzeit im ACP-Editor auswählen
+
+Veröffentlichte und wartende Bilder, Kommentare und bearbeitbare Kontozeitpunkte verwenden ein gemeinsames Eingabefeld für Kalender und Uhrzeit. Die Felder unterstützen Tastatureingabe und Sekunden. Beim erneuten Speichern bleiben vorhandene Zeitpunkte erhalten, auch bei einer unveränderten Uhrzeit in der wiederholten Stunde. Die Validierung erhält einen ungültigen Entwurf zur Korrektur. Die Listenfilter arbeiten weiterhin mit Kalendertagen. Eine Datenbankmigration entfällt. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Benutzer nach Registrierung und letzter Aktivität filtern
 
 In den erweiterten Filtern der Benutzerliste sind Registrierung und letzte Aktivität getrennt gruppiert. Beide haben optionale Datumsgrenzen mit Kalender und Tastatureingabe. „Bis einschließlich“ erfasst den ganzen ausgewählten Tag in der Zeitzone der Listenanzeige. Die Benutzerliste nutzt dieselbe PHP-Prüfung und Bereichslogik wie Bilder und Kommentare. Bestehende Suchen mit genauer Uhrzeit behalten ihre ausschließenden Grenzen und die Zeitzone der Datenbanksitzung. Suchparameter bleiben beim Blättern und beim Rückweg aus einem Konto über die Sitzungsreferenz erhalten. Eine Datenbankmigration entfällt. [Projektstatus](docs/PROJECT-STATUS.de.md)

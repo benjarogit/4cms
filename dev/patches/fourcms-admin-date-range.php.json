@@ -2,8 +2,9 @@
   "path": "admin/fourcms-admin-date-range.php",
   "source": "fourcms-admin-date-range.php",
   "createIfMissing": true,
-  "after": "8481332057a0bbfb7a6bee46b0766e54a7920d3ac299a6f2bacdeb86edc5594e",
+  "after": "7bb0e388439db7ab8b3b298e0ee376549b01a43bce7aa73c91b28667ae995232",
   "replaceInputs": [
-    "6d9f12b94257174d14a41c391b965f9d31a16943ae8cc6b82d1936092ed9732d"
+    "6d9f12b94257174d14a41c391b965f9d31a16943ae8cc6b82d1936092ed9732d",
+    "8481332057a0bbfb7a6bee46b0766e54a7920d3ac299a6f2bacdeb86edc5594e"
   ]
 }

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Pick dates and times in ACP editors
+
+Published images, pending images, comments and editable account timestamps use a combined calendar and time field. The controls support keyboard entry and seconds. Existing saved times round-trip through the editors, including an unchanged local time in a repeated hour. Validation keeps an invalid draft available for correction. The list search continues to use calendar days. There is no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Filter users by registration and last activity dates
 
 The advanced user directory filters group registration and last activity separately. Each accepts either calendar boundary with keyboard entry and a native calendar. Through includes the full selected day in the directory's displayed time zone. The directory uses the same PHP validation and range logic as the image and comment lists. Existing precise searches retain their exclusive bounds and the database session's time zone. Search tickets still retain the criteria for pagination and the return from an account. No database migration is needed. [Project status](docs/PROJECT-STATUS.md)

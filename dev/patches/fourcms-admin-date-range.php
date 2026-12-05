@@ -17,6 +17,23 @@ function fourcmsAdminDateZone(): string
     return $offset === 0 ? $zone : sprintf('%s (%+g h)', $zone, $offset / 3600);
 }
 
+function fourcmsAdminNormalizeEditorTime(string $value): string
+{
+    if (!preg_match('/\A([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}:[0-9]{2})(:[0-9]{2})?\z/', $value, $parts)) {
+        return $value;
+    }
+    return $parts[1] . ' ' . $parts[2] . ($parts[3] ?? ':00');
+}
+
+/** @return array{0: string, 1: string} Native control type and its value. */
+function fourcmsAdminEditorTimeInput(string $value, bool $invalid = false): array
+{
+    if ($invalid || ($value !== '' && !preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(?::[0-9]{2})?\z/', $value))) {
+        return ['text', $value];
+    }
+    return ['datetime-local', str_replace(' ', 'T', $value)];
+}
+
 function fourcmsAdminCalendarDay(string $value): ?DateTimeImmutable
 {
     if (!preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $value)) {

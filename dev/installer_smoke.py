@@ -6019,8 +6019,10 @@ def check_image_review(request, query, site, read_only):
 
     repeated_hour = "2024-10-27 02:30:00"
     query("UPDATE fixture_images_temp SET image_date=1729989000 WHERE image_id=711;")
-    require(FormValue("image_date", request(editor)[1]).value == repeated_hour
-            and submit_edit({"image_date": repeated_hour})[0] == 302
+    native_editor = request(editor)[1]
+    require('type="datetime-local" id="queue-editor-date"' in native_editor
+            and FormValue("image_date", native_editor).value == repeated_hour.replace(" ", "T")
+            and submit_edit({"image_date": "2024-10-27T02:30"})[0] == 302
             and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1729989000",
             "Editing pending metadata changed the original instant during the repeated local hour.")
     for invalid_date in ("2024-02-31 13:15:00", "2024-03-31 02:30:00", "2120-01-01 01:00:00"):
@@ -6030,7 +6032,8 @@ def check_image_review(request, query, site, read_only):
                 and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1729989000",
                 "The pending editor did not flag an invalid date, retain the draft or preserve the stored instant.")
         editor_route(response, "action", "updateimage")
-    require(submit_edit({"image_date": "2024-02-29 13:15:00"})[0] == 302
+    require(submit_edit({"image_date": "2024-02-29T13:15"})[0] == 302
+            and FormValue("image_date", request(editor)[1]).value == "2024-02-29T13:15:00"
             and query("SELECT image_date FROM fixture_images_temp WHERE image_id=711;") == "1709208900",
             "The pending editor did not save a valid leap-day timestamp in the configured time zone.")
 
@@ -6231,6 +6234,22 @@ def check_acp_date_ranges(request, query):
             else:
                 require("database time zone" in timed,
                         "The precise legacy comment filter did not explain its original time zone.")
+        # Some database versions cannot represent every stored unsigned timestamp as a local datetime.
+        query("UPDATE fixture_comments SET comment_date=2208988800 WHERE comment_id=52701;")
+        status, comment_editor, _ = request("/admin/comments.php?action=editcomment&comment_id=52701")
+        require(status == 200 and 'type="datetime-local" id="comments-comment_date"' in comment_editor,
+                "The comment editor did not provide the native timestamp control.")
+        initial = FormValue("comment_date", comment_editor).value
+        posted = initial[:-3] if initial.endswith(":00") else initial
+        require(request("/admin/comments.php?action=updatecomment", {
+            "__csrf": FormValue("__csrf", comment_editor).value, "comment_id": "52701",
+            "revision": FormValue("revision", comment_editor).value, "user_name": "fixtureadmin",
+            "comment_headline": "Date range fixture 1", "comment_text": "Edited text only", "comment_ip": "",
+            "comment_date": posted,
+        })[0] == 302 and query("SELECT comment_date FROM fixture_comments WHERE comment_id=52701;") == "2208988800"
+            and FormValue("comment_date", request("/admin/comments.php?action=editcomment&comment_id=52701")[1]).value == initial,
+            "An unchanged or unavailable comment editor time replaced the stored timestamp.")
+
         activity_points = [repeated_first, start - 1, end, start, end - 1, repeated_second]
         for index, (registered, activity) in enumerate(zip(points, activity_points), 1):
             query("INSERT INTO fixture_users (user_id,user_name,user_email,user_level,user_joindate,user_lastaction) "
@@ -7488,9 +7507,10 @@ def check_published_image_edit(request, query, site, web, read_only):
         for instant in (1729989000, 1729992600):
             query(f"UPDATE fixture_images SET image_date={instant} WHERE image_id=1911;")
             _, dated_editor, _ = request(edit)
-            require(FormValue("image_date", dated_editor).value == repeated_hour
+            require('type="datetime-local" id="image-edit-image_date"' in dated_editor
+                    and FormValue("image_date", dated_editor).value == repeated_hour.replace(" ", "T")
                     and 'Europe/Berlin' in dated_editor
-                    and request(update, inputs() | {"image_date": repeated_hour})[0] == 302
+                    and request(update, inputs() | {"image_date": "2024-10-27T02:30"})[0] == 302
                     and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == str(instant),
                     "Saving unchanged published metadata shifted an occurrence of the repeated local hour.")
         values = inputs()
@@ -7506,7 +7526,8 @@ def check_published_image_edit(request, query, site, web, read_only):
         require(request(update, values | {"image_date": "2024-02-29"})[0] == 302
                 and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == "1709161200",
                 "A date-only edit did not save midnight in the gallery time zone.")
-        require(request(update, inputs() | {"image_date": "2040-01-01 01:00:00"})[0] == 302
+        require(request(update, inputs() | {"image_date": "2040-01-01T01:00"})[0] == 302
+                and FormValue("image_date", request(edit)[1]).value == "2040-01-01T01:00:00"
                 and query("SELECT image_date FROM fixture_images WHERE image_id=1911;") == "2208988800",
                 "The published editor could not save a valid timestamp beyond the signed 32-bit range.")
         filter_route = route + "?" + urlencode({
@@ -7534,7 +7555,7 @@ def check_published_image_edit(request, query, site, web, read_only):
             constants_path.write_text(constants.replace("define('TIME_OFFSET', 0);", "define('TIME_OFFSET', 2);", 1))
             wait_for(lambda: 'Europe/Berlin (+2 h)' in request(edit)[1], "the changed image display offset")
             _, shifted_editor, _ = request(edit)
-            require(FormValue("image_date", shifted_editor).value == "2024-01-01 01:30:00"
+            require(FormValue("image_date", shifted_editor).value == "2024-01-01T01:30:00"
                     and 'Europe/Berlin (+2 h)' in shifted_editor
                     and request(update, old_form | {"image_date": "2023-12-31 23:30:00"})[0] == 409,
                     "The display offset was ignored or an editor for a previous time zone could still write.")
@@ -7953,7 +7974,7 @@ def check_comments(request, query):
     update = route + "?action=updatecomment"
     headline = "Nord's \"Licht\" \\ Äpfel"
     values = {"comment_id": "901", "revision": revision, "user_name": "fixtureadmin", "comment_headline": headline,
-              "comment_text": '<strong>Sample</strong> & text', "comment_ip": "127.0.0.1", "comment_date": "2025-02-21 09:30:01"}
+              "comment_text": '<strong>Sample</strong> & text', "comment_ip": "127.0.0.1", "comment_date": "2025-02-21T09:30:01"}
     require(request(update + "&comment_id=901")[0] == 405 and request(update, values)[0] == 403,
             "Comment editing accepted a GET request or a POST without a valid form token.")
     delete = route + "?action=deletecomment"
@@ -7990,7 +8011,9 @@ def check_comments(request, query):
     require(request(update, values | {"__csrf": token, "comment_headline": "Stale edit"})[0] == 409,
             "An old edit form could overwrite a changed comment.")
     updated = request(edit)[1]
-    require("&lt;strong&gt;Sample&lt;/strong&gt;" in updated and '<strong>Sample</strong>' not in updated,
+    require('type="datetime-local" id="comments-comment_date"' in updated
+            and FormValue("comment_date", updated).value == "2025-02-21T09:30:01"
+            and "&lt;strong&gt;Sample&lt;/strong&gt;" in updated and '<strong>Sample</strong>' not in updated,
             "The edit form did not present comment text safely.")
     query("UPDATE fixture_comments SET comment_headline=CONCAT('Second ', UNHEX('" + headline.encode().hex()
           + "')) WHERE comment_id=902;")
@@ -9163,8 +9186,8 @@ def check_admin_account_forms(request, query, web):
     query(f"INSERT INTO fixture_groupaccess (group_id,cat_id,auth_viewcat) VALUES ({group_id},12180,1);"
           f"UPDATE fixture_groups SET group_name='Historical personal group' WHERE group_id={group_id};")
     old_edit = edit_form(first_id)
-    update = {'user_name': 'Account form renamed', 'user_joindate': '2024-02-01 01:02:03',
-              'user_lastaction': '2024-02-02 04:05:06'}
+    update = {'user_name': 'Account form renamed', 'user_joindate': '2024-02-01T01:02:03',
+              'user_lastaction': '2024-02-02T04:05'}
     for invalid_date in ('2024-02-30', '2024-03-31 02:15:00', '2024-10-27 02:15:00'):
         status, invalid, _ = request(route, old_edit | update | {'user_joindate': invalid_date})
         require(status == 422 and 'aria-invalid="true"' in invalid and '<details class="border-top pt-3" open>' in invalid,
@@ -9185,8 +9208,10 @@ def check_admin_account_forms(request, query, web):
         query('DROP TRIGGER acp_account_edit_failure;')
     status, updated, _ = request(route, edit_form(first_id) | update)
     require(status == 200 and FormValue('user_name', updated).value == 'Account form renamed'
-            and FormValue('user_joindate', updated).value == '2024-02-01 01:02:03'
-            and FormValue('user_lastaction', updated).value == '2024-02-02 04:05:06'
+            and 'type="datetime-local" id="acp-account-user_joindate"' in updated
+            and 'type="datetime-local" id="acp-account-user_lastaction"' in updated
+            and FormValue('user_joindate', updated).value == '2024-02-01T01:02:03'
+            and FormValue('user_lastaction', updated).value == '2024-02-02T04:05:00'
             and query(f'SELECT user_password FROM fixture_users WHERE user_id={first_id}') == original_hash
             and query(f'SELECT group_name FROM fixture_groups WHERE group_id={group_id}') == 'Account form renamed'
             and query(f'SELECT auth_viewcat FROM fixture_groupaccess WHERE group_id={group_id} AND cat_id=12180') == '1',
@@ -9194,7 +9219,7 @@ def check_admin_account_forms(request, query, web):
     fresh = edit_form(first_id)
     query(f'UPDATE fixture_users SET user_lastaction=user_lastaction+27 WHERE user_id={first_id};')
     later = query(f'SELECT user_lastaction FROM fixture_users WHERE user_id={first_id}')
-    require(request(route, fresh | {'user_lastaction': fresh['seen_lastaction'], 'user_allowemails': '1'})[0] == 200
+    require(request(route, fresh | {'user_lastaction': fresh['seen_lastaction'].replace(' ', 'T').removesuffix(':00'), 'user_allowemails': '1'})[0] == 200
             and query(f'SELECT user_lastaction FROM fixture_users WHERE user_id={first_id}') == later,
             'The editor overwrote a newer last activity when the displayed value was unchanged.')
     new_password = "Updated ü ' / \\ beta"

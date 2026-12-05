@@ -5,6 +5,8 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once ROOT_PATH . 'admin/fourcms-admin-date-range.php';
+
 function fourcmsAccountCopy(string $key): string
 {
     global $config;
@@ -478,8 +480,9 @@ function fourcmsAccountDispatch(string $action, array $post, array $query): neve
             $displayed = fourcmsAccountDisplay($current);
             foreach (['user_joindate', 'user_lastaction'] as $key) {
                 $original = $key === 'user_lastaction' ? $seen : $displayed[$key];
-                if (isset($post[$key]) && $rows[0][$key] !== '' && $rows[0][$key] !== $original) {
-                    $timestamps[$key] = fourcmsAccountTimestamp($rows[0][$key]);
+                $submittedDate = fourcmsAdminNormalizeEditorTime($rows[0][$key]);
+                if (isset($post[$key]) && $submittedDate !== '' && $submittedDate !== $original) {
+                    $timestamps[$key] = fourcmsAccountTimestamp($submittedDate);
                     if ($timestamps[$key] === null) {
                         $errors[$key] = $lang['lostfield_error'];
                     }
