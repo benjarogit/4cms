@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Direkt zur verschobenen Kategorie springen
+
+Nach einem Wechsel der Oberkategorie öffnet das ACP den Zielzweig und setzt den Fokus auf die verschobene Zeile. Die kompakte Bestätigung darunter zeigt den gespeicherten Pfad und einen Galerielink. Bei einem korrigierbaren Konflikt öffnet sich der Verschiebedialog mit dem aktuellen Baum und den geltenden Berechtigungen erneut. Ist das vorgeschlagene Ziel oder die Position nicht mehr verfügbar, beginnt er an der gespeicherten Position und fordert eine neue Auswahl. Die Demo bestätigte den Fokus auf „Passstraßen“ und den passenden Galeriepfad. Die Tests für die Kategorieansicht und erneute Auswahl liefen getrennt auf PHP 8.4.28, 8.5.13 und 8.6.0. Die Aktualisierung ersetzt die Kategoriedateien und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Datum und Uhrzeit im ACP-Editor auswählen
 
 Veröffentlichte und wartende Bilder, Kommentare und bearbeitbare Kontozeitpunkte verwenden ein gemeinsames Eingabefeld für Kalender und Uhrzeit. Die Felder unterstützen Tastatureingabe und Sekunden. Beim erneuten Speichern bleiben vorhandene Zeitpunkte erhalten, auch bei einer unveränderten Uhrzeit in der wiederholten Stunde. Die Validierung erhält einen ungültigen Entwurf zur Korrektur. Die Listenfilter arbeiten weiterhin mit Kalendertagen. Eine Datenbankmigration entfällt. [Projektstatus](docs/PROJECT-STATUS.de.md)

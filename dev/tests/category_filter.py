@@ -14,7 +14,7 @@ const ROOT_PATH = './';
 require 'fourcms-category-policy.php';
 require 'fourcms-admin-categories-view.php';
 $config = ['language_dir' => 'deutsch'];
-$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add nav_images_add no_categories image images auth_viewcat add_subcategory delete sub_categories');
+$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add nav_categories_edit nav_images_add no_categories image images auth_viewcat add_subcategory delete sub_categories');
 $lang = array_combine($keys, $keys);
 function fourcmsAdminEscape($text) { return htmlspecialchars($text); }
 function fourcmsCategoryHref($url) { return fourcmsAdminEscape($url); }
@@ -23,6 +23,7 @@ function fourcmsCategoryEditRevision($row) { return hash('sha256', serialize($ro
 function fourcmsCategoryId($value) { return null; }
 function fourcmsCategoryToken() {}
 function fourcmsCategoryHeader() {}
+function fourcmsCategoryCopy() { return ['invalid_move' => 'Wähle ein gültiges Ziel']; }
 function show_admin_footer() {}
 $_GET['closeall'] = '1';
 $rows = $children = [];
@@ -157,7 +158,7 @@ check(dialog.open && placement.get('destination_parent') === '2'
     && !dialog.querySelector('[type=submit]').disabled, 'Wrong nested destination');
 const preview = dialog.querySelector('[data-move-preview]');
 const name = item => item.querySelector('.fourcms-category-name').textContent;
-check(preview.value.includes(name(nested.parentElement)) && preview.value.endsWith(name(grip.closest('li'))),
+check(preview.textContent.includes(name(nested.parentElement)) && preview.textContent.endsWith(name(grip.closest('li'))),
     'Wrong path preview');
 parentToggle.textContent += ' / ' + 'LongUnbrokenAlbumName'.repeat(20);
 check(dialog.scrollWidth <= dialog.clientWidth, 'Long path widened the placement dialog');
@@ -180,7 +181,7 @@ check(revisedPlacement.get('destination_parent') === '3'
 parentToggle.click();
 check(findMove('#0') === '0', 'The destination search lost the top-level option');
 moveChoices.firstElementChild.click();
-check(preview.value === dialog.dataset.root + ' / ' + name(grip.closest('li')), 'Wrong top-level preview');
+check(preview.textContent === dialog.dataset.root + ' / ' + name(grip.closest('li')), 'Wrong top-level preview');
 cancelMove.click();
 const parentGrip = first.querySelector(':scope > .fourcms-category-row .fourcms-sort-handle');
 drag(parentGrip, 'dragstart');
@@ -461,6 +462,48 @@ if __name__ == "__main__":
         if (focused && notice.textContent.includes('Stadt › #Sommer')
             && filtered && !row.hidden && row.checkVisibility() && search.value === ''
             && document.activeElement === row) {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """)
+    moved = LIST.replace(
+        "fourcmsCategoryList($rows, $children, null, 4);",
+        "fourcmsCategoryList($rows, $children, ['style'=>'success','message'=>'Verschoben','record'=>3,'code'=>'moved'], 4);",
+    )
+    moved_check = r"""
+        const row = document.querySelector('#category-3');
+        const receipt = document.querySelector('.fourcms-category-inline-receipt');
+        const notice = receipt?.querySelector('#category-result[role=status]');
+        if (row.checkVisibility() && row.firstElementChild.nextElementSibling === receipt
+            && document.getElementById(row.getAttribute('aria-labelledby'))?.textContent === 'Passstraßen'
+            && row.getAttribute('aria-describedby') === notice?.id
+            && notice.textContent.includes('Stadt › Wege › Passstraßen')
+            && receipt.querySelector('a[href$="categories.php?cat_id=3"]')
+            && document.documentElement.scrollWidth <= innerWidth
+            && !document.querySelector('.fourcms-category-receipt')) {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """
+    exercise("move receipt at destination", moved, moved_check)
+    exercise("native move receipt at destination", moved, moved_check, enhance=False)
+    retry = LIST.replace(
+        "fourcmsCategoryList($rows, $children, null, 4);",
+        "fourcmsCategoryList($rows, $children, null, 4, ['record'=>3,'parent'=>10,'position'=>2,'message'=>'Bitte erneut prüfen']);",
+    )
+    exercise("move retry", retry, r"""
+        const dialog = document.querySelector('.fourcms-sort-dialog');
+        const error = dialog.querySelector('[data-move-error]');
+        const draft = new FormData(dialog.querySelector('form'));
+        if (dialog.open && document.activeElement === error && error.innerText.trim() === 'Bitte erneut prüfen'
+            && draft.get('cat_id') === '3' && draft.get('destination_parent') === '10' && draft.get('position') === '2') {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """)
+    exercise("move retry when destination is gone", retry.replace("'parent'=>10", "'parent'=>99"), r"""
+        const dialog = document.querySelector('.fourcms-sort-dialog');
+        const draft = new FormData(dialog.querySelector('form'));
+        if (dialog.open && dialog.querySelector('[data-move-error]').innerText.includes('Wähle ein gültiges Ziel')
+            && draft.get('destination_parent') === '2' && draft.get('position') === '1'
+            && dialog.querySelector('[type=submit]').disabled) {
             parent.document.body.dataset.result = 'passed';
         }
     """)

@@ -416,6 +416,11 @@ function enableCategoryFilter(container) {
     window.addEventListener("pageshow", () => setTimeout(update, 0));
     filter.hidden = false;
     update();
+    const moved = container.querySelector("[data-category-moved]");
+    if (moved && location.hash === "#" + moved.id) {
+        moved.focus({ preventScroll: true });
+        moved.scrollIntoView({ block: "start", inline: "nearest" });
+    }
 }
 
 const categoryWorkspace = document.querySelector(".fourcms-categories");
@@ -436,6 +441,7 @@ function enableCategoryOrdering(container) {
     const preview = form.querySelector("[data-move-preview]");
     const placement = form.querySelector("[data-move-placement]");
     const filteredScope = form.querySelector("[data-move-filtered]");
+    const moveError = form.querySelector("[data-move-error]");
     const access = form.querySelector("[data-move-access]");
     const oldView = form.querySelector("[data-move-view-before]");
     const newView = form.querySelector("[data-move-view-after]");
@@ -510,7 +516,7 @@ function enableCategoryOrdering(container) {
         position.value = String(proposed ?? (parent.value === originalParent ? original : others.length + 1));
         updatePlacement(others);
     }
-    function choose(item, {target = parentOf(item), proposed, opener = item.querySelector(".fourcms-sort-handle")} = {}) {
+    function choose(item, {target = parentOf(item), proposed, opener = item.querySelector(".fourcms-sort-handle"), retry = false} = {}) {
         active = item;
         const list = item.parentElement;
         const current = parentOf(item);
@@ -544,8 +550,10 @@ function enableCategoryOrdering(container) {
         parent.value = target?.dataset.categoryId ?? "0";
         refreshPicker?.({ reset: true });
         choosePosition(proposed);
+        if (moveError) moveError.hidden = !retry;
         opener.focus({ preventScroll: true });
         dialog.showModal();
+        if (retry) moveError?.focus();
     }
     for (const list of lists) {
         for (const item of list.children) {
@@ -626,6 +634,16 @@ function enableCategoryOrdering(container) {
     });
     form.querySelector("[data-cancel-move]").addEventListener("click", () => dialog.close());
     hint.hidden = false;
+    const retryItem = parents.get(dialog.dataset.moveRetry);
+    if (retryItem) {
+        const target = dialog.dataset.moveRetryParent === "0" ? null : parents.get(dialog.dataset.moveRetryParent);
+        const proposed = Number(dialog.dataset.moveRetryPosition);
+        const valid = target !== undefined && !retryItem.contains(target) && proposed >= 1
+            && proposed <= childrenOf(target).filter(item => item !== retryItem).length + 1;
+        if (!valid) moveError.querySelector("span").hidden = false;
+        choose(retryItem, valid ? { target, proposed, retry: true } : { retry: true });
+        container.querySelector("[data-move-error-fallback]").hidden = true;
+    }
 }
 
 if (categoryWorkspace) {

@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Category move confirmation
+
+A successful change of parent opens the saved destination and puts the one-time receipt under the relocated row. A recoverable move conflict renders the current tree and reopens the selection. A draft with a missing target or position starts at the saved location. The existing demo keeps Passstraßen under Architektur › Bögen und Treppen. Review the compact receipt with the owner before the next category change. [Verification](PROJECT-STATUS.md)
+
 ACP timestamp editors
 
 The published image, pending image, comment and account forms render native date/time input through the existing field helpers. The shared normalizer accepts native submissions with or without seconds and leaves each editor's storage and time-zone policy in place. The normal installer test checks native-field markup, saving and reopening. The browser evidence and revision are under `.local/evidence/acp-timestamp-*`. [Editor comparison](SURFACES.md) · [Verification](PROJECT-STATUS.md)

@@ -168,6 +168,31 @@
     gap: .75rem 1rem;
 }
 
+.fourcms-categories .fourcms-category-inline-receipt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .125rem .875rem;
+    margin: .125rem .625rem .5rem 3.25rem;
+    padding: .375rem .625rem;
+    border-inline-start: .1875rem solid var(--tblr-success);
+    background: var(--fourcms-nav-surface);
+    border-radius: var(--tblr-border-radius);
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-category-inline-receipt strong {
+    margin-inline-end: .375rem;
+}
+
+.fourcms-category-inline-receipt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    text-decoration: underline;
+}
+
 .fourcms-categories .fourcms-category-editor-actions {
     margin-block-end: 1rem;
 }
@@ -448,13 +473,28 @@
    when scripts are disabled and the row can grow for long names or notices. */
 .fourcms-categories li[data-category-id] {
     position: relative;
-    scroll-margin-block-start: 5rem;
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
 }
 
 .fourcms-categories li[data-category-id]:target > .fourcms-category-row {
     border-radius: .375rem;
     background: var(--fourcms-acp-hover);
     box-shadow: inset 0 0 0 2px var(--fourcms-nav-indicator);
+}
+
+.fourcms-categories li[data-category-moved]:target > .fourcms-category-row {
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fourcms-categories li[data-category-moved] > .fourcms-category-row {
+        animation: fourcms-category-moved 1.8s ease-out;
+    }
+}
+
+@keyframes fourcms-category-moved {
+    from { background-color: var(--fourcms-acp-hover); }
+    to { background-color: transparent; }
 }
 
 .fourcms-categories li[data-category-id] > .fourcms-category-row {

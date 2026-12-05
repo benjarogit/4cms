@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Bestätigung nach einem Kategorieumzug
+
+Nach erfolgreichem Wechsel der Oberkategorie öffnet sich der gespeicherte Zielpfad und der einmalige Beleg steht unter der verschobenen Zeile. Bei korrigierbaren Konflikten zeigt das ACP den aktuellen Baum und öffnet die Auswahl erneut. Wenn Ziel oder Position fehlen, beginnt der Entwurf am gespeicherten Ort. Die bestehende Demo steht auf „Architektur › Bögen und Treppen › Passstraßen“. Vor der nächsten Änderung an der Kategorieverwaltung den kompakten Beleg mit dem Eigentümer durchgehen. [Prüfung](PROJECT-STATUS.de.md)
+
 ACP-Editoren für genaue Zeitpunkte
 
 Die Formulare für veröffentlichte und wartende Bilder, Kommentare und Konten verwenden ihre vorhandenen Feldhelfer für die native Datum-Uhrzeit-Eingabe. Die gemeinsame Normalisierung verarbeitet Browserwerte mit und ohne Sekunden. Die Speicherregeln und Zeitzonen der jeweiligen Editoren gelten weiter. Der vorhandene Installationstest prüft native Felder, Speichern und Wiederöffnen. Browsernachweise und Revision liegen unter `.local/evidence/acp-timestamp-*`. [Editorvergleich](SURFACES.de.md) · [Prüfung](PROJECT-STATUS.de.md)

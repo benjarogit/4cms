@@ -37,7 +37,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Kategorie und zugehörige Inhalte gelöscht.',
             'cleanup' => 'Die Datensätze wurden gelöscht. Prüfe die für die Löschung bereitgestellten Medienordner.',
             'pending' => 'Entscheide zuerst über ausstehende Uploads in dieser Kategorie und ihren Unterkategorien.',
-            'order_changed' => 'Die Baumstruktur oder eine Sichtbarkeitsregel hat sich geändert. Öffne die Liste erneut und prüfe das Ziel.',
+            'order_changed' => 'Die Baumstruktur oder eine Sichtbarkeitsregel hat sich geändert. Prüfe das Ziel erneut.',
             'stale' => 'Die Inhalte haben sich seit der Bestätigung geändert. Prüfe den Löschumfang erneut.',
             'storage' => 'Die Medienordner sind nicht verfügbar oder können nicht sicher geändert werden.',
             'untracked' => 'Die Medienordner enthalten nicht zugeordnete Dateien oder lassen sich nicht sicher prüfen.',
@@ -57,7 +57,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Categoría y contenido asociado eliminados.',
             'cleanup' => 'Se eliminaron los registros. Comprueba las carpetas de archivos preparadas para su eliminación.',
             'pending' => 'Revisa primero las subidas pendientes de esta categoría y sus subcategorías.',
-            'order_changed' => 'Ha cambiado la estructura o una regla de visibilidad. Vuelve a abrir la lista y comprueba el destino.',
+            'order_changed' => 'Ha cambiado la estructura o una regla de visibilidad. Comprueba de nuevo el destino.',
             'stale' => 'El contenido ha cambiado. Revisa de nuevo qué se va a eliminar.',
             'storage' => 'Las carpetas de archivos no están disponibles o no se pueden cambiar de forma segura.',
             'untracked' => 'Las carpetas contienen archivos sin asociar o no se pueden verificar de forma segura.',
@@ -77,7 +77,7 @@ function fourcmsCategoryCopy(): array
             'deleted' => 'Category and associated content deleted.',
             'cleanup' => 'The records were deleted. Check the media directories staged for deletion.',
             'pending' => 'Review pending uploads in this category and its subcategories before deleting it.',
-            'order_changed' => 'The hierarchy or a visibility rule changed. Reopen the list and review the destination.',
+            'order_changed' => 'The hierarchy or a visibility rule changed. Review the destination again.',
             'stale' => 'The contents changed after confirmation. Review what will be deleted and confirm again.',
             'storage' => 'The media directories are unavailable or could not be changed safely.',
             'untracked' => 'The media directories contain unregistered files or could not be checked safely.',
@@ -104,8 +104,8 @@ function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $
         'title' => $title,
         'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=4f26047fef47">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=107fbb8b310d"></script>', $page);
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=5fd0e2c0d7c6">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=947c0ce6cb79"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void
@@ -637,7 +637,8 @@ function fourcmsCategoryRedirect(string $code, ?int $record = null): never
     ];
     $site_sess->set_session_var('fourcms_category_receipts', array_slice($receipts, -12, null, true));
     header('Cache-Control: no-store');
-    redirect(fourcmsCategoryOutlineRoute() . '&receipt=' . $key . '#category-result');
+    $route = fourcmsCategoryOutlineRoute() . '&receipt=' . $key;
+    redirect($code === 'moved' ? $route . '&opencat=' . $record . '#category-' . $record : $route . '#category-result');
 }
 
 function fourcmsCategoryReceipt(mixed $key, string $method): ?array
@@ -736,6 +737,25 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
             default => null,
         };
         if ($status !== null) {
+            if ($action === 'ordercat' && ($rawPost['move'] ?? null) === 'position'
+                && in_array($code, ['invalid', 'invalid_move', 'order_changed', 'busy', 'failed'], true)) {
+                try {
+                    [$rows, $children] = fourcmsCategoryState();
+                    $awaiting = fourcmsCategoryInventory($rows);
+                } catch (RuntimeException) {
+                    fourcmsCategoryFail($code, $status);
+                }
+                if (isset($rows[$id])) {
+                    http_response_code($status);
+                    header('Cache-Control: no-store');
+                    fourcmsCategoryList($rows, $children, null, $awaiting, [
+                        'record' => $id,
+                        'parent' => fourcmsCategoryId($rawPost['destination_parent'] ?? null, true),
+                        'position' => fourcmsCategoryId($rawPost['position'] ?? null),
+                        'message' => fourcmsCategoryCopy()[$code],
+                    ]);
+                }
+            }
             fourcmsCategoryFail($code, $status);
         }
         $record = match ($code) {
