@@ -515,6 +515,16 @@
 
 - Die öffentliche Bilddetailseite in `default_960px` bündelt Medien und zugehörige Aktionen mit Revision `73dd803`. Browser- und HTTP-Nachweise stehen in `.local/evidence/public-detail-redesign-*`.
 
+### Bildbewertung am Titel
+
+Revision `64555ef` lief in der bestehenden Demo unter PHP 8.5.13. In Chromium und Firefox wurden bei 320 Pixeln ohne Skripte vier Sterne per Pfeiltasten ausgewählt und mit Enter abgesendet. Erst mit dem Absenden änderte sich die Stimmenzahl. Die Bestätigung erschien beim Titel. Beim Neuladen zeigte die Seite die bereits abgegebene Stimme. Album-Badge und Rangliste entsprachen dem gespeicherten Ergebnis. In der Gastansicht ohne Stimmrecht blieb das öffentliche Ergebnis sichtbar. Teststimme und Kategorieregel wurden zurückgesetzt und kontrolliert. Chromium prüfte auch die Platzierung und das versionierte Stylesheet bei 1440 Pixeln im hellen Design.
+
+- PHP 8.4.28 bestand den HTTP-Test zu Stimmabgabe, Rückmeldung und Rückwegen in die Galerie.
+- PHP 8.5.13 bestand denselben HTTP-Test separat sowie die Prüfungen in der Live-Demo.
+- PHP 8.6.0 bestand den HTTP-Test zu Stimmabgabe, Rückmeldung und Rückwegen in die Galerie.
+
+Unter `.local/evidence/rating-title-*` liegen Prüfsummen, Browseraufnahmen, die Paketprüfung und Laufzeitprotokolle. Tests auf einem physischen Touchgerät und mit Screenreader sind offen.
+
 ## Nachweise und Grenzen
 
 - Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.

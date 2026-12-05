@@ -515,6 +515,16 @@
 
 - The public detail layout in `default_960px` groups media and its actions in revision `73dd803`. Browser and HTTP evidence is in `.local/evidence/public-detail-redesign-*`.
 
+### Image rating at the title
+
+Revision `64555ef` ran on the existing PHP 8.5.13 demo. Chromium and Firefox used arrow keys to select four stars at 320 pixels with scripts disabled, then submitted with Enter. The selection left the count untouched until submission. The detail returned the receipt beside the title, reload showed the existing vote, and the album badge and ranking matched the saved score and count. The guest without voting rights still saw the public result. The demo vote and category setting were restored and checked. Chromium also checked the placement and versioned stylesheet at 1440 pixels in Light.
+
+- PHP 8.4.28 passed the HTTP fixture for voting, receipts and gallery return paths.
+- PHP 8.5.13 passed the same HTTP fixture separately, as well as the live demo checks.
+- PHP 8.6.0 passed the HTTP fixture for voting, receipts and gallery return paths.
+
+Evidence under `.local/evidence/rating-title-*` includes the checksums, browser captures, distribution rehearsal and runtime logs. Physical touch and screen-reader testing are open.
+
 ## Evidence and limits
 
 - Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The complete accessibility and legacy-workflow matrix is open.

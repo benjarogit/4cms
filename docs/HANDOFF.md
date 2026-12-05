@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Rate an image at the title
+
+The star group, average, count and receipt share the image title area. The native form retains keyboard navigation, required selection and explicit submission. The demo checked the saved result, reload, album badge, rank count and the guest state without voting rights. The template changes and the stylesheet version must deploy together. Evidence and runtime results are linked from [project status](PROJECT-STATUS.md#image-rating-at-the-title).
+
 Copy a gallery link from a category row
 
 The category row menu now has a gallery-link copy action. Only a successful clipboard write triggers the three-second status. The copy address includes just the category and available language, with a manual fallback on clipboard failure. Review the pilot with the owner before reusing the status design for other actions. The live evidence, three fixture runtimes and revision are under `.local/evidence/category-gallery-copy-*`. [Verification](PROJECT-STATUS.md)

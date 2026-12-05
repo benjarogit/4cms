@@ -16,6 +16,10 @@ Suchindex-Fortschritt
 
 Der Browser sendet die vorhandenen geschützten POST-Formulare. Nach jeder bestätigten Antwort aktualisiert er Statuskarte und Zähler auf derselben Seite. Die Fortschritts-Snackbar erscheint nur außerhalb des sichtbaren Zählers. Beim Anhalten während einer Anfrage darf der laufende Stapel fertig werden. Die Pause wird mit dem danach gültigen Cursor gespeichert. Fehlt die Antwort, liest das ACP den gespeicherten Stand und wartet auf eine manuelle Fortsetzung. Die serverseitig gerenderten Formulare bleiben verfügbar. Nachweise und geprüfte Revision liegen unter `.local/evidence/search-index-progress-*`. [Prüfung](PROJECT-STATUS.de.md)
 
+Bild am Titel bewerten
+
+Sternauswahl, Durchschnitt, Stimmenzahl und Rückmeldung stehen im Titelbereich. Das native Formular behält Tastaturbedienung, Pflichtauswahl und ausdrückliches Absenden. Die Demo prüfte gespeichertes Ergebnis, Neuladen, Vorschaubadge, Stimmenzahl in der Rangliste und die Gastansicht ohne Stimmrecht. Vorlagenänderungen und Stylesheet-Version werden gemeinsam eingespielt. Nachweise und Laufzeitprüfungen stehen im [Projektstatus](PROJECT-STATUS.de.md#bildbewertung-am-titel).
+
 Galerielink an einer Kategoriezeile kopieren
 
 Im Kategoriemenü lässt sich jetzt der Galerielink kopieren. Erst nach erfolgreichem Schreiben in die Zwischenablage erscheint der Hinweis für drei Sekunden. Die Kopieradresse enthält die Kategorie und gegebenenfalls die Sprache. Bei einem Fehler steht sie zur manuellen Übernahme bereit. Vor dem Einsatz des Statushinweises für weitere Aktionen den Pilotbetrieb mit dem Eigentümer durchgehen. Live-Nachweise, die drei Prüflaufzeiten und die Revision stehen unter `.local/evidence/category-gallery-copy-*`. [Prüfung](PROJECT-STATUS.de.md)
