@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery thumbnails · Chromium and Firefox verify badge placement and readable titles in grid, compact list and large previews at 320 pixels with 150% base font size, and at 360 and 1440 pixels with standard font size. The synthetic album includes long titles, missing previews, multiple media types and localized labels. The targeted gallery smoke checks run separately on PHP 8.4.28, 8.5.13 and 8.6.0. Evidence under `.local/evidence/thumbnail-status-*`.
+
 - ACP category receipts · Chromium at 1200 pixels in light mode and Firefox at 360 pixels in dark mode verify the native save and focus without JavaScript, the current path and effective category-view rule, the gallery breadcrumb and the replay notice. PHP 8.4.28, 8.5.13 and 8.6.0 verify independent confirmations, HEAD and unrelated views, guarded nested moves, guest visibility and the existing deletion and write rollback cases. Evidence under `.local/evidence/category-scoped-receipt-*`.
 
 - Gallery album sections · Chromium at 1200 pixels in dark mode and Firefox at 360 pixels in light mode verify both section jumps, the child-only album, and focus on the original media controls after changing page size and browsing a neighboring detail. Both run without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify direct-subalbum and media counts, an empty leaf, restricted media, an explicitly granted album below a denied ancestor, and the media return with its original page and size. Evidence under `.local/evidence/album-sections-*`.

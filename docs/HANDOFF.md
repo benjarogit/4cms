@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery thumbnail status and title layout
+
+The shared thumbnail template groups New and rating. CSS positions the group inside the frame and leaves pointer events to the underlying link. Compact cards keep New at the bottom and ratings at the top. Large previews use the available card width to stack media and details. Existing Spotlight and ranking templates retain their own positioning rules. Evidence under `.local/evidence/thumbnail-status-*`.
+
 Category operation confirmations
 
 The administrator session keeps the twelve most recent category receipts. Only a GET on the overview with the matching receipt key consumes one. The native fragment marks the specific confirmation or replay notice. The receipt links to the current persisted record and shows the effective category-view rule, which may have changed since that operation. Evidence under `.local/evidence/category-scoped-receipt-*`.

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Badges und Titel in den Galerievorschauen
+
+Die gemeinsame Vorschauvorlage gruppiert „Neu“ und Bewertung. CSS positioniert die Gruppe im Bildrahmen. Maus- und Touch-Eingaben erreichen den darunterliegenden Bildlink. Kompakte Karten zeigen „Neu“ unten und die Bewertung oben. Große Vorschauen richten die Anordnung von Bild und Details an der verfügbaren Kartenbreite aus. Spotlight und Ranking verwenden ihre eigenen Positionsregeln. Nachweise unter `.local/evidence/thumbnail-status-*`.
+
 Belege für Änderungen am Kategoriebaum
 
 Die Administratorsitzung hält die zwölf jüngsten Kategoriebelege. Nur ein GET-Aufruf der Übersicht mit passender Kennung verbraucht einen Beleg. Die native Sprungmarke markiert die Rückmeldung oder den Hinweis beim erneuten Öffnen. Der Beleg verlinkt den aktuell gespeicherten Eintrag und zeigt die aktuell wirksame Berechtigung zur Kategorieansicht, die sich seit dem Vorgang geändert haben kann. Nachweise unter `.local/evidence/category-scoped-receipt-*`.

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Lesbare Badges und Titel in den Galerievorschauen
+
+„Neu“ und die Bewertung teilen sich eine Ebene, die innerhalb der Vorschau umbrechen kann und den Bildlink bedienbar lässt. Die kompakte Liste platziert beide Badges in getrennten Ecken. Die Medienart kann unter einen langen Titel wechseln. Bei geringer Kartenbreite stehen Bild und Details in der großen Vorschau untereinander. Thumbnail- und Kopfvorlage gemeinsam mit dem Galeriestylesheet aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Eigener Beleg für jede Änderung am Kategoriebaum
 
 Anlegen, Bearbeiten, Sortieren, Verschieben und Löschen führen jeweils zum eigenen Beleg. Andere Tabs und HEAD-Anfragen lassen ihn für den zugehörigen GET-Aufruf verfügbar. Bei einer vorhandenen Kategorie zeigt der Beleg ihren aktuellen Pfad und die wirksame Berechtigung zur Kategorieansicht. Er verlinkt den Eintrag im Baum und in der Galerie. Beim erneuten Öffnen erscheint ein neutraler Hinweis. Controller, Ansicht, Stylesheet und Skript der Kategorieverwaltung gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -2,8 +2,10 @@
   <!-- Optional popup thumbnail slot: {thumbnail_openwindow} -->
   <div class="fourcms-gallery-image-frame">
     {thumbnail}
-    {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
-    {if fourcms_gallery_rating_valid}<span class="fourcms-gallery-preview-rating"><span aria-hidden="true">★</span> <span class="sr-only">{fourcms_gallery_rating_label} </span>{image_rating}<span class="sr-only"> / {fourcms_gallery_rating_max}</span></span>{endif fourcms_gallery_rating_valid}
+    <div class="fourcms-gallery-thumbnail-badges">
+      {if image_is_new}<span class="fourcms-gallery-new">{lang_new}</span>{endif image_is_new}
+      {if fourcms_gallery_rating_valid}<span class="fourcms-gallery-preview-rating"><span aria-hidden="true">★</span> <span class="sr-only">{fourcms_gallery_rating_label} </span>{image_rating}<span class="sr-only"> / {fourcms_gallery_rating_max}</span></span>{endif fourcms_gallery_rating_valid}
+    </div>
   </div>
   <div class="fourcms-gallery-image-caption">
     <div class="fourcms-gallery-image-title">

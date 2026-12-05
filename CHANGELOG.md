@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep status badges and titles legible in gallery previews
+
+New and rating badges share a layer that wraps inside the preview and leaves the image link clickable. The compact list keeps both badges in separate corners and lets the media type wrap below a long title. At narrow card widths, large previews stack the image and details. Update the thumbnail and header templates and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep category confirmations with their own changes
 
 Category creation, editing, reordering, moving and removal each redirect to their own confirmation. Other tabs and HEAD requests leave the confirmation available for its intended GET. The notice shows the category's current path and effective category-view rule, with links to the tree and gallery when the record still exists. Replayed confirmations show a neutral notice. Apply the category controller, view, stylesheet and script together. [Validation](docs/PROJECT-STATUS.md)

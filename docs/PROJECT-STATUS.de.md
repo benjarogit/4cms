@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Galerievorschauen · Chromium und Firefox prüfen die Badge-Positionen und lesbare Titel in Raster, kompakter Liste und großen Vorschauen bei 320 Pixeln mit 150 Prozent Grundschriftgröße sowie bei 360 und 1440 Pixeln mit Standard-Schriftgröße. Das Testalbum enthält lange Titel, fehlende Vorschaubilder, mehrere Medienarten und übersetzte Labels. Die gezielten Galerie-Smoke-Tests laufen separat unter PHP 8.4.28, 8.5.13 und 8.6.0. Nachweise unter `.local/evidence/thumbnail-status-*`.
+
 - ACP-Kategoriebelege · Chromium bei 1200 Pixeln im hellen und Firefox bei 360 Pixeln im dunklen Modus prüfen ohne JavaScript das Speichern mit anschließendem Fokus, den aktuellen Pfad und die wirksame Berechtigung zur Kategorieansicht, den Galerie-Navigationspfad und den Hinweis beim erneuten Öffnen. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen unabhängige Belege, HEAD und andere Ansichten, überprüfte Verschiebungen in Unterkategorien, Gastsichtbarkeit und die vorhandenen Lösch- und Wiederherstellungsfälle. Nachweise unter `.local/evidence/category-scoped-receipt-*`.
 
 - Albumabschnitte in der Galerie · Chromium bei 1200 Pixeln im dunklen und Firefox bei 360 Pixeln im hellen Modus prüfen ohne JavaScript beide Abschnittssprünge, ein Album mit ausschließlich Unteralben und den Fokus auf der ursprünglichen Mediensteuerung nach Änderung der Seitengröße und Blättern zum Nachbarmedium. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Anzahl direkter Unteralben und Medien, ein leeres Album, gesperrte Medien, die direkte Freigabe unter einem gesperrten Oberalbum und den Rückweg mit ursprünglicher Seite und Seitengröße. Nachweise unter `.local/evidence/album-sections-*`.

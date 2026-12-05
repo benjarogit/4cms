@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Gallery thumbnails.** The AnkerGames collection uses distinct status labels on the cover. PortWatch places compact status labels beside the name. 4cms keeps New and rating on the media and lets the type label wrap beside or below the title. The comparison covered the public collection and its cards and the public Race entries. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Account return in the ACP.** The live CrozzTube Users view opens its Edit user dialog from the row, where Cancel returns to the list. The local WoltLab ACP user-list route opened the sign-in screen. In 4cms, the existing full-page editor returns to the same filtered row or to a notice beside the remaining results. The reference observation covered the list, edit and cancellation in CrozzTube. [CrozzTube ACP Users](https://crozztube.local:8443/admin/users) · [WoltLab ACP users](https://shr1nkr-qa.localhost/acp/index.php?user-list/)
 
 **Lightbox collection feedback.** The signed-in AnkerGames detail view presents saved states with the Favorite action. The PortWatch Watchlist names the list and shows the count with its disclosure control. In 4cms, the confirmation sits with the saved collection and the URL identifies the page that remains after the action. The reference observation covered the menu and the list layout. [AnkerGames detail](https://ankergames.net/game/hela-of-mice-magic) · [PortWatch Watchlist](https://portwatch-vi.xyz/#watchlist)

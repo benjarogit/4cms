@@ -276,9 +276,14 @@ try {
                     const author = grid.querySelector('.fourcms-gallery-image-author');
                     if (getComputedStyle(image).objectFit !== (view === 'grid' ? 'cover' : 'contain')) return false;
                     if (Boolean(bounds(author).width) !== (view !== 'grid')) return false;
-                    for (const rating of grid.querySelectorAll('.fourcms-gallery-image-frame > .fourcms-gallery-preview-rating')) {
+                    if (view === 'full' && innerWidth === 1440) {
+                        const frame = bounds(image.closest('.fourcms-gallery-image-frame'));
+                        const caption = bounds(image.closest('.fourcms-gallery-image-card').querySelector('.fourcms-gallery-image-caption'));
+                        if (caption.left < frame.right || caption.top >= frame.bottom) return false;
+                    }
+                    for (const rating of grid.querySelectorAll('.fourcms-gallery-thumbnail-badges > .fourcms-gallery-preview-rating')) {
                         const score = bounds(rating);
-                        const frame = bounds(rating.parentElement);
+                        const frame = bounds(rating.closest('.fourcms-gallery-image-frame'));
                         const badge = rating.parentElement.querySelector('.fourcms-gallery-new');
                         if (score.left < frame.left || score.right > frame.right || score.top < frame.top || score.bottom > frame.bottom
                             || getComputedStyle(rating).pointerEvents !== 'none') return false;
@@ -309,6 +314,40 @@ try {
         console.log("Feature choices, wrapping and hit targets passed at", width);
     }
     await page("Emulation.setDeviceMetricsOverride", { width: 320, height: 900, deviceScaleFactor: 1, mobile: false });
+    await page("Page.setFontSizes", { fontSizes: { standard: 24 } });
+    try {
+        await expect(`(() => {
+            const grid = document.querySelector('.fourcms-gallery-home .fourcms-gallery-grid');
+            const views = document.querySelector('.fourcms-image-views');
+            const fresh = grid.querySelector('.fourcms-gallery-thumbnail-badges > .fourcms-gallery-new');
+            const overlay = fresh?.parentElement;
+            if (!overlay || getComputedStyle(document.documentElement).fontSize !== '24px') return false;
+            const existing = overlay.querySelector('.fourcms-gallery-preview-rating');
+            const rating = existing ?? document.querySelector('.fourcms-feature-stage .fourcms-gallery-preview-rating').cloneNode(true);
+            if (!existing) overlay.append(rating);
+            try {
+                for (const view of ['grid', 'list', 'full']) {
+                    views.querySelector('[data-view="' + view + '"]').click();
+                    const frame = bounds(overlay.closest('.fourcms-gallery-image-frame'));
+                    const a = bounds(fresh);
+                    const b = bounds(rating);
+                    if ([a, b].some(badge => badge.width <= 0 || badge.height <= 0 || badge.left < frame.left
+                        || badge.right > frame.right || badge.top < frame.top || badge.bottom > frame.bottom)) return false;
+                    if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) return false;
+                    if (view === 'full') {
+                        const caption = overlay.closest('.fourcms-gallery-image-card').querySelector('.fourcms-gallery-image-caption');
+                        if (bounds(caption).top < frame.bottom) return false;
+                    }
+                }
+                return document.documentElement.scrollWidth <= innerWidth;
+            } finally {
+                if (!existing) rating.remove();
+                views.querySelector('[data-view="grid"]').click();
+            }
+        })()`);
+    } finally {
+        await page("Page.setFontSizes", { fontSizes: { standard: 16 } });
+    }
     await page("Page.setFontSizes", { fontSizes: { standard: 32 } });
     try {
         await expect("getComputedStyle(document.documentElement).fontSize === '32px'");
