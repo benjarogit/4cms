@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medienkarten im ACP-Raster ausrichten
+
+Nebeneinander angeordnete Medienkarten richten Vorschau, Titel, Status, Metadaten und den Bereich für Dateinamen je Reihe aneinander aus. Lange Titel, Kategoriepfade und Dateinamen brechen in beiden Ansichten innerhalb der Karten um. Auf sehr schmalen Bildschirmen erhält der Titel in der kompakten Liste die ganze Zeile. Die vollständigen Werte bleiben mit den vorhandenen Bearbeitungs- und Dateiaktionen erreichbar. Medienliste und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medienfokus nach der Galerieanmeldung wiederherstellen
 
 Der Anmeldelink im Kopfbereich und das Anmeldeformular auf der jeweiligen Seite verwenden dasselbe Rücksprungziel. Nach der Anmeldung erhält die Bildkarte oder der vorgesehene Hinweis den Fokus im Album, in den Suchergebnissen, in der Rangliste oder in der Lightbox. Auf der Startseite erscheint wieder die gewählte Spotlight-Vorschau und der Fokus landet in ihrem Abschnitt. Die Galerie prüft am Ziel erneut die Sichtbarkeit und eine aktive Suche. Den gemeinsamen Galeriekontext und den Kontohelfer zusammen aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

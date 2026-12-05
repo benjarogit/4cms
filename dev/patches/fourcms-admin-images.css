@@ -260,6 +260,7 @@
 
 .fourcms-images .fourcms-images-result-content {
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .fourcms-images .fourcms-images-result-content h3 {
@@ -299,6 +300,11 @@
     flex-wrap: wrap;
     gap: .5rem 1.25rem;
     margin: .75rem 0 0;
+}
+
+.fourcms-images .fourcms-images-meta > div {
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .fourcms-images .fourcms-images-meta dt {
@@ -412,6 +418,20 @@
     }
 }
 
+@media (max-width: 26rem) {
+    .fourcms-images:has([name="images_layout"][value="list"]:checked) .fourcms-images-result {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .fourcms-images:has([name="images_layout"][value="list"]:checked) .fourcms-images-result-content h3 {
+        grid-column: 1 / -1;
+    }
+
+    .fourcms-images:has([name="images_layout"][value="list"]:checked) :is(.fourcms-images-preview, .fourcms-images-no-preview) {
+        max-inline-size: 4rem;
+    }
+}
+
 .fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-list {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 }
@@ -453,6 +473,30 @@
 
 .fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-row-actions .btn-icon:not(:hover, :focus-visible, :active) {
     background: var(--fourcms-acp-surface);
+}
+
+@supports (grid-template-rows: subgrid) {
+    .fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-result {
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        align-items: start;
+        isolation: isolate;
+    }
+
+    .fourcms-images:has([name="images_layout"][value="grid"]:checked) .fourcms-images-result-content {
+        display: grid;
+        grid-area: 2 / 1 / -1 / -1;
+        grid-template-rows: subgrid;
+        align-self: stretch;
+        row-gap: .5rem;
+        padding-block: .75rem;
+    }
+
+    .fourcms-images:has([name="images_layout"][value="grid"]:checked)
+        .fourcms-images-result-content > :is(h3, .fourcms-images-meta, .fourcms-images-files) {
+        margin: 0;
+    }
 }
 
 @supports not selector(:has(*)) {

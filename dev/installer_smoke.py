@@ -5643,7 +5643,10 @@ def check_published_images(request, query, site):
     (thumb / "invalid.png").write_text("Fixture without an image header")
     (thumb / "linked.png").symlink_to("preview.png")
     status, listing, _ = request(route + "?action=findimages&cat_id=1992")
+    stylesheet = site / "admin/fourcms-admin-images.css"
+    style_version = hashlib.sha256(stylesheet.read_bytes()).hexdigest()[:12]
     require(status == 200 and 'class="fourcms-images"' in listing and 'North &amp; coast / Albums' in listing
+            and f'fourcms-admin-images.css?v={style_version}"' in listing
             and 'preview.png" alt=' in listing and listing.count('class="fourcms-images-preview"') == 1
             and 'File missing' in listing and 'File available' in listing and 'File reference' in listing
             and not re.search(r'<img[^>]*gallery[.]example[.]invalid', listing),

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Align media cards in the ACP grid
+
+Neighbouring media cards now align the preview, title, status, metadata and file disclosure across each grid row. Long titles, category paths and file names break within the cards in both views. The compact list gives its title the full row on very narrow screens. The full values remain available alongside the existing edit and file actions. Update the media list view and its stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Restore gallery media focus after sign-in
 
 The header link and the inline sign-in form now use the same return destination. Signing in focuses the image card or its existing fallback in an album, search results, a ranking or the Lightbox. On the home page it restores the chosen Spotlight slide and focuses its section. The gallery checks visibility and the active search again on arrival. Update the shared gallery context and account helper together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

@@ -42,6 +42,10 @@ Bestätigungen für das Leeren des Galerie-Caches
 
 Vor der Verarbeitung erhält jeder Vorgang eine Zufallskennung. Die Sitzung hält bis zu zwölf Ergebnisse fest, jeweils dem ACP-Konto zugeordnet. Ein passender GET-Aufruf verbraucht sein Ergebnis. Normale Aufrufe und HEAD-Anfragen lassen ausstehende Bestätigungen verfügbar. Die Weiterleitung setzt den Fokus auf den Rückmeldebereich. Der angezeigte Bestand liest das aktuelle Cache-Verzeichnis nach denselben Dateiregeln wie der Löschvorgang. Nachweise unter `.local/evidence/acp-cache-receipts-*`.
 
+Ausrichtung im ACP-Medienraster
+
+Das Raster richtet Vorschau, Titel, Status, Metadaten und optionale Dateidetails über gemeinsame Zeilen aus. Ohne Subgrid bleibt das bisherige Raster nutzbar. Die Umbruchregeln gelten in beiden Ansichten, auch im aufklappbaren Bereich für Dateinamen. Bis 26 rem Breite steht der Titel in der Liste unter der Vorschau in einer eigenen Zeile. Die Medienliste verlinkt den genauen Stylesheet-Stand. Der Integrationstest für veröffentlichte Medien prüft diese Zuordnung. Nachweise unter `.local/evidence/acp-media-layout-*`.
+
 Rücksprung nach der Galerieanmeldung
 
 Das Gastmenü und Inline-Anmeldeformulare verwenden dieselbe relative Galerieadresse. Der Kontohelfer leitet aus einer gültigen Rücksprung-ID das feste Fokusziel für Spotlight, Album, Suche, Rangliste und Lightbox ab. Auf Albumseiten hat ein ausdrücklich gewähltes Unteralbum Vorrang. Nachweise unter `.local/evidence/media-sign-in-*`.

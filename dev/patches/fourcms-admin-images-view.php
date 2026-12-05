@@ -262,7 +262,7 @@ function fourcmsImagesRender(
     ]);
     $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number)) . $resultsFragment;
     $showReturnHint = $returnImage !== null && !in_array($returnImage, array_map('intval', array_column($rows, 'image_id')), true);
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=61eae1fac06e') . '">');
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=25ff1f2f359b') . '">');
     ?>
     <div class="fourcms-images">
         <div class="fourcms-images-heading">

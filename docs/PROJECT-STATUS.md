@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP media grid and list · Chromium at 918 and 1440 pixels checks alignment across cards with mixed title lengths and preview states. Firefox at 320 pixels checks wrapping and the narrow title row in German dark mode at normal and 150% base font size. Both engines exercise the layouts, file disclosure, editor and focused return with JavaScript disabled. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify the published image routes and the exact installed CSS revision. Evidence under `.local/evidence/acp-media-layout-*`.
+
 - Media focus after gallery sign-in · Chromium at 1200 pixels verifies return from the ranking and a live guest search to the corresponding card after a failed and then successful sign-in. Firefox at 320 pixels verifies the German inline Lightbox form and the focused notice when the item is absent from the signed-in collection. Both work without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently check normalized destinations and inline submission. PHP 8.5.13 also checks the cached gallery and the eCard workflow. Evidence under `.local/evidence/media-sign-in-*`.
 
 - Subalbum sign-in return and eCard ranking origin · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify a failed sign-in followed by successful authentication, current access and focus on the subalbum card without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify accepted and invalid album targets, then the gallery and eCard flows with caching enabled. The eCard test covers the original ranked image through validation, preview, modification, mail retry and the receipt. Evidence under `.local/evidence/postcard-ranking-*`.
