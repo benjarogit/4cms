@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Nach dem Bearbeiten zum offenen Bild zurückkehren
+
+Der Editor öffnet die ursprüngliche Warteschlange direkt am bearbeiteten Eintrag. Filter, Sortierung und Seite bleiben erhalten. Ein Abruf der HTTP-Kopfzeilen lässt die Bestätigung für den nächsten Seitenaufruf verfügbar. Die Speicherbestätigung verweist auf den Eintrag, solange er auf dieser Seite steht. Ist das Bild verschoben oder entfernt worden, führt der Editorlink zu einem Hinweis oberhalb der Warteschlange. Warteschlange, Editor, Meldungstexte und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Direkt zu den Feldern springen, die beim Upload korrigiert werden müssen
 
 Abgelehnte Galerie-Uploads öffnen eine fokussierbare Fehlerübersicht. Ihre Links führen zu den betroffenen Eingaben, etwa der Medien- und Vorschau-URL, dem Titel und den Dateifeldern. Bei einem unklaren Speicherergebnis erscheint eine fokussierbare Meldung ohne Formular für einen erneuten Upload. Die Meldungen am Feld sind der jeweiligen Eingabe zugeordnet. Entwurfstexte und Albumauswahl bleiben im Formular. Upload-Route, Hilfsdatei, Formularvorlage, Kopfvorlage und Galeriestylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

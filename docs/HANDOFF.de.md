@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Zum offenen Bild in der Warteschlange zurückkehren
+
+Der Editor übergibt die ID des offenen Bildes als Navigationshinweis an die ursprüngliche Warteschlange. Die Ergebnisse der aktuellen Seite bestimmen, ob der Eintrag oder ein kurzer Hinweis den Fokus erhält. Der Hinweis verändert weder die Abfrage noch die Freigabe. Speicherbestätigungen erhalten zuerst den Fokus. Erst ein GET-Aufruf verbraucht sie. Editor und Warteschlange verwenden denselben Stylesheet-Link mit einer Versionskennung aus dem Dateiinhalt. Eine optionale ID ergänzt den Rücksprung, wenn der Eintrag auf der aktuellen Seite steht. Nachweise unter `.local/evidence/review-row-return-*`.
+
 Feldfehler beim Galerie-Upload
 
 Der Upload-Dienst liefert Fehler nach Eingabefeld. Das moderne Formular zeigt die Übersicht am nativen Sprungziel des Formulars und ordnet Feldfehler den sichtbaren Eingaben zu. Das Formular erhält die abgesendeten Werte zurück. Bei einem nicht mehr verfügbaren Album kann die vorhandene Albumauswahl erscheinen. Fehlt das Formular, erscheint der Hinweis ohne Sprunglink zu einer fehlenden Eingabe. Die Ausgabe schützt geschweifte Klammern vor der Auswertung durch das Vorlagensystem. Ein unklarer Schreibvorgang nutzt dasselbe Fokusziel mit einem Statushinweis ohne Formular für einen erneuten Upload. Nachweise unter `.local/evidence/upload-field-feedback-*`.

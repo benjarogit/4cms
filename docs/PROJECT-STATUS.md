@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Pending image return · Chromium at 1200 pixels and Firefox at 360 pixels verify keyboard return from the editor and save receipt to the exact row on page two without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify filter preservation, HEAD followed by GET, and the fallback after an album move. Evidence under `.local/evidence/review-row-return-*`.
+
 - Gallery upload field errors · Chromium at 1280 pixels and Firefox at 320 pixels verify focus on the error summary, keyboard links to both URL fields, retained input and a successful retry without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify field links and messages, literal braces in drafts, invalid thumbnail feedback with cleanup and publication through moderation. The original archive and all twelve other recognized pre-images produce the same member route. Evidence under `.local/evidence/upload-field-feedback-*`.
 
 - Gallery upload confirmation · Chromium and Firefox verify keyboard submission, focus on the confirmation, the nested destination and the retry picker without JavaScript at 1280 pixels in light English and 320 pixels in dark German. PHP 8.4.28, 8.5.13 and 8.6.0 verify private HEAD and GET, the same browser switching accounts, current category access, a direct upload deactivated before the receipt, and publication through ACP review. The verified original and all eleven other accepted member route pre-images produce the same result. Evidence under `.local/evidence/upload-receipt-context-*`.

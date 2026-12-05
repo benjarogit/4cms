@@ -4942,8 +4942,15 @@ def check_image_review(request, query, site, read_only):
             and 'data-fourcms-keywords="queue-editor-image_keywords-hint"' in image_form
             and "approve_thumb.png" in image_form and 'name="old_file_name"' not in image_form,
             "The image editor did not display the pending file without client-owned path fields.")
-    editor_route(image_form.partition('<div class="fourcms-image-queue fourcms-queue-editor">')[2],
-                 "href", "validateimages")
+    editor_panel = image_form.partition('<div class="fourcms-image-queue fourcms-queue-editor">')[2]
+    back = editor_route(editor_panel, "href", "validateimages")
+    require(parse_qs(urlsplit(back).query).get("return_image") == ["711"]
+            and '#image-review-return"' in editor_panel,
+            "The editor return link did not identify its queue entry.")
+    status, original_row, _ = request(back)
+    require(status == 200 and original_row.count('id="image-review-return"') == 1
+            and 'id="image-review-return" tabindex="-1" aria-labelledby="queue-image-711"' in original_row,
+            "The filtered queue did not focus the original pending image.")
     editor_update = editor_route(image_form, "action", "updateimage")
     require(request(queue + "?action=editimage&image_id=999")[0] == 404, "The editor did not handle a stale ID.")
     require(request(queue + "?action=updateimage&image_id=711")[0] == 405, "The editor accepted a write over GET.")
@@ -4989,11 +4996,15 @@ def check_image_review(request, query, site, read_only):
         require(returned.path == queue and all(parameters.get(key) == value for key, value in expected_filters.items())
                 and parameters.get("receipt") and returned.fragment == "image-review-response",
                 "Saving pending metadata lost the filters or result receipt.")
-        result = request(returned.path + "?" + returned.query)[1]
+        receipt_url = returned.path + "?" + returned.query
+        require(request(receipt_url, head=True)[0] == 200, "The review receipt could not be checked with HEAD.")
+        result = request(receipt_url)[1]
         notice = re.search(r'<ul class="fourcms-queue-results"[^>]*>.*?</ul>', result, re.DOTALL)
         require(notice and edited_name in html.unescape(notice[0]), "The save receipt used the previous title.")
         require('<section id="image-review-response" tabindex="-1" aria-labelledby="image-review-response-title">' in result,
                 "The save receipt was missing its focusable, named region.")
+        require('return_image=711#image-review-return' in notice[0] and 'Return to the entry' in notice[0],
+                "The receipt did not link back to its visible pending entry.")
     other_category = "1863"
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) "
           "VALUES (1863,'Pending review destination','');")
@@ -5003,6 +5014,13 @@ def check_image_review(request, query, site, read_only):
     require(parse_qs(destination.query).get("cat_id") == ["9"], "The category change lost the original queue filter.")
     require(query("SELECT cat_id FROM fixture_images_temp WHERE image_id=711;") == other_category,
             "The original queue filter overrode the edited category.")
+    moved = request(destination.path + "?" + destination.query)[1]
+    require("Image saved." in moved and "Return to the entry" not in moved,
+            "The receipt offered a link to an entry outside the original queue.")
+    fallback = request(back)[1]
+    require(fallback.count('id="image-review-return"') == 1
+            and 'This image is no longer on this page of the queue.' in fallback and 'queue-image-711' not in fallback,
+            "A stale editor return did not explain the missing row in its original queue.")
     require(submit_edit({"old_file_name": "reject.png"})[0] == 302
             and query("SELECT cat_id, image_description, image_media_file, image_thumb_file FROM fixture_images_temp "
                       "WHERE image_id=711;") == "9\tEdited description\tapprove.png\tapprove_thumb.png"

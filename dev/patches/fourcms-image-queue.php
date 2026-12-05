@@ -5,9 +5,19 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+function fourcmsQueueStylesheet(): string
+{
+    return '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css?v=91b1ea3926d7">';
+}
+
 function fourcmsQueueRoute(array $filters): string
 {
     return 'validateimages.php?' . http_build_query(['action' => 'validateimages'] + $filters);
+}
+
+function fourcmsQueueReturnToImage(array $filters, int $imageId): string
+{
+    return fourcmsQueueRoute($filters + ['return_image' => $imageId]) . '#image-review-return';
 }
 
 function fourcmsQueueRedirectWithResults(array $filters, array $messages): never
@@ -24,6 +34,9 @@ function fourcmsQueueRedirectWithResults(array $filters, array $messages): never
 function fourcmsQueueTakeResults(mixed $receipt, array $filters): array
 {
     global $site_sess;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+        return [];
+    }
     if ($receipt === null) {
         $messages = $site_sess->get_session_var('fourcms_image_review_results');
         $site_sess->drop_session_var('fourcms_image_review_results');
@@ -158,10 +171,15 @@ function fourcmsQueueRender(string $action): never
          . $conditions . " ORDER BY $sort $direction, i.image_id ASC LIMIT ? OFFSET ?", [...$parameters, $limit, $offset],
     );
     $rows = $result->fetch_all(MYSQLI_ASSOC);
+    $visibleIds = array_map('intval', array_column($rows, 'image_id'));
+    $requestedReturn = $_GET['return_image'] ?? null;
+    $returnId = is_string($requestedReturn) && preg_match('/\A[1-9][0-9]{0,9}\z/', $requestedReturn)
+        && (int) $requestedReturn <= 4294967295 ? (int) $requestedReturn : null;
+    $returnVisible = $returnId !== null && in_array($returnId, $visibleIds, true);
     // Keep an unread receipt available if loading the queue itself fails.
     $messages = fourcmsQueueTakeResults($_GET['receipt'] ?? null, $receiptFilters);
     $publishedLinks = fourcmsQueuePublishedLinks($messages);
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css">');
+    show_admin_header(fourcmsQueueStylesheet());
     ?>
 <div class="fourcms-image-queue">
     <?php if ($messages !== []): ?>
@@ -172,6 +190,9 @@ function fourcmsQueueRender(string $action): never
                     <?php
                     [$result, $name] = $message;
                     $publishedLink = $publishedLinks[$message[2] ?? 0] ?? null;
+                    $pendingId = $message['pending_id'] ?? null;
+                    $pendingLink = is_int($pendingId) && in_array($pendingId, $visibleIds, true)
+                        ? fourcmsQueueHref(fourcmsQueueReturnToImage($filters, $pendingId)) : null;
                     $style = match ($result) {
                         'approved', 'rejected', 'updated' => 'success',
                         'attention', 'failed' => 'danger',
@@ -185,11 +206,18 @@ function fourcmsQueueRender(string $action): never
                             <div class="mt-1">
                                 <a class="alert-link" href="<?= $publishedLink ?>" aria-label="<?= $escape($label['view_published'] . ' · ' . $name) ?>"><?= $escape($label['view_published']) ?></a>
                             </div>
+                        <?php elseif ($pendingLink !== null): ?>
+                            <div class="mt-1">
+                                <a class="alert-link" href="<?= $pendingLink ?>"><?= $escape($label['return_image']) ?></a>
+                            </div>
                         <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
         </section>
+    <?php endif; ?>
+    <?php if ($returnId !== null && !$returnVisible): ?>
+        <p class="alert alert-info mb-0" id="image-review-return" tabindex="-1"><?= $escape($label['return_missing']) ?></p>
     <?php endif; ?>
     <form class="card" method="get" action="<?= fourcmsQueueHref('validateimages.php') ?>">
         <div class="card-body fourcms-queue-filters">
@@ -262,7 +290,7 @@ function fourcmsQueueRender(string $action): never
                     $preview = fourcmsQueuePreview($row['image_thumb_file'], true) ?? fourcmsQueuePreview($name);
                     $caption = 'queue-image-' . $id;
                     ?>
-                    <li class="card">
+                    <li class="card"<?= $returnId === $id ? ' id="image-review-return" tabindex="-1" aria-labelledby="' . $caption . '"' : '' ?>>
                         <div class="card-body fourcms-queue-row">
                             <?php if ($preview !== null): ?>
                                 <img class="fourcms-queue-preview" src="<?= $escape($preview) ?>" alt="" width="128" height="96" loading="lazy">

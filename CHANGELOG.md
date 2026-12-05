@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the pending image after editing
+
+The pending editor opens the original queue at the affected entry, with its filter, sort and page preserved. A header-only request leaves the confirmation available for the next page visit. A save receipt links to the entry when it still appears on that page. If the entry moved or was removed, the editor link focuses a notice above the queue. Update the queue, editor, review labels and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Go directly to the upload fields that need correction
 
 Rejected gallery uploads open a focusable error summary. Its links lead to the affected entries, including the media and thumbnail URLs, title and files. An unconfirmed write shows a focused status without a retry form. Inline errors are associated with their inputs. Existing draft text and album selection remain in the form. Update the upload route, helper, form template, header and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)

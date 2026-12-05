@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Replace the generic pending-media return
+
+The editor passes the pending ID as a navigation hint in the original queue route. The bounded result set determines whether to focus the entry or a short notice. The hint never alters the query or the approval payload. Save receipts still focus the confirmation first and only a GET consumes them. The editor and queue use the same stylesheet URL with a content-derived version. An optional pending ID adds the return link when the row remains on the effective page. Evidence under `.local/evidence/review-row-return-*`.
+
 Gallery upload field errors
 
 The upload service returns field errors by input name. The modern form places the summary at its native action fragment and associates field errors with their visible controls. The same form receives the submitted values. An unavailable album can lead to the existing category picker. An unavailable form shows the message without a link to a missing control. View escaping preserves literal braces before the legacy template pass. An uncertain write uses the same focus target with a status message and no retry form. Evidence under `.local/evidence/upload-field-feedback-*`.

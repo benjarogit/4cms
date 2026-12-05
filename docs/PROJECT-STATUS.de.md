@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zum offenen Bild · Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen ohne Skripte die Tastaturrückkehr aus Editor und Speicherbestätigung zum richtigen Eintrag auf Seite zwei. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt die erhaltenen Filter, HEAD vor GET und den Hinweis nach einem Albumwechsel. Nachweise unter `.local/evidence/review-row-return-*`.
+
 - Feldfehler beim Galerie-Upload · Chromium bei 1280 Pixeln und Firefox bei 320 Pixeln prüfen ohne JavaScript den Fokus auf der Fehlerübersicht, die Tastatur-Sprunglinks zu beiden URL-Feldern, erhaltene Eingaben und einen erfolgreichen erneuten Upload. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt Feldlinks und Meldungen, geschweifte Klammern im Entwurf und die Meldung bei ungültigen Vorschaudateien samt Dateibereinigung sowie die Veröffentlichung nach der Freigabe. Das Originalarchiv und alle zwölf weiteren erkannten Ausgangsstände erzeugen dieselbe Mitgliedsroute. Nachweise unter `.local/evidence/upload-field-feedback-*`.
 
 - Bestätigung des Galerie-Uploads · Chromium und Firefox prüfen bei 1280 Pixeln in heller englischer und 320 Pixeln in dunkler deutscher Ansicht ohne JavaScript das Absenden per Tastatur, den Fokus auf der Bestätigung, den verschachtelten Zielpfad und den Rückweg zur Albumauswahl. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen private HEAD- und GET-Aufrufe, einen Kontowechsel im selben Browser, die aktuelle Kategoriesichtbarkeit, ein vor Abruf deaktiviertes Medium und die Veröffentlichung durch das ACP. Das geprüfte Original und alle elf weiteren akzeptierten Ausgangsstände der Mitgliedsroute erzeugen dieselbe Ausgabedatei. Nachweise unter `.local/evidence/upload-receipt-context-*`.

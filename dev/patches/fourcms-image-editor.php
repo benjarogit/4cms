@@ -9,10 +9,11 @@ function fourcmsReviewEditForm(string $action): never
 {
     global $lang, $config, $additional_image_fields, $fourcmsReviewPost;
     $filters = fourcmsQueueFilters(fourcmsQueueOrder(), $_GET);
-    $backRoute = fourcmsQueueRoute($filters);
     $saveRoute = 'validateimages.php?' . http_build_query(['action' => 'updateimage'] + $filters);
     $lock = null;
     $row = fourcmsReviewEditor($action, $lock);
+    $id = (int) $row['image_id'];
+    $backRoute = fourcmsQueueReturnToImage($filters, $id);
     $posted = $action === 'updateimage';
     $outcome = null;
     if ($posted) {
@@ -22,12 +23,11 @@ function fourcmsReviewEditForm(string $action): never
             fourcmsReviewUnlock($lock);
         }
         if (in_array($outcome, ['updated', 'cleanup'], true)) {
-            fourcmsQueueRedirectWithResults($filters, [[$outcome, trim($fourcmsReviewPost['image_name'])]]);
+            fourcmsQueueRedirectWithResults($filters, [[$outcome, trim($fourcmsReviewPost['image_name']), 'pending_id' => $id]]);
         }
         http_response_code($outcome === 'attention' ? 409 : 422);
     }
 
-    $id = (int) $row['image_id'];
     $label = fourcmsReviewLabels();
     $dateInvalid = $outcome === 'invalid_date';
     $escape = 'fourcmsAdminEscape';
@@ -43,11 +43,11 @@ function fourcmsReviewEditForm(string $action): never
         "SELECT $userId AS member_id, $userName AS member_name FROM " . USERS_TABLE . " u WHERE $userId <> ? ORDER BY $userName",
         [GUEST],
     )->fetch_all(MYSQLI_ASSOC);
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css">'
+    show_admin_header(fourcmsQueueStylesheet()
         . fourcmsAdminKeywordAssets());
     ?>
 <div class="fourcms-image-queue fourcms-queue-editor">
-    <a class="btn btn-outline-secondary" href="<?= fourcmsQueueHref($backRoute) ?>"><?= $escape($lang['nav_images_validate']) ?></a>
+    <a class="btn btn-outline-secondary" href="<?= fourcmsQueueHref($backRoute) ?>"><?= $escape($label['return_image']) ?></a>
     <h2 class="mb-0"><?= $escape($row['image_name']) ?></h2>
     <?php if ($outcome !== null): ?>
         <p class="alert alert-danger mb-0" role="alert"><?= $escape($label[$dateInvalid ? 'bad_request' : $outcome]) ?></p>
