@@ -1,6 +1,6 @@
 {
   "path": "categories.php",
-  "after": "df16cc76056d6cbd8460c0bf4ea983d302da6cdeb06161667714b71d6a26f917",
+  "after": "045ce1ac6370e8eed1cec944a4579ae317fa9d72cd615bf598f47d851e5cba09",
   "inputs": {
     "82b74120e3cc3ac38eb5bc2bcfb001d0fa1b5651492a7f67a9f981d5e0723e54": [
       {
@@ -31,7 +31,7 @@
       {
         "offset": 4745,
         "length": 91,
-        "text": "  \"paging\" => $fourcms_category\n    ? $getpaging->get_gallery_paging($gallery_category_labels)\n    : $getpaging->get_paging(),\n  \"paging_stats\" => $fourcms_category\n    ? $getpaging->get_gallery_paging_summary($gallery_category_labels['summary'])\n    : $getpaging->get_paging_stats()\n"
+        "text": "  \"paging\" => $fourcms_category\n    ? $getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')\n    : $getpaging->get_paging(),\n  \"paging_stats\" => $fourcms_category\n    ? $getpaging->get_gallery_paging_summary($gallery_category_labels['summary'])\n    : $getpaging->get_paging_stats()\n"
       },
       {
         "offset": 4707,
@@ -81,7 +81,7 @@
       {
         "offset": 2261,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [3] : [])\n  )"
       },
       {
         "offset": 1985,
@@ -123,7 +123,7 @@
       {
         "offset": 4761,
         "length": 91,
-        "text": "  \"paging\" => $fourcms_category\n    ? $getpaging->get_gallery_paging($gallery_category_labels)\n    : $getpaging->get_paging(),\n  \"paging_stats\" => $fourcms_category\n    ? $getpaging->get_gallery_paging_summary($gallery_category_labels['summary'])\n    : $getpaging->get_paging_stats()\n"
+        "text": "  \"paging\" => $fourcms_category\n    ? $getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')\n    : $getpaging->get_paging(),\n  \"paging_stats\" => $fourcms_category\n    ? $getpaging->get_gallery_paging_summary($gallery_category_labels['summary'])\n    : $getpaging->get_paging_stats()\n"
       },
       {
         "offset": 4723,
@@ -168,7 +168,7 @@
       {
         "offset": 2261,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [3] : [])\n  )"
       },
       {
         "offset": 1984,
@@ -208,6 +208,11 @@
         "text": "    $msg = $fourcms_category && $categoryCards !== '' ? $gallery_category_labels['empty_parent'] : $lang['no_images'];\n"
       },
       {
+        "offset": 5197,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
         "offset": 4786,
         "length": 80,
         "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
@@ -235,7 +240,7 @@
       {
         "offset": 2422,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [3] : [])\n  )"
       },
       {
         "offset": 2145,
@@ -285,6 +290,11 @@
         "text": "    $msg = $fourcms_category && $categoryCards !== '' ? $gallery_category_labels['empty_parent'] : $lang['no_images'];\n"
       },
       {
+        "offset": 5197,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
         "offset": 4786,
         "length": 80,
         "text": "$link_arg = $site_sess->url(ROOT_PATH.\"categories.php?\".URL_CAT_ID.\"=\".$cat_id\n  . ($fourcms_category ? \"&amp;from_album_size=\" . (int)$perpage : \"\"));"
@@ -312,7 +322,7 @@
       {
         "offset": 2422,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [3] : [])\n  )"
       },
       {
         "offset": 2145,
@@ -362,6 +372,11 @@
         "text": "    $msg = $fourcms_category && $categoryCards !== '' ? $gallery_category_labels['empty_parent'] : $lang['no_images'];\n"
       },
       {
+        "offset": 5415,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
         "offset": 3856,
         "length": 43,
         "text": "  \"categories\" => $categoryCards,\n"
@@ -384,7 +399,7 @@
       {
         "offset": 2569,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [3] : [])\n  )"
       },
       {
         "offset": 2292,
@@ -429,6 +444,11 @@
         "text": "    $msg = $fourcms_category && $categoryCards !== '' ? $gallery_category_labels['empty_parent'] : $lang['no_images'];\n"
       },
       {
+        "offset": 5921,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
         "offset": 4362,
         "length": 43,
         "text": "  \"categories\" => $categoryCards,\n"
@@ -451,7 +471,7 @@
       {
         "offset": 3075,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [3] : [])\n  )"
       },
       {
         "offset": 2197,
@@ -481,6 +501,11 @@
         "text": "  $self_url"
       },
       {
+        "offset": 5954,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
         "offset": 4325,
         "length": 41,
         "text": "$categoryCards = get_categories($cat_id, $childTarget);"
@@ -498,7 +523,7 @@
       {
         "offset": 3075,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [3] : [])\n  )"
       },
       {
         "offset": 2197,
@@ -518,6 +543,11 @@
         "text": "$detailPage, $albumReceiptImage ?? $albumReturnImage);"
       },
       {
+        "offset": 6363,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
         "offset": 4734,
         "length": 41,
         "text": "$categoryCards = get_categories($cat_id, $childTarget);"
@@ -525,7 +555,7 @@
       {
         "offset": 3492,
         "length": 33,
-        "text": "...($fourcms_category ? [2] : [])"
+        "text": "...($fourcms_category ? [3] : [])"
       },
       {
         "offset": 2604,
@@ -540,9 +570,31 @@
         "text": "$detailPage, $albumReceiptImage ?? $albumReturnImage);"
       },
       {
+        "offset": 6926,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
+        "offset": 4041,
+        "length": 33,
+        "text": "...($fourcms_category ? [3] : [])"
+      },
+      {
         "offset": 3128,
         "length": 96,
         "text": "$albumReceiptImage = $site_template->val_cache['fourcms_lightbox_album_image'] ?? null;\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null\n  && $albumReceiptImage === null;"
+      }
+    ],
+    "df16cc76056d6cbd8460c0bf4ea983d302da6cdeb06161667714b71d6a26f917": [
+      {
+        "offset": 7047,
+        "length": 56,
+        "text": "$getpaging->get_gallery_paging($gallery_category_labels, 'fourcms-category-options')"
+      },
+      {
+        "offset": 4162,
+        "length": 33,
+        "text": "...($fourcms_category ? [3] : [])"
       }
     ]
   }

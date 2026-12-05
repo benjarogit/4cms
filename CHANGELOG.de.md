@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Beim Blättern in der Galerie bei den Ergebnissen bleiben
+
+Links zur vorherigen, nächsten oder nummerierten Seite setzen den Fokus im Album, in der Suche und im Leuchtkasten an die Ergebnissteuerung. Zu dieser Gruppe gehören die aktuelle Seite und der sichtbare Trefferbereich. Die Suche erhält die Suchkriterien und erklärt abgelaufene Ergebnisse. Der Leuchtkasten behält auch dann ein Fokusziel, wenn die Sammlung inzwischen leer ist. Gemeinsame Seitennavigation, die drei öffentlichen Controller und Vorlagen sowie Stylesheet und Galeriekopf gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Leuchtkasten-Aktionen im Album bestätigen
 
 Das Album zeigt die einmalige Rückmeldung zum Hinzufügen oder Entfernen oberhalb seiner Bilder. Seite und Seitengröße bleiben erhalten. Steht das Bild weiterhin auf der Seite, zeigt die Meldung seinen Titel und bietet einen Link, der die Karte fokussiert. Bei einem nicht mehr verfügbaren Bild erscheint das Ergebnis ohne Titel. Lange Titel brechen innerhalb der Meldung um. Albumcontroller, Vorlage, Galerie-Hilfsfunktionen, Stylesheet und Galeriekopf gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

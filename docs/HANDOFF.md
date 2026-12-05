@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Focus after gallery pagination
+
+The shared gallery pager appends each screen’s fixed result fragment to its existing escaped page URLs. Fixed fragments keep screen targets out of request-derived data. A result range describes the focused controls. The search options remain the target when the result set expires, and the Lightbox options move to the empty state when its last results disappear. Album page caches use a new version so existing pages acquire the updated links. Evidence under `.local/evidence/gallery-pagination-focus-*`.
+
 Lightbox feedback in an album
 
 The existing session receipt carries the affected image ID and matches the account and exact album route. The album bypasses the page cache for a consumed receipt, including older receipts. The currently visible album row supplies the HTML- and template-escaped name and card anchor. When there is no matching visible row, the same receipt gives a general result in the image section. The fragment and links use native focus. Evidence under `.local/evidence/album-lightbox-*`.

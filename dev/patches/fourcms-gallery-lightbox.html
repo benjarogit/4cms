@@ -4,7 +4,7 @@
     {fourcms_gallery_trail}
     <div class="fourcms-lightbox-heading">
       <div>
-        <h1>{lang_lightbox}</h1>
+        <h1 id="fourcms-lightbox-title">{lang_lightbox}</h1>
         {if lightbox_lastaction}
         <dl class="fourcms-lightbox-updated">
           <div><dt>{lang_lightbox_lastaction}</dt><dd>{lightbox_lastaction}</dd></div>
@@ -30,8 +30,9 @@
   <div class="fourcms-lightbox-results">
     {if thumbnails}
     <div id="fourcms-lightbox-options" tabindex="-1" role="group" aria-label="{fourcms_gallery_lightbox_pages}"
+         {if paging_stats}aria-describedby="fourcms-lightbox-page-summary"{endif paging_stats}
          class="fourcms-lightbox-toolbar flex flex-wrap">
-      {if paging_stats}<div class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
+      {if paging_stats}<div id="fourcms-lightbox-page-summary" class="fourcms-lightbox-paging-stats">{paging_stats}</div>{endif paging_stats}
       {setperpage_dropdown_form}
     </div>
     {endif thumbnails}
@@ -47,13 +48,14 @@
     <div class="fourcms-lightbox-images">{thumbnails}</div>
     {endif thumbnails}
     {ifnot thumbnails}
-    <div class="fourcms-lightbox-empty">
+    <div class="fourcms-lightbox-empty" id="fourcms-lightbox-options" tabindex="-1" role="group"
+         aria-labelledby="fourcms-lightbox-title"{if msg} aria-describedby="fourcms-lightbox-empty-message"{endif msg}>
       {if user_loggedin}
       <svg class="fourcms-lightbox-mark" aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
         <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/>
       </svg>
       {endif user_loggedin}
-      {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
+      {if msg}<div id="fourcms-lightbox-empty-message" class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
       {if user_loggedout}
       <section class="fourcms-account-panel fourcms-lightbox-login" aria-labelledby="fourcms-lightbox-login">
         <h2 id="fourcms-lightbox-login">{lang_login}</h2>

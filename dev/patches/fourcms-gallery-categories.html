@@ -39,11 +39,12 @@
 
   <section class="fourcms-gallery-section fourcms-category-images" aria-labelledby="fourcms-category-images">
     <div id="fourcms-category-options" tabindex="-1" role="group" aria-labelledby="fourcms-category-images"
+         {if paging_stats}aria-describedby="fourcms-category-page-summary"{endif paging_stats}
          class="fourcms-category-image-heading">
       <div>
         <h2 id="fourcms-category-images">{fourcms_gallery_category_images}</h2>
         {ifnot fourcms_gallery_category_restricted}
-        {if paging_stats}<div class="fourcms-category-paging-stats">{paging_stats}</div>{endif paging_stats}
+        {if paging_stats}<div id="fourcms-category-page-summary" class="fourcms-category-paging-stats">{paging_stats}</div>{endif paging_stats}
         {if thumbnails}<a class="fourcms-category-ranking" href="{url_top_cat_images}">{lang_top_images} <span aria-hidden="true">→</span></a>{endif thumbnails}
         {endifnot fourcms_gallery_category_restricted}
       </div>

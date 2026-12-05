@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep gallery pagination at the results
+
+Previous, next and numbered links now focus the result controls in albums, search and the Lightbox. The focus group includes the current page and result range. Search keeps its existing query and tells the user when the results have expired. The Lightbox keeps a focus target if the collection becomes empty. Update the shared pager, the three public controllers and templates, and the gallery stylesheet and header together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)
+
 ### Confirm Lightbox changes on the album page
 
 The album places the one-time add or remove message above its images and keeps the selected page and page size. When the image is still on that page, the message includes its title and a link that focuses its card. If the image is unavailable, the message reports the result without naming it. Long titles wrap within the notice. Update the album controller, its template, the gallery helpers, stylesheet and gallery header together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)

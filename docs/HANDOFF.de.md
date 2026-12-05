@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fokus nach dem Blättern in der Galerie
+
+Die gemeinsame Seitennavigation hängt das feste Sprungziel des jeweiligen Ergebnisbereichs an die bestehenden maskierten Seitenadressen an. Das Ziel stammt aus dem Controller. Der sichtbare Trefferbereich beschreibt die fokussierten Steuerelemente. Bei abgelaufenen Treffern bleibt der Suchkopf das Ziel. Verschwindet der letzte Treffer aus dem Leuchtkasten, liegt das Fokusziel im Leerzustand. Albumseiten verwenden eine neue Cache-Version, damit auch bisher gespeicherte Seiten die neuen Links erhalten. Nachweise unter `.local/evidence/gallery-pagination-focus-*`.
+
 Leuchtkasten-Rückmeldung im Album
 
 Der vorhandene Sitzungsbeleg enthält die ID des betroffenen Bildes und gleicht Konto und genaue Albumroute ab. Bei einem eingelösten Beleg umgeht das Album den Seitencache. Das gilt auch für ältere Belege. Die aktuell sichtbare Zeile im Album liefert den für HTML und die Vorlage maskierten Namen und das Sprungziel zur Karte. Fehlt die passende sichtbare Zeile, zeigt derselbe Beleg ein allgemeines Ergebnis im Bildbereich. Sprungziel und Links nutzen den nativen Fokus. Nachweise unter `.local/evidence/album-lightbox-*`.

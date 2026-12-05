@@ -451,7 +451,8 @@ def check_public_search(request, query):
         size_token = FormValue("__csrf", sizes[0]).value if sizes else None
         require(size_token, "The search page-size form did not have a CSRF token.")
         first = resize_public_search(request, route, results, jar, 1, "spanish")
-        require('aria-current="page">1' in first and 'amp;l=spanish&amp;page=2" rel="next"' in first,
+        require('aria-current="page">1' in first and 'amp;l=spanish&amp;page=2#fourcms-search-options" rel="next"' in first
+                and 'aria-describedby="fourcms-search-page-summary"' in first and 'id="fourcms-search-page-summary"' in first,
                 "Search pagination did not preserve the session criteria or language.")
         status, second, _ = request(route + "&show_result=1&page=2", jar=jar)
         tiles = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>(.*?)</ul>', second, re.DOTALL)
@@ -558,6 +559,7 @@ def check_public_search(request, query):
                 "An older search return link silently opened the replacement search.")
         status, fresh_search, _ = request("/search.php?" + expired.query, jar=jar)
         require(status == 200 and 'La búsqueda anterior ya no está activa.' in fresh_search
+                and 'aria-describedby="fourcms-search-message"' in fresh_search
                 and 'class="fourcms-gallery-grid"' not in fresh_search,
                 "The empty search form did not explain why the old results were unavailable.")
         old_page = urlsplit(html.unescape(previous_page[1]))
@@ -2144,6 +2146,7 @@ def check_public_lightbox(request, query, site, password):
                 and "In order to use the lightbox" in guest, "The Lightbox did not explain how guests can sign in.")
         status, guest_return, _ = request("/lightbox.php?from_lightbox_size=1&return_image=1811", jar=jar)
         require(status == 200 and 'class="fourcms-lightbox-empty"' in guest_return
+                and 'id="fourcms-lightbox-options" tabindex="-1"' in guest_return
                 and 'id="fourcms-lightbox-return"' not in guest_return,
                 "A guest received a private collection return state.")
         status, guest_detail, _ = request("/details.php?image_id=1811&mode=lightbox&from_lightbox_page=2&from_lightbox_size=1", jar=jar)
@@ -2528,7 +2531,10 @@ def check_public_lightbox(request, query, site, password):
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")
         status, third_page, _ = request("/lightbox.php?from_lightbox_size=1&page=3", jar=jar)
         result = re.search(r'class="fourcms-gallery-image-frame">\s*<a href="([^"]*details\.php\?image_id=1813[^"]*)"', third_page)
-        require(status == 200 and result and 'aria-current="page">3' in third_page,
+        require(status == 200 and result and 'aria-current="page">3' in third_page
+                and 'page=2#fourcms-lightbox-options" rel="prev"' in third_page
+                and 'aria-describedby="fourcms-lightbox-page-summary"' in third_page
+                and 'id="fourcms-lightbox-page-summary"' in third_page,
                 "The saved catalogue did not link its third page to the item.")
         detail_url = urlsplit(html.unescape(result[1]))
         detail_params = parse_qs(detail_url.query)
@@ -3654,7 +3660,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and resized.fragment == "fourcms-category-options",
             "Applying a page size did not open the corresponding album address.")
     status, first, _ = request(resized.path + "?" + resized.query, jar=category_jar)
-    require(status == 200 and 'aria-current="page">1' in first and 'amp;l=spanish&amp;page=2" rel="next"' in first,
+    require(status == 200 and 'aria-current="page">1' in first and 'amp;l=spanish&amp;page=2#fourcms-category-options" rel="next"' in first
+            and 'aria-describedby="fourcms-category-page-summary"' in first and 'id="fourcms-category-page-summary"' in first,
             "The category page did not preserve the page size or language in the next-page link.")
     status, second, _ = request(category_route + "&l=spanish&page=2", jar=category_jar)
     tiles = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>(.*?)</ul>', second, re.DOTALL)
