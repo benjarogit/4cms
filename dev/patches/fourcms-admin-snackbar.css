@@ -26,6 +26,26 @@
     clip-path: inset(50%);
 }
 
+#search-index-counter {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4.25rem) + 1rem);
+}
+
+.fourcms-acp-snackbar-progress:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .125rem .875rem;
+    border-inline-start-color: var(--fourcms-nav-indicator);
+}
+
+.fourcms-acp-snackbar-progress a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    pointer-events: auto;
+    text-decoration: underline;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .fourcms-acp-snackbar:not(:empty) {
         animation: fourcms-acp-snackbar-enter 160ms ease-out;

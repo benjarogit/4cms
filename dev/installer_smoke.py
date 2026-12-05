@@ -4873,6 +4873,7 @@ def check_admin_search_index(request, query, password):
     post({"action": "emptyindex"}, token, 422)
     first, token = post(start | {"autoredirect": "1"}, token)
     require("Last image ID: 17101." in first and 'data-auto-continue' in first and match("pineglade") == "17101"
+            and 'data-index-batch' in first and 'data-index-progress-text=' in first
             and 'data-index-completion' not in first and match("creekglade") == "",
             "The first batch did not respect its size, selection or progress-only state.")
     cursor = FormValue("cursor", first).value
@@ -4880,6 +4881,8 @@ def check_admin_search_index(request, query, password):
     paused, token = post(step | {"pause_auto": "1"}, token)
     require("Last image ID: 17101." in paused and 'data-auto-continue' not in paused and match("creekglade") == "",
             "Pausing auto-advance wrote a batch or left auto-advance active.")
+    require("Automatic updates paused." in paused and 'data-index-progress-text=' not in paused,
+            "The paused job did not render its saved status without automatic progress.")
     post(step | {"cursor": "stale"}, token, 422)
     receipt = post(step, token, follow=False)
     key = parse_qs(urlsplit(receipt).query).get("index_receipt", [""])[0]

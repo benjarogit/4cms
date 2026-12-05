@@ -23,6 +23,14 @@ function fourcmsSearchIndexCopy(): array
             'clear_hint' => 'Die Galeriesuche nach Begriffen liefert danach erst wieder Treffer, wenn Bilder neu indiziert wurden.',
             'cleared' => 'Der Suchindex wurde geleert.', 'done' => 'Aktualisierung abgeschlossen. Verarbeitete Bilder: %d.',
             'completion' => 'Suchindex aktualisiert · Verarbeitete Bilder: %d.',
+            'progress' => 'Suchindex läuft · Verarbeitete Bilder: %d.',
+            'progress_link' => 'Zum Fortschritt',
+            'paused' => 'Automatik angehalten.',
+            'connection' => 'Die Antwort zum letzten Schritt fehlt. Der gespeicherte Stand wird geprüft.',
+            'check_failed' => 'Der gespeicherte Stand konnte nicht abgerufen werden.',
+            'recovered' => 'Der gespeicherte Stand wurde geladen. Du kannst den nächsten Durchgang manuell starten.',
+            'check_status' => 'Stand erneut prüfen',
+            'open_status' => 'Statusseite öffnen',
             'running' => 'Verarbeitete Bilder: %d. Letzte Bild-ID: %d.', 'processed' => 'Bilder im letzten Durchgang',
             'invalid' => 'Prüfe die Kategorie, die Bild-ID und die Anzahl. Pro Durchgang sind 1 bis 100 Bilder möglich.',
             'resume' => 'Der Durchgang wurde unterbrochen. Versuche ihn erneut. Bereits abgeschlossene Durchgänge sind gespeichert.',
@@ -44,6 +52,14 @@ function fourcmsSearchIndexCopy(): array
             'clear_hint' => 'La búsqueda por términos volverá a mostrar resultados cuando se vuelvan a indexar las imágenes.',
             'cleared' => 'Se vació el índice.', 'done' => 'Actualización terminada. Imágenes procesadas: %d.',
             'completion' => 'Índice de búsqueda actualizado · Imágenes procesadas: %d.',
+            'progress' => 'Actualizando el índice · Imágenes procesadas: %d.',
+            'progress_link' => 'Ver el progreso',
+            'paused' => 'Avance automático en pausa.',
+            'connection' => 'Falta la respuesta del último paso. Se está comprobando el estado guardado.',
+            'check_failed' => 'No se pudo consultar el estado guardado.',
+            'recovered' => 'Se cargó el estado guardado. Puedes iniciar el siguiente lote manualmente.',
+            'check_status' => 'Volver a comprobar el estado',
+            'open_status' => 'Abrir página de estado',
             'running' => 'Imágenes procesadas: %d. Último ID de imagen: %d.', 'processed' => 'Imágenes del último lote',
             'invalid' => 'Comprueba la categoría, el ID y la cantidad. Se permiten entre 1 y 100 imágenes por lote.',
             'resume' => 'Se interrumpió el lote. Vuelve a intentarlo. Los lotes anteriores se han guardado.',
@@ -65,6 +81,14 @@ function fourcmsSearchIndexCopy(): array
             'clear_hint' => 'Keyword searches can return results again after images have been indexed.',
             'cleared' => 'Search index cleared.', 'done' => 'Update complete. Images processed: %d.',
             'completion' => 'Search index updated · Images processed: %d.',
+            'progress' => 'Rebuilding search index · Images processed: %d.',
+            'progress_link' => 'View progress',
+            'paused' => 'Automatic updates paused.',
+            'connection' => 'The last step did not return a response. Checking the saved status.',
+            'check_failed' => 'Could not retrieve the saved status.',
+            'recovered' => 'The saved status was loaded. You can start the next batch manually.',
+            'check_status' => 'Check status again',
+            'open_status' => 'Open status page',
             'running' => 'Images processed: %d. Last image ID: %d.', 'processed' => 'Images in the last batch',
             'invalid' => 'Check the category, image ID and batch size. A batch can contain 1 to 100 images.',
             'resume' => 'This batch was interrupted. Try it again. Earlier batches have been saved.',
@@ -214,6 +238,7 @@ if ($error === null && $method === 'POST') {
             http_response_code(422);
         } elseif ($requestedAction === 'buildsearchindex' && isset($_POST['cursor']) && ($_POST['pause_auto'] ?? '') === '1') {
             $job['auto'] = false;
+            $job['paused'] = true;
             $site_sess->set_session_var($record, $job);
             header('Location: ' . $route, true, 303);
             exit;

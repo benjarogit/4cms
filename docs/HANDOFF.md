@@ -8,9 +8,13 @@ Copy a gallery link from a category row
 
 The category row menu now has a gallery-link copy action. Only a successful clipboard write triggers the three-second status. The copy address includes just the category and available language, with a manual fallback on clipboard failure. Review the pilot with the owner before reusing the status design for other actions. The live evidence, three fixture runtimes and revision are under `.local/evidence/category-gallery-copy-*`. [Verification](PROJECT-STATUS.md)
 
+Search index progress
+
+The browser serializes the existing protected POST forms. Each confirmed response updates the saved status card and counts in place. The progress snackbar appears only while the counter is outside the viewport. Pausing during a request waits for the running batch and submits the pause with the returned cursor. After an uncertain response a read-only check recovers the saved count and requires a manual next step. The server-rendered forms remain available. Evidence and the tested revision are under `.local/evidence/search-index-progress-*`. [Verification](PROJECT-STATUS.md)
+
 Search index completion
 
-The final successful batch provides a one-time receipt in that administrator session. The matching GET consumes it independently of the completed job shown on the card. The search index and category ACP share the snackbar stylesheet. Review the completion in the demo before considering progress notifications. Source revision, runtime checks and browser observations are under `.local/evidence/search-index-completion-*`. [Verification](PROJECT-STATUS.md)
+The final successful batch provides a one-time receipt in that administrator session. The matching GET consumes it independently of the completed job shown on the card. The search index and category ACP share the snackbar stylesheet. The batch progress enhancement and its verification are recorded above. Source revision, runtime checks and browser observations are under `.local/evidence/search-index-completion-*`. [Verification](PROJECT-STATUS.md)
 
 Category move confirmation
 

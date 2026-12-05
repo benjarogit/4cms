@@ -1,10 +1,11 @@
 {
   "path": "admin/fourcms-admin-search-index-view.php",
-  "after": "a1b45a2e7220415dbf353c23f18125427dd966c47e3174de0049327c837192aa",
+  "after": "6aac26e11d9c2fa17c623759cf46fb452f3aa6c4c43e898ccdacd3523999f188",
   "source": "fourcms-admin-search-index-view.php",
   "createIfMissing": true,
   "replaceInputs": [
     "c8e8cd1c911d5ca706d42e4caac7f587770ea24de8823b1659872da4370d99d1",
-    "5cbdf17d7d957b7a8dc7829aecfcc9a1c5d2a6d4d2045ddcbf70715d5d59dfc3"
+    "5cbdf17d7d957b7a8dc7829aecfcc9a1c5d2a6d4d2045ddcbf70715d5d59dfc3",
+    "a1b45a2e7220415dbf353c23f18125427dd966c47e3174de0049327c837192aa"
   ]
 }

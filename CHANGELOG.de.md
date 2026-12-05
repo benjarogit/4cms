@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Suchindex-Fortschritt ohne Seitenwechsel anzeigen
+
+Das ACP aktualisiert nach jedem bestätigten Stapel die Statuskarte und den Indexbestand. Ist der Zähler außerhalb des sichtbaren Bereichs, zeigt eine einzelne Snackbar den aktuellen Stand. „Zum Fortschritt“ führt auch per Tastatur zum Zähler. Beim Anhalten bleiben abgeschlossene Stapel erhalten. Fehlt eine Antwort, liest das ACP vor einer manuellen Fortsetzung den gespeicherten Stand. Die Abschlussmeldung erscheint weiterhin einmalig und das Ergebnis bleibt auf der Karte. In der bestehenden Demo wurden Scrollen, Pause, Wiederaufnahme und Neuladen nach Abschluss geprüft. Das Update ersetzt ACP-Dateien und braucht keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Suchindex-Neuaufbau einmalig bestätigen
 
 Nach dem letzten erfolgreichen Stapel erscheint kurz eine Snackbar mit der Zahl der verarbeiteten Bilder. Beim Neuladen oder erneuten Öffnen bleibt das Ergebnis auf der Statuskarte sichtbar. Manuelle und automatische Läufe wurden in der Live-Demo geprüft. Suchindex und Kategorieverwaltung verwenden dieselbe Snackbar-Gestaltung. Die Aktualisierung installiert das gemeinsame Stylesheet und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)

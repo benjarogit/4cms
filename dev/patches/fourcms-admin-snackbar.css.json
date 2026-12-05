@@ -1,6 +1,9 @@
 {
   "path": "admin/fourcms-admin-snackbar.css",
-  "after": "ea80abda88b3eeafe2d68f5e90b50eafc6494c80db770789ef94c045c37b699c",
+  "after": "a6af5c0c097fe0ffdec3ad273f50236c3bfa4ec117408fa926f62e7b7c95caec",
   "source": "fourcms-admin-snackbar.css",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "ea80abda88b3eeafe2d68f5e90b50eafc6494c80db770789ef94c045c37b699c"
+  ]
 }

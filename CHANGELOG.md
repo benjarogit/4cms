@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show search index progress without a page reload
+
+The ACP applies each confirmed batch to the status card and index totals. When the counter scrolls out of view, a single snackbar updates its count and offers a keyboard-accessible link to the counter. Pausing stops additional automatic batches and keeps completed work. If the browser loses a response, it reads the saved status before allowing manual continuation. The existing final confirmation still appears once and the result remains on the card. The existing demo verified scrolling, pause, recovery and a quiet reload after completion. The update replaces ACP assets and needs no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Show a one-time completion for rebuilding the search index
 
 The final successful batch displays a brief snackbar with the number of images processed. The result remains on the status card when the page is reloaded or reopened. Manual and automatic runs were verified in the live demo. The search index and category screens use the same snackbar styling. Updating installs the shared stylesheet and needs no database migration. [Project status](docs/PROJECT-STATUS.md)

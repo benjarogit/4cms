@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Search index progress · Chromium and Firefox on the existing PHP 8.5.13 demo exercised in-place batches, counter visibility, keyboard return to the counter, pause, a stale-batch HTTP error, recovery after a lost response and one-time completion with a quiet reload. Separate HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. The first PHP 8.5.13 run failed the existing gallery search assertion. The rerun passed. Evidence and the tested revision are under `.local/evidence/search-index-progress-*`.
+
 - Search index completion · The PHP 8.5.13 demo verified a manual run for Passstraßen and an automatic two-batch run for Nachtlicht. Only the final batch raised the accessible snackbar. Reload kept the result card and showed no new notification. The category copy action still uses the shared style. The HTTP fixture verifies the final receipt, unrelated visits, HEAD, replay and the stored completion. PHP 8.4.28 passed on rerun after an initial gallery search assertion failed. PHP 8.5.13 and PHP 8.6.0 passed independently. Evidence under `.local/evidence/search-index-completion-*`.
 
 - Gallery-link copy in the category ACP · The live PHP 8.5.13 demo verified activation with Enter and a mouse click, pasting the expected category URL, automatic dismissal, retained focus and Escape back to the row menu trigger. Chromium fixtures at 320 pixels in Light and 1100 pixels in Dark checked removal of URL session parameters, clipboard rejection, manual copying and normal gallery navigation with scripts disabled. The fixtures ran separately on PHP 8.4.28, 8.5.13 and 8.6.0. Evidence under `.local/evidence/category-gallery-copy-*`.
