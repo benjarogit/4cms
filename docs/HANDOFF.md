@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery download options
+
+The modern media detail renders the direct download and native ZIP disclosure in one group. Existing download links and permission checks determine which controls are available. The shared gallery disclosure handler closes the open choice on Escape or interaction outside it. The direct link remains primary, and the Lightbox button takes a secondary treatment when shown alongside a direct download. The existing download controller still delivers files. Evidence under `.local/evidence/detail-download-options-*`.
+
 Gallery search focus
 
 Both search form actions carry the native fragment for the existing result group. If an outcome exists, the group describes it using the outcome heading and help text. The quick search’s advanced link points directly to the keyword field on the advanced form. The controller still accepts the same criteria and keeps them as before. Evidence under `.local/evidence/search-response-focus-*`.

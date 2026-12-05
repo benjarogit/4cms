@@ -653,7 +653,9 @@
         if (tree) enableAlbumBranches(tree);
         enableSearchDialog(entries);
         enableAlbumFilter(panel, entries);
-        const disclosures = [...document.querySelectorAll(".fourcms-gallery-header-search, .fourcms-gallery-category-nav")];
+        const disclosures = [...document.querySelectorAll(
+            ".fourcms-gallery-header-search, .fourcms-gallery-category-nav, .fourcms-detail-download-options",
+        )];
         for (const disclosure of disclosures) {
             const toggle = disclosure.querySelector("summary");
             const input = disclosure.querySelector('input[type="search"]');

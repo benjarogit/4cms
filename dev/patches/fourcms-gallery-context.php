@@ -661,6 +661,11 @@ function fourcmsGalleryDetailLabels(string $language): array
     };
     return array_combine($keys, $labels) + [
         'your_rating' => $yourRating, 'unrated' => $unrated, 'votes' => $votes,
+        'download_options' => match ($language) {
+            'deutsch' => 'Download-Optionen',
+            'spanish' => 'Opciones de descarga',
+            default => 'Download options',
+        },
         'previous' => match ($language) {
             'deutsch' => 'Vorheriges Medium',
             'spanish' => 'Contenido anterior',

@@ -2874,7 +2874,8 @@ def check_media_file_views(request, query, site):
             status, body, _ = request(f"/details.php?image_id={index}&l={language}", jar="/tmp/file-view.cookies")
             require(status == 200 and '<div class="fourcms-file-stage">' in body and f"<h2>{title}</h2>" in body
                     and '<embed ' not in body and '<object ' not in body and '<iframe ' not in body
-                    and f"/1892/{filename}" not in body and 'href="./download.php' not in body,
+                    and f"/1892/{filename}" not in body and 'href="./download.php' not in body
+                    and 'class="fourcms-detail-download-options"' not in body,
                     f"The {extension or 'missing'} file view loaded the original or lost its presentation.")
             require(f'<span class="fourcms-file-format">{extension}</span>' in body, "The file format was lost.")
             if filename == "missing.pdf":
@@ -2914,8 +2915,13 @@ def check_media_file_views(request, query, site):
             custom.unlink(missing_ok=True)
         query("UPDATE fixture_categories SET auth_download=0 WHERE cat_id=1892;")
         status, body, _ = request("/details.php?image_id=1893&l=english", jar="/tmp/file-download.cookies")
+        download_choices = re.search(r'<details class="fourcms-detail-download-options">(.*?)</details>', body, re.S)
         require(status == 200 and "You can download this file." in body
-                and body.count('href="./download.php?image_id=1893') == 1, "The archive lost its allowed download.")
+                and body.count('href="./download.php?image_id=1893') == 1
+                and download_choices and 'aria-label="Download options"' in download_choices[1]
+                and 'download.php?action=zip&amp;image_id=1893' in download_choices[1]
+                and 'download.php?image_id=1893' not in download_choices[1],
+                "The archive did not distinguish its direct download from the optional ZIP action.")
         status, file_only, _ = request("/details.php?image_id=1900&l=deutsch", jar="/tmp/file-download.cookies")
         require(status == 200 and "Für dieses Format ist keine Vorschau eingerichtet." in file_only
                 and 'href="./download.php?image_id=1900' in file_only,

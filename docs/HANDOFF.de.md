@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Download-Optionen der Galerie
+
+Die moderne Mediendetailseite bündelt den direkten Download und die native ZIP-Auswahl. Die vorhandenen Downloadlinks und Berechtigungsprüfungen bestimmen, welche Bedienelemente verfügbar sind. Der gemeinsame Galerie-Handler schließt das offene Menü mit Escape oder bei einer Interaktion außerhalb. Der direkte Download bleibt die Hauptaktion. Neben einem verfügbaren Direktdownload ist die Lightbox-Schaltfläche dezenter gestaltet. Der vorhandene Download-Controller liefert weiterhin die Dateien aus. Nachweise unter `.local/evidence/detail-download-options-*`.
+
 Fokus in der Galeriesuche
 
 Die beiden Suchformulare verwenden den nativen Sprungpunkt für die vorhandene Ergebnisgruppe. Bei einem Hinweis verknüpft die Gruppe dessen Überschrift und Hilfetext als Beschreibung. Der Link zur erweiterten Suche führt aus der Schnellsuche direkt zum Suchfeld im erweiterten Formular. Der Controller verarbeitet und erhält die Suchkriterien wie bisher. Nachweise unter `.local/evidence/search-response-focus-*`.
