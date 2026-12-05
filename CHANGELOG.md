@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep comment drafts open while checking the gallery
+
+The ACP comment editor and the deletion review open the exact gallery comment in a separately labelled browser tab. This keeps edits and the selected items available for review. The results list opens the gallery link in the current tab. The same visibility check applies in all three views. Update the ACP comment view. [Validation](docs/PROJECT-STATUS.md)
+
 ### Make embedded image details easier to scan
 
 Media details name camera data (EXIF) and editorial image data (IPTC) in the selected language. Each available group opens independently. Each field has a label and value. On narrow detail columns the pair stacks, while wider columns align values side by side. Images without embedded fields show neither panel. Update the detail and row templates, detail labels, header and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)

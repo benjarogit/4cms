@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery context in ACP comment moderation
+
+The editor and deletion review share a link that opens the existing, permission-checked gallery destination in a new tab with `noopener`. The start of the link identifies the action and the tab change in the current language. The results link still uses the current tab. Native opening preserves the form, selection and return context without JavaScript. Evidence under `.local/evidence/acp-comment-preview-*`.
+
 Embedded image data on detail pages
 
 The modern detail template exposes only populated IPTC and EXIF groups. Each native disclosure names its description list and indicates its open state. The original extractor supplies values and the detail route checks access. The row templates pair each term with its value. The detail stylesheet stacks the pair on narrow panels and wraps long text. The test JPEG is generated with synthetic APP1 and APP13 metadata. Evidence under `.local/evidence/detail-metadata-*`.

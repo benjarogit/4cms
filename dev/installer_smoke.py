@@ -6512,9 +6512,19 @@ def check_comments(request, query):
             and "<h3>Moderation beta</h3>" in request(secondary_return)[1],
             "The editors did not retain the two searches independently.")
     gallery_link = "../details.php?image_id=1901#comment"
+
+    def comment_link_attributes(page, comment_id):
+        match = re.search(r'<a\b[^>]*\bhref="' + re.escape(gallery_link + str(comment_id)) + r'"[^>]*>', page)
+        return match[0] if match else ""
+
+    def separate_preview(page, comment_id):
+        attributes = comment_link_attributes(page, comment_id)
+        return 'target="_blank"' in attributes and 'rel="noopener"' in attributes
+
     listing = request(route)[1]
     require("Moderation orphan" in listing and "#comment903" not in listing
-            and gallery_link + "901" in listing and gallery_link + "902" in listing,
+            and all(comment_link_attributes(listing, identifier) and 'target=' not in comment_link_attributes(listing, identifier)
+                    for identifier in (901, 902)),
             "The ACP did not link each available comment or offered a dead link for an orphan.")
     status, invalid_search, _ = request(route + "?action=findcomments&dateafter=2024-02-31")
     require(status == 422 and 'id="comment-moderation-results"' in invalid_search
@@ -6528,7 +6538,7 @@ def check_comments(request, query):
     status, form, _ = request(edit)
     revision = FormValue("revision", form).value
     token = FormValue("__csrf", form).value
-    require(status == 200 and revision and token and "Moderation photo" in form and gallery_link + "901" in form,
+    require(status == 200 and revision and token and "Moderation photo" in form and separate_preview(form, 901),
             "The comment edit form lacks its confirmation inputs or exact gallery link.")
     status, gallery, _ = request("/details.php?image_id=1901")
     require(status == 200 and re.search(r'(?:id|name)="comment901"', gallery),
@@ -6563,7 +6573,7 @@ def check_comments(request, query):
             "An edit revision also authorized comment deletion.")
     filtered_update = page_route(primary_form, "action", "updatecomment")
     status, invalid, _ = request(filtered_update, values | {"__csrf": token, "comment_date": "2025-02-30"})
-    require(status == 422 and gallery_link + "901" in invalid and feedback_target in invalid
+    require(status == 422 and separate_preview(invalid, 901) and feedback_target in invalid
             and 'href="#comments-comment_date"' in invalid
             and '#comment-moderation-feedback"' in invalid
             and page_route(invalid, "href", "findcomments") == primary_return,
@@ -6606,8 +6616,8 @@ def check_comments(request, query):
     status, confirm, _ = request(remove, form)
     revision = FormValue("revision", confirm).value
     require(status == 200 and revision and "Second Nord" in confirm and feedback_target in confirm
-            and gallery_link + "901" in confirm and gallery_link + "902" in confirm,
-            "Bulk removal did not preview its selection with an exact link for each comment.")
+            and all(separate_preview(confirm, identifier) for identifier in (901, 902)),
+            "Bulk removal did not offer a separate gallery preview for each selected comment.")
     status, rejected_selection, _ = request(remove, {"__csrf": token})
     require(status == 422 and feedback_target in rejected_selection,
             "An empty bulk selection lacks a reachable error.")

@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Gallery context in ACP comment moderation.** CrozzTube Reports keeps “Review item” at the affected row and opens the corresponding video route. The WoltLab ACP opened its sign-in page, so the authenticated comparison remains open. 4cms opens gallery comment context separately while an editor or deletion review is active. The list still uses a direct link. [CrozzTube ACP Reports](https://crozztube.local:8443/admin/reports) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/)
+
 **Embedded image data.** The AnkerGames Subnautica detail gives system requirements their own section below the item information. PortWatch Race places each technical measure beside its label on the build entry. In 4cms, embedded data stays with the media and uses two optional, independently expandable description lists that place labels above values on narrow panels. The comparison covered labelled specifications on those public surfaces. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Gallery thumbnails.** The AnkerGames collection uses distinct status labels on the cover. PortWatch places compact status labels beside the name. 4cms keeps New and rating on the media and lets the type label wrap beside or below the title. The comparison covered the public collection and its cards and the public Race entries. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [PortWatch Race](https://portwatch-vi.xyz/#race)

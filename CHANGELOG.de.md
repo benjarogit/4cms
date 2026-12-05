@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kommentarentwürfe beim Blick in die Galerie offen halten
+
+Die ACP-Kommentarbearbeitung und die Löschprüfung öffnen den konkreten Galeriekommentar über einen beschrifteten Link in einem eigenen Tab. Eingaben und ausgewählte Einträge bleiben zum Prüfen verfügbar. Aus der Ergebnisliste öffnet sich die Galerie im aktuellen Tab. Für alle drei Ansichten gilt dieselbe Sichtbarkeitsprüfung. Die ACP-Kommentaransicht aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Eingebettete Bilddaten leichter lesen
 
 Die Bilddetailseite benennt Aufnahmedaten (EXIF) und redaktionelle Bilddaten (IPTC) in der gewählten Sprache. Jede vorhandene Gruppe lässt sich einzeln aufklappen. Jeder Feldname ist seinem Wert zugeordnet. In schmalen Detailspalten stehen beide untereinander, in breiten nebeneinander. Bei Bildern ohne eingebettete Felder entfallen beide Bereiche. Detail- und Zeilenvorlagen, Beschriftungen, Kopfvorlage und Galeriestylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

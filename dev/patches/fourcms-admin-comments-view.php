@@ -23,6 +23,7 @@ function fourcmsCommentsViewCopy(): array
             'previous' => 'Vorherige Seite',
             'cancel' => 'Abbrechen',
             'view_comment' => 'Kommentar in der Galerie ansehen',
+            'preview_comment' => 'Galeriekommentar in neuem Tab öffnen',
         ],
         'spanish' => [
             'advanced' => 'Más filtros y orden',
@@ -38,6 +39,7 @@ function fourcmsCommentsViewCopy(): array
             'previous' => 'Página anterior',
             'cancel' => 'Cancelar',
             'view_comment' => 'Ver comentario en la galería',
+            'preview_comment' => 'Abrir comentario de la galería en una pestaña nueva',
         ],
         default => [
             'advanced' => 'More filters and sorting',
@@ -53,11 +55,12 @@ function fourcmsCommentsViewCopy(): array
             'previous' => 'Previous page',
             'cancel' => 'Cancel',
             'view_comment' => 'View comment in gallery',
+            'preview_comment' => 'Open gallery comment in a new tab',
         ],
     };
 }
 
-function fourcmsCommentsRenderImageContext(int $imageId, int $commentId, array $image, string $linkLabel): void
+function fourcmsCommentsRenderImageContext(int $imageId, int $commentId, array $image, string $linkLabel, bool $newTab = false): void
 {
     $escape = 'fourcmsAdminEscape';
     $imageName = (string) ($image['image_name'] ?? '');
@@ -65,7 +68,8 @@ function fourcmsCommentsRenderImageContext(int $imageId, int $commentId, array $
     ?>
     <span><?= $escape($imageName) ?> <span class="text-secondary">ID <?= $imageId ?></span></span>
     <?php if ($route !== null): ?>
-        <a class="d-block" href="<?= fourcmsCommentsHref($route) ?>" aria-label="<?= $escape($linkLabel . ' · ' . $commentId) ?>"><?= $escape($linkLabel) ?></a>
+        <a class="d-block" href="<?= fourcmsCommentsHref($route) ?>"<?= $newTab ? ' target="_blank" rel="noopener"' : '' ?>
+           aria-label="<?= $escape($linkLabel . ' · ' . $commentId) ?>"><?= $escape($linkLabel) ?></a>
     <?php endif; ?>
     <?php
 }
@@ -322,7 +326,7 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
             <div class="card-header d-block text-break">
                 <h2 class="card-title"><?= $escape($lang['image']) ?></h2>
-                <?php fourcmsCommentsRenderImageContext($imageId, (int) $row['comment_id'], $image, $copy['view_comment']); ?>
+                <?php fourcmsCommentsRenderImageContext($imageId, (int) $row['comment_id'], $image, $copy['preview_comment'], newTab: true); ?>
             </div>
             <div class="card-body fourcms-comments-fields">
                 <?php
@@ -369,7 +373,10 @@ function fourcmsCommentsRenderDelete(array $rows, string $revision, ?string $lis
                             <span class="text-secondary"><?= $escape((string) $row['user_name']) ?> · ID <?= (int) $row['comment_id'] ?></span>
                             <div>
                                 <span class="text-secondary"><?= $escape($lang['image']) ?></span>
-                                <?php fourcmsCommentsRenderImageContext((int) $row['image_id'], (int) $row['comment_id'], $images[$row['image_id']] ?? [], $copy['view_comment']); ?>
+                                <?php fourcmsCommentsRenderImageContext(
+                                    (int) $row['image_id'], (int) $row['comment_id'], $images[$row['image_id']] ?? [],
+                                    $copy['preview_comment'], newTab: true,
+                                ); ?>
                             </div>
                         </li>
                     <?php endforeach; ?>

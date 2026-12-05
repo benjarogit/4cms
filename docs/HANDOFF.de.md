@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Galeriekontext in der ACP-Kommentarmoderation
+
+Bearbeitung und Löschprüfung öffnen das vorhandene, berechtigungsgeprüfte Galerieziel in einem neuen Tab mit `noopener`. Der Link nennt Aktion und Tabwechsel in der aktuellen Sprache. Der Ergebnislink verwendet den aktuellen Tab. Das native Öffnen erhält Formular, Auswahl und Rückweg ohne JavaScript. Nachweise unter `.local/evidence/acp-comment-preview-*`.
+
 Eingebettete Bilddaten auf Detailseiten
 
 Die moderne Detailvorlage zeigt nur gefüllte IPTC- und EXIF-Gruppen. Jede native Aufklappzeile benennt die zugehörige Beschreibungsliste und kennzeichnet ihren offenen Zustand. Die bisherige Verarbeitung liefert die Werte, die Detailroute prüft die Berechtigungen. Die Zeilenvorlagen ordnen jedem Feldnamen seinen Wert zu. Das Detailstylesheet stellt beide in schmalen Bereichen untereinander und bricht lange Texte um. Das Prüf-JPEG entsteht mit synthetischen APP1- und APP13-Metadaten. Nachweise unter `.local/evidence/detail-metadata-*`.
