@@ -13,7 +13,9 @@
       {if fourcms_gallery_media_kind}<span class="fourcms-gallery-media-kind">{fourcms_gallery_media_kind}</span>{endif fourcms_gallery_media_kind}
     </div>
     <div class="fourcms-gallery-image-meta">
-      <a class="fourcms-gallery-image-album" href="{cat_url}">{cat_name}</a>
+      <a class="fourcms-gallery-image-album" href="{cat_url}"{if fourcms_gallery_card_has_album_parents} title="{fourcms_gallery_card_album_parents}"{endif fourcms_gallery_card_has_album_parents}>
+        {cat_name}{if fourcms_gallery_card_has_album_parents}<small class="fourcms-card-album-parents"> {fourcms_gallery_card_album_parents}</small>{endif fourcms_gallery_card_has_album_parents}
+      </a>
       <p class="fourcms-gallery-image-author">{user_name_link}</p>
       {if allow_comments}
       <p class="fourcms-gallery-image-comments">

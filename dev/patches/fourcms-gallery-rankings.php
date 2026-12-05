@@ -97,6 +97,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
                 $lightboxLabels[$saved ? 'remove' : 'save'], $image['image_name']);
         }
         $preview = fourcmsRankingPreview($image);
+        $albumParents = fourcmsGalleryCardAlbumParents((int)$image['cat_id']);
         $site_template->register_vars([
             'ranking_position' => ++$rank,
             'ranking_return_target' => $isReturn,
@@ -109,6 +110,8 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
             'ranking_new_label' => fourcmsRankingEscape($lang['new']),
             'ranking_detail' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId . $origin . '&from_rank_image=' . $imageId, '&')),
             'ranking_category' => fourcmsRankingEscape($image['cat_name']),
+            'ranking_category_parents' => $albumParents,
+            'ranking_has_category_parents' => $albumParents !== '',
             'ranking_album' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'])),
             'ranking_author' => fourcmsRankingAuthor($image),
             'ranking_values' => $values,

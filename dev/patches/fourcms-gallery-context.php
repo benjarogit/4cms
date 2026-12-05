@@ -110,6 +110,14 @@ function fourcmsGalleryTrailAlbums(int $id, int $page = 1, ?int $pageSize = null
     return array_reverse(array_values($albums));
 }
 
+function fourcmsGalleryCardAlbumParents(int $album): string
+{
+    $trail = fourcmsGalleryTrailAlbums($album);
+    array_pop($trail);
+    $parents = implode(' › ', array_column($trail, 0));
+    return strtr(format_text($parents, 2), ['{' => '&#123;', '}' => '&#125;']);
+}
+
 $site_template->register_vars([
     'fourcms_gallery_trail_label' => fourcmsGalleryTrailLabel(),
     'fourcms_gallery_trail_home' => fourcmsGalleryTrailLink($lang['home'], $site_sess->url(ROOT_PATH . 'index.php', '&')),

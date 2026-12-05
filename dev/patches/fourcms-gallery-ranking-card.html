@@ -14,7 +14,9 @@
   <dl class="fourcms-ranking-values">{ranking_values}</dl>
   <div class="fourcms-ranking-attribution">
     <div class="fourcms-ranking-credit">
-      <a href="{ranking_album}">{ranking_category}</a>
+      <a href="{ranking_album}"{if ranking_has_category_parents} title="{ranking_category_parents}"{endif ranking_has_category_parents}>
+        {ranking_category}{if ranking_has_category_parents}<small class="fourcms-card-album-parents"> {ranking_category_parents}</small>{endif ranking_has_category_parents}
+      </a>
       <span>{ranking_author}</span>
     </div>
     {ranking_lightbox}

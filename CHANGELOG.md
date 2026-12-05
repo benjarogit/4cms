@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the parent album path on gallery cards
+
+Media cards keep the album name and add its visible ancestors on a separate line. This distinguishes identical album names in results and saved media while keeping one link per album. Compact views shorten long paths visually. A directly accessible album below a restricted ancestor shows its own name. Apply the shared gallery context, image rendering patch, card templates, ranking renderer, gallery header and built stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show the full album path in rankings
 
 The album filter and results show the full path of a nested album, making names that recur in the gallery easier to distinguish. The form explains that an album ranking counts media directly in that album. Metric changes and detail returns keep the selected scope, including empty rankings. Update the gallery context, ranking controller and template, home and detail controllers, gallery header and built stylesheet together. [Verification](docs/PROJECT-STATUS.md)

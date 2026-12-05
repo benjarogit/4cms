@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Oberalben auf Medienkarten
+
+Die gemeinsame Bildausgabe bestimmt den Oberalbenpfad für jede Karte neu. Die separate Ranglistenausgabe verwendet dieselbe Hilfsfunktion. Sie nutzt den auf Leserechte geprüften Galeriepfad und lässt die zweite Zeile weg, wenn der Pfad verborgen ist. Vorschaubilder und Ranglisten verlinken das Album der jeweiligen Karte. Ein eigener Anzeigewert sorgt dafür, dass auch ein Oberalbum mit dem Namen `0` erscheint. Kompakte Ansichten kürzen die zweite Zeile optisch, und der Link enthält den vollständigen Text. Nachweise unter `.local/evidence/card-album-context-*`.
+
 Albenpfade in Ranglisten
 
 Das Ranglistenformular verwendet dieselben nach Berechtigungen gefilterten Auswahloptionen wie die übrige Galerie. Der Ranglistencontroller ermittelt die zulässigen Album-IDs und den Sichtbarkeitsstatus. Startseitenrubrik und Detailnavigation der Rangliste nutzen dieselben zulässigen IDs. Bei den Ergebnissen erscheint derselbe auf Leserechte geprüfte Pfad wie in der Pfadnavigation. Bei einem nicht verfügbaren Album bleibt der allgemeine Eintrag ausgewählt. Die bisherigen Ranglistenregeln gelten für die Auswahl genau eines Albums, die Treffergrenze sowie die Adressen für Kennzahlen und Rückwege. Nachweise unter `.local/evidence/ranking-album-scope-*`.

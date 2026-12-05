@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Oberalben auf Galeriekarten anzeigen
+
+Medienkarten zeigen sichtbare Oberalben unter dem Albumnamen. So lassen sich gleichnamige Alben in Trefferlisten und gespeicherten Medien unterscheiden. Pro Album bleibt ein Link. Kompakte Ansichten kürzen lange Pfade optisch. Bei einem direkt freigegebenen Album unter einem gesperrten Oberalbum erscheint der eigene Name. Gemeinsamen Galeriekontext, Patch zur Bildausgabe, Kartenvorlagen, Ranglistenausgabe, Galeriekopf und gebautes Stylesheet zusammen einspielen. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Den vollständigen Albenpfad in Ranglisten anzeigen
 
 Albumauswahl und Ergebnisse zeigen den vollständigen Pfad verschachtelter Alben. Dadurch bleiben gleichnamige Alben unterscheidbar. Das Formular erklärt, dass eine Albumrangliste nur Medien direkt in diesem Album zählt. Beim Wechsel der Kennzahl und bei der Rückkehr aus den Details bleibt der gewählte Bereich erhalten, auch bei leeren Ranglisten. Galeriekontext, Ranglistencontroller und Vorlage, Startseiten- und Detailcontroller, Galeriekopf und gebautes Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

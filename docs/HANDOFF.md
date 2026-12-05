@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Parent album context on media cards
+
+The shared image renderer refreshes the parent label for every card. The separate ranking renderer calls the same trail helper. It uses the gallery's permission-checked trail and leaves the parent line empty when the trail is hidden. Thumbnail cards and rankings link to the album of each card. The templates use a separate presence flag so a parent named `0` still renders. Compact layouts visually truncate the parent line while the link retains the full text. Evidence under `.local/evidence/card-album-context-*`.
+
 Album paths in rankings
 
 The ranking form renders the same permission-filtered native options as the rest of the gallery. The ranking scope resolver supplies eligible album IDs and the visibility flag. The home shelf and ranking detail navigation read the same eligible IDs. The result heading uses the same permission-checked trail as the breadcrumb. A requested unavailable scope keeps the generic selected option. Exact-album matching, the result limit and the metric and return URLs follow the existing ranking rules. Evidence under `.local/evidence/ranking-album-scope-*`.

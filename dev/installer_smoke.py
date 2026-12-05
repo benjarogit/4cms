@@ -145,8 +145,20 @@ def check_public_rankings(request, query):
                 and f'<option value="1818" selected>{child_path}</option>' in child
                 and f'<p id="fourcms-ranking-result-context">{child_path} <span aria-hidden="true">·</span> 1 entry</p>' in child,
                 "The full path did not identify an exact-album ranking independently of its parent.")
+        mixed = cards(rankings("?rank=hits"))
+        parent_line = '<small class="fourcms-card-album-parents"> Coastal studies › Empty inlet</small>'
+        require(len(mixed) == 2 and 'Tidal flats' in mixed[0] and parent_line in mixed[0]
+                and 'Harbour &amp; light' in mixed[1] and 'fourcms-card-album-parents' not in mixed[1],
+                "A ranked card lost its visible ancestor context or carried it to a root album.")
+        query("UPDATE fixture_categories SET cat_name='0' WHERE cat_id=1811;"
+              "UPDATE fixture_images SET cat_id=1814 WHERE image_id=1813;")
+        status, numeric_search, _ = request("/search.php?show_result=1&cat_id=1814", jar=jar)
+        numeric_line = '<small class="fourcms-card-album-parents"> 0</small>'
+        require(status == 200 and numeric_line in numeric_search and numeric_line in rankings("?cat_id=1814"),
+                "A parent album named zero was treated as absent from a media card.")
     finally:
-        query("UPDATE fixture_images SET cat_id=1811 WHERE image_id=1813;")
+        query("UPDATE fixture_categories SET cat_name='Coastal studies' WHERE cat_id=1811;"
+              "UPDATE fixture_images SET cat_id=1811 WHERE image_id=1813;")
 
     # Keep synthetic scores separate from the gallery fixtures used by the remaining workflows.
     records = []
@@ -2620,6 +2632,15 @@ def check_public_lightbox(request, query, site, password):
         require(status == 302 and parse_qs(urlsplit(location).query).get("search_expired") == ["1"]
                 and item in query(stored).split(), "A search action without a result context changed the saved selection.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")
+        query("UPDATE fixture_images SET cat_id=1818 WHERE image_id=1813;")
+        try:
+            status, nested_saved, _ = request("/lightbox.php?from_lightbox_size=1&page=3", jar=jar)
+            saved_card = re.search(r'<article class="fourcms-gallery-image-card">.*?</article>', nested_saved, re.S)
+            require(status == 200 and saved_card and 'Tidal flats' in saved_card[0]
+                    and '<small class="fourcms-card-album-parents"> Coastal studies › Empty inlet</small>' in saved_card[0],
+                    "The saved card did not use the media's current album context.")
+        finally:
+            query("UPDATE fixture_images SET cat_id=1811 WHERE image_id=1813;")
         status, third_page, _ = request("/lightbox.php?from_lightbox_size=1&page=3", jar=jar)
         result = re.search(r'class="fourcms-gallery-image-frame">\s*<a href="([^"]*details\.php\?image_id=1813[^"]*)"', third_page)
         require(status == 200 and result and 'aria-current="page">3' in third_page
@@ -3753,7 +3774,8 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             require(status == 200 and form
                     and '<option value="1852" selected>Directly granted album</option>' in form[0]
                     and '<span class="fourcms-search-criteria">Directly granted album</span>' in scoped_search
-                    and 'Direct album fixture media' in scoped_search and 'Unlisted ancestor' not in scoped_search,
+                    and 'Direct album fixture media' in scoped_search and 'Unlisted ancestor' not in scoped_search
+                    and 'fourcms-card-album-parents' not in scoped_search,
                     "A direct gallery search grant lost its selected scope or showed a hidden ancestor.")
         status, denied_search, _ = request(scope_url, jar="/tmp/no-direct-album-grant.cookies")
         require(status == 200 and 'data-search-outcome="category"' in denied_search

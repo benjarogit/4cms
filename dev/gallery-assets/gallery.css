@@ -1433,6 +1433,20 @@ html:has(.fourcms-search-dialog[open]) {
     font-weight: 600;
 }
 
+.fourcms-card-album-parents {
+    display: block;
+    color: var(--gallery-muted);
+    font-size: .75rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+:is(.fourcms-gallery-grid, .fourcms-ranking-grid):is([data-view="grid"], [data-view="list"]) .fourcms-card-album-parents {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .fourcms-gallery-image-title {
     display: flex;
     align-items: baseline;
