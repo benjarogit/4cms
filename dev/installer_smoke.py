@@ -5828,7 +5828,7 @@ def check_published_images(request, query, site):
             "Image bulk selection did not load the shared controls.")
     require(listing.count('id="image-search-results"') == 1
             and re.search(r'<form class="card card-body fourcms-images-search"[^>]+action="[^"]*#image-search-results"', listing)
-            and re.search(r'id="image-search-results" tabindex="-1">Images 1–4 of 4</h2>\s*<form class="fourcms-images-results"', listing),
+            and re.search(r'id="image-search-results" tabindex="-1">Images 1–4 of 4</h2>\s*<ul class="fourcms-images-active-filters"', listing),
             "The image filter did not target the heading immediately above the results.")
 
     require('name="images_layout" value="grid"' in listing and 'data-fourcms-selected="Selected"' in listing
@@ -5852,6 +5852,28 @@ def check_published_images(request, query, site):
                 "The second branch page lost the expected image.")
         require('image_id=1911' not in request(branch + "&include_children=1&image_name=Broken")[1],
                 "Branch search ignored its other filters.")
+        chip_route = branch + '&include_children=1&tag_status=with&image_keywords=range&limitnumber=1&direction=ASC&page=2'
+        status, filtered, _ = request(chip_route)
+        active = re.search(r'<ul class="fourcms-images-active-filters"[^>]*>(.*?)</ul>', filtered, re.S)
+        require(status == 200 and '<details class="fourcms-images-advanced">' in filtered and active,
+                "Applied advanced filters obscured the results or disappeared from the summary.")
+        links = {html.unescape(label): urlsplit(urljoin(route, html.unescape(href))) for href, label in
+                 re.findall(r'<a href="([^"]+)"\s+aria-label="([^"]+)"', active[1])}
+        tag_remove = links['Remove With tags']
+        params = parse_qs(tag_remove.query)
+        require('tag_status' not in params and params.get('cat_id') == ['1990']
+                and params.get('include_children') == ['1'] and params.get('image_keywords') == ['range']
+                and params.get('page') == ['1'] and params.get('limitnumber') == ['1'] and params.get('direction') == ['ASC']
+                and tag_remove.fragment == 'image-search-results',
+                "Removing a tag filter changed another filter, the ordering, the page size or the destination.")
+        category_remove = next(link for label, link in links.items() if label.endswith(' · Region'))
+        params = parse_qs(category_remove.query)
+        require('cat_id' not in params and 'include_children' not in params and params.get('tag_status') == ['with'],
+                "Removing the category left a hidden subcategory restriction or removed an unrelated filter.")
+        status, widened, _ = request(category_remove.path + '?' + category_remove.query)
+        require(status == 200 and 'name="include_children" value="1" checked' not in widened
+                and 'aria-label="Remove With tags"' in widened,
+                "The individual removal link did not open the remaining filters.")
     finally:
         query("UPDATE fixture_categories SET cat_parent_id=0 WHERE cat_id=1991;"
               "DELETE FROM fixture_categories WHERE cat_id=1990;")
@@ -5866,7 +5888,8 @@ def check_published_images(request, query, site):
             "An invalid image ID was hidden inside closed filters or the response target was missing.")
     status, empty, _ = request(route + "?action=findimages&image_name=NoMatchingImageFixture")
     require(status == 200 and empty.count('id="image-search-results"') == 1
-            and 'id="image-search-results" tabindex="-1"' in empty.partition('class="card card-body fourcms-images-empty"')[2],
+            and 'id="image-search-results" tabindex="-1"' in empty.partition('class="card card-body fourcms-images-empty"')[2]
+            and 'class="fourcms-images-active-filters"' in empty and 'NoMatchingImageFixture' in empty,
             "An empty image search did not expose a focusable result heading.")
 
     query_values = {"action": "findimages", "cat_id": "001992", "image_name": title, "image_description": "Water & sky",

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Applied ACP media filters · Chromium at 1200 pixels checks keyboard removal, the shortened filter set at the original editor return and recovery from zero matches. Firefox at 320 pixels in dark German with scripts disabled and 150% base font checks the same flow, intact targets and a long category label. PHP 8.4.28, 8.5.13 and 8.6.0 independently cover filter links, category dependencies, sort, page size and validation. Evidence under `.local/evidence/acp-image-filter-chips-*`.
+
 - Return from a download failure · Chromium at 1200 pixels and Firefox at 320 pixels verify the keyboard return to the media heading after file removal and to the original album card after the media entry is unpublished. They also verify keyboard focus in an empty Lightbox after a ZIP request. Firefox uses dark German with scripts disabled. PHP 8.4.28, 8.5.13 and 8.6.0 independently cover direct files, individual ZIPs, search and Lightbox return contexts, permissions and download counters. Evidence under `.local/evidence/download-origin-*`.
 
 - Unavailable media detail · Chromium at 1200 pixels and Firefox at 320 pixels verify the neighbour named `0`, a neighbour unpublished after rendering, focus on the unavailable heading and keyboard return to the original album card on page two. Firefox uses dark German with scripts disabled. PHP 8.4.28, 8.5.13 and 8.6.0 independently check generic 404 responses, protected metadata, the original album, search and Lightbox return, and expired search. PHP 8.5.13 also checks the ranking and home destinations, the cache-enabled gallery, and the public URL after an ACP visibility change. Evidence under `.local/evidence/detail-unavailable-*`.

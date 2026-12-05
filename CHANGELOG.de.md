@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Einzelne Medienfilter direkt an den ACP-Ergebnissen entfernen
+
+Die Bilderliste zeigt angewendete Filter bei den Ergebnissen, auch wenn die Suche keine Treffer hat. Jeder Filter lässt sich über einen direkten Link entfernen. Die übrigen Kriterien, Sortierung und Seitengröße bleiben erhalten. Wird die Kategorie entfernt, entfällt auch ihre Unterkategorien-Option. Die neue Ergebnisliste beginnt auf Seite eins. Erweiterte Felder öffnen bei Eingabefehlern automatisch. Zum Bearbeiten lassen sie sich mit den eingegebenen Werten wieder öffnen. Bilderlistenansicht und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Nach einem fehlgeschlagenen Download zur Auswahl zurückkehren
 
 Ist der Eintrag weiterhin sichtbar, führt die Download-Fehlerseite zurück zur fokussierten Medienüberschrift. Ist der Eintrag nicht mehr verfügbar, führt sie zum geprüften Einstieg, etwa zur ursprünglichen Albumseite oder zur noch gültigen Suche, aus der das Medium geöffnet wurde. Beim Fehler eines Leuchtkasten-ZIPs führt der Link zur Seitensteuerung oder zum leeren Leuchtkasten. Mediendetail und Download-Fehlerseite verwenden dieselbe Logik für den Rückweg. Galerie-Kontext und Download-Fehlerseite gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

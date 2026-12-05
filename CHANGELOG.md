@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Remove individual media filters from the ACP results
+
+The image list shows applied filters beside its results, including when a search has no matches. Each filter can be removed with a direct link while keeping the other criteria, sort and page size. Removing the category also clears its subcategory option. The wider result set starts on page one. Advanced fields open automatically when they contain validation errors and can be reopened to edit the submitted values. Update the image-list view and stylesheet together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep the original selection after a failed download
 
 A download error offers a focused return to the media title if the entry is still visible. If the entry is unavailable, the notice links to the validated source selection, such as the original album page or the search that supplied the result if it is still active. A Lightbox ZIP error links to the saved page controls or the empty collection. The media detail and download notices share the return logic. Apply the gallery context and download notice patches together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)

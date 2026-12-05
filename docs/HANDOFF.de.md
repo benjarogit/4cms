@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Angewendete Filter in der ACP-Bilderliste
+
+Die Bilderlistenansicht zeigt entfernbare Filter nach erfolgreicher Eingabeprüfung. Jeder Link baut die bestehende Suchadresse auf Seite eins mit den verbleibenden gültigen Kriterien auf. Mit der Kategorie entfällt die abhängige Unterkategorien-Option. Der native Fokus landet auf der Ergebnisüberschrift. Lange Beschriftungen können über zwei Zeilen laufen und bleiben im zugänglichen Namen vollständig. Die erweiterten Felder öffnen sich, wenn sie korrigiert werden müssen. Nachweise unter `.local/evidence/acp-image-filter-chips-*`.
+
 Rückweg nach einem Download-Fehler
 
 Die moderne Mediendetailseite und die Download-Fehlerseite nutzen dieselben geprüften Ziele. Ein sichtbarer Eintrag behält seine Detailadresse mit Sprungziel zur Überschrift. Ist der Eintrag nicht verfügbar, führt die Seite zum ursprünglichen sichtbaren Ergebnisbereich oder zur Galerie. Eine abgelaufene Suche führt zum Suchformular. Die Fehlermeldung für ein Leuchtkasten-ZIP erhält Seite und Seitengröße und verwendet das vorhandene Ziel für Steuerung oder Leerzustand. Die Download-Prüfungen entscheiden vor der Ausgabe der Meldung über Berechtigung und Auslieferung. Nachweise unter `.local/evidence/download-origin-*`.

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Applied filters in the ACP image list
+
+The image-list view renders removable filters only after successful validation. Each link rebuilds the existing search route on page one from the remaining normalized criteria. Category removal also removes the dependent subcategory flag. The result heading receives native focus. A long label can wrap to two lines and keeps its full text in the accessible name. The advanced disclosure opens when its fields need correction. Evidence under `.local/evidence/acp-image-filter-chips-*`.
+
 Return after a download failure
 
 The modern media detail and the download notice use the same validated browse destinations. A visible item keeps its detail route and the heading fragment. An unavailable item uses the original visible result context or the generic gallery fallback. An expired search points back to its form. The Lightbox ZIP notice retains page and size and uses the existing controls or empty-state target. The download checks still determine authorization and delivery before any notice is rendered. Evidence under `.local/evidence/download-origin-*`.
