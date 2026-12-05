@@ -1,6 +1,6 @@
 {
   "path": "search.php",
-  "after": "66f5f1107b7496da8d6d22cc0e0177a6d1e19a11e6e4d560e4c626f1b97b48c9",
+  "after": "6a1a5fc2837a8b1b28e32c92b0adb7686665d98ec60c0532ddc1d8f972f9f18f",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
@@ -1367,11 +1367,38 @@
         "length": 206,
         "text": "$searchTag = null;"
       }
+    ],
+    "66f5f1107b7496da8d6d22cc0e0177a6d1e19a11e6e4d560e4c626f1b97b48c9": [
+      {
+        "offset": 5826,
+        "length": 126,
+        "text": "$search_id['tag'] = $searchTag ?? '';"
+      },
+      {
+        "offset": 5126,
+        "length": 50,
+        "text": "'tag' => $searchTag,"
+      },
+      {
+        "offset": 2577,
+        "length": 231,
+        "text": "$searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);"
+      },
+      {
+        "offset": 1971,
+        "length": 407,
+        "text": "$searchTag = null;"
+      }
     ]
   },
   "finalStage": {
     "input": "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178",
     "edits": [
+      {
+        "offset": 21687,
+        "length": 0,
+        "text": "    'fourcms_gallery_search_filter_actions' => $show_result == 1 && empty($outcome['action'])\n      ? fourcmsPublicSearchFilterActions($form_values, (int) $perpage, $fourcmsSearchReference) : '',\n"
+      },
       {
         "offset": 5284,
         "length": 37,
@@ -1383,6 +1410,11 @@
         "text": "'tag' => $searchTag,\n    'tag_id' => $searchTagId,"
       },
       {
+        "offset": 3043,
+        "length": 0,
+        "text": "  if ($fourcmsBrowsePageSize === null && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {\n    $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_POST_VARS['search_form_size'] ?? null);\n  }\n"
+      },
+      {
         "offset": 2188,
         "length": 108,
         "text": "$tagToken = $HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag'];\n    $searchTagId = fourcmsPublicSearchTagIdFromToken($tagToken);\n    $searchTag = $searchTagId === null ? fourcmsPublicSearchTagFromToken($tagToken) : null;"
@@ -1390,7 +1422,7 @@
       {
         "offset": 1971,
         "length": 18,
-        "text": "$searchTag = null;\n$searchTagId = null;\nif (($_GET['action'] ?? '') === 'tagsuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-tag-suggestions.php';\n  fourcmsTagSuggestionsRespond(false, $_GET);\n}\nif ($fourcms_search && ($_GET['action'] ?? '') === 'imagesuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  fourcmsPublicSearchSuggestionsRespond($_GET['q'] ?? null);\n}"
+        "text": "$searchTag = null;\n$searchTagId = null;\nif (($_GET['action'] ?? '') === 'tagsuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-tag-suggestions.php';\n  fourcmsTagSuggestionsRespond(false, $_GET);\n}\nif ($fourcms_search && ($_GET['action'] ?? '') === 'imagesuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  fourcmsPublicSearchSuggestionsRespond($_GET['q'] ?? null);\n}\nif ($fourcms_search && array_key_exists('remove_search_filter', $HTTP_POST_VARS + $HTTP_GET_VARS)) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  fourcmsPublicSearchRemoveFilter($HTTP_POST_VARS);\n}"
       }
     ]
   }

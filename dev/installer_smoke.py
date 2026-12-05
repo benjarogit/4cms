@@ -737,7 +737,7 @@ def check_public_search(request, query):
         path = 'Coastal studies › Empty inlet › Outer bay'
         require(status == 200 and 'data-search-outcome="no-matches"' in nested
                 and f'<option value="1818" selected>{path}</option>' in nested
-                and f'<span class="fourcms-search-criteria">{path}</span>' in nested,
+                and f'<span>Album: {path}</span>' in nested,
                 "The empty nested album search lost its selected path.")
         status, reopened, _ = request("/search.php?show_result=1", jar=recovery_jar)
         require(status == 200 and 'data-search-outcome="no-matches"' in reopened
@@ -934,7 +934,8 @@ def check_public_search(request, query):
             "cat_id": "1811", "show_result": "1", "__csrf": token,
         }, jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' in scoped and "Harbour &amp; light" in scoped
-                and '“coastalquery shorequery” · Solo nombres de imágenes · Todas las palabras · Coastal studies' in scoped
+                and '“coastalquery shorequery” · Solo nombres de imágenes · Todas las palabras' in scoped
+                and '<span>Álbum: Coastal studies</span>' in scoped
                 and re.search(r'class="fourcms-search-reset" href="[^"]*search[.]php[?][^"]*l=spanish[^"]*">Nueva búsqueda', scoped)
                 and 'class="fourcms-search-pagination"' not in scoped,
                 "Search field and AND filters did not narrow the result set.")
@@ -1013,6 +1014,78 @@ def check_public_search(request, query):
               f" UPDATE fixture_settings SET setting_value='{int(original_cells)}' WHERE setting_name='image_cells';")
 
 
+def check_public_search_filter_removal(request, tagged_images):
+    route = "/search.php?l=deutsch"
+    jar = "/tmp/public-gallery-filter-removal.cookies"
+
+    def path(url):
+        parsed = urlsplit(url)
+        return "/" + parsed.path.removeprefix("./").lstrip("/") + ("?" + parsed.query if parsed.query else "")
+
+    def form(page, key):
+        node = re.search(r'<form class="fourcms-search-filter-actions"[^>]*>.*?</form>', page, re.S)
+        require(node and f'name="remove_search_filter" value="{key}"' in node[0],
+                f"The active {key} has no independent removal action.")
+        return {"remove_search_filter": key, **{
+            field: FormValue(field, node[0]).value
+            for field in ("__csrf", "from_search_ref", "filter_page_size")
+        }}
+
+    def remove(page, key, *, fragment="fourcms-search-options"):
+        post = form(page, key)
+        status, _, location = request(route, post, jar=jar, header="location")
+        params = parse_qs(urlsplit(location).query)
+        require(status == 303 and "page" not in params
+                and re.fullmatch(r"[a-f0-9]{24}", params.get("from_search_ref", [""])[0])
+                and params.get("from_search_ref") != [post["from_search_ref"]]
+                and urlsplit(location).fragment == fragment,
+                "The filter action lost page one, the new reference or the expected focus target.")
+        status, result, _ = request(path(location), jar=jar)
+        require(status == 200, "The filtered result did not load.")
+        return result
+
+    ki = "KI".encode().hex()
+    nested_route = route + "&show_result=1&cat_id=1818&search_tag=" + ki
+    status, empty, _ = request(nested_route + "&search_keywords=fixture-nonmatching-term&search_fields=image_name"
+                                             "&search_terms=all&search_user=fixtureadmin", jar=jar)
+    require(status == 200 and 'data-search-outcome="no-matches"' in empty and not tagged_images(empty),
+            "The combined filters need the empty result state.")
+    album_post = form(empty, "album")
+    require(request(route + "&remove_search_filter=album", jar=jar)[0] == 405
+            and request(route, {key: value for key, value in album_post.items() if key != "__csrf"}, jar=jar)[0] == 403,
+            "The filter action accepted a read request or a POST without a CSRF token.")
+    retained = remove(empty, "album")
+    require('name="remove_search_filter" value="album"' not in retained
+            and 'name="remove_search_filter" value="tag"' in retained
+            and 'value="fixture-nonmatching-term"' in retained and 'value="fixtureadmin"' in retained
+            and '<option value="image_name" selected>' in retained
+            and 'name="search_terms" value="all" checked' in retained,
+            "Removing the album changed other saved criteria.")
+    status, _, stale = request(route, album_post, jar=jar, header="location")
+    require(status == 303 and "search_expired=1" in stale,
+            "An old filter action could change the current search.")
+
+    status, combined, _ = request(route + "&show_result=1&cat_id=1811&search_tag=" + ki, jar=jar)
+    require(status == 200, "The combined album and tag could not be opened.")
+    first = resize_public_search(request, route, combined, jar, 1, "deutsch")
+    next_page = re.search(r'href="([^"]+)" rel="next"', first)
+    require(next_page, "The combined filter did not generate page two.")
+    status, second, _ = request(path(html.unescape(next_page[1])), jar=jar)
+    require(status == 200 and tagged_images(second) != tagged_images(first), "Page two contains the first media.")
+    without_tag = remove(second, "tag")
+    require(tagged_images(without_tag) == tagged_images(first)
+            and form(without_tag, "album")["filter_page_size"] == "1"
+            and FormValue("search_form_size", without_tag).value == "1"
+            and 'name="remove_search_filter" value="tag"' not in without_tag,
+            "Removing the tag changed the album, page size or page-one result.")
+
+    draft = remove(without_tag, "album", fragment="fourcms-search-keywords")
+    require(not tagged_images(draft) and 'class="fourcms-search-form"' in draft
+            and 'class="fourcms-search-filter-actions"' not in draft
+            and FormValue("search_form_size", draft).value == "1",
+            "The last filter should lead to the search form with its page size.")
+
+
 def check_public_tag_search(request, query):
     jar = "/tmp/public-gallery-tags.cookies"
     original_cells = int(query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';"))
@@ -1051,7 +1124,7 @@ def check_public_tag_search(request, query):
                 and downloads and downloads.start() < group.start(),
                 "The detail did not keep its tag summary compact after the standard media facts.")
         status, results, _ = request("/" + html.unescape(link[1]).removeprefix("./"), jar=jar)
-        require(status == 200 and tagged_images(results) == {1811, 1813} and 'Tag “KI”' in results,
+        require(status == 200 and tagged_images(results) == {1811, 1813} and 'Tag: KI' in results,
                 "The tag link lost exact matches or included a restricted image.")
         size = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', results, re.S)
         require(size, "The tag results did not offer normal pagination controls.")
@@ -1067,11 +1140,13 @@ def check_public_tag_search(request, query):
         back = re.search(r'class="fourcms-detail-search-return" href="([^"]+)"', another)
         require(status == 200 and back, "A detail from the tag results lost its return link.")
         status, returned, _ = request("/" + html.unescape(back[1]).removeprefix("./"), jar=jar)
-        require(status == 200 and 'Tag “KI”' in returned and tagged_images(returned) == tagged_images(second),
+        require(status == 200 and 'Tag: KI' in returned and tagged_images(returned) == tagged_images(second),
                 "The detail return lost the selected tag or page.")
+        check_public_search_filter_removal(request, tagged_images)
+
         for value in ("Licht und Schatten", "Größe", "A+B (100%)", "Form {Linie}", long_tag, "Tidal flats"):
             status, matches, _ = request("/search.php?search_tag=" + value.encode().hex(), jar=jar)
-            require(status == 200 and tagged_images(matches) == {1811} and f'Tag “{value}”' in html.unescape(matches),
+            require(status == 200 and tagged_images(matches) == {1811} and f'Tag: {value}' in html.unescape(matches),
                     f"Tag search produced a non-exact or inaccessible match for {value}.")
         form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', matches, re.S)
         require(form and FormValue("search_tag", form[0]).value == "Tidal flats".encode().hex()
@@ -1081,7 +1156,7 @@ def check_public_tag_search(request, query):
             "search_tag": FormValue("search_tag", form[0]).value, "cat_id": "1811", "show_result": "1",
             "__csrf": FormValue("__csrf", form[0]).value,
         }, jar=jar)
-        require(status == 200 and tagged_images(refined) == {1811} and 'Tag “Tidal flats”' in refined
+        require(status == 200 and tagged_images(refined) == {1811} and 'Tag: Tidal flats' in refined
                 and 'rel="next"' not in refined, "Refining the search cleared the selected tag.")
         status, broadened, _ = request("/search.php", {
             "cat_id": "1811", "show_result": "1", "search_keywords": "",
@@ -4061,7 +4136,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', scoped_search, re.S)
             require(status == 200 and form
                     and '<option value="1852" selected>Directly granted album</option>' in form[0]
-                    and '<span class="fourcms-search-criteria">Directly granted album</span>' in scoped_search
+                    and '<span>Album: Directly granted album</span>' in scoped_search
                     and 'Direct album fixture media' in scoped_search and 'Unlisted ancestor' not in scoped_search
                     and 'fourcms-card-album-parents' not in scoped_search,
                     "A direct gallery search grant lost its selected scope or showed a hidden ancestor.")

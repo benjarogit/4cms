@@ -305,7 +305,7 @@ function fourcmsPublicSearchOrder(array $values, string $tablePrefix = ''): stri
 {
     global $config;
 
-    return fourcmsPublicSearchIsNew($values) ? fourcmsGalleryNewestOrder($tablePrefix)
+    return ($values['newest_order'] ?? fourcmsPublicSearchIsNew($values)) ? fourcmsGalleryNewestOrder($tablePrefix)
         : $config['image_order'] . ' ' . $config['image_sort'] . ', ' . $tablePrefix . 'image_id ' . $config['image_sort'];
 }
 
@@ -376,6 +376,93 @@ function fourcmsPublicSearchExpiredLabel(string $language): string
 function fourcmsPublicSearchHasFilters(array $values): bool
 {
     return ($values['tag_id'] ?? $values['tag'] ?? null) !== null || $values['keywords'] !== '' || $values['user'] !== '' || $values['category'] || $values['new'];
+}
+
+function fourcmsPublicSearchRemoveFilter(array $input): never
+{
+    global $site_sess;
+
+    header('Cache-Control: no-store');
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        header('Allow: POST');
+        http_response_code(405);
+        exit;
+    }
+    csrf_check();
+    $form = json_decode((string) $site_sess->get_session_var('fourcms_search_form'), true);
+    $payload = $site_sess->get_session_var('search_id');
+    $criteria = $payload ? unserialize($payload, ['allowed_classes' => false]) : [];
+    $size = fourcmsGalleryPageSize($input['filter_page_size'] ?? null);
+    $filter = $input['remove_search_filter'] ?? null;
+    $active = match ($filter) {
+        'album' => !empty($criteria['search_cat']),
+        'tag' => isset($criteria['tag_id']) || isset($criteria['tag']),
+        default => false,
+    };
+    if (!fourcmsPublicSearchReferenceMatches($input['from_search_ref'] ?? null)
+        || !is_array($form) || !is_array($criteria) || $size === null || !$active) {
+        http_response_code(303);
+        redirect('search.php?search_expired=1#fourcms-search-keywords');
+    }
+
+    // Keep the resolved word and author matches and the original sort mode.
+    $form['newest_order'] ??= fourcmsPublicSearchIsNew($form);
+    if ($filter === 'album') {
+        unset($criteria['search_cat']);
+        $form['category'] = 0;
+    } else {
+        unset($criteria['tag'], $criteria['tag_id']);
+        $form['tag'] = $form['tag_id'] = null;
+    }
+    $browse = fourcmsPublicSearchHasFilters($form) || ($form['profile_author'] ?? null) !== null;
+    $form['refinement_page_size'] = $size;
+
+    $reference = bin2hex(random_bytes(12));
+    $site_sess->set_session_var('search_id', serialize($criteria));
+    $site_sess->set_session_var('fourcms_search_form', json_encode($form, JSON_INVALID_UTF8_SUBSTITUTE));
+    $site_sess->set_session_var('fourcms_search_reference', $reference);
+    $site_sess->set_session_var('fourcms_search_page', 1);
+    http_response_code(303);
+    redirect($browse
+        ? 'search.php?show_result=1' . fourcmsPublicSearchListQuery($size, $reference) . '#fourcms-search-options'
+        : 'search.php?edit_search=1&from_search_ref=' . $reference . '#fourcms-search-keywords');
+}
+
+function fourcmsPublicSearchFilterActions(array $values, int $size, string $reference): string
+{
+    global $config, $site_sess;
+
+    [$label, $albumLabel, $tagLabel, $unavailable, $remove] = match ($config['language_dir']) {
+        'deutsch' => ['Aktive Filter', 'Album', 'Tag', 'nicht verfügbar', '%s entfernen'],
+        'spanish' => ['Filtros activos', 'Álbum', 'Etiqueta', 'no disponible', 'Quitar %s'],
+        default => ['Active filters', 'Album', 'Tag', 'unavailable', 'Remove %s'],
+    };
+    $items = [];
+    if (!empty($values['category'])) {
+        [$album] = fourcmsPublicSearchAlbumScope((int) $values['category']);
+        $items['album'] = $albumLabel . ': ' . ($album !== '' ? $album : $unavailable);
+    }
+    if (($values['tag_id'] ?? $values['tag'] ?? null) !== null) {
+        $items['tag'] = $tagLabel . ': ' . (fourcmsPublicSearchTagLabel($values) ?? $unavailable);
+    }
+    if ($items === []) {
+        return '';
+    }
+
+    $action = fourcmsPublicSearchEscape($site_sess->url(ROOT_PATH . 'search.php', '&'));
+    $html = '<form class="fourcms-search-filter-actions" method="post" action="' . $action
+        . '" aria-label="' . fourcmsPublicSearchEscape($label) . '">'
+        . '<input type="hidden" name="from_search_ref" value="' . fourcmsPublicSearchEscape($reference) . '">'
+        . '<input type="hidden" name="filter_page_size" value="' . $size . '">';
+    if (empty($GLOBALS['csrf_protection_enable']) || empty($GLOBALS['csrf_protection_frontend'])) {
+        $html .= csrf_form_input();
+    }
+    foreach ($items as $type => $name) {
+        $html .= '<button type="submit" name="remove_search_filter" value="' . $type . '" aria-label="'
+            . fourcmsPublicSearchEscape(sprintf($remove, $name)) . '"><span>' . fourcmsPublicSearchEscape($name)
+            . '</span><span class="fourcms-search-filter-dismiss" aria-hidden="true">×</span></button>';
+    }
+    return $html . '</form>';
 }
 
 function fourcmsPublicSearchOutcome(array $values, ?array $profile): array
@@ -451,7 +538,7 @@ function fourcmsPublicSearchAlbumScope(int $category): array
 
 function fourcmsPublicSearchForm(array $values, array $fields): array
 {
-    global $config, $lang, $site_sess;
+    global $config, $lang, $site_sess, $show_result, $perpage;
 
     $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     [$newSearch, $allWords, $anyWord, $operators] = fourcmsPublicSearchRefinementLabels($config['language_dir']);
@@ -488,6 +575,8 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
 
     $form = [
         'search_keywords' => $escape($values['keywords']),
+        'fourcms_gallery_search_refinement_page_size' => isset($values['refinement_page_size'])
+            ? (int) ($show_result == 1 ? $perpage : $values['refinement_page_size']) : 0,
         'fourcms_gallery_search_tag_token' => $tag === null ? '' : ($tagId === null ? bin2hex($tag) : 'id-' . $tagId),
         'fourcms_gallery_search_keep_tag' => $tag === null ? '' : fourcmsPublicSearchEscape(sprintf($keepTag, $tag)),
         'search_user' => $escape($values['user']),
@@ -537,10 +626,6 @@ function fourcmsPublicSearchCriteria(array $values): string
     global $config, $lang, $search_match_fields;
 
     $items = [];
-    $tag = fourcmsPublicSearchTagLabel($values);
-    if ($tag !== null) {
-        $items[] = ($config['language_dir'] === 'spanish' ? 'Etiqueta' : 'Tag') . ' “' . $tag . '”';
-    }
     if ($values['keywords'] !== '') {
         $items[] = '“' . $values['keywords'] . '”';
         $fields = fourcmsPublicSearchFieldLabels($search_match_fields ?? []);
@@ -556,10 +641,6 @@ function fourcmsPublicSearchCriteria(array $values): string
     }
     if ($values['user'] !== '') {
         $items[] = '@' . $values['user'];
-    }
-    [$albumName] = fourcmsPublicSearchAlbumScope((int) $values['category']);
-    if ($albumName !== '') {
-        $items[] = $albumName;
     }
     if ($values['new']) {
         $items[] = $lang['new_images_only'];

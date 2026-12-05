@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Album und Tag direkt an den Suchtreffern entfernen
+
+Aktive Album- und Tag-Filter haben je eine eigene Aktion unter der Trefferzahl. Die Aktionen stehen auch bei null Treffern bereit. Beim Entfernen bleiben die übrigen Kriterien, Sortierung, Ansicht und Seitengröße erhalten. Die Treffer öffnen wieder auf Seite eins. Entfällt das letzte Suchkriterium, öffnet sich das Suchformular mit Fokus im Eingabefeld. Die Aktionen funktionieren auch ohne JavaScript. Das Update ersetzt Galeriedateien und die Suchroute. Eine Datenbankmigration ist dafür nicht nötig. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Direkte Bildvorschläge in der Galerie-Kopfzeile anzeigen
 
 Die Galeriesuche öffnet sich direkt an der Kopfzeile. Wer den Anfang eines Titels eingibt, sieht bis zu fünf direkte Links mit Album und, falls vorhanden, lokaler Vorschau. Die bisherigen Albumvorschläge und die erweiterte Suche sind verfügbar. Enter im Suchfeld öffnet die vollständige Trefferliste. Pfeiltasten wechseln zwischen Vorschlägen. Escape schließt das Feld und setzt den Fokus zurück auf die Lupe. Inaktive Medien und Bilder aus Alben ohne Zugriffsrecht erscheinen nicht in den Vorschlägen. Das Update ersetzt Galeriedateien und die Suchroute. Eine Datenbankmigration ist dafür nicht nötig. [Projektstatus](docs/PROJECT-STATUS.de.md)

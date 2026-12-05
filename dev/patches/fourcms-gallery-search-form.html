@@ -1,5 +1,8 @@
 <form class="fourcms-search-form" method="post" action="{url_search}#fourcms-search-options">
   <input type="hidden" name="show_result" value="1">
+  {if fourcms_gallery_search_refinement_page_size}
+  <input type="hidden" name="search_form_size" value="{fourcms_gallery_search_refinement_page_size}">
+  {endif fourcms_gallery_search_refinement_page_size}
   {if fourcms_gallery_search_profile_active}
   <input type="hidden" name="profile_author" value="{fourcms_gallery_search_profile_author}">
   {endif fourcms_gallery_search_profile_active}

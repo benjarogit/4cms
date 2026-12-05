@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Remove individual album and tag filters from search results
+
+Album and tag filters now have individual remove buttons beside the result count, including on empty searches. Removing a filter retains the other criteria, sort mode, result layout and page size, and opens page one. Removing the last search criterion opens the focused search form. The controls work without JavaScript. Updating replaces the gallery assets and the search route and needs no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Show direct image suggestions in the gallery header
 
 The gallery search opens next to its header control. Typing the start of a title shows up to five direct links with the album and a local thumbnail when present. The existing album suggestions and extended search remain available. Enter in the search field submits the full gallery search. Arrow keys move between suggestions and Escape closes the panel and returns focus. Inactive media and pictures outside the viewer's allowed albums are excluded before suggestions are returned. The update replaces gallery assets and the search route and needs no database migration. [Project status](docs/PROJECT-STATUS.md)

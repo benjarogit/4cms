@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Filter an Suchtreffern entfernen
+
+Das Formular der aktiven Filter sendet einen geschützten POST mit der Referenz der angezeigten Suche. Der Server entfernt das gewählte Kriterium aus gespeicherter Abfrage und Formularwerten, erzeugt eine neue Referenz und führt zur Überschrift auf Seite eins. Beim letzten Kriterium öffnet sich das Suchfeld. Die anschließende Verfeinerung übernimmt die Seitengröße der aktuellen Treffer. Veraltete Aktionen führen zum Suchformular. Erweitertes Formular und Profilbereich bleiben verfügbar. Nachweise unter `.local/evidence/search-remove-filters-*`. [Prüfung](PROJECT-STATUS.de.md)
+
 Suchfeld in der Galerie-Kopfzeile
 
 Das reguläre Formular bleibt in einem nativen Klappbereich. Der Browser fragt Titelvorschläge mit kurzer Verzögerung ab, verwirft veraltete Antworten und hält die vollständige Suche bei Fehlern verfügbar. Die Suchroute verwendet ihre bestehende Sitzung. Sie prüft beide Sichtbarkeitsregeln für Alben und Bilder anhand der erlaubten Kategorien. Medien müssen aktiv sein. Die Vorschau stammt aus dem Thumbnail-Ordner der Kategorie. Änderungen an den Ergebnisfiltern vorab mit dem Eigentümer anhand des Ablaufs mit Album und Tag besprechen. Nachweise liegen unter `.local/evidence/header-image-search-*`. [Prüfung](PROJECT-STATUS.de.md)

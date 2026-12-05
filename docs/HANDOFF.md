@@ -8,6 +8,10 @@ Copy a gallery link from a category row
 
 The category row menu now has a gallery-link copy action. Only a successful clipboard write triggers the three-second status. The copy address includes just the category and available language, with a manual fallback on clipboard failure. Review the pilot with the owner before reusing the status design for other actions. The live evidence, three fixture runtimes and revision are under `.local/evidence/category-gallery-copy-*`. [Verification](PROJECT-STATUS.md)
 
+Removing search filters from results
+
+The active-filter form sends a protected POST bound to the displayed search reference. The server removes the chosen key from the saved criteria and form values, issues a new reference and redirects to page one at the result heading. When the last criterion is removed the redirect opens the search field. The next refinement keeps the page size from the current results. Stale controls return to the search form. The full edit form and profile scope remain available. Evidence under `.local/evidence/search-remove-filters-*`. [Verification](PROJECT-STATUS.md)
+
 Gallery header search
 
 The regular form remains in a native disclosure. The browser requests title-prefix suggestions after a short debounce, discards outdated responses and keeps the full search available during errors. The search route uses its existing session and an explicit allowlist for both album and image visibility. Media must be active. Thumbnail links use files in the category thumbnail directory. Before accepting changes to the result filters, review the album and tag recovery scenario with the owner. Evidence is under `.local/evidence/header-image-search-*`. [Verification](PROJECT-STATUS.md)
