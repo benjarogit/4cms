@@ -92,6 +92,16 @@
     scroll-margin-block-start: 1rem;
 }
 
+#fourcms-subalbum-return {
+    scroll-margin-block-start: 1rem;
+    border-radius: .375rem;
+}
+
+#fourcms-subalbum-return:target {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: 3px;
+}
+
 .fourcms-category-views,
 .fourcms-category-views dd {
     margin: 0;

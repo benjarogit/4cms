@@ -80,7 +80,7 @@ function fourcmsGalleryTrail(string $current, array $parents = []): string
         . '</span></li></ol></nav>';
 }
 
-function fourcmsGalleryTrailAlbums(int $id, int $page = 1, ?int $pageSize = null): array
+function fourcmsGalleryTrailAlbums(int $id, int $page = 1, ?int $pageSize = null, ?int $returnChild = null): array
 {
     global $cat_cache, $site_sess;
 
@@ -91,7 +91,10 @@ function fourcmsGalleryTrailAlbums(int $id, int $page = 1, ?int $pageSize = null
         }
         $album = $cat_cache[$id];
         $path = ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id;
-        if ($albums === []) {
+        if ($returnChild !== null) {
+            $path .= '&return_album=' . $returnChild . '#fourcms-subalbum-return';
+            $returnChild = $id;
+        } elseif ($albums === []) {
             if ($page > 1) {
                 $path .= '&' . URL_PAGE . '=' . $page;
             }
@@ -833,14 +836,14 @@ function fourcmsGalleryCollectionCards(mysqli_result $result, string $mode, stri
 
 function fourcmsGalleryCategoryLabels(string $language): array
 {
-    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary', 'sections', 'empty_parent', 'return_missing'];
+    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary', 'sections', 'empty_parent', 'return_missing', 'child_return_missing'];
     $labels = match ($language) {
         'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s',
-            'In diesem Album', 'Dieses Album enthält Unteralben. Öffne eines davon, um seine Inhalte anzusehen.', 'Dieses Bild steht nicht mehr auf dieser Albumseite.'],
+            'In diesem Album', 'Dieses Album enthält Unteralben. Öffne eines davon, um seine Inhalte anzusehen.', 'Dieses Bild steht nicht mehr auf dieser Albumseite.', 'Dieses Unteralbum ist hier nicht mehr verfügbar.'],
         'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s',
-            'En este álbum', 'Este álbum contiene subálbumes. Abre uno para ver su contenido.', 'Esta imagen ya no está en esta página del álbum.'],
+            'En este álbum', 'Este álbum contiene subálbumes. Abre uno para ver su contenido.', 'Esta imagen ya no está en esta página del álbum.', 'Este subálbum ya no está disponible aquí.'],
         default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s',
-            'In this album', 'This album contains subalbums. Open one to browse its contents.', 'This image is no longer on this album page.'],
+            'In this album', 'This album contains subalbums. Open one to browse its contents.', 'This image is no longer on this album page.', 'This subalbum is no longer available here.'],
     };
     return array_combine($keys, $labels);
 }

@@ -304,6 +304,29 @@ def check_public_breadcrumbs(request, query):
             if "page=2" in route:
                 require(parse_qs(urlsplit(links[-1][1]).query).get("page") == ["2"],
                         "The album breadcrumb lost the originating page.")
+        leaf = request("/categories.php?cat_id=1818&l=english", jar=jar)[1]
+        album_links = dict(gallery_trail(leaf)[0])
+        target_id = "fourcms-subalbum-return"
+        for parent, parent_id, child, child_id in [
+            ("Coastal studies", "1811", "Empty inlet", "1814"),
+            ("Empty inlet", "1814", "Outer bay", "1818"),
+        ]:
+            target = urlsplit(album_links[parent])
+            params = parse_qs(target.query)
+            require(params.get("cat_id") == [parent_id] and params.get("return_album") == [child_id]
+                    and target.fragment == target_id, f"The return link did not target {child} in {parent}.")
+            status, body, _ = request(urljoin("/", target.path) + "?" + target.query, jar=jar)
+            marker = f'id="{target_id}" tabindex="-1" aria-label="{child}"'
+            require(status == 200 and body.count(f'id="{target_id}"') == 1 and marker in body,
+                    f"The return marker was missing or duplicated for {child}.")
+        for invalid_child in ["1815", "1818", "999999"]:
+            status, body, _ = request(f"/categories.php?cat_id=1811&return_album={invalid_child}", jar=jar)
+            require(status == 200 and f'id="{target_id}" tabindex="-1"' in body
+                    and "This subalbum is no longer available here." in body and "Hidden inlet" not in body,
+                    "An inaccessible or unrelated album lacked generic return feedback.")
+        for suffix in ["", "&return_album%5B%5D=1814"]:
+            body = request("/categories.php?cat_id=1811" + suffix, jar=jar)[1]
+            require(f'id="{target_id}"' not in body, "A normal album visit unexpectedly used the return marker.")
     finally:
         query("UPDATE fixture_settings SET setting_value=UNHEX('" + separator + "') WHERE setting_name='category_separator';")
 

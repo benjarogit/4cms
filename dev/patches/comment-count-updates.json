@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "53679e2c6210d3b2f747ed22fcda3e4edf033523ee07aee5cd0bf17e048c9500",
+  "after": "592dc73478bcc78f54e6c84109c50a4d654804bbb1250b175238384be08bc455",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -36,7 +36,7 @@
       {
         "offset": 43970,
         "length": 50,
-        "text": "    $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n"
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }\n"
       },
       {
         "offset": 43536,
@@ -47,6 +47,11 @@
         "offset": 43180,
         "length": 0,
         "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n"
+      },
+      {
+        "offset": 42522,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 41846,
@@ -308,7 +313,7 @@
       {
         "offset": 43775,
         "length": 50,
-        "text": "    $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n"
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }\n"
       },
       {
         "offset": 43341,
@@ -319,6 +324,11 @@
         "offset": 42985,
         "length": 0,
         "text": "  $fourcmsFlowbiteCategories = $config['template_dir'] === 'default_960px';\n"
+      },
+      {
+        "offset": 42327,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 41651,
@@ -548,9 +558,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 44457,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 43928,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 42802,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 42126,
@@ -730,9 +750,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 45963,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 45434,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 44308,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 43632,
@@ -902,9 +932,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 46562,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 46033,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 44907,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 44231,
@@ -1059,9 +1099,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 46562,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 46033,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 44907,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 44231,
@@ -1216,9 +1266,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 47474,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 46945,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 45819,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 45143,
@@ -1383,9 +1443,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 47748,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 47219,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 46093,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 45417,
@@ -1545,9 +1615,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 48094,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 47565,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 46439,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 45763,
@@ -1707,9 +1787,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 48119,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 47590,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 46464,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 45788,
@@ -1844,9 +1934,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 48485,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 47956,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 46830,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 46154,
@@ -1991,9 +2091,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 49531,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 49002,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 47876,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 47200,
@@ -2088,9 +2198,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 49641,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 49112,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 47986,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 47310,
@@ -2170,9 +2290,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 49861,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 49332,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 48206,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 47530,
@@ -2252,9 +2382,19 @@
         "text": "    $canViewMedia = !$fourcmsFlowbiteCategories || check_permission('auth_viewimage', $category_id);\n    $is_new = $canViewMedia && !empty($new_image_cache[$category_id]);\n    $num_images = $canViewMedia ? ($cat_cache[$category_id]['num_images'] ?? 0) : 0;\n"
       },
       {
+        "offset": 50271,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 49742,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 48616,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 47940,
@@ -2309,9 +2449,19 @@
     ],
     "1d93a836597c98c21000ac47382c74bc58b66c3043c17695ff562699607f60d3": [
       {
+        "offset": 50495,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 49966,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 48840,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 32534,
@@ -2361,9 +2511,19 @@
     ],
     "cf7a78a6f9cdfe0c498da9deb5d12fc876848742691fdbaea14802ebd86a0673": [
       {
+        "offset": 51424,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 50895,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 49769,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 33463,
@@ -2398,9 +2558,19 @@
     ],
     "7539c52fe143f6c8e13e5b1e6d97f4f8f7aaed1e8c3e44e5fb6b9b9cd56d49f1": [
       {
+        "offset": 51458,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 50929,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 49803,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 33497,
@@ -2435,9 +2605,19 @@
     ],
     "b12d67514ca15625a23cc0cf33f3f2db3d928a5a749af6a557c960342bd223e1": [
       {
+        "offset": 51472,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 50943,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 49817,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 33511,
@@ -2467,9 +2647,19 @@
     ],
     "b744a363e6c392e88f543188d775485a2fbd7702b9b347486a5e3a69242f3f25": [
       {
+        "offset": 51511,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 50982,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 49856,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 33550,
@@ -2489,9 +2679,19 @@
     ],
     "0811e6e32b8f286b96a11addd04fc73ae57d627691eb03339b9039d5e8600c09": [
       {
+        "offset": 51872,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
         "offset": 51343,
         "length": 0,
         "text": "    $site_template->register_vars('fourcms_gallery_category_children_total', $total);\n"
+      },
+      {
+        "offset": 50217,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
         "offset": 11060,
@@ -2506,6 +2706,16 @@
     ],
     "bc366082abc4cd8abd681363c3111bad09553aa625fcc923f2879297dbd5d3b4": [
       {
+        "offset": 51958,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
+        "offset": 50217,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
+      },
+      {
         "offset": 11060,
         "length": 80,
         "text": "$max = max(fourcmsGalleryDefaultPageSize($config),"
@@ -2514,6 +2724,18 @@
         "offset": 10985,
         "length": 53,
         "text": "function fourcmsGalleryDefaultPageSize(array $settings): int {\n  return max(1, (int) ceil($settings['default_image_rows'] * $settings['image_cells']));\n}\n\nfunction fourcmsGalleryPageSizeChoices(array $settings, ?int $active = null): array {\n  $sizes = [];\n  for ($i = 1; $i <= $settings['custom_row_steps']; $i++) {\n    $sizes[] = $settings['image_cells'] * $i;\n  }\n  if ($active !== null && $sizes !== []) {\n    $sizes = array_unique([...$sizes, fourcmsGalleryDefaultPageSize($settings), $active]);\n    sort($sizes, SORT_NUMERIC);\n  }\n  return $sizes;\n}\n\nfunction fourcmsGalleryPageSize(mixed $value): ?int {"
+      }
+    ],
+    "53679e2c6210d3b2f747ed22fcda3e4edf033523ee07aee5cd0bf17e048c9500": [
+      {
+        "offset": 52484,
+        "length": 87,
+        "text": "    if ($fourcmsFlowbiteCategories && (int)$category_id === $returnChild) {\n      $label = strtr(format_text($cat_cache[$category_id]['cat_name'], 2), ['{' => '&#123;', '}' => '&#125;']);\n      $categories .= '<li id=\"fourcms-subalbum-return\" tabindex=\"-1\" aria-label=\"' . $label . '\">';\n    } else {\n      $categories .= $fourcmsFlowbiteCategories ? '<li>' : \"<tr>\\n<td valign=\\\"top\\\">\\n\";\n    }"
+      },
+      {
+        "offset": 50743,
+        "length": 38,
+        "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       }
     ]
   }

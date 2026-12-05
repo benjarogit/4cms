@@ -1,6 +1,6 @@
 {
   "path": "categories.php",
-  "after": "f4a216a3eae496b1a48747ba01258cbf2ee27c149f116cecbcfa809293d80239",
+  "after": "068d97006fa3a345e426da97d0030fd3bc1485ea34b06f8cd5771ab32513b981",
   "inputs": {
     "82b74120e3cc3ac38eb5bc2bcfb001d0fa1b5651492a7f67a9f981d5e0723e54": [
       {
@@ -11,7 +11,7 @@
       {
         "offset": 7410,
         "length": 211,
-        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int) $cat_id);\n  array_pop($parents);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
+        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
       },
       {
         "offset": 7221,
@@ -61,7 +61,7 @@
       {
         "offset": 3495,
         "length": 0,
-        "text": "$categoryCards = get_categories($cat_id);\n"
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);\n"
       },
       {
         "offset": 2700,
@@ -81,12 +81,12 @@
       {
         "offset": 2261,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [1] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
       },
       {
         "offset": 1985,
         "length": 0,
-        "text": "$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null;\n\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n\n"
+        "text": "$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;\n\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n\n"
       },
       {
         "offset": 1783,
@@ -103,7 +103,7 @@
       {
         "offset": 7426,
         "length": 211,
-        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int) $cat_id);\n  array_pop($parents);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
+        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
       },
       {
         "offset": 7237,
@@ -153,7 +153,7 @@
       {
         "offset": 3511,
         "length": 0,
-        "text": "$categoryCards = get_categories($cat_id);\n"
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);\n"
       },
       {
         "offset": 2417,
@@ -168,12 +168,12 @@
       {
         "offset": 2261,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [1] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
       },
       {
         "offset": 1984,
         "length": 0,
-        "text": "\n$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null;\n\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n"
+        "text": "\n$fourcms_category = $config['template_dir'] === 'default_960px';\n$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;\n\nif ($fourcms_category && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $visibleCount = $can_list_category_images ? (int)($cat_cache[$cat_id]['num_images'] ?? 0) : 0;\n  $lastPage = max(1, (int)ceil($visibleCount / $perpage));\n  $return = fourcmsGalleryAlbumPagePath((int)$cat_id, min($page, $lastPage)) . '&from_album_size=' . $perpage;\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($visibleCount ? '#fourcms-category-options' : ''));\n}\n"
       },
       {
         "offset": 1783,
@@ -190,7 +190,7 @@
       {
         "offset": 8409,
         "length": 211,
-        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int) $cat_id);\n  array_pop($parents);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
+        "text": "if ($fourcms_category) {\n  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);\n  $site_template->register_vars('fourcms_gallery_trail', fourcmsGalleryTrail($cat_cache[$cat_id]['cat_name'], $parents));\n  $clickstream = '';\n} else {\n  $clickstream = \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'].get_category_path($cat_id).\"</span>\";\n}"
       },
       {
         "offset": 8220,
@@ -220,7 +220,7 @@
       {
         "offset": 3672,
         "length": 0,
-        "text": "$categoryCards = get_categories($cat_id);\n"
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);\n"
       },
       {
         "offset": 2578,
@@ -235,7 +235,7 @@
       {
         "offset": 2422,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [1] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
       },
       {
         "offset": 2145,
@@ -245,7 +245,7 @@
       {
         "offset": 2050,
         "length": 94,
-        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null;"
+        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;"
       },
       {
         "offset": 1783,
@@ -258,6 +258,11 @@
         "offset": 9364,
         "length": 53,
         "text": "if ($cacheAlbumPage) {\n  // Reset session mode"
+      },
+      {
+        "offset": 8530,
+        "length": 77,
+        "text": "  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);"
       },
       {
         "offset": 8316,
@@ -292,7 +297,7 @@
       {
         "offset": 3672,
         "length": 0,
-        "text": "$categoryCards = get_categories($cat_id);\n"
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);\n"
       },
       {
         "offset": 2578,
@@ -307,7 +312,7 @@
       {
         "offset": 2422,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [1] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
       },
       {
         "offset": 2145,
@@ -317,7 +322,7 @@
       {
         "offset": 2050,
         "length": 94,
-        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null;"
+        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;"
       },
       {
         "offset": 1783,
@@ -330,6 +335,11 @@
         "offset": 9748,
         "length": 53,
         "text": "if ($cacheAlbumPage) {\n  // Reset session mode"
+      },
+      {
+        "offset": 8914,
+        "length": 77,
+        "text": "  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);"
       },
       {
         "offset": 8700,
@@ -359,7 +369,7 @@
       {
         "offset": 3819,
         "length": 0,
-        "text": "$categoryCards = get_categories($cat_id);\n"
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);\n"
       },
       {
         "offset": 2725,
@@ -374,7 +384,7 @@
       {
         "offset": 2569,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [1] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
       },
       {
         "offset": 2292,
@@ -384,7 +394,7 @@
       {
         "offset": 2197,
         "length": 94,
-        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null;"
+        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;"
       }
     ],
     "a4bbd8be168b461a187d75431e06ce7eb12c49a74fdbadd6f4b8a57dd3e3ffcf": [
@@ -392,6 +402,11 @@
         "offset": 10254,
         "length": 53,
         "text": "if ($cacheAlbumPage) {\n  // Reset session mode"
+      },
+      {
+        "offset": 9420,
+        "length": 77,
+        "text": "  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);"
       },
       {
         "offset": 9206,
@@ -421,7 +436,7 @@
       {
         "offset": 4325,
         "length": 0,
-        "text": "$categoryCards = get_categories($cat_id);\n"
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);\n"
       },
       {
         "offset": 3231,
@@ -436,12 +451,12 @@
       {
         "offset": 3075,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [1] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
       },
       {
         "offset": 2197,
         "length": 94,
-        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null;"
+        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;"
       }
     ],
     "c3ec5e55f2bf5481e26d9c99a30674b7d18feec7ef5de4c9eaf07047131bcaf1": [
@@ -449,6 +464,11 @@
         "offset": 10524,
         "length": 53,
         "text": "if ($cacheAlbumPage) {\n  // Reset session mode"
+      },
+      {
+        "offset": 9690,
+        "length": 77,
+        "text": "  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);"
       },
       {
         "offset": 7954,
@@ -461,6 +481,11 @@
         "text": "  $self_url"
       },
       {
+        "offset": 4325,
+        "length": 41,
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);"
+      },
+      {
         "offset": 3231,
         "length": 49,
         "text": "if ($cacheAlbumPage) {\n  $old_session_mode"
@@ -473,12 +498,34 @@
       {
         "offset": 3075,
         "length": 31,
-        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [1] : [])\n  )"
+        "text": "    $config['language_dir'],\n    ...($fourcms_category ? [2] : [])\n  )"
       },
       {
         "offset": 2197,
         "length": 94,
-        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null;"
+        "text": "$can_list_category_images = !$fourcms_category || check_permission('auth_viewimage', $cat_id);\n$albumReturnImage = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_album_return_missing', $albumReturnImage === null\n    ? '' : fourcmsGalleryCategoryLabels($config['language_dir'])['return_missing']);\n}\n$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;"
+      }
+    ],
+    "f4a216a3eae496b1a48747ba01258cbf2ee27c149f116cecbcfa809293d80239": [
+      {
+        "offset": 9908,
+        "length": 77,
+        "text": "  $parents = fourcmsGalleryTrailAlbums((int)$cat_cache[$cat_id]['cat_parent_id'], returnChild: (int)$cat_id);"
+      },
+      {
+        "offset": 4734,
+        "length": 41,
+        "text": "$categoryCards = get_categories($cat_id, $childTarget);"
+      },
+      {
+        "offset": 3492,
+        "length": 33,
+        "text": "...($fourcms_category ? [2] : [])"
+      },
+      {
+        "offset": 2604,
+        "length": 71,
+        "text": "$returnChild = $fourcms_category ? fourcmsGalleryMediaId($_GET['return_album'] ?? null) : null;\n$childTarget = $returnChild !== null\n  && (int)($cat_cache[$returnChild]['cat_parent_id'] ?? 0) === (int)$cat_id\n  && check_permission('auth_viewcat', $returnChild) ? $returnChild : null;\nif ($fourcms_category) {\n  $site_template->register_vars('fourcms_gallery_subalbum_return_missing', $returnChild !== null && $childTarget === null\n    ? fourcmsGalleryCategoryLabels($config['language_dir'])['child_return_missing'] : '');\n}\n$cacheAlbumPage = $cache_page_categories && $albumReturnImage === null && $returnChild === null;"
       }
     ]
   }

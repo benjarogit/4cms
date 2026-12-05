@@ -110,6 +110,10 @@ The public AnkerGames home distinguishes featured genres from the full list and 
 
 The live AnkerGames Subnautica collection places its item count on the catalogue heading. PortWatch's Watchlist can be reached from its section navigation and names the number of entries at the disclosure. 4cms combines the two patterns for albums with both direct subalbums and media. Each shortcut lands at a focusable section. A collection containing only subalbums explains where its content is, while an empty leaf and restricted media retain their respective notices. Equivalent restricted and empty collection states in the references remain unverified. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [PortWatch Watchlist](https://portwatch-vi.xyz/#watchlist)
 
+**Nested albums · return through an ancestor**
+
+The live AnkerGames Subnautica collection shows each level of its collection breadcrumb before the entries. PortWatch's section navigation opens named positions within its long page. 4cms combines the hierarchy with a native focus target on the relevant subalbum card in each ancestor. A guest receives a generic message if that card is no longer available. Equivalent stale or restricted branches in the references remain unverified. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [PortWatch Watchlist](https://portwatch-vi.xyz/#watchlist)
+
 **Gallery home · keyboard selection and opening the featured item**
 
 The supplied AnkerGames home screenshot puts indicators and arrows below the featured artwork. The 4cms control strip keeps that location. The W3C carousel pattern informs the linked direct selector and preview panels. Keyboard users can move through the selectors with arrows and proceed directly to the chosen media link. The existing ACP category permissions govern both the starting preview and the enhanced selection. The open AnkerGames tab and live PortWatch view were unavailable for direct interaction. [AnkerGames home](https://ankergames.net/) · [PortWatch project](https://github.com/4lwayz/portwatch-vi) · [W3C carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)

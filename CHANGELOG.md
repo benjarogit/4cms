@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the branch you came from
+
+An album breadcrumb now opens the matching subalbum card in the chosen ancestor, including several levels up. Keyboard focus lands on the card. If the branch has moved or is unavailable, the parent shows a generic message at the return point. This keeps the surrounding album available for browsing. Update the category route, shared category renderer, gallery context, category template, gallery header and stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep the category tree open where you were working
 
 Expand all and Collapse all now update the ACP category tree in place. The tab remembers which branches you open, including after a visit to the editor. Returning to a particular category also opens its ancestors. Filtering can temporarily reveal additional branches and clearing it restores the prior outline. The existing links still work without scripts. Update the category view, controller asset reference and script together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückweg aus verschachtelten Galeriealben
+
+Jedes Oberalbum im Navigationspfad erhält den direkten Zweig zum derzeit geöffneten Album. Die Kategorieroute prüft die aktuelle Elternbeziehung und die Leseberechtigung. Der sichtbare Zweig erhält das native Fokusziel. Im anderen Fall zeigt die Albumseite einen allgemeinen Hinweis. Albumnamen bleiben sowohl für HTML als auch bei der Template-Verarbeitung maskiert. Aufrufe mit Rücksprungziel umgehen den Seitencache. Normale Albumseiten verwenden eine neue Cache-Version. Der Login-Rückweg baut sein Ziel derzeit ohne Unteralbum-Sprungziel neu auf und bleibt gesondert zu prüfen. Nachweise unter `.local/evidence/subalbum-return-*`.
+
 Geöffnete Zweige im ACP-Kategoriebaum
 
 Der Baum speichert die IDs der offenen Zweige für den aktuellen Tab und ACP-Pfad im Sitzungsspeicher. Der Server liefert das geprüfte Ziel und kennzeichnet ausdrückliche Anweisungen zur Baumansicht. Das Skript ergänzt beim Rücksprung den Zielpfad und berücksichtigt solche Anweisungen. Die Sammelaktionen behalten ihre Serverlinks. Filter folgen vorübergehend den Treffern. Beim Zurücksetzen erscheint der vorherige Zustand. Bei ungültigem oder nicht verfügbarem Browserspeicher gilt der vom Server erzeugte Baum. Nachweise unter `.local/evidence/category-branch-state-*`. Die isolierte UI-Prüfung setzt den Ausgangsfokus, den beim echten Speichern die Weiterleitung setzt.

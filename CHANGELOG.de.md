@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zum bisherigen Zweig im Oberalbum zurückkehren
+
+Der Navigationspfad öffnet die passende Unteralbum-Karte im gewählten Oberalbum, auch über mehrere Ebenen hinweg. Der Tastaturfokus landet auf der Karte. Ist der Zweig verschoben oder gesperrt, zeigt das Oberalbum am Sprungziel einen allgemeinen Hinweis. Das übrige Album bleibt direkt erreichbar. Die Kategorieroute, die gemeinsame Kategorieausgabe, den Galeriekontext, das Kategorietemplate, den Galeriekopf und das Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Den aufgeklappten Kategoriebaum beim Weiterarbeiten behalten
 
 „Alle aufklappen“ und „Alle zuklappen“ aktualisieren den Kategoriebaum direkt. Der Tab merkt sich aufgeklappte Zweige auch nach einem Besuch im Editor. Beim Rücksprung zu einer Kategorie öffnen sich zusätzlich ihre Oberkategorien. Filter können vorübergehend weitere Zweige öffnen. Beim Zurücksetzen erscheint der vorherige Baumzustand. Die vorhandenen Links funktionieren auch ohne Skripte. Kategorieansicht, Skript und Skriptverweis im Controller gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

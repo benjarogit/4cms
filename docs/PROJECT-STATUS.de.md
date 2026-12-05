@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg aus verschachtelten Alben · Chromium bei 1200 Pixeln in hellem Englisch und Firefox bei 320 Pixeln in dunklem Deutsch prüfen den nativen Tastaturfokus, beide Oberalben, ein wörtliches Template-Kürzel im zugänglichen Namen und die allgemeine Meldung für einen gesperrten Zweig. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt die Zuordnung zum direkten Zweig, ungültige Aufrufe und gewöhnliche Albumaufrufe im Galerietestlauf. Nachweise unter `.local/evidence/subalbum-return-*`.
+
 - Zweigzustand im ACP-Kategoriebaum · Chromium und Firefox prüfen Sammelaktionen, Neuladen, getrennte Tabs, Filter-Rücksetzung, direkte Vorgaben in der URL, ungültigen Browserspeicher und den fokussierten Rücksprung aus dem Editor. Getestet bei 320 Pixeln im dunklen deutschen und bei 1200 Pixeln im hellen englischen Design. Beide Browser prüfen auch die vorhandenen Links und den Rücksprung ohne Skripte bei 360 Pixeln. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt die Vorgaben für die Baumansicht sowie das Anlegen, abgesicherte Verschieben und die Galeriepfade gemäß den Berechtigungen. Nachweise unter `.local/evidence/category-branch-state-*`.
 
 - Download-Optionen der Galerie · Chromium und Firefox prüfen die Tastaturbedienung und einen ZIP-Download bei 320 Pixeln im dunklen deutschen Design ohne Skripte und bei 1200 Pixeln im hellen englischen Design mit Schließverhalten. Beide prüfen den direkten Download ohne ZIP, fehlende Dateien und Einschränkungen für Gäste. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt das Markup bei vorhandener oder eingeschränkter Downloadmöglichkeit, die Originaldatei und den Dateiinhalt im erzeugten ZIP, Dateivorschauen und die klassische Route. Nachweise unter `.local/evidence/detail-download-options-*`.

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return from nested gallery albums
+
+Each breadcrumb ancestor carries the immediate child leading to the album currently open. The category route checks the current parent relationship and view permission. The visible branch receives the native focus target or the category page displays a generic fallback. Names remain escaped for both HTML and the template pass. Contextual responses bypass the page cache and the regular album cache uses a new version. Audit login continuity separately because the login return currently rebuilds the destination without the subalbum target. Evidence under `.local/evidence/subalbum-return-*`.
+
 ACP category branch state
 
 The tree keeps a list of open branch IDs in session storage, scoped to the current tab and ACP path. The server exposes the validated target and any explicit outline override. The script merges a contextual return with the remembered branches and honours an explicit outline address. Bulk controls retain their server URLs. A filter temporarily follows the matches and clearing it restores the previous branch state. Invalid or unavailable browser storage falls back to the rendered tree. Evidence under `.local/evidence/category-branch-state-*`. The isolated UI fixture now supplies the starting focus that a real save redirect would set.

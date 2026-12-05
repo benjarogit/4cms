@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Nested album return · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify native keyboard focus, both ancestors, a literal template token in the accessible name and generic feedback for a restricted branch. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify direct-branch matching, invalid requests and normal album visits alongside the gallery suite. Evidence under `.local/evidence/subalbum-return-*`.
+
 - ACP category branch state · Chromium and Firefox verify bulk controls, reload, tab isolation, filter restoration, direct route overrides, invalid browser state and the focused return from the editor at 320 pixels in dark German and 1200 pixels in light English. They also verify the native links and return without scripts at 360 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify native and validated outline parameters alongside category creation, guarded moves and permission-aware gallery breadcrumbs. Evidence under `.local/evidence/category-branch-state-*`.
 
 - Gallery download options · Chromium and Firefox verify keyboard operation and a ZIP download at 320 pixels in dark German without scripts and at 1200 pixels in light English with dismissal handling. Both verify direct-only, missing-file and guest-restricted states. PHP 8.4.28, 8.5.13 and 8.6.0 independently check available and restricted download markup, the bytes of the original file and the contents of the generated ZIP, file previews and the classic route. Evidence under `.local/evidence/detail-download-options-*`.

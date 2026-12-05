@@ -26,6 +26,10 @@
     </div>
   </header>
 
+  {if fourcms_gallery_subalbum_return_missing}
+  <p class="fourcms-gallery-message" id="fourcms-subalbum-return" tabindex="-1">{fourcms_gallery_subalbum_return_missing}</p>
+  {endif fourcms_gallery_subalbum_return_missing}
+
   {if categories}
   <section class="fourcms-gallery-section fourcms-category-children" aria-labelledby="fourcms-category-children">
     <h2 id="fourcms-category-children" tabindex="-1">{lang_sub_categories}</h2>
