@@ -991,7 +991,9 @@ def check_public_upload(request, query, site, password, read_only):
     form_route = route + "?action=uploadform"
     send_route = route + "?action=uploadimage"
     query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
-          "SELECT 1839,'uploadfixture','upload@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;")
+          "SELECT 1839,'uploadfixture','upload@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 1840,'otheruploadfixture','other-upload@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;")
     media_root = site / "data/media/1834"
     thumb_root = site / "data/thumbnails/1834"
     pending = site / "data/tmp_media/upload-original.png"
@@ -999,14 +1001,32 @@ def check_public_upload(request, query, site, password, read_only):
     invalid = site / "data/media/upload-invalid.bin"
     png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
 
-    def submit_upload(form, uploads=None):
-        status, body, location = request(send_route, form, jar=jar, uploads=uploads, header="location")
+    def write_upload(form, uploads=None):
+        if "captcha" in form:
+            require(request("/captcha.php", jar=jar, binary=True)[0] == 200,
+                    "The deterministic upload CAPTCHA could not be refreshed.")
+        return request(send_route, form, jar=jar, uploads=uploads, header="location")
+
+    def submit_upload(form, uploads=None, before_receipt=None):
+        status, body, location = write_upload(form, uploads)
         message = re.search(r'<div class="fourcms-gallery-message" role="status">(.*?)</div>', body, re.DOTALL)
         detail = re.sub(r"<[^>]*>", " ", message[1]).strip() if message else ""
         require(status == 303 and "action=uploadreceipt" in location,
                 f"The upload for {form['image_name']} did not redirect to its receipt (HTTP {status}). {detail}")
         receipt = urlsplit(location)
         receipt_route = receipt.path + "?" + receipt.query
+        require(receipt.fragment == "fourcms-upload-result", "The receipt redirect lacks the result focus target.")
+        head, _, cache = request(receipt_route, jar=jar, head=True)
+        require(head == 200 and cache == "no-store", "The private upload HEAD response was unavailable or cacheable.")
+        method_status, _, allowed = request(
+            receipt_route, {"action": "uploadreceipt", "__csrf": form["__csrf"]}, jar=jar, header="allow")
+        require(method_status == 405 and allowed == "GET, HEAD",
+                f"The upload receipt did not reject a valid-token POST with an Allow header (HTTP {method_status}).")
+        status, unrelated, _ = request(receipt_route, jar="/tmp/unrelated-upload-receipt.cookies")
+        require(form["image_name"] not in unrelated and 'id="fourcms-upload-result"' not in unrelated,
+                "The upload confirmation was disclosed to another session.")
+        if before_receipt is not None:
+            before_receipt()
         status, body, _ = request(receipt_route, jar=jar)
         require(request(receipt_route, jar=jar)[0] == 302, "Refreshing the receipt did not return to the upload form.")
         return status, body
@@ -1058,12 +1078,14 @@ def check_public_upload(request, query, site, password, read_only):
                 and query("SELECT COUNT(*) FROM fixture_images_temp WHERE cat_id=1832;") == "0",
                 "The gallery did not report the thumbnail's PHP limit or retain its form without creating a queue record.")
         if 'id="captcha_input"' in page:
-            require(read_only and request("/captcha.php", jar=jar, binary=True)[0] == 200,
+            require(read_only,
                     "The upload CAPTCHA was unavailable in the deterministic fixture.")
             fields["captcha"] = "bbbbbb"
         status, queued = submit_upload(fields)
         require(status == 200 and "Submitted for review" in queued and "View image" not in queued
                 and "https://fixture.invalid/queued.png" not in queued
+                and 'id="fourcms-upload-result" tabindex="-1"' in queued
+                and "<dt>Category:</dt><dd>View only › Review uploads</dd>" in queued
                 and "If approved, it follows the category" in queued
                 and query("SELECT image_media_file FROM fixture_images_temp WHERE cat_id=1832;") == fields["remote_media_file"]
                 and query("SELECT image_keywords FROM fixture_images_temp WHERE cat_id=1832;") == "blue hour,light",
@@ -1092,6 +1114,14 @@ def check_public_upload(request, query, site, password, read_only):
         require(status == 200 and "Fixture queued image" in visible and "uploadfixture" in visible
                 and 'class="alert-link"' not in request(result_route)[1],
                 "The approved upload was unavailable to its author or its notice repeated.")
+        try:
+            status, unavailable = submit_upload(fields | {"image_name": "Fixture queued with changed album access"},
+                before_receipt=lambda: query("UPDATE fixture_categories SET auth_viewcat=9 WHERE cat_id=1832;"))
+            require(status == 200 and "Submitted for review" in unavailable
+                    and "Review uploads" not in unavailable and "View image" not in unavailable,
+                    "The queue receipt disclosed the album after access was removed.")
+        finally:
+            query("UPDATE fixture_categories SET auth_viewcat=0 WHERE cat_id=1832;")
         if read_only:
             return
 
@@ -1113,14 +1143,14 @@ def check_public_upload(request, query, site, password, read_only):
         direct = fields | {"cat_id": "1834", "image_name": "Fixture direct image", "remote_media_file": "",
                            "image_description": "Literal <em>caption</em> and [b]words[/b]",
                            "image_keywords": "directtestingterm,Direct testing phrase"}
-        status, rejected, _ = request(send_route, direct, jar=jar, uploads=media_upload | invalid_thumb)
+        status, rejected, _ = write_upload(direct, media_upload | invalid_thumb)
         require(status == 200 and "Choose local files again" in rejected
                 and pending.read_bytes() == b"existing queued media" and not list(media_root.iterdir()),
                 "An invalid thumbnail did not preserve the unrelated queued file or remove the direct file.")
         query("CREATE TRIGGER reject_public_upload BEFORE INSERT ON fixture_images FOR EACH ROW "
               "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'fixture';")
         try:
-            status, failed, _ = request(send_route, direct, jar=jar, uploads=media_upload)
+            status, failed, _ = write_upload(direct, media_upload)
             require(status == 200 and 'name="image_name" value="Fixture direct image"' in failed
                     and not list(media_root.iterdir()) and not list(thumb_root.iterdir()),
                     "An INSERT rejection left files behind or lost the upload draft.")
@@ -1147,11 +1177,36 @@ def check_public_upload(request, query, site, password, read_only):
         status, detail, _ = request("/details.php?image_id=" + image_id, jar=jar)
         require(status == 200 and "Literal &lt;em&gt;caption&lt;/em&gt;" in detail and "&#91;b&#93;words" in detail,
                 "The uploaded description was interpreted as markup.")
+        suppressed = direct | {"image_name": "Fixture changed before receipt", "remote_media_file": "https://fixture.invalid/hidden.png"}
+
+        status, unavailable = submit_upload(suppressed,
+            before_receipt=lambda: query("UPDATE fixture_images SET image_active=0 "
+                                         "WHERE image_name='Fixture changed before receipt';"))
+        require(status == 200 and "Image saved" in unavailable and "Image published" not in unavailable
+                and "Direct uploads" in unavailable and "View image" not in unavailable,
+                "The receipt offered a published link after the upload was deactivated.")
+        name = "Fixture pending before account switch"
+        status, _, location = write_upload(fields | {"image_name": name})
+        require(status == 303 and "action=uploadreceipt" in location, "No receipt to check across a sign-in change.")
+        receipt = urlsplit(location)
+        address = receipt.path + "?" + receipt.query
+        token = FormValue("__csrf", request("/logout.php", jar=jar)[1]).value
+        require(request("/logout.php", {"logout": "1", "__csrf": token}, jar=jar)[0] == 303,
+                "The uploader could not sign out before reusing the cookie jar.")
+        token = FormValue("__csrf", request("/login.php", jar=jar)[1]).value
+        require(request("/login.php", {"user_name": "otheruploadfixture", "user_password": password,
+                                      "__csrf": token}, jar=jar)[0] == 302,
+                "The other upload account could not sign in with the same cookie jar.")
+        head, _, _ = request(address, jar=jar, head=True)
+        status, foreign, _ = request(address, jar=jar)
+        require(head == status == 302 and name not in foreign and 'id="fourcms-upload-result"' not in foreign,
+                "A new account in the same browser could identify or open an earlier account's receipt.")
         print("Public local upload preserved colliding media, compensated errors and published indexed media.")
     finally:
         query("DELETE w FROM fixture_wordmatch w JOIN fixture_images i USING (image_id) WHERE i.cat_id IN (1832,1834);"
               " DELETE FROM fixture_images WHERE cat_id IN (1832,1834); DELETE FROM fixture_images_temp WHERE cat_id=1832;"
-              " DELETE FROM fixture_categories WHERE cat_id BETWEEN 1831 AND 1834; DELETE FROM fixture_users WHERE user_id=1839;")
+              " DELETE FROM fixture_categories WHERE cat_id BETWEEN 1831 AND 1834;"
+              " DELETE FROM fixture_users WHERE user_id IN (1839,1840);")
         if not read_only:
             for path in (pending, original, invalid):
                 path.unlink(missing_ok=True)

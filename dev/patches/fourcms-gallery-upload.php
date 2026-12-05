@@ -91,6 +91,81 @@ function fourcmsGalleryCanUpload(int $id): bool
     return check_permission('auth_viewcat', $id) && check_permission('auth_upload', $id);
 }
 
+function fourcmsGalleryStoreUploadReceipt(array $result): string
+{
+    global $site_sess, $user_info;
+
+    $key = bin2hex(random_bytes(12));
+    $receipts = (array) $site_sess->get_session_var('fourcms_upload_receipts');
+    $receipts[$key] = $result + ['owner' => (int) $user_info['user_id']];
+    $site_sess->set_session_var('fourcms_upload_receipts', array_slice($receipts, -5, null, true));
+
+    return $key;
+}
+
+function fourcmsGalleryTakeUploadReceipt(mixed $key, bool $consume): ?array
+{
+    global $site_sess, $user_info;
+
+    if (!is_string($key) || !preg_match('/\A[a-f0-9]{24}\z/', $key)) {
+        return null;
+    }
+
+    $receipts = $site_sess->get_session_var('fourcms_upload_receipts');
+    $receipt = is_array($receipts) ? ($receipts[$key] ?? null) : null;
+    if (!is_array($receipt) || ($receipt['owner'] ?? null) !== (int) $user_info['user_id']) {
+        return null;
+    }
+
+    if ($consume) {
+        unset($receipts[$key]);
+        $site_sess->set_session_var('fourcms_upload_receipts', $receipts);
+    }
+
+    return $receipt;
+}
+
+function fourcmsGalleryUploadReceiptImage(array $result): string
+{
+    global $site_db, $site_sess, $user_info;
+
+    if (!$result['direct']) {
+        return '';
+    }
+
+    $imageId = (int) $result['id'];
+    try {
+        $rows = $site_db->connection->execute_query(
+            'SELECT cat_id FROM ' . IMAGES_TABLE . ' WHERE image_id = ? AND user_id = ? AND image_active = 1',
+            [$imageId, (int) $user_info['user_id']],
+        );
+    } catch (mysqli_sql_exception) {
+        return '';
+    }
+
+    $image = $rows instanceof mysqli_result ? $rows->fetch_assoc() : null;
+    $category = (int) ($image['cat_id'] ?? 0);
+    if ($category > 0 && check_permission('auth_viewcat', $category) && check_permission('auth_viewimage', $category)) {
+        return $site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId);
+    }
+
+    return '';
+}
+
+function fourcmsGalleryUploadReceiptContext(array $result): array
+{
+    global $lang;
+
+    $albums = fourcmsGalleryTrailAlbums((int) $result['category']);
+    $escape = static fn(string $text): string => strtr(fourcmsUploadEscape($text), ['{' => '&#123;', '}' => '&#125;']);
+
+    return [
+        'fourcms_gallery_upload_title' => $escape($result['title']),
+        'fourcms_gallery_upload_album_label' => $escape($lang['category']),
+        'fourcms_gallery_upload_album_path' => $escape(implode(' › ', array_column($albums, 0))),
+    ];
+}
+
 function fourcmsGalleryUploadOptions(int $selected): string
 {
     global $cat_cache, $cat_parent_cache, $lang;
@@ -521,7 +596,7 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
     if (!$direct && $config['upload_notify'] == 1) {
         fourcmsGalleryUploadNotify($category, $title, $media);
     }
-    return ['direct' => $direct, 'active' => (bool)$active, 'id' => $imageId, 'title' => $title];
+    return ['direct' => $direct, 'id' => $imageId, 'title' => $title];
 }
 
 function fourcmsGalleryUploadIndex(int $imageId, array $columns): void

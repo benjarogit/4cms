@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Upload-Bestätigung mit Zielalbum und aktuellem Galerielink
+
+Nach einem Upload führt die Weiterleitung zur Bestätigungsüberschrift. Der Beleg nennt das Zielalbum, wenn sein Pfad für die einreichende Person sichtbar ist. Bei einer direkten Veröffentlichung erscheint der Galerielink nur, solange der Eintrag aktiv und für dieses Konto sichtbar ist. HEAD kann die Verfügbarkeit des privaten Belegs prüfen, ohne ihn zu verbrauchen. Der erste GET-Aufruf aus der Sitzung des einreichenden Kontos öffnet ihn einmalig. Bereits ausgegebene Beleglinks im alten Format führen nach dem Update zum Uploadformular. Upload-Route, Hilfsdatei, Beleg, Kopfvorlage und Galeriestylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Vorherige und nächste Medien leichter finden
 
 Ein einzelner Blätterlink nutzt die verfügbare Breite. Sind beide Links vorhanden, stehen gleich große Vorschauen mit einem Trenner bereit. Fehlt ein lokales Vorschaubild, zeigt die Galerie das passende Symbol für die Medienart. Die Richtungsangaben passen zu Fotos, Audio, Video und Dateien. Detailroute, gemeinsamen Galeriekontext, Detail- und Kopfvorlage sowie Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

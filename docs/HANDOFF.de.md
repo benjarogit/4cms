@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Bestätigung des Galerie-Uploads
+
+Die Weiterleitung springt zur fokussierbaren Überschrift. Passende HEAD-Anfragen lassen den Beleg verfügbar. Belege gehören zum angemeldeten Konto und nutzen dessen Sitzungsspeicher. Beim GET verwendet der Beleg den aktuell sichtbaren Pfad des ursprünglichen Ziels. Ein direkt hochgeladenes Medium erhält einen Link, wenn der veröffentlichte Eintrag der einreichenden Person gehört und die Galerie den Zugriff auf die aktuelle Kategorie erlaubt. Die Warteschlange übernimmt die Freigabe. Der Upload-Beleg bestätigt die Einreichung zur Prüfung. Nachweise unter `.local/evidence/upload-receipt-context-*`.
+
 Vorschauen benachbarter Medien
 
 Die Detailroute übergibt die berechtigten Nachbareinträge an dieselbe Funktion für lokale Vorschaubilder, die auch sonst in der Galerie zum Einsatz kommt. Fehlt ein Vorschaubild, erscheint ein dekoratives Symbol für die Medienart. Titel und übersetzte Richtungsangaben benennen den Link. Ein einzelner Link nutzt auf breiten Ansichten beide Spalten. Die Galerie verwendet native Detaillinks und rendert auch ohne Skripte. Nachweise unter `.local/evidence/detail-neighbors-*`.

@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Gallery upload confirmation.** The inspected AnkerGames report form keeps the selected item’s name in the dialog. PortWatch Race places its report action by the associated build. In 4cms, the confirmation keeps the sent title and visible destination together and points to the currently available detail after a direct publication. The existing ACP queue takes over pending submissions. The comparison covered the public entry and input states. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Adjacent media previews.** The AnkerGames Subnautica page links to specific items in “More from Subnautica Series”. PortWatch Race places each build’s link at the corresponding entry in its ordered list. In 4cms, previous and next links represent the current media order and show the actual destination title with a thumbnail or type symbol. The reference comparison covered contextual item links. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Gallery context in ACP comment moderation.** CrozzTube Reports keeps “Review item” at the affected row and opens the corresponding video route. The WoltLab ACP opened its sign-in page, so the authenticated comparison remains open. 4cms opens gallery comment context separately while an editor or deletion review is active. The list still uses a direct link. [CrozzTube ACP Reports](https://crozztube.local:8443/admin/reports) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/)

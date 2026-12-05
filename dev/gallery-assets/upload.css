@@ -26,6 +26,28 @@
     overflow-wrap: anywhere;
 }
 
+.fourcms-upload-receipt {
+    display: grid;
+    gap: .875rem;
+}
+
+.fourcms-upload-receipt :is(h2, p) {
+    margin: 0;
+}
+
+.fourcms-upload-receipt .fourcms-upload-receipt-title {
+    font-weight: 650;
+}
+
+#fourcms-upload-result {
+    scroll-margin-block-start: 5rem;
+}
+
+#fourcms-upload-result:target {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: .25rem;
+}
+
 .fourcms-upload-category-field {
     max-width: 30rem;
 }

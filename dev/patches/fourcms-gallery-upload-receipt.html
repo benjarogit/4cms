@@ -1,6 +1,11 @@
 <article class="fourcms-upload-receipt" aria-labelledby="fourcms-upload-result">
-  <h2 id="fourcms-upload-result">{fourcms_gallery_upload_result}</h2>
-  <p>{fourcms_gallery_upload_title}</p>
+  <h2 id="fourcms-upload-result" tabindex="-1">{fourcms_gallery_upload_result}</h2>
+  <p class="fourcms-upload-receipt-title">{fourcms_gallery_upload_title}</p>
+  {if fourcms_gallery_upload_album_path}
+  <dl class="fourcms-upload-category">
+    <div><dt>{fourcms_gallery_upload_album_label}</dt><dd>{fourcms_gallery_upload_album_path}</dd></div>
+  </dl>
+  {endif fourcms_gallery_upload_album_path}
   {if fourcms_gallery_upload_pending}<p class="fourcms-account-help">{fourcms_gallery_upload_review_help}</p>{endif fourcms_gallery_upload_pending}
   <div class="fourcms-account-actions fourcms-upload-actions">
     {if fourcms_gallery_upload_image_url}

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Public upload confirmation
+
+The redirect jumps to the focusable heading. Matching HEAD requests return without consuming the receipt. Receipts belong to the authenticated account and use the same session storage as the account. On GET the receipt uses the current visible path of the original destination. A direct upload is a candidate for a link only when the currently published record belongs to the contributing account and the gallery ACL allows the current category. The review queue still handles the pending entry and the upload receipt records that it was submitted for review. Evidence under `.local/evidence/upload-receipt-context-*`.
+
 Adjacent media previews
 
 The detail route passes its authorized neighbor rows to the same local-thumbnail reader used elsewhere in the gallery. If a thumbnail is unavailable, the media type supplies a decorative symbol. Titles and localized directions name the links. A sole link spans both desktop columns. The gallery keeps its normal native detail links and rendering without scripts. Evidence under `.local/evidence/detail-neighbors-*`.

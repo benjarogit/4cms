@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the upload confirmation with its album and current gallery link
+
+The upload redirects to the confirmation heading. It names the destination album when its path is visible to the contributor. A directly published upload has a gallery link only while its record is active and visible to that contributor. HEAD can check that the private receipt exists without consuming it. The first GET from the submitting account’s session still opens it once. Confirmation links already issued in the previous format lead back to the upload form after this update. Update the upload route, helper, receipt, header and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Make adjacent media easier to find on detail pages
 
 A single previous or next link fills the available row. When both links are shown, they have equally sized previews and a divider. If a local thumbnail is unavailable, the gallery uses the icon for the media type. Direction labels work for photos, audio, video and files. Update the detail route, shared gallery context, detail and header templates and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

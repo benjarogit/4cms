@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery upload confirmation · Chromium and Firefox verify keyboard submission, focus on the confirmation, the nested destination and the retry picker without JavaScript at 1280 pixels in light English and 320 pixels in dark German. PHP 8.4.28, 8.5.13 and 8.6.0 verify private HEAD and GET, the same browser switching accounts, current category access, a direct upload deactivated before the receipt, and publication through ACP review. The verified original and all eleven other accepted member route pre-images produce the same result. Evidence under `.local/evidence/upload-receipt-context-*`.
+
 - Adjacent media previews · Chromium and Firefox verify full-width single links, aligned labels in the two-column layout, local artwork and a file symbol, keyboard navigation and a standalone record without neighbor links. Both run without scripts at 320 pixels in German dark mode and 1280 pixels in English light mode. PHP 8.4.28, 8.5.13 and 8.6.0 verify the gallery flow and six media types, including a restricted record excluded from global ranking navigation. All accepted detail patch pre-images generate the same output. Evidence under `.local/evidence/detail-neighbors-*`.
 
 - Gallery preview during ACP comment moderation · Chromium at 1280 pixels in light mode and Firefox at 320 pixels in dark mode verify the exact comment opened from edit, validation and deletion review without JavaScript. The draft stays open when the preview closes, and the results links use the current tab. PHP 8.4.28, 8.5.13 and 8.6.0 separately verify link attributes, validation, bulk selection, hidden discussions, search returns and existing comment writes. Evidence under `.local/evidence/acp-comment-preview-*`.

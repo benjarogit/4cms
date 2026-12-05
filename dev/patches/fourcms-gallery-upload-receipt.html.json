@@ -1,9 +1,10 @@
 {
   "path": "templates/default_960px/fourcms_upload_receipt.html",
-  "after": "ff948732e3398e94a5bdf8d52654f261efa5e7cd8120915a4b6891d072547558",
+  "after": "23cfadc8a734cf2ca48a09cbff26e1abf8b694e7225128bb8a11fa98facd85fd",
   "source": "fourcms-gallery-upload-receipt.html",
   "replaceInputs": [
-    "8ec50572915ab615ee07df548044be9a9090319811651fc995ebf1a3729ec5c6"
+    "8ec50572915ab615ee07df548044be9a9090319811651fc995ebf1a3729ec5c6",
+    "ff948732e3398e94a5bdf8d52654f261efa5e7cd8120915a4b6891d072547558"
   ],
   "createIfMissing": true
 }
