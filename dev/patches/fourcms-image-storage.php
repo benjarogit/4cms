@@ -16,15 +16,20 @@ function fourcmsUploadThumbnailDefaults(array $config): array
     ];
 }
 
-function fourcmsCreateUploadThumbnail(string $source, string $destination, array $config): bool
+function fourcmsUploadThumbnailType(string $name): ?int
 {
-    global $convert_options;
-    $type = match (strtolower(pathinfo($source, PATHINFO_EXTENSION))) {
+    return match (strtolower(pathinfo($name, PATHINFO_EXTENSION))) {
         'jpg', 'jpeg' => IMAGETYPE_JPEG,
         'gif' => IMAGETYPE_GIF,
         'png' => IMAGETYPE_PNG,
         default => null,
     };
+}
+
+function fourcmsCreateUploadThumbnail(string $source, string $destination, array $config): bool
+{
+    global $convert_options;
+    $type = fourcmsUploadThumbnailType($source);
     $info = $type === null ? false : @getimagesize($source);
     if ($info === false || $info[2] !== $type || $info[0] < 1 || $info[1] < 1) {
         return false;

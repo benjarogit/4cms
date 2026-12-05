@@ -23,7 +23,12 @@ function fourcmsImageImportViewCopy(): array
             'register' => 'Ausgewählte Bilder registrieren',
             'results' => 'Importergebnisse',
             'classic' => 'Klassische Importwerkzeuge öffnen',
-            'classic_help' => 'Größenänderungen, IPTC-Import und weitere Bildbearbeitungen sind in der klassischen Ansicht verfügbar.',
+            'classic_help' => 'Der klassische Import bietet IPTC- und Zusatzfelder. Originale lassen sich separat in der Originalwartung ersetzen.',
+            'generate_thumbnails' => 'Fehlende Vorschaubilder erzeugen',
+            'thumbnail_defaults' => 'Verwendet die Galerie-Einstellungen für Größe, Qualität und Anpassung.',
+            'thumbnail_existing' => 'Vorschaubild vorhanden',
+            'thumbnail_missing' => 'Vorschaubild fehlt',
+            'thumbnail_unsupported' => 'Keine automatische Vorschau',
             'ready' => 'Importierbar',
             'registered' => 'Bereits registriert',
             'unsupported' => 'Nicht unterstützt',
@@ -43,7 +48,12 @@ function fourcmsImageImportViewCopy(): array
             'register' => 'Registrar las imágenes seleccionadas',
             'results' => 'Resultados de la importación',
             'classic' => 'Abrir herramientas de importación clásicas',
-            'classic_help' => 'En la vista clásica puedes cambiar el tamaño de las imágenes, importar metadatos IPTC y aplicar otras transformaciones.',
+            'classic_help' => 'La importación clásica incluye IPTC y campos adicionales. Los archivos originales se reemplazan en una acción de mantenimiento separada.',
+            'generate_thumbnails' => 'Crear miniaturas que falten',
+            'thumbnail_defaults' => 'Usa el tamaño, la calidad y el modo de ajuste de la galería.',
+            'thumbnail_existing' => 'Miniatura disponible',
+            'thumbnail_missing' => 'Falta miniatura',
+            'thumbnail_unsupported' => 'Sin miniatura automática',
             'ready' => 'Se puede importar',
             'registered' => 'Ya registrado',
             'unsupported' => 'No compatible',
@@ -63,7 +73,12 @@ function fourcmsImageImportViewCopy(): array
             'register' => 'Register selected images',
             'results' => 'Import results',
             'classic' => 'Open classic import tools',
-            'classic_help' => 'The classic view supports resizing, IPTC import and other image transformations.',
+            'classic_help' => 'Classic import supports IPTC and additional fields. Original replacement is a separate maintenance action.',
+            'generate_thumbnails' => 'Generate missing thumbnails',
+            'thumbnail_defaults' => 'Uses the gallery size, quality and fit settings.',
+            'thumbnail_existing' => 'Thumbnail available',
+            'thumbnail_missing' => 'Thumbnail missing',
+            'thumbnail_unsupported' => 'No automatic thumbnail',
             'ready' => 'Ready to import',
             'registered' => 'Already registered',
             'unsupported' => 'Unsupported',
@@ -82,6 +97,7 @@ function fourcmsImageImportRender(
     bool $isError = false,
     bool $subcats = false,
     bool $limited = false,
+    bool $generateThumbnails = true,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
@@ -182,6 +198,12 @@ function fourcmsImageImportRender(
                         <form method="post" action="<?= fourcmsImagesHref('checkimages.php?action=importfiles#image-import-response') ?>" aria-labelledby="image-import-preview" aria-describedby="image-import-instructions">
                             <?php fourcmsImagesToken(); ?>
                             <input type="hidden" name="import_ticket" value="<?= $escape($ticket) ?>">
+                            <div class="form-check mx-3 my-3">
+                                <input class="form-check-input" type="checkbox" name="generate_thumbnails" value="1"
+                                    id="image-import-generate-thumbnails" aria-describedby="image-import-thumbnail-defaults"<?= $generateThumbnails ? ' checked' : '' ?>>
+                                <label class="form-check-label" for="image-import-generate-thumbnails"><?= $escape($copy['generate_thumbnails']) ?></label>
+                                <p class="form-hint mb-0" id="image-import-thumbnail-defaults"><?= $escape($copy['thumbnail_defaults']) ?></p>
+                            </div>
                     <?php endif; ?>
                     <ul class="list-group list-group-flush" role="list">
                         <?php foreach ($rows as $index => $row): ?>
@@ -196,6 +218,9 @@ function fourcmsImageImportRender(
                                 <div class="d-flex align-items-start flex-wrap gap-2">
                                     <h3 class="h4 mb-0 text-break" id="image-import-name-<?= $id ?>"><?= $escape($filename) ?></h3>
                                     <span class="badge <?= $statuses[$state] ?>"><?= $escape($copy[$state]) ?></span>
+                                    <?php if ($state === 'ready'): ?>
+                                        <span class="badge bg-secondary-lt"><?= $escape($copy[fourcmsImageImportThumbnailStatus($row)]) ?></span>
+                                    <?php endif; ?>
                                 </div>
                                 <p class="text-secondary mb-0 text-break"><?= $escape($categoryLabel) ?></p>
                                 <?php if ($canRegister && $state === 'ready'): ?>

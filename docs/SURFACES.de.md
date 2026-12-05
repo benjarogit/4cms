@@ -160,6 +160,8 @@ Auf Revision `34dac02` prüfte der moderne ACP-Einstieg `admin/checkimages.php` 
 
 In WoltLabs ACP führte die Suche zum Datenimport. Dort war keine Datenquelle verfügbar. CrozzTube Content öffnete „Mass Import“ mit URL-Eingabe, Stapelgröße und vorausgewählter Duplikatprüfung. Der Dialog wurde abgebrochen. Der CrozzTube-Einstieg betrifft Videobeiträge. Ein vergleichbarer Import bereits lokal abgelegter Bilder blieb in beiden Referenzen offen. In 4cms stehen als nächste Entscheidung der sichtbare Vorschaubild-Status, die optionale Erzeugung fehlender Vorschauen und der Abstand zur Originalwartung zur Besprechung.
 
+Die beschlossene Änderung ergänzt den Vorschaustatus je auswählbarer Datei und die vorausgewählte Erzeugung. In der Live-Demo wurden fehlende, mitgelieferte und abgewählte Vorschauen über das moderne Formular geprüft. Das Album lieferte zusätzlich die WebP-Variante. Die klassische Ansicht bietet weiterhin IPTC- und Vorschaueinstellungen. Bearbeiten von Originalen gehört zur Wartungsaktion. [Prüfung](PROJECT-STATUS.de.md#vorschaubilder-beim-serverimport)
+
 **Auto-Image-Resizer · Original und Vorschau getrennt prüfen.**
 
 Auf Revision `2c683be` war „Bild-Datei“ im 4cms-ACP unter `admin/resizer.php?action=selectoptions` vorausgewählt. Im Album „WebP-Demo · zwei Upload-Wege“ ergab „Vorschau anzeigen“ für beide Bilddateien 480 × 320 → 240 × 160 Pixel. Bei der Auswahl „Thumbnail“ waren es 100 × 66 → 80 × 52 Pixel. Beide Berichte zeigten die Zielmaße, verlangten in der Demo eine private Wiederherstellungskopie und boten keine Schreibaktion an. Die Originalprüfsummen blieben gleich. Nachweise unter .local/evidence/resizer-next-walkthrough.jsonl und .local/evidence/resizer-next-{media,thumb}.png.

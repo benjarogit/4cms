@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vorschau-Status und fehlende Vorschaubilder beim Serverimport
+
+Der ACP-Prüfbericht zeigt je importierbarer Datei, ob eine Vorschau vorhanden ist, fehlt oder nicht automatisch erzeugt werden kann. „Fehlende Vorschaubilder erzeugen“ ist vorausgewählt und verwendet Größe, Qualität und Anpassung aus den Galerie-Einstellungen. Beim Ausschalten übernimmt der Import weiterhin passende vorhandene Vorschauen. Die Bytes der Originaldateien bleiben erhalten. Der klassische Import bietet weiterhin IPTC- und Zusatzfelder. Die Importaktion verkleinert und beschriftet keine Originale. Es ist keine Datenbankmigration nötig. [Prüfung](docs/PROJECT-STATUS.de.md#vorschaubilder-beim-serverimport)
+
 ### Vorschaubilder gezielt verkleinern und Originale separat ersetzen
 
 Der Auto-Image-Resizer startet bei Vorschaubildern mit den Galerie-Vorgaben für Maße und Qualität. Die Prüfung zeigt ohne Dateischreibzugriff die aktuellen und geplanten Maße. Erst danach lassen sich einzelne Vorschauen zum Verkleinern auswählen. Das Ersetzen der Bilddatei für Galerieansicht und Download hat einen eigenen Wartungseinstieg und erfordert vor jedem Austausch eine private Wiederherstellungskopie. Prüfung, Schreibaktion und Ergebnisbeleg greifen jeweils nur für den gewählten Dateityp. Es ist keine Datenbankmigration nötig. [Prüfung](docs/PROJECT-STATUS.de.md#vorschaubilder-und-originale-getrennt-verkleinern)

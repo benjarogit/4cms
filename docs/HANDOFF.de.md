@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Vorschaubilder beim Serverimport
+
+Die moderne Ordnerprüfung zeigt den Vorschaustatus vor der Auswahl. Die gemeinsamen Galerie-Vorgaben gelten für ausgewählte Dateien ohne passende Vorschau, sofern die Erzeugung aktiv ist. Die erzeugten Dateien nutzen die vorhandene Rücknahme des Bildimports. Der klassische Import behält IPTC- und Zusatzfelder und sperrt Änderungen an Originalbildern. [Prüfung](PROJECT-STATUS.de.md#vorschaubilder-beim-serverimport) · [Geprüfte Revision und Nachweise](../.local/evidence/import-previews-verification.log)
+
 Vorschaubilder und Originale getrennt verkleinern
 
 Der ACP-Standardeinstieg übernimmt die Einstellungen für Vorschaubilder. Die Originalwartung hat eine eigene Prüfung mit Hinweis darauf, welche Anzeige- und Downloaddatei ersetzt wird. Schreibaktionen brauchen das bestehende private Wiederherstellungsverzeichnis. Der direkte Link zur Originalprüfung bleibt beim Anmelden erhalten. [Prüfung](PROJECT-STATUS.de.md#vorschaubilder-und-originale-getrennt-verkleinern) · [Live-Durchlauf](../.local/evidence/resizer-mode-live.log) · [Geprüfte Revision und Prüfsummen](../.local/evidence/resizer-mode-verification.log)

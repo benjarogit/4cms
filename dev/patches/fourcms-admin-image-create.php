@@ -93,35 +93,53 @@ function fourcmsImageCreateValidate(array $input, array $rows, array $categories
     return [$rows, array_filter($errors), $fields, $uploads];
 }
 
-function fourcmsImageCreateAutomaticThumbnail(string $name, int $category, array &$created): string
+function fourcmsImageCreateAutomaticThumbnail(string $name, int $category, array &$created, ?array $sourceProof = null): string
 {
     global $config;
+    if (fourcmsUploadThumbnailType($name) === null || ($sourceProof !== null && $sourceProof['size'] > 64 * 1024 * 1024)) {
+        return '';
+    }
     $temp = realpath(sys_get_temp_dir());
     $webRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? ROOT_PATH);
     if ($temp === false || $webRoot === false || $temp === $webRoot || str_starts_with($temp, $webRoot . '/')) {
         return '';
     }
-    $stage = $temp . '/fourcms-thumb-' . bin2hex(random_bytes(12));
+    $nonce = bin2hex(random_bytes(12));
+    $stage = $temp . '/fourcms-thumb-' . $nonce;
     if (!@mkdir($stage, 0700)) {
         return '';
     }
-    $destination = $stage . '/preview.' . get_file_extension($name);
+    $extension = get_file_extension($name);
+    $destination = $stage . '/preview.' . $extension;
+    $snapshot = $stage . '/source.' . $extension;
     try {
         $source = rtrim(MEDIA_PATH, '/') . '/' . $category . '/' . $name;
+        $outputName = $name;
+        if ($sourceProof !== null) {
+            require_once ROOT_PATH . 'admin/fourcms-admin-raster.php';
+            if (!fourcmsRasterCopyExact($source, $snapshot, $sourceProof)) {
+                return '';
+            }
+            $source = $snapshot;
+            // Do not turn a generated preview into a stem match for a different file.
+            $outputName = 'thumb-import-' . $nonce . '.' . $extension;
+        }
         return fourcmsCreateUploadThumbnail($source, $destination, $config)
-            ? fourcmsReviewPublishFile($destination, rtrim(THUMB_PATH, '/'), $category, $name, 'image_thumb_file', $created)
+            ? fourcmsReviewPublishFile($destination, rtrim(THUMB_PATH, '/'), $category, $outputName, 'image_thumb_file', $created)
             : '';
     } catch (RuntimeException | ValueError) {
         return '';
     } finally {
-        if (is_file($destination)) {
-            @unlink($destination);
+        foreach ([$destination, $snapshot] as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
         }
         @rmdir($stage);
     }
 }
 
-function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transactional): array
+function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transactional, ?array $thumbnailSourceProof = null): array
 {
     global $site_db, $config;
     $created = [];
@@ -136,9 +154,14 @@ function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transacti
                 $fields[$column] = fourcmsReviewPublishFile($source, rtrim($root, '/'), $category, $name, $column, $created);
             }
         }
-        if ($uploads['image_media_file'] !== null && $fields['image_thumb_file'] === ''
-            && (int) $config['auto_thumbnail'] === 1) {
-            $fields['image_thumb_file'] = fourcmsImageCreateAutomaticThumbnail($fields['image_media_file'], $category, $created);
+        if ($fields['image_thumb_file'] === '' && ($thumbnailSourceProof !== null
+            || ($uploads['image_media_file'] !== null && (int) $config['auto_thumbnail'] === 1))) {
+            $name = $fields['image_media_file'];
+            $fields['image_thumb_file'] = fourcmsImageCreateAutomaticThumbnail($name, $category, $created, $thumbnailSourceProof);
+            if ($thumbnailSourceProof !== null
+                && fourcmsLocalMediaIdentity(rtrim(MEDIA_PATH, '/') . '/' . $category, $name) !== $thumbnailSourceProof) {
+                return [fourcmsReviewDiscard($created) ? 'changed' : 'attention', null];
+            }
         }
         if (!$transactional) {
             // MyISAM can retain a failed insert. The table lock makes this check unambiguous.
@@ -149,7 +172,7 @@ function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transacti
     }
 
     if ($transactional) {
-        return fourcmsImageCreateTaggedInsert($fields, $created);
+        return [...fourcmsImageCreateTaggedInsert($fields, $created), $fields['image_thumb_file']];
     }
 
     $id = null;
@@ -165,7 +188,7 @@ function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transacti
     }
 
     if ($confirmed) {
-        return [fourcmsImageEditIndex($id, $fields, managedWrite: true) ? 'saved' : 'index', $id];
+        return [fourcmsImageEditIndex($id, $fields, managedWrite: true) ? 'saved' : 'index', $id, $fields['image_thumb_file']];
     }
 
     try {

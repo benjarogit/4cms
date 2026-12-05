@@ -1,12 +1,17 @@
 {
   "path": "admin/checkimages.php",
-  "after": "76c621fbde82908100cd9b3c5cd20c13d7f66cfac2cf11cdb8e41a5c0e387dec",
+  "after": "0fc6a27fa2a61eae678bdae34bb10e83ca9c57f0eed1052e00ec6e8a15a39ce3",
   "inputs": {
     "cdadbe726e262f7fe2ed8905b182806317d44f5fe07e738b2f1374ef2f569928": [
       {
         "offset": 44542,
         "length": 100,
         "text": "\t\t\t\t\t\t$thumb_status .= \"<br><img src=\\\"checkimages.php?showthumb=\".rawurlencode($file).\"&amp;cat_id=\".$cat_id.\"\\\">\";\r\n"
+      },
+      {
+        "offset": 33000,
+        "length": 1307,
+        "text": "\tshow_table_header($lang['cni_auto_thumbnailer'].\"&nbsp;&nbsp;&nbsp;&nbsp;<input type=\\\"radio\\\" name=\\\"auto_thumbs\\\" value=\\\"1\\\"\".(($auto_thumbs) ? \" checked\" : \"\").\">\".$lang['on'].\"&nbsp;<input type=\\\"radio\\\" name=\\\"auto_thumbs\\\" value=\\\"\\\"\".(($auto_thumbs) ? \"\" : \" checked\" ).\">\".$lang['off'], 2);\r\n"
       },
       {
         "offset": 31509,
@@ -22,6 +27,36 @@
         "offset": 30431,
         "length": 49,
         "text": "\t\t\tif (!is_link(rtrim(MEDIA_PATH, \"/\")) && !is_link(MEDIA_PATH.$cat_path) && ($handle = @opendir(MEDIA_PATH.$cat_path)))\r\n"
+      },
+      {
+        "offset": 27886,
+        "length": 124,
+        "text": "\t$resize_type_thumbs = (isset($HTTP_POST_VARS['resize_type_thumbs'])) ? intval($HTTP_POST_VARS['resize_type_thumbs']) : $fourcmsThumbnailDefaults['resize_type'];\r\n"
+      },
+      {
+        "offset": 8757,
+        "length": 124,
+        "text": "\t$resize_type_thumbs = (isset($HTTP_POST_VARS['resize_type_thumbs'])) ? intval($HTTP_POST_VARS['resize_type_thumbs']) : $fourcmsThumbnailDefaults['resize_type'];\r\n"
+      },
+      {
+        "offset": 4004,
+        "length": 52,
+        "text": "$auto_resize_default = 0; // Original replacement is a separate ACP action.\r\n"
+      },
+      {
+        "offset": 3531,
+        "length": 154,
+        "text": "$annotate_default = 0;\r\n"
+      },
+      {
+        "offset": 2241,
+        "length": 88,
+        "text": "$dimension_thumbs_default = $fourcmsThumbnailDefaults['dimension'];\r\n"
+      },
+      {
+        "offset": 2091,
+        "length": 82,
+        "text": "$fourcmsThumbnailDefaults = fourcmsUploadThumbnailDefaults($config);\r\n$quality_thumbs_default = $fourcmsThumbnailDefaults['quality'];\r\n"
       },
       {
         "offset": 1777,
@@ -46,9 +81,81 @@
     ],
     "499aaa2f0db0233f0e6effbd0c937091d1d9e645bc44b76bc6aef0a482ce57ab": [
       {
+        "offset": 34492,
+        "length": 1307,
+        "text": "\tshow_table_header($lang['cni_auto_thumbnailer'].\"&nbsp;&nbsp;&nbsp;&nbsp;<input type=\\\"radio\\\" name=\\\"auto_thumbs\\\" value=\\\"1\\\"\".(($auto_thumbs) ? \" checked\" : \"\").\">\".$lang['on'].\"&nbsp;<input type=\\\"radio\\\" name=\\\"auto_thumbs\\\" value=\\\"\\\"\".(($auto_thumbs) ? \"\" : \" checked\" ).\">\".$lang['off'], 2);\r\n"
+      },
+      {
+        "offset": 29193,
+        "length": 124,
+        "text": "\t$resize_type_thumbs = (isset($HTTP_POST_VARS['resize_type_thumbs'])) ? intval($HTTP_POST_VARS['resize_type_thumbs']) : $fourcmsThumbnailDefaults['resize_type'];\r\n"
+      },
+      {
+        "offset": 10064,
+        "length": 124,
+        "text": "\t$resize_type_thumbs = (isset($HTTP_POST_VARS['resize_type_thumbs'])) ? intval($HTTP_POST_VARS['resize_type_thumbs']) : $fourcmsThumbnailDefaults['resize_type'];\r\n"
+      },
+      {
+        "offset": 5311,
+        "length": 52,
+        "text": "$auto_resize_default = 0; // Original replacement is a separate ACP action.\r\n"
+      },
+      {
+        "offset": 4838,
+        "length": 154,
+        "text": "$annotate_default = 0;\r\n"
+      },
+      {
+        "offset": 3548,
+        "length": 88,
+        "text": "$dimension_thumbs_default = $fourcmsThumbnailDefaults['dimension'];\r\n"
+      },
+      {
+        "offset": 3398,
+        "length": 82,
+        "text": "$fourcmsThumbnailDefaults = fourcmsUploadThumbnailDefaults($config);\r\n$quality_thumbs_default = $fourcmsThumbnailDefaults['quality'];\r\n"
+      },
+      {
         "offset": 2583,
         "length": 121,
         "text": "        || fourcmsLocalMediaIdentity($directory, $file, (bool) check_thumb_type($file), classic: true) === null) {\r\n"
+      }
+    ],
+    "76c621fbde82908100cd9b3c5cd20c13d7f66cfac2cf11cdb8e41a5c0e387dec": [
+      {
+        "offset": 34487,
+        "length": 1307,
+        "text": "\tshow_table_header($lang['cni_auto_thumbnailer'].\"&nbsp;&nbsp;&nbsp;&nbsp;<input type=\\\"radio\\\" name=\\\"auto_thumbs\\\" value=\\\"1\\\"\".(($auto_thumbs) ? \" checked\" : \"\").\">\".$lang['on'].\"&nbsp;<input type=\\\"radio\\\" name=\\\"auto_thumbs\\\" value=\\\"\\\"\".(($auto_thumbs) ? \"\" : \" checked\" ).\">\".$lang['off'], 2);\r\n"
+      },
+      {
+        "offset": 29188,
+        "length": 124,
+        "text": "\t$resize_type_thumbs = (isset($HTTP_POST_VARS['resize_type_thumbs'])) ? intval($HTTP_POST_VARS['resize_type_thumbs']) : $fourcmsThumbnailDefaults['resize_type'];\r\n"
+      },
+      {
+        "offset": 10059,
+        "length": 124,
+        "text": "\t$resize_type_thumbs = (isset($HTTP_POST_VARS['resize_type_thumbs'])) ? intval($HTTP_POST_VARS['resize_type_thumbs']) : $fourcmsThumbnailDefaults['resize_type'];\r\n"
+      },
+      {
+        "offset": 5306,
+        "length": 52,
+        "text": "$auto_resize_default = 0; // Original replacement is a separate ACP action.\r\n"
+      },
+      {
+        "offset": 4833,
+        "length": 154,
+        "text": "$annotate_default = 0;\r\n"
+      },
+      {
+        "offset": 3543,
+        "length": 88,
+        "text": "$dimension_thumbs_default = $fourcmsThumbnailDefaults['dimension'];\r\n"
+      },
+      {
+        "offset": 3393,
+        "length": 82,
+        "text": "$fourcmsThumbnailDefaults = fourcmsUploadThumbnailDefaults($config);\r\n$quality_thumbs_default = $fourcmsThumbnailDefaults['quality'];\r\n"
       }
     ]
   }

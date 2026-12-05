@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show and generate thumbnails during server import
+
+The ACP server-import report shows whether an importable file has a thumbnail, needs one or has an unsupported format for automatic previews. “Generate missing thumbnails” is selected by default and uses the gallery's size, quality and fit settings. Turning it off still preserves valid existing thumbnails. The import leaves original bytes intact. The classic import keeps IPTC and additional fields. Resizing or annotating the original is unavailable from that import action. No database migration is needed. [Verification](docs/PROJECT-STATUS.md#thumbnails-during-server-import)
+
 ### Check thumbnails before resizing and separate original replacement
 
 The ACP Auto-Image-Resizer opens in thumbnail mode using the gallery thumbnail defaults. A read-only check lists the current and target dimensions. Administrators select the individual thumbnails to resize. Replacing the image file displayed in the gallery and offered for download has a dedicated maintenance action and requires a private recovery copy before each replacement. The two workflows have separate review, write and receipt routes. No data migration is required. [Verification](docs/PROJECT-STATUS.md#separate-thumbnail-and-original-resizing)

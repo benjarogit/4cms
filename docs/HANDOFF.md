@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Thumbnails during server import
+
+The modern directory scan reports thumbnail status before selection. The import applies the shared gallery thumbnail defaults only to selected files without a matching thumbnail and with generation enabled. Generated files participate in the existing file rollback. Classic import keeps IPTC and additional fields and blocks transforms on originals. [Verification](PROJECT-STATUS.md#thumbnails-during-server-import) · [Tested revision and evidence](../.local/evidence/import-previews-verification.log)
+
 Separate thumbnail and original resizing
 
 The default ACP route uses gallery thumbnail settings. The original maintenance link opens a separate check that explains the displayed and downloaded file will be replaced. The existing private recovery directory is required for writes. Direct links to the read-only original check survive sign-in. [Verification](PROJECT-STATUS.md#separate-thumbnail-and-original-resizing) · [Live check](../.local/evidence/resizer-mode-live.log) · [Tested revision and evidence checksums](../.local/evidence/resizer-mode-verification.log)

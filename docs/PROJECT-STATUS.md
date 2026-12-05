@@ -541,6 +541,12 @@ Revision `2ab1d27` was verified in the PHP 8.5.13 demo. The direct JPEG matched 
 
 Separate HTTP fixtures passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. They checked the retired GET and HEAD without a download counter change, original ZIP files, missing files, unpublished media and the saved-list ZIP. Chromium gallery navigation also passed.
 
+### Thumbnails during server import
+
+The live demo used the existing WebP album and temporary copies with a read-only originals mount. The default produced a 100 × 66 thumbnail and the gallery served its WebP variant. The second import reused the supplied thumbnail byte for byte. Turning generation off for the third preserved its placeholder. The three source files matched before and after import. The demo reverted to its normal mounts and the fixture rows were removed.
+
+Separate HTTP checks passed on PHP 8.4.28, 8.5.13 and 8.6.0. PHP 8.5.13 also ran with a read-only gallery and verified the generation failure notice plus successful registration. The checks cover existing previews, malformed options, form correction, opted-out generation, input changes, classic write guards and file cleanup after ID registration fails. See .local/evidence/import-previews-live.log and .local/evidence/import-previews-php*.log.
+
 ### Separate thumbnail and original resizing
 
 The protected form requires file selection after the size check and binds the preview ticket and receipt to that workflow. The HTTP fixture passed independently on PHP 8.4.28, 8.5.13 and 8.6.0. It verified wrong-mode tickets and receipts, unsafe recovery storage, retained selections, changed files, shared paths, and recovery copies. In the live demo, Chromium with JavaScript disabled checked both modes. It resized one thumbnail from 100 × 66 to 80 × 52 pixels and confirmed its original stayed byte-identical. The separate original action resized a different image from 480 × 320 to 240 × 160 pixels. Its gallery view and download used the replacement. Both recovery copies matched their input bytes and were inaccessible over HTTP. The demo returned to its read-only mounts and all four fixture files matched their starting checksums. Evidence is under .local/evidence/resizer-mode-live-* and .local/evidence/resizer-mode-php*.log.

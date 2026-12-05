@@ -156,6 +156,8 @@ At revision `34dac02`, the modern ACP `admin/checkimages.php` scanned the WebP d
 
 The WoltLab ACP search opened Data Import with no configured source. In CrozzTube Content, Mass Import showed URL entry, batch size and duplicate checking selected by default. The video-specific dialog was cancelled. A comparable registration flow for locally staged images remains unobserved in both references. Discuss showing thumbnail status, optionally generating missing thumbnails and directing original replacement to its separate maintenance action.
 
+The approved change adds thumbnail status to each eligible row and an initially checked generation control. The live demo submitted new, supplied and unchecked thumbnail cases through the modern form. It verified the stored previews and a WebP response in the album. The classic scan continues to offer IPTC and thumbnail settings and now leaves original transforms to maintenance. [Verification](PROJECT-STATUS.md#thumbnails-during-server-import)
+
 **Auto-Image-Resizer · review originals and thumbnails separately.**
 
 On revision `2c683be`, 4cms ACP defaulted to the image file at `admin/resizer.php?action=selectoptions`. The two WebP demo images showed a planned change from 480 × 320 to 240 × 160 pixels. Switching to thumbnails showed 100 × 66 to 80 × 52 pixels. Both reports displayed the target dimensions and required private recovery storage in the demo before offering a write action. Original checksums matched the uploads after the walkthrough. Evidence is under .local/evidence/resizer-next-walkthrough.jsonl and .local/evidence/resizer-next-{media,thumb}.png.

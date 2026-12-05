@@ -7185,21 +7185,24 @@ def check_media_progress_window(request):
             "The progress renderer responded without the ACP entry.")
 
 
-def check_published_image_import(request, query, site):
+def check_published_image_import(request, query, site, read_only=False):
     route = "/admin/checkimages.php"
     scan = route + "?action=checkimages&cat_id=1871&subcats=1"
     save = route + "?action=importfiles"
     parent = site / "data/media/1871"
     child = site / "data/media/1872"
     thumbnails = site / "data/thumbnails/1871"
-    for path in (parent, child, thumbnails):
+    generated_thumbnails = site / "data/thumbnails/1872"
+    for path in (parent, child, thumbnails, generated_thumbnails):
         path.mkdir()
+    generated_thumbnails.chmod(0o777)
     original = parent / "parent-ready.png"
     other = child / "child-ready.png"
     matching = thumbnails / "parent-ready.png"
+    opted_out = child / "child-opt-out.png"
     png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNQCYr6csSUQTUj6cfbEwAlpAZaViqlXgAAAABJRU5ErkJggg==")
     linked = parent / "shared alias.png"
-    for path in (other, matching, linked, parent / "registered.png"):
+    for path in (other, matching, linked, opted_out, parent / "registered.png"):
         path.write_bytes(png)
     original.write_bytes(png + b"first")
     (parent / "invalid.png").write_bytes(b"not an image")
@@ -7249,8 +7252,12 @@ def check_published_image_import(request, query, site):
         status, classic_scan, _ = request(route, {"action": "checkimages", "__csrf": token,
                                                   "cat_id_p": "1871", "num_newimages": "30",
                                                   "detailed": "0", "subcats": "0"})
-        require(status == 200 and "parent-ready.png" in classic_scan,
-                "The advanced mode did not scan a category using its existing form.")
+        require(status == 200 and "parent-ready.png" in classic_scan
+                and 'name="auto_resize"' not in classic_scan and 'name="annotate"' not in classic_scan,
+                "The advanced scan lost its files or offered a change to the original.")
+        for flag in ("auto_resize", "annotate", "big"):
+            require(request(route + "?action=savenewimages", {"__csrf": token, flag: "1",
+                    "num_newimages": "1"})[0] == 400, f"The advanced importer allowed {flag} on originals.")
         require(request(route + "?action=savenewimages", {"__csrf": token, "num_newimages": "1",
                                                          "addimage_1": "0.0"})[0] == 400,
                 "The advanced importer accepted a noncanonical selection value.")
@@ -7266,7 +7273,10 @@ def check_published_image_import(request, query, site):
         require(status == 200 and preview.count('id="image-import-response"') == 1
                 and 'action=importfiles#image-import-response' in preview
                 and all(name in preview for name in ("registered.png", "invalid.png", "alias.png", "shared alias.png"))
-                and preview.count('name="selected[]"') == 2 and 'id="image-import-preview-limit"' not in preview
+                and preview.count('name="selected[]"') == 3 and 'id="image-import-preview-limit"' not in preview
+                and 'Thumbnail available' in preview and 'Thumbnail missing' in preview
+                and re.search(r'name="generate_thumbnails"[^>]* checked>', preview)
+                and not list(generated_thumbnails.iterdir())
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
                 "The scan did not distinguish existing, invalid and linked files from its ready set.")
         classic_entry = re.search(r'href="([^"]*checkimages\.php\?classic=1[^"]*)"', preview)
@@ -7283,6 +7293,9 @@ def check_published_image_import(request, query, site):
         require(status == 200 and not re.search(r'<input[^>]*name="subcats"[^>]*checked', unavailable_classic)
                 and 'parent-ready.png' not in unavailable_classic,
                 "Invalid classic scope settings changed the default form.")
+        status, bad_option, _ = request(save, form(preview, {"child-ready": "Invalid option"}) | {"generate_thumbnails[]": "1"})
+        require(status == 422 and "Review the thumbnail option" in bad_option and not list(generated_thumbnails.iterdir()),
+                "A malformed thumbnail choice started writes.")
         parent_index = index(preview, "parent-ready")
         child_index = index(preview, "child-ready")
         invalid = form(preview, {"parent-ready": "Parent & editable", "child-ready": ""})
@@ -7294,6 +7307,7 @@ def check_published_image_import(request, query, site):
                 and FormValue(f"title[{parent_index}]", correction).value == "Parent & editable"
                 and FormValue(f"title[{child_index}]", correction).value == ""
                 and FormValue("import_ticket", correction).value == invalid["import_ticket"]
+                and not re.search(r'name="generate_thumbnails"[^>]* checked>', correction)
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "1",
                 "A title error discarded valid edits, lost its field association or wrote part of the selection.")
         for selected_index in (parent_index, child_index):
@@ -7312,7 +7326,7 @@ def check_published_image_import(request, query, site):
                 "The importer registered a file that changed after preview.")
         _, first, _ = request(scan)
         _, duplicate, _ = request(scan)
-        selected = form(first, {"parent-ready": "importfixtureunique", "child-ready": "Reject import fixture"})
+        selected = form(first, {"parent-ready": "importfixtureunique", "child-ready": "Reject import fixture"}) | {"generate_thumbnails": "1"}
         query("DELIMITER //\nCREATE TRIGGER reject_image_import AFTER INSERT ON fixture_images FOR EACH ROW "
               "BEGIN IF NEW.image_name = 'Reject import fixture' THEN "
               "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'import fixture'; END IF; END//\nDELIMITER ;\n")
@@ -7336,6 +7350,37 @@ def check_published_image_import(request, query, site):
                 and request(save, selected)[0] == 409
                 and query("SELECT COUNT(*) FROM fixture_images WHERE cat_id IN (1871,1872);") == "2",
                 "A second preview or retry produced a duplicate record.")
+        defaults = query("SELECT setting_value FROM fixture_settings WHERE setting_name='auto_thumbnail_dimension';")
+        query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='auto_thumbnail_dimension';")
+        try:
+            _, current, _ = request(scan)
+            created = receipt(form(current, {"child-ready": "Generate import thumbnail", "child-opt-out": "Generate second thumbnail"})
+                              | {"generate_thumbnails": "1"})
+            require(created.count("Image added") == 2, "The default thumbnail option blocked image registration.")
+            generated = query("SELECT image_thumb_file FROM fixture_images WHERE image_name='Generate import thumbnail';")
+            if read_only:
+                require(generated == "" and "The thumbnail could not be generated" in created,
+                        "A failed thumbnail reported a saved preview or hid its failure.")
+            else:
+                require(re.fullmatch(r"thumb-import-[0-9a-f]{24}\.png", generated)
+                        and struct.unpack_from(">II", (generated_thumbnails / generated).read_bytes(), 16) == (1, 1),
+                        "An imported image missed its generated thumbnail or the current gallery size.")
+            require(other.read_bytes() == png and opted_out.read_bytes() == png and matching.read_bytes() == png,
+                    "Generating thumbnails changed original media or a supplied thumbnail.")
+        finally:
+            query(f"UPDATE fixture_settings SET setting_value='{int(defaults)}' WHERE setting_name='auto_thumbnail_dimension';")
+        skipped_source = child / "child-unchecked.png"
+        skipped_source.write_bytes(png)
+        try:
+            _, current, _ = request(scan)
+            before_skip = set(generated_thumbnails.iterdir())
+            receipt(form(current, {"child-unchecked": "No generated thumbnail"}))
+            require(query("SELECT CONCAT(image_media_file,'|',image_thumb_file) FROM fixture_images "
+                          "WHERE image_name='No generated thumbnail';") == "child-unchecked.png|"
+                    and skipped_source.read_bytes() == png and set(generated_thumbnails.iterdir()) == before_skip,
+                    "The unchecked option generated a file or altered the source.")
+        finally:
+            skipped_source.unlink()
         # Preview caps must describe displayed files without altering registration limits.
         extra_id = 1873
         extra = site / f"data/media/{extra_id}"
@@ -7373,9 +7418,11 @@ def check_published_image_import(request, query, site):
               "DELETE FROM fixture_wordlist WHERE word_text='importfixtureunique';"
               "DELETE FROM fixture_images WHERE cat_id IN (1871,1872);"
               "DELETE FROM fixture_categories WHERE cat_id IN (1871,1872);")
-        for path in (original, other, matching, linked, parent / "registered.png", parent / "invalid.png", parent / "alias.png"):
+        for path in (original, other, matching, linked, opted_out, parent / "registered.png", parent / "invalid.png", parent / "alias.png"):
             path.unlink()
-        for path in (parent, child, thumbnails):
+        for path in generated_thumbnails.iterdir():
+            path.unlink()
+        for path in (parent, child, thumbnails, generated_thumbnails):
             path.rmdir()
 
 
@@ -9952,7 +9999,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
-                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False):
+                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10267,6 +10314,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if server_import_only:
+            check_published_image_import(request, query, site, read_only)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: server import preview, thumbnail creation and original integrity passed.")
+            return
         if resizer_only:
             check_resizer(request, query, site, web, read_only)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -10338,7 +10390,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         check_published_image_delete(request, query, site, read_only)
         print("ACP image deletion: exact confirmation, batch rollback, counters, Lightboxes and shared-media protection passed.")
         check_media_progress_window(request)
-        check_published_image_import(request, query, site)
+        check_published_image_import(request, query, site, read_only)
         print("ACP server media import: scan classification, exact identity, duplicate prevention, rollback and indexing passed.")
         check_thumbnailer(request, query, site, read_only)
         print("ACP thumbnails: eligibility, stale source, verified save, cleanup and original preservation passed.")
@@ -10678,9 +10730,10 @@ if __name__ == "__main__":
     targeted.add_argument("--date-range-only", action="store_true")
     targeted.add_argument("--webp-only", action="store_true")
     targeted.add_argument("--resizer-only", action="store_true")
+    targeted.add_argument("--server-import-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
                 tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
-                webp_only=args.webp_only, resizer_only=args.resizer_only)
+                webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only)

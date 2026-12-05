@@ -14,6 +14,9 @@ function fourcmsImageImportCopy(): array
             'empty' => 'In dieser Auswahl wurden keine importierbaren Dateien gefunden.',
             'select' => 'Wähle Dateien aus der aktuellen Vorschau aus.',
             'title_error' => 'Prüfe die markierten Bildtitel.',
+            'thumbnail_option' => 'Prüfe die Einstellung für Vorschaubilder.',
+            'thumbnail_failed' => 'Die Vorschau konnte nicht erzeugt werden.',
+            'thumbnail_created' => 'Vorschaubild erzeugt.',
             'expired' => 'Die Vorschau ist abgelaufen. Scanne das Verzeichnis erneut.',
             'changed' => 'Datei oder Kategorie hat sich geändert. Prüfe die nächste Vorschau.',
             'busy' => 'Der Bildbestand wird gerade geändert. Versuche es erneut.',
@@ -26,6 +29,9 @@ function fourcmsImageImportCopy(): array
             'empty' => 'No se encontraron archivos importables en esta selección.',
             'select' => 'Selecciona archivos de la vista previa actual.',
             'title_error' => 'Revisa los títulos de imagen marcados.',
+            'thumbnail_option' => 'Revisa la opción de miniaturas.',
+            'thumbnail_failed' => 'No se pudo crear la miniatura.',
+            'thumbnail_created' => 'Miniatura creada.',
             'expired' => 'La vista previa caducó. Vuelve a examinar el directorio.',
             'changed' => 'El archivo o la categoría cambió. Revisa la próxima vista previa.',
             'busy' => 'El catálogo de imágenes se está actualizando. Inténtalo de nuevo.',
@@ -38,6 +44,9 @@ function fourcmsImageImportCopy(): array
             'empty' => 'No importable files were found in this selection.',
             'select' => 'Select files from the current preview.',
             'title_error' => 'Review the marked image titles.',
+            'thumbnail_option' => 'Review the thumbnail option.',
+            'thumbnail_failed' => 'The thumbnail could not be generated.',
+            'thumbnail_created' => 'Thumbnail generated.',
             'expired' => 'The preview expired. Scan the directory again.',
             'changed' => 'The file or category changed. Review it in the next scan.',
             'busy' => 'The image catalogue is being updated. Try again.',
@@ -69,6 +78,14 @@ function fourcmsImageImportThumbnail(int $category, string $media): array
         }
     }
     return ['', null];
+}
+
+function fourcmsImageImportThumbnailStatus(array $row): string
+{
+    if ($row['thumb'][0] !== '') {
+        return 'thumbnail_existing';
+    }
+    return fourcmsUploadThumbnailType($row['name']) === null ? 'thumbnail_unsupported' : 'thumbnail_missing';
 }
 
 function fourcmsImageImportRegistered(int $category): array
@@ -227,6 +244,9 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
     }
     $category = $entry['category'];
     $subcats = $entry['subcats'];
+    $thumbnailOption = $input['generate_thumbnails'] ?? '0';
+    $generateThumbnails = $thumbnailOption === '1';
+    $invalidThumbnailOption = !in_array($thumbnailOption, ['0', '1'], true);
     $rows = $entry['rows'];
     $limited = $entry['limited'] ?? false;
     $ordered = $input['selected'] ?? null;
@@ -256,17 +276,17 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
             $invalidTitle = true;
         }
     }
-    if ($invalidSelection || $invalidTitle || $chosen === []) {
+    if ($invalidSelection || $invalidTitle || $invalidThumbnailOption || $chosen === []) {
         http_response_code(422);
-        fourcmsImageImportRender($categories, $category, $rows, $ticket,
-            notice: $copy[$invalidSelection || !$invalidTitle ? 'select' : 'title_error'],
-            isError: true, subcats: $subcats, limited: $limited);
+        $error = $invalidThumbnailOption ? 'thumbnail_option' : ($invalidSelection || !$invalidTitle ? 'select' : 'title_error');
+        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $copy[$error],
+            isError: true, subcats: $subcats, limited: $limited, generateThumbnails: $generateThumbnails);
     }
 
     $lock = fourcmsCategoryWriteLock();
     if ($lock === null) {
         http_response_code(503);
-        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $copy['busy'], isError: true, subcats: $subcats, limited: $limited);
+        fourcmsImageImportRender($categories, $category, $rows, $ticket, notice: $copy['busy'], isError: true, subcats: $subcats, limited: $limited, generateThumbnails: $generateThumbnails);
     }
     $results = [];
     unset($state[$ticket]);
@@ -296,19 +316,25 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
                 if (isset($registered[$id][$name]) || fourcmsImageImportReferenced($id, $name)) {
                     $message = $copy['registered'];
                 } else {
-                    [$status, $imageId] = fourcmsImageCreateInsert([
+                    $thumbnailRequested = $generateThumbnails && fourcmsImageImportThumbnailStatus($row) === 'thumbnail_missing';
+                    $import = fourcmsImageCreateInsert([
                         'cat_id' => $id, 'user_id' => $owner, 'image_name' => $title, 'image_description' => '',
                         'image_keywords' => '', 'image_active' => 1, 'image_allow_comments' => 1, 'image_date' => time(),
                         'image_media_file' => $name, 'image_thumb_file' => $row['thumb'][0], 'image_download_url' => '',
-                    ], ['image_media_file' => null, 'image_thumb_file' => null], $transactional);
+                    ], ['image_media_file' => null, 'image_thumb_file' => null], $transactional,
+                        thumbnailSourceProof: $thumbnailRequested ? $row['media'] : null);
+                    [$status, $imageId] = $import;
                     $message = match ($status) {
                         'saved' => $lang['image_add_success'],
                         'index' => fourcmsImageEditCopy()['index'],
-                        'retry' => $copy['retry'],
+                        'retry', 'changed' => $copy[$status],
                         default => $copy['failed'],
                     };
                     if ($imageId !== null) {
                         $registered[$id][$name] = true;
+                        if ($thumbnailRequested) {
+                            $message .= ' ' . $copy[($import[2] ?? '') === '' ? 'thumbnail_failed' : 'thumbnail_created'];
+                        }
                     }
                 }
             }
@@ -363,6 +389,9 @@ function fourcmsImageImportClassicGuard(string $action, array $input): void
     }
     if ($action !== 'savenewimages') {
         return;
+    }
+    if (($input['auto_resize'] ?? '0') === '1' || ($input['annotate'] ?? '0') === '1' || ($input['big'] ?? '0') === '1') {
+        fourcmsReviewFail('bad_request', 400);
     }
     foreach (['auto_resize', 'auto_thumbs', 'big', 'annotate', 'detailed'] as $flag) {
         if (!in_array($input[$flag] ?? '0', ['', '0', '1'], true)) {
