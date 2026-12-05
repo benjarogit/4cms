@@ -55,6 +55,15 @@ function planLocalPatches(string $site, ?array $manifests = null): array
             $changes[$target] = null;
             continue;
         }
+        // An existing tree can start at a verified intermediate revision.
+        if (($manifest['postStage']['input'] ?? null) === $digest) {
+            $updated = applyLocalPatchEdits($original, $manifest['postStage']['edits'], '', $relative);
+            if (hash('sha256', $updated) !== $manifest['after']) {
+                throw new RuntimeException('Patch output failed its integrity check: ' . $relative);
+            }
+            $changes[$target] = ['contents' => $updated, 'create' => false];
+            continue;
+        }
         // A complete, checksummed asset can replace an explicitly known pre-image.
         if (isset($manifest['source']) && in_array($digest, $manifest['replaceInputs'] ?? [], true)) {
             $changes[$target] = ['contents' => $contents, 'create' => false];
@@ -73,6 +82,13 @@ function planLocalPatches(string $site, ?array $manifests = null): array
         $updated = applyLocalPatchEdits($original, $edits, rtrim($replacement, "\n"), $relative);
         if (isset($manifest['finalStage'])) {
             $stage = $manifest['finalStage'];
+            if (hash('sha256', $updated) !== $stage['input']) {
+                throw new RuntimeException('Local patch intermediate state failed its integrity check: ' . $relative);
+            }
+            $updated = applyLocalPatchEdits($updated, $stage['edits'], '', $relative);
+        }
+        if (isset($manifest['postStage'])) {
+            $stage = $manifest['postStage'];
             if (hash('sha256', $updated) !== $stage['input']) {
                 throw new RuntimeException('Local patch intermediate state failed its integrity check: ' . $relative);
             }

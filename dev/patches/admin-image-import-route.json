@@ -1,6 +1,6 @@
 {
   "path": "admin/checkimages.php",
-  "after": "0fc6a27fa2a61eae678bdae34bb10e83ca9c57f0eed1052e00ec6e8a15a39ce3",
+  "after": "2409e4bca1acf2d1bbae05c79ce87e73e4628e85089b0114aa1cb87679ba0c8a",
   "inputs": {
     "cdadbe726e262f7fe2ed8905b182806317d44f5fe07e738b2f1374ef2f569928": [
       {
@@ -156,6 +156,31 @@
         "offset": 3393,
         "length": 82,
         "text": "$fourcmsThumbnailDefaults = fourcmsUploadThumbnailDefaults($config);\r\n$quality_thumbs_default = $fourcmsThumbnailDefaults['quality'];\r\n"
+      }
+    ]
+  },
+  "postStage": {
+    "input": "0fc6a27fa2a61eae678bdae34bb10e83ca9c57f0eed1052e00ec6e8a15a39ce3",
+    "edits": [
+      {
+        "offset": 47189,
+        "length": 0,
+        "text": "                echo fourcmsImageImportClassicCredit(MEDIA_PATH . $cat_path, $file, $i);\r\n"
+      },
+      {
+        "offset": 43406,
+        "length": 0,
+        "text": "                $creditControl = fourcmsImageImportClassicCredit(MEDIA_PATH . $cat_path, $file, $i);\r\n                if ($creditControl !== '') {\r\n                    show_custom_row(fourcmsImageCreditCopy()['proposal'], $creditControl);\r\n                }\r\n"
+      },
+      {
+        "offset": 23730,
+        "length": 0,
+        "text": "                        $choice = $fourcmsImportInput['confirm_credit_' . $i] ?? '';\r\n                        if ($choice !== '' && isset($site_db->get_table_fields(IMAGES_TABLE)['fourcms_credit'])) {\r\n                            $credit = fourcmsImageCreditRead(MEDIA_PATH . '/' . $cat_id, $image_media_file);\r\n                            if ($credit !== [] && hash_equals(fourcmsImageCreditDigest($credit), $choice)) {\r\n                                $additional_field_sql .= ', fourcms_credit';\r\n                                $additional_value_sql .= \", '\" . $choice . \"'\";\r\n                            } else {\r\n                                $log[] = fourcmsImageCreditCopy()['changed'];\r\n                            }\r\n                        }\r\n"
+      },
+      {
+        "offset": 3199,
+        "length": 1,
+        "text": "\r\n"
       }
     ]
   }

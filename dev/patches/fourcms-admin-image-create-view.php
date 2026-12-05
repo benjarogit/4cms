@@ -329,6 +329,12 @@ function fourcmsImageCreateRender(
                             <?php endif; ?>
                             <span class="text-break"><?= $escape($result['message']) ?></span>
                             <?php if ($result['id'] !== null): ?>
+                                <?php if (!empty($result['credit'])): ?>
+                                    <p class="mb-0 text-break"><?= $escape(fourcmsImageCreditText($result['credit'])) ?></p>
+                                    <a class="btn btn-sm" href="<?= fourcmsImagesHref(fourcmsImagesActionRoute('editimage', $receipt, (int) $result['id'])) ?>#image-edit-credit">
+                                        <?= $escape(fourcmsImageCreditCopy()['review']) ?>
+                                    </a>
+                                <?php endif; ?>
                                 <a class="btn btn-sm ms-lg-auto" href="<?= fourcmsImagesHref(fourcmsImagesActionRoute('editimage', $receipt, (int) $result['id'])) ?>"
                                     <?= $rows !== [] ? 'target="_blank" rel="noopener" aria-describedby="image-create-editor-hint"' : '' ?>
                                     aria-label="<?= $escape($lang['edit'] . ' · ' . $lang['image'] . ' ' . (int) $number) ?>"><?= $escape($lang['edit']) ?></a>

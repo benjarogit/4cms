@@ -104,6 +104,8 @@ function fourcmsImageImportReferenced(int $category, string $name, bool $thumbna
 
 function fourcmsImageImportScan(array $categories, int $category, bool $subcats): array
 {
+    global $site_db;
+    $creditAvailable = isset($site_db->get_table_fields(IMAGES_TABLE)['fourcms_credit']);
     $ids = array_keys($categories);
     if ($category !== 0) {
         if (!$subcats) {
@@ -150,7 +152,9 @@ function fourcmsImageImportScan(array $categories, int $category, bool $subcats)
                 if (fourcmsImageImportReferenced($id, $name)) {
                     $state = 'registered';
                 } else {
-                    $ready[] = $row + ['state' => 'ready', 'media' => $identity, 'thumb' => fourcmsImageImportThumbnail($id, $name)];
+                    $credit = $creditAvailable ? fourcmsImageCreditRead($directory, $name) : [];
+                    $ready[] = $row + ['state' => 'ready', 'media' => $identity,
+                        'thumb' => fourcmsImageImportThumbnail($id, $name), 'credit' => $credit];
                     if (count($ready) === 50) {
                         $limited = true;
                         break 2;
@@ -262,6 +266,8 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
             }
 
             $rows[$key]['selected'] = true;
+            $rows[$key]['confirm_credit'] = !empty($rows[$key]['credit'])
+                && ($input['confirm_credit'][$key] ?? null) === '1';
             $title = $titles[$key] ?? null;
             $normalized = is_string($title) ? trim($title) : '';
             if (preg_match('/\A[^\x00-\x1f\x7f]{1,255}\z/u', $normalized)) {
@@ -309,7 +315,8 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
             $imageId = null;
             $directory = isset($latest[$id]) ? fourcmsImageImportDirectory(MEDIA_PATH, $id) : null;
             if ($directory === null || fourcmsLocalMediaIdentity($directory, $name) !== $row['media']
-                || fourcmsImageImportThumbnail($id, $name) !== $row['thumb']) {
+                || fourcmsImageImportThumbnail($id, $name) !== $row['thumb']
+                || (!empty($rows[$key]['confirm_credit']) && fourcmsImageCreditRead($directory, $name) !== $row['credit'])) {
                 $message = $copy['changed'];
             } else {
                 $registered[$id] ??= fourcmsImageImportRegistered($id);
@@ -321,7 +328,9 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
                         'cat_id' => $id, 'user_id' => $owner, 'image_name' => $title, 'image_description' => '',
                         'image_keywords' => '', 'image_active' => 1, 'image_allow_comments' => 1, 'image_date' => time(),
                         'image_media_file' => $name, 'image_thumb_file' => $row['thumb'][0], 'image_download_url' => '',
-                    ], ['image_media_file' => null, 'image_thumb_file' => null], $transactional,
+                    ] + (!empty($rows[$key]['confirm_credit'])
+                        ? ['fourcms_credit' => fourcmsImageCreditDigest($row['credit'])] : []),
+                        ['image_media_file' => null, 'image_thumb_file' => null], $transactional,
                         thumbnailSourceProof: $thumbnailRequested ? $row['media'] : null);
                     [$status, $imageId] = $import;
                     $message = match ($status) {
@@ -358,6 +367,23 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
         'subcats' => $subcats, 'expires' => time() + 1800];
     $site_sess->set_session_var('fourcms_image_import', array_slice($state, -6, null, true));
     fourcmsImageImportRedirect($receipt);
+}
+
+function fourcmsImageImportClassicCredit(string $directory, string $filename, int $index): string
+{
+    global $site_db;
+    if (!isset($site_db->get_table_fields(IMAGES_TABLE)['fourcms_credit'])) {
+        return '';
+    }
+    $credit = fourcmsImageCreditRead($directory, $filename);
+    if ($credit === []) {
+        return '';
+    }
+    $copy = fourcmsImageCreditCopy();
+    return '<label class="form-check"><input class="form-check-input" type="checkbox" name="confirm_credit_' . $index
+        . '" value="' . fourcmsImageCreditDigest($credit) . '"> <span class="form-check-label">'
+        . fourcmsAdminEscape($copy['confirm']) . '</span></label><p class="form-hint text-break">'
+        . fourcmsAdminEscape(fourcmsImageCreditText($credit)) . '</p>';
 }
 
 function fourcmsImageImportClassicGuard(string $action, array $input): void

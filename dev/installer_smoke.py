@@ -1774,6 +1774,9 @@ def check_public_upload(request, query, site, password, read_only):
         media_root.chmod(0o777)
         thumb_root.mkdir(mode=0o777)
         thumb_root.chmod(0o777)
+        for directory in (site / "data/media/1832", site / "data/thumbnails/1832"):
+            directory.mkdir(mode=0o777, exist_ok=True)
+            directory.chmod(0o777)
         stage = media_root / ".fourcms-category-upload-fixture"
         stage.mkdir()
         (stage / "preview.png").write_bytes(png)
@@ -1823,6 +1826,56 @@ def check_public_upload(request, query, site, password, read_only):
         status, detail, _ = request("/details.php?image_id=" + image_id, jar=jar)
         require(status == 200 and "Literal &lt;em&gt;caption&lt;/em&gt;" in detail and "&#91;b&#93;words" in detail,
                 "The uploaded description was interpreted as markup.")
+        # A local JPEG may contain arbitrary text. Only the exact preview approved by this uploader is public.
+        credit_file = site / "data/media/upload-credit-fixture.jpg"
+        try:
+            jpeg = (Path(__file__).parent / "demo-gallery/playback/wide.jpg").read_bytes()
+            value = b"Fixture creator {header} & Co"
+            dataset = b"\x1c\x02\x50" + len(value).to_bytes(2, "big") + value
+            credit_jpeg = jpeg[:2] + b"\xff\xed" + (len(dataset) + 2).to_bytes(2, "big") + dataset + jpeg[2:]
+            credit_file.write_bytes(credit_jpeg)
+            upload = {"media_file": "/var/www/html/data/media/upload-credit-fixture.jpg;filename=upload-credit.jpg;type=image/jpeg"}
+            for cat_id, table, title in ((1834, "fixture_images", "Credit direct"), (1832, "fixture_images_temp", "Credit pending")):
+                status, _, location = write_upload(direct | {"cat_id": str(cat_id), "image_name": title}, upload)
+                require(status == 303, "The JPEG upload did not return a confirmation receipt.")
+                destination = urlsplit(location)
+                receipt_route = destination.path + "?" + destination.query
+                status, proposal, _ = request(receipt_route, jar=jar)
+                require(status == 200 and "Fixture creator &#123;header&#125; &amp; Co" in proposal
+                        and 'aria-labelledby="fourcms-upload-credit"' in proposal,
+                        "The private receipt did not show the escaped IPTC proposal.")
+                image_id = query(f"SELECT image_id FROM {table} WHERE image_name='{title}';")
+                require(query(f"SELECT fourcms_credit IS NULL FROM {table} WHERE image_id={int(image_id)};") == "1",
+                        "The upload saved an unapproved credit.")
+                if cat_id == 1834:
+                    require("Fixture creator" not in request(f"/details.php?image_id={image_id}", jar="/tmp/no-credit.cookies")[1],
+                            "The gallery exposed an unapproved credit.")
+                require(request(receipt_route, {"action": "uploadreceipt"}, jar=jar)[0] == 403,
+                        "The upload receipt accepted confirmation without a CSRF token.")
+                status, _, location = request(receipt_route, {
+                    "action": "uploadreceipt", "__csrf": FormValue("__csrf", proposal).value,
+                }, jar=jar, header="location")
+                require(status == 303 and request(receipt_route, jar=jar)[0] == 302,
+                        "Credit confirmation did not consume the private receipt.")
+                destination = urlsplit(location)
+                require("Image credit confirmed." in request(destination.path + "?" + destination.query, jar=jar)[1],
+                        "The result did not acknowledge credit confirmation.")
+                if cat_id == 1832:
+                    review = f"/admin/validateimages.php?cat_id={cat_id}"
+                    _, form_body, _ = request(review)
+                    status, _, _ = request(review, {"action": "saveimages",
+                        "__csrf": FormValue("__csrf", form_body).value, f"image_list[{image_id}]": "1"}, header="location")
+                    require(status == 302, "Moderation did not approve the credited image.")
+                    image_id = query(f"SELECT image_id FROM fixture_images WHERE image_name='{title}';")
+                status, visible, _ = request(f"/details.php?image_id={image_id}", jar="/tmp/no-credit.cookies")
+                filename = query(f"SELECT image_media_file FROM fixture_images WHERE image_id={int(image_id)};")
+                require(status == 200 and "Fixture creator &#123;header&#125; &amp; Co" in visible
+                        and (site / f"data/media/{cat_id}" / filename).read_bytes() == credit_jpeg,
+                        "The gallery did not display the approved credit or changed the original bytes.")
+            print("IPTC confirmation passed for direct upload and pending upload after moderation.")
+        finally:
+            credit_file.unlink(missing_ok=True)
+
         suppressed = direct | {"image_name": "Fixture changed before receipt", "remote_media_file": "https://fixture.invalid/hidden.png"}
 
         status, unavailable = submit_upload(suppressed,
@@ -1856,7 +1909,7 @@ def check_public_upload(request, query, site, password, read_only):
         if not read_only:
             for path in (pending, original, invalid):
                 path.unlink(missing_ok=True)
-            for path in (media_root, thumb_root):
+            for path in (media_root, thumb_root, site / "data/media/1832", site / "data/thumbnails/1832"):
                 if path.exists():
                     shutil.rmtree(path)
 
@@ -3402,19 +3455,16 @@ def check_gallery_embedded_metadata(request, query, site, web):
     try:
         create_embedded_metadata_fixture(web, directory)
         jar = "/tmp/public-gallery-metadata.cookies"
-        for language, capture, editorial in [
-            ("english", "Capture data", "Editorial image data"),
-            ("deutsch", "Aufnahmedaten", "Redaktionelle Bilddaten"),
-            ("spanish", "Datos de captura", "Datos editoriales de la imagen"),
+        for language, capture in [
+            ("english", "Capture data"), ("deutsch", "Aufnahmedaten"), ("spanish", "Datos de captura"),
         ]:
             status, body, _ = request(f"/details.php?image_id=41531&l={language}", jar=jar)
             require(status == 200 and '<summary id="fourcms-detail-exif"><span>' + capture in body
-                    and '<summary id="fourcms-detail-iptc"><span>' + editorial in body,
-                    f"Missing localized metadata disclosures in {language}.")
-            for kind, value in [("exif", "4cms Fixture Camera"), ("iptc", "Synthetic editorial credit")]:
-                fields = re.search(rf'<dl aria-labelledby="fourcms-detail-{kind}">(.*?)</dl>', body, re.S)
-                require(fields and re.search(r'<dt>[^<]+</dt>\s*<dd>' + re.escape(value) + r'</dd>', fields[1]),
-                        f"Rendered {kind.upper()} data lost the field label or value in {language}.")
+                    and "Synthetic editorial credit" not in body and "Synthetic caption" not in body,
+                    f"Unconfirmed IPTC was displayed or EXIF was missing in {language}.")
+            fields = re.search(r'<dl aria-labelledby="fourcms-detail-exif">(.*?)</dl>', body, re.S)
+            require(fields and re.search(r'<dt>[^<]+</dt>\s*<dd>4cms Fixture Camera</dd>', fields[1]),
+                    f"Rendered EXIF lost the field label or value in {language}.")
         status, plain, _ = request("/details.php?image_id=41532", jar=jar)
         require(status == 200 and 'class="fourcms-detail-metadata"' not in plain,
                 "The plain JPEG showed an empty metadata disclosure.")
@@ -3425,7 +3475,7 @@ def check_gallery_embedded_metadata(request, query, site, web):
     finally:
         query("DELETE FROM fixture_images WHERE cat_id=41513; DELETE FROM fixture_categories WHERE cat_id=41513;")
         shutil.rmtree(directory)
-    print("Embedded EXIF and IPTC fields, three languages, missing metadata and guest visibility passed.")
+    print("Embedded EXIF, hidden unconfirmed IPTC, three languages and guest visibility passed.")
 
 
 def check_media_players(request, query, site):
@@ -9999,7 +10049,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
-                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False):
+                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10314,6 +10364,23 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if image_credit_only:
+            require(not read_only, "Image-credit verification requires writable synthetic media directories.")
+            execute(["docker", "exec", web, "truncate", "-s", "2097153", OVERSIZED_FILE])
+            execute(["docker", "exec", "-u", "www-data", web, "php", "-r",
+                     '$p="/var/www/html/config.php"; $s=file_get_contents($p); '
+                     'if (!is_string($s) || !str_ends_with($s, "?>")) {exit(1);} '
+                     'if (file_put_contents($p, substr($s, 0, -2).'
+                     "'$captcha_enable_upload = 0;'"
+                     '."\n?>") === false) {exit(1);}'])
+            execute(["docker", "exec", web, "chmod", "0777", "/var/www/html/data/tmp_media",
+                     "/var/www/html/data/tmp_thumbnails"])
+            check_gallery_embedded_metadata(request, query, site, web)
+            check_public_upload(request, query, site, admin_password, read_only)
+            check_published_image_import(request, query, site, read_only)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: image credit and server import checks passed.")
+            return
         if server_import_only:
             check_published_image_import(request, query, site, read_only)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -10731,9 +10798,11 @@ if __name__ == "__main__":
     targeted.add_argument("--webp-only", action="store_true")
     targeted.add_argument("--resizer-only", action="store_true")
     targeted.add_argument("--server-import-only", action="store_true")
+    targeted.add_argument("--image-credit-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
                 tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
-                webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only)
+                webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
+                image_credit_only=args.image_credit_only)

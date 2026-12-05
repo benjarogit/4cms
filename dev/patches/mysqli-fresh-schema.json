@@ -1,6 +1,6 @@
 {
   "path": "data/database/default/mysqli_default.sql",
-  "after": "a5d41faafa1567593268af499c70d4d8e7c671be26c5f38c3625af6b3228a74f",
+  "after": "7f46fdfa5d4c0843c3da26d654e4675c7f0bfc5fc910db449f4e8738fc6cce3d",
   "inputs": {
     "5822b4314e67b6f1cc879726483a411db98050a04dd105307f1a8eb8dc509917": [
       {
@@ -82,6 +82,21 @@
         "offset": 1145,
         "length": 0,
         "text": " DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci"
+      }
+    ]
+  },
+  "postStage": {
+    "input": "a5d41faafa1567593268af499c70d4d8e7c671be26c5f38c3625af6b3228a74f",
+    "edits": [
+      {
+        "offset": 5283,
+        "length": 0,
+        "text": "  fourcms_credit char(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,\n"
+      },
+      {
+        "offset": 4144,
+        "length": 0,
+        "text": "  fourcms_credit char(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,\n"
       }
     ]
   }

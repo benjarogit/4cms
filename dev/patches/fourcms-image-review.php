@@ -335,6 +335,11 @@ function fourcmsReviewApprove(array $row, array $files): array
             }
         }
     }
+    unset($fields['fourcms_credit']);
+    if (is_string($row['fourcms_credit'] ?? null)
+        && isset($site_db->get_table_fields(IMAGES_TABLE)['fourcms_credit'])) {
+        $fields['fourcms_credit'] = $row['fourcms_credit'];
+    }
     $created = [];
     try {
         foreach (['image_media_file' => MEDIA_PATH, 'image_thumb_file' => THUMB_PATH] as $column => $root) {

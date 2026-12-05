@@ -48,6 +48,9 @@
 
       <div class="fourcms-detail-viewer">
         <div class="fourcms-detail-media">{image}</div>
+        {if fourcms_detail_credit}
+        <p class="fourcms-detail-credit"><strong>{fourcms_detail_credit_label}</strong> · {fourcms_detail_credit}</p>
+        {endif fourcms_detail_credit}
         {if fourcms_gallery_detail_has_actions}
         <div class="fourcms-detail-actions">
           {if admin_links}<div class="fourcms-detail-admin">{admin_links}</div>{endif admin_links}
@@ -96,12 +99,6 @@
           <div><dt>{lang_downloads}</dt><dd>{image_downloads}</dd></div>
           {if image_keywords}<div class="fourcms-detail-tag-group"><dt>{lang_keywords}</dt><dd>{image_keywords}</dd></div>{endif image_keywords}
         </dl>
-        {if iptc_info}
-        <details class="fourcms-detail-metadata">
-          <summary id="fourcms-detail-iptc"><span>{fourcms_gallery_detail_iptc} <small>IPTC</small></span></summary>
-          <dl aria-labelledby="fourcms-detail-iptc">{iptc_info}</dl>
-        </details>
-        {endif iptc_info}
         {if exif_info}
         <details class="fourcms-detail-metadata">
           <summary id="fourcms-detail-exif"><span>{fourcms_gallery_detail_exif} <small>EXIF</small></span></summary>

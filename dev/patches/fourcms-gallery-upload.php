@@ -7,6 +7,8 @@ if (!defined('ROOT_PATH')) {
 
 require_once ROOT_PATH . 'includes/fourcms-upload-file-limit.php';
 
+require_once ROOT_PATH . 'includes/fourcms-image-credit.php';
+
 function fourcmsUploadEscape(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -108,7 +110,7 @@ function fourcmsGalleryStoreUploadReceipt(array $result): string
 
     $key = bin2hex(random_bytes(12));
     $receipts = (array) $site_sess->get_session_var('fourcms_upload_receipts');
-    $receipts[$key] = $result + ['owner' => (int) $user_info['user_id']];
+    $receipts[$key] = $result + ['owner' => (int) $user_info['user_id'], 'expires' => time() + 1800];
     $site_sess->set_session_var('fourcms_upload_receipts', array_slice($receipts, -5, null, true));
 
     return $key;
@@ -124,7 +126,8 @@ function fourcmsGalleryTakeUploadReceipt(mixed $key, bool $consume): ?array
 
     $receipts = $site_sess->get_session_var('fourcms_upload_receipts');
     $receipt = is_array($receipts) ? ($receipts[$key] ?? null) : null;
-    if (!is_array($receipt) || ($receipt['owner'] ?? null) !== (int) $user_info['user_id']) {
+    if (!is_array($receipt) || ($receipt['owner'] ?? null) !== (int) $user_info['user_id']
+        || ($receipt['expires'] ?? 0) < time()) {
         return null;
     }
 
@@ -163,13 +166,56 @@ function fourcmsGalleryUploadReceiptImage(array $result): string
     return '';
 }
 
-function fourcmsGalleryUploadReceiptContext(array $result): array
+function fourcmsGalleryUploadConfirmCredit(array $receipt): bool
 {
-    global $lang;
+    global $site_db, $db_name;
+    if (empty($receipt['credit']) || !fourcmsGalleryCanUpload((int) $receipt['category'])) {
+        return false;
+    }
+    $db = $site_db->connection;
+    $table = $receipt['direct'] ? IMAGES_TABLE : IMAGES_TEMP_TABLE;
+    $directory = $receipt['direct'] ? MEDIA_PATH . '/' . $receipt['category'] : MEDIA_TEMP_PATH;
+    // Use the moderation lock so approval cannot copy an older pending row.
+    $lock = hash('sha256', $db_name . ':4cms-review:' . IMAGES_TEMP_TABLE);
+    try {
+        $acquired = $db->execute_query('SELECT GET_LOCK(?, 2)', [$lock]);
+        if (!$acquired instanceof mysqli_result || (int) $acquired->fetch_column() !== 1) {
+            return false;
+        }
+        try {
+            $credit = fourcmsImageCreditRead($directory, $receipt['media']);
+            if ($credit !== $receipt['credit']) {
+                return false;
+            }
+            $db->execute_query(
+                "UPDATE $table SET fourcms_credit = ? WHERE image_id = ? AND cat_id = ? AND user_id = ?
+                    AND image_media_file = ? AND fourcms_credit IS NULL",
+                [fourcmsImageCreditDigest($credit), $receipt['id'], $receipt['category'], $receipt['owner'], $receipt['media']],
+            );
+            return $db->affected_rows === 1;
+        } finally {
+            $db->execute_query('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    } catch (mysqli_sql_exception) {
+        return false;
+    }
+}
+
+function fourcmsGalleryUploadReceiptContext(array $result, string $key, ?bool $confirmed): array
+{
+    global $lang, $site_sess;
 
     $albums = fourcmsGalleryTrailAlbums((int) $result['category']);
 
+    $copy = fourcmsImageCreditCopy();
     return [
+        'fourcms_credit_label' => $copy['proposal'],
+        'fourcms_credit_text' => $confirmed === null && !empty($result['credit'])
+            ? fourcmsGalleryUploadEscapeView(fourcmsImageCreditText($result['credit'])) : '',
+        'fourcms_credit_confirm' => $copy['confirm'],
+        'fourcms_credit_status' => $confirmed === null ? '' : $copy[$confirmed ? 'confirmed' : 'changed'],
+        'fourcms_credit_action' => fourcmsGalleryUploadEscapeView(htmlspecialchars_decode(
+            $site_sess->url(ROOT_PATH . 'member.php?action=uploadreceipt&amp;receipt=' . $key), ENT_QUOTES)),
         'fourcms_gallery_upload_title' => fourcmsGalleryUploadEscapeView($result['title']),
         'fourcms_gallery_upload_album_label' => fourcmsGalleryUploadEscapeView($lang['category']),
         'fourcms_gallery_upload_album_path' => fourcmsGalleryUploadEscapeView(implode(' › ', array_column($albums, 0))),
@@ -609,6 +655,7 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
         if ($direct) {
             $columns += ['image_active' => $active, 'image_allow_comments' => (int)(($form['image_allow_comments'] ?? '1') !== '0')];
         }
+        unset($extra['fourcms_credit']);
         $columns += $extra;
         $table = $direct ? IMAGES_TABLE : IMAGES_TEMP_TABLE;
         $names = implode(', ', array_keys($columns));
@@ -641,7 +688,9 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
     if (!$direct && $config['upload_notify'] == 1) {
         fourcmsGalleryUploadNotify($category, $title, $media);
     }
-    return ['direct' => $direct, 'id' => $imageId, 'title' => $title];
+    $credit = $mediaUpload !== null && isset($site_db->get_table_fields($table)['fourcms_credit'])
+        ? fourcmsImageCreditRead($mediaRoot, $media) : [];
+    return ['direct' => $direct, 'id' => $imageId, 'title' => $title, 'media' => $media, 'credit' => $credit];
 }
 
 function fourcmsGalleryUploadIndex(int $imageId, array $columns): void

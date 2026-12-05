@@ -163,6 +163,10 @@ function fourcmsImageEditRender(
     global $lang, $config;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImageEditViewCopy();
+    $creditCopy = fourcmsImageCreditCopy();
+    $credit = array_key_exists('fourcms_credit', $row)
+        ? fourcmsImageCreditRead(MEDIA_PATH . '/' . (int) $row['cat_id'], $row['image_media_file']) : [];
+    $creditDigest = $credit === [] ? null : fourcmsImageCreditDigest($credit);
     $id = (int) $row['image_id'];
     $back = fourcmsImagesBack($source, $id);
     $fromBatch = fourcmsImagesIsBatchRoute($back);
@@ -250,6 +254,28 @@ function fourcmsImageEditRender(
                 <button type="submit" hidden><?= $escape($lang['save_changes']) ?></button>
             <?php endif; ?>
             <div class="fourcms-image-edit-stack">
+                <?php if ($creditDigest !== null): ?>
+                    <section class="card" id="image-edit-credit" aria-labelledby="image-edit-credit-title">
+                        <div class="card-header">
+                            <h3 class="card-title" id="image-edit-credit-title"><?= $escape($creditCopy['proposal']) ?></h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-break"><?= $escape(fourcmsImageCreditText($credit)) ?></p>
+                            <?php if ($row['fourcms_credit'] === $creditDigest): ?>
+                                <p><?= $escape($creditCopy['confirmed']) ?></p>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="remove_credit" value="1">
+                                    <span class="form-check-label"><?= $escape($creditCopy['remove']) ?></span>
+                                </label>
+                            <?php else: ?>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="confirm_credit" value="<?= $escape($creditDigest) ?>">
+                                    <span class="form-check-label"><?= $escape($creditCopy['confirm']) ?></span>
+                                </label>
+                            <?php endif; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
                 <section class="card" aria-labelledby="image-edit-details">
                     <div class="card-header">
                         <h3 class="card-title" id="image-edit-details"><?= $escape($copy['details']) ?></h3>

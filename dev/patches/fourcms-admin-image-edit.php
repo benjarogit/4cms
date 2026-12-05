@@ -6,6 +6,7 @@ if (!defined('IN_CP')) {
 }
 
 require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+require_once ROOT_PATH . 'includes/fourcms-image-credit.php';
 require_once ROOT_PATH . 'includes/fourcms-upload-file-limit.php';
 
 function fourcmsImageEditCopy(): array
@@ -52,7 +53,7 @@ function fourcmsImageEditAdditional(array $row): array
     global $additional_image_fields, $csrf_protection_name;
     $protected = ['image_id', 'image_name', 'image_description', 'image_keywords', 'cat_id', 'user_id', 'image_date',
         'image_media_file', 'image_thumb_file', 'image_download_url', 'image_active', 'image_allow_comments',
-        'image_hits', 'image_votes', 'image_rating', 'image_downloads', 'image_comments',
+        'image_hits', 'image_votes', 'image_rating', 'image_downloads', 'image_comments', 'fourcms_credit',
         'action', 'revision', 'remote_file', 'remote_thumb_file', 'delete_thumb_file', 'update_counters', 'file', 'thumb_file', 'use_iptc',
         $csrf_protection_name];
     return array_filter(array_diff_key(array_intersect_key($additional_image_fields ?? [], $row), array_flip($protected)),
@@ -512,6 +513,23 @@ function fourcmsImageEditDispatch(string $action, array $input): never
                             $thumbError = fourcmsUploadFileLimitError($_FILES['thumb_file'] ?? null);
                             if ($thumbError !== null) {
                                 $errors['thumb_file'] = $thumbError;
+                            }
+                        }
+                        if (array_key_exists('fourcms_credit', $row)) {
+                            $replacement = ($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE
+                                || ($values['remote_file'] !== '' && $values['remote_file'] !== $row['image_media_file']);
+                            $choice = $input['confirm_credit'] ?? null;
+                            if ($replacement || ($input['remove_credit'] ?? null) === '1') {
+                                $fields['fourcms_credit'] = null;
+                            }
+                            if ($choice !== null) {
+                                $credit = fourcmsImageCreditRead(MEDIA_PATH . '/' . (int) $row['cat_id'], $row['image_media_file']);
+                                if ($replacement || $credit === [] || !is_string($choice)
+                                    || !hash_equals(fourcmsImageCreditDigest($credit), $choice)) {
+                                    $errors['general'] = fourcmsImageCreditCopy()['changed'];
+                                } else {
+                                    $fields['fourcms_credit'] = $choice;
+                                }
                             }
                         }
                         if ($errors === []) {

@@ -5,7 +5,7 @@ if (!defined('FOURCMS_SETUP_ENTRY')) {
     exit;
 }
 
-const FOURCMS_SETUP_SCHEMA = 'a5d41faafa1567593268af499c70d4d8e7c671be26c5f38c3625af6b3228a74f';
+const FOURCMS_SETUP_SCHEMA = '7f46fdfa5d4c0843c3da26d654e4675c7f0bfc5fc910db449f4e8738fc6cce3d';
 const FOURCMS_SETUP_TABLES = [
     'categories', 'comments', 'groupaccess', 'groupmatch', 'groups', 'images', 'images_temp', 'lightboxes',
     'postcards', 'sessions', 'sessionvars', 'settings', 'users', 'wordlist', 'wordmatch',

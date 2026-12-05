@@ -993,3 +993,11 @@
         padding: .75rem;
     }
 }
+
+.fourcms-detail-credit {
+  margin: 0;
+  padding: .5rem .75rem;
+  color: var(--gallery-muted);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}

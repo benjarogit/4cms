@@ -7,6 +7,14 @@
   </dl>
   {endif fourcms_gallery_upload_album_path}
   {if fourcms_gallery_upload_pending}<p class="fourcms-account-help">{fourcms_gallery_upload_review_help}</p>{endif fourcms_gallery_upload_pending}
+  {if fourcms_credit_status}<p class="fourcms-account-help" role="status">{fourcms_credit_status}</p>{endif fourcms_credit_status}
+  {if fourcms_credit_text}
+  <form class="fourcms-upload-credit" method="post" action="{fourcms_credit_action}" aria-labelledby="fourcms-upload-credit">
+    <h3 id="fourcms-upload-credit">{fourcms_credit_label}</h3>
+    <p>{fourcms_credit_text}</p>
+    <button class="fourcms-account-button" type="submit">{fourcms_credit_confirm}</button>
+  </form>
+  {endif fourcms_credit_text}
   <div class="fourcms-account-actions fourcms-upload-actions">
     {if fourcms_gallery_upload_image_url}
     <a class="fourcms-account-button fourcms-account-primary" href="{fourcms_gallery_upload_image_url}">{fourcms_gallery_upload_view_image}</a>

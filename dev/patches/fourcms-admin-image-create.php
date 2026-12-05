@@ -245,6 +245,12 @@ function fourcmsImageCreateTaggedInsert(array $fields, array $created): array
     }
 }
 
+function fourcmsImageCreateCredit(int $id): array
+{
+    $row = fourcmsImageEditRow($id);
+    return $row === null ? [] : fourcmsImageCreditRead(MEDIA_PATH . '/' . (int) $row['cat_id'], $row['image_media_file']);
+}
+
 function fourcmsImageCreateRedirect(string $receipt, bool $hasOpenImages): never
 {
     global $site_sess;
@@ -384,7 +390,9 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
                             default => $copy['attention'],
                         };
                         $position = $positions[$number - 1] ?? $number;
-                        $results[$position] = ['id' => $id, 'message' => $message, 'title' => $image['image_name']];
+                        $credit = $id !== null && isset($site_db->get_table_fields(IMAGES_TABLE)['fourcms_credit'])
+                            ? fourcmsImageCreateCredit($id) : [];
+                        $results[$position] = ['id' => $id, 'message' => $message, 'title' => $image['image_name'], 'credit' => $credit];
                         unset($rows[$number]);
                     }
                 } finally {

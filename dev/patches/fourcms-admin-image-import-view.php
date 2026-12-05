@@ -238,6 +238,14 @@ function fourcmsImageImportRender(
                                             <p class="form-hint text-danger mb-0" id="image-import-title-error-<?= $id ?>"><?= $escape($copy['title_error']) ?></p>
                                         <?php endif; ?>
                                     </div>
+                                    <?php if (!empty($row['credit'])): ?>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="confirm_credit[<?= $id ?>]" value="1"
+                                                id="image-import-credit-<?= $id ?>" aria-describedby="image-import-credit-text-<?= $id ?>"<?= !empty($row['confirm_credit']) ? ' checked' : '' ?>>
+                                            <label class="form-check-label" for="image-import-credit-<?= $id ?>"><?= $escape(fourcmsImageCreditCopy()['confirm']) ?></label>
+                                            <p class="form-hint mb-0 text-break" id="image-import-credit-text-<?= $id ?>"><?= $escape(fourcmsImageCreditText($row['credit'])) ?></p>
+                                        </div>
+                                    <?php endif; ?>
                                 <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
