@@ -102,11 +102,6 @@ function fourcmsAdminGroups(): array
     }
 
     $labels = fourcmsAdminLabels();
-    [$listTags, $addTag] = match ($labels[0]) {
-        'de' => ['Tags auflisten', 'Tag hinzufügen'],
-        'es' => ['Listar etiquetas', 'Añadir etiqueta'],
-        default => ['List tags', 'Add tag'],
-    };
     $groups = [
         [$labels[12], [
             [$lang['nav_categories_edit'], 'categories.php?action=modifycats'],
@@ -117,10 +112,7 @@ function fourcmsAdminGroups(): array
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],
         ], 'images', [0 => $lang['nav_categories_main'], 2 => $lang['nav_images_main']]],
-        [$lang['field_keywords'], [
-            [$listTags, 'images.php?action=tags'],
-            [$addTag, 'images.php?action=tags&tag_add=1'],
-        ], 'tags'],
+        [$lang['field_keywords'], [[$lang['field_keywords'], 'images.php?action=tags']], 'tags'],
         [$labels[13], [
             [$lang['nav_images_validate'], 'validateimages.php?action=validateimages'],
             [$lang['nav_comments_edit'], 'comments.php?action=modifycomments'],
@@ -191,9 +183,6 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
     if ($path === 'settings.php' && is_string($query['section'] ?? null) && isset(fourcmsSettingsNavigation()[$query['section']])) {
         $safe['section'] = $query['section'];
     }
-    if ($path === 'images.php' && $action === 'tags' && ($query['tag_add'] ?? null) === '1') {
-        $safe['tag_add'] = '1';
-    }
     return $path . ($action === '' ? '' : '?' . http_build_query($safe, '', '&', PHP_QUERY_RFC3986));
 }
 
@@ -220,7 +209,7 @@ function fourcmsAdminIcon(string $name): void
     echo '<svg class="fourcms-acp-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">', $paths, '</svg>';
 }
 
-/** @param array{title: string, parents?: list<array{string, string}>, parentLabel?: string, parentRoute?: string, sectionView?: string}|null $page */
+/** @param array{title: string, parents?: list<array{string, string}>, parentLabel?: string, parentRoute?: string}|null $page */
 function fourcmsAdminOpen(?array $page = null): void
 {
     global $action, $lang, $site_sess, $user_info, $fourcmsSettingsPost, $csrf_protection_enable, $csrf_protection_backend;
@@ -254,9 +243,6 @@ function fourcmsAdminOpen(?array $page = null): void
                 }
                 parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $parameters);
                 $exactRoute = $section === 'settings' || ($parameters['action'] ?? '') === ($action ?? '');
-                if ($exactRoute && $section === 'tags') {
-                    $exactRoute = isset($parameters['tag_add']) === (($page['sectionView'] ?? null) === 'tag-add');
-                }
                 if ($currentRoute !== '' && !$exactRoute) {
                     continue;
                 }
@@ -319,6 +305,13 @@ function fourcmsAdminOpen(?array $page = null): void
                     $subheadings = $entry[3] ?? [];
                     $activeSection = $section === $currentSection;
                     ?>
+                    <?php if ($section === 'tags'): ?>
+                        <a class="fourcms-acp-link fourcms-acp-overview" href="<?= $escape($site_sess->url(ROOT_PATH . 'admin/' . $links[0][1], '&')) ?>"<?= $activeSection ? ' aria-current="page"' : '' ?>>
+                            <?php fourcmsAdminIcon('tags'); ?>
+                            <span><?= $escape($group) ?></span>
+                        </a>
+                        <?php continue; ?>
+                    <?php endif; ?>
                     <details name="fourcms-acp-navigation" class="fourcms-acp-group<?= $activeSection ? ' fourcms-acp-group-active' : '' ?>"<?= $activeSection ? ' open' : '' ?>>
                         <summary<?= $activeSection ? ' aria-current="true"' : '' ?>>
                             <?php fourcmsAdminIcon($section); ?>

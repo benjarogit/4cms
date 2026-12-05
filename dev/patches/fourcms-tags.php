@@ -124,24 +124,20 @@ function fourcmsTagsAdminList(string $query, string $sort, string $direction, in
     return ['rows' => $rows, 'total' => $total, 'page' => $page];
 }
 
-function fourcmsTagValidatedName(string $name): string
+function fourcmsTagValidatedName(string $name, bool $creating = false): string
 {
     $name = fourcmsTagTrim($name);
-    if ($name === '' || strlen($name) > 65535 || !preg_match('/\A[^,\r\n\x00]+\z/u', $name)) {
-        throw new DomainException('invalid');
+    $format = $creating ? '/\A[^,\p{Cc}]{1,255}\z/u' : '/\A[^,\r\n\x00]+\z/u';
+    if (strlen($name) > 65535 || !preg_match($format, $name)) {
+        throw new DomainException($creating ? 'invalid_create' : 'invalid');
     }
     return $name;
 }
 
-function fourcmsTagsAdminCreate(string $name): array
+function fourcmsTagsAdminCreate(string $name): string
 {
     fourcmsTagRequireAdmin();
-    $name = fourcmsTagValidatedName($name);
-    if (!preg_match('/\A[^\p{Cc}]{1,255}\z/u', $name)) {
-        throw new DomainException('invalid_create');
-    }
-
-    global $site_db;
+    $name = fourcmsTagValidatedName($name, true);
     $table = fourcmsTagTables()['tags'];
     try {
         fourcmsTagsQuery("INSERT INTO $table (name, name_hash) VALUES (?, UNHEX(?))", [$name, hash('sha256', $name)]);
@@ -151,7 +147,7 @@ function fourcmsTagsAdminCreate(string $name): array
         }
         throw $exception;
     }
-    return ['id' => (int) $site_db->connection->insert_id, 'new' => $name];
+    return $name;
 }
 
 function fourcmsTagsRenameState(int $id, string $name, bool $lock): array

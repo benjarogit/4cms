@@ -13,7 +13,6 @@ function fourcmsTagsAdminCopy(): array
             'add' => 'Tag hinzufügen', 'created' => '„%s“ wurde hinzugefügt.', 'actions' => 'Aktionen',
             'any_usage' => 'Alle Tags', 'used' => 'Mit Bildern', 'unused' => 'Ohne Bilder', 'usage_filter' => 'Bildzuordnung',
             'invalid_create' => 'Gib einen Namen mit höchstens 255 Zeichen ein. Kommas und Steuerzeichen sind unzulässig.',
-            'create_help' => 'Du kannst den Tag anschließend Bildern zuweisen.', 'cancel' => 'Abbrechen',
             'query' => 'Tag suchen',
             'name' => 'Name', 'usage' => 'Bilder', 'asc' => 'Aufsteigend', 'desc' => 'Absteigend',
             'reset' => 'Zurücksetzen', 'empty' => 'Es sind noch keine Tags vorhanden.',
@@ -34,7 +33,6 @@ function fourcmsTagsAdminCopy(): array
             'add' => 'Añadir etiqueta', 'created' => 'Se ha añadido «%s».', 'actions' => 'Acciones',
             'any_usage' => 'Todas las etiquetas', 'used' => 'Con imágenes', 'unused' => 'Sin imágenes', 'usage_filter' => 'Asignación de imágenes',
             'invalid_create' => 'Introduce hasta 255 caracteres, sin comas ni caracteres de control.',
-            'create_help' => 'Después podrás asignar la etiqueta a las imágenes.', 'cancel' => 'Cancelar',
             'query' => 'Buscar etiqueta',
             'name' => 'Nombre', 'usage' => 'Imágenes', 'asc' => 'Ascendente', 'desc' => 'Descendente',
             'reset' => 'Restablecer', 'empty' => 'Todavía no hay etiquetas.',
@@ -55,7 +53,6 @@ function fourcmsTagsAdminCopy(): array
             'add' => 'Add tag', 'created' => 'Added “%s”.', 'actions' => 'Actions',
             'any_usage' => 'All tags', 'used' => 'With images', 'unused' => 'Without images', 'usage_filter' => 'Image assignment',
             'invalid_create' => 'Enter up to 255 characters, without commas or control characters.',
-            'create_help' => 'You can assign this tag to images after saving.', 'cancel' => 'Cancel',
             'query' => 'Search tags',
             'name' => 'Name', 'usage' => 'Images', 'asc' => 'Ascending', 'desc' => 'Descending',
             'reset' => 'Reset', 'empty' => 'There are no tags yet.', 'nomatch' => 'No tags match this search.',
@@ -103,7 +100,7 @@ function fourcmsTagsAdminHidden(array $fields): void
     }
 }
 
-function fourcmsTagsAdminListView(array $state, array $list, array $copy): void
+function fourcmsTagsAdminListView(array $state, array $list, array $copy, ?int $editing): void
 {
     global $lang, $l, $site_sess;
     $e = 'fourcmsAdminEscape';
@@ -111,13 +108,7 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy): void
     $pages = max(1, (int) ceil($list['total'] / 50));
     ?>
     <section class="card" aria-labelledby="tag-list-title">
-        <div class="card-header fourcms-tag-toolbar">
-            <h2 class="card-title" id="tag-list-title"><?= $e(sprintf($copy['total'], $list['total'])) ?></h2>
-            <a class="btn btn-primary" href="<?= fourcmsImagesHref(fourcmsTagsOverviewRoute($state) . '&tag_add=1') ?>">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                <?= $e($copy['add']) ?>
-            </a>
-        </div>
+        <div class="card-header"><h2 class="card-title" id="tag-list-title"><?= $e(sprintf($copy['total'], $list['total'])) ?></h2></div>
         <form class="fourcms-tag-search" method="get" action="<?= fourcmsImagesHref('images.php') ?>">
             <?php
             fourcmsTagsAdminHidden(['action' => 'tags', 'tag_sort' => $state['tag_sort'], 'tag_direction' => $state['tag_direction']]);
@@ -167,9 +158,9 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy): void
                         $usage = (int) $row['usage'];
                         $id = (int) $row['id'];
                         $images = 'images.php?' . http_build_query(['action' => 'findimages', 'exact_tag_id' => $id] + $state, '', '&', PHP_QUERY_RFC3986);
-                        $edit = fourcmsTagsOverviewRoute($state) . '&tag_id=' . $id;
+                        $edit = fourcmsTagsOverviewRoute($state) . '&tag_id=' . $id . '#tag-editor';
                         ?>
-                        <tr id="tag-<?= $id ?>">
+                        <tr id="tag-<?= $id ?>" tabindex="-1"<?= $editing === $id ? ' class="fourcms-tag-editing"' : '' ?>>
                             <th scope="row"><?= $e($name) ?></th>
                             <td>
                                 <?php if ($usage > 0): ?>
@@ -177,7 +168,7 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy): void
                                 <?php else: ?><span class="fourcms-tag-count text-secondary">0</span><?php endif; ?>
                             </td>
                             <td class="fourcms-tag-action">
-                                <a class="btn btn-icon btn-ghost-secondary" href="<?= fourcmsImagesHref($edit) ?>" aria-label="<?= $e(sprintf($copy['edit'], $name)) ?>" title="<?= $e($copy['rename']) ?>">
+                                <a class="btn btn-icon btn-ghost-secondary" href="<?= fourcmsImagesHref($edit) ?>" aria-label="<?= $e(sprintf($copy['edit'], $name)) ?>" title="<?= $e($copy['rename']) ?>"<?= $editing === $id ? ' aria-current="true"' : '' ?>>
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 11-11a2.1 2.1 0 0 1 4 4L8 20H4zM13 7l4 4"/></svg>
                                 </a>
                             </td>
@@ -196,53 +187,54 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy): void
     <?php endif;
 }
 
-function fourcmsTagsAdminRenameView(array $state, int $id, string $current, string $name, ?array $preview, array $copy, ?string $error = null): void
+function fourcmsTagsAdminEditor(array $state, string $name, array $copy, ?string $error, ?int $id, ?string $current, ?array $preview): void
 {
     $e = 'fourcmsAdminEscape';
+    $creating = $current === null;
     $back = fourcmsTagsOverviewRoute($state);
+    $step = $creating ? 'create' : ($preview ? 'confirm' : 'preview');
+    $fields = $state + ['action' => 'tags', 'tag_step' => $step];
+    if (!$creating) {
+        $fields['tag_id'] = $id;
+    }
+    $fieldError = in_array($error, ['invalid', 'invalid_create', 'conflict'], true);
+    $title = $creating ? $copy['add'] : ($preview ? $copy['review'] : sprintf($copy['edit'], $current));
     ?>
-    <form class="card" method="post" action="<?= fourcmsImagesHref('images.php') ?>">
+    <form class="card fourcms-tag-editor" id="tag-editor" tabindex="-1" aria-labelledby="tag-editor-title"
+        method="post" action="<?= fourcmsImagesHref('images.php') ?>">
         <?php fourcmsImagesToken();
-        fourcmsTagsAdminHidden($state + ['action' => 'tags', 'tag_id' => $id, 'tag_step' => $preview ? 'confirm' : 'preview']); ?>
-        <div class="card-header"><h2 class="card-title"><?= $e($preview ? $copy['review'] : sprintf($copy['edit'], $current)) ?></h2></div>
+        fourcmsTagsAdminHidden($fields); ?>
         <div class="card-body">
+            <?php if ($fieldError): ?>
+                <p id="tag-error" role="alert" class="alert alert-danger"><?= $e($copy[$error]) ?></p>
+            <?php endif; ?>
+            <h2 class="card-title" id="tag-editor-title" tabindex="-1"><?= $e($title) ?></h2>
             <?php if ($preview): ?>
                 <?php fourcmsTagsAdminHidden(['tag_name' => $preview['new'], 'tag_revision' => $preview['revision']]); ?>
-                <dl class="fourcms-images-fields mb-0">
+                <dl class="fourcms-images-fields">
                     <?php foreach (['old', 'new', 'published', 'pending'] as $key): ?>
                         <div><dt><?= $e($copy[$key]) ?></dt><dd><?= $e((string) $preview[$key]) ?></dd></div>
                     <?php endforeach; ?>
                 </dl>
-            <?php else: ?>
-                <label class="form-label" for="tag-name"><?= $e($copy['new']) ?></label>
-                <input class="form-control" id="tag-name" name="tag_name" value="<?= $e($name) ?>" required<?= in_array($error, ['invalid', 'conflict'], true) ? ' aria-invalid="true" aria-describedby="tag-error"' : '' ?>>
             <?php endif; ?>
-        </div>
-        <div class="card-footer fourcms-images-actions">
-            <a class="btn" href="<?= fourcmsImagesHref($back) ?>"><?= $e($copy['back']) ?></a>
-            <?php if ($preview): ?><a class="btn" href="<?= fourcmsImagesHref($back . '&tag_id=' . $id) ?>"><?= $e($copy['edit_again']) ?></a><?php endif; ?>
-            <button type="submit" class="btn btn-primary"><?= $e($copy[$preview ? 'confirm' : 'preview']) ?></button>
-        </div>
-    </form>
-    <?php
-}
-
-function fourcmsTagsAdminAddView(array $state, string $name, array $copy, ?string $error): void
-{
-    $e = 'fourcmsAdminEscape';
-    ?>
-    <form class="card fourcms-tag-form" method="post" action="<?= fourcmsImagesHref('images.php') ?>">
-        <?php fourcmsImagesToken();
-        fourcmsTagsAdminHidden($state + ['action' => 'tags', 'tag_step' => 'create']); ?>
-        <div class="card-body">
-            <label class="form-label" for="tag-name"><?= $e($copy['name']) ?></label>
-            <input class="form-control" id="tag-name" name="tag_name" value="<?= $e($name) ?>" maxlength="255"
-                autocomplete="off" required aria-describedby="tag-create-help<?= $error ? ' tag-error' : '' ?>"<?= $error ? ' aria-invalid="true"' : '' ?>>
-            <p class="form-hint" id="tag-create-help"><?= $e($copy['create_help']) ?></p>
-        </div>
-        <div class="card-footer fourcms-images-actions">
-            <a class="btn" href="<?= fourcmsImagesHref(fourcmsTagsOverviewRoute($state)) ?>"><?= $e($copy['cancel']) ?></a>
-            <button type="submit" class="btn btn-primary"><?= $e($copy['add']) ?></button>
+            <div class="fourcms-tag-editor-controls">
+                <?php if (!$preview): ?>
+                    <div class="fourcms-tag-field">
+                        <label class="form-label" for="tag-name"><?= $e($copy[$creating ? 'name' : 'new']) ?></label>
+                        <input class="form-control" id="tag-name" name="tag_name" value="<?= $e($name) ?>"
+                            autocomplete="off" required<?= $creating ? ' maxlength="255"' : '' ?><?= $fieldError ? ' aria-invalid="true" aria-describedby="tag-error"' : '' ?>>
+                    </div>
+                <?php endif; ?>
+                <?php if (!$creating): ?>
+                    <a class="btn btn-ghost-secondary" href="<?= fourcmsImagesHref($back . '#tag-' . $id) ?>"><?= $e($copy['back']) ?></a>
+                <?php endif; ?>
+                <?php if ($preview): ?>
+                    <button class="btn" type="submit" name="tag_revise" value="1"><?= $e($copy['edit_again']) ?></button>
+                <?php endif; ?>
+                <button type="submit" class="btn btn-primary"><?= $e($copy[match ($step) {
+                    'create' => 'add', 'preview' => 'preview', 'confirm' => 'confirm',
+                }]) ?></button>
+            </div>
         </div>
     </form>
     <?php
@@ -259,17 +251,58 @@ function fourcmsTagsAdminRedirect(array $state, array $result, string $receiptKe
     exit;
 }
 
+function fourcmsTagsAdminReceipt(mixed $key): ?array
+{
+    global $site_sess, $user_info;
+    if (!is_string($key) || !preg_match('/\A[a-f0-9]{32}\z/', $key)) {
+        return null;
+    }
+    $receipts = (array) $site_sess->get_session_var('fourcms_tag_renames');
+    $receipt = $receipts[$key] ?? null;
+    if (!is_array($receipt) || $receipt['account'] !== (int) $user_info['user_id']) {
+        return null;
+    }
+    unset($receipts[$key]);
+    $site_sess->set_session_var('fourcms_tag_renames', $receipts);
+    return $receipt;
+}
+
+function fourcmsTagsAdminSubmit(string $step, array $state, ?int $id, string $name, mixed $revision): ?array
+{
+    if ($step === 'preview' && $id !== null) {
+        return fourcmsTagsAdminRenamePreview($id, $name);
+    }
+    if ($step === 'create') {
+        $receiptKey = bin2hex(random_bytes(16));
+        $name = fourcmsTagsAdminCreate($name);
+        fourcmsTagsAdminRedirect(['tag_query' => $name, 'tag_exact' => '1'], ['new' => $name], $receiptKey);
+    }
+    if ($step !== 'confirm' || $id === null) {
+        throw new DomainException('method');
+    }
+    if (!is_string($revision) || $revision === '') {
+        throw new DomainException('stale');
+    }
+    $receiptKey = bin2hex(random_bytes(16));
+    $result = fourcmsTagsAdminRename($id, $name, $revision);
+    if ($state['tag_exact'] === '1' && $state['tag_query'] === $result['old']) {
+        $searchable = preg_match('/\A[^\p{Cc}]{1,255}\z/u', $result['new']);
+        $state['tag_query'] = $searchable ? $result['new'] : '';
+        $state['tag_exact'] = $searchable ? '1' : '';
+    }
+    fourcmsTagsAdminRedirect($state, $result, $receiptKey);
+}
+
 function fourcmsTagsAdminPage(array $input): never
 {
-    global $lang, $site_sess, $user_info;
+    global $lang;
     $copy = fourcmsTagsAdminCopy();
     $state = fourcmsTagsOverviewState([]);
-    $id = null;
-    $current = $preview = $receipt = $list = $error = null;
+    $id = $current = $preview = $receipt = $list = $error = null;
     $name = '';
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
-    $adding = ($method === 'GET' && ($input['tag_add'] ?? null) === '1')
-        || ($method === 'POST' && ($input['tag_step'] ?? null) === 'create');
+    $step = $input['tag_step'] ?? null;
+
     try {
         $state = fourcmsTagsOverviewState($input);
         if (!in_array($method, ['GET', 'POST'], true) || ($method === 'GET' && isset($input['tag_step']))) {
@@ -277,64 +310,23 @@ function fourcmsTagsAdminPage(array $input): never
         }
         if ($method === 'POST') {
             csrf_check();
+            if (!is_string($step) || !in_array($step, ['create', 'preview', 'confirm'], true)) {
+                throw new DomainException('method');
+            }
         }
-        if ($adding) {
-            fourcmsTagRequireAdmin();
-            if ($method === 'POST') {
-                $name = is_string($input['tag_name'] ?? null) ? $input['tag_name'] : '';
-                $receiptKey = bin2hex(random_bytes(16));
-                try {
-                    $result = fourcmsTagsAdminCreate($name);
-                } catch (DomainException $exception) {
-                    if ($exception->getMessage() === 'invalid') {
-                        throw new DomainException('invalid_create', 0, $exception);
-                    }
-                    throw $exception;
-                }
-                fourcmsTagsAdminRedirect(['tag_query' => $result['new'], 'tag_exact' => '1'], $result, $receiptKey);
-            }
-        } elseif (isset($input['tag_id']) || $method === 'POST') {
-            $id = filter_var($input['tag_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            if ($id === false) {
-                throw new DomainException('missing');
-            }
+        if ($step !== 'create' && (isset($input['tag_id']) || $method === 'POST')) {
+            $id = fourcmsTagId($input['tag_id'] ?? null) ?? throw new DomainException('missing');
             $current = fourcmsTagsAdminName($id);
             $name = $current;
-            if ($method === 'POST') {
-                $name = $input['tag_name'] ?? null;
-                if (!is_string($name)) {
-                    $name = '';
-                    throw new DomainException('invalid');
-                }
-                $step = $input['tag_step'] ?? null;
-                if ($step === 'preview') {
-                    $preview = fourcmsTagsAdminRenamePreview($id, $name);
-                } elseif ($step === 'confirm') {
-                    $revision = $input['tag_revision'] ?? null;
-                    if (!is_string($revision) || $revision === '') {
-                        throw new DomainException('stale');
-                    }
-                    $receiptKey = bin2hex(random_bytes(16));
-                    $result = fourcmsTagsAdminRename($id, $name, $revision);
-                    fourcmsTagsAdminRedirect($state, $result, $receiptKey);
-                } else {
-                    throw new DomainException('method');
-                }
+        }
+        if ($method === 'POST') {
+            $name = is_string($input['tag_name'] ?? null) ? $input['tag_name'] : '';
+            $revising = $step === 'confirm' && ($input['tag_revise'] ?? null) === '1';
+            if (!$revising) {
+                $preview = fourcmsTagsAdminSubmit($step, $state, $id, $name, $input['tag_revision'] ?? null);
             }
-        } else {
-            if (is_string($input['tag_receipt'] ?? null) && preg_match('/\A[a-f0-9]{32}\z/', $input['tag_receipt'])) {
-                $receipts = (array) $site_sess->get_session_var('fourcms_tag_renames');
-                $stored = $receipts[$input['tag_receipt']] ?? null;
-                if (is_array($stored) && $stored['account'] === (int) $user_info['user_id']) {
-                    $receipt = $stored;
-                    unset($receipts[$input['tag_receipt']]);
-                    $site_sess->set_session_var('fourcms_tag_renames', $receipts);
-                }
-            }
-            $list = fourcmsTagsAdminList(
-                $state['tag_query'], $state['tag_sort'], $state['tag_direction'], $state['tag_page'],
-                $state['tag_exact'] === '1', $state['tag_usage'],
-            );
+        } elseif ($current === null) {
+            $receipt = fourcmsTagsAdminReceipt($input['tag_receipt'] ?? null);
         }
     } catch (DomainException $exception) {
         $code = $exception->getMessage();
@@ -349,11 +341,23 @@ function fourcmsTagsAdminPage(array $input): never
         $error = 'failure';
         http_response_code(503);
     }
+
+    if ($error !== 'failure') {
+        try {
+            $list = fourcmsTagsAdminList(
+                $state['tag_query'], $state['tag_sort'], $state['tag_direction'], $state['tag_page'],
+                $state['tag_exact'] === '1', $state['tag_usage'],
+            );
+            $state['tag_page'] = (int) $list['page'];
+        } catch (RuntimeException) {
+            $error = 'failure';
+            http_response_code(503);
+        }
+    }
     header('Cache-Control: private, no-store');
-    $page = $adding
-        ? ['title' => $copy['add'], 'sectionView' => 'tag-add', 'parentLabel' => $lang['field_keywords'], 'parentRoute' => fourcmsTagsOverviewRoute($state)]
-        : ['title' => $lang['field_keywords']];
-    show_admin_header('<link rel="stylesheet" href="' . fourcmsAdminEscape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=6a56efec8bdf') . '">', $page);
+    show_admin_header('<link rel="stylesheet" href="' . fourcmsAdminEscape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=8be4dd7282ca') . '">',
+        ['title' => $lang['field_keywords']]);
+    $e = 'fourcmsAdminEscape';
     ?>
     <div class="fourcms-images fourcms-tags">
         <?php if ($receipt):
@@ -361,20 +365,17 @@ function fourcmsTagsAdminPage(array $input): never
                 ? sprintf($copy['saved'], $receipt['old'], $receipt['new'])
                 : sprintf($copy['created'], $receipt['new']);
             ?>
-            <p role="status" class="alert alert-success"><?= fourcmsAdminEscape($message) ?></p>
+            <p role="status" class="alert alert-success"><?= $e($message) ?></p>
         <?php endif; ?>
-        <?php if ($error): ?><p id="tag-error" role="alert" class="alert alert-danger"><?= fourcmsAdminEscape($copy[$error]) ?></p><?php endif; ?>
-        <?php
-        if ($list !== null) {
-            fourcmsTagsAdminListView($state, $list, $copy);
-        } elseif ($adding && in_array($error, [null, 'invalid_create', 'conflict'], true)) {
-            fourcmsTagsAdminAddView($state, $name, $copy, $error);
-        } elseif ($current !== null && in_array($error, [null, 'invalid', 'conflict', 'stale', 'busy'], true)) {
-            fourcmsTagsAdminRenameView($state, $id, $current, $name, $preview, $copy, $error);
-        } else {
-            echo '<p><a class="btn" href="' . fourcmsImagesHref(fourcmsTagsOverviewRoute($state)) . '">' . fourcmsAdminEscape($copy['back']) . '</a></p>';
-        }
-        ?>
+        <?php if ($error && !in_array($error, ['invalid', 'invalid_create', 'conflict'], true)): ?>
+            <p role="alert" class="alert alert-danger"><?= $e($copy[$error]) ?></p>
+        <?php endif; ?>
+        <?php if ($list !== null): ?>
+            <?php if ($current !== null || in_array($error, [null, 'invalid_create', 'conflict'], true)): ?>
+                <?php fourcmsTagsAdminEditor($state, $name, $copy, $error, $id, $current, $preview); ?>
+            <?php endif; ?>
+            <?php fourcmsTagsAdminListView($state, $list, $copy, $current === null ? null : $id); ?>
+        <?php endif; ?>
     </div>
     <?php
     show_admin_footer();

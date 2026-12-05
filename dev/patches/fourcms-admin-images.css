@@ -623,12 +623,6 @@
     container-type: inline-size;
 }
 
-.fourcms-images .fourcms-tag-toolbar {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .75rem;
-}
-
 .fourcms-tag-search {
     display: flex;
     flex-wrap: wrap;
@@ -646,6 +640,7 @@
 .fourcms-tag-search .form-select {
     width: auto;
     max-width: 100%;
+    padding-inline-end: 2.25rem;
 }
 
 .fourcms-tag-table {
@@ -708,8 +703,31 @@ a.fourcms-tag-count {
     font-weight: 650;
 }
 
-.fourcms-tag-form {
-    max-width: 38rem;
+.fourcms-tag-editor {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
+}
+
+.fourcms-tag-editor-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .625rem;
+}
+
+.fourcms-tag-field {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+    min-width: 0;
+}
+
+.fourcms-tag-editor-controls .btn {
+    min-height: 2.5rem;
+}
+
+.fourcms-tag-table tbody tr:is(.fourcms-tag-editing, :target) {
+    background-color: var(--tblr-bg-surface-secondary);
+    outline: 1px solid var(--tblr-primary);
+    outline-offset: -1px;
 }
 
 @container (max-width: 28rem) {

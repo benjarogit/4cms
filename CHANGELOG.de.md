@@ -10,7 +10,7 @@ Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein ö
 
 ### Tags direkt im ACP anlegen und verwalten
 
-Das Menü „Tags“ öffnet die Übersicht oder direkt das Formular zum Anlegen. Die Tabelle zeigt Namen, verlinkte Bildanzahlen aus der Bibliothek und die Umbenennung in festen Spalten. Administratoren können suchen, nach beiden Datenspalten sortieren und nach Bildzuordnung in der Bibliothek filtern. Das Formular legt Tags bereits vor der ersten Bildzuordnung an, meldet doppelte Namen am Feld und führt gezielt zum neuen Eintrag. Auch unzugeordnete Tags sind in den ACP-Vorschlägen verfügbar. Die Galerie schlägt weiterhin nur Tags sichtbarer veröffentlichter Bilder vor.
+Das ACP hat einen Menüpunkt „Tags“. Die Übersicht zeigt Namen, verlinkte Bildanzahlen aus der Bibliothek und die Umbenennung in festen Spalten. Suche, Sortierung und der Filter für die Bildzuordnung bleiben bei der Liste. Ein kompaktes Formular auf derselben Seite legt Tags an oder führt durch Vorschau und Bestätigung der Umbenennung. Doppelte Namen werden direkt am Feld gemeldet. Bei der Überarbeitung einer Vorschau bleibt der vorgeschlagene Name erhalten. Eine exakte Auswahl folgt dem umbenannten Tag. Auch unzugeordnete Tags sind in den ACP-Vorschlägen verfügbar. Die Galerie schlägt weiterhin nur Tags sichtbarer veröffentlichter Bilder vor.
 
 Der Ablauf verwendet das zentrale Tag-Schema. Eine zusätzliche Datenbankmigration entfällt. Außerdem entfallen PHP-Warnungen beim Zählen von Bildern ohne vorhandene Kategorie sowie beim Schließen der Datenbankverbindung nach fehlgeschlagenen Abfragen. Prüfnachweise und offene Abnahme stehen im Projektstatus. [Projektstatus](docs/PROJECT-STATUS.de.md)
 

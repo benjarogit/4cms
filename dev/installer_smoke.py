@@ -204,7 +204,8 @@ def check_tag_integration(request, query):
 
         rename_route = admin + "?" + selection + "&tag_id=" + tag
         status, edit, _ = request(rename_route)
-        require(status == 200 and 'Rename tag “Azureglow”' in edit, "The tag editor did not open the selected tag.")
+        require(status == 200 and 'Rename tag “Azureglow”' in edit and 'id="tag-list-title"' in edit,
+                "The tag editor did not open within the existing catalogue.")
         form = form_fields(edit, "__csrf", "tag_id", "tag_step", "tag_query", "tag_sort", "tag_direction")
         fields = form | {"action": "tags", "tag_name": renamed}
         require(form["tag_step"] == "preview" and request(rename_route + "&tag_step=confirm")[0] == 405,
@@ -223,6 +224,16 @@ def check_tag_integration(request, query):
                     and query(f"SELECT name FROM fixture_fourcms_tags WHERE id={tag};") == "Azureglow",
                     "The preview wrote data or omitted its stable revision and separate counts.")
             return confirm
+
+        draft = preview_rename()
+        status, revised, _ = request(admin, draft | {"tag_revise": "1"})
+        require(status == 200 and FormValue("tag_name", revised).value == renamed
+                and form_fields(revised, "tag_step")["tag_step"] == "preview"
+                and query(f"SELECT name FROM fixture_fourcms_tags WHERE id={tag};") == "Azureglow",
+                "Revising the rename preview lost the draft or modified the record.")
+        status, missing, _ = request(admin + "?" + selection + "&tag_id=2147483647")
+        require(status == 404 and 'id="tag-list-title"' in missing and 'id="tag-editor"' not in missing,
+                "The stale tag edit unexpectedly opened the create editor.")
 
         stale = preview_rename()
         query("UPDATE fixture_images_temp SET image_keywords='Azurepending' WHERE image_id=52601;")
@@ -281,16 +292,20 @@ def check_tag_integration(request, query):
                 and suggestions("/search.php", "Azureglow", jar=visitor) == ["Azureglow extended"],
                 "Suggestions did not reflect the committed rename.")
 
-        status, form, _ = request(admin + "?" + selection + "&tag_add=1")
-        require(status == 200 and 'Add tag' in form and 'aria-current="page">Add tag' in form,
-                "The dedicated add flow did not render inside the tag administration.")
+        status, form, _ = request(admin + "?" + selection)
+        require(status == 200 and 'id="tag-editor"' in form and 'id="tag-list-title"' in form
+                and 'aria-current="page"' in form and 'tag_add=1' not in form,
+                "The tag creation form and catalogue must share the same ACP destination.")
         create = form_fields(form, "__csrf", "tag_step", "tag_query") | {"action": "tags"}
         require(create["tag_step"] == "create" and create["tag_query"] == "Azure",
                 "The tag creation form lost its action or return filter.")
-        require(request(admin, create | {"tag_name": "Azure,invalid"})[0] == 422
-                and request(admin, create | {"tag_name": renamed})[0] == 409
+        invalid_status, invalid_page, _ = request(admin, create | {"tag_name": "Azure,invalid"})
+        duplicate_status, duplicate_page, _ = request(admin, create | {"tag_name": renamed})
+        require(invalid_status == 422 and duplicate_status == 409
+                and all('id="tag-list-title"' in response and 'aria-describedby="tag-error"' in response
+                        for response in (invalid_page, duplicate_page))
                 and request(admin, create | {"tag_name": "Azure planned", "__csrf": "invalid"})[0] == 403,
-                "Tag creation accepted an invalid name, a duplicate or an unprotected request.")
+                "Invalid or duplicate creation lost the list or field feedback, or accepted missing CSRF.")
         new_tag = "Azure planned & ready"
         partial_matches = [f"Azure {index:02} {new_tag}" for index in range(50)]
         query("INSERT INTO fixture_fourcms_tags (name,name_hash) VALUES " + ",".join(
@@ -310,6 +325,18 @@ def check_tag_integration(request, query):
                 and suggestions(admin, "Azure planned") == [new_tag]
                 and suggestions("/search.php", "Azure planned", jar=visitor) == [],
                 "The zero-use tag, receipt or suggestion visibility did not match the created record.")
+        status, edit_created, _ = request(receipt_route + "&tag_id=" + created_id)
+        exact_fields = form_fields(edit_created, "__csrf", "tag_id", "tag_step", "tag_exact", "tag_query")
+        status, exact_preview, _ = request(admin, exact_fields | {"action": "tags", "tag_name": "Azure planned revised"})
+        require(status == 200, "The exact catalogue selection could not preview a rename.")
+        exact_confirm = form_fields(exact_preview, "__csrf", "tag_id", "tag_step", "tag_name", "tag_revision",
+                                    "tag_exact", "tag_query")
+        status, _, revised_location = request(admin, exact_confirm | {"action": "tags"}, header="location")
+        revised_receipt = urlsplit(urljoin(admin, revised_location))
+        revised_status, revised_page, _ = request(revised_receipt.path + "?" + revised_receipt.query)
+        require(status == 303 and revised_status == 200 and f'id="tag-{created_id}"' in revised_page
+                and 'Tags (1)' in revised_page and 'Azure planned revised' in revised_page,
+                "The exact catalogue selection was lost after renaming its tag.")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 52601 AND 52605;"
               "DELETE FROM fixture_wordlist WHERE word_id=52673;"

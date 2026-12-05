@@ -10,7 +10,7 @@ The current development baseline and test results are recorded below. A public p
 
 ### Add and manage tags from the ACP
 
-The Tags menu now opens the catalogue or the add form directly. The table puts names, clickable library image counts and rename actions in fixed columns. Administrators can search, sort either data column and filter by library image assignment. The new form creates catalogue tags before any image uses them, gives field feedback for duplicates and returns to the exact new entry. Unassigned tags can be suggested in the ACP. Gallery suggestions still depend on visible published images.
+The ACP has one Tags destination. The catalogue displays the name, clickable library image count and rename action in aligned columns. Search, sorting and the image assignment filter stay with the list. A compact editor on that page creates a tag or previews and confirms a rename. Duplicate-name feedback appears beside the input. Revising a preview preserves the proposed name. The exact catalogue selection follows a renamed tag. Unassigned tags can be suggested in the ACP. Gallery suggestions still depend on visible published images.
 
 The workflow uses the existing central tag schema. There is no additional database migration. It also removes PHP warnings caused by image counts for missing categories and when closing the database connection after a failed query. Validation and open acceptance are tracked in the project status. [Project status](docs/PROJECT-STATUS.md)
 

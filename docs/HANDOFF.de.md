@@ -6,7 +6,7 @@ Zentrale Medien-Tags
 
 Die bestehende Entwicklungsinstanz verwendet das zentrale Tag-Schema. Die ID dient dem exakten Filter und bleibt beim Umbenennen erhalten. Trigger erhalten die Kompatibilität mit den bisherigen Schreibpfaden für Medien. Die Umbenennung aktualisiert den zentralen Namen, die Medienfelder und den betroffenen Suchindex in einer Transaktion. Die Neuinstallation richtet das Schema ein. Die ursprüngliche und die migrierte Datenbanksicherung sowie der Sicherungspunkt der geänderten Dateien liegen im privaten Aktivierungsverzeichnis. Vor Abschluss die drei Bedienabläufe gemeinsam mit dem Eigentümer abnehmen. [Prüfung](PROJECT-STATUS.de.md) · [Aktualisierung](UPDATING.de.md#zentrale-medien-tags)
 
-Die Nacharbeit ergänzt „Tags auflisten“ und „Tag hinzufügen“ in der ACP-Navigation. Prüfe mit dem Eigentümer den vollständigen Ablauf vom Menü über Anlage und Bildzuordnung bis zur exakten Suche und Umbenennung. Der neue Eintrag kann sofort in Medienformularen zugewiesen werden. Für öffentliche Vorschläge gelten die vorhandenen Sichtbarkeitsregeln. Der Projektstatus enthält die Browser- und PHP-Prüfungen. Das Ansichtenregister dokumentiert den WoltLab-Quellcodevergleich. [Ansichtenregister](SURFACES.de.md)
+Der ACP-Menüpunkt „Tags“ enthält Übersicht und Formular. Die Übersicht zeigt zunächst die Anlage. Die Zeilenaktion wechselt im selben Formular zur Umbenennung und lässt die gefilterte Liste darunter stehen. Die Vorschau lässt sich mit dem vorhandenen Entwurf überarbeiten. Eine exakte Auswahl folgt dem umbenannten Tag. Prüfe mit dem Eigentümer den vollständigen Ablauf vom Menü über Anlage und Bildzuordnung bis zur exakten Suche und Umbenennung. [Ansichtenregister](SURFACES.de.md)
 
 Oberalben auf Medienkarten
 

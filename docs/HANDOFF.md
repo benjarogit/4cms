@@ -6,7 +6,7 @@ Central image tags
 
 The existing development instance uses the central tag schema. Tag IDs serve the exact filters and stay stable during rename. Triggers retain compatibility with the current media writers, and the rename transaction updates the central name, media fields and affected keyword index. Fresh setup initializes the schema. The original and migrated database backups and the changed-file checkpoint remain under the private activation directory. Confirm the three workflows with the owner before closing the tag work. [Verification](PROJECT-STATUS.md) · [Update procedure](UPDATING.md#central-image-tags)
 
-The follow-up adds the Tags list and add links to the ACP sidebar. Check the full owner workflow from menu to creation, library assignment, exact navigation and rename. The created entry can be assigned immediately in media forms. Public suggestions keep the existing visibility rules. See the status for the current browser and PHP results and the surface register for the source-based WoltLab comparison. [Surface register](SURFACES.md)
+The ACP Tags destination hosts both the catalogue and its editor. Normal browsing opens the creation field. A row action switches the same field to rename and keeps the filtered list underneath. The preview can return to the draft, and an exact selection follows a renamed tag. Check the full owner workflow from menu to creation, library assignment, exact navigation and rename. [Surface register](SURFACES.md)
 
 Parent album context on media cards
 

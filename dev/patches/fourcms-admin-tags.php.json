@@ -2,9 +2,10 @@
   "path": "admin/fourcms-admin-tags.php",
   "source": "fourcms-admin-tags.php",
   "createIfMissing": true,
-  "after": "622050134314e742c7cdf13e74ad84eb6f3451c37f1b28c7a53ae4e174a812ec",
+  "after": "cf080c7246a45f1885f745a2b0783b3d68206e5f7aa339c533675648ecfc2504",
   "replaceInputs": [
     "1b012232b167969804f9494e96ecd511e820dad7c2cd2ab88b718df0f44b554e",
-    "2130683f733eaef90cda74aa710a531f4b8871a3541dd1334f5968c4d9cc2880"
+    "2130683f733eaef90cda74aa710a531f4b8871a3541dd1334f5968c4d9cc2880",
+    "622050134314e742c7cdf13e74ad84eb6f3451c37f1b28c7a53ae4e174a812ec"
   ]
 }
