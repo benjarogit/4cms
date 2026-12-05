@@ -158,6 +158,12 @@ The WoltLab ACP search opened Data Import with no configured source. In CrozzTub
 
 The approved change adds thumbnail status to each eligible row and an initially checked generation control. The live demo submitted new, supplied and unchecked thumbnail cases through the modern form. It verified the stored previews and a WebP response in the album. The classic scan continues to offer IPTC and thumbnail settings and now leaves original transforms to maintenance. [Verification](PROJECT-STATUS.md#thumbnails-during-server-import)
 
+### Image information in the gallery
+
+On demo revision `3d05533`, the guest image detail page at `details.php?image_id=37&l=deutsch` named the uploader separately and showed closed IPTC and EXIF disclosures for a synthetic JPEG. Enter opened both. IPTC listed the test photographer, credit and source. EXIF listed the camera and capture date. An isolated Chromium run with JavaScript disabled confirmed both disclosures on a second temporary record. A regular demo image without embedded metadata showed neither group. The temporary records and file were removed. Local evidence is under `.local/evidence/metadata-next-live-iptc.png`, `.local/evidence/metadata-next-live-exif.png` and `.local/evidence/metadata-next-live.log`.
+
+The WoltLab ACP search for EXIF opened “EXIF-Daten in Bildern entfernen” at `index.php?option/8/&optionName=image_strip_exif#category_general.system`. The setting was enabled and described saving extracted EXIF data to the database and removing it from the image file when applicable. The equivalent WoltLab gallery detail and the IPTC editing workflow remain open. For 4cms, discuss a visible image credit based on confirmed IPTC values and keep technical metadata available on demand. [WoltLab documentation](https://www.woltlab.com/article/335-neuerungen-in-woltlab-suite-6-2-mehr-komfort-im-editor-und-bildkomprimierung/)
+
 **Auto-Image-Resizer · review originals and thumbnails separately.**
 
 On revision `2c683be`, 4cms ACP defaulted to the image file at `admin/resizer.php?action=selectoptions`. The two WebP demo images showed a planned change from 480 × 320 to 240 × 160 pixels. Switching to thumbnails showed 100 × 66 to 80 × 52 pixels. Both reports displayed the target dimensions and required private recovery storage in the demo before offering a write action. Original checksums matched the uploads after the walkthrough. Evidence is under .local/evidence/resizer-next-walkthrough.jsonl and .local/evidence/resizer-next-{media,thumb}.png.

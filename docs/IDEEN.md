@@ -73,6 +73,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 - **I-64** · **Bildnachweis und Wasserzeichen.** Sichtbaren Bildnachweis und eingebrannte Wasserzeichen separat prüfen. Entscheiden, welche Vorschauen und Downloads betroffen sind, wie vorhandene Dateien behandelt werden und wie das Original erhalten bleibt.
 - **I-65** · **Intervention Image für die Bildverarbeitung prüfen.** Thumbnail-Erzeugung, Verkleinern, Upload, Formatkonvertierung und Wasserzeichen gegen die vorhandenen Verarbeitungspfade abgleichen. Relevante PHP-Laufzeiten, Bildtreiber, Paketierung und Ressourcenbedarf anhand realer Dateien prüfen. Gehört fachlich zu I-09. Quelle aus dem Ideeneingang: [Intervention Image](https://github.com/Intervention/image).
+- **I-66** · **IPTC und EXIF auf der Bilddetailseite.** Bestehende redaktionelle Angaben und technische Aufnahmedaten prüfen. Für I-64 klären, wie IPTC-Angaben als Vorschlag für einen sichtbaren Bildnachweis dienen können. Anzeige und Umgang mit eingebetteten Daten in der Originaldatei getrennt entscheiden.
 
 ### Später · Kommunikation und Community
 
@@ -87,6 +88,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 ### Später · Betrieb und Erweiterungen
 
 - **I-63** · **Elasticsearch als optionales Such-Plugin prüfen.** Hosting, Betrieb und einen konkreten Zusatznutzen gegenüber der Galeriesuche klären. Der Eintrag ist ein Erweiterungsvorschlag zu I-18 und I-60.
+- **I-67** · **Protokolle und Debugging.** Vorhandene Fehlerdiagnose und Protokolle prüfen und mit WoltLab vergleichen. Klären, welche Informationen die Administration benötigt und wie sensible Daten geschützt bleiben.
 - **I-36** · Quiz-Plugin prüfen.
 - **I-39** · Adventskalender-Plugin prüfen.
 - **I-40** · Progressive Web App prüfen.
@@ -110,7 +112,8 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 - **Entschieden und lokal umgesetzt · Einzel-Download (I-23).** Automatisch erzeugte Einzel-ZIPs sind entfallen. Am Bild steht der direkte Dateidownload. Für die Merkliste gibt es weiterhin den Sammeldownload als ZIP.
 - **Lokal umgesetzt und geprüft · Fehlende Vorschaubilder reparieren (I-09).** Der Auto-Thumbnailer zeigt fehlende Vorschauen und Gründe fürs Überspringen. Erzeugung mit Galerie-Standards und eingeklappte Sonderoptionen sind live geprüft. [Prüfnachweise](PROJECT-STATUS.de.md#fehlende-vorschaubilder-reparieren)
 - **In der Demo abgenommen · Auto-Image-Resizer (I-09, I-65).** Der Standardweg prüft vorhandene Vorschaubilder mit den Galerie-Vorgaben und verkleinert erst die ausgewählten Dateien. Originale haben einen eigenen Wartungseinstieg mit privater Wiederherstellungskopie. Die Prüfung eines alternativen Bildtreibers bleibt unter I-65 offen. [Prüfnachweise](PROJECT-STATUS.de.md#vorschaubilder-und-originale-getrennt-verkleinern)
-- **Lokal umgesetzt und geprüft · Import lokaler Serverdateien (I-09).** Der Prüfbericht zeigt den Vorschaustatus. Fehlende Vorschauen werden mit Galerie-Vorgaben erzeugt, sofern die vorausgewählte Option aktiv bleibt. Passende vorhandene Vorschauen und die Bytes der Originale bleiben erhalten. Der Umgang mit eingebetteten Quellenangaben bleibt unter I-64 offen. [Prüfnachweise](PROJECT-STATUS.de.md#vorschaubilder-beim-serverimport)
+- **In der Demo abgenommen · Import lokaler Serverdateien (I-09).** Der Prüfbericht zeigt den Vorschaustatus. Fehlende Vorschauen werden mit Galerie-Vorgaben erzeugt, sofern die vorausgewählte Option aktiv bleibt. Passende vorhandene Vorschauen und die Bytes der Originale bleiben erhalten. Der Umgang mit eingebetteten Quellenangaben bleibt unter I-64 offen. [Prüfnachweise](PROJECT-STATUS.de.md#vorschaubilder-beim-serverimport)
+- **Zur Besprechung · Bildinformationen auf der Galeriedetailseite (I-66, I-64).** Nach Vorschauerzeugung und Serverimport bietet sich die bereits vorhandene Metadatenanzeige als nächster Schritt an. Die Demo zeigt den Upload-Namen und zwei aufklappbare Metadatengruppen. Vorschlag ist ein kompakter Bildnachweis am Bild, dessen IPTC-Angaben vor der Veröffentlichung geprüft werden können. Technische EXIF-Daten bleiben aufklappbar. Wasserzeichen und Änderungen an Originaldateien werden separat besprochen. [Live-Prüfung](SURFACES.de.md#bildinformationen-in-der-galerie)
 - **Offene Entscheidungen · Bildverarbeitung.** WebP als Uploadformat und größere Anzeigeversionen unter I-09 besprechen. I-64 bleibt für Bildnachweis und Wasserzeichen offen. I-65 bleibt für die Prüfung von Intervention Image offen.
 - **Zusätzliche Ideen zur Galerie.** Lazyload gehört zur Ladeleistung der bestehenden Medienansichten. Masonry ist eine mögliche weitere Ansicht. Die vorgeschlagenen Slider-Beispiele gehören zu I-32 und I-59.
 - **Separat entscheiden · Statistik.** Zuerst bestimmen, welche Aufgaben ein Dashboard beantworten soll. Erst daraus ergeben sich Kennzahlen, Zeiträume und Gruppierungen.
