@@ -196,6 +196,10 @@ The public AnkerGames catalogue places browsing options at the top of its result
 
 The editor displays the saved category visibility alongside a different draft proposal. A separate link opens the current record after a conflict. The rejected draft stays visible, including the previous placement choice if its target or position disappeared. The native form carries the same saved-state check. Current CrozzTube and WoltLab ACP comparison tabs could not be reached for this pass.
 
+**Category placement · confirm the sibling position**
+
+The live CrozzTube ACP category dialog puts Sort order next to the category fields. WoltLab ACP opened its sign-in screen in this check. 4cms shows what a position means within the target branch. Dragging, keyboard entry and touch use the same path and neighbour preview. The existing receipt shows the current position. The authenticated reference confirmation remains unverified. [CrozzTube ACP Content](https://crozztube.local:8443/admin/content) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/)
+
 **Category placement · preview visibility at the destination**
 
 The existing ordering handle and destination picker stay as documented in the earlier category review. The dialog adds labelled current and destination levels when the parent changes and keeps the confirmation controls in view while the content scrolls. A move uses the same inherited category rule as the gallery and requires a fresh preview after changes to the underlying rules. A direct comparison with the current CrozzTube and WoltLab ACP dialogs remains open.

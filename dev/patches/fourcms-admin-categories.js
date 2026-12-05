@@ -434,6 +434,7 @@ function enableCategoryOrdering(container) {
     const position = form.elements.namedItem("position");
     const save = form.querySelector('[type="submit"]');
     const preview = form.querySelector("[data-move-preview]");
+    const placement = form.querySelector("[data-move-placement]");
     const access = form.querySelector("[data-move-access]");
     const oldView = form.querySelector("[data-move-view-before]");
     const newView = form.querySelector("[data-move-view-after]");
@@ -469,8 +470,20 @@ function enableCategoryOrdering(container) {
         dragged?.removeAttribute("data-dragging");
         dragged = null;
     }
-    function updateSave() {
-        save.disabled = parent.value === originalParent && Number(position.value) === original;
+    function updatePlacement(others) {
+        const index = Number(position.value) - 1;
+        const unchanged = parent.value === originalParent && index + 1 === original;
+        const summary = dialog.dataset.positionSummary.replace(/%([12])\$d/g,
+            (_, slot) => String(slot === "1" ? index + 1 : others.length + 1));
+        const previous = others[index - 1];
+        const next = others[index];
+        placement.textContent = [
+            summary,
+            previous ? dialog.dataset.after + " " + identity(previous) : "",
+            next ? dialog.dataset.before + " " + identity(next) : "",
+            unchanged ? dialog.dataset.positionUnchanged : "",
+        ].filter(Boolean).join(" · ");
+        save.disabled = unchanged;
     }
     function showViewLevel(element, level) {
         element.textContent = viewLevels[level] ?? dialog.dataset.unknownViewLevel;
@@ -479,7 +492,7 @@ function enableCategoryOrdering(container) {
     function choosePosition(proposed) {
         const target = parents.get(parent.value);
         const others = childrenOf(target).filter(row => row !== active);
-        preview.value = path(target) + " / " + name(active);
+        preview.textContent = path(target) + " / " + name(active);
         access.hidden = parent.value === originalParent;
         if (!access.hidden) {
             const destinationLevel = target ? Number(target.dataset.viewLevel) : publicLevel;
@@ -494,7 +507,7 @@ function enableCategoryOrdering(container) {
             position.add(new Option(number + " · " + dialog.dataset.after + " " + identity(row), String(number)));
         });
         position.value = String(proposed ?? (parent.value === originalParent ? original : others.length + 1));
-        updateSave();
+        updatePlacement(others);
     }
     function choose(item, {target = parentOf(item), proposed, opener = item.querySelector(".fourcms-sort-handle")} = {}) {
         active = item;
@@ -600,7 +613,9 @@ function enableCategoryOrdering(container) {
         choose(item, {target: targetParent, proposed});
     });
     parent.addEventListener("change", () => choosePosition());
-    position.addEventListener("change", updateSave);
+    position.addEventListener("change", () => {
+        updatePlacement(childrenOf(parents.get(parent.value)).filter(row => row !== active));
+    });
     form.querySelector("[data-cancel-move]").addEventListener("click", () => dialog.close());
     hint.hidden = false;
 }

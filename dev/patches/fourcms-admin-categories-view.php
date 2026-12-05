@@ -39,13 +39,17 @@ function fourcmsCategoryViewLabels(): array
             'move_to' => 'Kategorie verschieben',
             'move_hint' => 'An den Rand einer Zeile ziehen, um zu sortieren. Auf die Mitte ziehen, um die Kategorie darunter einzuordnen. Über den Griff kannst du das Ziel auch auswählen.',
             'move_parent' => 'Oberkategorie am Ziel', 'move_root' => 'Hauptebene',
-            'move_path' => 'Neuer Pfad',
+            'move_path' => 'Neuer Pfad und Position',
             'move_current' => 'Aktuelle Oberkategorie', 'move_branch' => 'Vorhandene Unterkategorien ziehen mit.',
             'move_access_before' => 'Sichtbarkeit bisher', 'move_access_after' => 'Sichtbarkeit am Ziel',
             'move_access_children' => 'Die geerbte Sichtbarkeit wird für Unterkategorien ebenfalls neu berechnet.',
             'new_position' => 'Neue Position',
             'start' => 'An den Anfang',
             'after_item' => 'Nach',
+            'before_item' => 'Vor',
+            'position_summary' => 'Position %1$d von %2$d',
+            'current_position_summary' => 'Aktuelle Position %1$d von %2$d',
+            'position_unchanged' => 'Position unverändert',
             'save_order' => 'Speichern',
             'permission_groups' => ['Sichtbarkeit und Download', 'Beiträge und Versand', 'Kommentare und Bewertungen', 'Weitere Rechte'],
             'comment_post_hint' => 'In der modernisierten Galerie ist zum Schreiben auch das Leserecht nötig.',
@@ -101,13 +105,17 @@ function fourcmsCategoryViewLabels(): array
             'move_to' => 'Mover categoría',
             'move_hint' => 'Arrastra hacia el borde de una fila para ordenar o hacia el centro para anidar. También puedes pulsar el control para elegir el destino.',
             'move_parent' => 'Categoría superior de destino', 'move_root' => 'Nivel principal',
-            'move_path' => 'Ruta nueva',
+            'move_path' => 'Ruta y posición nuevas',
             'move_current' => 'Categoría superior actual', 'move_branch' => 'Las subcategorías se moverán con la categoría.',
             'move_access_before' => 'Visibilidad actual', 'move_access_after' => 'Visibilidad en el destino',
             'move_access_children' => 'También se vuelve a calcular la visibilidad heredada de las subcategorías.',
             'new_position' => 'Nueva posición',
             'start' => 'Al principio',
             'after_item' => 'Después de',
+            'before_item' => 'Antes de',
+            'position_summary' => 'Posición %1$d de %2$d',
+            'current_position_summary' => 'Posición actual %1$d de %2$d',
+            'position_unchanged' => 'Posición sin cambios',
             'save_order' => 'Guardar',
             'permission_groups' => ['Visibilidad y descarga', 'Subidas y envíos', 'Comentarios y votos', 'Otros permisos'],
             'comment_post_hint' => 'En la galería modernizada, publicar comentarios requiere permiso para leerlos.',
@@ -163,13 +171,17 @@ function fourcmsCategoryViewLabels(): array
             'move_to' => 'Move category',
             'move_hint' => 'Drag to the edge of a row to reorder or to its center to nest. You can also activate the handle to choose a destination.',
             'move_parent' => 'Destination parent', 'move_root' => 'Top level',
-            'move_path' => 'New path',
+            'move_path' => 'New path and position',
             'move_current' => 'Current parent', 'move_branch' => 'Existing subcategories will move with this category.',
             'move_access_before' => 'Current visibility', 'move_access_after' => 'Visibility at destination',
             'move_access_children' => 'Inherited visibility is also recalculated for subcategories.',
             'new_position' => 'New position',
             'start' => 'At the start',
             'after_item' => 'After',
+            'before_item' => 'Before',
+            'position_summary' => 'Position %1$d of %2$d',
+            'current_position_summary' => 'Current position %1$d of %2$d',
+            'position_unchanged' => 'Position unchanged',
             'save_order' => 'Save',
             'permission_groups' => ['Visibility and downloads', 'Uploads and sharing', 'Comments and ratings', 'Other permissions'],
             'comment_post_hint' => 'In the modern gallery, posting comments requires permission to read them.',
@@ -222,6 +234,14 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     }
     $record = $flash['record'] ?? null;
     $recordPath = $record !== null ? fourcmsCategoryPath($rows, $record) : null;
+    $receiptPosition = null;
+    if ($recordPath !== null && in_array($flash['code'] ?? null, ['ordered', 'moved'], true)) {
+        $siblings = $children[(int) $rows[$record]['cat_parent_id']] ?? [];
+        $index = array_search($record, $siblings, true);
+        if ($index !== false) {
+            $receiptPosition = sprintf($labels['current_position_summary'], $index + 1, count($siblings));
+        }
+    }
     $access = array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']);
     $closeId = fourcmsCategoryId($_GET['closecat'] ?? null);
     $openId = fourcmsCategoryId($_GET['opencat'] ?? null);
@@ -245,6 +265,9 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                     <strong><?= $escape($flash['message']) ?></strong>
                     <?php if ($recordPath !== null): ?>
                         <span class="d-block"><?= $escape($labels['current_path']) ?> · <?= $escape(implode(' › ', array_map(static fn (int $id): string => $rows[$id]['cat_name'], array_reverse($recordPath)))) ?></span>
+                        <?php if ($receiptPosition !== null): ?>
+                            <span class="d-block" data-category-result-position><?= $escape($receiptPosition) ?></span>
+                        <?php endif; ?>
                         <span class="d-block"><?= $escape($lang['auth_viewcat']) ?> · <?= $escape($access[$rows[$record]['view_level']] ?? $labels['view_unknown']) ?></span>
                     <?php elseif ($record !== null): ?>
                         <span class="d-block"><?= $escape(fourcmsCategoryCopy()['missing']) ?></span>
@@ -335,6 +358,9 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
             <dialog class="fourcms-sort-dialog" aria-labelledby="sort-title"
                 data-move="<?= $escape($labels['move_to']) ?>" data-start="<?= $escape($labels['start']) ?>"
                 data-after="<?= $escape($labels['after_item']) ?>" data-root="<?= $escape($labels['move_root']) ?>"
+                data-before="<?= $escape($labels['before_item']) ?>"
+                data-position-summary="<?= $escape($labels['position_summary']) ?>"
+                data-position-unchanged="<?= $escape($labels['position_unchanged']) ?>"
                 data-public-view-level="<?= AUTH_ALL ?>"
                 data-view-levels="<?= $escape(json_encode(array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']), JSON_THROW_ON_ERROR)) ?>"
                 data-unknown-view-level="<?= $escape($labels['view_unknown']) ?>"
@@ -369,7 +395,10 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                         </div>
                         <div class="fourcms-sort-preview">
                             <span id="sort-preview-label"><?= $escape($labels['move_path']) ?></span>
-                            <output data-move-preview for="sort-parent" aria-labelledby="sort-preview-label"></output>
+                            <output for="sort-parent sort-position" aria-labelledby="sort-preview-label" aria-atomic="true">
+                                <span data-move-preview></span>
+                                <span data-move-placement></span>
+                            </output>
                             <p data-move-branch><?= $escape($labels['move_branch']) ?></p>
                             <div role="status" aria-atomic="true" class="fourcms-sort-access">
                                 <div data-move-access hidden>

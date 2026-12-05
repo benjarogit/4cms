@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Genaue Kategorieposition vor dem Verschieben sehen
+
+Der Verschiebedialog zeigt die Stelle innerhalb der Zielebene und nennt die benachbarten Kategorien. Bleibt die Position gleich, erklärt der Dialog, warum Speichern deaktiviert ist. Nach dem Verschieben oder Umsortieren zeigt die vorhandene Bestätigung die aktuelle Position der Kategorie. Kategorieansicht, Asset-Verweise im Controller, Skript und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Medienkarten im ACP-Raster ausrichten
 
 Nebeneinander angeordnete Medienkarten richten Vorschau, Titel, Status, Metadaten und den Bereich für Dateinamen je Reihe aneinander aus. Lange Titel, Kategoriepfade und Dateinamen brechen in beiden Ansichten innerhalb der Karten um. Auf sehr schmalen Bildschirmen erhält der Titel in der kompakten Liste die ganze Zeile. Die vollständigen Werte bleiben mit den vorhandenen Bearbeitungs- und Dateiaktionen erreichbar. Medienliste und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

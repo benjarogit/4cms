@@ -196,6 +196,10 @@ Der öffentliche AnkerGames-Katalog platziert die Bedienelemente vor seinen Erge
 
 Der Editor zeigt die gespeicherte Kategorie-Sichtbarkeit neben einer abweichenden Vorschau. Bei einem Konflikt öffnet ein eigener Link den aktuellen Stand. Der abgewiesene Entwurf bleibt sichtbar, auch wenn seine Oberkategorie oder Position nicht mehr gewählt werden kann. Das native Formular prüft denselben gespeicherten Stand. Die aktuellen Vergleichsansichten in CrozzTube und WoltLab waren für diesen Durchgang nicht erreichbar.
 
+**Kategorieplatzierung · Position innerhalb der Ebene bestätigen**
+
+Der live betrachtete CrozzTube-ACP-Kategoriedialog zeigt seine Sortierreihenfolge neben den Kategoriefeldern. Das WoltLab-ACP öffnete bei dieser Prüfung die Anmeldeseite. 4cms macht sichtbar, was eine Position innerhalb des Zielzweigs bedeutet. Ziehen, Tastatur und Touch verwenden dieselbe Vorschau mit Pfad und Nachbarn. Die vorhandene Bestätigung zeigt die aktuelle Position. Vergleichbare Bestätigungen in den angemeldeten Referenzen sind ungeprüft. [CrozzTube-ACP Inhalte](https://crozztube.local:8443/admin/content) · [WoltLab-ACP](https://shr1nkr-qa.localhost/acp/)
+
 **Kategorie verschieben · Sichtbarkeit am Ziel prüfen**
 
 Die Sortiergriffe und die Zielauswahl folgen dem bisherigen Ablauf der Kategorieverwaltung. Beim Wechsel der Oberkategorie zeigt der Dialog die bisherige und die erwartete Sichtbarkeit. Die Bestätigung bleibt beim Scrollen erreichbar. Beim Speichern greift dieselbe vererbte Kategorieregel wie in der Galerie. Ändert sich die Grundlage, ist eine neue Prüfung nötig. Der direkte Vergleich mit entsprechenden Ansichten im CrozzTube- und WoltLab-ACP steht aus.

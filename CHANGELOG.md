@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Preview the exact category position before moving
+
+The move dialog now shows the position within the destination level and names the adjacent categories. When the position is unchanged, it explains why Save is disabled. After a successful move or reorder, the existing confirmation shows the category’s current position. Update the category view, controller asset references, script and stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Align media cards in the ACP grid
 
 Neighbouring media cards now align the preview, title, status, metadata and file disclosure across each grid row. Long titles, category paths and file names break within the cards in both views. The compact list gives its title the full row on very narrow screens. The full values remain available alongside the existing edit and file actions. Update the media list view and its stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

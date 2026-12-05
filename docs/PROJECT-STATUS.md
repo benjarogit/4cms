@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Category move placement · Chromium at 1440 pixels checks dropping inside a parent and placing between siblings. Firefox at 320 pixels in dark German checks the touch destination picker and keyboard position changes. Both check unchanged placement, focus on the saved receipt and preservation of the moved branch. PHP 8.4.28, 8.5.13 and 8.6.0 independently check committed order, the current position when an older receipt is opened and single use. Evidence under `.local/evidence/category-move-position-*`.
+
 - ACP media grid and list · Chromium at 918 and 1440 pixels checks alignment across cards with mixed title lengths and preview states. Firefox at 320 pixels checks wrapping and the narrow title row in German dark mode at normal and 150% base font size. Both engines exercise the layouts, file disclosure, editor and focused return with JavaScript disabled. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify the published image routes and the exact installed CSS revision. Evidence under `.local/evidence/acp-media-layout-*`.
 
 - Media focus after gallery sign-in · Chromium at 1200 pixels verifies return from the ranking and a live guest search to the corresponding card after a failed and then successful sign-in. Firefox at 320 pixels verifies the German inline Lightbox form and the focused notice when the item is absent from the signed-in collection. Both work without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently check normalized destinations and inline submission. PHP 8.5.13 also checks the cached gallery and the eCard workflow. Evidence under `.local/evidence/media-sign-in-*`.

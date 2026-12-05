@@ -7494,7 +7494,10 @@ def check_categories(request, query, site, web, database, read_only):
 
     move = {"cat_id": str(alpha), "move": "position", "order_revision": revision(), "position": str(len(before))}
     order_receipt = post("ordercat", move)
-    require(f'#category-{alpha}"' in request(order_receipt)[1], "Lost the moved category after saving.")
+    _, receipt_page, _ = request(order_receipt)
+    require(f'#category-{alpha}"' in receipt_page
+            and f'data-category-result-position>Current position {len(before)} of {len(before)}</span>' in receipt_page,
+            "The order confirmation lost the moved category or its current sibling position.")
     post("ordercat", move | {"position": "1"}, expected=409)
     move["order_revision"] = revision()
     post("ordercat", move | {"position": str(len(before) + 1)}, expected=422)

@@ -42,6 +42,10 @@ Gallery cache confirmations
 
 Clearing the cache creates a random receipt key before processing files. The session keeps up to twelve results, each bound to the ACP account. A matching GET consumes its result. A normal visit or HEAD request leaves the pending confirmations available. The redirect targets the focusable feedback region. The inventory reads the current cache directory using the same managed-file rules as the clear action. Evidence under `.local/evidence/acp-cache-receipts-*`.
 
+Category move placement
+
+The move preview uses the same sibling list as its position select. It shows the destination path, position relative to the other entries at that level, and the proposed neighbours. An unchanged choice keeps Save disabled and says why. A successful move or reorder uses the current server ordering when it renders the existing confirmation. No placement data is written by the preview. Evidence under `.local/evidence/category-move-position-*`.
+
 ACP media grid alignment
 
 The grid aligns preview, title, status, metadata and optional file details with shared row tracks. The original grid stays usable without subgrid. Wrapping rules apply in both layouts, including the native file disclosure. At widths up to 26 rem the narrow list places the title below the preview on its own row. The view links the exact stylesheet revision, checked by the published-media integration test. Evidence under `.local/evidence/acp-media-layout-*`.
