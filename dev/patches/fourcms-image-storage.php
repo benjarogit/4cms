@@ -7,6 +7,15 @@ if (!defined('ROOT_PATH')) {
 
 require_once ROOT_PATH . 'includes/fourcms-content-storage.php';
 
+function fourcmsUploadThumbnailDefaults(array $config): array
+{
+    return [
+        'dimension' => max(1, (int) (($config['auto_thumbnail_dimension'] ?? 0) ?: 100)),
+        'resize_type' => (int) (($config['auto_thumbnail_resize_type'] ?? 0) ?: 1),
+        'quality' => min(100, max(1, (int) (($config['auto_thumbnail_quality'] ?? 0) ?: 100))),
+    ];
+}
+
 function fourcmsReviewLocalName(string $name): bool
 {
     return preg_match('/\A[^.\/\\\\\x00-\x1f\x7f][^\/\\\\\x00-\x1f\x7f]*\z/u', $name) === 1

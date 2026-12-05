@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Fehlende Vorschaubilder mit Galerie-Standards reparieren
+
+Der Auto-Thumbnailer zeigt auswählbare Bilder zuerst und nennt für übersprungene Dateien den Grund. Die Zähler beziehen sich auf die angezeigten Zeilen. Ein Hinweis macht einen begrenzten Bericht erkennbar. Ausgewählte Vorschauen lassen sich mit denselben wirksamen Vorgaben für Größe, Qualität und Größenanpassung wie beim Galerie-Upload erzeugen. Abweichende Einstellungen stehen eingeklappt bereit. Geänderte Galerie-Standards erfordern vor dem Schreiben eine erneute Prüfung. Das Update ersetzt die betroffenen Galerie- und ACP-Dateien. Eine Datenbankmigration ist dafür nicht nötig. [Prüfnachweise](docs/PROJECT-STATUS.de.md#fehlende-vorschaubilder-reparieren)
+
 ### Einzel-ZIPs von der Bilddetailseite entfernen
 
 Die Bilddetailseite bietet den direkten Dateidownload. Das Einzel-ZIP-Menü und die Erzeugung solcher Archive entfallen. Alte Links zeigen bei sichtbaren Medien und vorhandenem Downloadrecht einen Hinweis mit Rückweg zum Bild. Bereits als ZIP gespeicherte Dateien werden weiterhin im Originalformat ausgeliefert. Der ZIP-Download der Merkliste bleibt verfügbar. Das Update ersetzt Galeriedateien und die Downloadroute. Eine Datenbankmigration ist dafür nicht nötig. [Prüfnachweise](docs/PROJECT-STATUS.de.md#einzel-zip-downloads-entfernt)

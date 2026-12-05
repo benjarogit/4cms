@@ -13,7 +13,8 @@ function fourcmsThumbnailViewCopy(): array
             'intro' => 'Vorschaubilder werden aus lokalen Bilddateien erzeugt. Vorhandene Vorschaubilder bleiben erhalten. Externe Dateien werden nicht abgerufen.',
             'all' => 'Alle Kategorien',
             'find' => 'Bilder prüfen',
-            'limit' => 'Maximal neue Vorschaubilder',
+            'scan_scope' => 'Prüfumfang',
+            'limit' => 'Prüflimit je Gruppe',
             'limited' => 'Das Limit von %d gilt jeweils für geeignete und für übrige Bilder. Die Zahlen beziehen sich auf die angezeigten Bilder.',
             'review' => 'Geprüfte Bilder',
             'select' => 'Vorschaubild für dieses Bild erstellen',
@@ -26,16 +27,25 @@ function fourcmsThumbnailViewCopy(): array
             'resize_error' => 'Wähle eine Größenanpassung aus.',
             'file' => 'Datei',
             'results' => 'Ergebnisse',
-            'ready' => 'Erstellbar',
+            'ready' => 'Vorschaubild fehlt',
             'existing' => 'Vorschaubild vorhanden',
             'reference' => 'Dateiverweis',
-            'unavailable' => 'Datei nicht verfügbar',
+            'unavailable' => 'Quelle fehlt oder ist nicht lesbar',
+            'counts' => 'Angezeigte Bilder nach Status',
+            'invalid_image' => 'Ungültige oder nicht unterstützte Bilddatei',
+            'oversize' => 'Größenlimit überschritten',
+            'unsafe_thumbnail' => 'Vorschaupfad kann nicht sicher verwendet werden',
+            'create_standard' => 'Mit Galerie-Standards erzeugen',
+            'standard_summary' => '%d px · %s · Qualität %d',
+            'custom_settings' => 'Abweichende Einstellungen',
+            'create_custom' => 'Mit diesen Einstellungen erzeugen',
         ],
         'spanish' => [
             'intro' => 'Las miniaturas se crean a partir de archivos de imagen locales. Las miniaturas existentes se conservan. No se accede a archivos externos.',
             'all' => 'Todas las categorías',
             'find' => 'Revisar imágenes',
-            'limit' => 'Máximo de miniaturas nuevas',
+            'scan_scope' => 'Alcance de la revisión',
+            'limit' => 'Límite de revisión por grupo',
             'limited' => 'El límite de %d se aplica por separado a las imágenes aptas y a las demás. Los recuentos se refieren a las imágenes mostradas.',
             'review' => 'Imágenes revisadas',
             'select' => 'Crear una miniatura para esta imagen',
@@ -48,16 +58,25 @@ function fourcmsThumbnailViewCopy(): array
             'resize_error' => 'Selecciona un modo de cambio de tamaño.',
             'file' => 'Archivo',
             'results' => 'Resultados',
-            'ready' => 'Se puede crear',
+            'ready' => 'Falta la miniatura',
             'existing' => 'Ya tiene miniatura',
             'reference' => 'Referencia a un archivo',
-            'unavailable' => 'Archivo no disponible',
+            'unavailable' => 'Origen ausente o ilegible',
+            'counts' => 'Imágenes mostradas por estado',
+            'invalid_image' => 'Imagen no válida o no compatible',
+            'oversize' => 'Supera el límite de tamaño',
+            'unsafe_thumbnail' => 'La ruta de la miniatura no se puede usar de forma segura',
+            'create_standard' => 'Crear con los ajustes de la galería',
+            'standard_summary' => '%d px · %s · calidad %d',
+            'custom_settings' => 'Ajustes personalizados',
+            'create_custom' => 'Crear con estos ajustes',
         ],
         default => [
             'intro' => 'Thumbnails are created from local image files. Existing thumbnails are kept. Remote files are never fetched.',
             'all' => 'All categories',
             'find' => 'Check images',
-            'limit' => 'Maximum new thumbnails',
+            'scan_scope' => 'Review scope',
+            'limit' => 'Review limit per group',
             'limited' => 'A limit of %d applies separately to eligible images and other images. The counts apply to the images shown.',
             'review' => 'Checked images',
             'select' => 'Create a thumbnail for this image',
@@ -70,10 +89,18 @@ function fourcmsThumbnailViewCopy(): array
             'resize_error' => 'Choose a resize mode.',
             'file' => 'File',
             'results' => 'Results',
-            'ready' => 'Ready to create',
+            'ready' => 'Missing thumbnail',
             'existing' => 'Thumbnail exists',
             'reference' => 'File reference',
-            'unavailable' => 'File unavailable',
+            'unavailable' => 'Source missing or unreadable',
+            'counts' => 'Displayed images by status',
+            'invalid_image' => 'Invalid or unsupported image file',
+            'oversize' => 'Size limit exceeded',
+            'unsafe_thumbnail' => 'Thumbnail path cannot be used safely',
+            'create_standard' => 'Create using gallery defaults',
+            'standard_summary' => '%d px · %s · quality %d',
+            'custom_settings' => 'Custom settings',
+            'create_custom' => 'Create with these settings',
         ],
     };
 }
@@ -91,10 +118,13 @@ function fourcmsThumbnailRender(
     array $selected = [],
     array $invalidOptions = [],
     bool $limited = false,
+    ?array $standards = null,
+    bool $custom = false,
 ): never {
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsThumbnailViewCopy();
+    $standards ??= $options;
     $counts = array_count_values(array_column($rows, 'state'));
     $canCreate = $ticket !== null && ($counts['ready'] ?? 0) > 0;
     $hasNotice = $notice !== null && $notice !== '';
@@ -104,12 +134,17 @@ function fourcmsThumbnailRender(
         'existing' => 'bg-secondary-lt',
         'reference' => 'bg-secondary-lt',
         'unavailable' => 'bg-warning-lt',
+        'invalid_image' => 'bg-warning-lt',
+        'oversize' => 'bg-warning-lt',
+        'unsafe_thumbnail' => 'bg-warning-lt',
     ];
     $resizeTypes = [
         1 => $lang['resize_proportionally'],
         2 => $lang['resize_fixed_width'],
         3 => $lang['resize_fixed_height'],
     ];
+    $standardSummary = sprintf($copy['standard_summary'], $standards['dimension'],
+        $resizeTypes[$standards['resize_type']] ?? $resizeTypes[1], $standards['quality']);
     $qualityLabel = explode('<br', $lang['convert_thumbnail_quality'], 2)[0];
     show_admin_header('');
     ?>
@@ -123,7 +158,7 @@ function fourcmsThumbnailRender(
                 <input type="hidden" name="l" value="<?= $escape($l) ?>">
             <?php endif; ?>
             <div class="card-header">
-                <h2 class="card-title" id="thumbnail-scan"><?= $escape($lang['nav_images_thumbnailer']) ?></h2>
+                <h2 class="card-title" id="thumbnail-scan"><?= $escape($copy['scan_scope']) ?></h2>
             </div>
             <div class="card-body d-grid gap-3">
                 <p class="mb-0"><?= $escape($copy['intro']) ?></p>
@@ -183,8 +218,10 @@ function fourcmsThumbnailRender(
                         <?php if ($limited): ?>
                             <p class="alert alert-info mb-0" id="thumbnail-preview-limit"><?= $escape(sprintf($copy['limited'], $limit)) ?></p>
                         <?php endif; ?>
+                        <p class="text-secondary mb-0"><?= $escape($copy['counts']) ?></p>
                         <dl class="d-flex flex-wrap gap-3 mb-0">
                             <?php foreach (array_keys($statuses) as $state): ?>
+                                <?php if (!isset($counts[$state]) && $state !== 'ready') { continue; } ?>
                                 <div><dt><?= $escape($copy[$state]) ?></dt><dd class="mb-0"><?= $counts[$state] ?? 0 ?></dd></div>
                             <?php endforeach; ?>
                         </dl>
@@ -226,47 +263,60 @@ function fourcmsThumbnailRender(
                         <?php endforeach; ?>
                     </ul>
                     <?php if ($canCreate): ?>
-                            <fieldset class="card-body">
-                                <legend class="h3"><?= $escape($lang['convert_options']) ?></legend>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-sm-6 col-lg-4">
-                                        <label class="form-label" for="thumbnail-dimension"><?= $escape($copy['dimension']) ?></label>
-                                        <input class="form-control" type="number" name="dimension" id="thumbnail-dimension" min="1" max="8192"
-                                            value="<?= $escape((string) $options['dimension']) ?>" aria-describedby="thumbnail-dimension-<?= isset($invalidOptions['dimension']) ? 'error' : 'help' ?>" required<?= isset($invalidOptions['dimension']) ? ' aria-invalid="true"' : '' ?>>
-                                        <?php if (isset($invalidOptions['dimension'])): ?>
-                                            <p class="form-hint text-danger mb-0" id="thumbnail-dimension-error"><?= $escape($copy['dimension_error']) ?></p>
-                                        <?php else: ?>
-                                            <p class="form-hint mb-0" id="thumbnail-dimension-help"><?= $escape($copy['dimension_help']) ?></p>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <label class="form-label" for="thumbnail-quality"><?= $escape($qualityLabel) ?></label>
-                                        <input class="form-control" type="number" name="quality" id="thumbnail-quality" min="0" max="100"
-                                            value="<?= $escape((string) $options['quality']) ?>" aria-describedby="thumbnail-quality-<?= isset($invalidOptions['quality']) ? 'error' : 'help' ?>" required<?= isset($invalidOptions['quality']) ? ' aria-invalid="true"' : '' ?>>
-                                        <?php if (isset($invalidOptions['quality'])): ?>
-                                            <p class="form-hint text-danger mb-0" id="thumbnail-quality-error"><?= $escape($copy['quality_error']) ?></p>
-                                        <?php else: ?>
-                                            <p class="form-hint mb-0" id="thumbnail-quality-help"><?= $escape($copy['quality_help']) ?></p>
-                                        <?php endif; ?>
-                                    </div>
+                            <div class="card-footer d-grid gap-3">
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <button class="btn btn-primary" type="submit" name="thumbnail_mode" value="standard"
+                                        formnovalidate aria-describedby="thumbnail-gallery-defaults"><?= $escape($copy['create_standard']) ?></button>
+                                    <span class="text-secondary" id="thumbnail-gallery-defaults"><?= $escape($standardSummary) ?></span>
                                 </div>
-                                <fieldset>
-                                    <legend class="h4"><?= $escape($lang['resize_proportions_desc']) ?></legend>
-                                    <?php if (isset($invalidOptions['resize_type'])): ?>
-                                        <p class="form-hint text-danger mb-1" id="thumbnail-resize-error"><?= $escape($copy['resize_error']) ?></p>
-                                    <?php endif; ?>
-                                    <?php foreach ($resizeTypes as $type => $label): ?>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="resize_type" id="thumbnail-resize-<?= $type ?>" value="<?= $type ?>"
-                                                <?= (int) $options['resize_type'] === $type ? 'checked' : '' ?><?= $type === 1 ? ' required' : '' ?>
-                                                <?= isset($invalidOptions['resize_type']) ? 'aria-invalid="true" aria-describedby="thumbnail-resize-error"' : '' ?>>
-                                            <label class="form-check-label" for="thumbnail-resize-<?= $type ?>"><?= $escape($label) ?></label>
+                                <details class="border-top pt-3" id="thumbnail-custom-settings"<?= $custom ? ' open' : '' ?>>
+                                    <summary class="fw-semibold"><?= $escape($copy['custom_settings']) ?></summary>
+                                    <div class="d-grid gap-3 pt-3">
+                                        <fieldset class="m-0">
+                                            <legend class="h3"><?= $escape($lang['convert_options']) ?></legend>
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-sm-6 col-lg-4">
+                                                    <label class="form-label" for="thumbnail-dimension"><?= $escape($copy['dimension']) ?></label>
+                                                    <input class="form-control" type="number" name="dimension" id="thumbnail-dimension" min="1" max="8192"
+                                                        value="<?= $escape((string) $options['dimension']) ?>" aria-describedby="thumbnail-dimension-<?= isset($invalidOptions['dimension']) ? 'error' : 'help' ?>" required<?= isset($invalidOptions['dimension']) ? ' aria-invalid="true"' : '' ?>>
+                                                    <?php if (isset($invalidOptions['dimension'])): ?>
+                                                        <p class="form-hint text-danger mb-0" id="thumbnail-dimension-error"><?= $escape($copy['dimension_error']) ?></p>
+                                                    <?php else: ?>
+                                                        <p class="form-hint mb-0" id="thumbnail-dimension-help"><?= $escape($copy['dimension_help']) ?></p>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <div class="col-sm-6 col-lg-4">
+                                                    <label class="form-label" for="thumbnail-quality"><?= $escape($qualityLabel) ?></label>
+                                                    <input class="form-control" type="number" name="quality" id="thumbnail-quality" min="0" max="100"
+                                                        value="<?= $escape((string) $options['quality']) ?>" aria-describedby="thumbnail-quality-<?= isset($invalidOptions['quality']) ? 'error' : 'help' ?>" required<?= isset($invalidOptions['quality']) ? ' aria-invalid="true"' : '' ?>>
+                                                    <?php if (isset($invalidOptions['quality'])): ?>
+                                                        <p class="form-hint text-danger mb-0" id="thumbnail-quality-error"><?= $escape($copy['quality_error']) ?></p>
+                                                    <?php else: ?>
+                                                        <p class="form-hint mb-0" id="thumbnail-quality-help"><?= $escape($copy['quality_help']) ?></p>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
+                                            <fieldset>
+                                                <legend class="h4"><?= $escape($lang['resize_proportions_desc']) ?></legend>
+                                                <?php if (isset($invalidOptions['resize_type'])): ?>
+                                                    <p class="form-hint text-danger mb-1" id="thumbnail-resize-error"><?= $escape($copy['resize_error']) ?></p>
+                                                <?php endif; ?>
+                                                <?php foreach ($resizeTypes as $type => $label): ?>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="resize_type" id="thumbnail-resize-<?= $type ?>" value="<?= $type ?>"
+                                                            <?= (int) $options['resize_type'] === $type ? 'checked' : '' ?><?= $type === 1 ? ' required' : '' ?>
+                                                            <?= isset($invalidOptions['resize_type']) ? 'aria-invalid="true" aria-describedby="thumbnail-resize-error"' : '' ?>>
+                                                        <label class="form-check-label" for="thumbnail-resize-<?= $type ?>"><?= $escape($label) ?></label>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </fieldset>
+                                        </fieldset>
+                                        <div>
+                                            <button class="btn btn-outline-primary" type="submit" name="thumbnail_mode"
+                                                value="custom"><?= $escape($copy['create_custom']) ?></button>
                                         </div>
-                                    <?php endforeach; ?>
-                                </fieldset>
-                            </fieldset>
-                            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
-                                <button class="btn btn-primary" type="submit"><?= $escape($lang['create_thumbnails']) ?></button>
+                                    </div>
+                                </details>
                                 <?php fourcmsAdminMediaPending(); ?>
                             </div>
                         </form>

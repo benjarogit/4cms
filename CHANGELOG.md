@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Repair missing thumbnails with gallery defaults
+
+The ACP Auto-Thumbnailer puts eligible images first and explains why other files were skipped. Counts describe the rows shown and a notice identifies a truncated report. Administrators can generate selected previews using the same effective size, quality and fit settings as gallery uploads. One-off overrides are available in a collapsed section. A change to the defaults invalidates the standard preview before any file is written. The update replaces the relevant gallery and ACP files and needs no database migration. [Verification](docs/PROJECT-STATUS.md#repair-missing-thumbnails)
+
 ### Remove generated ZIP downloads for individual files
 
 The image detail offers a single direct download. The single-file ZIP menu and archive generation have been removed. Retired links return a notice and a way back to visible media for users with download rights. A file that is already a ZIP still downloads in its original format. The saved-list ZIP remains available. The update replaces the gallery assets and the download route and needs no database migration. [Verification](docs/PROJECT-STATUS.md#removal-of-single-file-zip-downloads)

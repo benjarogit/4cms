@@ -421,10 +421,9 @@ final class FourcmsGalleryUploadFiles
             $extension = strtolower(pathinfo($source, PATHINFO_EXTENSION));
             $stage = $this->stagingDirectory($directory);
             $staged = "$stage/preview.$extension";
-            $dimension = max(1, (int)($config['auto_thumbnail_dimension'] ?: 100));
-            $resize = (int)($config['auto_thumbnail_resize_type'] ?: 1);
-            $quality = min(100, max(1, (int)($config['auto_thumbnail_quality'] ?: 100)));
-            if (!create_thumbnail($source, $staged, $quality, $dimension, $resize)) {
+            require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+            $options = fourcmsUploadThumbnailDefaults($config);
+            if (!create_thumbnail($source, $staged, $options['quality'], $options['dimension'], $options['resize_type'])) {
                 return '';
             }
             return $this->publish($staged, $directory, pathinfo($source, PATHINFO_FILENAME), $extension);

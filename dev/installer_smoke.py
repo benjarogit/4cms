@@ -7273,6 +7273,8 @@ def check_thumbnailer(request, query, site, read_only):
     preserved = thumbs / "existing.png"
     source.write_bytes(png)
     preserved.write_bytes(png)
+    unsuitable_thumb = thumbs / "not-a-file.png"
+    unsuitable_thumb.mkdir()
     (media / "bad.png").write_bytes(b"not raster data")
     (media / "zero.png").write_bytes(png[:16] + b"\x00" * 4 + png[20:])
     (media / "large.png").write_bytes(png)
@@ -7285,7 +7287,9 @@ def check_thumbnailer(request, query, site, read_only):
           "(1883,1881,'External thumbnail fixture','','','https://fixture.invalid/unfetched.png',''),"
           "(1884,1881,'Invalid thumbnail fixture','','','bad.png',''),"
           "(1885,1881,'Large thumbnail fixture','','','large.png',''),"
-          "(1886,1881,'Zero dimension fixture','','','zero.png','');")
+          "(1886,1881,'Zero dimension fixture','','','zero.png',''),"
+          "(1888,1881,'Missing source fixture','','','missing.png',''),"
+          "(1889,1881,'Unusable preview path','','','thumbnail-source.png','not-a-file.png');")
 
     def get_form():
         status, body, _ = request(scan)
@@ -7295,9 +7299,13 @@ def check_thumbnailer(request, query, site, read_only):
                 and body.count('id="thumbnail-response"') == 1
                 and 'action=createthumbnails#thumbnail-response' in body
                 and all(f'name="image_list[{ident}]"' not in body for ident in (1882,1883,1884,1885,1886))
-                and 'src="https://fixture.invalid/unfetched.png"' not in body,
+                and 'src="https://fixture.invalid/unfetched.png"' not in body
+                and '<details class="border-top pt-3" id="thumbnail-custom-settings">' in body
+                and 'Displayed images by status' in body
+                and all(reason in body for reason in ("Thumbnail exists", "File reference",
+                    "Invalid or unsupported image file", "Size limit exceeded", "Source missing or unreadable", "Thumbnail path cannot be used safely")),
                 "Thumbnail preview did not restrict selection to verified local sources without thumbnails.")
-        return form | {"image_list[1881]": "1", "dimension": "1", "quality": "0", "resize_type": "2"}
+        return form | {"image_list[1881]": "1", "thumbnail_mode": "custom", "dimension": "1", "quality": "0", "resize_type": "2"}
 
     def receipt(data):
         status, _, location = request(save, data, header="location")
@@ -7316,7 +7324,7 @@ def check_thumbnailer(request, query, site, read_only):
         status, limited, _ = request(scan.replace("num_newimages=10", "num_newimages=1"))
         require(status == 200 and limited.count('name="image_list[') == 1
                 and 'id="thumbnail-preview-limit"' in limited
-                and '<dt>Ready to create</dt><dd class="mb-0">1</dd>' in limited,
+                and '<dt>Missing thumbnail</dt><dd class="mb-0">1</dd>' in limited,
                 "The preview did not describe its eligible image limit or show the visible counts.")
         limit_form = {key: FormValue(key, limited).value for key in ("__csrf", "thumbnail_ticket")}
         status, correction, _ = request(save, limit_form)
@@ -7335,6 +7343,37 @@ def check_thumbnailer(request, query, site, read_only):
                     "The preview did not describe the limit when only skipped images were displayed.")
         finally:
             query("DELETE FROM fixture_images WHERE cat_id=1887;DELETE FROM fixture_categories WHERE cat_id=1887;")
+        original_dimension = query("SELECT setting_value FROM fixture_settings WHERE setting_name='auto_thumbnail_dimension';")
+        standard = get_form() | {"thumbnail_mode": "standard"}
+        try:
+            changed_dimension = 1 if original_dimension != "1" else 2
+            query(f"UPDATE fixture_settings SET setting_value='{changed_dimension}' WHERE setting_name='auto_thumbnail_dimension';")
+            status, changed, _ = request(save, standard)
+            require(status == 409 and "The gallery defaults have changed." in changed
+                    and query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;") == "",
+                    "Changed gallery standards did not require a fresh scan.")
+            query("UPDATE fixture_settings SET setting_value='2' WHERE setting_name='auto_thumbnail_dimension';")
+            standard = get_form() | {"thumbnail_mode": "standard", "dimension": "8193", "quality": "101", "resize_type": "0"}
+            body = receipt(standard)
+            name = query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;")
+            if read_only:
+                require("Could not create the thumbnail" in body and name == "",
+                        "The standard run incorrectly reported a read-only write as saved.")
+            else:
+                require("Thumbnail created!" in body and re.fullmatch(r"thumb-1881-[0-9a-f]{16}\.png", name)
+                        and (thumbs / name).read_bytes()[16:24] == b"\x00\x00\x00\x02\x00\x00\x00\x02",
+                        "The standard run used submitted override values instead of the gallery defaults.")
+                query("UPDATE fixture_images SET image_thumb_file='' WHERE image_id=1881;")
+                (thumbs / name).unlink()
+        finally:
+            query(f"UPDATE fixture_settings SET setting_value='{original_dimension}' WHERE setting_name='auto_thumbnail_dimension';")
+        data = get_form()
+        query("UPDATE fixture_images SET image_thumb_file='existing.png' WHERE image_id=1881;")
+        try:
+            require("changed since you checked it" in receipt(data) and preserved.read_bytes() == png,
+                    "An existing thumbnail was replaced after a scan.")
+        finally:
+            query("UPDATE fixture_images SET image_thumb_file='' WHERE image_id=1881;")
         data = get_form()
         require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
                 "The thumbnail generator accepted a POST without CSRF.")
@@ -7346,6 +7385,7 @@ def check_thumbnailer(request, query, site, read_only):
         status, correction, _ = request(save, data | {"dimension": "8193"})
         require(status == 422 and "Review the marked thumbnail settings." in correction
                 and re.search(r'<input[^>]*id="thumbnail-select-1881"[^>]* checked>', correction)
+                and 'id="thumbnail-custom-settings" open' in correction
                 and 'aria-describedby="thumbnail-dimension-error" required aria-invalid="true"' in correction
                 and FormValue("dimension", correction).value == ""
                 and FormValue("quality", correction).value == "0"
@@ -7369,7 +7409,7 @@ def check_thumbnailer(request, query, site, read_only):
               "SET NEW.image_thumb_file=IF(NEW.image_id=1881, OLD.image_thumb_file, NEW.image_thumb_file);")
         try:
             require("Could not create the thumbnail" in receipt(data)
-                    and sorted(path.name for path in thumbs.iterdir()) == ["existing.png"]
+                    and sorted(path.name for path in thumbs.iterdir()) == ["existing.png", "not-a-file.png"]
                     and query("SELECT image_thumb_file FROM fixture_images WHERE image_id=1881;") == "",
                     "An unverified thumbnail write left a registered or newly created file.")
         finally:
@@ -7388,8 +7428,9 @@ def check_thumbnailer(request, query, site, read_only):
                 and request(save, data)[0] == 409,
                 "The generator modified existing data or accepted a reused ticket.")
     finally:
-        query("DELETE FROM fixture_images WHERE image_id BETWEEN 1881 AND 1886;"
+        query("DELETE FROM fixture_images WHERE image_id BETWEEN 1881 AND 1886 OR image_id IN (1888,1889);"
               "DELETE FROM fixture_categories WHERE cat_id=1881;")
+        unsuitable_thumb.rmdir()
         for path in (*media.iterdir(), *thumbs.iterdir()):
             path.unlink()
         media.rmdir()
