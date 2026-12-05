@@ -72,13 +72,15 @@
     margin: .75rem 0 0;
 }
 
-.fourcms-queue-meta dt {
+.fourcms-queue-meta dt,
+.fourcms-queue-approval dt {
     font-size: .8125rem;
     font-weight: 600;
     color: var(--tblr-secondary-color);
 }
 
-.fourcms-queue-meta dd {
+.fourcms-queue-meta dd,
+.fourcms-queue-approval dd {
     margin: 0;
 }
 
@@ -92,6 +94,15 @@
 .fourcms-queue-decision {
     display: grid;
     gap: .5rem;
+}
+
+.fourcms-queue-approval {
+    display: grid;
+    gap: .375rem;
+    margin: 0;
+    padding: .5rem .75rem;
+    border-radius: .375rem;
+    background: var(--tblr-bg-surface-secondary);
 }
 
 .fourcms-queue-decision .btn {

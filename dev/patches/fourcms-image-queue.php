@@ -5,9 +5,68 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once ROOT_PATH . 'includes/fourcms-category-policy.php';
+require_once ROOT_PATH . 'includes/fourcms-image-credit.php';
+
+function fourcmsQueueApprovalCopy(): array
+{
+    return match (fourcmsAdminLabels()[0]) {
+        'de' => [
+            'visibility' => 'Sichtbar nach Freigabe',
+            AUTH_ALL => 'Öffentlich', AUTH_USER => 'Registrierte Benutzer',
+            AUTH_ACL => 'Benutzer mit passenden Gruppenrechten', AUTH_ADMIN => 'Nur Administration',
+            'unknown' => 'Sichtbarkeit nicht bestimmbar',
+            'credit' => 'IPTC-Bildnachweis', 'none' => 'Kein auslesbarer Nachweis',
+            'proposed' => 'Vorschlag vorhanden', 'confirmed' => 'Bestätigt',
+            'changed' => 'Dateiangaben geändert', 'remote' => 'Dateiverweis · nicht prüfbar',
+            'unreadable' => 'Quelldatei nicht verfügbar', 'inactive' => 'Nachweisfunktion nicht verfügbar',
+        ],
+        'es' => [
+            'visibility' => 'Visible tras la aprobación',
+            AUTH_ALL => 'Público', AUTH_USER => 'Usuarios registrados',
+            AUTH_ACL => 'Usuarios con los permisos de grupo necesarios', AUTH_ADMIN => 'Solo administración',
+            'unknown' => 'Visibilidad sin determinar',
+            'credit' => 'Créditos IPTC', 'none' => 'No hay créditos legibles',
+            'proposed' => 'Hay una sugerencia', 'confirmed' => 'Confirmados',
+            'changed' => 'Los datos del archivo han cambiado', 'remote' => 'Enlace de archivo · no verificable',
+            'unreadable' => 'Archivo de origen no disponible', 'inactive' => 'Función de créditos no disponible',
+        ],
+        default => [
+            'visibility' => 'Visible after approval',
+            AUTH_ALL => 'Public', AUTH_USER => 'Registered users',
+            AUTH_ACL => 'Users with matching group permissions', AUTH_ADMIN => 'Administrators only',
+            'unknown' => 'Visibility could not be determined',
+            'credit' => 'IPTC image credit', 'none' => 'No readable credit',
+            'proposed' => 'Suggestion available', 'confirmed' => 'Confirmed',
+            'changed' => 'File details changed', 'remote' => 'File reference · cannot check',
+            'unreadable' => 'Source file unavailable', 'inactive' => 'Image credit feature unavailable',
+        ],
+    };
+}
+
+function fourcmsQueueImageCreditStatus(array $row, string $mediaKind, bool $creditEnabled): string
+{
+    if (!$creditEnabled) {
+        return 'inactive';
+    }
+    if ($mediaKind === 'remote') {
+        return 'remote';
+    }
+    $name = $row['image_media_file'];
+    if ($mediaKind !== 'local' || !is_readable(MEDIA_TEMP_PATH . '/' . $name)) {
+        return 'unreadable';
+    }
+    $credit = fourcmsImageCreditRead(MEDIA_TEMP_PATH, $name);
+    $approval = $row['fourcms_credit'];
+    if ($approval !== null) {
+        return $credit !== [] && hash_equals($approval, fourcmsImageCreditDigest($credit)) ? 'confirmed' : 'changed';
+    }
+    return $credit === [] ? 'none' : 'proposed';
+}
+
 function fourcmsQueueStylesheet(): string
 {
-    return '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css?v=3fd8e5972c4e">';
+    return '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css?v=453688801273">';
 }
 
 function fourcmsQueueRoute(array $filters): string
@@ -139,7 +198,7 @@ function fourcmsQueuePublishedLinks(array $messages): array
 
 function fourcmsQueueRender(string $action): never
 {
-    global $config, $lang, $cat_cache, $site_sess, $url_show_profile;
+    global $config, $lang, $cat_cache, $site_sess, $site_db, $url_show_profile;
     $label = fourcmsReviewLabels();
     $escape = 'fourcmsAdminEscape';
     $userId = get_user_table_field('u.', 'user_id');
@@ -163,14 +222,20 @@ function fourcmsQueueRender(string $action): never
     $offset = ($page - 1) * $limit;
     $sort = $filters['orderby'];
     $direction = $filters['direction'];
+    $pendingCredit = isset($site_db->get_table_fields(IMAGES_TEMP_TABLE)['fourcms_credit']);
+    $creditEnabled = $pendingCredit && isset($site_db->get_table_fields(IMAGES_TABLE)['fourcms_credit']);
+    $creditColumn = $pendingCredit ? 'i.fourcms_credit' : 'NULL';
     $result = fourcmsReviewQuery(
         "SELECT i.image_id, i.cat_id, c.cat_id AS album_id, i.user_id, i.image_name, i.image_date, i.image_media_file,
-            i.image_thumb_file, $userName AS reviewer_display_name
+            i.image_thumb_file, $creditColumn AS fourcms_credit, $userName AS reviewer_display_name
          FROM " . IMAGES_TEMP_TABLE . ' i LEFT JOIN ' . USERS_TABLE . " u ON $userId = i.user_id"
          . ' LEFT JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
          . $conditions . " ORDER BY $sort $direction, i.image_id ASC LIMIT ? OFFSET ?", [...$parameters, $limit, $offset],
     );
     $rows = $result->fetch_all(MYSQLI_ASSOC);
+    $audiences = fourcmsCategoryViewLevels($cat_cache);
+    $approvalCopy = fourcmsQueueApprovalCopy();
+    $rules = [AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN];
     $visibleIds = array_map('intval', array_column($rows, 'image_id'));
     $requestedReturn = $_GET['return_image'] ?? null;
     $returnId = is_string($requestedReturn) && preg_match('/\A[1-9][0-9]{0,9}\z/', $requestedReturn)
@@ -297,6 +362,12 @@ function fourcmsQueueRender(string $action): never
                         $previewKind === 'unavailable' ? 'no_preview' : null,
                     ]);
                     $preview = fourcmsQueuePreview($row['image_thumb_file'], true) ?? fourcmsQueuePreview($name);
+                    $albumAudience = $audiences[$categoryId] ?? null;
+                    $imageRule = $cat_cache[$categoryId]['auth_viewimage'] ?? null;
+                    $imageAudience = $imageRule === null ? null : (int) $imageRule;
+                    $visibility = $row['album_id'] !== null && in_array($albumAudience, $rules, true)
+                        && in_array($imageAudience, $rules, true) ? max($albumAudience, $imageAudience) : 'unknown';
+                    $creditStatus = fourcmsQueueImageCreditStatus($row, $mediaKind, $creditEnabled);
                     $caption = 'queue-image-' . $id;
                     ?>
                     <li class="card"<?= $returnId === $id ? ' id="image-review-return" tabindex="-1" aria-labelledby="' . $caption . '"' : '' ?>>
@@ -346,9 +417,19 @@ function fourcmsQueueRender(string $action): never
                                 <?php endif; ?>
                             </div>
                             <div class="fourcms-queue-decision">
+                                <dl class="fourcms-queue-approval" id="<?= $caption ?>-approval">
+                                    <div>
+                                        <dt><?= $escape($approvalCopy['visibility']) ?></dt>
+                                        <dd><?= $escape($approvalCopy[$visibility]) ?></dd>
+                                    </div>
+                                    <div>
+                                        <dt><?= $escape($approvalCopy['credit']) ?></dt>
+                                        <dd><?= $escape($approvalCopy[$creditStatus]) ?></dd>
+                                    </div>
+                                </dl>
                                 <label>
                                     <span id="<?= $caption ?>-decision" class="form-label"><?= $escape($label['decision']) ?></span>
-                                    <select class="form-select" name="image_list[<?= $id ?>]" aria-labelledby="<?= $caption ?>-decision <?= $caption ?>"<?= $issues !== [] ? ' aria-describedby="' . $caption . '-issues"' : '' ?>>
+                                    <select class="form-select" name="image_list[<?= $id ?>]" aria-labelledby="<?= $caption ?>-decision <?= $caption ?>" aria-describedby="<?= $caption ?>-approval<?= $issues !== [] ? ' ' . $caption . '-issues' : '' ?>">
                                         <option value="2"><?= $escape($label['keep']) ?></option>
                                         <option value="1"<?= $issues !== [] ? ' disabled' : '' ?>><?= $escape($label['approve']) ?></option>
                                         <option value="0"><?= $escape($label['reject']) ?></option>

@@ -5980,6 +5980,48 @@ def check_admin_stats(request, query):
     print("ACP statistics preview, exact and global scopes, stale confirmation, InnoDB and MyISAM recovery passed.")
 
 
+def check_image_approval_context(request, query, site):
+    demo_jpeg = (Path(__file__).parent / "demo-gallery/playback/wide.jpg").read_bytes()
+    creator = b"Isolated photo team"
+    iptc = b"\x1c\x02\x50" + len(creator).to_bytes(2, "big") + creator
+    credited_jpeg = demo_jpeg[:2] + b"\xff\xed" + (len(iptc) + 2).to_bytes(2, "big") + iptc + demo_jpeg[2:]
+    pending = site / "data/tmp_media"
+    (pending / "visibility-fixture.jpg").write_bytes(credited_jpeg)
+    (pending / "no-credit-fixture.jpg").write_bytes(demo_jpeg)
+    approved = hashlib.sha256(b'{"byline":"Isolated photo team"}').hexdigest()
+    query("""
+        INSERT INTO fixture_categories (cat_id,cat_name,cat_description,cat_parent_id,auth_viewcat,auth_viewimage)
+        VALUES (42511,'Public destination','',0,0,0),(42512,'Restricted parent','',0,9,0),
+               (42513,'Nested destination','',42512,0,0),(42514,'Members destination','',0,0,2),
+               (42515,'Group destination','',0,3,2);
+    """)
+    cases = (
+        (42521, 42511, "visibility-fixture.jpg", None, "Public", "Suggestion available"),
+        (42522, 42513, "visibility-fixture.jpg", approved, "Administrators only", "Confirmed"),
+        (42523, 42514, "visibility-fixture.jpg", "a" * 64, "Registered users", "File details changed"),
+        (42524, 42515, "no-credit-fixture.jpg", None, "Users with matching group permissions", "No readable credit"),
+        (42525, 42511, "https://fixture.invalid/photo.jpg", None, "Public", "File reference · cannot check"),
+        (42526, 42516, "missing-credit-fixture.jpg", None, "Visibility could not be determined", "Source file unavailable"),
+    )
+    for image_id, cat_id, name, proof, *_ in cases:
+        digest_sql = "NULL" if proof is None else "'" + proof + "'"
+        query("INSERT INTO fixture_images_temp (image_id,cat_id,image_name,image_description,image_keywords,"
+              f"image_media_file,fourcms_credit) VALUES ({image_id},{cat_id},'Approval {image_id}','','','{name}',{digest_sql});")
+    before = query("SELECT image_id,cat_id,fourcms_credit FROM fixture_images_temp ORDER BY image_id;")
+    status, page, _ = request("/admin/validateimages.php?limitnumber=100")
+    require(status == 200 and creator.decode() not in page, "The review queue exposed embedded credit values.")
+    for image_id, _, _, _, audience, credit in cases:
+        info_id = f"queue-image-{image_id}-approval"
+        description = re.search(rf'<dl class="fourcms-queue-approval" id="{info_id}">(.*?)</dl>', page, re.S)
+        require(description and f"<dd>{audience}</dd>" in description[1] and f"<dd>{credit}</dd>" in description[1]
+                and re.search(rf'name="image_list\[{image_id}\]"[^>]+aria-describedby="{info_id}(?:[^"]*)"', page),
+                f"Incorrect approval context or accessible description for image {image_id}.")
+    require(query("SELECT image_id,cat_id,fourcms_credit FROM fixture_images_temp ORDER BY image_id;") == before
+            and (pending / "visibility-fixture.jpg").read_bytes() == credited_jpeg,
+            "The review queue changed its pending rows or source.")
+    print("Queue audience, inherited album rights, image rights, and read-only IPTC statuses passed.")
+
+
 def check_image_review(request, query, site, read_only):
     queue = "/admin/validateimages.php"
     pending_media = site / "data/tmp_media"
@@ -6039,7 +6081,7 @@ def check_image_review(request, query, site, read_only):
     query("UPDATE fixture_images_temp SET cat_id=1234,image_thumb_file='missing.png' WHERE image_id=714;")
     try:
         _, blocked, _ = request(queue + "?cat_id=1234")
-        require('aria-describedby="queue-image-714-issues"' in blocked
+        require('aria-describedby="queue-image-714-approval queue-image-714-issues"' in blocked
                 and 'The album is missing.' in blocked and 'The media file is missing' in blocked
                 and 'The preview file is missing' in blocked
                 and '<option value="1" disabled>Approve</option>' in blocked
@@ -10049,7 +10091,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
-                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False):
+                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10364,6 +10406,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if image_approval_context_only:
+            check_image_approval_context(request, query, site)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: image approval context passed.")
+            return
         if image_credit_only:
             require(not read_only, "Image-credit verification requires writable synthetic media directories.")
             execute(["docker", "exec", web, "truncate", "-s", "2097153", OVERSIZED_FILE])
@@ -10799,10 +10846,11 @@ if __name__ == "__main__":
     targeted.add_argument("--resizer-only", action="store_true")
     targeted.add_argument("--server-import-only", action="store_true")
     targeted.add_argument("--image-credit-only", action="store_true")
+    targeted.add_argument("--image-approval-context-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
                 tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
-                image_credit_only=args.image_credit_only)
+                image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only)
