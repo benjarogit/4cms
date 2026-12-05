@@ -1,0 +1,38 @@
+.fourcms-acp-snackbar {
+    position: fixed;
+    z-index: 40;
+    inset-inline-start: 1.25rem;
+    inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+    max-inline-size: calc(100% - 2.5rem);
+    margin: 0;
+    padding: .625rem .875rem;
+    border: 1px solid var(--fourcms-nav-rule);
+    border-inline-start: .1875rem solid var(--tblr-success);
+    border-radius: var(--tblr-border-radius);
+    background: var(--fourcms-nav-surface);
+    color: var(--fourcms-nav-ink);
+    box-shadow: var(--tblr-box-shadow);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+.fourcms-acp-snackbar:empty {
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fourcms-acp-snackbar:not(:empty) {
+        animation: fourcms-acp-snackbar-enter 160ms ease-out;
+    }
+
+    @keyframes fourcms-acp-snackbar-enter {
+        from { opacity: 0; transform: translateY(.25rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}

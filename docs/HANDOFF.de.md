@@ -8,6 +8,10 @@ Galerielink an einer Kategoriezeile kopieren
 
 Im Kategoriemenü lässt sich jetzt der Galerielink kopieren. Erst nach erfolgreichem Schreiben in die Zwischenablage erscheint der Hinweis für drei Sekunden. Die Kopieradresse enthält die Kategorie und gegebenenfalls die Sprache. Bei einem Fehler steht sie zur manuellen Übernahme bereit. Vor dem Einsatz des Statushinweises für weitere Aktionen den Pilotbetrieb mit dem Eigentümer durchgehen. Live-Nachweise, die drei Prüflaufzeiten und die Revision stehen unter `.local/evidence/category-gallery-copy-*`. [Prüfung](PROJECT-STATUS.de.md)
 
+Abschluss des Suchindex-Neuaufbaus
+
+Der letzte erfolgreiche Stapel stellt einen einmaligen Beleg in der jeweiligen ACP-Sitzung aus. Der passende GET-Aufruf verbraucht ihn unabhängig vom abgeschlossenen Vorgang auf der Statuskarte. Suchindex und Kategorien-ACP nutzen ein gemeinsames Snackbar-Stylesheet. Vor einer Fortschrittsmeldung den Abschluss in der Demo abnehmen. Quellrevision, Laufzeitprüfungen und Browserbeobachtungen stehen unter `.local/evidence/search-index-completion-*`. [Prüfung](PROJECT-STATUS.de.md)
+
 Bestätigung nach einem Kategorieumzug
 
 Dieselbe Bestätigung an der Zeile gilt beim Umsortieren. Nach der Anzeige entfernt der Browser den einmaligen Belegparameter. Verwendete Links leiten ohne Meldung weiter und behalten den gültigen Zeilenanker oder öffnen den Inhaltsanker. Beide Abläufe wurden live in der vorhandenen Demo geprüft. Quellrevision und kompakte Nachweise stehen unter `.local/evidence/category-order-feedback-*`. Vor der Übernahme in weitere Bereiche die Darstellung mit dem Eigentümer durchgehen. [Live-Vergleich](SURFACES.de.md) · [Prüfung](PROJECT-STATUS.de.md)

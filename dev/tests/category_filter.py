@@ -411,7 +411,7 @@ fourcmsCategoryForm($rows, $children, [
 def exercise(name, source, checks, enhance=True):
     view = subprocess.check_output(["php"], cwd=PATCHES, input=source, text=True)
     css = "\n".join((PATCHES / name).read_text() for name in (
-        "fourcms-tabler.min.css", "fourcms-admin.css", "fourcms-admin-categories.css",
+        "fourcms-tabler.min.css", "fourcms-admin.css", "fourcms-admin-categories.css", "fourcms-admin-snackbar.css",
     ))
     script = (PATCHES / "fourcms-admin-categories.js").read_text() if enhance else ""
     with tempfile.TemporaryDirectory(prefix="fourcms-category-filter-") as folder:

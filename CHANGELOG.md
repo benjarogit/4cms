@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show a one-time completion for rebuilding the search index
+
+The final successful batch displays a brief snackbar with the number of images processed. The result remains on the status card when the page is reloaded or reopened. Manual and automatic runs were verified in the live demo. The search index and category screens use the same snackbar styling. Updating installs the shared stylesheet and needs no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Copy a gallery link from a category row
 
 The ACP category menu offers “Copy gallery link”. The copied address retains the category and language and excludes session parameters. A short status appears after the clipboard accepts the link, and keyboard focus stays on the action. If clipboard access is unavailable, the menu presents the clean address for manual copying. Verified in the live demo with keyboard and mouse. Updating replaces the category assets and needs no database migration. [Project status](docs/PROJECT-STATUS.md)

@@ -4845,18 +4845,20 @@ def check_admin_search_index(request, query, password):
     set_fixture_engines(query, dict.fromkeys(engines, "InnoDB"))
     start = {"action": "buildsearchindex", "cat_id": "17100", "batchstart": "17100", "batchsize": "1", "subcat": "1"}
 
-    def page(jar="/tmp/setup-test.cookies"):
-        status, body, cache = request(route, jar=jar)
+    def page(jar="/tmp/setup-test.cookies", path=route):
+        status, body, cache = request(path, jar=jar)
         require(status == 200 and "no-store" in cache and 'data-search-index-count="words"' in body
                 and 'id="index-category"' in body, "The search index overview did not render.")
         return body, FormValue("__csrf", body).value
 
-    def post(form, token, expected=303, jar="/tmp/setup-test.cookies"):
+    def post(form, token, expected=303, jar="/tmp/setup-test.cookies", *, follow=True):
         status, body, location = request(route, form | {"__csrf": token}, jar=jar, header="location")
         require(status == expected, f"Unexpected search index response {status}, expected {expected}.")
         if expected == 303:
-            require(urlsplit(urljoin(route, location)).path == route, "The index action lost its status page.")
-            return page(jar)
+            target = urlsplit(urljoin(route, location))
+            require(target.path == route, "The index action lost its status page.")
+            path = target.path + ("?" + target.query if target.query else "")
+            return page(jar, path) if follow else path
         return body
 
     def match(word):
@@ -4871,16 +4873,32 @@ def check_admin_search_index(request, query, password):
     post({"action": "emptyindex"}, token, 422)
     first, token = post(start | {"autoredirect": "1"}, token)
     require("Last image ID: 17101." in first and 'data-auto-continue' in first and match("pineglade") == "17101"
-            and match("creekglade") == "", "The first batch did not respect its size and selection.")
+            and 'data-index-completion' not in first and match("creekglade") == "",
+            "The first batch did not respect its size, selection or progress-only state.")
     cursor = FormValue("cursor", first).value
     step = {"action": "buildsearchindex", "cursor": cursor}
     paused, token = post(step | {"pause_auto": "1"}, token)
     require("Last image ID: 17101." in paused and 'data-auto-continue' not in paused and match("creekglade") == "",
             "Pausing auto-advance wrote a batch or left auto-advance active.")
     post(step | {"cursor": "stale"}, token, 422)
-    done, token = post(step, token)
+    receipt = post(step, token, follow=False)
+    key = parse_qs(urlsplit(receipt).query).get("index_receipt", [""])[0]
+    wrong_key = ("1" if key.startswith("0") else "0") + key[1:]
+    wrong_receipt = route + "?" + urlencode({"index_receipt": wrong_key})
+    require(re.fullmatch(r"[a-f0-9]{32}", key) and 'data-index-completion' not in page()[0]
+            and 'data-index-completion' not in page(path=wrong_receipt)[0]
+            and request(receipt, head=True)[0] == 200,
+            "The completion must survive an unrelated, mismatched or HEAD request.")
+    done, token = page(path=receipt)
     require("Images processed: 2." in done and match("creekglade") == "19101" and match("outsideglade") == "",
             "A sparse batch cursor or category traversal lost the next image.")
+    require('data-index-completion="Search index updated · Images processed: 2."' in done
+            and 'class="fourcms-acp-snackbar" role="status"' in done,
+            "The final batch did not provide the one-time accessible completion.")
+    for path in (receipt, route):
+        reloaded, _ = page(path=path)
+        require("Update complete. Images processed: 2." in reloaded and 'data-index-completion' not in reloaded,
+                "The completed card was lost or the snackbar was repeated.")
 
     gallery_jar = "/tmp/search-index-gallery.cookies"
     _, form, _ = request("/search.php?l=english", jar=gallery_jar)

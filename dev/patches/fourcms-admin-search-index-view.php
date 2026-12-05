@@ -7,9 +7,17 @@ if (!defined('IN_CP') || !isset($copy, $route)) {
 
 $escape = 'fourcmsAdminEscape';
 $auto = $error === null && $job !== null && !$job['done'] && $job['auto'];
-$header = $auto ? '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-search-index.js') . '"></script>' : '';
+$header = $auto || $completion !== null
+    ? '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-search-index.js?v=5d70e1fab899') . '"></script>' : '';
+if ($completion !== null) {
+    $header .= '<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-snackbar.css?v=ea80abda88b3') . '">';
+}
 show_admin_header($header, ['title' => $copy['title']]);
 ?>
+<?php if ($completion !== null): ?>
+    <p class="fourcms-acp-snackbar" role="status" aria-atomic="true"
+        data-index-completion="<?= $escape($completion) ?>"></p>
+<?php endif; ?>
 <?php if ($error !== null): ?>
     <p class="alert alert-warning" role="alert"><?= $escape($copy[$error]) ?></p>
 <?php elseif ($notice !== null): ?>

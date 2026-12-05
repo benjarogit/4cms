@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Suchindex-Neuaufbau einmalig bestätigen
+
+Nach dem letzten erfolgreichen Stapel erscheint kurz eine Snackbar mit der Zahl der verarbeiteten Bilder. Beim Neuladen oder erneuten Öffnen bleibt das Ergebnis auf der Statuskarte sichtbar. Manuelle und automatische Läufe wurden in der Live-Demo geprüft. Suchindex und Kategorieverwaltung verwenden dieselbe Snackbar-Gestaltung. Die Aktualisierung installiert das gemeinsame Stylesheet und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Galerielink direkt an der Kategorie kopieren
 
 Im ACP-Kategoriemenü gibt es „Galerielink kopieren“. Die kopierte Adresse behält Kategorie und Sprache. Sitzungsparameter werden entfernt. Nach erfolgreichem Kopieren erscheint ein kurzer Statushinweis, und der Tastaturfokus bleibt auf der Aktion. Ist der Zugriff auf die Zwischenablage nicht verfügbar, bietet das Menü die bereinigte Adresse zum manuellen Kopieren an. In der Live-Demo mit Tastatur und Maus geprüft. Die Aktualisierung ersetzt die Kategoriedateien und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)

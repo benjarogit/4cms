@@ -22,6 +22,7 @@ function fourcmsSearchIndexCopy(): array
             'clear' => 'Suchindex leeren', 'confirm' => 'Ich möchte alle Suchbegriffe und Bildverknüpfungen entfernen.',
             'clear_hint' => 'Die Galeriesuche nach Begriffen liefert danach erst wieder Treffer, wenn Bilder neu indiziert wurden.',
             'cleared' => 'Der Suchindex wurde geleert.', 'done' => 'Aktualisierung abgeschlossen. Verarbeitete Bilder: %d.',
+            'completion' => 'Suchindex aktualisiert · Verarbeitete Bilder: %d.',
             'running' => 'Verarbeitete Bilder: %d. Letzte Bild-ID: %d.', 'processed' => 'Bilder im letzten Durchgang',
             'invalid' => 'Prüfe die Kategorie, die Bild-ID und die Anzahl. Pro Durchgang sind 1 bis 100 Bilder möglich.',
             'resume' => 'Der Durchgang wurde unterbrochen. Versuche ihn erneut. Bereits abgeschlossene Durchgänge sind gespeichert.',
@@ -42,6 +43,7 @@ function fourcmsSearchIndexCopy(): array
             'clear' => 'Vaciar el índice', 'confirm' => 'Quiero eliminar todos los términos y sus coincidencias con imágenes.',
             'clear_hint' => 'La búsqueda por términos volverá a mostrar resultados cuando se vuelvan a indexar las imágenes.',
             'cleared' => 'Se vació el índice.', 'done' => 'Actualización terminada. Imágenes procesadas: %d.',
+            'completion' => 'Índice de búsqueda actualizado · Imágenes procesadas: %d.',
             'running' => 'Imágenes procesadas: %d. Último ID de imagen: %d.', 'processed' => 'Imágenes del último lote',
             'invalid' => 'Comprueba la categoría, el ID y la cantidad. Se permiten entre 1 y 100 imágenes por lote.',
             'resume' => 'Se interrumpió el lote. Vuelve a intentarlo. Los lotes anteriores se han guardado.',
@@ -62,6 +64,7 @@ function fourcmsSearchIndexCopy(): array
             'clear' => 'Clear search index', 'confirm' => 'I want to remove all search terms and image matches.',
             'clear_hint' => 'Keyword searches can return results again after images have been indexed.',
             'cleared' => 'Search index cleared.', 'done' => 'Update complete. Images processed: %d.',
+            'completion' => 'Search index updated · Images processed: %d.',
             'running' => 'Images processed: %d. Last image ID: %d.', 'processed' => 'Images in the last batch',
             'invalid' => 'Check the category, image ID and batch size. A batch can contain 1 to 100 images.',
             'resume' => 'This batch was interrupted. Try it again. Earlier batches have been saved.',
@@ -165,7 +168,7 @@ $job = $site_sess->get_session_var($record);
 if (($job['owner'] ?? null) !== (int) $user_info['user_id']) {
     $job = null;
 }
-$error = $notice = null;
+$error = $notice = $completion = null;
 $values = ['category' => 0, 'size' => 50, 'start' => 1, 'branch' => true, 'auto' => false];
 
 try {
@@ -215,6 +218,7 @@ if ($error === null && $method === 'POST') {
             header('Location: ' . $route, true, 303);
             exit;
         } else {
+            $destination = $route;
             $lock = fourcmsCategoryWriteLock();
             if ($lock === null) {
                 $error = 'busy';
@@ -244,6 +248,10 @@ if ($error === null && $method === 'POST') {
                         }
                         $job = fourcmsSearchIndexWrite($job);
                         $job['cursor'] = bin2hex(random_bytes(16));
+                        if ($job['done']) {
+                            $job['completion'] = bin2hex(random_bytes(16));
+                            $destination .= (str_contains($route, '?') ? '&' : '?') . 'index_receipt=' . $job['completion'];
+                        }
                         $site_sess->set_session_var($record, $job);
                     }
                 } catch (RuntimeException | mysqli_sql_exception) {
@@ -257,7 +265,7 @@ if ($error === null && $method === 'POST') {
                     fourcmsUploadCategoryRelease($lock);
                 }
                 if ($error === null) {
-                    header('Location: ' . $route, true, 303);
+                    header('Location: ' . $destination, true, 303);
                     exit;
                 }
             }
@@ -284,5 +292,12 @@ try {
         $error = 'unavailable';
         http_response_code(503);
     }
+}
+if ($method === 'GET' && $error === null && ($job['done'] ?? false)
+    && is_string($_GET['index_receipt'] ?? null) && isset($job['completion'])
+    && hash_equals($job['completion'], $_GET['index_receipt'])) {
+    $completion = sprintf($copy['completion'], $job['count']);
+    unset($job['completion']);
+    $site_sess->set_session_var($record, $job);
 }
 require ROOT_PATH . 'admin/fourcms-admin-search-index-view.php';

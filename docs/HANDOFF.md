@@ -8,6 +8,10 @@ Copy a gallery link from a category row
 
 The category row menu now has a gallery-link copy action. Only a successful clipboard write triggers the three-second status. The copy address includes just the category and available language, with a manual fallback on clipboard failure. Review the pilot with the owner before reusing the status design for other actions. The live evidence, three fixture runtimes and revision are under `.local/evidence/category-gallery-copy-*`. [Verification](PROJECT-STATUS.md)
 
+Search index completion
+
+The final successful batch provides a one-time receipt in that administrator session. The matching GET consumes it independently of the completed job shown on the card. The search index and category ACP share the snackbar stylesheet. Review the completion in the demo before considering progress notifications. Source revision, runtime checks and browser observations are under `.local/evidence/search-index-completion-*`. [Verification](PROJECT-STATUS.md)
+
 Category move confirmation
 
 The same row confirmation covers reordering. The browser removes the one-time receipt parameter after rendering. Used links redirect without a notice and keep a valid row anchor or fall back to the content anchor. Both flows were exercised live on the existing demo. The source revision and compact evidence are recorded under `.local/evidence/category-order-feedback-*`. Review the row treatment with the owner before applying it elsewhere. [Live comparison](SURFACES.md) · [Verification](PROJECT-STATUS.md)

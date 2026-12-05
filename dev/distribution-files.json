@@ -144,6 +144,8 @@
     "dev/patches/fourcms-admin-settings.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-shell.php": "suite-component",
     "dev/patches/fourcms-admin-shell.php.json": "patch-manifest",
+    "dev/patches/fourcms-admin-snackbar.css": "suite-component",
+    "dev/patches/fourcms-admin-snackbar.css.json": "patch-manifest",
     "dev/patches/fourcms-admin-stats-view.php": "suite-component",
     "dev/patches/fourcms-admin-stats-view.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-stats.php": "suite-component",

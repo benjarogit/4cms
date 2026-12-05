@@ -342,6 +342,8 @@ The ACP shows before and after text beside a per-image choice. The confirmation 
 
 **Maintenance · search index**
 
+**Completion snackbar implemented.** The status card remains the source of the saved result. The final successful batch issues a one-time confirmation with the processed-image count. The live demo covered one manual batch and two automatic batches. Reload kept the result card and showed no snackbar. Progress continues through the existing status card and controls.
+
 In the signed-in WoltLab ACP, Management → Maintenance → Rebuild Data opens a list of independent tasks, including search indexing for short URLs, CMS pages and articles. The WoltLab source shows that the action immediately starts a worker and displays progress and completion in a dialog. After completion, it marks success beside that task. In the CrozzTube ACP, SEO & Sitemaps displays external indexing rules. System Updates displays the current status and a dedicated history for completed, failed and recovered updates. The reference checks covered the entry points and current states. A running or completed rebuild was not observed live.
 
 The 4cms demo exposes the scope, starting image ID, batch size and automatic continuation. On the existing route, automatic continuation submits a new page request after each batch. The current record has a processed-image count and an upper image ID. Discuss a persistent job card for scope, count, pause, recovery and results. A single optional progress snackbar is relevant for a longer automatic run while the card is outside the viewport. It would show confirmed counts and link back to the card. A short completion snackbar would appear once after the server confirms the final batch. Paused and failed states stay available on the card. Clearing has a separate confirmation. [WoltLab Rebuild Data](https://shr1nkr-qa.localhost/acp/index.php?rebuild-data/) · [WoltLab worker source](https://github.com/WoltLab/WCF/blob/6.3/ts/WoltLabSuite/Core/Acp/Ui/Worker.ts) · [WoltLab task completion source](https://github.com/WoltLab/WCF/blob/6.3/ts/WoltLabSuite/Core/Acp/Ui/Maintenance/RebuildData.ts) · [CrozzTube SEO & Sitemaps](https://crozztube.local:8443/admin/seo) · [CrozzTube System Updates](https://crozztube.local:8443/admin/system-updates)
@@ -625,7 +627,7 @@ The check verifies the archive digest, compares relevant integrated files agains
     ↳ admin/fourcms-admin-mail.php, admin/fourcms-admin-mail-view.php
 ~ admin/home.php  home
 ~ admin/images.php  addimages deleteimage editimage findimages modifyimages removeimage saveimages
-    updateimage
+    tags tagsuggestions updateimage
 ~ admin/index.php  login
     ↳ admin/admin_global.php
 ~ admin/phpinfo.php  –
@@ -749,24 +751,25 @@ admin/settings.php
 
 + admin/
   fourcms-admin-account-view.php fourcms-admin-account.php fourcms-admin-backup-restore.php
-  fourcms-admin-backup-storage.php fourcms-admin-backup-view.php fourcms-admin-backup.php
-  fourcms-admin-cache.php fourcms-admin-categories-view.php fourcms-admin-categories.css
-  fourcms-admin-categories.js fourcms-admin-categories.php fourcms-admin-category-delete.php
-  fourcms-admin-comments-view.php fourcms-admin-comments.css fourcms-admin-comments.js
-  fourcms-admin-comments.php fourcms-admin-dashboard.css fourcms-admin-dashboard.php
-  fourcms-admin-file-audit-view.php fourcms-admin-file-audit.php fourcms-admin-groups-store.php
-  fourcms-admin-groups-view.php fourcms-admin-groups.php fourcms-admin-image-create-view.php
-  fourcms-admin-image-create.js fourcms-admin-image-create.php fourcms-admin-image-delete-view.php
-  fourcms-admin-image-delete.php fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css
-  fourcms-admin-image-edit.php fourcms-admin-image-import-view.php fourcms-admin-image-import.php
-  fourcms-admin-images-view.php fourcms-admin-images.css fourcms-admin-images.php
-  fourcms-admin-keyword-migration-view.php fourcms-admin-keyword-migration.php
-  fourcms-admin-mail-view.php fourcms-admin-mail.php fourcms-admin-progress.php
-  fourcms-admin-raster.php fourcms-admin-resizer-view.php fourcms-admin-resizer.php
-  fourcms-admin-runtime.php fourcms-admin-search-index-view.php fourcms-admin-search-index.js
-  fourcms-admin-search-index.php fourcms-admin-settings-view.php fourcms-admin-settings.css
-  fourcms-admin-settings.js fourcms-admin-settings.php fourcms-admin-shell.php
-  fourcms-admin-stats-view.php fourcms-admin-stats.php fourcms-admin-templates-view.php
+  fourcms-admin-backup-storage.php fourcms-admin-backup-tags.php fourcms-admin-backup-view.php
+  fourcms-admin-backup.php fourcms-admin-cache.php fourcms-admin-categories-view.php
+  fourcms-admin-categories.css fourcms-admin-categories.js fourcms-admin-categories.php
+  fourcms-admin-category-delete.php fourcms-admin-comments-view.php fourcms-admin-comments.css
+  fourcms-admin-comments.js fourcms-admin-comments.php fourcms-admin-dashboard.css
+  fourcms-admin-dashboard.php fourcms-admin-date-range.php fourcms-admin-file-audit-view.php
+  fourcms-admin-file-audit.php fourcms-admin-groups-store.php fourcms-admin-groups-view.php
+  fourcms-admin-groups.php fourcms-admin-image-create-view.php fourcms-admin-image-create.js
+  fourcms-admin-image-create.php fourcms-admin-image-delete-view.php fourcms-admin-image-delete.php
+  fourcms-admin-image-edit-view.php fourcms-admin-image-edit.css fourcms-admin-image-edit.php
+  fourcms-admin-image-import-view.php fourcms-admin-image-import.php fourcms-admin-images-view.php
+  fourcms-admin-images.css fourcms-admin-images.php fourcms-admin-keyword-migration-view.php
+  fourcms-admin-keyword-migration.php fourcms-admin-mail-view.php fourcms-admin-mail.php
+  fourcms-admin-progress.php fourcms-admin-raster.php fourcms-admin-resizer-view.php
+  fourcms-admin-resizer.php fourcms-admin-runtime.php fourcms-admin-search-index-view.php
+  fourcms-admin-search-index.js fourcms-admin-search-index.php fourcms-admin-settings-view.php
+  fourcms-admin-settings.css fourcms-admin-settings.js fourcms-admin-settings.php
+  fourcms-admin-shell.php fourcms-admin-snackbar.css fourcms-admin-stats-view.php
+  fourcms-admin-stats.php fourcms-admin-tags.php fourcms-admin-templates-view.php
   fourcms-admin-templates.js fourcms-admin-templates.php fourcms-admin-thumbnailer-view.php
   fourcms-admin-thumbnailer.php fourcms-admin-upload-limit.php fourcms-admin-user-delete-plan.php
   fourcms-admin-user-delete-view.php fourcms-admin-user-delete-writer.php
@@ -789,7 +792,7 @@ admin/settings.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-rss.php
   fourcms-gallery-signout.php fourcms-gallery-upload.php fourcms-image-deletion.php
   fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
-  fourcms-upload-file-limit.php
+  fourcms-tag-schema.php fourcms-tag-suggestions.php fourcms-tags.php fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

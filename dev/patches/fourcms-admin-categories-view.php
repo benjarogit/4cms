@@ -279,7 +279,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     fourcmsCategoryHeader();
     ?>
     <div class="fourcms-categories"<?= $outlineOverride ? ' data-category-outline-override' : '' ?><?= $outlineTarget !== null ? ' data-category-outline-target="' . $outlineTarget . '"' : '' ?>>
-        <p class="fourcms-category-snackbar" role="status" aria-atomic="true"
+        <p class="fourcms-acp-snackbar" role="status" aria-atomic="true"
             data-gallery-copied="<?= $escape($labels['gallery_copied']) ?>"></p>
         <?php if ($moveError !== null): ?>
             <p class="alert alert-danger" role="alert" data-move-error-fallback><?= $escape($moveError['message']) ?>
