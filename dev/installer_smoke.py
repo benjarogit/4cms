@@ -109,7 +109,10 @@ def check_public_rankings(request, query):
     page = rankings("")
     rows = cards(page)
     require('<h2 id="fourcms-ranking-results" tabindex="-1" aria-describedby="fourcms-ranking-result-context">Views</h2>' in page
-            and '<p id="fourcms-ranking-result-context">All categories <span aria-hidden="true">·</span> 2 entries</p>' in page
+            and '<p id="fourcms-ranking-result-context">All albums <span aria-hidden="true">·</span> 2 entries</p>' in page
+            and 'aria-describedby="fourcms-ranking-album-hint"' in page
+            and 'An album ranking includes only media directly in that album.' in page
+            and '<option value="1818">Coastal studies › Empty inlet › Outer bay</option>' in page
             and re.search(r'<form class="fourcms-gallery-browse-form" action="[^"]*top\.php[^"]*#fourcms-ranking-results"', page)
             and re.search(r'href="[^"]*top\.php\?rank=rating[^"]*#fourcms-ranking-results"', page),
             "The ranking should report its displayed count and send metric and category changes to the result heading.")
@@ -132,6 +135,19 @@ def check_public_rankings(request, query):
                 and 'Behind closed inlet' not in empty and 'Restricted fixture image' not in empty,
                 "An empty or unavailable ranking scope widened to all images or disclosed a hidden category.")
 
+    query("UPDATE fixture_images SET cat_id=1818 WHERE image_id=1813;")
+    try:
+        parent = rankings("?rank=hits&cat_id=1811")
+        child = rankings("?rank=hits&cat_id=1818")
+        child_path = 'Coastal studies › Empty inlet › Outer bay'
+        require(len(cards(parent)) == 1 and 'Harbour &amp; light' in cards(parent)[0]
+                and len(cards(child)) == 1 and 'Tidal flats' in cards(child)[0]
+                and f'<option value="1818" selected>{child_path}</option>' in child
+                and f'<p id="fourcms-ranking-result-context">{child_path} <span aria-hidden="true">·</span> 1 entry</p>' in child,
+                "The full path did not identify an exact-album ranking independently of its parent.")
+    finally:
+        query("UPDATE fixture_images SET cat_id=1811 WHERE image_id=1813;")
+
     # Keep synthetic scores separate from the gallery fixtures used by the remaining workflows.
     records = []
     for i in range(12):
@@ -146,13 +162,13 @@ def check_public_rankings(request, query):
             rows = cards(page)
             scope = re.search(r'<p class="fourcms-ranking-scope">.*?</p>', page, re.S)
             require(scope and f'top.php?rank={metric}' in scope[0] and 'cat_id=' not in scope[0]
-                    and 'Todas las categorías' in scope[0], "Clearing a ranking album lost the chosen metric.")
+                    and 'Todos los álbumes' in scope[0], "Clearing a ranking album lost the chosen metric.")
             require(len(rows) == 10 and f'image_id={first}' in rows[0] and 'image_id=1921' not in page
                     and 'member.php?action=showprofile&amp;user_id=1' in rows[0]
                     and 'fixtureadmin' in rows[0] and 'Empty inlet' in rows[0] and 'Tidal flats' not in page
                     and f'name="rank" value="{metric}"' in page and 'name="l" value="spanish"' in page
                     and re.search(rf'rank={metric}&amp;cat_id=1814[^"]*l=spanish#fourcms-ranking-results" aria-current="page"', page)
-                    and '<p id="fourcms-ranking-result-context">Empty inlet <span aria-hidden="true">·</span> 10 resultados</p>' in page,
+                    and '<p id="fourcms-ranking-result-context">Coastal studies › Empty inlet <span aria-hidden="true">·</span> 10 resultados</p>' in page,
                     f"The {metric} ranking lost scope, locale, attribution, order, active status or its ten-item limit.")
             if metric in ("rating", "votes"):
                 require('image_id=1910' in rows[1] and '<dt>Votos</dt>' in rows[0] and '<dt>Puntuación</dt>' in rows[0],

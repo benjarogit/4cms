@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Ranking album paths · Chromium at 1200 pixels in light mode and Firefox at 320 pixels in dark mode verify the distinct full paths of duplicate album names, metric and empty result context, resetting the album and focus on the original card without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify nested and unavailable scopes, exact-album results and the existing four metrics and detail return. Evidence under `.local/evidence/ranking-album-scope-*`.
+
 - Gallery album search scope · Chromium at 1200 pixels in light mode and Firefox at 320 pixels in dark mode verify duplicate album names, the selected path, empty results and changing only the album filter without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify nested and denied paths, a direct grant below a restricted parent, a saved search, and a descendant on page two in the selected parent's scope. All 14 recognized search controller inputs produce the same result. PHP 8.5.13 also checks the dropdown in the two older gallery templates. Evidence under `.local/evidence/search-album-scope-*`.
 
 - Gallery exact-tag refinement · Chromium at 1200 pixels in light mode and Firefox at 320 pixels in dark mode verify keeping and clearing the tag with the keyboard, retention of the selected album and focus at the results. Both run without scripts and check a long tag on an empty result. PHP 8.4.28, 8.5.13 and 8.6.0 independently check matching, permissions, pagination, return from detail and clearing the tag while keeping an album. Evidence under `.local/evidence/search-tag-refinement-*`.

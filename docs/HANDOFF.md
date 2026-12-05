@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Album paths in rankings
+
+The ranking form renders the same permission-filtered native options as the rest of the gallery. The ranking scope resolver supplies eligible album IDs and the visibility flag. The home shelf and ranking detail navigation read the same eligible IDs. The result heading uses the same permission-checked trail as the breadcrumb. A requested unavailable scope keeps the generic selected option. Exact-album matching, the result limit and the metric and return URLs follow the existing ranking rules. Evidence under `.local/evidence/ranking-album-scope-*`.
+
 Album scope in gallery search
 
 The modern search form uses the native option list from the gallery navigation's permission-filtered tree. The gallery context selects the saved search album when rendering the search route. The result summary uses the permission-checked trail. When a direct grant permits the selected album but hides an ancestor, the form adds only the selected album and the summary shows only its name. The native form still submits the category ID, and the controller keeps the existing search and descendant matching. The older templates keep their category dropdown. Evidence under `.local/evidence/search-album-scope-*`.

@@ -2709,6 +2709,19 @@ html:has(.fourcms-search-dialog[open]) {
     gap: 1rem;
 }
 
+.fourcms-ranking-heading > div {
+    flex: 1 1 21rem;
+    min-width: 0;
+}
+
+.fourcms-ranking-heading .fourcms-gallery-browse-form {
+    flex: 0 1 31rem;
+}
+
+.fourcms-ranking-heading .fourcms-gallery-browse-form .categoryselect {
+    width: min(24rem, 65vw);
+}
+
 .fourcms-ranking-heading h1 {
     margin: 0;
     color: var(--gallery-ink);
@@ -2733,6 +2746,13 @@ html:has(.fourcms-search-dialog[open]) {
     min-height: 2.75rem;
     font-weight: 650;
     text-underline-offset: .2em;
+}
+
+.fourcms-ranking-album-hint {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--gallery-muted);
+    font-size: .875rem;
 }
 
 .fourcms-ranking-toolbar {

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the full album path in rankings
+
+The album filter and results show the full path of a nested album, making names that recur in the gallery easier to distinguish. The form explains that an album ranking counts media directly in that album. Metric changes and detail returns keep the selected scope, including empty rankings. Update the gallery context, ranking controller and template, home and detail controllers, gallery header and built stylesheet together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Show the full album scope in the gallery search
 
 The search picker and result summary show the path of a nested album, so albums with the same name remain distinguishable. The form labels the unfiltered choice and explains that an album search includes its visible subalbums. The selected path is restored when revisiting results or changing pages. A directly granted album below a restricted parent is identified by its own name. Update the gallery context, search controller, helper and form together. [Verification](docs/PROJECT-STATUS.md)

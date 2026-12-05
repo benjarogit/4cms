@@ -13,13 +13,15 @@
       {fourcms_gallery_category_query_fields}
       <input type="hidden" name="rank" value="{ranking_metric}">
       <label>
-        <span>{lang_categories}</span>
-        <select name="{ranking_category_key}" class="categoryselect">
+        <span>{ranking_album_label}</span>
+        <select name="{ranking_category_key}" class="categoryselect" aria-describedby="fourcms-ranking-album-hint">
           <option value="0">{ranking_all}</option>
-          {ranking_options}
+          {if ranking_unavailable}<option value="{ranking_unavailable_id}" selected>{ranking_unavailable}</option>{endif ranking_unavailable}
+          {fourcms_gallery_category_options}
         </select>
       </label>
       <button type="submit">{ranking_apply}</button>
+      <p class="fourcms-ranking-album-hint" id="fourcms-ranking-album-hint">{ranking_album_hint}</p>
     </form>
   </div>
   <div class="fourcms-ranking-toolbar">

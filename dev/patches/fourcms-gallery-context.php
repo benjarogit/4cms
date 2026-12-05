@@ -186,39 +186,33 @@ function fourcmsRankingEscape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 }
 
-function fourcmsRankingScope(int $category, string $unavailable): array
+/** @return array{list<int>, bool} */
+function fourcmsRankingScope(int $category): array
 {
-    global $cat_cache, $cat_parent_cache;
+    global $cat_parent_cache;
 
     // Traverse only visible branches. The selector and query must agree even with nested group grants.
-    $options = '';
     $allowed = [];
     $seen = [];
-    $stack = [[0, 0]];
+    $stack = [0];
     while ($stack) {
-        [$id, $depth] = array_pop($stack);
+        $id = array_pop($stack);
         if ($id !== 0) {
             if (isset($seen[$id]) || !check_permission('auth_viewcat', $id)) {
                 continue;
             }
             $seen[$id] = true;
-            $selected = $id === $category ? ' selected' : '';
-            $options .= '<option value="' . $id . '"' . $selected . '>' . str_repeat('– ', $depth - 1)
-                . fourcmsRankingEscape($cat_cache[$id]['cat_name']) . '</option>';
             if ((!$category || $id === $category) && check_permission('auth_viewimage', $id)) {
                 $allowed[] = $id;
             }
         }
         foreach (array_reverse($cat_parent_cache[$id] ?? []) as $child) {
             if ((int)$child > 0) {
-                $stack[] = [(int)$child, $depth + 1];
+                $stack[] = (int)$child;
             }
         }
     }
-    if ($category && !isset($seen[$category])) {
-        $options .= '<option value="' . $category . '" selected>' . $unavailable . '</option>';
-    }
-    return [$options, $allowed, isset($seen[$category])];
+    return [$allowed, isset($seen[$category])];
 }
 
 function fourcmsGalleryRankingQuery(array $allowed, string $metric, bool $homePreview = false): string

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Den vollständigen Albenpfad in Ranglisten anzeigen
+
+Albumauswahl und Ergebnisse zeigen den vollständigen Pfad verschachtelter Alben. Dadurch bleiben gleichnamige Alben unterscheidbar. Das Formular erklärt, dass eine Albumrangliste nur Medien direkt in diesem Album zählt. Beim Wechsel der Kennzahl und bei der Rückkehr aus den Details bleibt der gewählte Bereich erhalten, auch bei leeren Ranglisten. Galeriekontext, Ranglistencontroller und Vorlage, Startseiten- und Detailcontroller, Galeriekopf und gebautes Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Den vollständigen Albenpfad in der Galeriesuche anzeigen
 
 Die Albumauswahl und die Suchübersicht zeigen bei verschachtelten Alben den Pfad. Gleichnamige Alben bleiben dadurch unterscheidbar. Das Formular benennt die Auswahl ohne Albumbeschränkung und erklärt, dass die Suche sichtbare Unteralben einschließt. Die Auswahl bleibt bei der Rückkehr zur Trefferliste und beim Blättern erhalten. Ein direkt freigegebenes Album unter einem gesperrten Oberalbum erscheint mit seinem eigenen Namen. Galeriekontext, Suchcontroller, Suchhelfer und Formular gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

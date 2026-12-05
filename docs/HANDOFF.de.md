@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Albenpfade in Ranglisten
+
+Das Ranglistenformular verwendet dieselben nach Berechtigungen gefilterten Auswahloptionen wie die übrige Galerie. Der Ranglistencontroller ermittelt die zulässigen Album-IDs und den Sichtbarkeitsstatus. Startseitenrubrik und Detailnavigation der Rangliste nutzen dieselben zulässigen IDs. Bei den Ergebnissen erscheint derselbe auf Leserechte geprüfte Pfad wie in der Pfadnavigation. Bei einem nicht verfügbaren Album bleibt der allgemeine Eintrag ausgewählt. Die bisherigen Ranglistenregeln gelten für die Auswahl genau eines Albums, die Treffergrenze sowie die Adressen für Kennzahlen und Rückwege. Nachweise unter `.local/evidence/ranking-album-scope-*`.
+
 Suchbereich der Albumauswahl
 
 Das moderne Suchformular verwendet die native Optionsliste aus dem nach Berechtigungen gefilterten Galeriebaum. Beim Rendern der Suche wählt der Galeriekontext das gespeicherte Album aus. Die Suchübersicht verwendet den auf Leserechte geprüften Pfad. Wenn eine direkte Freigabe den Zugriff auf das gewählte Album erlaubt und ein Vorfahr gesperrt ist, führt das Formular das gewählte Album allein auf und die Übersicht zeigt nur seinen Namen. Das Formular sendet weiterhin die Kategorie-ID. Suchlogik und Einbeziehung der Unteralben bleiben erhalten. Ältere Vorlagen behalten ihre Albumauswahl. Nachweise unter `.local/evidence/search-album-scope-*`.

@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "64f17284ca6e3bc43aa6d292aa6f6b16c842df7be604b1ba42a4d3c103be363a",
+  "after": "656c9e8fb7fd9dc827b739ec7fea47492623d6d4fb526bf7185a2185ab4044cd",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -176,7 +176,7 @@
       {
         "offset": 6848,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6475,
@@ -448,7 +448,7 @@
       {
         "offset": 6848,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6475,
@@ -715,7 +715,7 @@
       {
         "offset": 7055,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6682,
@@ -977,7 +977,7 @@
       {
         "offset": 7780,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5556,
@@ -1199,7 +1199,7 @@
       {
         "offset": 7985,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -1436,7 +1436,7 @@
       {
         "offset": 7985,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -1673,7 +1673,7 @@
       {
         "offset": 7985,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -1905,7 +1905,7 @@
       {
         "offset": 7985,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5761,
@@ -2137,7 +2137,7 @@
       {
         "offset": 8103,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -2369,7 +2369,7 @@
       {
         "offset": 8103,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -2606,7 +2606,7 @@
       {
         "offset": 8103,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -2853,7 +2853,7 @@
       {
         "offset": 8103,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5879,
@@ -3095,7 +3095,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3317,7 +3317,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3539,7 +3539,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3746,7 +3746,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -3913,7 +3913,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -4075,7 +4075,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -4227,7 +4227,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -4369,7 +4369,7 @@
       {
         "offset": 8134,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 5910,
@@ -4511,7 +4511,7 @@
       {
         "offset": 8884,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6660,
@@ -4638,7 +4638,7 @@
       {
         "offset": 9067,
         "length": 13,
-        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [, $rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category'], '');\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
+        "text": "if ($fourcms_detail && $mode === '' && isset($fourcmsRankingTrail)) {\n  [$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);\n  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
         "offset": 6843,
@@ -4763,6 +4763,11 @@
         "text": "  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
+        "offset": 9139,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      },
+      {
         "offset": 6843,
         "length": 155,
         "text": "              WHERE image_active = 1 $filter\n              ORDER BY $order\";"
@@ -4880,6 +4885,11 @@
         "text": "  $sql = fourcmsGalleryRankingQuery($rankedCategories, $fourcmsRankingTrail['rank'], $fourcmsHomeShelf === 'popular');\n  $in_mode = 1;\n} elseif ($fourcms_detail && $fourcmsHomeShelf === 'latest') {\n  $filter = fourcmsPublicSearchFilter(['search_new_images' => 1], 'i.') ?? 'AND 1 = 0';\n  $sql = \"SELECT i.image_id, i.cat_id, i.image_name, i.image_media_file, i.image_thumb_file\n          FROM \" . IMAGES_TABLE . \" i JOIN \" . CATEGORIES_TABLE . \" c ON c.cat_id = i.cat_id\n          WHERE i.image_active = 1 $filter\n          ORDER BY \" . fourcmsGalleryNewestOrder('i.') . \" LIMIT \" . fourcmsGalleryHomeLatestLimit();\n  $in_mode = 1;\n}\nif (!$in_mode"
       },
       {
+        "offset": 9245,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      },
+      {
         "offset": 3228,
         "length": 130,
         "text": "if (!check_permission(\"auth_viewcat\", $cat_id) || !check_permission(\"auth_viewimage\", $cat_id) || !$image_row) {\n  if ($config['template_dir'] === 'default_960px' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {\n    fourcmsGalleryUnavailableDetail($_GET);\n  }\n  redirect($url);"
@@ -4967,6 +4977,11 @@
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
+        "offset": 9245,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      },
+      {
         "offset": 3228,
         "length": 130,
         "text": "if (!check_permission(\"auth_viewcat\", $cat_id) || !check_permission(\"auth_viewimage\", $cat_id) || !$image_row) {\n  if ($config['template_dir'] === 'default_960px' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {\n    fourcmsGalleryUnavailableDetail($_GET);\n  }\n  redirect($url);"
@@ -5049,6 +5064,11 @@
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
+        "offset": 9245,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      },
+      {
         "offset": 3228,
         "length": 130,
         "text": "if (!check_permission(\"auth_viewcat\", $cat_id) || !check_permission(\"auth_viewimage\", $cat_id) || !$image_row) {\n  if ($config['template_dir'] === 'default_960px' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {\n    fourcmsGalleryUnavailableDetail($_GET);\n  }\n  redirect($url);"
@@ -5126,6 +5146,11 @@
         "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
+        "offset": 9245,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      },
+      {
         "offset": 3228,
         "length": 130,
         "text": "if (!check_permission(\"auth_viewcat\", $cat_id) || !check_permission(\"auth_viewimage\", $cat_id) || !$image_row) {\n  if ($config['template_dir'] === 'default_960px' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {\n    fourcmsGalleryUnavailableDetail($_GET);\n  }\n  redirect($url);"
@@ -5198,6 +5223,11 @@
         "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
+        "offset": 9245,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      },
+      {
         "offset": 3228,
         "length": 130,
         "text": "if (!check_permission(\"auth_viewcat\", $cat_id) || !check_permission(\"auth_viewimage\", $cat_id) || !$image_row) {\n  if ($config['template_dir'] === 'default_960px' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {\n    fourcmsGalleryUnavailableDetail($_GET);\n  }\n  redirect($url);"
@@ -5205,9 +5235,21 @@
     ],
     "75ca18e5fa529c643a9e406396cf45f7774fe46f7f704436220e7b39c4618bfa": [
       {
+        "offset": 9245,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      },
+      {
         "offset": 3228,
         "length": 130,
         "text": "if (!check_permission(\"auth_viewcat\", $cat_id) || !check_permission(\"auth_viewimage\", $cat_id) || !$image_row) {\n  if ($config['template_dir'] === 'default_960px' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {\n    fourcmsGalleryUnavailableDetail($_GET);\n  }\n  redirect($url);"
+      }
+    ],
+    "64f17284ca6e3bc43aa6d292aa6f6b16c842df7be604b1ba42a4d3c103be363a": [
+      {
+        "offset": 9415,
+        "length": 82,
+        "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
       }
     ]
   }
