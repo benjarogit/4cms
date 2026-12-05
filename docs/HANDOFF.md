@@ -44,7 +44,9 @@ Clearing the cache creates a random receipt key before processing files. The ses
 
 Gallery sign-in return
 
-The guest menu carries a relative gallery view and its navigation parameters. The login controller validates the return again before using it. It keeps the explicit form value on retry and falls back to the gallery home for unsupported destinations. The route and query allowlists keep form actions and session identifiers out of the nested target. Search uses the existing reference and expiry behaviour, and album and media routes check current permissions at the destination. Evidence under `.local/evidence/gallery-login-origin-*`.
+The guest menu and inline sign-in forms share a relative gallery destination and its navigation parameters. The account helper derives a fixed focus fragment from a valid return ID for Spotlight, album, search, ranking and Lightbox routes. An explicit subalbum target takes precedence on an album page. Evidence under `.local/evidence/media-sign-in-*`.
+
+The login controller validates the return again before using it. It keeps the explicit form value on retry and falls back to the gallery home for unsupported destinations. The route and query allowlists keep form actions and session identifiers out of the nested target. Search uses the existing reference and expiry behaviour, and album and media routes check current permissions at the destination. Evidence under `.local/evidence/gallery-login-origin-*`.
 
 Gallery comment field feedback
 

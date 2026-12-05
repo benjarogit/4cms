@@ -817,6 +817,12 @@ def check_public_account(request, password):
          "categories.php?cat_id=41901&return_album=41902#fourcms-subalbum-return"),
         ("categories.php?cat_id=41901&return_album[]=41902#unused", "categories.php?cat_id=41901"),
         ("categories.php?cat_id=0&return_album=41902#unused", "categories.php?cat_id=0"),
+        ("categories.php?cat_id=41901&return_image=41903#unused",
+         "categories.php?cat_id=41901&return_image=41903#fourcms-album-return"),
+        ("categories.php?cat_id=41901&return_image=41903&return_album=41902",
+         "categories.php?cat_id=41901&return_image=41903&return_album=41902#fourcms-subalbum-return"),
+        ("top.php?rank=hits&return_image=4294967296", "top.php?rank=hits"),
+        ("index.php?feature[]=41903", "index.php"),
         ("search.php?show_result=1&search_keywords=fixture-private-words&from_search_ref=abcdefghijklmnopqrstuvwx",
          "search.php?show_result=1&from_search_ref=abcdefghijklmnopqrstuvwx"),
     ):
@@ -903,6 +909,54 @@ def check_public_album_sign_in(request, password, query):
                 "The return branch did not reflect the signed-in user's access.")
     finally:
         query("DELETE FROM fixture_categories WHERE cat_id IN (41901,41902);")
+
+
+def check_public_media_sign_in(request, password):
+    jar = "/tmp/public-gallery-media-sign-in.cookies"
+    guest_jar = "/tmp/public-gallery-media-return-guest.cookies"
+    lightbox = "/lightbox.php?page=1&from_lightbox_size=9&return_image=41903"
+    status, page, _ = request(lightbox + "&l=deutsch", jar=jar)
+    inline_target = FormValue("url", page).value
+    form = re.search(r'<form class="fourcms-account-form" method="post" action="([^"]+)"', page)
+    require(status == 200 and form and inline_target == lightbox[1:] + "#fourcms-lightbox-return",
+            "The inline Lightbox sign-in lost the previous browse position.")
+    action = urlsplit(urljoin("/", html.unescape(form[1])))
+    require(action.path == "/login.php", "The inline Lightbox form does not submit to sign-in.")
+    status, _, location = request(action.path + ("?" + action.query if action.query else ""), {
+        "user_name": "fixtureadmin", "user_password": password,
+        "__csrf": FormValue("__csrf", page).value, "url": inline_target,
+    }, jar=jar, header="location")
+    target = urlsplit(location)
+    require(status in (302, 303) and target.path == "/lightbox.php" and target.fragment == "fourcms-lightbox-return",
+            "The inline Lightbox sign-in did not restore its focus target.")
+    status, returned, _ = request(target.path + "?" + target.query, jar=jar)
+    require(status == 200 and returned.count('id="fourcms-lightbox-return"') == 1,
+            "The authenticated Lightbox did not render its return point.")
+
+    for source, field, target_id in [
+        ("/index.php?feature=41903", "feature", "fourcms-spotlight-return"),
+        ("/top.php?rank=hits&cat_id=0&return_image=41903", "return_image", "fourcms-ranking-return"),
+        ("/search.php?show_result=1&return_image=41903", "return_image", "fourcms-search-return"),
+        (lightbox, "return_image", "fourcms-lightbox-return"),
+    ]:
+        status, page, _ = request(source, jar=guest_jar)
+        link = re.search(r'class="fourcms-nav-login" href="([^"]+)"', page)
+        require(status == 200 and link, f"The gallery did not expose a sign-in link on {source}.")
+        entry = urlsplit(urljoin("/", html.unescape(link[1])))
+        destination = parse_qs(entry.query).get("url", [""])[0]
+        scope = urlsplit(destination)
+        expected = urlsplit(source)
+        require(scope.path == expected.path[1:] and scope.fragment == target_id
+                and parse_qs(scope.query).get(field) == ["41903"] and FormValue("url", page).value == destination,
+                f"The inline and header sign-in destinations disagreed on {source}.")
+        status, _, location = request(entry.path + "?" + entry.query, jar=jar, header="location")
+        target = urlsplit(location)
+        require(status in (302, 303) and target.path == expected.path and target.fragment == target_id,
+                f"The authenticated sign-in redirect lost the fixed focus target on {source}.")
+        if target.path != "/search.php":
+            status, returned, _ = request(target.path + "?" + target.query, jar=jar)
+            require(status == 200 and returned.count(f'id="{target_id}"') == 1,
+                    f"The resumed view did not render its return point on {source}.")
 
 
 def check_profile_media_search(request, query):
@@ -9079,6 +9133,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_public_account(request, admin_password)
         check_public_album_sign_in(request, admin_password, query)
+        check_public_media_sign_in(request, admin_password)
         check_profile_media_search(request, query)
         check_gallery_media_labels(request, query, site)
         check_gallery_embedded_metadata(request, query, site, web)

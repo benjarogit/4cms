@@ -154,7 +154,7 @@ The gallery menu gives signed-in users an explicit entry. Its account panel expl
 
 **Gallery sign-in · return to the current view**
 
-PortWatch Lab's visible login link names the Lab as its return destination. The open AnkerGames Subnautica detail was already signed in and showed item actions in context. 4cms passes the current browse route from its header and keeps it through the login form, with an explicit stale-search state when applicable. An album return restores focus to its subalbum card when the newly signed-in account can see it. The reference sign-in results remain unverified. [PortWatch Lab](https://portwatch-vi.xyz/lab/) · [AnkerGames detail](https://ankergames.net/game/subnautica)
+PortWatch Lab's visible login link names the Lab as its return destination. The open AnkerGames Subnautica detail was already signed in and showed item actions in context. 4cms passes the current browse route from its header and keeps it through the login form, with an explicit stale-search state when applicable. The header link and inline form share the same destination. A focused return resumes at the matching card or the existing fallback in an album, a search, a ranking or the Lightbox. Spotlight restores its selected slide and focuses the section. The reference sign-in results remain unverified. [PortWatch Lab](https://portwatch-vi.xyz/lab/) · [AnkerGames detail](https://ankergames.net/game/subnautica)
 
 **Gallery feeds**
 

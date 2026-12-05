@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medienfokus nach der Galerieanmeldung wiederherstellen
+
+Der Anmeldelink im Kopfbereich und das Anmeldeformular auf der jeweiligen Seite verwenden dasselbe Rücksprungziel. Nach der Anmeldung erhält die Bildkarte oder der vorgesehene Hinweis den Fokus im Album, in den Suchergebnissen, in der Rangliste oder in der Lightbox. Auf der Startseite erscheint wieder die gewählte Spotlight-Vorschau und der Fokus landet in ihrem Abschnitt. Die Galerie prüft am Ziel erneut die Sichtbarkeit und eine aktive Suche. Den gemeinsamen Galeriekontext und den Kontohelfer zusammen aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Unteralbum nach der Galerieanmeldung wieder fokussieren
 
 Die Anmeldung von einem Album-Rücksprung aus öffnet dieselbe Unteralbum-Karte, sofern das Konto sie sehen darf. Das Formular behält das Ziel bei einer Korrektur der Anmeldedaten. Die Galerie prüft die Berechtigung nach der Anmeldung erneut. Den gemeinsamen Kontohelfer der Galerie aktualisieren. Die Datenbank benötigt keine Änderung.

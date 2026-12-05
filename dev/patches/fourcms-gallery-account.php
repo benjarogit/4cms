@@ -8,7 +8,8 @@ if (!defined('ROOT_PATH')) {
 function fourcmsGalleryBrowseDestination(string $route, array $query): string
 {
     $fields = match ($route) {
-        'categories.php' => ['cat_id', 'page', 'from_album_size', 'return_image'],
+        'index.php' => [],
+        'categories.php' => ['cat_id', 'page', 'from_album_size'],
         'details.php' => [
             'image_id', 'page', 'mode', 'from_home', 'from_spotlight',
             'from_album_category', 'from_album_size', 'from_album_image',
@@ -18,10 +19,10 @@ function fourcmsGalleryBrowseDestination(string $route, array $query): string
         ],
         'search.php' => [
             'show_result', 'page', 'edit_search', 'search_expired', 'search_tag', 'profile_author',
-            'from_search_ref', 'from_search_size', 'return_image',
+            'from_search_ref', 'from_search_size',
         ],
-        'top.php' => ['rank', 'cat_id', 'return_image'],
-        'lightbox.php' => ['page', 'from_lightbox_size', 'return_image'],
+        'top.php' => ['rank', 'cat_id'],
+        'lightbox.php' => ['page', 'from_lightbox_size'],
         default => null,
     };
     if ($fields === null) {
@@ -35,14 +36,22 @@ function fourcmsGalleryBrowseDestination(string $route, array $query): string
             $navigation[$field] = $value;
         }
     }
+    $idRange = ['options' => ['min_range' => 1, 'max_range' => 4294967295]];
+    $focusTargets = match ($route) {
+        'index.php' => ['feature' => 'fourcms-spotlight-return'],
+        'categories.php' => filter_var($navigation['cat_id'] ?? null, FILTER_VALIDATE_INT, $idRange) !== false
+            ? ['return_image' => 'fourcms-album-return', 'return_album' => 'fourcms-subalbum-return'] : [],
+        'search.php' => ['return_image' => 'fourcms-search-return'],
+        'top.php' => ['return_image' => 'fourcms-ranking-return'],
+        'lightbox.php' => ['return_image' => 'fourcms-lightbox-return'],
+        default => [],
+    };
     $fragment = '';
-    if ($route === 'categories.php' && isset($query['return_album'])) {
-        $albumIdRange = ['options' => ['min_range' => 1, 'max_range' => 4294967295]];
-        $parentAlbum = filter_var($navigation['cat_id'] ?? null, FILTER_VALIDATE_INT, $albumIdRange);
-        $returnAlbum = filter_var($query['return_album'], FILTER_VALIDATE_INT, $albumIdRange);
-        if ($parentAlbum !== false && $returnAlbum !== false) {
-            $navigation['return_album'] = $returnAlbum;
-            $fragment = '#fourcms-subalbum-return';
+    foreach ($focusTargets as $field => $target) {
+        $id = filter_var($query[$field] ?? null, FILTER_VALIDATE_INT, $idRange);
+        if ($id !== false) {
+            $navigation[$field] = $id;
+            $fragment = '#' . $target;
         }
     }
     return $route . ($navigation === [] ? '' : '?' . http_build_query($navigation, '', '&', PHP_QUERY_RFC3986))
@@ -61,16 +70,20 @@ function fourcmsGalleryLoginDestination(mixed $destination): string
     return fourcmsGalleryBrowseDestination($route, $parameters);
 }
 
-function fourcmsGalleryLoginLink(string $self, array $query, ?string $searchReference): string
+function fourcmsGalleryCurrentBrowseDestination(string $self, array $query, ?string $searchReference): string
 {
-    global $site_sess;
     [$route, $current] = array_pad(explode('?', $self, 2), 2, '');
     parse_str(html_entity_decode($current, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $rendered);
     $query = $rendered + $query;
     if ($route === 'search.php' && $searchReference !== null) {
         $query['from_search_ref'] = $searchReference;
     }
-    $destination = fourcmsGalleryBrowseDestination($route, $query);
+    return fourcmsGalleryBrowseDestination($route, $query);
+}
+
+function fourcmsGalleryLoginLink(string $destination): string
+{
+    global $site_sess;
     $path = ROOT_PATH . 'login.php';
     if ($destination !== 'index.php') {
         $path .= '?url=' . rawurlencode($destination);

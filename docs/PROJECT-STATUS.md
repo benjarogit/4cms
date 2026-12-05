@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Media focus after gallery sign-in · Chromium at 1200 pixels verifies return from the ranking and a live guest search to the corresponding card after a failed and then successful sign-in. Firefox at 320 pixels verifies the German inline Lightbox form and the focused notice when the item is absent from the signed-in collection. Both work without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently check normalized destinations and inline submission. PHP 8.5.13 also checks the cached gallery and the eCard workflow. Evidence under `.local/evidence/media-sign-in-*`.
+
 - Subalbum sign-in return and eCard ranking origin · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify a failed sign-in followed by successful authentication, current access and focus on the subalbum card without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify accepted and invalid album targets, then the gallery and eCard flows with caching enabled. The eCard test covers the original ranked image through validation, preview, modification, mail retry and the receipt. Evidence under `.local/evidence/postcard-ranking-*`.
 
 - Nested album return · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify native keyboard focus, both ancestors, a literal template token in the accessible name and generic feedback for a restricted branch. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify direct-branch matching, invalid requests and normal album visits alongside the gallery suite. Evidence under `.local/evidence/subalbum-return-*`.

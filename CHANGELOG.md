@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Restore gallery media focus after sign-in
+
+The header link and the inline sign-in form now use the same return destination. Signing in focuses the image card or its existing fallback in an album, search results, a ranking or the Lightbox. On the home page it restores the chosen Spotlight slide and focuses its section. The gallery checks visibility and the active search again on arrival. Update the shared gallery context and account helper together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep the subalbum focus after gallery sign-in
 
 Signing in from an album return now opens the same subalbum card if the account can see it. The form keeps the destination when credentials need correcting, and the gallery rechecks access after sign-in. Update the shared gallery account helper. This update requires no database changes.

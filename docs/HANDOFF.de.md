@@ -44,7 +44,9 @@ Vor der Verarbeitung erhält jeder Vorgang eine Zufallskennung. Die Sitzung häl
 
 Rücksprung nach der Galerieanmeldung
 
-Das Gästemenü übergibt eine relative Galerieansicht und ihre Navigationsparameter. Die Anmelderoute prüft das Ziel vor dem Rücksprung erneut. Ein Wiederholungsversuch behält den Formularwert. Bei nicht unterstützten Zielen öffnet sich die Startseite. Die erlaubten Routen und Parameter schließen Formularaktionen und Sitzungskennungen im verschachtelten Ziel aus. Die Suche verwendet ihre vorhandene Referenz mit der Ablaufprüfung. Album- und Medienseiten prüfen am Ziel die aktuellen Berechtigungen. Nachweise unter `.local/evidence/gallery-login-origin-*`.
+Das Gastmenü und Inline-Anmeldeformulare verwenden dieselbe relative Galerieadresse. Der Kontohelfer leitet aus einer gültigen Rücksprung-ID das feste Fokusziel für Spotlight, Album, Suche, Rangliste und Lightbox ab. Auf Albumseiten hat ein ausdrücklich gewähltes Unteralbum Vorrang. Nachweise unter `.local/evidence/media-sign-in-*`.
+
+Die Anmelderoute prüft das Ziel vor dem Rücksprung erneut. Ein Wiederholungsversuch behält den Formularwert. Bei nicht unterstützten Zielen öffnet sich die Startseite. Die erlaubten Routen und Parameter schließen Formularaktionen und Sitzungskennungen im verschachtelten Ziel aus. Die Suche verwendet ihre vorhandene Referenz mit der Ablaufprüfung. Album- und Medienseiten prüfen am Ziel die aktuellen Berechtigungen. Nachweise unter `.local/evidence/gallery-login-origin-*`.
 
 Feldmeldungen beim Kommentieren
 
