@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### In der ACP-Kommentarverwaltung Treffer und Korrekturen erreichen
+
+Nach dem Suchen, Blättern, Zurücksetzen der Filter und Abbrechen einer Bearbeitung oder Löschbestätigung erhält die Trefferzahl oder der Leerzustand den Fokus. Weist das ACP eine Suche oder Bearbeitung ab, verlinkt die Übersicht jeden Fehler mit dem zugehörigen Feld. Die Sammelauswahl öffnet die Bestätigung oder den betreffenden Fehler. Erfolgreiche Änderungen behalten ihren eigenen Beleg. Eine HEAD-Anfrage lässt ihn für den nächsten GET-Aufruf verfügbar. Kommentarcontroller, Ansicht und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Im ACP zum bearbeiteten Benutzerkonto zurückkehren
 
 Nach einer Suche oder einem Seitenwechsel erhalten die Treffer den Fokus. Beim Speichern oder Korrigieren eines Kontos landet der Fokus auf der Rückmeldung im Editor. Der Rücklink bewahrt Filter und Seite und fokussiert dort dasselbe Konto. Steht es nicht mehr auf der Ergebnisseite oder wurde es gelöscht, erhält der entsprechende Hinweis den Fokus. Verzeichnis- und Kontocontroller, Konto- und Verzeichnisansicht sowie ACP-Stylesheet gemeinsam aktualisieren. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

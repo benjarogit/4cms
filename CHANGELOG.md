@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Reach comment results and corrections in the ACP
+
+Comment searches, pagination, clearing filters and cancelling an editor or deletion confirmation move focus to the result count or empty state. A rejected search or edit links each error to its field. The bulk selection opens at the confirmation or the relevant error, and successful writes keep their individual receipt. A HEAD request leaves the receipt available for the next GET. Update the comment controller, view and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the edited account in the ACP directory
 
 Search and page changes focus the directory results. Saving or correcting an account focuses the editor feedback. The return link preserves the original filter and page and focuses the same account there. If the account has moved out of the results page or was deleted, the directory focuses the corresponding notice. Apply the user and account controllers, account and directory views, and administration stylesheet together. [Verification](docs/PROJECT-STATUS.md)

@@ -70,17 +70,24 @@ function fourcmsCommentsRenderImageContext(int $imageId, int $commentId, array $
     <?php
 }
 
-function fourcmsCommentsErrorSummary(array $errors, string $title): void
+function fourcmsCommentsErrorSummary(array $errors, string $title, string $target, array $fields): void
 {
     if ($errors === []) {
         return;
     }
     ?>
-    <div class="alert alert-danger mb-0" role="alert">
-        <p class="fw-semibold mb-1"><?= fourcmsAdminEscape($title) ?></p>
+    <div id="<?= $target ?>" class="alert alert-danger mb-0" role="region" aria-labelledby="<?= $target ?>-title" tabindex="-1">
+        <p id="<?= $target ?>-title" class="fw-semibold mb-1"><?= fourcmsAdminEscape($title) ?></p>
         <ul class="mb-0">
-            <?php foreach (array_unique($errors) as $error): ?>
-                <li><?= fourcmsAdminEscape($error) ?></li>
+            <?php foreach ($errors as $name => $error): ?>
+                <li>
+                    <?php if (isset($fields[$name])): ?>
+                        <a href="#comments-<?= $name ?>"><?= fourcmsAdminEscape($fields[$name]) ?></a>
+                        <span> · <?= fourcmsAdminEscape($error) ?></span>
+                    <?php else: ?>
+                        <?= fourcmsAdminEscape($error) ?>
+                    <?php endif; ?>
+                </li>
             <?php endforeach; ?>
         </ul>
     </div>
@@ -142,7 +149,7 @@ function fourcmsCommentsRenderList(
     global $lang, $config, $url_show_profile, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsCommentsViewCopy();
-    $list = fourcmsCommentsHref('comments.php?action=modifycomments');
+    $list = fourcmsCommentsHref('comments.php?action=modifycomments#comment-moderation-results');
     $limit = max(1, (int) ($filters['limitnumber'] !== '' ? $filters['limitnumber'] : '50'));
     $lastPage = max(1, (int) ceil($total / $limit));
     $start = ($page - 1) * $limit + 1;
@@ -151,7 +158,7 @@ function fourcmsCommentsRenderList(
     $advancedOpen = array_intersect_key($errors, $advancedDefaults) !== []
         || array_diff_assoc($advancedDefaults, $filters) !== [];
     $pageHref = static fn (int $number): string => fourcmsCommentsHref(
-        'comments.php?' . http_build_query(['action' => 'findcomments'] + $filters + ['page' => $number], '', '&', PHP_QUERY_RFC3986),
+        'comments.php?' . http_build_query(['action' => 'findcomments'] + $filters + ['page' => $number], '', '&', PHP_QUERY_RFC3986) . '#comment-moderation-results',
     );
     $status = match ($result) {
         'updated' => $lang['comment_edit_success'],
@@ -166,8 +173,13 @@ function fourcmsCommentsRenderList(
                 <?= $escape($status) ?>
             </div>
         <?php endif; ?>
-        <?php fourcmsCommentsErrorSummary($errors, $copy['review']); ?>
-        <form class="card fourcms-comments-search" method="get" action="<?= fourcmsCommentsHref('comments.php') ?>">
+        <?php fourcmsCommentsErrorSummary($errors, $copy['review'], 'comment-moderation-results', [
+            'comment_text' => $lang['field_comment_contains'], 'image_name' => $lang['field_image_name_contains'],
+            'user_name' => $lang['field_username_contains'], 'image_id' => $lang['field_image_id_contains'],
+            'comment_headline' => $lang['field_headline_contains'], 'dateafter' => $lang['field_date_after'],
+            'datebefore' => $lang['field_date_before'],
+        ]); ?>
+        <form class="card fourcms-comments-search" method="get" action="<?= fourcmsCommentsHref('comments.php#comment-moderation-results') ?>">
             <input type="hidden" name="action" value="findcomments">
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
@@ -206,13 +218,13 @@ function fourcmsCommentsRenderList(
         </form>
         <?php if ($rows === [] && $errors === []): ?>
             <section class="card card-body fourcms-comments-empty">
-                <h2><?= $escape($lang['no_search_results']) ?></h2>
+                <h2 id="comment-moderation-results" tabindex="-1"><?= $escape($lang['no_search_results']) ?></h2>
             </section>
         <?php elseif ($rows !== []): ?>
-            <form class="fourcms-comments-results" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('removecomment', $listContext)) ?>" data-comments-bulk>
+            <form class="fourcms-comments-results" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('removecomment', $listContext) . '#comment-moderation-feedback') ?>" data-comments-bulk>
                 <?php fourcmsCommentsToken(); ?>
                 <div class="fourcms-comments-results-header">
-                    <h2><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
+                    <h2 id="comment-moderation-results" tabindex="-1"><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
                     <div class="fourcms-comments-actions">
                         <label class="fourcms-comments-select-all" hidden>
                             <input class="form-check-input" type="checkbox" data-comments-select-all>
@@ -299,8 +311,12 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
     fourcmsCommentsHeader();
     ?>
     <div class="fourcms-comments">
-        <?php fourcmsCommentsErrorSummary($errors, $copy['review']); ?>
-        <form class="card fourcms-comments-edit" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('updatecomment', $listContext)) ?>">
+        <?php fourcmsCommentsErrorSummary($errors, $copy['review'], 'comment-moderation-feedback', [
+            'user_name' => $lang['field_username'], 'comment_headline' => $lang['field_headline'],
+            'comment_text' => $lang['field_comment'], 'comment_ip' => $lang['field_ip'],
+            'comment_date' => $lang['field_date'],
+        ]); ?>
+        <form class="card fourcms-comments-edit" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('updatecomment', $listContext) . '#comment-moderation-feedback') ?>">
             <?php fourcmsCommentsToken(); ?>
             <input type="hidden" name="comment_id" value="<?= (int) $row['comment_id'] ?>">
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
@@ -318,7 +334,7 @@ function fourcmsCommentsRenderEdit(array $row, string $revision, array $errors =
                 ?>
             </div>
             <div class="card-footer fourcms-comments-actions">
-                <a class="btn" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext)) ?>"><?= $escape($copy['cancel']) ?></a>
+                <a class="btn" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext) . '#comment-moderation-results') ?>"><?= $escape($copy['cancel']) ?></a>
                 <button class="btn" type="reset"><?= $escape($lang['reset']) ?></button>
                 <button class="btn btn-primary" type="submit"><?= $escape($lang['save_changes']) ?></button>
             </div>
@@ -338,11 +354,11 @@ function fourcmsCommentsRenderDelete(array $rows, string $revision, ?string $lis
     fourcmsCommentsHeader();
     ?>
     <div class="fourcms-comments">
-        <form class="card fourcms-comments-confirm" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('deletecomment', $listContext)) ?>">
+        <form class="card fourcms-comments-confirm" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('deletecomment', $listContext) . '#comment-moderation-feedback') ?>">
             <?php fourcmsCommentsToken(); ?>
             <input type="hidden" name="revision" value="<?= $escape($revision) ?>">
             <div class="card-header">
-                <h2 class="card-title"><?= $escape($copy['confirm_delete']) ?></h2>
+                <h2 class="card-title" id="comment-moderation-feedback" tabindex="-1"><?= $escape($copy['confirm_delete']) ?></h2>
             </div>
             <div class="card-body">
                 <ul class="fourcms-comments-delete-list" role="list">
@@ -360,7 +376,7 @@ function fourcmsCommentsRenderDelete(array $rows, string $revision, ?string $lis
                 </ul>
             </div>
             <div class="card-footer fourcms-comments-actions">
-                <a class="btn" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext)) ?>"><?= $escape($copy['cancel']) ?></a>
+                <a class="btn" href="<?= fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext) . '#comment-moderation-results') ?>"><?= $escape($copy['cancel']) ?></a>
                 <button class="btn btn-danger" type="submit"><?= $escape($lang['delete']) ?></button>
             </div>
         </form>

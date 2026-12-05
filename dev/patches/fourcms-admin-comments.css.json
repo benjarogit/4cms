@@ -1,5 +1,9 @@
 {
   "path": "admin/fourcms-admin-comments.css",
-  "after": "15a0d8896e7a65ec525ee4e02be43e7811d5c82dd91f28320ba424eeadc15a58",
-  "source": "fourcms-admin-comments.css"
+  "after": "45dcb201ab4ab93d2b8e8ac65f1e25191b7104312df68736114e913c8f800366",
+  "source": "fourcms-admin-comments.css",
+  "replaceInputs": [
+    "15a0d8896e7a65ec525ee4e02be43e7811d5c82dd91f28320ba424eeadc15a58"
+  ],
+  "createIfMissing": true
 }

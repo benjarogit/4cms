@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Suche und Korrekturen in der Kommentarmoderation
+
+Native Sprungmarken führen zur Ergebnisliste, zur Rückmeldung beim Bearbeiten oder Löschen und zum einmaligen Beleg. Die Fehlerübersicht verlinkt die Feld-IDs und verwendet deren sichtbare Beschriftungen. Bei ungültigen erweiterten Filtern öffnet bereits der Server den Abschnitt. Nur ein passender GET-Aufruf verbraucht den Beleg. Die Stylesheet-Adresse enthält den Anfang der Prüfsumme. Beim Abbrechen bleibt die vorhandene Listenreferenz erhalten und das Ergebnis erhält den Fokus. Nachweise unter `.local/evidence/comment-navigation-*`.
+
 Kontorückweg und Fokus auf die Rückmeldung
 
 Der Kontoeditor verwendet für den Rückweg die bestehende Suchreferenz und Seite und ergänzt die Konto-ID. Das Verzeichnis gleicht die ID mit den Einträgen ab, die auf dieser Seite sichtbar sind. Bei einem aus dem Filter gefallenen oder gelöschten Konto, einer abgelaufenen Suche oder leeren Treffern bleibt ein Hinweis per Fokus erreichbar. Suchweiterleitungen, Seitenwechsel und Absenden im Kontoeditor verwenden native Sprunganker. Nachweise unter `.local/evidence/directory-focus-*`.

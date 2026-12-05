@@ -6316,9 +6316,13 @@ def check_comments(request, query):
             and request("/admin/fourcms-admin-comments-view.php")[0] == 404,
             "A comment module was directly accessible.")
 
+    results_target = 'id="comment-moderation-results" tabindex="-1"'
+    feedback_target = 'id="comment-moderation-feedback"'
     search = route + "?" + urlencode({"action": "findcomments", "image_name": "Moderation", "limitnumber": 1})
     status, latest, _ = request(search)
-    require(status == 200 and "Moderation beta" in latest and "Moderation alpha" not in latest,
+    require(status == 200 and "Moderation beta" in latest and "Moderation alpha" not in latest
+            and results_target in latest and 'action="comments.php#comment-moderation-results"' in latest
+            and re.search(r'rel="next" href="[^"]+page=2#comment-moderation-results"', latest),
             "Comment search did not sort and limit the matching images.")
     status, older, _ = request(search + "&page=2")
     require(status == 200 and "Moderation alpha" in older and "Moderation beta" not in older,
@@ -6339,8 +6343,13 @@ def check_comments(request, query):
     require("Moderation orphan" in listing and "#comment903" not in listing
             and gallery_link + "901" in listing and gallery_link + "902" in listing,
             "The ACP did not link each available comment or offered a dead link for an orphan.")
-    require(request(route + "?action=findcomments&dateafter=2024-02-31")[0] == 422,
-            "An impossible date was accepted by comment search.")
+    status, invalid_search, _ = request(route + "?action=findcomments&dateafter=2024-02-31")
+    require(status == 422 and 'id="comment-moderation-results"' in invalid_search
+            and 'href="#comments-dateafter"' in invalid_search
+            and '<details class="fourcms-comments-advanced fourcms-comments-field-wide" open>' in invalid_search,
+            "An impossible date was accepted or its field could not be reached from the search summary.")
+    status, empty, _ = request(route + "?action=findcomments&comment_text=absent-moderation-fixture")
+    require(status == 200 and results_target in empty, "Empty comment results lack the same focus target.")
 
     edit = route + "?action=editcomment&comment_id=901"
     status, form, _ = request(edit)
@@ -6381,7 +6390,9 @@ def check_comments(request, query):
             "An edit revision also authorized comment deletion.")
     filtered_update = page_route(primary_form, "action", "updatecomment")
     status, invalid, _ = request(filtered_update, values | {"__csrf": token, "comment_date": "2025-02-30"})
-    require(status == 422 and gallery_link + "901" in invalid
+    require(status == 422 and gallery_link + "901" in invalid and feedback_target in invalid
+            and 'href="#comments-comment_date"' in invalid
+            and '#comment-moderation-feedback"' in invalid
             and page_route(invalid, "href", "findcomments") == primary_return,
             "An impossible date was accepted or the validation form lost its search or gallery context.")
     query("CREATE TRIGGER alter_comment_edit BEFORE UPDATE ON fixture_comments FOR EACH ROW "
@@ -6399,7 +6410,8 @@ def check_comments(request, query):
             == headline.encode().hex().upper() + "\t" + values["comment_text"].encode().hex().upper() + "\t2025-02-21 09:30:01",
             "The comment edit did not preserve literal text and the database date.")
     primary_receipt, token_for_primary = receipt_return(location, primary_return)
-    require(notice not in request(secondary_return + "&receipt=" + token_for_primary)[1]
+    require(request(primary_receipt, head=True)[0] == 200
+            and notice not in request(secondary_return + "&receipt=" + token_for_primary)[1]
             and notice not in request(primary_return)[1]
             and notice in request(primary_receipt)[1]
             and notice not in request(primary_receipt)[1],
@@ -6420,9 +6432,12 @@ def check_comments(request, query):
     form = {"deletecomments[]": ["901", "902"], "__csrf": token}
     status, confirm, _ = request(remove, form)
     revision = FormValue("revision", confirm).value
-    require(status == 200 and revision and "Second Nord" in confirm
+    require(status == 200 and revision and "Second Nord" in confirm and feedback_target in confirm
             and gallery_link + "901" in confirm and gallery_link + "902" in confirm,
             "Bulk removal did not preview its selection with an exact link for each comment.")
+    status, rejected_selection, _ = request(remove, {"__csrf": token})
+    require(status == 422 and feedback_target in rejected_selection,
+            "An empty bulk selection lacks a reachable error.")
     query("UPDATE fixture_comments SET comment_headline='Changed after preview' WHERE comment_id=902;")
     require(request(delete, form | {"revision": revision})[0] == 409
             and query("SELECT COUNT(*) " + rows) == "3", "A stale selection removed comments.")

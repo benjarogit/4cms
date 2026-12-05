@@ -199,3 +199,13 @@
         justify-content: flex-start;
     }
 }
+
+.fourcms-acp :is(#comment-moderation-results, #comment-moderation-feedback, #comment-moderation-response),
+.fourcms-comments :is(.form-control, .form-select) {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
+}
+
+.fourcms-acp :is(#comment-moderation-results, #comment-moderation-feedback, #comment-moderation-response):target {
+    outline: 2px solid var(--fourcms-acp-action);
+    outline-offset: 2px;
+}

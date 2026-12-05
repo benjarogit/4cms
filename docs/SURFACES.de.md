@@ -292,6 +292,8 @@ Die zuvor betrachtete CrozzTube-Ansicht „Content“ trennt Filter von Aktionen
 
 Speichern und bestätigtes Löschen erhalten jeweils eine eigene Bestätigung. Die ursprüngliche Liste kann in mehreren Tabs geöffnet sein. Der Browser fokussiert die Bestätigung der jeweiligen Aktion, auch ohne JavaScript.
 
+Die Filterkarte führt zur Trefferzahl, zum Leerzustand oder zur Übersicht ungültiger Filter. Jeder Fehler führt zum betreffenden Feld. Eine abgewiesene Bearbeitung verwendet dasselbe Muster. Die oben beschriebenen Beobachtungen zu CrozzTube Content und dem WoltLab-Editor flossen in die vorhandene Anordnung von Formular und Liste ein. Die geteilten ACP-Tabs fehlten bei dieser Prüfung. Der direkte Vergleich ungültiger Filter und abgewiesener Bearbeitungen bleibt offen.
+
 **Galeriekommentare · Rückmeldung und Rücksprung**
 
 Die öffentliche Detailseite bei AnkerGames führt direkt zu den Bewertungen des aktuellen Eintrags. Die PortWatch-Projektdokumentation ordnet Aktualisierungen dem zugehörigen Eintrag zu. In 4cms erscheinen Eingabe- und Speicherfehler am Kommentarformular. Erfolgreiche Einsendungen führen zum neuen Beitrag. Die Rückmeldung erscheint serverseitig an der jeweiligen Stelle. Die Kommentarbearbeitung im ACP bleibt für die Moderation verfügbar. Ein direkter Vergleich der Einsendeabläufe steht aus. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)

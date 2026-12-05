@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- ACP-Kommentarmoderation · Chromium bei 1280 Pixeln im hellen und Firefox bei 320 Pixeln im dunklen Modus prüfen ohne JavaScript den Tastaturfokus für Suche, Seitenwechsel, leere Treffer, Abbruch beim Bearbeiten und Feldlinks nach abgewiesenen Filtern und Bearbeitungen. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen gefilterte Rückwege, Rückmeldungen zur Auswahl, genaue Galerielinks, geschützte Schreibvorgänge, Rollback und die Verfügbarkeit des Belegs nach HEAD. Nachweise unter `.local/evidence/comment-navigation-*`.
+
 - Kontorückweg und Fokus · Chromium bei 1280 Pixeln im hellen Design und Firefox bei 320 Pixeln im dunklen Design prüfen ohne JavaScript Suche, Seitenwechsel, ungültige Bearbeitung, Speichern, Rückkehr zur richtigen Zeile und den Hinweis bei einem aus den Treffern gefallenen Konto. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen gefilterte Rückwege, abgelaufene und ungültige Referenzen, ein bei geöffnetem Editor gelöschtes Konto sowie die vorhandenen Konto-, Berechtigungs- und Löschabläufe. Nachweise unter `.local/evidence/directory-focus-*`.
 
 - Rückmeldung im Leuchtkasten · Chromium bei 1280 Pixeln im hellen Design und Firefox bei 360 Pixeln im dunklen Design prüfen ohne JavaScript die letzte verfügbare Seite, die erhaltene Seitengröße, den Fokus nach Entfernen oder Leeren, die nächste Tastaturaktion und die einmalige Rückmeldung. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Zuordnung der Belege, HEAD-Anfragen, aktuelle Berechtigungen, fehlgeschlagene Aktionen und vorhandene Galerieabläufe. Nachweise unter `.local/evidence/lightbox-collection-feedback-*`.

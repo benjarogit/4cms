@@ -60,7 +60,7 @@ function fourcmsCommentsHref(string $route): string
 
 function fourcmsCommentsHeader(): void
 {
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-comments.css">');
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-comments.css?v=45dcb201ab4a">');
 }
 
 function fourcmsCommentsToken(): void
@@ -76,8 +76,8 @@ function fourcmsCommentsFail(string $key, int $status, ?string $listContext = nu
     global $lang;
     http_response_code($status);
     fourcmsCommentsHeader();
-    echo '<p class="alert alert-danger" role="alert">', fourcmsAdminEscape(fourcmsCommentsCopy()[$key]),
-        '</p><a class="btn btn-outline-secondary" href="', fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext)),
+    echo '<p id="comment-moderation-feedback" class="alert alert-danger" role="alert" tabindex="-1">', fourcmsAdminEscape(fourcmsCommentsCopy()[$key]),
+        '</p><a class="btn btn-outline-secondary" href="', fourcmsCommentsHref(fourcmsCommentsRoute('modifycomments', $listContext) . '#comment-moderation-results'),
         '">', fourcmsAdminEscape($lang['back_overview']), '</a>';
     show_admin_footer();
     exit;
@@ -340,7 +340,7 @@ function fourcmsCommentsDispatch(string $action, array $input, array $query): ne
                 : ($method === 'POST' ? $input : $query);
             // Attribute results only to the same return route and search context as the write.
             $returnAction = $listContext === null ? 'modifycomments' : 'findcomments';
-            $receipt = $action === $returnAction && ($query['results'] ?? null) === $listContext
+            $receipt = $method === 'GET' && $action === $returnAction && ($query['results'] ?? null) === $listContext
                 ? ($query['receipt'] ?? null) : null;
             fourcmsCommentsList($isSearch ? $criteria : [], $isSearch, $listContext, $receipt);
         }

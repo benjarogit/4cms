@@ -292,6 +292,8 @@ The previously viewed CrozzTube ACP Content separates filters from row actions. 
 
 Every save and confirmed deletion has its own confirmation. The originating list can be open in several tabs. The browser focuses the confirmation belonging to each submission, including without JavaScript.
 
+The existing filter card now leads to the result count, empty state or summary of invalid filters. Each error leads to the affected field, and a rejected edit uses the same pattern. The recorded CrozzTube Content and WoltLab editor observations above informed the existing form and list hierarchy. The shared ACP tabs were absent during this check. Direct comparison of invalid filters and rejected edits remains open.
+
 **Gallery comments · feedback and return position**
 
 The public AnkerGames detail links readers directly to the reviews for the current item. The PortWatch project documentation groups updates with their corresponding item. 4cms keeps validation and save feedback at the comment form and opens the new comment after success. Both use server-rendered feedback where the reader lands. The admin comment editor remains available for moderation. A direct reference comparison of the post-and-return interaction remains open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)

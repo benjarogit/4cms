@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Comment moderation search and correction
+
+Native fragments distinguish the results, the edit or deletion feedback and the one-time receipt. A validation summary links to the same field IDs and uses the visible labels. Invalid advanced filters open the disclosure on the server. Only a matching GET consumes the receipt. The comment stylesheet URL carries its checksum prefix. Cancellation uses the existing list reference before focusing the results. Evidence under `.local/evidence/comment-navigation-*`.
+
 Account return and feedback focus
 
 The return from the editor uses the existing directory search reference and page and includes the account ID. The list resolves that ID against the results already visible on the page. A changed filter match, deleted account, expired search or empty results page still has a focusable notice. Search redirects, pagination and account form submissions use native fragments. Evidence is under `.local/evidence/directory-focus-*`.
