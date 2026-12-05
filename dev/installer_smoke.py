@@ -1591,9 +1591,10 @@ def check_public_contributor(request, query, site, password, read_only):
         album_detail = html.unescape(album_card[1]).removeprefix(".")
         status, from_album, _ = request(album_detail, jar=owner)
         remove = action_path(from_album, "removeimage")
-        remove_submit = route + "?page=2&from_album_size=1"
-        require(status == 200 and remove.endswith("&page=2&from_album_size=1"),
-                "The owner removal link lost the album page and size.")
+        album_origin = "page=2&from_album_size=1&from_album_category=1841&from_album_image=1841"
+        remove_submit = route + "?" + album_origin
+        require(status == 200 and remove.endswith("&" + album_origin),
+                "The owner removal link lost the album page, size or originating card.")
         status, confirmation, _ = request(remove, jar=owner)
         cancel = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*)">Cancel</a>', confirmation)
         require(status == 200 and cancel
@@ -1611,10 +1612,12 @@ def check_public_contributor(request, query, site, password, read_only):
                     "A failed dependency deletion did not restore the affected image and comment.")
         finally:
             query("DROP TRIGGER reject_contributor_delete;")
-        receipt(remove_image, "Image deleted", submit=remove_submit, expected=album_path)
-        status, visible_album, _ = request(album_path, jar=owner)
+        album_return = album_path + "&return_image=1841#fourcms-album-return"
+        receipt(remove_image, "Image deleted", submit=remove_submit, expected=album_return)
+        status, visible_album, _ = request(album_return.split("#")[0], jar=owner)
         require(status == 200 and "Shared photo" in visible_album
                 and 'class="fourcms-gallery-category-page"' in visible_album
+                and 'id="fourcms-album-return" tabindex="-1">This image is no longer on this album page.' in visible_album
                 and 'details.php?image_id=1841' not in visible_album,
                 "The album did not show an available page after the last item on page two was deleted.")
         for table in ("images", "comments", "postcards", "wordmatch"):
@@ -2189,8 +2192,9 @@ def check_public_lightbox(request, query, site, password):
         detail_path = urlsplit(html.unescape(anchor[1]))
         detail_params = parse_qs(detail_path.query)
         album_image = detail_params["image_id"][0]
-        require(detail_params.get("from_album_size") == ["1"] and detail_params.get("page") == ["2"],
-                "The album thumbnail lost its page size or origin page.")
+        require(detail_params.get("from_album_size") == ["1"] and detail_params.get("page") == ["2"]
+                and detail_params.get("from_album_category") == ["1811"] and detail_params.get("from_album_image") == [album_image],
+                "The album thumbnail lost its page size, origin page or card.")
         add = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*action="([^"]+)"[^>]*>.*?</form>', card[0], re.S)
         require(add and 'from_album_size=1' in add[1], "Saving from an album card lost its page size.")
         album_action = urlsplit(html.unescape(add[1]))
@@ -2213,6 +2217,43 @@ def check_public_lightbox(request, query, site, password):
                 and vote and 'from_album_size=1' in vote[1] and 'page=2' in vote[1]
                 and remove and 'from_album_size=1' in remove[1],
                 "The detail page lost the original album size in its navigation or actions.")
+        back = re.search(r'class="fourcms-detail-album-return" href="([^"]+)"', album_detail)
+        require(back, "The detail page did not offer an explicit return to the originating album card.")
+        target = urlsplit(html.unescape(back[1]))
+        album_return = target.path.removeprefix(".") + "?" + target.query
+        expected = {"cat_id": ["1811"], "page": ["2"], "from_album_size": ["1"], "return_image": [album_image]}
+        require(parse_qs(target.query) == expected and target.fragment == "fourcms-album-return",
+                "The return link lost its original album, page, size or card.")
+        status, card_return, _ = request(album_return, jar=jar)
+        require(status == 200 and card_return.count('id="fourcms-album-return"') == 1
+                and re.search(r'<li id="fourcms-album-return" tabindex="-1" aria-label="[^"]+">', card_return)
+                and 'This image is no longer on this album page.' not in card_return,
+                "The available album card did not receive the return focus target.")
+        _, normal_album, _ = request(album_path, jar=jar)
+        require('id="fourcms-album-return"' not in normal_album,
+                "A focused album response contaminated the ordinary album page.")
+        _, moved_through_neighbor, _ = request(html.unescape(adjacent[1]).removeprefix("."), jar=jar)
+        require(f'class="fourcms-detail-album-return" href="{back[1]}"' in moved_through_neighbor,
+                "Opening an adjacent image changed the return destination.")
+        try:
+            query(f"UPDATE fixture_images SET cat_id=1814 WHERE image_id={int(album_image)};")
+            status, new_detail, _ = request("/details.php?" + detail_path.query, jar=jar)
+            require(status == 200 and f'class="fourcms-detail-album-return" href="{back[1]}"' in new_detail,
+                    "Moving a visible image to another album changed its original browse return.")
+            _, unavailable_card, _ = request(album_return, jar=jar)
+            require(unavailable_card.count('id="fourcms-album-return"') == 1
+                    and 'id="fourcms-album-return" tabindex="-1">This image is no longer on this album page.' in unavailable_card,
+                    "The original album gave no focused explanation for a moved card.")
+        finally:
+            query(f"UPDATE fixture_images SET cat_id=1811 WHERE image_id={int(album_image)};")
+        try:
+            query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1811;")
+            _, restricted_return, _ = request(album_return, jar=jar)
+            require('This image is no longer on this album page.' in restricted_return
+                    and 'class="fourcms-gallery-image-card"' not in restricted_return,
+                    "The album card return let a cached response expose images after access was removed.")
+        finally:
+            query("UPDATE fixture_categories SET auth_viewimage=0 WHERE cat_id=1811;")
         action_url = urlsplit(html.unescape(remove[1]))
         status, _, location = request("/details.php?" + action_url.query, {
             "action": "removefromlightbox", "id": album_image, "__csrf": FormValue("__csrf", remove[0]).value,
@@ -2220,6 +2261,7 @@ def check_public_lightbox(request, query, site, password):
         restored = parse_qs(urlsplit(location).query)
         require(status in (302, 303) and restored.get("image_id") == [album_image]
                 and restored.get("from_album_size") == ["1"] and restored.get("page") == ["2"]
+                and restored.get("from_album_category") == ["1811"] and restored.get("from_album_image") == [album_image]
                 and query(stored) == "1812", "Removing from the detail changed its album context or another saved item.")
         initial_search = request("/search.php?show_result=1&cat_id=1811", jar=jar)[1]
         size_form = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', initial_search, re.S)
@@ -3297,6 +3339,19 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 and re.findall(r'class="fourcms-category-section-count">(\d+)</span>', navigation[0]) == ["1", "1"]
                 and "Directly granted subalbum" in allowed and "Unlisted ancestor" not in allowed,
                 "The direct album grant lost its visible subalbum count or exposed its unlisted ancestor.")
+        direct_card = re.search(r'href="([^"]*details[.]php[?]image_id=1853[^"]*from_album_category=1852[^"]*)"', allowed)
+        require(direct_card, "The directly granted album did not link its card with the leaf's identity.")
+        card_path = urlsplit(html.unescape(direct_card[1]))
+        status, direct_detail, _ = request("/details.php?" + card_path.query, jar=member)
+        direct_back = re.search(r'class="fourcms-detail-album-return" href="([^"]+)"', direct_detail)
+        require(status == 200 and direct_back and "Unlisted ancestor" not in direct_detail,
+                "A directly granted album lost its card return or disclosed its restricted ancestor.")
+        destination = urlsplit(html.unescape(direct_back[1]))
+        status, direct_return, _ = request("/categories.php?" + destination.query, jar=member)
+        require(status == 200 and destination.fragment == "fourcms-album-return"
+                and 'id="fourcms-album-return" tabindex="-1" aria-label="Direct album fixture media"' in direct_return
+                and "Unlisted ancestor" not in direct_return,
+                "The direct grant did not focus the original card without disclosing its ancestor.")
         require(request("/categories.php?cat_id=1851", jar=member)[0] == 302,
                 "A child grant also opened its restricted ancestor.")
     finally:

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Zur Albumkarte zurückkehren
+
+Die Galerie prüft die aktuellen Leserechte für das Ausgangsalbum und die Seitengröße, bevor sie den Kartenkontext übernimmt. Auf der Zielseite zählen ausschließlich die aktuell gerenderten Einträge. Rücksprünge umgehen den Album-Seitencache. Normale Aufrufe der modernen Seite verwenden einen neuen Cache-Schlüssel. Der native Sprung fokussiert die Karte oder einen kurzen Hinweis. Der Navigationspfad der Detailseite zeigt das aktuelle Album des Bildes, wenn seine Hierarchie sichtbar ist. Beitragsbestätigungen nach Änderungen oder Löschungen verwenden denselben geprüften Ursprung. Nachweise unter `.local/evidence/album-card-return-*`.
+
 Zur Ranglistenkarte zurückkehren
 
 Der Detailaufruf aus der Rangliste führt die ID der Ausgangskarte über die vorhandenen Navigationsparameter mit. Die aktuell sichtbaren Ergebnisse bestimmen das Ziel. Bei einem Treffer erhält der Detaillink den Fokus. Fehlt die Karte, erhält der Ergebniskopf den Fokus und nennt den Grund. Die Prüfung verwendet ausschließlich die bereits gefilterte Rangliste. Beitragsbestätigungen prüfen den Zugriff erneut und wählen ein anderes sichtbares Ziel, wenn das gewählte Album inzwischen nicht erreichbar ist. Nachweise unter `.local/evidence/ranking-card-return-*`.

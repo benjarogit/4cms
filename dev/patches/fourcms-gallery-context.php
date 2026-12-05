@@ -138,11 +138,34 @@ function fourcmsGalleryRankingPath(string $metric, int $category): string
     return 'top.php?rank=' . $metric . ($category > 0 ? '&' . URL_CAT_ID . '=' . $category : '');
 }
 
-function fourcmsRankingReturnId(mixed $value): ?int
+function fourcmsGalleryMediaId(mixed $value): ?int
 {
     return filter_var($value, FILTER_VALIDATE_INT, [
         'options' => ['min_range' => 1, 'max_range' => 4294967295],
     ]) ?: null;
+}
+
+function fourcmsGalleryCanBrowseAlbum(int $category): bool
+{
+    global $cat_cache;
+
+    return isset($cat_cache[$category]) && check_permission('auth_viewcat', $category)
+        && check_permission('auth_viewimage', $category);
+}
+
+function fourcmsGalleryAlbumCardPath(array $origin, int $page, int $size): string
+{
+    return fourcmsGalleryAlbumPagePath($origin['category'], $page)
+        . '&from_album_size=' . $size . '&return_image=' . $origin['image'] . '#fourcms-album-return';
+}
+
+function fourcmsGalleryAlbumReturnLabel(string $language): string
+{
+    return match ($language) {
+        'deutsch' => 'Zurück zum Album',
+        'spanish' => 'Volver al álbum',
+        default => 'Back to album',
+    };
 }
 
 function fourcmsGalleryRankingReturnPath(array $ranking, ?int $imageId): string
@@ -250,6 +273,15 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     $albumOriginSize = $mode === '' && $ranking === null
         ? fourcmsGalleryPageSize($input['from_album_size'] ?? null) : null;
     $albumQuery = $albumOriginSize !== null ? '&from_album_size=' . $albumOriginSize : '';
+    $albumOrigin = null;
+    if ($albumOriginSize !== null && ($input['mode'] ?? '') === '') {
+        $albumCategory = fourcmsGalleryMediaId($input['from_album_category'] ?? null);
+        $albumImage = fourcmsGalleryMediaId($input['from_album_image'] ?? null);
+        if ($albumCategory !== null && $albumImage !== null && fourcmsGalleryCanBrowseAlbum($albumCategory)) {
+            $albumOrigin = ['category' => $albumCategory, 'image' => $albumImage];
+            $albumQuery .= '&from_album_category=' . $albumCategory . '&from_album_image=' . $albumImage;
+        }
+    }
     $searchQuery = '';
     $searchPage = 0;
     $searchOriginSize = null;
@@ -304,7 +336,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
         };
     }
     $rankingOriginImage = $ranking !== null && $mode === '' && ($input['mode'] ?? '') === '' && $homeShelf === null
-        ? fourcmsRankingReturnId($input['from_rank_image'] ?? null) : null;
+        ? fourcmsGalleryMediaId($input['from_rank_image'] ?? null) : null;
     if ($rankingOriginImage !== null) {
         $rankingQuery .= '&from_rank_image=' . $rankingOriginImage;
     }
@@ -314,6 +346,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
         : ($homeShelf === null ? '' : '&from_home=' . $homeShelf);
     if ($homeShelf !== null || $spotlightOrigin !== null) {
         $albumOriginSize = null;
+        $albumOrigin = null;
         $albumQuery = '';
     }
     $modeQuery = match ($mode) {
@@ -323,7 +356,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     };
     $query = ($page > 1 ? '&' . URL_PAGE . '=' . $page : '') . $albumQuery . $modeQuery . $rankingQuery . $homeQuery;
 
-    return compact('mode', 'ranking', 'rankingQuery', 'rankingOriginImage', 'homeShelf', 'homeQuery', 'spotlightOrigin', 'albumOriginSize', 'albumQuery', 'searchQuery',
+    return compact('mode', 'ranking', 'rankingQuery', 'rankingOriginImage', 'homeShelf', 'homeQuery', 'spotlightOrigin', 'albumOriginSize', 'albumOrigin', 'albumQuery', 'searchQuery',
         'searchPage', 'searchOriginSize', 'searchOriginImage', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
 }
 
@@ -357,9 +390,7 @@ function fourcmsGalleryHomeShelfLabel(string $shelf, string $language): string
 
 function fourcmsGallerySpotlightId(mixed $value): ?int
 {
-    return filter_var($value, FILTER_VALIDATE_INT, [
-        'options' => ['min_range' => 1, 'max_range' => 4294967295],
-    ]) ?: null;
+    return fourcmsGalleryMediaId($value);
 }
 
 function fourcmsGallerySpotlightPath(int $id): string
@@ -386,6 +417,7 @@ if (($main_template ?? '') === 'details') {
         'homeQuery' => $fourcmsHomeQuery,
         'spotlightOrigin' => $fourcmsSpotlightOrigin,
         'albumOriginSize' => $fourcmsAlbumOriginSize,
+        'albumOrigin' => $fourcmsAlbumOrigin,
         'albumQuery' => $fourcmsAlbumQuery,
         'searchQuery' => $fourcmsSearchQuery,
         'searchPage' => $fourcmsSearchPage,
@@ -405,6 +437,10 @@ if (($main_template ?? '') === 'details') {
         $site_sess->url(ROOT_PATH . fourcmsGallerySpotlightPath($fourcmsSpotlightOrigin), '&'),
         ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
     );
+    $albumReturn = $fourcmsAlbumOrigin === null ? '' : htmlspecialchars(
+        $site_sess->url(ROOT_PATH . fourcmsGalleryAlbumCardPath($fourcmsAlbumOrigin, (int) $page, $fourcmsAlbumOriginSize), '&'),
+        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
+    );
     $rankingReturn = '';
     $fourcmsRankingTrail = null;
     if ($ranking !== null) {
@@ -414,11 +450,12 @@ if (($main_template ?? '') === 'details') {
     }
     $site_template->register_vars([
         'fourcms_gallery_ranking_return' => $rankingReturn,
-        'fourcms_gallery_list_return' => $spotlightReturn ?: ($fourcmsHomeShelf === 'latest' ? $fourcmsHomeReturn : ''),
-        'fourcms_gallery_list_return_class' => 'fourcms-detail-search-return',
+        'fourcms_gallery_list_return' => $spotlightReturn ?: ($fourcmsHomeShelf === 'latest' ? $fourcmsHomeReturn : $albumReturn),
+        'fourcms_gallery_list_return_class' => $albumReturn !== '' ? 'fourcms-detail-album-return' : 'fourcms-detail-search-return',
         'fourcms_gallery_list_return_label' => $spotlightReturn
             ? fourcmsGallerySpotlightReturnLabel($config['language_dir'])
-            : fourcmsGalleryHomeShelfLabel('latest', $config['language_dir']),
+            : ($albumReturn !== '' ? fourcmsGalleryAlbumReturnLabel($config['language_dir'])
+                : fourcmsGalleryHomeShelfLabel('latest', $config['language_dir'])),
         'fourcms_gallery_detail_action' => htmlspecialchars($site_sess->url(ROOT_PATH . 'details.php' . $detailQuery, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'fourcms_gallery_postcard_action' => fourcmsGalleryDetailAction(
             $site_sess->url(ROOT_PATH . 'postcards.php' . $detailQuery, '&'),
@@ -758,16 +795,35 @@ foreach (fourcmsGalleryDetailLabels($config['language_dir'] ?? '') as $galleryKe
 }
 unset($galleryKey, $galleryLabel);
 
+function fourcmsGalleryAlbumCards(mysqli_result $result, int $category, string $detailPage, ?int $returnImage): string
+{
+    global $site_db, $site_template;
+
+    $cards = '<ul class="fourcms-gallery-grid" role="list">';
+    while ($image = $site_db->fetch_array($result)) {
+        $id = (int) $image['image_id'];
+        show_image($image, '', 1, 0, $detailPage . '&amp;from_album_category=' . $category . '&amp;from_album_image=' . $id);
+        $attributes = '';
+        if ($id === $returnImage) {
+            $name = strtr(format_text($image['image_name'], 2), ['{' => '&#123;', '}' => '&#125;']);
+            $attributes = ' id="fourcms-album-return" tabindex="-1" aria-label="' . $name . '"';
+            $site_template->register_vars('fourcms_gallery_album_return_missing', '');
+        }
+        $cards .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';
+    }
+    return $cards . '</ul>';
+}
+
 function fourcmsGalleryCategoryLabels(string $language): array
 {
-    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary', 'sections', 'empty_parent'];
+    $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary', 'sections', 'empty_parent', 'return_missing'];
     $labels = match ($language) {
         'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s',
-            'In diesem Album', 'Dieses Album enthält Unteralben. Öffne eines davon, um seine Inhalte anzusehen.'],
+            'In diesem Album', 'Dieses Album enthält Unteralben. Öffne eines davon, um seine Inhalte anzusehen.', 'Dieses Bild steht nicht mehr auf dieser Albumseite.'],
         'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s',
-            'En este álbum', 'Este álbum contiene subálbumes. Abre uno para ver su contenido.'],
+            'En este álbum', 'Este álbum contiene subálbumes. Abre uno para ver su contenido.', 'Esta imagen ya no está en esta página del álbum.'],
         default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s',
-            'In this album', 'This album contains subalbums. Open one to browse its contents.'],
+            'In this album', 'This album contains subalbums. Open one to browse its contents.', 'This image is no longer on this album page.'],
     };
     return array_combine($keys, $labels);
 }

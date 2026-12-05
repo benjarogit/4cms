@@ -1,4 +1,4 @@
-:is(.fourcms-detail-ranking-return, .fourcms-detail-search-return, .fourcms-detail-lightbox-return) {
+:is(.fourcms-detail-ranking-return, .fourcms-detail-search-return, .fourcms-detail-lightbox-return, .fourcms-detail-album-return) {
     display: inline-flex;
     align-items: center;
     gap: .5rem;
@@ -8,7 +8,7 @@
     font-weight: 650;
 }
 
-:is(.fourcms-detail-ranking-return, .fourcms-detail-search-return, .fourcms-detail-lightbox-return):dir(rtl) > span {
+:is(.fourcms-detail-ranking-return, .fourcms-detail-search-return, .fourcms-detail-lightbox-return, .fourcms-detail-album-return):dir(rtl) > span {
     transform: scaleX(-1);
 }
 

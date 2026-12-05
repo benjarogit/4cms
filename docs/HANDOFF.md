@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Album card return
+
+The gallery validates the original album’s current viewing grants and page size before retaining a card context. At the destination, the current page searches only its rendered rows. Return requests bypass the album page cache and regular modern requests use a new cache key. The native fragment focuses the matching list item or a short notice. The detail breadcrumb represents the item's current album when its hierarchy is visible. Contributor removal and save receipts resolve the same validated origin. Evidence under `.local/evidence/album-card-return-*`.
+
 Ranked card return
 
 The ranked detail link carries the starting card ID through the existing navigation parameters. The current ranking rows determine the target. A matching card focuses its detail link. A missing card focuses the results heading with a localized explanation. The lookup never widens the filter or inspects an unavailable card. Contributor receipts revalidate the ranking scope and fall back to another visible destination if the scoped album becomes inaccessible. Evidence under `.local/evidence/ranking-card-return-*`.

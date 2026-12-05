@@ -8,9 +8,13 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the original album card
+
+The album return preserves the starting album, page, page size and card through detail navigation. If an item moves to another album, the return still leads to the original album when it remains visible. The current page focuses the item or explains why it is absent. Contributor receipts use the same return after a deletion. Update the album route, gallery context, contributor helper, album template, ranking renderer, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the original ranking card
 
-A detail opened from Top images remembers the original card along with the metric and album. The native return focuses the card even after browsing neighbouring images. When it drops out of the visible ranking, the current results explain the change without naming the missing item. Contributor receipts use the same return when the ranking is still browseable. Update the gallery context, contributor helper, ranking templates, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+A detail opened from Top images remembers the original card along with the metric and album. The native return focuses the card even after browsing neighbouring images. When it drops out of the visible ranking, the current results explain the change without naming the missing item. Contributor receipts use the same return when the ranking is still browseable. Update the gallery context, contributor helper, ranking renderer and templates, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
 
 ### Correct rejected edits to pending images in place
 

@@ -134,7 +134,7 @@ function fourcmsRenderRankings(): void
     }
 
     [$options, $allowed, $visible] = fourcmsRankingScope($category, $labels['unavailable']);
-    $returnImage = fourcmsRankingReturnId($_GET['return_image'] ?? null);
+    $returnImage = fourcmsGalleryMediaId($_GET['return_image'] ?? null);
     [$cards, $count, $returnFound] = fourcmsRankingCards($allowed, $metric, $category, $labels, $returnImage);
     $site_template->register_vars([
         'ranking_global' => !$category,

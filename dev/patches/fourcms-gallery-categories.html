@@ -47,6 +47,9 @@
       {if thumbnails}{setperpage_dropdown_form}{endif thumbnails}
       {endifnot fourcms_gallery_category_restricted}
     </div>
+    {if fourcms_gallery_album_return_missing}
+    <p class="fourcms-gallery-message" id="fourcms-album-return" tabindex="-1">{fourcms_gallery_album_return_missing}</p>
+    {endif fourcms_gallery_album_return_missing}
     {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
     {if fourcms_gallery_category_restricted}
     <p class="fourcms-gallery-message">{fourcms_gallery_category_restricted_message}</p>

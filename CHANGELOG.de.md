@@ -8,9 +8,13 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zur ursprünglichen Karte im Album zurückkehren
+
+Der Rückweg bewahrt Album, Seite, Bildanzahl pro Seite und Ausgangskarte beim Blättern. Wird ein Bild in ein anderes Album verschoben, bleibt der Rückweg zum ursprünglichen Album verfügbar, solange es sichtbar ist. Auf der aktuellen Seite erhält die Karte oder ein Hinweis auf ihr Fehlen den Fokus. Beitragsbestätigungen nutzen denselben Rückweg nach einer Löschung. Albumroute, Galeriekontext, Beitragshilfe, Albumvorlage, Ranglisten-Renderer, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Zur ursprünglichen Karte in der Rangliste zurückkehren
 
-Eine aus „Top-Bilder“ geöffnete Detailansicht merkt sich die ursprüngliche Karte, die Rangfolge und das Album. Der Rücksprung fokussiert die Karte auch nach dem Blättern zwischen Nachbarbildern. Ist sie aus der sichtbaren Liste gefallen, erklärt ein Hinweis den Wechsel und nennt dabei keinen Titel. Beitragsbestätigungen verwenden denselben Rückweg, solange die Rangliste erreichbar ist. Galeriekontext, Beitragshilfe, Ranglistenvorlagen, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+Eine aus „Top-Bilder“ geöffnete Detailansicht merkt sich die ursprüngliche Karte, die Rangfolge und das Album. Der Rücksprung fokussiert die Karte auch nach dem Blättern zwischen Nachbarbildern. Ist sie aus der sichtbaren Liste gefallen, erklärt ein Hinweis den Wechsel und nennt dabei keinen Titel. Beitragsbestätigungen verwenden denselben Rückweg, solange die Rangliste erreichbar ist. Galeriekontext, Beitragshilfe, Ranglisten-Renderer, Ranglistenvorlagen, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
 
 ### Abgelehnte Änderungen an offenen Bildern direkt korrigieren
 

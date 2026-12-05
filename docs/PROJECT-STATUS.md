@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Album card return · Chromium at 1200 pixels and Firefox at 320 pixels verify the same card on page two in a nested album, the chosen page size and the fallback focus without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify origin across adjacent media and detail actions, moved and deleted items, direct album grants and revoked image access. The PHP 8.5.13 cache-enabled fixture verifies that focused and ordinary views stay separate. Seven accepted album controller inputs produce the same result. Evidence under `.local/evidence/album-card-return-*`.
+
 - Ranked card return · Chromium at 1200 pixels and Firefox at 320 pixels verify the exact original card and the fallback focus after following a neighbouring detail without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify all four metrics, an entry falling out of the results, changed viewing permissions and the contributor removal receipt. Evidence under `.local/evidence/ranking-card-return-*`.
 
 - Pending image editor validation · Chromium at 1200 pixels and Firefox at 360 pixels verify focus on the summary, three keyboard links, retained text and a corrected save without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify concurrent field errors on one response, the account correction path, retention of a previously assigned missing account and rejection of an invalid replacement thumbnail. A PHP 8.5.13 fixture also verifies a custom date label with an independent error link and saved value. Evidence under `.local/evidence/pending-editor-feedback-*`.

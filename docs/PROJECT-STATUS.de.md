@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zur Albumkarte · Chromium bei 1200 Pixeln und Firefox bei 320 Pixeln prüfen ohne Skripte dieselbe Karte auf Seite zwei eines Unteralbums, die gewählte Bildanzahl pro Seite und den Fokus auf dem Hinweis. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt den Rückweg nach Nachbarbildern und Detailaktionen, verschobene und gelöschte Bilder, direkte Albumfreigaben und entzogene Bildrechte. Der Cache-Test unter PHP 8.5.13 prüft getrennte Antworten für Rücksprünge und normale Albumaufrufe. Sieben unterstützte Ausgangsversionen der Albumroute erzeugen dasselbe Ergebnis. Nachweise unter `.local/evidence/album-card-return-*`.
+
 - Rückweg zur Ranglistenkarte · Chromium bei 1200 Pixeln und Firefox bei 320 Pixeln prüfen ohne Skripte die ursprüngliche Karte und den Fokus auf dem Hinweis nach dem Blättern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt alle vier Sortierkriterien, einen Eintrag außerhalb der Ergebnisse, geänderte Leserechte und den Rückweg nach einer Löschung durch den Eigentümer. Nachweise unter `.local/evidence/ranking-card-return-*`.
 
 - Eingabeprüfung für offene Bilder · Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen ohne Skripte den Fokus auf der Übersicht, drei Tastatur-Sprunglinks, den erhaltenen Text und das korrigierte Speichern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt mehrere Feldfehler in einer Antwort, die Korrektur der Kontoauswahl, die erhaltene Zuordnung eines früher gespeicherten entfallenen Kontos und eine abgelehnte Ersatzvorschau. Ein Test unter PHP 8.5.13 prüft zusätzlich ein eigenes Datums-Zusatzfeld mit getrenntem Fehlerlink und gespeichertem Wert. Nachweise unter `.local/evidence/pending-editor-feedback-*`.

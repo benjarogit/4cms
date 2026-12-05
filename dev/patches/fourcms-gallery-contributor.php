@@ -82,7 +82,9 @@ function fourcmsContributorImageReturn(array $image, array $input): string
     $category = (int)$image['cat_id'];
     $albumVisible = fourcmsGalleryTrailAlbums($category) !== [];
     $origin = fourcmsGalleryReturnOrigin($input);
-    if ((int)$image['image_active'] === 1 && $albumVisible && check_permission('auth_viewimage', $category)) {
+    $mediaVisible = $origin['albumOrigin'] !== null ? fourcmsGalleryCanBrowseAlbum($category)
+        : ($albumVisible && check_permission('auth_viewimage', $category));
+    if ((int)$image['image_active'] === 1 && $mediaVisible) {
         return 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'] . $origin['query'];
     }
 
@@ -106,6 +108,9 @@ function fourcmsContributorImageReturn(array $image, array $input): string
             . fourcmsPublicSearchListQuery($origin['searchOriginSize'], $input['from_search_ref'])
             . ($origin['searchPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['searchPage'] : '')
             . fourcmsPublicSearchCardTarget($origin['searchOriginImage']);
+    }
+    if ($origin['albumOrigin'] !== null) {
+        return fourcmsGalleryAlbumCardPath($origin['albumOrigin'], $origin['page'], $origin['albumOriginSize']);
     }
     if ($albumVisible) {
         return fourcmsGalleryAlbumPagePath($category, $origin['page']) . $origin['albumQuery'];
@@ -151,11 +156,7 @@ function fourcmsContributorReturnLabel(string $destination): string
             'spanish' => 'Volver a la imagen',
             default => 'Back to image',
         },
-        'categories.php' => match ($config['language_dir']) {
-            'deutsch' => 'Zurück zum Album',
-            'spanish' => 'Volver al álbum',
-            default => 'Back to album',
-        },
+        'categories.php' => fourcmsGalleryAlbumReturnLabel($config['language_dir']),
         'top.php' => match ($config['language_dir']) {
             'deutsch' => 'Zurück zu den Top-Bildern',
             'spanish' => 'Volver a la clasificación',
