@@ -1,6 +1,6 @@
 {
   "path": "download.php",
-  "after": "aaa39cdfcac2f401ea6ff4d51db434900fd3d344cd53ff6043987ef4912a8ffc",
+  "after": "a9df02d3c4efdd5eefe5bd118068f716f4a05f3ea4871de73cd2a22fe6bc667c",
   "inputs": {
     "744db878d8fdcb5b8d1eff76ff81f255efa1a2cb6c082db7ef2094c4ad7b72dc": [
       {
@@ -49,69 +49,44 @@
         "text": "    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem('hidden', 404);\n    }\n"
       },
       {
-        "offset": 6001,
-        "length": 0,
-        "text": "  }\n  if ($fourcms_download) {\n    throw new FourcmsDownloadProblem('archive', 503, lightbox: true);\n"
-      },
-      {
-        "offset": 5955,
-        "length": 0,
-        "text": "      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('collection', 404, lightbox: true);\n      }\n"
-      },
-      {
-        "offset": 5630,
-        "length": 0,
-        "text": "      if ($fourcms_download) {\n        $zipfile->deliver(time() . '.zip', array_map('intval', $image_ids));\n      }\n"
-      },
-      {
-        "offset": 5431,
-        "length": 0,
-        "text": "        }\n        if ($fourcms_download) {\n          $file_name = fourcmsDownloadZipEntry($file_name, (int) $image_row['image_id'], $used_names);\n"
-      },
-      {
         "offset": 5351,
         "length": 60,
-        "text": "        if ($fourcms_download && !is_remote($file_path)) {\n          $stream = fourcmsDownloadOpen($file_path);\n          $file_data = $stream === false ? false : fourcmsDownloadZipData($stream);\n          if ($stream !== false) {\n            fclose($stream);\n            if ($file_data === false) {\n              throw new FourcmsDownloadProblem('archive', 503, lightbox: true);\n            }\n          }\n        } elseif ($fourcms_download) {\n          $limit = fourcmsDownloadZipLimit();\n          $file_data = @file_get_contents($file_path, false, null, 0, $limit + 1);\n          if ($file_data !== false && strlen($file_data) > $limit) {\n            throw new FourcmsDownloadProblem('archive', 503, lightbox: true);\n          }\n        } else {\n          $file_data = @file_get_contents($file_path);\n        }\n        if ($file_data === false || (!$fourcms_download && $file_data === '')) {\n"
+        "text": "        if (!$file_data = @file_get_contents($file_path)) {\n"
       },
       {
         "offset": 5086,
         "length": 93,
-        "text": "        $file_path = $fourcms_download\n          ? fourcmsDownloadStoredPath($image_row['image_media_file'], (int) $image_row['cat_id'])\n          : MEDIA_PATH.\"/\".$image_row['cat_id'].\"/\".$image_row['image_media_file'];\n"
-      },
-      {
-        "offset": 4467,
-        "length": 0,
-        "text": "    $used_names = [];\n"
+        "text": "        $file_path = MEDIA_PATH.\"/\".$image_row['cat_id'].\"/\".$image_row['image_media_file'];\n"
       },
       {
         "offset": 4373,
         "length": 73,
-        "text": "    require_once ROOT_PATH . 'includes/zip.php';\n    $zipfile = $fourcms_download ? new FourcmsDownloadArchive(lightbox: true) : new zipfile();\n"
+        "text": "    include(ROOT_PATH.\"includes/zip.php\");\n    $zipfile = new zipfile();\n"
       },
       {
         "offset": 4090,
         "length": 230,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND $scope\";\n"
-      },
-      {
-        "offset": 3986,
-        "length": 0,
-        "text": "  $scope = $fourcms_download\n    ? 'cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ')'\n    : \"cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewimage\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_download\", \"NOTIN\").\")\";\n"
+        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewimage\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_download\", \"NOTIN\").\")\";\n"
       },
       {
         "offset": 3880,
         "length": 82,
-        "text": "  $image_id_sql = str_replace(\" \", \", \", trim($lightbox_token));\n"
+        "text": "  $image_id_sql = str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
         "offset": 3780,
         "length": 65,
-        "text": "  if (!check_download_token($lightbox_token)) {\n    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem('lightboxentry', 403, lightbox: true);\n    }\n"
+        "text": "  if (!check_download_token($user_info['lightbox_image_ids'])) {\n"
       },
       {
         "offset": 3633,
         "length": 112,
-        "text": "  $modern_lightbox = $config['template_dir'] === 'default_960px';\n  $lightbox_token = (string)($user_info['lightbox_image_ids'] ?? '');\n  if ($modern_lightbox) {\n    require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';\n    $lightbox_token = implode(' ', fourcmsLightboxIds($lightbox_token));\n  }\n  if ($lightbox_token === ''  || !function_exists(\"gzcompress\") || !function_exists(\"crc32\")) {\n    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem($lightbox_token === '' ? 'collection' : 'archive', $lightbox_token === '' ? 404 : 503, lightbox: true);\n    }\n"
+        "text": "  if (empty($user_info['lightbox_image_ids']) || !function_exists(\"gzcompress\") || !function_exists(\"crc32\")) {\n"
+      },
+      {
+        "offset": 3604,
+        "length": 0,
+        "text": "if ($action === 'lightbox' && $fourcms_download) {\n  fourcmsDownloadLightbox();\n}\n\n"
       },
       {
         "offset": 3548,
@@ -171,64 +146,44 @@
         "text": "    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem('hidden', 404);\n    }\n"
       },
       {
-        "offset": 6260,
-        "length": 0,
-        "text": "  }\n  if ($fourcms_download) {\n    throw new FourcmsDownloadProblem('archive', 503, lightbox: true);\n"
-      },
-      {
-        "offset": 6214,
-        "length": 0,
-        "text": "      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('collection', 404, lightbox: true);\n      }\n"
-      },
-      {
-        "offset": 5889,
-        "length": 0,
-        "text": "      if ($fourcms_download) {\n        $zipfile->deliver(time() . '.zip', array_map('intval', $image_ids));\n      }\n"
-      },
-      {
-        "offset": 5690,
-        "length": 0,
-        "text": "        }\n        if ($fourcms_download) {\n          $file_name = fourcmsDownloadZipEntry($file_name, (int) $image_row['image_id'], $used_names);\n"
-      },
-      {
         "offset": 5610,
         "length": 60,
-        "text": "        if ($fourcms_download && !is_remote($file_path)) {\n          $stream = fourcmsDownloadOpen($file_path);\n          $file_data = $stream === false ? false : fourcmsDownloadZipData($stream);\n          if ($stream !== false) {\n            fclose($stream);\n            if ($file_data === false) {\n              throw new FourcmsDownloadProblem('archive', 503, lightbox: true);\n            }\n          }\n        } elseif ($fourcms_download) {\n          $limit = fourcmsDownloadZipLimit();\n          $file_data = @file_get_contents($file_path, false, null, 0, $limit + 1);\n          if ($file_data !== false && strlen($file_data) > $limit) {\n            throw new FourcmsDownloadProblem('archive', 503, lightbox: true);\n          }\n        } else {\n          $file_data = @file_get_contents($file_path);\n        }\n        if ($file_data === false || (!$fourcms_download && $file_data === '')) {\n"
+        "text": "        if (!$file_data = @file_get_contents($file_path)) {\n"
       },
       {
         "offset": 5345,
         "length": 93,
-        "text": "        $file_path = $fourcms_download\n          ? fourcmsDownloadStoredPath($image_row['image_media_file'], (int) $image_row['cat_id'])\n          : MEDIA_PATH.\"/\".$image_row['cat_id'].\"/\".$image_row['image_media_file'];\n"
-      },
-      {
-        "offset": 4726,
-        "length": 0,
-        "text": "    $used_names = [];\n"
+        "text": "        $file_path = MEDIA_PATH.\"/\".$image_row['cat_id'].\"/\".$image_row['image_media_file'];\n"
       },
       {
         "offset": 4632,
         "length": 73,
-        "text": "    require_once ROOT_PATH . 'includes/zip.php';\n    $zipfile = $fourcms_download ? new FourcmsDownloadArchive(lightbox: true) : new zipfile();\n"
+        "text": "    include(ROOT_PATH.\"includes/zip.php\");\n    $zipfile = new zipfile();\n"
       },
       {
         "offset": 4349,
         "length": 230,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND $scope\";\n"
+        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewimage\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_download\", \"NOTIN\").\")\";\n"
       },
       {
-        "offset": 4245,
-        "length": 0,
-        "text": "  $scope = $fourcms_download\n    ? 'cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ')'\n    : \"cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewimage\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_download\", \"NOTIN\").\")\";\n"
+        "offset": 4156,
+        "length": 65,
+        "text": "  $image_id_sql = str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
       },
       {
-        "offset": 4121,
-        "length": 0,
-        "text": "    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem('lightboxentry', 403, lightbox: true);\n    }\n"
+        "offset": 4073,
+        "length": 48,
+        "text": "  if (!check_download_token($user_info['lightbox_image_ids'])) {\n"
       },
       {
-        "offset": 4038,
+        "offset": 3633,
+        "length": 405,
+        "text": "  if (empty($user_info['lightbox_image_ids']) || !function_exists(\"gzcompress\") || !function_exists(\"crc32\")) {\n"
+      },
+      {
+        "offset": 3604,
         "length": 0,
-        "text": "    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem($lightbox_token === '' ? 'collection' : 'archive', $lightbox_token === '' ? 404 : 503, lightbox: true);\n    }\n"
+        "text": "if ($action === 'lightbox' && $fourcms_download) {\n  fourcmsDownloadLightbox();\n}\n\n"
       },
       {
         "offset": 3548,
@@ -239,6 +194,78 @@
         "offset": 1615,
         "length": 0,
         "text": "define('MAIN_SCRIPT', __FILE__);\n"
+      }
+    ],
+    "aaa39cdfcac2f401ea6ff4d51db434900fd3d344cd53ff6043987ef4912a8ffc": [
+      {
+        "offset": 8339,
+        "length": 101,
+        "text": ""
+      },
+      {
+        "offset": 8177,
+        "length": 116,
+        "text": ""
+      },
+      {
+        "offset": 7736,
+        "length": 116,
+        "text": ""
+      },
+      {
+        "offset": 7391,
+        "length": 146,
+        "text": ""
+      },
+      {
+        "offset": 6475,
+        "length": 896,
+        "text": "        if (!$file_data = @file_get_contents($file_path)) {\n"
+      },
+      {
+        "offset": 6082,
+        "length": 221,
+        "text": "        $file_path = MEDIA_PATH.\"/\".$image_row['cat_id'].\"/\".$image_row['image_media_file'];\n"
+      },
+      {
+        "offset": 5441,
+        "length": 22,
+        "text": ""
+      },
+      {
+        "offset": 5276,
+        "length": 144,
+        "text": "    include(ROOT_PATH.\"includes/zip.php\");\n    $zipfile = new zipfile();\n"
+      },
+      {
+        "offset": 5145,
+        "length": 78,
+        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN (\".get_auth_cat_sql(\"auth_viewimage\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_viewcat\", \"NOTIN\").\", \".get_auth_cat_sql(\"auth_download\", \"NOTIN\").\")\";\n"
+      },
+      {
+        "offset": 4773,
+        "length": 268,
+        "text": ""
+      },
+      {
+        "offset": 4684,
+        "length": 65,
+        "text": "  $image_id_sql = str_replace(\" \", \", \", trim($user_info['lightbox_image_ids']));\n"
+      },
+      {
+        "offset": 4488,
+        "length": 161,
+        "text": "  if (!check_download_token($user_info['lightbox_image_ids'])) {\n"
+      },
+      {
+        "offset": 3870,
+        "length": 583,
+        "text": "  if (empty($user_info['lightbox_image_ids']) || !function_exists(\"gzcompress\") || !function_exists(\"crc32\")) {\n"
+      },
+      {
+        "offset": 3841,
+        "length": 0,
+        "text": "if ($action === 'lightbox' && $fourcms_download) {\n  fourcmsDownloadLightbox();\n}\n\n"
       }
     ]
   }

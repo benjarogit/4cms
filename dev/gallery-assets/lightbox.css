@@ -304,16 +304,31 @@
     }
 }
 
-/* Removing one item is secondary to opening it. */
-.fourcms-lightbox-images .fourcms-gallery-lightbox-action button.fourcms-gallery-detail-action:not([hidden]) {
-    border-color: var(--gallery-rule);
-    background: transparent;
-    color: var(--gallery-link);
+.fourcms-lightbox-images .fourcms-gallery-grid:not([data-view="list"]) .fourcms-gallery-image-caption {
+    position: relative;
+    min-height: 2.75rem;
+    padding-inline-end: 3.25rem;
 }
 
-.fourcms-lightbox-images .fourcms-gallery-lightbox-action button.fourcms-gallery-detail-action:not([hidden]):hover {
-    background: var(--gallery-mat);
-    text-decoration: underline;
+.fourcms-lightbox-images .fourcms-gallery-grid:not([data-view="list"]) .fourcms-gallery-image-actions {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    margin: 0;
+}
+
+.fourcms-lightbox-images .fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-title {
+    grid-column: 1;
+}
+
+.fourcms-lightbox-images .fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-actions:not(:empty) {
+    grid-row: 1 / span 2;
+}
+
+.fourcms-lightbox-download p {
+    margin: .25rem 0 0;
+    color: var(--gallery-muted);
+    font-size: .875rem;
 }
 
 .fourcms-lightbox-feedback {

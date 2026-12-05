@@ -846,7 +846,7 @@ try {
             const grid = document.querySelector('.fourcms-gallery-grid').cloneNode(true);
             grid.querySelector('.fourcms-gallery-image-actions').innerHTML = '<form class="fourcms-gallery-lightbox-action">'
                 + '<button class="fourcms-gallery-detail-action" type="button"><svg class="fourcms-lightbox-icon" width="18" height="18" aria-hidden="true"></svg>'
-                + '<span class="fourcms-lightbox-label">Aus der Lightbox entfernen</span></button></form>';
+                + '<span class="fourcms-lightbox-label">Aus Merkliste entfernen</span></button></form>';
             box.lastElementChild.append(grid);
             document.querySelector('main').append(box);
             const tree = document.querySelector('.fourcms-gallery-category-tree');
@@ -921,8 +921,11 @@ try {
                 const rect = action.getBoundingClientRect();
                 if (!rect.width || rect.right > innerWidth || action.scrollWidth > action.clientWidth + 1) return false;
                 const icon = action.querySelector(".fourcms-lightbox-icon");
-                if (!icon || (button.dataset.view === "list") !== (getComputedStyle(icon).display !== "none")) return false;
-                if (button.dataset.view === "list" && Math.abs(rect.width - rect.height) > 1) return false;
+                if (!icon || getComputedStyle(icon).display === "none") return false;
+                if (rect.width < 44 || Math.abs(rect.width - rect.height) > 1) return false;
+                const caption = action.closest('.fourcms-gallery-image-caption').getBoundingClientRect();
+                if (Math.abs(rect.right - caption.right) > 1) return false;
+                if (button.dataset.view !== "list" && Math.abs(rect.top - caption.top) > 1) return false;
             }
             return true;
         })()`);

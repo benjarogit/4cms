@@ -6,6 +6,7 @@ if (!defined('FOURCMS_DOWNLOAD_ROUTE')) {
 }
 
 require_once ROOT_PATH . 'includes/zip.php';
+require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';
 
 final class FourcmsDownloadProblem extends RuntimeException
 {
@@ -136,13 +137,6 @@ function fourcmsDownloadZipEntry(string $filename, int $id, array &$used): strin
     return $name;
 }
 
-function fourcmsDownloadZipLimit(): int
-{
-    $configured = ini_parse_quantity((string) ini_get('memory_limit'));
-    // The existing ZIP encoder holds the source and compressed data in memory.
-    return $configured > 0 ? min(67108864, intdiv(max(0, $configured - memory_get_usage(true)), 4)) : 67108864;
-}
-
 function fourcmsDownloadZipData($file): string|false
 {
     $stat = fstat($file);
@@ -152,4 +146,60 @@ function fourcmsDownloadZipData($file): string|false
     }
     $data = stream_get_contents($file, $limit + 1);
     return $data !== false && strlen($data) === $stat['size'] ? $data : false;
+}
+
+function fourcmsDownloadLightbox(): never
+{
+    global $user_info;
+    $ids = fourcmsLightboxIds((string) ($user_info['lightbox_image_ids'] ?? ''));
+    if ($ids === []) {
+        throw new FourcmsDownloadProblem('collection', 404, lightbox: true);
+    }
+    if (!function_exists('gzcompress') || !function_exists('crc32')) {
+        throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
+    }
+    if (!check_download_token(implode(' ', $ids))) {
+        throw new FourcmsDownloadProblem('lightboxentry', 403, lightbox: true);
+    }
+    $entries = fourcmsLightboxArchiveEntries($ids);
+    if ($entries === null) {
+        throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
+    }
+    $archive = new FourcmsDownloadArchive(lightbox: true);
+    $added = [];
+    $names = [];
+    foreach ($entries as $entry) {
+        @set_time_limit(120);
+        if ($entry['remote']) {
+            $limit = fourcmsDownloadZipLimit();
+            $data = @file_get_contents($entry['path'], false, null, 0, $limit + 1);
+            if ($data === false) {
+                continue;
+            }
+            if (strlen($data) > $limit) {
+                throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
+            }
+        } else {
+            $stream = fourcmsDownloadOpen($entry['path']);
+            if ($stream === false) {
+                continue;
+            }
+            try {
+                $data = fourcmsDownloadZipData($stream);
+                if ($data === false) {
+                    throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
+                }
+            } finally {
+                fclose($stream);
+            }
+        }
+        $id = $entry['id'];
+        $archive->add_file($data, fourcmsDownloadZipEntry($entry['name'], $id, $names));
+        unset($data);
+        $added[] = $id;
+    }
+    if ($added === []) {
+        throw new FourcmsDownloadProblem('collection', 404, lightbox: true);
+    }
+    $archive->deliver(time() . '.zip', $added);
 }

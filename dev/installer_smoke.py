@@ -2785,6 +2785,7 @@ def check_public_lightbox(request, query, site, password):
         require(status == 200 and 'class="fourcms-gallery-grid"' in page and "Harbour &amp; light" in page
                 and "Restricted fixture image" not in page and 'name="action" value="removefromlightbox"' in page
                 and page.count('name="perpagebox"') == 1 and 'fourcms-lightbox-empty' not in page
+                and 'Download 1 image as ZIP' in page
                 and page.index('download.php?action=lightbox') < page.index('fourcms-lightbox-toolbar')
                 < page.index('name="perpagebox"') < page.index('class="fourcms-gallery-grid"')
                 < page.index('class="fourcms-gallery-account-disclosure"'), "The Lightbox did not filter saved images or show available actions.")
@@ -2804,15 +2805,18 @@ def check_public_lightbox(request, query, site, password):
               "(1825,1811,'Named archive entry','','',1,'./data/media/1811/Küste.png','',1700000051),"
               "(1826,1811,'Duplicate archive entry','','',1,'Küste.png','',1700000052),"
               "(1827,99999,'Detached archive entry','','',1,'./data/media/1811/harbour.png','',1700000053),"
-              "(1828,0,'Unassigned archive entry','','',1,'./data/media/1811/harbour.png','',1700000054);"
-              "UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1825 1826 1827 1828' WHERE user_id=1816;")
+              "(1828,0,'Unassigned archive entry','','',1,'./data/media/1811/harbour.png','',1700000054),"
+              "(1829,1811,'Missing archive entry','','',1,'missing-archive-file.png','',1700000055);"
+              "UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1825 1826 1827 1828 1829' WHERE user_id=1816;")
         try:
             request("/details.php?image_id=1826", jar=jar)
             status, inline_bytes, attachment = request("/download.php?image_id=1826", jar=jar,
                                                        binary=True, header="content-disposition")
             require(status == 200 and inline_bytes == unicode_file.read_bytes() and "K%C3%BCste.png" in attachment,
                     "The individual download lost the filename or file bytes.")
-            request("/lightbox.php", jar=jar)
+            status, collection, _ = request("/lightbox.php", jar=jar)
+            require(status == 200 and "Download 3 images as ZIP" in collection and "Missing archive entry" in collection,
+                    "The ZIP count included a missing file or the collection lost its saved record.")
             status, archive, _ = request("/download.php?action=lightbox", jar=jar, binary=True)
             require(status == 200 and zipfile.is_zipfile(BytesIO(archive)), "The expanded Lightbox ZIP was invalid.")
             with zipfile.ZipFile(BytesIO(archive)) as bundle:
@@ -2822,7 +2826,7 @@ def check_public_lightbox(request, query, site, password):
                         and "harbour.png" in entries and bundle.testzip() is None,
                         "Lightbox ZIPs lost Unicode or duplicate names, or included an unavailable category.")
         finally:
-            query("DELETE FROM fixture_images WHERE image_id IN (1825,1826,1827,1828);"
+            query("DELETE FROM fixture_images WHERE image_id IN (1825,1826,1827,1828,1829);"
                   "UPDATE fixture_lightboxes SET lightbox_image_ids='1811' WHERE user_id=1816;")
             unicode_file.unlink(missing_ok=True)
         query("UPDATE fixture_categories SET auth_download=9 WHERE cat_id=1811;")
@@ -3050,7 +3054,7 @@ def check_public_lightbox(request, query, site, password):
         require(status == 200 and removal_page.count('id="fourcms-lightbox-feedback"') == 1
                 and removal_page.index('id="fourcms-lightbox-options"') < receipt_position
                 < removal_page.index('class="fourcms-lightbox-images"')
-                and 'tabindex="-1" role="status">Aus dem Leuchtkasten entfernt.' in removal_page
+                and 'tabindex="-1" role="status">Aus der Merkliste entfernt.' in removal_page
                 and 'id="fourcms-lightbox-feedback"' not in request(removal_path, jar=jar)[1],
                 "The collection receipt did not appear once, between its toolbar and remaining items.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812 1813 1819' WHERE user_id=1816;")

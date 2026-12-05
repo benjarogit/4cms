@@ -1,12 +1,12 @@
 {
   "path": "lightbox.php",
-  "after": "e8e4692667111cc8c1f0df9229ffa2eb6ea534cd6b0f424244b719cc28a94cb1",
+  "after": "ee02589dc35dedd96fbd89117c752c766b189fa6d3eaf8653a20b70ea4951b86",
   "inputs": {
     "d400c6d7debfb267d37f6b1b66cb6c2d21e212277fe466c32ff4dc9a1b54c58a": [
       {
         "offset": 7799,
         "length": 0,
-        "text": "if ($modern_lightbox) {\n  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label, $browse_label, $zip_label] = fourcmsLightboxLabels($config['language_dir']);\n  $zip = $download_allowed && function_exists('gzcompress') && function_exists('crc32')\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n    : '';\n  $site_template->register_vars([\n    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),\n    'fourcms_gallery_lightbox_has_saved' => (bool)$saved_ids,\n    'fourcms_gallery_lightbox_pages' => $page_label,\n    'fourcms_gallery_lightbox_browse' => $browse_label,\n    'download_button' => $zip,\n    'prepend_head_title' => format_text($lang['lightbox'], 2) . ' - ',\n  ]);\n}\n"
+        "text": "if ($modern_lightbox) {\n  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n    : '';\n  $site_template->register_vars([\n    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),\n    'fourcms_gallery_lightbox_has_saved' => (bool)$saved_ids,\n    'fourcms_gallery_lightbox_pages' => $page_label,\n    'fourcms_gallery_lightbox_browse' => $browse_label,\n    'download_button' => $zip,\n    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n  ]);\n}\n"
       },
       {
         "offset": 6162,
@@ -21,7 +21,7 @@
       {
         "offset": 4611,
         "length": 90,
-        "text": "  if ($modern_lightbox) {\n    $notice = $can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : $lang['lightbox_register'];\n    $msg .= ($msg !== '' ? '<br>' : '') . $site_template->parse_array(['notice' => $notice])['notice'];\n  } else {\n    $msg .= ($msg != \"\") ? \"<p>\".$lang['lightbox_no_images'] : $lang['lightbox_no_images'];\n  }\n}\nelseif ($modern_lightbox) {\n  if ($download_allowed) {\n    set_download_token(implode(' ', $saved_ids));\n  }\n  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  $thumbnails = fourcmsGalleryCollectionCards($result, 'lightbox', $detail_args, $lightboxReturnImage);\n"
+        "text": "  if ($modern_lightbox) {\n    $notice = $can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n    $msg .= ($msg !== '' ? '<br>' : '') . $site_template->parse_array(['notice' => $notice])['notice'];\n  } else {\n    $msg .= ($msg != \"\") ? \"<p>\".$lang['lightbox_no_images'] : $lang['lightbox_no_images'];\n  }\n}\nelseif ($modern_lightbox) {\n  if ($download_allowed) {\n    set_download_token(implode(' ', $saved_ids));\n  }\n  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  $thumbnails = fourcmsGalleryCollectionCards($result, 'lightbox', $detail_args, $lightboxReturnImage);\n"
       },
       {
         "offset": 4179,
@@ -29,14 +29,9 @@
         "text": "          WHERE i.image_active = 1 AND i.image_id IN ($image_id_sql) AND c.cat_id = i.cat_id AND i.cat_id $viewable_scope\n"
       },
       {
-        "offset": 3242,
-        "length": 134,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND $download_scope\";\n"
-      },
-      {
         "offset": 3167,
-        "length": 0,
-        "text": "  $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n  $download_scope = $modern_lightbox\n    ? 'cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ')'\n    : \"cat_id NOT IN ($download_denied)\";\n"
+        "length": 306,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
       },
       {
         "offset": 3050,
@@ -59,6 +54,11 @@
         "text": "$stored_lightbox = (string)($user_info['lightbox_image_ids'] ?? '');\n$saved_ids = $modern_lightbox && $can_use_lightbox ? fourcmsLightboxIds($stored_lightbox) : [];\n$viewable_categories = get_auth_cat_sql('auth_viewcat', 'NOTIN');\n$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n\nif ($modern_lightbox ? (bool)$saved_ids : $stored_lightbox !== '')  {\n  $image_id_sql = $modern_lightbox ? implode(',', $saved_ids) : str_replace(\" \", \", \", trim($stored_lightbox));\n  if ($modern_lightbox) {\n    $num_rows_all = fourcmsLightboxVisibleCount($saved_ids, $visible_categories) ?? 0;\n  } else {\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id $viewable_scope\";\n    $result = $site_db->query_firstrow($sql);\n    $num_rows_all = $result['images'];\n  }"
       },
       {
+        "offset": 2353,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
+      },
+      {
         "offset": 1983,
         "length": 340,
         "text": "if (!$modern_lightbox) {\n  $imgtable_width = ceil((intval($config['image_table_width'])) / $config['image_cells']);\n  if ((substr($config['image_table_width'], -1)) == \"%\") {\n    $imgtable_width .= \"%\";\n  }\n"
@@ -76,19 +76,19 @@
     ],
     "e18422113fbff78d1e47e698009267a64a0cfab9e62352ea69790150733ae037": [
       {
+        "offset": 9691,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
         "offset": 9489,
         "length": 0,
         "text": "    'fourcms_gallery_clear' => $clear_label,\n    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),\n"
       },
       {
-        "offset": 9339,
-        "length": 106,
-        "text": "    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n"
-      },
-      {
         "offset": 9158,
-        "length": 0,
-        "text": "  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n"
+        "length": 287,
+        "text": "  [$clear_label, $clear_confirm] = fourcmsLightboxClearLabels($config['language_dir']);\n  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n"
       },
       {
         "offset": 5729,
@@ -98,7 +98,7 @@
       {
         "offset": 5315,
         "length": 92,
-        "text": "    $notice = $can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : $lang['lightbox_register'];\n"
+        "text": "    $notice = $can_use_lightbox\n      ? fourcmsLightboxEmptyNotice($config['language_dir'], (bool)$saved_ids)\n      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
       },
       {
         "offset": 4864,
@@ -106,14 +106,9 @@
         "text": "          WHERE i.image_active = 1 AND i.image_id IN ($image_id_sql) AND c.cat_id = i.cat_id AND i.cat_id $viewable_scope\n"
       },
       {
-        "offset": 3957,
-        "length": 104,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND $download_scope\";\n"
-      },
-      {
-        "offset": 3784,
-        "length": 98,
-        "text": "  $download_scope = $modern_lightbox\n    ? 'cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ')'\n    : \"cat_id NOT IN ($download_denied)\";\n"
+        "offset": 3719,
+        "length": 439,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
       },
       {
         "offset": 3394,
@@ -139,6 +134,11 @@
         "offset": 2566,
         "length": 89,
         "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n"
+      },
+      {
+        "offset": 2299,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
       },
       {
         "offset": 1911,
@@ -153,14 +153,19 @@
     ],
     "6f528a3d7d79bcf2bb881eec22ed78081bb56c8172bae8f8b2ae5558c4a60105": [
       {
+        "offset": 9933,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
         "offset": 9676,
         "length": 54,
         "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
       },
       {
-        "offset": 9481,
-        "length": 106,
-        "text": "    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n"
+        "offset": 9300,
+        "length": 287,
+        "text": "  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n"
       },
       {
         "offset": 5783,
@@ -168,19 +173,19 @@
         "text": "  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  $thumbnails = fourcmsGalleryCollectionCards($result, 'lightbox', $detail_args, $lightboxReturnImage);"
       },
       {
+        "offset": 5425,
+        "length": 36,
+        "text": "      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
+      },
+      {
         "offset": 4864,
         "length": 154,
         "text": "          WHERE i.image_active = 1 AND i.image_id IN ($image_id_sql) AND c.cat_id = i.cat_id AND i.cat_id $viewable_scope\n"
       },
       {
-        "offset": 3957,
-        "length": 104,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND $download_scope\";\n"
-      },
-      {
-        "offset": 3784,
-        "length": 98,
-        "text": "  $download_scope = $modern_lightbox\n    ? 'cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ')'\n    : \"cat_id NOT IN ($download_denied)\";\n"
+        "offset": 3719,
+        "length": 439,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
       },
       {
         "offset": 3394,
@@ -208,6 +213,11 @@
         "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n"
       },
       {
+        "offset": 2299,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
+      },
+      {
         "offset": 1911,
         "length": 53,
         "text": "$can_use_lightbox = $user_info['user_level'] >= USER;\n$lightboxReturnImage = $modern_lightbox && $can_use_lightbox ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($modern_lightbox) {\n  $site_template->register_vars('fourcms_gallery_lightbox_return_missing', $lightboxReturnImage === null\n    ? '' : fourcmsLightboxReturnMissingLabel($config['language_dir']));\n}"
@@ -220,14 +230,19 @@
     ],
     "113d4499bb393ed8c0c811152a71c5d99b3a6aa9744294aa0d05b5d0ca477130": [
       {
+        "offset": 10396,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
         "offset": 10139,
         "length": 54,
         "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
       },
       {
-        "offset": 9944,
-        "length": 106,
-        "text": "    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n"
+        "offset": 9763,
+        "length": 287,
+        "text": "  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n    ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=lightbox&' . URL_PAGE . '=' . $page . '&from_lightbox_size=' . $perpage, '&'), $zip_label)\n"
       },
       {
         "offset": 6116,
@@ -235,19 +250,19 @@
         "text": "  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  $thumbnails = fourcmsGalleryCollectionCards($result, 'lightbox', $detail_args, $lightboxReturnImage);"
       },
       {
+        "offset": 5758,
+        "length": 36,
+        "text": "      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
+      },
+      {
         "offset": 5197,
         "length": 154,
         "text": "          WHERE i.image_active = 1 AND i.image_id IN ($image_id_sql) AND c.cat_id = i.cat_id AND i.cat_id $viewable_scope\n"
       },
       {
-        "offset": 4290,
-        "length": 104,
-        "text": "          WHERE image_active = 1 AND image_id IN ($image_id_sql) AND $download_scope\";\n"
-      },
-      {
-        "offset": 4117,
-        "length": 98,
-        "text": "  $download_scope = $modern_lightbox\n    ? 'cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ')'\n    : \"cat_id NOT IN ($download_denied)\";\n"
+        "offset": 4052,
+        "length": 439,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
       },
       {
         "offset": 3727,
@@ -270,6 +285,11 @@
         "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";\n"
       },
       {
+        "offset": 2449,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
+      },
+      {
         "offset": 2061,
         "length": 53,
         "text": "$can_use_lightbox = $user_info['user_level'] >= USER;\n$lightboxReturnImage = $modern_lightbox && $can_use_lightbox ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($modern_lightbox) {\n  $site_template->register_vars('fourcms_gallery_lightbox_return_missing', $lightboxReturnImage === null\n    ? '' : fourcmsLightboxReturnMissingLabel($config['language_dir']));\n}"
@@ -277,14 +297,34 @@
     ],
     "3ab26b93cfe24deba2c0e8084b8cd7d32a80b5ee24b06fb6a88404f2b3d4402a": [
       {
+        "offset": 10461,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
         "offset": 10204,
         "length": 54,
         "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
       },
       {
+        "offset": 9761,
+        "length": 181,
+        "text": "  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n"
+      },
+      {
         "offset": 6114,
         "length": 407,
         "text": "  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  $thumbnails = fourcmsGalleryCollectionCards($result, 'lightbox', $detail_args, $lightboxReturnImage);"
+      },
+      {
+        "offset": 5756,
+        "length": 36,
+        "text": "      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
+      },
+      {
+        "offset": 4047,
+        "length": 474,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
       },
       {
         "offset": 3722,
@@ -307,6 +347,11 @@
         "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";"
       },
       {
+        "offset": 2449,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
+      },
+      {
         "offset": 2061,
         "length": 53,
         "text": "$can_use_lightbox = $user_info['user_level'] >= USER;\n$lightboxReturnImage = $modern_lightbox && $can_use_lightbox ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($modern_lightbox) {\n  $site_template->register_vars('fourcms_gallery_lightbox_return_missing', $lightboxReturnImage === null\n    ? '' : fourcmsLightboxReturnMissingLabel($config['language_dir']));\n}"
@@ -314,14 +359,34 @@
     ],
     "f2257771dfcb2c540c51e2530acdccb0c3fdd867dd1a6f955fc0fafeec161348": [
       {
+        "offset": 10823,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
         "offset": 10566,
         "length": 54,
         "text": "    'fourcms_gallery_clear_confirm' => $clear_confirm,\n    'fourcms_gallery_lightbox_clear_action' => htmlspecialchars(\n        $site_sess->url(ROOT_PATH . fourcmsLightboxPagePath((int)$page, (int)$perpage), '&'),\n        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',\n    ),"
       },
       {
+        "offset": 10123,
+        "length": 181,
+        "text": "  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n"
+      },
+      {
         "offset": 6476,
         "length": 407,
         "text": "  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  $thumbnails = fourcmsGalleryCollectionCards($result, 'lightbox', $detail_args, $lightboxReturnImage);"
+      },
+      {
+        "offset": 6118,
+        "length": 36,
+        "text": "      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
+      },
+      {
+        "offset": 4409,
+        "length": 474,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
       },
       {
         "offset": 4084,
@@ -344,6 +409,11 @@
         "text": "$visible_categories = $modern_lightbox ? fourcmsLightboxCategoryIds() : '';\n$viewable_scope = $modern_lightbox ? 'IN (' . $visible_categories . ')' : \"NOT IN ($viewable_categories)\";"
       },
       {
+        "offset": 2449,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
+      },
+      {
         "offset": 2061,
         "length": 53,
         "text": "$can_use_lightbox = $user_info['user_level'] >= USER;\n$lightboxReturnImage = $modern_lightbox && $can_use_lightbox ? fourcmsGalleryMediaId($_GET['return_image'] ?? null) : null;\nif ($modern_lightbox) {\n  $site_template->register_vars('fourcms_gallery_lightbox_return_missing', $lightboxReturnImage === null\n    ? '' : fourcmsLightboxReturnMissingLabel($config['language_dir']));\n}"
@@ -351,14 +421,39 @@
     ],
     "392728f0be556e67b50b0087034b718c2e5cb42cffc9954378a61a38d678b310": [
       {
+        "offset": 11171,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
+        "offset": 10259,
+        "length": 181,
+        "text": "  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n"
+      },
+      {
         "offset": 6612,
         "length": 407,
         "text": "  $detail_args = str_replace('&', '&amp;', fourcmsLightboxDetailQuery((int)$getpaging->page, (int)$perpage));\n  $thumbnails = fourcmsGalleryCollectionCards($result, 'lightbox', $detail_args, $lightboxReturnImage);"
       },
       {
+        "offset": 6254,
+        "length": 36,
+        "text": "      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
+      },
+      {
+        "offset": 4545,
+        "length": 474,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
+      },
+      {
         "offset": 4220,
         "length": 85,
         "text": "$getpaging->get_gallery_paging(fourcmsGalleryCategoryLabels($config['language_dir']), 'fourcms-lightbox-options')"
+      },
+      {
+        "offset": 2449,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
       },
       {
         "offset": 2061,
@@ -368,9 +463,61 @@
     ],
     "b0a9a4f3902e423fcf848f8186c96e644fa2eede8594130603184e763e74ee5e": [
       {
+        "offset": 11304,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
+        "offset": 10392,
+        "length": 181,
+        "text": "  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n"
+      },
+      {
+        "offset": 6581,
+        "length": 36,
+        "text": "      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
+      },
+      {
+        "offset": 4872,
+        "length": 474,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
+      },
+      {
         "offset": 4547,
         "length": 85,
         "text": "$getpaging->get_gallery_paging(fourcmsGalleryCategoryLabels($config['language_dir']), 'fourcms-lightbox-options')"
+      },
+      {
+        "offset": 2776,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
+      }
+    ],
+    "e8e4692667111cc8c1f0df9229ffa2eb6ea534cd6b0f424244b719cc28a94cb1": [
+      {
+        "offset": 11332,
+        "length": 71,
+        "text": "    'fourcms_lightbox_zip_note' => $zip_note,\n    'lang_lightbox' => $list_label,\n    'lang_lightbox_lastaction' => $config['language_dir'] === 'deutsch' ? 'Zuletzt aktualisiert' : $lang['lighbox_lastaction'],\n    'prepend_head_title' => format_text($list_label, 2) . ' - ',\n"
+      },
+      {
+        "offset": 10420,
+        "length": 181,
+        "text": "  [$page_label, $browse_label, $list_label] = fourcmsLightboxLabels($config['language_dir']);\n  $local_count = count(array_filter($archive_entries, static fn(array $entry): bool => !$entry['remote']));\n  [$zip_label, $zip_note] = fourcmsLightboxZipCopy($config['language_dir'], $local_count, $local_count < count($archive_entries));\n  $zip = $download_allowed\n"
+      },
+      {
+        "offset": 6609,
+        "length": 36,
+        "text": "      : ($config['language_dir'] === 'deutsch'\n          ? 'Melden Sie sich an, um Ihre Merkliste zu \u00f6ffnen.<br /><a href=\"{url_register}\">Jetzt registrieren</a>'\n          : $lang['lightbox_register']);\n"
+      },
+      {
+        "offset": 4900,
+        "length": 474,
+        "text": "  if ($modern_lightbox) {\n    if (function_exists('gzcompress') && function_exists('crc32')) {\n      $archive_entries = fourcmsLightboxArchiveEntries($saved_ids) ?? [];\n    }\n    $download_allowed = $archive_entries !== [];\n  }\n  else {\n    $download_denied = get_auth_cat_sql('auth_download', 'NOTIN');\n    $sql = \"SELECT COUNT(image_id) AS images\n            FROM \".IMAGES_TABLE.\"\n            WHERE image_active = 1 AND image_id IN ($image_id_sql) AND cat_id NOT IN ($download_denied)\";\n    $result = $site_db->query_firstrow($sql);\n    $download_allowed = intval($result['images']) > 0;\n  }\n"
+      },
+      {
+        "offset": 2776,
+        "length": 0,
+        "text": "$archive_entries = [];\n"
       }
     ]
   }

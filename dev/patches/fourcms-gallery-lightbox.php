@@ -5,6 +5,8 @@ if (!defined('ROOT_PATH')) {
     exit;
 }
 
+const FOURCMS_ZIP_ENTRY_MAX_BYTES = 64 * 1024 * 1024;
+
 function fourcmsLightboxCategoryIds(bool $download = false): string
 {
     global $cat_cache;
@@ -22,16 +24,99 @@ function fourcmsLightboxCategoryIds(bool $download = false): string
 function fourcmsLightboxLabels(string $language): array
 {
     return match ($language) {
-        'deutsch' => ['Seiten des Leuchtkastens', 'Galerie ansehen', 'Gespeicherte Bilder als ZIP herunterladen'],
-        'spanish' => ['Páginas de imágenes guardadas', 'Ver la galería', 'Descargar imágenes guardadas en ZIP'],
-        default => ['Saved image pages', 'Browse the gallery', 'Download saved images as ZIP'],
+        'deutsch' => ['Seiten der Merkliste', 'Galerie ansehen', 'Merkliste'],
+        'spanish' => ['Páginas de imágenes guardadas', 'Ver la galería', 'Favoritos'],
+        default => ['Saved image pages', 'Browse the gallery', 'Lightbox'],
     };
+}
+
+function fourcmsDownloadZipLimit(): int
+{
+    $configured = ini_parse_quantity((string) ini_get('memory_limit'));
+    // The existing ZIP encoder holds the source and compressed data in memory.
+    return $configured > 0 ? min(FOURCMS_ZIP_ENTRY_MAX_BYTES, intdiv(max(0, $configured - memory_get_usage(true)), 4))
+        : FOURCMS_ZIP_ENTRY_MAX_BYTES;
+}
+
+/** @param list<int> $ids
+ *  @return list<array{id: int, path: string, name: string, remote: bool}>|null
+ */
+function fourcmsLightboxArchiveEntries(array $ids): ?array
+{
+    global $site_db;
+    if ($ids === []) {
+        return [];
+    }
+    $result = $site_db->query('SELECT image_id, cat_id, image_media_file, image_download_url FROM ' . IMAGES_TABLE
+        . ' WHERE image_active = 1 AND image_id IN (' . implode(',', $ids) . ')'
+        . ' AND cat_id IN (' . fourcmsLightboxCategoryIds(download: true) . ') ORDER BY image_id');
+    if (!$result) {
+        return null;
+    }
+    $entries = [];
+    $limit = fourcmsDownloadZipLimit();
+    while ($row = $site_db->fetch_array($result)) {
+        $override = (string) $row['image_download_url'];
+        $original = (string) $row['image_media_file'];
+        if ($override !== '' && !is_remote_file($override) && !is_local_file($override)) {
+            continue;
+        }
+        $path = $override !== '' ? $override : $original;
+        $remote = (bool) is_remote($path);
+        if ($remote && !is_remote_file($path)) {
+            continue;
+        }
+        $name = $override !== '' ? basename($path) : ($remote ? get_basefile($path) : $original);
+        if (!$remote) {
+            if ($path === '') {
+                continue;
+            }
+            if (!is_local_file($path)) {
+                $path = MEDIA_PATH . '/' . (int) $row['cat_id'] . '/' . $path;
+            }
+            if (!is_file($path)) {
+                $path = preg_replace('#/{2,}#', '/', get_document_root() . '/' . $path);
+            }
+            if (!is_file($path) || !is_readable($path)) {
+                continue;
+            }
+            $size = @filesize($path);
+            if ($size === false || $size > $limit) {
+                continue;
+            }
+        }
+        $entries[] = ['id' => (int) $row['image_id'], 'path' => $path, 'name' => $name, 'remote' => $remote];
+    }
+    return $entries;
+}
+
+function fourcmsLightboxZipCopy(string $language, int $count, bool $hasRemote): array
+{
+    [$one, $many, $externalOnly, $externalNote] = match ($language) {
+        'deutsch' => ['1 Bild als ZIP laden', '%d Bilder als ZIP laden', 'Externe Dateien als ZIP laden',
+            'Externe Dateien kommen hinzu, soweit sie beim Download erreichbar sind.'],
+        'spanish' => ['Descargar 1 imagen en ZIP', 'Descargar %d imágenes en ZIP', 'Descargar archivos externos en ZIP',
+            'Los archivos externos se incluyen si están disponibles al descargar.'],
+        default => ['Download 1 image as ZIP', 'Download %d images as ZIP', 'Download external files as ZIP',
+            'External files are included when they are reachable at download time.'],
+    };
+    if ($hasRemote && $count > 0) {
+        [$one, $many] = match ($language) {
+            'deutsch' => ['1 lokales Bild als ZIP laden', '%d lokale Bilder als ZIP laden'],
+            'spanish' => ['Descargar 1 imagen local en ZIP', 'Descargar %d imágenes locales en ZIP'],
+            default => ['Download 1 local image as ZIP', 'Download %d local images as ZIP'],
+        };
+    }
+    return [
+        $count === 0 ? $externalOnly : ($count === 1 ? $one : sprintf($many, $count)),
+        $hasRemote ? $externalNote : '',
+    ];
 }
 
 function fourcmsLightboxReturnLabel(string $language): string
 {
     return match ($language) {
-        'deutsch' => 'Zurück zum Leuchtkasten',
+        'deutsch' => 'Zurück zur Merkliste',
         'spanish' => 'Volver a las imágenes guardadas',
         default => 'Back to lightbox',
     };
@@ -52,7 +137,7 @@ function fourcmsLightboxPagePath(int $page, int $size, ?int $imageId = null): st
 function fourcmsLightboxReturnMissingLabel(string $language): string
 {
     return match ($language) {
-        'deutsch' => 'Dieses Bild steht nicht mehr auf dieser Seite des Leuchtkastens.',
+        'deutsch' => 'Dieses Bild steht nicht mehr auf dieser Seite der Merkliste.',
         'spanish' => 'Esta imagen ya no está en esta página de favoritos.',
         default => 'This image is no longer on this page of your lightbox.',
     };
@@ -104,8 +189,8 @@ function fourcmsLightboxClearLabels(string $language): array
 {
     return match ($language) {
         'deutsch' => [
-            'Leuchtkasten leeren',
-            'Alle Einträge aus dem Leuchtkasten entfernen, auch derzeit nicht sichtbare? Die Originaldateien bleiben erhalten.',
+            'Merkliste leeren',
+            'Alle Einträge aus der Merkliste entfernen, auch derzeit nicht sichtbare? Die Originaldateien bleiben erhalten.',
         ],
         'spanish' => [
             'Vaciar caja de favoritos',
@@ -124,7 +209,7 @@ function fourcmsLightboxEmptyNotice(string $language, bool $hasSaved): string
     return match ($language) {
         'deutsch' => $hasSaved
             ? 'Ihre gespeicherten Medien sind hier derzeit nicht sichtbar.'
-            : 'Ihr Leuchtkasten ist leer. Öffnen Sie ein Medium in der Galerie und fügen Sie es dem Leuchtkasten hinzu.',
+            : 'Ihre Merkliste ist leer. Öffnen Sie ein Bild in der Galerie und wählen Sie „Merken“.',
         'spanish' => $hasSaved
             ? 'Sus favoritos no están visibles aquí en este momento.'
             : 'Su caja de favoritos está vacía. Abra un elemento en la galería y añádalo a sus favoritos.',
@@ -302,8 +387,8 @@ function fourcmsLightboxFeedback(string $script): array
     header('Cache-Control: no-store');
 
     [$added, $removed, $cleared, $failed, $open] = match ($config['language_dir']) {
-        'deutsch' => ['Zum Leuchtkasten hinzugefügt.', 'Aus dem Leuchtkasten entfernt.', 'Leuchtkasten geleert.',
-            'Die Änderung am Leuchtkasten konnte nicht gespeichert werden.', 'Leuchtkasten öffnen'],
+        'deutsch' => ['In der Merkliste gespeichert.', 'Aus der Merkliste entfernt.', 'Merkliste geleert.',
+            'Die Änderung an der Merkliste konnte nicht gespeichert werden.', 'Merkliste öffnen'],
         'spanish' => ['Añadido a tus favoritos.', 'Quitado de tus favoritos.', 'Se han quitado todos los favoritos.',
             'No se pudo guardar el cambio en tus favoritos.', 'Abrir favoritos'],
         default => ['Added to your lightbox.', 'Removed from your lightbox.', 'Your lightbox was cleared.',

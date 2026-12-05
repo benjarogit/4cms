@@ -12,7 +12,12 @@
         {endif lightbox_lastaction}
       </div>
       <div class="fourcms-lightbox-actions flex flex-wrap">
-        {if download_button}<div class="fourcms-lightbox-download">{download_button}</div>{endif download_button}
+        {if download_button}
+        <div class="fourcms-lightbox-download">
+          {download_button}
+          {if fourcms_lightbox_zip_note}<p>{fourcms_lightbox_zip_note}</p>{endif fourcms_lightbox_zip_note}
+        </div>
+        {endif download_button}
         {if fourcms_gallery_lightbox_has_saved}
         <details class="fourcms-lightbox-clear">
           <summary>{fourcms_gallery_clear}</summary>

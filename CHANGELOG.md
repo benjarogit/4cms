@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Find saved images and see the ZIP count
+
+The German gallery now uses “Merken” at the image and “Merkliste” in the menu, collection and confirmations. Each saved card puts a compact, keyboard-accessible remove control in a fixed position. The ZIP label counts readable local files within the current size limit across the entire collection, using the same rights and file selection as the archive. External files are identified separately and checked when downloading. The update replaces gallery routes, templates and assets. Existing saved lists need no database migration. [Verification](docs/PROJECT-STATUS.md#saved-images-and-zip-count)
+
 ### Rate an image directly beside its title
 
 The image detail places the five stars next to the average and vote count in the title area. The stars show the current selection. The separate Rate button submits it, and the result returns to the same area. Keyboard selection and submission work without JavaScript. Viewers without voting rights still see the public score and vote count. The update replaces the gallery detail template, rating form and stylesheet. No database migration is needed. [Verification](docs/PROJECT-STATUS.md#image-rating-at-the-title)

@@ -18,7 +18,7 @@ $language = $config['language_dir'];
         'hidden' => 'Dieses Medium ist nicht verfügbar.',
         'denied' => 'Für dieses Medium ist der Download für dich gesperrt.',
         'entry' => 'Öffne das Medium in der Galerie und starte den Download dort.',
-        'lightboxentry' => 'Öffne den Leuchtkasten und starte den Download dort erneut.',
+        'lightboxentry' => 'Öffne die Merkliste und starte den Download dort erneut.',
         'collection' => 'Für diese Auswahl sind zurzeit keine Dateien zum Download verfügbar.',
         'archive' => 'Das ZIP-Archiv konnte nicht erstellt werden.',
     ]],

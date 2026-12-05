@@ -10,7 +10,7 @@ require_once ROOT_PATH . 'includes/fourcms-product.php';
 $galleryLoginDestination = $fourcmsLoginDestination ?? fourcmsGalleryCurrentBrowseDestination(
     $self_url, $HTTP_GET_VARS, $fourcmsSearchReference ?? null,
 );
-$site_template->register_vars('fourcms_gallery_lightbox_label', $lang['lightbox']);
+$site_template->register_vars('fourcms_gallery_lightbox_label', fourcmsLightboxLabels($config['language_dir'])[2]);
 $site_template->register_vars([
     // The template engine keeps conditional content for unregistered variables.
     // show_error_page supplies the localized title only when rendering an error.
@@ -121,7 +121,7 @@ function fourcmsGalleryCardAlbumParents(int $album): string
 $site_template->register_vars([
     'fourcms_gallery_trail_label' => fourcmsGalleryTrailLabel(),
     'fourcms_gallery_trail_home' => fourcmsGalleryTrailLink($lang['home'], $site_sess->url(ROOT_PATH . 'index.php', '&')),
-    'fourcms_gallery_trail' => ($main_template ?? '') === 'lightbox' ? fourcmsGalleryTrail($lang['lightbox']) : '',
+    'fourcms_gallery_trail' => ($main_template ?? '') === 'lightbox' ? fourcmsGalleryTrail(fourcmsLightboxLabels($config['language_dir'])[2]) : '',
 ]);
 
 function fourcmsGalleryValidRating(int $votes, float $rating): bool
@@ -722,7 +722,7 @@ function fourcmsGalleryDetailLabels(string $language): array
 {
     $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download', 'zip'];
     $labels = match ($language) {
-        'deutsch' => ['Bilddetails', 'Bildnavigation', 'Punkte', 'Neues Prüfzeichen', 'Gib die Zeichen aus dem Bild ein.', 'Zur Lightbox hinzufügen', 'Aus der Lightbox entfernen', 'E-Card senden', 'Herunterladen', 'ZIP herunterladen'],
+        'deutsch' => ['Bilddetails', 'Bildnavigation', 'Punkte', 'Neues Prüfzeichen', 'Gib die Zeichen aus dem Bild ein.', 'Merken', 'Aus Merkliste entfernen', 'E-Card senden', 'Herunterladen', 'ZIP herunterladen'],
         'spanish' => ['Detalles de la imagen', 'Navegación de imágenes', 'Puntuación', 'Renovar la imagen de verificación', 'Escribe los caracteres de la imagen.', 'Añadir a la caja de luz', 'Quitar de la caja de luz', 'Enviar una postal', 'Descargar', 'Descargar ZIP'],
         default => ['Image details', 'Image navigation', 'Score', 'Refresh verification image', 'Enter the characters shown in the image.', 'Add to lightbox', 'Remove from lightbox', 'Send an eCard', 'Download', 'Download ZIP'],
     };
