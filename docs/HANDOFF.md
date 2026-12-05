@@ -8,6 +8,8 @@ WebP gallery previews
 
 Deploy the generated gallery stylesheet, header, shared converter and thumbnail route together. The original upload format and all download links stay in place. The route makes a smaller WebP where GD supports it and keeps its derivatives in the existing protected application cache. The ACP cache action clears them. The original thumbnail is still available for each card. [Verification](PROJECT-STATUS.md#webp-gallery-previews)
 
+Code revision `9d26228` was verified in the existing demo with the normal gallery navigation and header search. Browser evidence is in [the live run](../.local/evidence/webp-live-browser.log) and [the 320-pixel check](../.local/evidence/webp-mobile.log). Separate HTTP runs verified the upload flows and image rights on PHP 8.4.28, 8.5.13 and 8.6.0. The packaging rehearsal verified the original-archive integration, change activation and rollback. Large-catalogue load tests and release hosting remain open.
+
 Repair missing thumbnails
 
 The default writer uses the same effective settings as gallery upload and requires a fresh scan if those settings changed. The custom action takes per-run settings without saving them to gallery configuration. The category write lock, source proof and thumbnail association checks still guard publishing. [Verification](PROJECT-STATUS.md#repair-missing-thumbnails)

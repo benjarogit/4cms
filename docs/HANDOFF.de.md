@@ -8,6 +8,8 @@ WebP-Vorschauen in der Galerie
 
 Spiele das Galeriestylesheet, den Header, die gemeinsame Verarbeitung und die Vorschauroute zusammen ein. Uploadformat und Downloadlinks der Originale bleiben gleich. Die Route verwendet kleinere WebP-Ableitungen, sofern GD sie erzeugen kann. Die Dateien liegen im vorhandenen geschützten Anwendungscache und lassen sich mit der ACP-Cache-Aktion entfernen. Jede Karte behält die bisherige Vorschau als Rückfall. [Prüfung](PROJECT-STATUS.de.md#webp-vorschauen-in-der-galerie)
 
+Code-Revision `9d26228` wurde in der bestehenden Demo über die normale Galerienavigation und die Kopfsuche geprüft. Die Nachweise stehen im [Live-Durchlauf](../.local/evidence/webp-live-browser.log) und im [Test bei 320 Pixeln](../.local/evidence/webp-mobile.log). Separate HTTP-Tests prüften Uploads und Bildrechte unter PHP 8.4.28, 8.5.13 und 8.6.0. Die Paketprobe prüfte Integration aus dem Originalarchiv, Einspielen und Rücknahme. Lasttests mit großen Galerien und das spätere Release-Hosting stehen noch aus.
+
 Filter an Suchtreffern entfernen
 
 Das Formular der aktiven Filter sendet einen geschützten POST mit der Referenz der angezeigten Suche. Der Server entfernt das gewählte Kriterium aus gespeicherter Abfrage und Formularwerten, erzeugt eine neue Referenz und führt zur Überschrift auf Seite eins. Beim letzten Kriterium öffnet sich das Suchfeld. Die anschließende Verfeinerung übernimmt die Seitengröße der aktuellen Treffer. Veraltete Aktionen führen zum Suchformular. Erweitertes Formular und Profilbereich bleiben verfügbar. Nachweise unter `.local/evidence/search-remove-filters-*`. [Prüfung](PROJECT-STATUS.de.md)
