@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Unteralbum nach der Galerieanmeldung wieder fokussieren
+
+Die Anmeldung von einem Album-Rücksprung aus öffnet dieselbe Unteralbum-Karte, sofern das Konto sie sehen darf. Das Formular behält das Ziel bei einer Korrektur der Anmeldedaten. Die Galerie prüft die Berechtigung nach der Anmeldung erneut. Den gemeinsamen Kontohelfer der Galerie aktualisieren. Die Datenbank benötigt keine Änderung.
+
+### Ranglisten-Ursprung im gesamten E-Card-Ablauf prüfen
+
+Der Integrationstest prüft jetzt Kennzahl, Kategorie und Ausgangsbild von der Rangliste über das E-Card-Formular zurück zum Bild. Korrekturen, Vorschau, erneuter Versandversuch und Versandbestätigung werden mit diesem Ursprung geprüft. Der Test prüft die Adresse, die die Galerie bereits erzeugt. Die Testkorrektur erfordert keine Aktualisierung von Produktionsdateien oder Daten. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Zum bisherigen Zweig im Oberalbum zurückkehren
 
 Der Navigationspfad öffnet die passende Unteralbum-Karte im gewählten Oberalbum, auch über mehrere Ebenen hinweg. Der Tastaturfokus landet auf der Karte. Ist der Zweig verschoben oder gesperrt, zeigt das Oberalbum am Sprungziel einen allgemeinen Hinweis. Das übrige Album bleibt direkt erreichbar. Die Kategorieroute, die gemeinsame Kategorieausgabe, den Galeriekontext, das Kategorietemplate, den Galeriekopf und das Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

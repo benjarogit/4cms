@@ -4,7 +4,7 @@
 
 Rückweg aus verschachtelten Galeriealben
 
-Jedes Oberalbum im Navigationspfad erhält den direkten Zweig zum derzeit geöffneten Album. Die Kategorieroute prüft die aktuelle Elternbeziehung und die Leseberechtigung. Der sichtbare Zweig erhält das native Fokusziel. Im anderen Fall zeigt die Albumseite einen allgemeinen Hinweis. Albumnamen bleiben sowohl für HTML als auch bei der Template-Verarbeitung maskiert. Aufrufe mit Rücksprungziel umgehen den Seitencache. Normale Albumseiten verwenden eine neue Cache-Version. Der Login-Rückweg baut sein Ziel derzeit ohne Unteralbum-Sprungziel neu auf und bleibt gesondert zu prüfen. Nachweise unter `.local/evidence/subalbum-return-*`.
+Jedes Oberalbum im Navigationspfad erhält den direkten Zweig zum derzeit geöffneten Album. Die Kategorieroute prüft die aktuelle Elternbeziehung und die Leseberechtigung. Der sichtbare Zweig erhält das native Fokusziel. Im anderen Fall zeigt die Albumseite einen allgemeinen Hinweis. Albumnamen bleiben sowohl für HTML als auch bei der Template-Verarbeitung maskiert. Aufrufe mit Rücksprungziel umgehen den Seitencache. Normale Albumseiten verwenden eine neue Cache-Version. Die Galerieanmeldung erhält ein gültiges Unteralbum-Ziel auch bei einem erneuten Versuch und setzt beim Rücksprung das fest vorgegebene Sprungziel. Die Albumroute entscheidet nach der Anmeldung über den Zugriff. Nachweise unter `.local/evidence/subalbum-return-*` und `.local/evidence/postcard-ranking-login-*`.
 
 Geöffnete Zweige im ACP-Kategoriebaum
 

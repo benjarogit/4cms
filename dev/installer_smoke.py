@@ -813,6 +813,10 @@ def check_public_account(request, password):
         ("details.php?image_id=1&action=postcomment&mode=search&from_search_page=2",
          "details.php?image_id=1&mode=search&from_search_page=2"),
         ("details.php?image_id=1&from_spotlight=1", "details.php?image_id=1&from_spotlight=1"),
+        ("categories.php?cat_id=41901&return_album=41902#unused",
+         "categories.php?cat_id=41901&return_album=41902#fourcms-subalbum-return"),
+        ("categories.php?cat_id=41901&return_album[]=41902#unused", "categories.php?cat_id=41901"),
+        ("categories.php?cat_id=0&return_album=41902#unused", "categories.php?cat_id=0"),
         ("search.php?show_result=1&search_keywords=fixture-private-words&from_search_ref=abcdefghijklmnopqrstuvwx",
          "search.php?show_result=1&from_search_ref=abcdefghijklmnopqrstuvwx"),
     ):
@@ -866,6 +870,39 @@ def check_public_account(request, password):
             and 'value="Registration draft"' in rejected and 'value="draft@example.invalid"' in rejected
             and "fixture-registration-password" not in rejected,
             "A registration error did not retain the non-password form values.")
+
+
+def check_public_album_sign_in(request, password, query):
+    jar = "/tmp/public-gallery-album-sign-in.cookies"
+    album_url = "/categories.php?cat_id=41901&return_album=41902"
+    album_target = album_url + "#fourcms-subalbum-return"
+    query("INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,auth_viewcat) VALUES "
+          "(41901,0,'Sign-in parent album','',0),(41902,41901,'Sign-in child album','',9);")
+    try:
+        status, album, _ = request(album_url, jar=jar)
+        link = re.search(r'class="fourcms-nav-login" href="([^"]+)"', album)
+        require(status == 200 and link and "Sign-in child album" not in album
+                and "This subalbum is no longer available here." in album,
+                "The guest saw an inaccessible branch or could not open sign-in.")
+        entry = urlsplit(urljoin("/", html.unescape(link[1])))
+        require(entry.path == "/login.php" and parse_qs(entry.query).get("url") == [album_target[1:]],
+                "The album header lost the branch on the way to sign-in.")
+        _, sign_in, _ = request(entry.path + "?" + entry.query, jar=jar)
+        require(FormValue("url", sign_in).value == album_target[1:],
+                "The sign-in form lost the branch.")
+        status, _, location = request("/login.php", {
+            "user_name": "fixtureadmin", "user_password": password,
+            "__csrf": FormValue("__csrf", sign_in).value, "url": FormValue("url", sign_in).value,
+        }, jar=jar, header="location")
+        target = urlsplit(location)
+        require(status in (302, 303) and target.path == "/categories.php" and target.fragment == "fourcms-subalbum-return"
+                and parse_qs(target.query).get("return_album") == ["41902"],
+                "Successful sign-in lost the trusted branch fragment.")
+        _, returned, _ = request(target.path + "?" + target.query, jar=jar)
+        require('id="fourcms-subalbum-return" tabindex="-1" aria-label="Sign-in child album"' in returned,
+                "The return branch did not reflect the signed-in user's access.")
+    finally:
+        query("DELETE FROM fixture_categories WHERE cat_id IN (41901,41902);")
 
 
 def check_profile_media_search(request, query):
@@ -1818,9 +1855,15 @@ def check_public_postcard(request, query, web, site):
         ranked_detail = destination(ranking, "details", 1838)
         status, detail, _ = request(ranked_detail, jar=jar)
         ranked_route = destination(detail, "postcards", 1838)
-        require(status == 200 and parse_qs(urlsplit(ranked_route).query)
-                == {"image_id": ["1838"], "from_rank": ["downloads"], "from_rank_category": ["1838"]},
-                "The detail did not identify its ranking in the E-Card action.")
+        expected_ranking_context = {
+            "image_id": ["1838"],
+            "from_rank": ["downloads"],
+            "from_rank_category": ["1838"],
+            "from_rank_image": ["1838"],
+        }
+        require(status == 200 and parse_qs(urlsplit(ranked_detail).query) == expected_ranking_context
+                and parse_qs(urlsplit(ranked_route).query) == expected_ranking_context,
+                "The ranking link or E-Card action lost the category, metric or originating image.")
 
         album_detail = "/details.php?image_id=1839&page=2&from_album_size=1"
         status, detail, _ = request(album_detail, jar=jar)
@@ -9035,6 +9078,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         check_public_account(request, admin_password)
+        check_public_album_sign_in(request, admin_password, query)
         check_profile_media_search(request, query)
         check_gallery_media_labels(request, query, site)
         check_gallery_embedded_metadata(request, query, site, web)

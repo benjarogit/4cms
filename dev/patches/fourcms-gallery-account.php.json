@@ -1,9 +1,10 @@
 {
   "path": "includes/fourcms-gallery-account.php",
-  "after": "69dacb768e124953fa9ef83616bdba18b77f3abacc1b0d44486a826c94090093",
+  "after": "c3f9c81652789c07af04aaa2a62df7e2aa53355a19ac45e0fce816a86fa52909",
   "source": "fourcms-gallery-account.php",
   "createIfMissing": true,
   "replaceInputs": [
-    "61935be596e51f4a49c30e976295ca5c8f2d3ea9d2fe17424da396263d3c479b"
+    "61935be596e51f4a49c30e976295ca5c8f2d3ea9d2fe17424da396263d3c479b",
+    "69dacb768e124953fa9ef83616bdba18b77f3abacc1b0d44486a826c94090093"
   ]
 }

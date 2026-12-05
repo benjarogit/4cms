@@ -154,7 +154,7 @@ Das Galeriemenü bietet angemeldeten Besuchern einen sichtbaren Einstieg. Die Ko
 
 **Galerieanmeldung · Rückkehr zur aktuellen Ansicht**
 
-Der sichtbare Anmeldelink im PortWatch Lab nennt das Lab als Rücksprungziel. Die geöffnete Subnautica-Detailseite bei AnkerGames war bereits angemeldet und zeigte die Aktionen direkt am Eintrag. 4cms übergibt die aktuelle Galerieansicht über den Kopfbereich und behält sie im Anmeldeformular bei. Ist eine Suche inzwischen abgelaufen, erklärt die Galerie den Zustand. Die Rücksprünge nach der Anmeldung auf den Referenzseiten sind offen. [PortWatch Lab](https://portwatch-vi.xyz/lab/) · [AnkerGames-Detail](https://ankergames.net/game/subnautica)
+Der sichtbare Anmeldelink im PortWatch Lab nennt das Lab als Rücksprungziel. Die geöffnete Subnautica-Detailseite bei AnkerGames war bereits angemeldet und zeigte die Aktionen direkt am Eintrag. 4cms übergibt die aktuelle Galerieansicht über den Kopfbereich und behält sie im Anmeldeformular bei. Ist eine Suche inzwischen abgelaufen, erklärt die Galerie den Zustand. Ein Album-Rücksprung fokussiert die Unteralbum-Karte, wenn das angemeldete Konto sie sehen darf. Die Rücksprünge nach der Anmeldung auf den Referenzseiten sind offen. [PortWatch Lab](https://portwatch-vi.xyz/lab/) · [AnkerGames-Detail](https://ankergames.net/game/subnautica)
 
 **Galerie-Feeds**
 

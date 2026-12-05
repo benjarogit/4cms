@@ -4,7 +4,7 @@
 
 Return from nested gallery albums
 
-Each breadcrumb ancestor carries the immediate child leading to the album currently open. The category route checks the current parent relationship and view permission. The visible branch receives the native focus target or the category page displays a generic fallback. Names remain escaped for both HTML and the template pass. Contextual responses bypass the page cache and the regular album cache uses a new version. Audit login continuity separately because the login return currently rebuilds the destination without the subalbum target. Evidence under `.local/evidence/subalbum-return-*`.
+Each breadcrumb ancestor carries the immediate child leading to the album currently open. The category route checks the current parent relationship and view permission. The visible branch receives the native focus target or the category page displays a generic fallback. Names remain escaped for both HTML and the template pass. Contextual responses bypass the page cache and the regular album cache uses a new version. The gallery login carries a valid subalbum target through the form, including a retry, and reconstructs its fixed fragment on return. The album route decides access after login. Evidence under `.local/evidence/subalbum-return-*` and `.local/evidence/postcard-ranking-login-*`.
 
 ACP category branch state
 

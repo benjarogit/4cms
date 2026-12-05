@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the subalbum focus after gallery sign-in
+
+Signing in from an album return now opens the same subalbum card if the account can see it. The form keeps the destination when credentials need correcting, and the gallery rechecks access after sign-in. Update the shared gallery account helper. This update requires no database changes.
+
+### Verify the ranking origin throughout the eCard flow
+
+The integration test now checks the metric, category and original image from the ranking through the eCard form and back to the image. Corrections, preview, delivery retry and confirmation are exercised with that origin. The test verifies the route already produced by the gallery. No production files or data need updating for this test correction. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the branch you came from
 
 An album breadcrumb now opens the matching subalbum card in the chosen ancestor, including several levels up. Keyboard focus lands on the card. If the branch has moved or is unavailable, the parent shows a generic message at the return point. This keeps the surrounding album available for browsing. Update the category route, shared category renderer, gallery context, category template, gallery header and stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

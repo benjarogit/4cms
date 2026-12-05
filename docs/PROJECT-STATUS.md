@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Subalbum sign-in return and eCard ranking origin · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify a failed sign-in followed by successful authentication, current access and focus on the subalbum card without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify accepted and invalid album targets, then the gallery and eCard flows with caching enabled. The eCard test covers the original ranked image through validation, preview, modification, mail retry and the receipt. Evidence under `.local/evidence/postcard-ranking-*`.
+
 - Nested album return · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify native keyboard focus, both ancestors, a literal template token in the accessible name and generic feedback for a restricted branch. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify direct-branch matching, invalid requests and normal album visits alongside the gallery suite. Evidence under `.local/evidence/subalbum-return-*`.
 
 - ACP category branch state · Chromium and Firefox verify bulk controls, reload, tab isolation, filter restoration, direct route overrides, invalid browser state and the focused return from the editor at 320 pixels in dark German and 1200 pixels in light English. They also verify the native links and return without scripts at 360 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify native and validated outline parameters alongside category creation, guarded moves and permission-aware gallery breadcrumbs. Evidence under `.local/evidence/category-branch-state-*`.
