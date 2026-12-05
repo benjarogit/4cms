@@ -344,10 +344,17 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
     };
     $resetProfile = $author > 0 && $hasFilters && fourcmsPublicSearchProfileName($author) !== ''
         ? $escape($site_sess->url(ROOT_PATH . 'search.php?show_result=1&profile_author=' . $author, '&')) : '';
+    $tag = $values['tag'] ?? null;
+    $keepTag = match ($config['language_dir']) {
+        'deutsch' => 'Tag beibehalten · „%s“',
+        'spanish' => 'Mantener etiqueta · «%s»',
+        default => 'Keep tag · “%s”',
+    };
 
     $form = [
         'search_keywords' => $escape($values['keywords']),
-        'fourcms_gallery_search_tag_token' => isset($values['tag']) ? bin2hex($values['tag']) : '',
+        'fourcms_gallery_search_tag_token' => $tag === null ? '' : bin2hex($tag),
+        'fourcms_gallery_search_keep_tag' => $tag === null ? '' : fourcmsPublicSearchEscape(sprintf($keepTag, $tag)),
         'search_user' => $escape($values['user']),
         'fourcms_gallery_search_profile_active' => $values['profile_author'] !== null,
         'fourcms_gallery_search_profile_author' => (string) $values['profile_author'],

@@ -1,13 +1,18 @@
 <form class="fourcms-search-form" method="post" action="{url_search}#fourcms-search-options">
   <input type="hidden" name="show_result" value="1">
-  {if fourcms_gallery_search_tag_token}
-  <input type="hidden" name="search_tag" value="{fourcms_gallery_search_tag_token}">
-  {endif fourcms_gallery_search_tag_token}
   {if fourcms_gallery_search_profile_active}
   <input type="hidden" name="profile_author" value="{fourcms_gallery_search_profile_author}">
   {endif fourcms_gallery_search_profile_active}
 
   <div class="fourcms-search-fields">
+    {if fourcms_gallery_search_tag_token}
+    <div class="fourcms-search-choices fourcms-search-tag">
+      <label>
+        <input type="checkbox" name="search_tag" value="{fourcms_gallery_search_tag_token}" checked>
+        <span>{fourcms_gallery_search_keep_tag}</span>
+      </label>
+    </div>
+    {endif fourcms_gallery_search_tag_token}
     <div class="fourcms-search-field">
       <label for="fourcms-search-keywords">{fourcms_gallery_search_keyword_label}</label>
       <input id="fourcms-search-keywords" type="search" name="search_keywords" value="{search_keywords}"

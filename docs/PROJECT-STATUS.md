@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery exact-tag refinement · Chromium at 1200 pixels in light mode and Firefox at 320 pixels in dark mode verify keeping and clearing the tag with the keyboard, retention of the selected album and focus at the results. Both run without scripts and check a long tag on an empty result. PHP 8.4.28, 8.5.13 and 8.6.0 independently check matching, permissions, pagination, return from detail and clearing the tag while keeping an album. Evidence under `.local/evidence/search-tag-refinement-*`.
+
 - Shared ACP moderation filters · Chromium at 1200 pixels in dark mode and Firefox at 320 pixels in light mode check keyboard removal, preserved criteria, invalid-date correction and queue pagination focus without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently check published images, comments and pending uploads. Evidence under `.local/evidence/acp-moderation-filters-*`.
 
 - Unavailable gallery footer · The moderation fixture surfaced a PHP fatal when the unavailable detail included the upstream footer. PHP 8.4.28, 8.5.13 and 8.6.0 verify private 404 responses on GET and HEAD, complete GET markup and no unexpected PHP diagnostics. Evidence under `.local/evidence/acp-moderation-filters-gallery-*`.

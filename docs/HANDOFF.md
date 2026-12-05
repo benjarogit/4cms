@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Exact tag in the gallery refinement form
+
+The existing form POST sends the validated exact-tag token only while its native checkbox is checked. An unchecked checkbox omits the token, which the current search controller already handles when rebuilding the search from the other submitted criteria. The server escapes the full label, including braces used by the template engine. The label is visually limited to two lines for long tags. The search summary and accessible checkbox name retain the full name. Evidence under `.local/evidence/search-tag-refinement-*`.
+
 Unavailable detail response and session completion
 
 The unavailable view renders inside a function. Its footer include now receives the request-scoped database, timing and compression variables used by the upstream footer. That include closes the connection and finishes the current session on the existing private 404 path. The installer check requests restricted media with GET and HEAD and verifies the private 404 headers, complete GET markup and absence of unexpected PHP diagnostics.

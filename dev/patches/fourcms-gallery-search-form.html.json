@@ -1,6 +1,6 @@
 {
   "path": "templates/default_960px/search_form.html",
-  "after": "a73c333d792d69c01e876ad7835f5ab0441243f5826ec93372fc03e5c7e2639b",
+  "after": "772f8a0a6f55f67f59c8c19c6974dfd39f50dee316a49c4bfcabf77c3fba09d2",
   "source": "fourcms-gallery-search-form.html",
   "replaceInputs": [
     "5c55f16a43adbe7fe291ff4891b58e98c0231cc6e5638a5a0a937521ce1bb091",
@@ -8,7 +8,8 @@
     "3a0136a2ec84f35489ba01a95ef8398bd9ef486edd0cc749483f0f1b667fbd8f",
     "732eb92f1f69acf80af18bfc1ef6588d9c14b80d88e581d71977ed9e4749640c",
     "5e39cdd11e8023685df0f8346b16bd6ae95850d73a4339e364a60f0d74e5f7c6",
-    "632abcca29359f637cbcb0c31fe54c830f0f2ed274efca6ef43f58eb49e6ba8f"
+    "632abcca29359f637cbcb0c31fe54c830f0f2ed274efca6ef43f58eb49e6ba8f",
+    "a73c333d792d69c01e876ad7835f5ab0441243f5826ec93372fc03e5c7e2639b"
   ],
   "createIfMissing": true
 }

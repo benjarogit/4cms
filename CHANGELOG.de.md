@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Einen exakten Tag beim Verfeinern der Galeriesuche abwählen
+
+Ein von einer Mediendetailseite geöffneter exakter Tag erscheint im Suchformular als aktiviertes Kästchen. Wer es abwählt und das Formular absendet, behält die übrigen Kriterien wie Album oder Suchbegriffe. Die Option bleibt auch ohne Treffer erreichbar. Lange Tag-Namen brechen in der Suchübersicht um und erscheinen am Kästchen in einer kompakten Vorschau. Suchhelfer und Formular zusammen mit dem Galeriekopf und dem gebauten Stylesheet aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Nicht verfügbare Galeriedetails über den regulären Footer abschließen
 
 Bei einem nicht verfügbaren oder inzwischen ausgeblendeten Bild schließt die Galerie die Antwort und die Sitzungsverarbeitung regulär ab. Die Seite liefert weiterhin eine private 404-Antwort und bietet den passenden Rückweg. Den Patch für den Galeriekontext aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

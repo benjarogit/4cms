@@ -730,14 +730,31 @@ def check_public_tag_search(request, query):
             require(status == 200 and tagged_images(matches) == {1811} and f'Tag “{value}”' in html.unescape(matches),
                     f"Tag search produced a non-exact or inaccessible match for {value}.")
         form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', matches, re.S)
-        require(form and FormValue("search_tag", form[0]).value == "Tidal flats".encode().hex(),
-                "The refinement form lost the selected tag.")
+        require(form and FormValue("search_tag", form[0]).value == "Tidal flats".encode().hex()
+                and re.search(r'<input type="checkbox" name="search_tag"[^>]+ checked>', form[0]),
+                "The refinement form did not expose the selected tag as an active checkbox.")
         status, refined, _ = request("/search.php", {
             "search_tag": FormValue("search_tag", form[0]).value, "cat_id": "1811", "show_result": "1",
             "__csrf": FormValue("__csrf", form[0]).value,
         }, jar=jar)
         require(status == 200 and tagged_images(refined) == {1811} and 'Tag “Tidal flats”' in refined
                 and 'rel="next"' not in refined, "Refining the search cleared the selected tag.")
+        status, broadened, _ = request("/search.php", {
+            "cat_id": "1811", "show_result": "1", "search_keywords": "",
+            "__csrf": FormValue("__csrf", refined).value,
+        }, jar=jar)
+        require(status == 200 and 'name="search_tag"' not in broadened
+                and 'Coastal studies' in broadened,
+                "Clearing the checkbox did not remove only the tag constraint.")
+        broadened_ids = tagged_images(broadened)
+        next_page = re.search(r'href="([^"]+)" rel="next"', broadened)
+        if next_page:
+            status, more, _ = request("/" + html.unescape(next_page[1]).removeprefix("./"), jar=jar)
+            require(status == 200 and 'name="search_tag"' not in more
+                    and 'Coastal studies' in more,
+                    "Paging the broadened results changed their criteria.")
+            broadened_ids |= tagged_images(more)
+        require(broadened_ids == {1811, 1813}, "Clearing the tag did not reveal the other image in the album.")
         status, invalid, _ = request("/search.php?show_result=1&search_tag%5B%5D=bad", jar=jar)
         require(status == 200 and not tagged_images(invalid),
                 "A malformed tag request returned unrelated results.")

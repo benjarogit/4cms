@@ -282,6 +282,23 @@ label.fourcms-search-field > span {
     font-weight: 500;
 }
 
+.fourcms-search-tag {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+    margin-block-start: 0;
+}
+
+.fourcms-search-tag > label {
+    min-width: 0;
+}
+
+.fourcms-search-tag span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
 .fourcms-search-new {
     align-self: end;
 }

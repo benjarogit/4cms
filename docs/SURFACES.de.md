@@ -412,6 +412,8 @@ AnkerGames verlinkt von den Startseitenrubriken zu vollständigen Listen. Im öf
 
 Nach einer Änderung der Seitengröße erhält die Ergebnissteuerung den Fokus. Die Adresse beschreibt dieselbe Suche mit der gewählten Größe. Zwei offene Tabs mit derselben Suche behalten beim Neuladen ihre jeweilige Größe. Ein direkt vergleichbarer Rückweg nach einer Größenänderung in den Referenzkatalogen steht zur Prüfung aus.
 
+**Galeriesuche · den exakten Tag-Filter ändern.** In der geöffneten Subnautica-Detailseite von AnkerGames stehen Schnellfilter für Bewertungen mit erkennbarem Auswahlzustand bei den zugehörigen Ergebnissen. PortWatch zeigt beschriftete Filter direkt vor der Rangliste. In 4cms erhält der vorhandene exakte Tag-Filter ein aktiviertes Kästchen im Suchformular. Die reguläre Suchaktion übernimmt die geänderten Kriterien. Die eingeklappte Übersicht zeigt weiterhin den aktuellen Tag. Die genaue Kombination von Tags mit weiteren Kriterien und der Leerzustand bleiben in den Referenzen ungeprüft. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica#reviews-section) · [PortWatch-Rangliste](https://portwatch-vi.xyz/#race)
+
 **Startseitenrubriken, Alben und Ranglisten**
 
 AnkerGames und der öffentliche WoltLab Plugin-Store führen von Startseitenrubriken zu vollständigen Listen. WoltLab hält Auswahl und Kategorien beim Katalog. 4cms benennt beide Listenlinks auch auf schmalen Ansichten. Die Rangliste macht das aktuelle Album und die Rückkehr zur Gesamtauswahl direkt sichtbar. Die kurze Statuszeile knüpft an PortWatch an.

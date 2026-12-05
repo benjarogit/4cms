@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Remove an exact tag while refining the gallery search
+
+An exact tag opened from a media detail appears as a checked option in the refinement form. Clear it and submit to keep the other chosen criteria, such as the album or search terms. The option remains available on an empty result. Long tag names wrap in the search summary and the form label shows a compact preview. Update the search helper and form together with the gallery header and built stylesheet. [Verification](docs/PROJECT-STATUS.md)
+
 ### Finish unavailable gallery details through the standard footer
 
 An unavailable or newly hidden image completes the standard gallery response and session handling. The page continues to return a private 404 and offers the appropriate route back. Update the gallery context patch. [Verification](docs/PROJECT-STATUS.md)

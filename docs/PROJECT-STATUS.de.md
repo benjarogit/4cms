@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Galeriesuche mit exaktem Tag verfeinern · Chromium bei 1200 Pixeln im Hellmodus und Firefox bei 320 Pixeln im Dunkelmodus prüfen per Tastatur, ob sich der Tag beibehalten und abwählen lässt, das gewählte Album erhalten bleibt und die Ergebnisse den Fokus erhalten. Beide laufen ohne JavaScript und prüfen einen langen Tag bei null Treffern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen exakte Treffer, Berechtigungen, Blättern, den Rückweg aus den Details und das Abwählen des Tags bei beibehaltenem Album. Nachweise unter `.local/evidence/search-tag-refinement-*`.
+
 - Gemeinsame ACP-Moderationsfilter · Chromium bei 1200 Pixeln im Dunkelmodus und Firefox bei 320 Pixeln im Hellmodus prüfen ohne JavaScript das Entfernen per Tastatur, verbleibende Kriterien, die Korrektur eines ungültigen Datums und den Fokus beim Blättern in der Warteschlange. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen veröffentlichte Bilder, Kommentare und offene Uploads unabhängig voneinander. Nachweise unter `.local/evidence/acp-moderation-filters-*`.
 
 - Galeriefuß bei nicht verfügbaren Bildern · Bei der Moderationsprüfung trat ein fataler PHP-Fehler auf, als die Ansicht den Originalfooter einband. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen private 404-Antworten bei GET und HEAD, vollständiges HTML bei GET und das PHP-Protokoll auf unerwartete Meldungen. Nachweise unter `.local/evidence/acp-moderation-filters-gallery-*`.

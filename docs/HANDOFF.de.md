@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Exakter Tag im Suchformular der Galerie
+
+Das bestehende Formular sendet das geprüfte Token für den exakten Tag nur, solange das Kästchen aktiviert ist. Bei abgewähltem Kästchen fehlt das Token. Der vorhandene Suchcontroller baut die Suche dann aus den übrigen übermittelten Kriterien auf. Der Server maskiert die vollständige Beschriftung einschließlich der geschweiften Klammern, die das Vorlagensystem verwendet. Bei langen Tags ist die sichtbare Beschriftung auf zwei Zeilen begrenzt. Suchübersicht und zugänglicher Name des Kästchens enthalten den vollständigen Namen. Nachweise unter `.local/evidence/search-tag-refinement-*`.
+
 Antwort und Sitzungsverarbeitung bei nicht verfügbaren Galeriedetails abschließen
 
 Die Ansicht für nicht verfügbare Bilder wird innerhalb einer Funktion gerendert. Der eingebundene Originalfooter erhält jetzt die Datenbank-, Zeitmessungs- und Kompressionsvariablen der Anfrage. Er schließt die Verbindung und beendet die aktuelle Sitzungsverarbeitung auf dem bestehenden privaten 404-Pfad. Die Installer-Prüfung ruft ein gesperrtes Medium per GET und HEAD auf. Sie prüft die privaten 404-Header, das vollständige HTML der GET-Antwort und das PHP-Protokoll auf unerwartete Meldungen.
