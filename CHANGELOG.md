@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Correct comment fields directly on the media page
+
+The comment form groups rejected fields above the draft and links each message to its input. The fields also show their own associated messages. A verification-code error keeps the standard challenge instructions. Text already entered stays in the form, including literal braces. A failed save still shows its general message at the form. Update the detail controller, comment template, gallery context, upload helper, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep RSS feeds scoped to the requested content
 
 An invalid or unavailable album or image ID produces a valid empty RSS feed. An album subscription cannot silently switch to the full gallery, and malformed image IDs cannot select another discussion. The full gallery feed remains available without an album ID or with the explicit value `0`. The update applies to the RSS controller and needs no database change. [Validation](docs/PROJECT-STATUS.md)

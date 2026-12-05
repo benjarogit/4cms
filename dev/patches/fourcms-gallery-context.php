@@ -1163,6 +1163,55 @@ function fourcmsGalleryCovers(array $roots, array $children): array
     return $covers;
 }
 
+function fourcmsGalleryFormEscape(string $text): string
+{
+    return strtr(htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), ['{' => '&#123;', '}' => '&#125;']);
+}
+
+function fourcmsGalleryFieldFeedback(string $id, string $message, string $help = ''): array
+{
+    $descriptions = $help;
+    $attributes = $feedback = '';
+    if ($message !== '') {
+        $errorId = $id . '-error';
+        $descriptions = trim($descriptions . ' ' . $errorId);
+        $attributes = ' aria-invalid="true"';
+        $feedback = '<small class="fourcms-account-field-error" id="' . fourcmsGalleryFormEscape($errorId) . '">'
+            . fourcmsGalleryFormEscape($message) . '</small>';
+    }
+    if ($descriptions !== '') {
+        $attributes .= ' aria-describedby="' . fourcmsGalleryFormEscape($descriptions) . '"';
+    }
+    return [$attributes, $feedback];
+}
+
+function fourcmsGalleryCommentFormFeedback(array $errors): array
+{
+    $fields = [
+        'user_name' => 'fourcms-gallery-comment-name',
+        'comment_headline' => 'fourcms-gallery-comment-headline',
+        'comment_text' => 'fourcms-gallery-comment-text',
+        'captcha' => 'captcha_input',
+    ];
+    $vars = [];
+    foreach ($fields as $field => $id) {
+        [$attributes, $message] = fourcmsGalleryFieldFeedback(
+            $id, $errors[$field] ?? '', $field === 'captcha' ? 'fourcms-gallery-captcha-help' : '',
+        );
+        $vars['fourcms_comment_attributes_' . $field] = $attributes;
+        $vars['fourcms_comment_error_' . $field] = $message;
+    }
+
+    $items = '';
+    foreach (array_intersect_key($errors, $fields) as $field => $error) {
+        $items .= '<li><a href="#' . $fields[$field] . '">' . fourcmsGalleryFormEscape($error) . '</a></li>';
+    }
+    $general = array_diff_key($errors, $fields);
+    $vars['fourcms_comment_feedback'] = implode('<br>', array_map('fourcmsGalleryFormEscape', $general));
+    $vars['fourcms_comment_feedback_links'] = $items === '' ? '' : '<ul>' . $items . '</ul>';
+    return $vars;
+}
+
 function fourcmsGalleryDiscussion(int $count, bool $canPost): array
 {
     global $lang;

@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "3b85a60d6f1d596f842a5ef8b79fb9188ec5d6938153b61aeead1011674b6666",
+  "after": "75ca18e5fa529c643a9e406396cf45f7774fe46f7f704436220e7b39c4618bfa",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -36,7 +36,22 @@
       {
         "offset": 25183,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 24533,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 24378,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 24151,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 23520,
@@ -71,32 +86,52 @@
       {
         "offset": 13363,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 13199,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 13070,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 12941,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 12807,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 12408,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 11799,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 11734,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 11650,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 11569,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 11388,
@@ -258,7 +293,22 @@
       {
         "offset": 25306,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 24656,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 24501,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 24274,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 23643,
@@ -303,32 +353,52 @@
       {
         "offset": 13363,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 13199,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 13070,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 12941,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 12807,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 12408,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 11799,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 11734,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 11650,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 11569,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 11388,
@@ -490,7 +560,22 @@
       {
         "offset": 25896,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 25246,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 25091,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 24864,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 24233,
@@ -535,32 +620,52 @@
       {
         "offset": 13953,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 13789,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 13660,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 13531,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 13397,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 12998,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 12389,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 12324,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 12240,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 12159,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 12087,
@@ -712,7 +817,22 @@
       {
         "offset": 26621,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 25971,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 25816,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 25589,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 24958,
@@ -757,32 +877,52 @@
       {
         "offset": 14678,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 14514,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14385,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14256,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14122,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 13723,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13114,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13049,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 12965,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 12884,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 12812,
@@ -894,7 +1034,22 @@
       {
         "offset": 26826,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 26176,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 26021,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 25794,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 25163,
@@ -939,32 +1094,52 @@
       {
         "offset": 14883,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 14719,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14590,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14461,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14327,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 13928,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13319,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13254,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13170,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13089,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13017,
@@ -1081,7 +1256,22 @@
       {
         "offset": 27682,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 27032,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 26877,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 26650,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26019,
@@ -1136,32 +1326,52 @@
       {
         "offset": 14883,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 14719,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14590,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14461,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14327,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 13928,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13319,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13254,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13170,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13089,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13017,
@@ -1278,7 +1488,22 @@
       {
         "offset": 27924,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 27274,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 27119,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 26892,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26261,
@@ -1333,32 +1558,52 @@
       {
         "offset": 15125,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 14961,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14832,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14703,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14569,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14170,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13561,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13496,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13412,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13331,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13259,
@@ -1475,7 +1720,22 @@
       {
         "offset": 28438,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 27788,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 27633,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27406,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26123,
@@ -1525,32 +1785,52 @@
       {
         "offset": 15125,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 14961,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14832,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14703,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14569,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14170,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13561,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13496,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13412,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13331,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13259,
@@ -1667,7 +1947,22 @@
       {
         "offset": 28556,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 27906,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 27751,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27524,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26241,
@@ -1717,32 +2012,52 @@
       {
         "offset": 15243,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15079,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14950,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14821,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14687,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14288,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13679,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13614,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13530,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13449,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13377,
@@ -1859,7 +2174,22 @@
       {
         "offset": 28585,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 27935,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 27780,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27553,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26270,
@@ -1909,32 +2239,52 @@
       {
         "offset": 15243,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15079,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14950,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14821,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14687,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14288,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13679,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13614,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13530,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13449,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13377,
@@ -2056,7 +2406,22 @@
       {
         "offset": 28585,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 27935,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 27780,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27553,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26270,
@@ -2106,32 +2471,52 @@
       {
         "offset": 15243,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15079,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 14950,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14821,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14687,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14288,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13679,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13614,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13530,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13449,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13377,
@@ -2273,7 +2658,22 @@
       {
         "offset": 28722,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 28072,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 27917,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27690,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26407,
@@ -2323,32 +2723,52 @@
       {
         "offset": 15352,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15188,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 15059,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14930,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14796,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14397,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13788,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13723,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13639,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13558,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13486,
@@ -2475,7 +2895,22 @@
       {
         "offset": 28807,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 28157,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 28002,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27775,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26492,
@@ -2525,32 +2960,52 @@
       {
         "offset": 15407,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15243,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 15114,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 14985,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14851,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14452,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13843,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13778,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13694,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13613,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13541,
@@ -2657,7 +3112,22 @@
       {
         "offset": 28896,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 28246,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 28091,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27864,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26581,
@@ -2707,32 +3177,52 @@
       {
         "offset": 15496,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15332,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 15203,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 15074,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14940,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14541,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13932,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13867,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13783,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13702,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13630,
@@ -2839,7 +3329,22 @@
       {
         "offset": 28919,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 28269,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 28114,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 27887,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26604,
@@ -2889,32 +3394,52 @@
       {
         "offset": 15519,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15355,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 15226,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 15097,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 14963,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14564,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 13955,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13890,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13806,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13725,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13653,
@@ -3021,7 +3546,22 @@
       {
         "offset": 29201,
         "length": 67,
-        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars('fourcms_comment_feedback', implode('<br>', array_map(\n        static fn (string $message): string => htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),\n        $commentFeedback\n      )));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+        "text": "    if ($fourcms_detail) {\n      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));\n    }\n    $comment_form = $site_template->parse_template(\"comment_form\");"
+      },
+      {
+        "offset": 28551,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 28396,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 28169,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
       },
       {
         "offset": 26886,
@@ -3061,32 +3601,52 @@
       {
         "offset": 15597,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['captcha_required'];"
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
       },
       {
         "offset": 15433,
         "length": 65,
-        "text": "$commentFeedback[] = $lang['comment_required'];"
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
       },
       {
         "offset": 15304,
         "length": 66,
-        "text": "$commentFeedback[] = $lang['headline_required'];"
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
       },
       {
         "offset": 15175,
         "length": 62,
-        "text": "$commentFeedback[] = $lang['name_required'];"
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
       },
       {
         "offset": 15041,
         "length": 64,
-        "text": "$commentFeedback[] = $lang['username_exists'];"
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
       },
       {
         "offset": 14642,
         "length": 57,
         "text": "$commentFeedback[] = $lang['spamming'];"
+      },
+      {
+        "offset": 14033,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 13968,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13884,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13803,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13731,
@@ -3181,6 +3741,26 @@
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
+        "offset": 30704,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 30027,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 29872,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 29645,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 26496,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
@@ -3194,6 +3774,51 @@
         "offset": 17896,
         "length": 114,
         "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 15544,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15398,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15287,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15176,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 15060,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14070,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 14005,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13921,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13840,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 12291,
@@ -3273,6 +3898,26 @@
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
       },
       {
+        "offset": 30752,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 30075,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 29920,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 29693,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 26544,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
@@ -3286,6 +3931,51 @@
         "offset": 18004,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 15565,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15419,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15308,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15197,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 15081,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14091,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 14026,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13942,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13861,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 12312,
@@ -3355,6 +4045,26 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 30752,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 30075,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 29920,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 29693,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 26544,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
@@ -3368,6 +4078,51 @@
         "offset": 18004,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 15565,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15419,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15308,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15197,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 15081,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14091,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 14026,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13942,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13861,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 12312,
@@ -3437,9 +4192,74 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 30908,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 30231,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 30076,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 29849,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 18004,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 15565,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 15419,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 15308,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15197,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 15081,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14091,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 14026,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 13942,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 13861,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 12312,
@@ -3509,9 +4329,74 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 31658,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 30981,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 30826,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 30599,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 18754,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 16315,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 16169,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 16058,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 15947,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 15831,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 14841,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 14776,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 14692,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 14611,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13062,
@@ -3566,9 +4451,74 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 31841,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 31164,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 31009,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 30782,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 18937,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 16498,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 16352,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 16241,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 16130,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 16014,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 15024,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 14959,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 14875,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 14794,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13245,
@@ -3618,9 +4568,74 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 32100,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 31423,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 31268,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 31041,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 19196,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 16757,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 16611,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 16500,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 16389,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 16273,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 15283,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 15218,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 15134,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 15053,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13504,
@@ -3665,9 +4680,74 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 32206,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 31529,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 31374,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 31147,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
         "offset": 19302,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 16863,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 16717,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 16606,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 16495,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 16379,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 15389,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 15324,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 15240,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 15159,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       },
       {
         "offset": 13610,
@@ -3697,6 +4777,71 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 32782,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 32105,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 31950,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 31723,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
+        "offset": 17413,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 17267,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 17156,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 17045,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 16929,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 15939,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 15874,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 15790,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 15709,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
+      },
+      {
         "offset": 14160,
         "length": 242,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
@@ -3709,6 +4854,71 @@
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
+        "offset": 32782,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 32105,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 31950,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 31723,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
+        "offset": 17413,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 17267,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 17156,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 17045,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 16929,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 15939,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 15874,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 15790,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 15709,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
+      },
+      {
         "offset": 14160,
         "length": 242,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
@@ -3719,6 +4929,138 @@
         "offset": 35452,
         "length": 215,
         "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
+        "offset": 32788,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 32111,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 31956,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 31729,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
+        "offset": 17419,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 17273,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 17162,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 17051,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 16935,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 15945,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 15880,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 15796,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 15715,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
+      }
+    ],
+    "3b85a60d6f1d596f842a5ef8b79fb9188ec5d6938153b61aeead1011674b6666": [
+      {
+        "offset": 32788,
+        "length": 239,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(array_map(\n        static fn (string $value): string => strtr($value, ['{' => '&#123;', '}' => '&#125;']),\n        compact('user_name', 'comment_headline', 'comment_text')\n      ));"
+      },
+      {
+        "offset": 32111,
+        "length": 50,
+        "text": "(is_string($HTTP_POST_VARS['comment_text'] ?? null) && $error)"
+      },
+      {
+        "offset": 31956,
+        "length": 54,
+        "text": "(is_string($HTTP_POST_VARS['comment_headline'] ?? null) && $error)"
+      },
+      {
+        "offset": 31729,
+        "length": 47,
+        "text": "(is_string($HTTP_POST_VARS['user_name'] ?? null) && $error)"
+      },
+      {
+        "offset": 17419,
+        "length": 47,
+        "text": "$commentFeedback['captcha'] = $lang['captcha_required'];"
+      },
+      {
+        "offset": 17273,
+        "length": 47,
+        "text": "$commentFeedback['comment_text'] = $lang['comment_required'];"
+      },
+      {
+        "offset": 17162,
+        "length": 48,
+        "text": "$commentFeedback['comment_headline'] = $lang['headline_required'];"
+      },
+      {
+        "offset": 17051,
+        "length": 44,
+        "text": "$commentFeedback['user_name'] = $lang['name_required'];"
+      },
+      {
+        "offset": 16935,
+        "length": 46,
+        "text": "$commentFeedback['user_name'] = $lang['username_exists'];"
+      },
+      {
+        "offset": 15945,
+        "length": 46,
+        "text": "$captcha = is_string($HTTP_POST_VARS['captcha'] ?? null)"
+      },
+      {
+        "offset": 15880,
+        "length": 58,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_text'] ?? null) ? $HTTP_POST_VARS['comment_text'] : ''))"
+      },
+      {
+        "offset": 15796,
+        "length": 62,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['comment_headline'] ?? null) ? $HTTP_POST_VARS['comment_headline'] : ''))"
+      },
+      {
+        "offset": 15715,
+        "length": 55,
+        "text": "un_htmlspecialchars(trim(is_string($HTTP_POST_VARS['user_name'] ?? null) ? $HTTP_POST_VARS['user_name'] : ''))"
       }
     ]
   }

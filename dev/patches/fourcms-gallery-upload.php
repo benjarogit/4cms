@@ -219,23 +219,6 @@ function fourcmsGalleryUploadFields(array $definitions, bool $includePending = t
         static fn(string $name): bool => (bool)preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $name), ARRAY_FILTER_USE_KEY);
 }
 
-function fourcmsGalleryFieldFeedback(string $id, string $message, string $help = ''): array
-{
-    $descriptions = $help;
-    $attributes = $feedback = '';
-    if ($message !== '') {
-        $errorId = $id . '-error';
-        $descriptions = trim($descriptions . ' ' . $errorId);
-        $attributes = ' aria-invalid="true"';
-        $feedback = '<small class="fourcms-account-field-error" id="' . fourcmsGalleryUploadEscapeView($errorId) . '">'
-            . fourcmsGalleryUploadEscapeView($message) . '</small>';
-    }
-    if ($descriptions !== '') {
-        $attributes .= ' aria-describedby="' . fourcmsGalleryUploadEscapeView($descriptions) . '"';
-    }
-    return [$attributes, $feedback];
-}
-
 function fourcmsGalleryUploadFeedback(array $errors, array $definitions, bool $hasForm, string $general): array
 {
     global $lang;

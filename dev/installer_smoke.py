@@ -3812,16 +3812,28 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require(token, "The detail comment form did not have a CSRF token.")
     comment_status, rejected, _ = request("/details.php?" + ranked_action.query, {
         "action": "postcomment", "id": "1811", "user_name": "Guest check",
-        "comment_headline": "Draft detail comment", "comment_text": "The filter should retain this draft.",
+        "comment_headline": "Draft detail comment {image_id}", "comment_text": "The filter should retain this draft.",
         "captcha": "", "__csrf": token,
     }, jar=jar)
     rejected_form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', rejected, re.S)
     require(comment_status == 200 and rejected_form
-            and '<div class="fourcms-gallery-message" role="alert">Please enter the verification code.</div>' in rejected_form[0]
-            and 'value="Draft detail comment"' in rejected
+            and 'href="#captcha_input">Please enter the verification code.</a>' in rejected_form[0]
+            and 'aria-invalid="true" aria-describedby="fourcms-gallery-captcha-help captcha_input-error"' in rejected_form[0]
+            and 'id="captcha_input-error">Please enter the verification code.' in rejected_form[0]
+            and 'value="Draft detail comment &#123;image_id&#125;"' in rejected_form[0]
             and re.search(r'class="fourcms-detail-ranking-return" href="[^"]*top\.php\?rank=rating', rejected)
             and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=1811;") == "1",
             "The detail comment form lost the draft or ranking after failed CAPTCHA validation.")
+    comment_status, rejected, _ = request("/details.php?" + ranked_action.query, {
+        "action": "postcomment", "id": "1811", "user_name": "Guest check",
+        "comment_headline": " ", "comment_text[]": "invalid value", "captcha": "", "__csrf": token,
+    }, jar=jar)
+    require(comment_status == 200 and all(
+        f'href="#{field}"' in rejected and f'aria-describedby="{field}-error"' in rejected
+        and f'id="{field}-error"' in rejected
+        for field in ("fourcms-gallery-comment-headline", "fourcms-gallery-comment-text")
+    ) and 'value="Guest check"' in rejected and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=1811;") == "1",
+        "The comment form failed to link both invalid fields or stored a malformed submission.")
     restricted_status, _, _ = request("/details.php?image_id=1812", jar=jar)
     require(restricted_status == 302, "The detail page allowed access to a restricted image.")
     query("UPDATE fixture_categories SET auth_vote=9 WHERE cat_id=1811;")

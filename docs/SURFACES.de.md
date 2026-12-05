@@ -334,6 +334,8 @@ Die Filterkarte führt zur Trefferzahl, zum Leerzustand oder zur Übersicht ung�
 
 Die öffentliche Detailseite bei AnkerGames führt direkt zu den Bewertungen des aktuellen Eintrags. Die PortWatch-Projektdokumentation ordnet Aktualisierungen dem zugehörigen Eintrag zu. In 4cms erscheinen Eingabe- und Speicherfehler am Kommentarformular. Erfolgreiche Einsendungen führen zum neuen Beitrag. Die Rückmeldung erscheint serverseitig an der jeweiligen Stelle. Die Kommentarbearbeitung im ACP bleibt für die Moderation verfügbar. Ein direkter Vergleich der Einsendeabläufe steht aus. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Dokumentation](https://github.com/4lwayz/portwatch-vi)
 
+AnkerGames zeigt den Einstieg zum Kommentieren innerhalb der Subnautica-Diskussion. PortWatch verlinkt den Testbericht direkt am jeweiligen Build. In 4cms bleibt die Korrektur im Formular des aktuellen Bildes. Die Meldungen verlinken fehlerhafte Felder und erscheinen direkt am jeweiligen Feld, beim Bestätigungscode zusammen mit der Anleitung. Die Referenzprüfung umfasst die Einstiege. Fehlgeschlagene Einsendungen auf den Referenzseiten sind offen. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Rangliste](https://portwatch-vi.xyz/#race)
+
 **Eigene Bilder bearbeiten und löschen**
 
 Der öffentliche WoltLab Plugin-Store zeigt Titel und Datei-Informationen als getrennte Orientierungspunkte. Die Galerie verwendet diese Hierarchie auch in Beitragshandlungen, bei denen Nutzer prüfen müssen, welches Bild betroffen ist. Vor der Bestätigung stehen Vorschau und eindeutige Textangaben zusammen. Der bestehenden Löschprüfung gehen die Informationen über den Beitrag und die Folgen voraus.

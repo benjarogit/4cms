@@ -117,7 +117,7 @@ html.dark .fourcms-gallery {
 }
 
 .fourcms-gallery-comment-form > :is(label, div),
-.fourcms-gallery-comment-fields > label {
+.fourcms-gallery-comment-fields > .fourcms-comment-field {
     width: 100%;
     min-width: 0;
 }
@@ -136,7 +136,11 @@ html.dark .fourcms-gallery {
     gap: .5rem .75rem;
 }
 
-.fourcms-gallery-comment-fields > label {
+.fourcms-gallery-comment-fields {
+    align-items: flex-start;
+}
+
+.fourcms-gallery-comment-fields > .fourcms-comment-field {
     flex: 1 1 13rem;
 }
 
@@ -144,6 +148,7 @@ html.dark .fourcms-gallery {
     min-height: 2.75rem;
     padding: .5rem .625rem;
     border: 1px solid var(--gallery-rule);
+    scroll-margin-block-start: 6rem;
     border-radius: .25rem;
     background: var(--gallery-surface);
     color: var(--gallery-ink);
@@ -157,11 +162,17 @@ html.dark .fourcms-gallery {
     font-weight: 400;
 }
 
+.fourcms-comment-corrections ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+}
+
 .fourcms-gallery-comment-form textarea {
     resize: vertical;
 }
 
-.fourcms-gallery-comment-captcha > label,
+.fourcms-gallery-comment-captcha > .fourcms-comment-field,
 .fourcms-gallery-comment-captcha > p {
     flex: 1 0 100%;
 }

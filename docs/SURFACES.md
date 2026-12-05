@@ -334,6 +334,8 @@ The existing filter card now leads to the result count, empty state or summary o
 
 The public AnkerGames detail links readers directly to the reviews for the current item. The PortWatch project documentation groups updates with their corresponding item. 4cms keeps validation and save feedback at the comment form and opens the new comment after success. Both use server-rendered feedback where the reader lands. The admin comment editor remains available for moderation. A direct reference comparison of the post-and-return interaction remains open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch documentation](https://github.com/4lwayz/portwatch-vi)
 
+AnkerGames places its composer within the Subnautica discussion. PortWatch links from individual builds to their own test report. 4cms keeps correction at the current image's composer. It links each rejected field and shows the message alongside the control, including the verification hint when present. The reference checks covered the entry points. External failed submissions remain unverified. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Editing and deleting gallery contributions**
 
 The public WoltLab Plugin Store gives the title and file information distinct places. The gallery applies this hierarchy to contributor actions where people need to verify the targeted image. The preview and identifying text sit together. Record details and consequences precede the deletion confirmation.

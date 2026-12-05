@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Feldmeldungen beim Kommentieren
+
+Die Detailroute ordnet Eingabefehler dem Namen, Betreff, Kommentartext oder Bestätigungscode zu. Das Formular behält sein Sprungziel und verlinkt die betroffenen Felder. Beim Bestätigungscode bleiben Anleitung und Fehlermeldung zugeordnet. Upload und Beitragsbearbeitung verwenden denselben Helfer für Feldmeldungen. Meldungen zu Berechtigungen oder zum Speichern behalten ihr bisheriges Ziel. Die vorhandene Rechteprüfung gilt weiterhin. Geschweifte Klammern werden für die Verarbeitung durch die klassische Vorlage maskiert. Nachweise unter `.local/evidence/comment-fields-*`.
+
 Geltungsbereich der RSS-Feeds
 
 Die moderne RSS-Route erfasst die eingehende Album- und Bild-ID, bevor die gemeinsame Initialisierung die Anfrageparameter bereinigt. Die ID-Prüfung der Galerie ermittelt daraus die Werte für den Feed. Ohne Album-ID oder mit dem ausdrücklichen Wert `0` wird der Galerie-Feed ausgewählt. Fehlerhafte IDs, fehlende Einträge und verweigerter Zugriff führen zu einem gültigen leeren RSS-Feed. Die Originaldatei sowie die frühere und die zuletzt lokalisierte RSS-Route ergeben dieselbe Zieldatei. Nachweise unter `.local/evidence/rss-scope-*`.

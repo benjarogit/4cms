@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kommentarfehler direkt auf der Medienseite beheben
+
+Das Kommentarformular listet fehlerhafte Felder oberhalb des Entwurfs auf. Jede Meldung verlinkt auf das betroffene Feld und erscheint auch direkt dort. Bei einem Fehler im Bestätigungscode bleibt die Anleitung sichtbar. Bereits eingegebener Text bleibt erhalten, auch mit geschweiften Klammern. Scheitert das Speichern, erscheint die allgemeine Meldung weiterhin am Formular. Detailroute, Kommentarvorlage, Galeriekontext, Upload-Helfer, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### RSS-Feeds auf den angeforderten Inhalt begrenzen
 
 Bei einer ungültigen oder nicht verfügbaren Album- oder Bild-ID liefert die Galerie einen gültigen leeren RSS-Feed. Ein Albumabonnement wechselt dadurch nicht unbemerkt zur gesamten Galerie. Fehlerhafte Bild-IDs öffnen keine andere Diskussion. Der Galerie-Feed bleibt ohne Album-ID oder mit dem ausdrücklichen Wert `0` verfügbar. Die Änderung betrifft die RSS-Route und benötigt keine Datenbankänderung. [Prüfung](docs/PROJECT-STATUS.de.md)

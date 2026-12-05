@@ -913,6 +913,10 @@
     font: inherit;
 }
 
+.fourcms-gallery-comment-form :is(input[type="text"], textarea)[aria-invalid="true"] {
+    border-color: var(--gallery-alert);
+}
+
 .fourcms-gallery-detail :is(.button, button[type="submit"], input[type="submit"]) {
     min-height: 2.5rem;
     max-width: 100%;

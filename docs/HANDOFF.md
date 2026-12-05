@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery comment field feedback
+
+The detail controller assigns validation errors to the name, headline, comment and verification fields. The form keeps the native fragment, renders links to those controls, and combines the verification hint with its new error description. The upload and contributor forms use the same field feedback helper. General authorization or persistence notices keep their existing destination and writes follow the existing permission checks. Literal braces are escaped for the legacy template pass. Evidence under `.local/evidence/comment-fields-*`.
+
 RSS feed scope
 
 The modern RSS route preserves the incoming album and image arguments before the legacy bootstrap rewrites them. The gallery ID validator resolves those arguments for the feed queries. An absent album argument or explicit zero selects the global image feed. Malformed, missing-record and denied scopes return the established empty RSS response. The original, earlier suite and previous localized RSS controllers converge to the same output. Evidence under `.local/evidence/rss-scope-*`.
