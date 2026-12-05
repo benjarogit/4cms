@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Direkte Bildvorschläge in der Galerie-Kopfzeile anzeigen
+
+Die Galeriesuche öffnet sich direkt an der Kopfzeile. Wer den Anfang eines Titels eingibt, sieht bis zu fünf direkte Links mit Album und, falls vorhanden, lokaler Vorschau. Die bisherigen Albumvorschläge und die erweiterte Suche sind verfügbar. Enter im Suchfeld öffnet die vollständige Trefferliste. Pfeiltasten wechseln zwischen Vorschlägen. Escape schließt das Feld und setzt den Fokus zurück auf die Lupe. Inaktive Medien und Bilder aus Alben ohne Zugriffsrecht erscheinen nicht in den Vorschlägen. Das Update ersetzt Galeriedateien und die Suchroute. Eine Datenbankmigration ist dafür nicht nötig. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Suchindex-Fortschritt ohne Seitenwechsel anzeigen
 
 Das ACP aktualisiert nach jedem bestätigten Stapel die Statuskarte und den Indexbestand. Ist der Zähler außerhalb des sichtbaren Bereichs, zeigt eine einzelne Snackbar den aktuellen Stand. „Zum Fortschritt“ führt auch per Tastatur zum Zähler. Beim Anhalten bleiben abgeschlossene Stapel erhalten. Fehlt eine Antwort, liest das ACP vor einer manuellen Fortsetzung den gespeicherten Stand. Die Abschlussmeldung erscheint weiterhin einmalig und das Ergebnis bleibt auf der Karte. In der bestehenden Demo wurden Scrollen, Pause, Wiederaufnahme und Neuladen nach Abschluss geprüft. Das Update ersetzt ACP-Dateien und braucht keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)

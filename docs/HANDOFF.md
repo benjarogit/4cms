@@ -8,6 +8,10 @@ Copy a gallery link from a category row
 
 The category row menu now has a gallery-link copy action. Only a successful clipboard write triggers the three-second status. The copy address includes just the category and available language, with a manual fallback on clipboard failure. Review the pilot with the owner before reusing the status design for other actions. The live evidence, three fixture runtimes and revision are under `.local/evidence/category-gallery-copy-*`. [Verification](PROJECT-STATUS.md)
 
+Gallery header search
+
+The regular form remains in a native disclosure. The browser requests title-prefix suggestions after a short debounce, discards outdated responses and keeps the full search available during errors. The search route uses its existing session and an explicit allowlist for both album and image visibility. Media must be active. Thumbnail links use files in the category thumbnail directory. Before accepting changes to the result filters, review the album and tag recovery scenario with the owner. Evidence is under `.local/evidence/header-image-search-*`. [Verification](PROJECT-STATUS.md)
+
 Search index progress
 
 The browser serializes the existing protected POST forms. Each confirmed response updates the saved status card and counts in place. The progress snackbar appears only while the counter is outside the viewport. Pausing during a request waits for the running batch and submits the pause with the returned cursor. After an uncertain response a read-only check recovers the saved count and requires a manual next step. The server-rendered forms remain available. Evidence and the tested revision are under `.local/evidence/search-index-progress-*`. [Verification](PROJECT-STATUS.md)

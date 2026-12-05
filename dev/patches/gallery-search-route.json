@@ -1,6 +1,6 @@
 {
   "path": "search.php",
-  "after": "d55fba088bae062b8996a001daabe5a518e470f1f61399d343bc010dedf18b94",
+  "after": "66f5f1107b7496da8d6d22cc0e0177a6d1e19a11e6e4d560e4c626f1b97b48c9",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
@@ -1345,7 +1345,29 @@
         "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
       }
     ],
-    "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178": []
+    "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178": [],
+    "d55fba088bae062b8996a001daabe5a518e470f1f61399d343bc010dedf18b94": [
+      {
+        "offset": 5625,
+        "length": 126,
+        "text": "$search_id['tag'] = $searchTag ?? '';"
+      },
+      {
+        "offset": 4925,
+        "length": 50,
+        "text": "'tag' => $searchTag,"
+      },
+      {
+        "offset": 2376,
+        "length": 231,
+        "text": "$searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);"
+      },
+      {
+        "offset": 1971,
+        "length": 206,
+        "text": "$searchTag = null;"
+      }
+    ]
   },
   "finalStage": {
     "input": "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178",
@@ -1368,7 +1390,7 @@
       {
         "offset": 1971,
         "length": 18,
-        "text": "$searchTag = null;\n$searchTagId = null;\nif (($_GET['action'] ?? '') === 'tagsuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-tag-suggestions.php';\n  fourcmsTagSuggestionsRespond(false, $_GET);\n}"
+        "text": "$searchTag = null;\n$searchTagId = null;\nif (($_GET['action'] ?? '') === 'tagsuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-tag-suggestions.php';\n  fourcmsTagSuggestionsRespond(false, $_GET);\n}\nif ($fourcms_search && ($_GET['action'] ?? '') === 'imagesuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  fourcmsPublicSearchSuggestionsRespond($_GET['q'] ?? null);\n}"
       }
     ]
   }

@@ -66,85 +66,127 @@
         });
         results.addEventListener("keydown", event => {
             if (!["ArrowDown", "ArrowUp"].includes(event.key) || !plainKey(event)) return;
-            const row = event.target.closest("li");
-            if (!row) return;
+            const links = [...results.querySelectorAll("li a")];
+            const index = links.indexOf(event.target);
+            if (index < 0) return;
             event.preventDefault();
-            if (event.key === "ArrowDown") row.nextElementSibling?.querySelector("a").focus();
-            else (row.previousElementSibling?.querySelector("a") || input).focus();
+            if (event.key === "ArrowDown") links[index + 1]?.focus();
+            else (links[index - 1] || input).focus();
         });
     }
 
-    function enableSearchDialog(entries) {
+    function enableHeaderSearch(entries) {
         const disclosure = document.querySelector(".fourcms-gallery-header-search");
-        const form = disclosure?.querySelector("form");
-        const input = form?.querySelector('input[type="search"]');
-        const summary = disclosure?.querySelector("summary");
-        const dialog = document.createElement("dialog");
-        if (!input || !summary || !dialog.showModal || disclosure.open) return;
+        if (!disclosure) return;
+        const panel = disclosure.querySelector(".fourcms-header-search-panel");
+        const form = panel.querySelector("form");
+        const input = form.querySelector('input[type="search"]');
+        const submit = form.querySelector('[type="submit"]');
+        const summary = disclosure.querySelector("summary");
+        const [all, images, albums, waiting, empty, unavailable] = {
+            de: ["Alle Ergebnisse", "Passende Bilder", "Passende Kategorien", "Bilder werden gesucht …",
+                "Keine passenden Bildtitel.", "Bildvorschläge sind gerade nicht verfügbar."],
+            es: ["Todos los resultados", "Imágenes relacionadas", "Categorías relacionadas", "Buscando imágenes …",
+                "No hay títulos de imágenes coincidentes.", "Las sugerencias de imágenes no están disponibles."],
+        }[root.lang.split("-")[0]] || ["All results", "Matching images", "Matching categories", "Finding images …",
+            "No matching image titles.", "Image suggestions are currently unavailable."];
 
-        const [dismiss, categories] = {
-            de: ["Suche schließen", "Passende Kategorien"],
-            es: ["Cerrar búsqueda", "Categorías relacionadas"],
-        }[root.lang.split("-")[0]] || ["Close search", "Matching categories"];
-        const title = summary.getAttribute("aria-label");
-        const trigger = document.createElement("button");
-        trigger.type = "button";
-        trigger.className = "fourcms-search-trigger";
-        trigger.title = title;
-        trigger.setAttribute("aria-label", title);
-        trigger.setAttribute("aria-haspopup", "dialog");
-        trigger.append(...summary.childNodes);
-
-        dialog.className = "fourcms-search-dialog";
-        dialog.setAttribute("aria-label", title);
-        const close = document.createElement("button");
-        close.type = "button";
-        close.className = "fourcms-search-dismiss";
-        close.setAttribute("aria-label", dismiss);
-        close.title = dismiss;
-        close.textContent = "×";
-        input.autofocus = true;
-        dialog.append(form, close);
-
-        // Suggest only destinations already present in this visitor's navigation.
+        const suggestions = document.createElement("div");
+        suggestions.className = "fourcms-header-search-suggestions";
         const status = document.createElement("p");
         status.setAttribute("role", "status");
-        const results = document.createElement("ul");
-        results.setAttribute("aria-label", categories);
-        dialog.append(status, results);
-        function update() {
-            const total = renderAlbumMatches(results, entries, fold(input.value.trim()), 5);
-            const count = results.childElementCount;
-            results.hidden = !count;
-            const shown = total > count ? count + " / " + total : count;
-            status.textContent = count ? categories + " · " + shown : "";
+        const imageList = document.createElement("ul");
+        imageList.setAttribute("aria-label", images);
+        imageList.className = "fourcms-header-image-results";
+        const albumList = document.createElement("ul");
+        albumList.setAttribute("aria-label", albums);
+        const albumStatus = document.createElement("p");
+        albumStatus.setAttribute("role", "status");
+        suggestions.append(status, imageList, albumStatus, albumList);
+        panel.append(suggestions);
+        disclosure.dataset.searchEnhanced = "";
+        summary.setAttribute("aria-controls", panel.id);
+        const endpoint = new URL(form.getAttribute("action"), document.baseURI);
+        endpoint.hash = "";
+        endpoint.searchParams.set("action", "imagesuggestions");
+
+        let timer;
+        let pending;
+        function stop() {
+            window.clearTimeout(timer);
+            pending?.abort();
+            pending = undefined;
         }
-        input.addEventListener("input", update);
-        enableAlbumResultKeys(input, results);
-        trigger.addEventListener("click", () => {
-            update();
-            dialog.showModal();
+        function renderImages(rows) {
+            for (const {title, album, url, preview} of rows) {
+                const row = document.createElement("li");
+                const link = document.createElement("a");
+                link.href = url;
+                const visual = document.createElement(preview ? "img" : "span");
+                visual.className = "fourcms-search-preview";
+                if (preview) {
+                    visual.src = preview;
+                    visual.alt = "";
+                    visual.decoding = "async";
+                } else {
+                    visual.setAttribute("aria-hidden", "true");
+                    visual.replaceChildren(summary.querySelector("svg").cloneNode(true));
+                }
+                const text = document.createElement("span");
+                text.textContent = title;
+                const category = document.createElement("small");
+                category.textContent = album;
+                text.append(category);
+                link.append(visual, text);
+                row.append(link);
+                imageList.append(row);
+            }
+        }
+        async function findImages(query) {
+            const request = new AbortController();
+            pending = request;
+            endpoint.searchParams.set("q", query);
+            status.textContent = waiting;
+            try {
+                const response = await fetch(endpoint, {signal: request.signal, cache: "no-store"});
+                if (!response.ok) throw new Error("Image suggestions unavailable");
+                const rows = await response.json();
+                if (pending !== request) return;
+                renderImages(rows);
+                status.textContent = imageList.childElementCount ? images : empty;
+            } catch {
+                if (pending === request) status.textContent = unavailable;
+            }
+        }
+        function update() {
+            stop();
+            const query = input.value.trim();
+            submit.textContent = query ? all : summary.getAttribute("aria-label");
+            imageList.replaceChildren();
+            const albumTotal = renderAlbumMatches(albumList, entries, fold(query), 5);
+            const albumCount = albumList.childElementCount;
+            albumStatus.textContent = albumCount
+                ? albums + " · " + (albumTotal > albumCount ? albumCount + " / " + albumTotal : albumCount)
+                : "";
+            status.textContent = "";
+            const length = Array.from(query).length;
+            if (length >= 2 && length <= 80 && endpoint.origin === location.origin && "fetch" in window
+                && "AbortController" in window) {
+                timer = window.setTimeout(() => void findImages(query), 240);
+            }
+        }
+        input.addEventListener("input", event => { if (!event.isComposing) update(); });
+        input.addEventListener("compositionend", update);
+        disclosure.addEventListener("toggle", () => {
+            if (disclosure.open) update();
+            else stop();
         });
-        close.addEventListener("click", () => dialog.close());
-        // A search field can otherwise consume Escape and erase the query.
-        dialog.addEventListener("keydown", event => {
-            if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+        summary.addEventListener("click", event => {
             event.preventDefault();
-            dialog.close();
+            disclosure.open = !disclosure.open;
+            if (disclosure.open) input.focus();
         });
-        dialog.addEventListener("click", event => {
-            if (event.target !== dialog) return;
-            const box = dialog.getBoundingClientRect();
-            if (event.clientX < box.left || event.clientX > box.right ||
-                event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-        });
-        // Native dialogs restore focus. Only intervene if the opener never
-        // received focus, and never steal it from a subsequent interaction.
-        dialog.addEventListener("close", () => {
-            if (!dialog.open && document.activeElement === document.body) trigger.focus({ preventScroll: true });
-        });
-        document.body.append(dialog);
-        disclosure.replaceWith(trigger);
+        enableAlbumResultKeys(input, suggestions);
     }
 
     function enableAlbumBranches(tree) {
@@ -651,7 +693,7 @@
         const tree = panel?.querySelector(".fourcms-gallery-category-tree");
         const entries = tree ? albumEntries(tree) : [];
         if (tree) enableAlbumBranches(tree);
-        enableSearchDialog(entries);
+        enableHeaderSearch(entries);
         enableAlbumFilter(panel, entries);
         const disclosures = [...document.querySelectorAll(
             ".fourcms-gallery-header-search, .fourcms-gallery-category-nav, .fourcms-detail-download-options",

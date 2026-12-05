@@ -7,6 +7,69 @@ if (!defined('ROOT_PATH')) {
 
 require_once ROOT_PATH . 'includes/fourcms-tags.php';
 
+function fourcmsPublicSearchSuggestionsRespond(mixed $value): never
+{
+    global $site_sess;
+
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    if ($method === 'HEAD') {
+        exit;
+    }
+    if ($method !== 'GET') {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+        echo '[]';
+        exit;
+    }
+    $prefix = is_string($value) && strlen($value) <= 320
+        ? preg_replace('/(*UCP)\A[[:space:]]+|[[:space:]]+\z/u', '', $value)
+        : null;
+    if ($prefix === null || !preg_match('/\A[^\p{Cc}]{2,80}\z/u', $prefix)) {
+        echo '[]';
+        exit;
+    }
+
+    $categories = array_intersect(
+        explode(',', (string) get_auth_cat_sql('auth_viewcat', 'IN')),
+        explode(',', (string) get_auth_cat_sql('auth_viewimage', 'IN')),
+    );
+    $visible = implode(',', array_map('intval', $categories)) ?: '0';
+    $pattern = strtr($prefix, ['=' => '==', '%' => '=%', '_' => '=_']) . '%';
+    try {
+        $rows = fourcmsTagsQuery(
+            'SELECT i.image_id, i.image_name, i.image_thumb_file, i.cat_id, c.cat_name
+             FROM ' . IMAGES_TABLE . ' i JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id
+             WHERE i.image_active = 1 AND i.cat_id IN (' . $visible . ')
+                 AND i.image_name LIKE ? ESCAPE \'=\'
+             ORDER BY i.image_name, i.image_id LIMIT 5',
+            [$pattern],
+        );
+        $results = [];
+        while ($row = $rows->fetch_assoc()) {
+            $id = (int) $row['image_id'];
+            $file = $row['image_thumb_file'];
+            // Only offer the stored thumbnail in its category directory.
+            $directory = THUMB_PATH . '/' . (int) $row['cat_id'];
+            $preview = $file !== '' && basename($file) === $file && check_thumb_type($file)
+                && is_file($directory . '/' . $file) ? $directory . '/' . rawurlencode($file) : '';
+            $results[] = [
+                'title' => html_entity_decode(format_text($row['image_name'], 2), ENT_QUOTES, 'UTF-8'),
+                'album' => html_entity_decode(format_text($row['cat_name'], 2), ENT_QUOTES, 'UTF-8'),
+                'url' => $site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $id, '&'),
+                'preview' => $preview,
+            ];
+        }
+        echo json_encode($results, JSON_INVALID_UTF8_SUBSTITUTE);
+    } catch (RuntimeException) {
+        http_response_code(503);
+        echo '[]';
+    }
+    exit;
+}
+
 function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?string
 {
     global $cat_parent_cache;

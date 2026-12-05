@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show direct image suggestions in the gallery header
+
+The gallery search opens next to its header control. Typing the start of a title shows up to five direct links with the album and a local thumbnail when present. The existing album suggestions and extended search remain available. Enter in the search field submits the full gallery search. Arrow keys move between suggestions and Escape closes the panel and returns focus. Inactive media and pictures outside the viewer's allowed albums are excluded before suggestions are returned. The update replaces gallery assets and the search route and needs no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Show search index progress without a page reload
 
 The ACP applies each confirmed batch to the status card and index totals. When the counter scrolls out of view, a single snackbar updates its count and offers a keyboard-accessible link to the counter. Pausing stops additional automatic batches and keeps completed work. If the browser loses a response, it reads the saved status before allowing manual continuation. The existing final confirmation still appears once and the result remains on the card. The existing demo verified scrolling, pause, recovery and a quiet reload after completion. The update replaces ACP assets and needs no database migration. [Project status](docs/PROJECT-STATUS.md)

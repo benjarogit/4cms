@@ -679,6 +679,23 @@ def resize_public_search(request, route, markup, jar, size, locale):
 
 def check_public_search(request, query):
     jar = "/tmp/public-gallery-search.cookies"
+    suggestions = "/search.php?action=imagesuggestions"
+    status, body, headers = request(suggestions + "&q=Harbour&l=spanish", jar=jar)
+    matches = json.loads(body)
+    require(status == 200 and "no-store" in headers.lower()
+            and len(matches) == 1 and matches[0]["title"] == "Harbour & light"
+            and matches[0]["album"] == "Coastal studies" and "image_id=1811" in matches[0]["url"]
+            and matches[0]["preview"].endswith("/1811/harbour.png"),
+            "The public image prefix lookup lost its safe title, category, detail link or thumbnail.")
+    for prefix in ("Restricted fixture", "Ha%", "H", "Not a fixture title"):
+        status, body, _ = request(suggestions + "&" + urlencode({"q": prefix}), jar=jar)
+        require(status == 200 and json.loads(body) == [], "The image lookup exposed a restricted or nonliteral match.")
+    query("UPDATE fixture_images SET image_active=0 WHERE image_id=1811;")
+    try:
+        status, body, _ = request(suggestions + "&q=Harbour", jar=jar)
+        require(status == 200 and json.loads(body) == [], "The image lookup exposed an inactive record.")
+    finally:
+        query("UPDATE fixture_images SET image_active=1 WHERE image_id=1811;")
     original_cells = query("SELECT setting_value FROM fixture_settings WHERE setting_name='image_cells';")
     query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='image_cells';"
           " INSERT INTO fixture_wordlist (word_id, word_text) VALUES (1811,'coastalquery'),(1813,'shorequery');"

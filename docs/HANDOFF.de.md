@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Suchfeld in der Galerie-Kopfzeile
+
+Das reguläre Formular bleibt in einem nativen Klappbereich. Der Browser fragt Titelvorschläge mit kurzer Verzögerung ab, verwirft veraltete Antworten und hält die vollständige Suche bei Fehlern verfügbar. Die Suchroute verwendet ihre bestehende Sitzung. Sie prüft beide Sichtbarkeitsregeln für Alben und Bilder anhand der erlaubten Kategorien. Medien müssen aktiv sein. Die Vorschau stammt aus dem Thumbnail-Ordner der Kategorie. Änderungen an den Ergebnisfiltern vorab mit dem Eigentümer anhand des Ablaufs mit Album und Tag besprechen. Nachweise liegen unter `.local/evidence/header-image-search-*`. [Prüfung](PROJECT-STATUS.de.md)
+
 Suchindex-Fortschritt
 
 Der Browser sendet die vorhandenen geschützten POST-Formulare. Nach jeder bestätigten Antwort aktualisiert er Statuskarte und Zähler auf derselben Seite. Die Fortschritts-Snackbar erscheint nur außerhalb des sichtbaren Zählers. Beim Anhalten während einer Anfrage darf der laufende Stapel fertig werden. Die Pause wird mit dem danach gültigen Cursor gespeichert. Fehlt die Antwort, liest das ACP den gespeicherten Stand und wartet auf eine manuelle Fortsetzung. Die serverseitig gerenderten Formulare bleiben verfügbar. Nachweise und geprüfte Revision liegen unter `.local/evidence/search-index-progress-*`. [Prüfung](PROJECT-STATUS.de.md)

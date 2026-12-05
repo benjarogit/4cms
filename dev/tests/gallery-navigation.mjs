@@ -67,9 +67,9 @@ try {
         const toggle = menu.querySelector('summary');
         const albums = menu.querySelector('.fourcms-gallery-category-nav');
         const category = albums.querySelector('summary');
-        const search = document.querySelector('.fourcms-search-trigger');
-        const searchDialog = document.querySelector('.fourcms-search-dialog');
-        const keywords = searchDialog.querySelector('input[type=search]');
+        const search = document.querySelector('.fourcms-gallery-header-search > summary');
+        const headerSearch = document.querySelector('.fourcms-gallery-header-search');
+        const keywords = headerSearch.querySelector('input[type=search]');
         const suggest = value => {
             keywords.value = value;
             keywords.dispatchEvent(new Event('input', { bubbles: true }));
@@ -373,18 +373,22 @@ try {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 600, deviceScaleFactor: 1, mobile: false });
         await expect("menu.open === (innerWidth >= 960)");
         await evaluate("search.focus(); search.click()");
-        await expect("searchDialog.matches(':modal') && document.activeElement === keywords");
-        await evaluate("suggest('PASSSTRASSEN stadt')");
-        await expect(`searchDialog.querySelector('li small')?.textContent === 'Stadt und Wege › Fernwege'
-            && searchDialog.scrollWidth <= searchDialog.clientWidth`);
+        await expect("headerSearch.open && document.activeElement === keywords");
+        await evaluate("suggest('Gewebe')");
+        await expect(`headerSearch.querySelector('.fourcms-header-image-results li a')?.textContent.includes('Gewebe aus Licht und Schatten')
+            && headerSearch.querySelector('.fourcms-header-image-results img')?.naturalWidth > 0
+            && headerSearch.querySelector('button[type=submit]').textContent === 'Alle Ergebnisse'`);
+        await evaluate("suggest('KÜSTENLICHT stadt')");
+        await expect(`headerSearch.querySelector('li small')?.textContent === 'Stadt und Wege › Fernwege'
+            && bounds(headerSearch.querySelector('.fourcms-header-search-panel')).right <= innerWidth`);
         await evaluate("suggest('Interne Auswahl')");
-        await expect("!searchDialog.querySelector('li') && searchDialog.querySelector('form a').href.includes('search.php')");
+        await expect("!headerSearch.querySelector('li') && headerSearch.querySelector('form a').href.includes('search.php')");
         await escape();
-        await expect("!searchDialog.open && document.activeElement === search");
+        await expect("!headerSearch.open && document.activeElement === search");
         await evaluate("search.click()");
         await expect("keywords.value === 'Interne Auswahl' && document.activeElement === keywords");
-        await evaluate("suggest(''); searchDialog.querySelector('.fourcms-search-dismiss').click()");
-        await expect("!searchDialog.open && document.activeElement === search");
+        await evaluate("suggest(''); search.focus(); search.click()");
+        await expect("!headerSearch.open && document.activeElement === search");
         await evaluate("if (!menu.open) toggle.click(); category.click()");
         await expect("albums.open && !filter.hidden");
         await expect(`!outerBranch.open && bounds(parentAlbum).width > 0
@@ -403,10 +407,10 @@ try {
         await expect("!innerBranch.open && outerBranch.open && document.activeElement === innerBranch.firstElementChild");
         await escape();
         await expect("!outerBranch.open && albums.open && document.activeElement === outerBranch.firstElementChild");
-        await evaluate("findAlbum('PASSSTRASSEN stadt')");
+        await evaluate("findAlbum('KÜSTENLICHT stadt')");
         await expect(`matches.childElementCount === 1 && !bounds(tree).width
             && matches.querySelector('small').textContent === 'Stadt und Wege › Fernwege'
-            && matches.querySelector('a').href === [...tree.querySelectorAll('a')].find(a => a.textContent === 'Passstraßen').href`);
+            && matches.querySelector('a').href === [...innerBranch.querySelectorAll('a')].find(a => a.textContent === 'Küstenlicht').href`);
         await page("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
         await page("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
         await expect("document.activeElement === matches.querySelector('a')");
@@ -466,17 +470,17 @@ try {
     // Follow the public link so this test also works with different local category IDs.
     const album = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Form und Farbe' || a.getAttribute('aria-label') === 'Form und Farbe · Album öffnen')?.href");
     assert.ok(album, "Import the expanded local demo before running this test.");
-    const leaf = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Passstraßen')?.href");
+    const leaf = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Touren in Vorbereitung')?.href");
     assert.ok(leaf);
     await page("Page.navigate", { url: leaf });
     await expect(`(() => {
         const group = document.querySelector('.fourcms-footer-albums');
         return group?.querySelector('h2 a')?.textContent === 'Fernwege'
-            && group.querySelector('li a')?.textContent === 'Touren in Vorbereitung'
+            && [...group.querySelectorAll('li a')].some(a => a.textContent === 'Küstenlicht')
             && !group.textContent.includes('Interne Auswahl');
     })()`);
-    await evaluate("document.querySelector('.fourcms-footer-albums li a').click()");
-    await expect("document.querySelector('main h1')?.textContent.trim() === 'Touren in Vorbereitung'");
+    await evaluate("[...document.querySelectorAll('.fourcms-footer-albums li a')].find(a => a.textContent === 'Küstenlicht').click()");
+    await expect("document.querySelector('main h1')?.textContent.trim() === 'Küstenlicht'");
     const catalogue = JSON.parse(await readFile(new URL("../demo-gallery/catalog.json", import.meta.url), "utf8"));
     const expected = catalogue.find(item => item.name === "Form und Farbe").images;
     const cards = ".fourcms-category-images .fourcms-gallery-image-frame";
@@ -861,22 +865,22 @@ try {
                 tree.append(row);
             }
             for (const a of document.querySelectorAll('.fourcms-gallery-category-tree a')) {
-                if (['Nahverkehr', 'Passstraßen'].includes(a.textContent)) a.textContent = 'Studien';
+                if (['Nahverkehr', 'Touren in Vorbereitung'].includes(a.textContent)) a.textContent = 'Studien';
             }
         }, { once: true });
     ` });
     await page("Page.navigate", { url: home });
     await expect("document.querySelector('.fourcms-album-filter')?.hidden === false");
     await page("Page.removeScriptToEvaluateOnNewDocument", { identifier: fixture.identifier });
-    await evaluate("document.querySelector('.fourcms-search-trigger').click()");
+    await evaluate("document.querySelector('.fourcms-gallery-header-search > summary').click()");
     await expect(`(() => {
-        const dialog = document.querySelector('.fourcms-search-dialog');
+        const dialog = document.querySelector('.fourcms-gallery-header-search');
         const input = dialog.querySelector('input[type=search]');
         input.value = 'suchprobe';
         input.dispatchEvent(new Event('input'));
         return dialog.querySelectorAll('li').length === 5
             && dialog.querySelector('li a').textContent === 'Suchprobe'
-            && dialog.querySelector('[role=status]').textContent.includes('5 / 6');
+            && [...dialog.querySelectorAll('[role=status]')].some(item => item.textContent.includes('5 / 6'));
     })()`);
     const arrow = async (direction, keyCode) => {
         const key = "Arrow" + direction;
@@ -885,9 +889,9 @@ try {
         }
     };
     await arrow("Down", 40);
-    await expect("document.activeElement === document.querySelector('.fourcms-search-dialog li:first-child a')");
+    await expect("document.activeElement === document.querySelector('.fourcms-gallery-header-search li:first-child a')");
     await arrow("Up", 38);
-    await expect("document.activeElement === document.querySelector('.fourcms-search-dialog input[type=search]')");
+    await expect("document.activeElement === document.querySelector('.fourcms-gallery-header-search input[type=search]')");
     await escape();
     await expect(`(() => {
         const filter = document.querySelector('.fourcms-album-filter');
