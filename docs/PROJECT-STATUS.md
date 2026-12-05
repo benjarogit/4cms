@@ -610,3 +610,7 @@ An independent review checked the two writing paths, configuration snapshot and 
 ### Confirmed image credits
 
 The demo verified five unchanged JPEG originals with SHA-256, a checked and unchecked modern import, classic import, and the credit before and after confirmation or removal. EXIF opened with Enter and a plain image had no empty disclosure. Separate HTTP runs on PHP 8.4.28, 8.5.13 and 8.6.0 verified direct upload, pending upload and publication after moderation, CSRF, private receipt consumption and the existing import flow. The anonymous detail render verified unconfirmed IPTC was absent in English, German and Spanish. [Screens and checksums](../.local/evidence/image-credit-verification.log)
+
+### Image approval context
+
+Revision `95f1ddb` was verified in the PHP 8.5.13 demo at desktop width and 390 pixels. The isolated HTTP fixture covered inherited and local album visibility plus the destination album’s image access rule, valid and stale credit confirmations, and remote and missing sources on PHP 8.4.28, 8.5.13 and 8.6.0. [Demo observations](SURFACES.md#image-approval-after-user-uploads) · [Evidence index](../.local/evidence/moderation-approval-verification.log)

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Sichtbarkeit und IPTC-Status in der Bildfreigabe anzeigen
+
+Das ACP zeigt je Bild, wer es nach der Freigabe sehen kann. Dafür gelten die geerbte Sichtbarkeit des Albums und das Bildrecht des Zielalbums. Der IPTC-Status dient nur zur Anzeige und unterscheidet einen vorhandenen Vorschlag, eine weiterhin passende Bestätigung, geänderte Dateiangaben und nicht prüfbare Quellen. Die Angaben sind direkt an der Entscheidung sichtbar und als zugängliche Beschreibung mit ihr verknüpft. Dieses Update braucht keine weitere Migration. [Live-Prüfung](docs/PROJECT-STATUS.de.md#sichtbarkeit-bei-der-bildfreigabe)
+
 ### Bildnachweise nach Bestätigung veröffentlichen
 
 Bei lokalen JPEGs kann 4cms Urheber, Namensnennung, Quelle und Copyright aus IPTC vorschlagen. Der Upload-Beleg in der Galerie zeigt den Vorschlag dem hochladenden Konto und bietet eine eigene Bestätigung. Das ACP-Stapelergebnis verlinkt den Bildeditor, in dem die Administration den Nachweis bestätigen oder ausblenden kann. Der moderne und der klassische Serverimport bieten eine Auswahl je Bild. Nach Bestätigung erscheint eine kompakte Zeile unter dem Bild. Technische EXIF-Daten bleiben aufklappbar. Ungeprüfte IPTC-Werte werden öffentlich nicht mehr angezeigt. Die Originaldateien bleiben bytegleich. Die Neuinstallation bringt das Schema mit. Bestehende Installationen verwenden Migration 003. [Prüfung](docs/PROJECT-STATUS.de.md#bestätigte-bildnachweise) · [Update-Anleitung](docs/UPDATING.de.md#bildnachweise-aktivieren)

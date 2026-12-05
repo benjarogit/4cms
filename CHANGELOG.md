@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show visibility and IPTC status in the image approval queue
+
+The ACP shows who can see each image after approval, using inherited album visibility and the destination album’s image access rule. The read-only IPTC status distinguishes an available suggestion, a confirmation that still matches the file, changed file details and sources that cannot be checked. These details sit beside the decision and are available as its accessible description. This update requires no additional migration. [Live verification](docs/PROJECT-STATUS.md#image-approval-context)
+
 ### Publish image credits after confirmation
 
 Local JPEGs can suggest a creator, credit line, source and copyright from IPTC. The gallery upload receipt shows the proposal to the uploader and accepts a separate confirmation. The ACP batch result links to the image editor, where administrators can confirm or hide the credit. Modern and classic server imports offer a per-image opt-in. The gallery shows a compact line under the image once approved and leaves technical EXIF available in its expandable section. Unreviewed IPTC values are no longer rendered publicly. Original files stay byte-identical. Fresh setup includes the schema. Existing installations use migration 003. [Verification](docs/PROJECT-STATUS.md#confirmed-image-credits) · [Update guide](docs/UPDATING.md#enable-image-credits)

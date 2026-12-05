@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Image approval context
+
+Revision `95f1ddb` derives the queue’s audience from the same inherited album policy and current image-view rule as the gallery. The queue reads the IPTC confirmation and compares it with the current local file. It displays the state without exposing embedded credit values. Separate HTTP runs passed on PHP 8.4.28, 8.5.13 and 8.6.0. Orqen review checked the gallery permission combinations and the read-only path. [Demo observations](SURFACES.md#image-approval-after-user-uploads) · [Runtime and evidence index](../.local/evidence/moderation-approval-verification.log)
+
 Confirmed image credits
 
 Code revision `bade6c8` was verified on the existing demo. Keep the two credit columns available in both image tables and deploy the gallery receipt, detail template and ACP components together. Confirming a pending credit before moderation carries the approval to the published row. When moderation wins the race, the old uploader receipt fails closed and the published ACP editor can confirm the current proposal. Evidence includes revision, runtimes, local screenshots and byte checks. [Verification](PROJECT-STATUS.md#confirmed-image-credits) · [Evidence index](../.local/evidence/image-credit-verification.log)

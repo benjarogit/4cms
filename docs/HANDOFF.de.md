@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Sichtbarkeit bei der Bildfreigabe
+
+Revision `95f1ddb` bestimmt die Zielgruppe der Prüfliste mit denselben geerbten Albumrechten und dem aktuellen Bildrecht wie die Galerie. Die Liste liest die IPTC-Bestätigung und gleicht sie mit der aktuellen lokalen Datei ab. Sie zeigt den Status, ohne eingebettete Nachweiswerte auszugeben. Separate HTTP-Prüfungen bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. Die Orqen-Prüfung verglich die Galerierechte und den reinen Leseablauf. [Demo-Beobachtungen](SURFACES.de.md#bildfreigabe-nach-nutzer-uploads) · [Laufzeiten und Nachweise](../.local/evidence/moderation-approval-verification.log)
+
 Bestätigte Bildnachweise
 
 Code-Revision `bade6c8` wurde in der bestehenden Demo geprüft. Beide Bildtabellen brauchen ihre Nachweisspalte. Galerie-Beleg, Detailvorlage und ACP-Komponenten gehören beim Ausrollen zusammen. Eine Bestätigung vor der Moderation wandert in den veröffentlichten Eintrag. Geht die Moderation voraus, bleibt der alte Upload-Beleg ohne Freigabe und der aktuelle Vorschlag kann im ACP-Bildeditor bestätigt werden. Die Nachweise enthalten Revision, Laufzeiten, lokale Screenshots und Dateiprüfsummen. [Prüfung](PROJECT-STATUS.de.md#bestätigte-bildnachweise) · [Nachweisindex](../.local/evidence/image-credit-verification.log)

@@ -610,3 +610,7 @@ Eine unabhängige Prüfung erfasste beide Schreibpfade, die gebundenen Einstellu
 ### Bestätigte Bildnachweise
 
 Die Demo bestätigte mit SHA-256 fünf unveränderte JPEG-Originale. Geprüft wurden ein moderner Import mit und ohne Nachweis, die klassische Ansicht sowie die Anzeige vor und nach Bestätigung oder Ausblenden. EXIF ließ sich mit Enter öffnen. Ein Bild ohne Metadaten zeigte keinen leeren Abschnitt. Separate HTTP-Läufe unter PHP 8.4.28, 8.5.13 und 8.6.0 prüften direkten Upload, Upload mit Moderation und anschließende Veröffentlichung, CSRF, den einmaligen Verbrauch des privaten Belegs und den vorhandenen Importablauf. In der Gastansicht blieben unbestätigte IPTC-Werte in Deutsch, Englisch und Spanisch ausgeblendet. [Screenshots und Prüfsummen](../.local/evidence/image-credit-verification.log)
+
+### Sichtbarkeit bei der Bildfreigabe
+
+Revision `95f1ddb` wurde in der Demo unter PHP 8.5.13 am Desktop und bei 390 Pixeln geprüft. Die isolierten HTTP-Prüfungen deckten geerbte und lokale Albumsichtbarkeit, das Bildrecht des Zielalbums, gültige und veraltete Nachweisbestätigungen sowie externe Dateiverweise und fehlende Quelldateien unter PHP 8.4.28, 8.5.13 und 8.6.0 ab. [Demo-Beobachtungen](SURFACES.de.md#bildfreigabe-nach-nutzer-uploads) · [Nachweisindex](../.local/evidence/moderation-approval-verification.log)
