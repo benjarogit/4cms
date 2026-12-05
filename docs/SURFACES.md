@@ -150,6 +150,12 @@ In the existing demo, the category thumbnail directory was temporarily replaced 
 
 For the redesign, WoltLab’s signed-in media list at `media-list/` opened its Filter dialog and showed no entries. Checking against populated WoltLab rows remains open. CrozzTube Content opened its additional filters and its Upload Content action led to the video upload form with a separate thumbnail control. The reviewed CrozzTube screens did not show a corresponding thumbnail repair action. In 4cms, the repair report puts missing thumbnail candidates first, explains the skipped rows, displays the configured defaults and collapses the one-off options. [WoltLab ACP Media](https://shr1nkr-qa.localhost/acp/index.php?media-list/) · [CrozzTube ACP Content](https://crozztube.local:8443/admin/content) · [Verification](PROJECT-STATUS.md#repair-missing-thumbnails)
 
+**Auto-Image-Resizer · review originals and thumbnails separately.**
+
+On revision `2c683be`, 4cms ACP defaulted to the image file at `admin/resizer.php?action=selectoptions`. The two WebP demo images showed a planned change from 480 × 320 to 240 × 160 pixels. Switching to thumbnails showed 100 × 66 to 80 × 52 pixels. Both reports displayed the target dimensions and required private recovery storage in the demo before offering a write action. Original checksums matched the uploads after the walkthrough. Evidence is under .local/evidence/resizer-next-walkthrough.jsonl and .local/evidence/resizer-next-{media,thumb}.png.
+
+WoltLab's `media-list/` filter dialog displayed the images-only option and the media list was empty. CrozzTube Content exposed watch, edit, visibility and delete actions on a row. Its edit action opened the studio. A comparable ACP resize flow remains unobserved in both references. Discuss using existing thumbnails as the default in 4cms and whether original replacement needs its own explicit maintenance action.
+
 **WebP · upload entry points, previews and originals**
 
 The live 4cms album Passstraßen loaded `data/thumbnails/7/mountain-switchbacks.jpg` at 560 × 374, and its image detail loaded `data/media/7/mountain-switchbacks.jpg` at 1024 × 683. In the existing demo, the signed-in ACP batch entry and the public gallery upload form, including its optional thumbnail, were opened. A guest received HTTP 403 at the gallery upload URL. The category permits uploads by registered users and reserves direct publication for administrators. The upload allowlist omitted WebP and GD in that baseline build did not support WebP. This initial walkthrough did not submit an upload.
