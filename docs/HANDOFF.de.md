@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Reihenfolge und Leserichtung im Spotlight
+
+Das Skript setzt die Bildauswahl vor die erste Pfeiltaste auf der obersten Ebene der Steuerung. Das Raster folgt dieser Fokusreihenfolge auf schmalen und breiten Ansichten. Die kompakte Auswahl hält sechs Punkte in einer Zeile, solange Platz für ihre Mindestgrößen bleibt. Der erweiterte Bildbereich nutzt horizontales Wischen zur Auswahl und erlaubt vertikales Scrollen sowie Zwei-Finger-Zoom. Pfeile, Fortschritt und horizontale Eingaben berücksichtigen die geerbte Leserichtung. Die erste Vorschau funktioniert weiterhin ohne Skripte. Nachweise unter `.local/evidence/spotlight-controls-order-*`.
+
 Speicherbestätigungen für ACP-Einstellungen
 
 Die Weiterleitung enthält eine eindeutige Ergebniskennung und setzt den Fokus auf die Rückmeldung. Die Sitzung hält bis zu zwölf Bestätigungen für das aktuelle Konto und den Zielbereich bereit. Ein passender GET-Aufruf liest das Ergebnis einmalig. Normale Aufrufe und HEAD-Anfragen lassen es verfügbar. Ein erneut geöffneter oder nicht verfügbarer Beleg führt zum Formular mit den aktuell gespeicherten Werten und einem neutralen Hinweis. Die vorhandenen Berechtigungs-, Eingabe-, Versions- und Speicherprüfungen bestimmen weiterhin das Ergebnis. Nachweise unter `.local/evidence/settings-receipts-*`. Der Smoke-Test für Aktivierungsmails zählt passende Empfängerzeilen und prüft nach Nachrichten an andere Empfänger weiter.

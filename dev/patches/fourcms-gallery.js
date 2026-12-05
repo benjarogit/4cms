@@ -497,7 +497,8 @@
             if (Math.abs(dx) < 48 || Math.abs(dx) < 2 * Math.abs(dy)) return;
             // Suppress the synthetic link click only for a deliberate horizontal swipe.
             if (event.cancelable) event.preventDefault();
-            advance(dx < 0 ? 1 : -1);
+            const forward = stage.matches(":dir(rtl)") ? dx > 0 : dx < 0;
+            advance(forward ? 1 : -1);
         }, { passive: false });
     }
 
@@ -556,7 +557,7 @@
             return button;
         });
         let stopRotation = () => {};
-        controls.append(picker);
+        controls.insertBefore(picker, controls.querySelector(":scope > button[data-step]"));
         picker.addEventListener("keydown", event => {
             if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             const index = choices.indexOf(event.target);

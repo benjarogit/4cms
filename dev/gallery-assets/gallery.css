@@ -2352,6 +2352,10 @@ html:has(.fourcms-search-dialog[open]) {
     grid-template-columns: minmax(0, 1fr);
 }
 
+.fourcms-feature-stage:has([role="tabpanel"]) {
+    touch-action: pan-y pinch-zoom;
+}
+
 .fourcms-feature-stage [inert] {
     visibility: hidden;
 }
@@ -2453,7 +2457,10 @@ html:has(.fourcms-search-dialog[open]) {
     position: relative;
     order: 1;
     display: grid;
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+        "play picker picker picker"
+        "status status previous next";
     align-items: center;
     gap: .25rem .5rem;
     padding: .5rem var(--stage-pad) 1rem;
@@ -2478,10 +2485,18 @@ html:has(.fourcms-search-dialog[open]) {
 .fourcms-feature-controls :is(button[data-step], .fourcms-feature-play) {
     display: grid;
     place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
     padding: 0;
 }
 
 .fourcms-feature-controls button > svg { pointer-events: none; }
+.fourcms-feature-controls .fourcms-feature-play { grid-area: play; }
+.fourcms-feature-controls [role="status"] { grid-area: status; }
+.fourcms-feature-controls [data-step="-1"] { grid-area: previous; }
+.fourcms-feature-controls [data-step="1"] { grid-area: next; }
+.fourcms-feature-controls:dir(rtl) button[data-step] > svg { transform: scaleX(-1); }
+
 .fourcms-feature-time {
     position: absolute;
     inset: auto 0 0;
@@ -2494,10 +2509,11 @@ html:has(.fourcms-search-dialog[open]) {
     background: var(--gallery-action);
     transform-origin: left;
 }
+.fourcms-feature-time:dir(rtl) span { transform-origin: right; }
 
 .fourcms-feature-picker {
-    grid-column: 1 / -1;
-    grid-row: 1;
+    grid-area: picker;
+    min-inline-size: 0;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
@@ -2582,12 +2598,18 @@ html:has(.fourcms-search-dialog[open]) {
 @media (width < 20rem) {
     .fourcms-gallery-discovery { grid-template-columns: minmax(0, 1fr); }
     .fourcms-gallery .fourcms-gallery-discovery a { padding-inline: .5rem; }
+}
+
+@media (max-width: 20rem) {
     .fourcms-feature-controls:not([hidden]) {
         padding-inline: 4px;
         gap: 4px;
     }
     .fourcms-feature-controls button { width: 44px; height: 44px; }
-    .fourcms-feature-picker button { width: 32px; }
+    .fourcms-feature-picker button {
+        width: min(32px, calc(100% / 6));
+        min-inline-size: 24px;
+    }
     .fourcms-feature-picker button::before { width: 9px; height: 9px; }
     .fourcms-feature-picker button[aria-selected="true"]::before { width: 22px; }
 }
@@ -2595,11 +2617,10 @@ html:has(.fourcms-search-dialog[open]) {
 @media (min-width: 36rem) {
     .fourcms-feature-controls:not([hidden]) {
         grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+        grid-template-areas: "play status picker previous next";
         padding-block: 1rem;
     }
-    .fourcms-feature-picker { grid-column: 3; }
-    .fourcms-feature-controls [data-step="-1"] { grid-column: 4; justify-self: end; }
-    .fourcms-feature-controls [role="status"] { grid-column: 2; grid-row: 1; }
+    .fourcms-feature-controls [data-step="-1"] { justify-self: end; }
 }
 
 @media (min-width: 48rem) {

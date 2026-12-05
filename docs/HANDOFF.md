@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Spotlight control order and direction
+
+The script inserts the slide tab list before the first top-level step button. The control grid follows that focus order at narrow and wide sizes. The compact picker fits six dots in one line when there is room for their minimum hit targets. The enhanced stage reserves horizontal swipes while allowing vertical pan and pinch zoom. The chevrons, progress and horizontal input use the inherited direction. The initial server preview still works without scripts. Evidence under `.local/evidence/spotlight-controls-order-*`.
+
 ACP settings confirmations
 
 The settings redirect carries a unique result key and focuses the feedback. The session keeps up to twelve confirmations, scoped to the current account and destination section. A matching GET reads the result once. Ordinary visits and HEAD requests leave it available. A reused or unavailable receipt falls back to the current saved form and a neutral notice. The existing permission, validation, revision and persistence checks still determine the save result. Evidence under `.local/evidence/settings-receipts-*`. The activation-mail smoke check now counts only matching recipient headers and continues past messages for other recipients.

@@ -158,13 +158,24 @@ try {
         await page("Input.dispatchKeyEvent", { type, key: "ArrowLeft", code: "ArrowLeft" });
     }
     await expect("selected(1) && document.activeElement === choices[1]");
+    await evaluate("touch('touchstart', 70, 80)");
+    await expect("!touch('touchend', 180, 85) && selected(2)");
+    await expect("new DOMMatrix(getComputedStyle(controls.querySelector('button[data-step=\"1\"] svg')).transform).a === -1");
     await evaluate("feature.closest('section').removeAttribute('dir'); choices[0].click()");
     await page("Emulation.setDeviceMetricsOverride", { width: 918, height: 900, deviceScaleFactor: 1, mobile: false });
     for (const features of [[], [{ name: "forced-colors", value: "active" }]]) {
         await page("Emulation.setEmulatedMedia", { features });
-        await evaluate("choices[0].focus()");
-        for (const type of ["keyDown", "keyUp"]) {
-            await page("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+        await evaluate("play.focus()");
+        for (const target of [
+            "choices[0]",
+            "controls.querySelector('button[data-step=\"-1\"]')",
+            "controls.querySelector('button[data-step=\"1\"]')",
+            "activeSlide().querySelector('a')",
+        ]) {
+            for (const type of ["keyDown", "keyUp"]) {
+                await page("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+            }
+            await expect("document.activeElement === " + target);
         }
         await expect(`selected(0) && document.activeElement === activeSlide().querySelector('a')
             && document.activeElement.matches(':focus-visible') && !choices[0].matches(':focus-visible')

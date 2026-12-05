@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Spotlight controls · Chromium and Firefox verify visual and keyboard order from 280 to 1440 pixels in light, dark and forced colours. Chromium verifies native swipes in both directions and the 320-pixel layout with doubled text. Firefox checks the swipe logic with synthetic touch events. Both confirm the script-free initial preview. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify the integrated gallery and permission-filtered Spotlight previews. Evidence under `.local/evidence/spotlight-controls-order-*`.
+
 - ACP settings confirmations · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify without scripts that the confirmation receives focus below the header, reload shows the neutral notice and the form stays responsive. PHP 8.4.28 with MyISAM and PHP 8.5.13 and 8.6.0 with InnoDB verify two outstanding submissions with different outcomes, HEAD, ordinary visits, guest and section isolation, replay and the saved value. Evidence under `.local/evidence/settings-receipts-*`.
 
 - Gallery page-size preview · Chromium at 1200 pixels in light English verifies live updates, invalid input, the hidden selector and an abbreviated large set. Firefox at 320 pixels in dark German verifies the saved preview without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify accepted and rejected settings, matching gallery choices and pagination. All 22 shared helper inputs and 14 gallery header inputs converge to their respective checksums. Evidence under `.local/evidence/gallery-page-size-preview-*`.

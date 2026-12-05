@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Align the Spotlight controls with keyboard and touch navigation
+
+On narrow screens the playback button and slide choices sit together, with the position and previous and next actions below. The keyboard reaches playback, the selected choice, the arrows and then the active slide. The six choices fit the tested 320-pixel layout with doubled text size. Right-to-left layouts mirror the arrows and progress direction and use the matching swipe direction. Update the gallery stylesheet, script and header together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep each ACP settings confirmation with its save
 
 Each save returns to the affected settings section and focuses its own confirmation. Ordinary visits in other tabs leave the confirmation available. The message distinguishes a change from a submission with no changes. Reopening its address shows an explanation and the current saved values. Update both settings modules and the settings stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

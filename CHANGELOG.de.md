@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Spotlight auf Tastatur und Touch abstimmen
+
+Auf schmalen Bildschirmen stehen Start/Pause und die Bildauswahl zusammen. Darunter folgen Bildposition und Pfeile. Die Tastatur erreicht Start/Pause, die aktive Bildauswahl, die Pfeile und dann den sichtbaren Beitrag. Im geprüften Layout passen alle sechs Bildpunkte bei 320 Pixeln und doppelter Schriftgröße in eine Zeile. Bei Rechts-nach-links-Sprachen folgen Pfeile, Fortschritt und Wischen der Leserichtung. Galerie-Stylesheet, Skript und Kopfvorlage gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Jede ACP-Speicherbestätigung bleibt bei ihren Einstellungen
 
 Speichern öffnet den betroffenen Einstellungsbereich und setzt den Fokus auf die zugehörige Bestätigung. Normale Aufrufe in anderen Tabs lassen die Bestätigung verfügbar. Sie unterscheidet gespeicherte Änderungen von einem Speicherversuch ohne Änderungen. Wer die Adresse erneut öffnet, sieht einen Hinweis und die aktuell gespeicherten Werte. Beide Einstellungsmodule und das zugehörige Stylesheet gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
