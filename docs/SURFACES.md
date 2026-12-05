@@ -158,6 +158,14 @@ The WoltLab ACP search opened Data Import with no configured source. In CrozzTub
 
 The approved change adds thumbnail status to each eligible row and an initially checked generation control. The live demo submitted new, supplied and unchecked thumbnail cases through the modern form. It verified the stored previews and a WebP response in the album. The classic scan continues to offer IPTC and thumbnail settings and now leaves original transforms to maintenance. [Verification](PROJECT-STATUS.md#thumbnails-during-server-import)
 
+### Gallery comment form
+
+In the existing demo at revision `847dae4`, the German detail page `details.php?image_id=13&l=deutsch#comments` showed two comments below “Gewebe aus Licht und Schatten”. “Kommentar posten” jumped to the form. Selecting draft text and activating Bold opened the legacy prompt. Dismissing it left the draft unchanged. Source review confirms that accepting the prompt appends a separately entered BBCode passage. The form offered no preview. The test draft was cleared without submitting.
+
+On AnkerGames `/game/subnautica`, “Kommentar hinzufügen…” opened a compact toolbar and an editable message area on demand. The submit button was disabled for an empty draft. Cancel closed the editor. On PortWatch `/#watchlist`, individual build cards offered a “Report a test” link. A comparable comment editor was not observed on that route.
+
+Discuss a compact toolbar that formats the current selection and a preview using the same rendering rules as a posted comment. Keep the existing posting permissions. Quotes and spoilers are separate decisions. [AnkerGames](https://ankergames.net/game/subnautica) · [PortWatch](https://portwatch-vi.xyz/#watchlist)
+
 ### Image approval after user uploads
 
 On demo revision `f545c42`, the ACP queue at `admin/validateimages.php` showed “Schatten im Innenhof” in “Interne Auswahl”, with “Zurückstellen” selected. The queue names the destination album without summarizing its effective visibility after approval. Its Edit link opens the pending image editor. A separate synthetic pending JPEG with IPTC showed no credit status in either view. Approval was selected in the form without submitting. The temporary file and row were removed. The existing approval code carries a previously confirmed credit into the published entry. [Queue](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Run](../.local/evidence/moderation-next-acp.log)

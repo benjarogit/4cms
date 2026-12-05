@@ -162,6 +162,14 @@ In WoltLabs ACP führte die Suche zum Datenimport. Dort war keine Datenquelle ve
 
 Die beschlossene Änderung ergänzt den Vorschaustatus je auswählbarer Datei und die vorausgewählte Erzeugung. In der Live-Demo wurden fehlende, mitgelieferte und abgewählte Vorschauen über das moderne Formular geprüft. Das Album lieferte zusätzlich die WebP-Variante. Die klassische Ansicht bietet weiterhin IPTC- und Vorschaueinstellungen. Bearbeiten von Originalen gehört zur Wartungsaktion. [Prüfung](PROJECT-STATUS.de.md#vorschaubilder-beim-serverimport)
 
+### Kommentarformular in der Galerie
+
+In der bestehenden Demo mit Revision `847dae4` zeigte die deutsche Detailseite `details.php?image_id=13&l=deutsch#comments` zwei Kommentare unter „Gewebe aus Licht und Schatten“. „Kommentar posten“ sprang zum Formular. Nach Markieren des Entwurfs und Klick auf Fett öffnete sich der alte Dialog. Nach dem Schließen blieb der Entwurf unverändert. Der Quellcode bestätigt, dass ein im Dialog bestätigter Text als eigener BBCode-Abschnitt angehängt wird. Das Formular hatte keine Vorschau. Der Testentwurf wurde ohne Absenden geleert.
+
+Bei AnkerGames öffnete „Kommentar hinzufügen…“ unter `/game/subnautica` bei Bedarf das Textfeld mit einer kompakten Leiste. Bei leerem Entwurf war das Absenden deaktiviert. „Stornieren“ schloss den Editor. Bei PortWatch boten einzelne Build-Karten unter `/#watchlist` einen Link „Report a test“. Ein vergleichbarer Kommentar-Editor war auf der geprüften Seite nicht zu sehen.
+
+Zur Besprechung stehen eine kompakte Leiste, die den markierten Text direkt formatiert, und eine Vorschau nach denselben Darstellungsregeln wie beim veröffentlichten Kommentar. Die bestehenden Schreibrechte gelten weiter. Zitate und Spoiler werden separat entschieden. [AnkerGames](https://ankergames.net/game/subnautica) · [PortWatch](https://portwatch-vi.xyz/#watchlist)
+
 ### Bildfreigabe nach Nutzer-Uploads
 
 Auf Demo-Revision `f545c42` zeigte die ACP-Prüfliste unter `admin/validateimages.php` „Schatten im Innenhof“ in „Interne Auswahl“. „Zurückstellen“ war vorausgewählt. Die Liste nennt das Zielalbum. Wer das Bild dort nach der Freigabe tatsächlich sehen kann, steht bei der Entscheidung nicht dabei. „Bearbeiten“ öffnet den Editor für den wartenden Eintrag. Ein separates synthetisches JPEG mit IPTC zeigte in beiden Ansichten keinen Nachweisstatus. „Freigeben“ wurde im Formular ausgewählt, aber nicht abgesendet. Testdatei und Testeintrag wurden entfernt. Die vorhandene Freigabelogik übernimmt einen zuvor bestätigten Nachweis in den veröffentlichten Eintrag. [Prüfliste](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Durchlauf](../.local/evidence/moderation-next-acp.log)

@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Kommentarformular in der Galerie
+
+Auf Demo-Revision `847dae4` (PHP 8.5.13) wurden das bestehende Kommentarformular und der Editor von AnkerGames ohne Absenden geprüft. Direkte Formatierung und Vorschau stehen zur Besprechung. [Beobachtungen](SURFACES.de.md#kommentarformular-in-der-galerie) · [Lokaler Prüfnachweis](../.local/evidence/comment-composer-next.log)
+
 Sichtbarkeit bei der Bildfreigabe
 
 Revision `95f1ddb` bestimmt die Zielgruppe der Prüfliste mit denselben geerbten Albumrechten und dem aktuellen Bildrecht wie die Galerie. Die Liste liest die IPTC-Bestätigung und gleicht sie mit der aktuellen lokalen Datei ab. Sie zeigt den Status, ohne eingebettete Nachweiswerte auszugeben. Separate HTTP-Prüfungen bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. Die Orqen-Prüfung verglich die Galerierechte und den reinen Leseablauf. [Demo-Beobachtungen](SURFACES.de.md#bildfreigabe-nach-nutzer-uploads) · [Laufzeiten und Nachweise](../.local/evidence/moderation-approval-verification.log)

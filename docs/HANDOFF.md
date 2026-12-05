@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Gallery comment form
+
+On demo revision `847dae4` (PHP 8.5.13), the existing comment form and the AnkerGames composer were exercised without posting. Direct formatting and preview are proposed for discussion. [Surface observations](SURFACES.md#gallery-comment-form) · [Local walkthrough log](../.local/evidence/comment-composer-next.log)
+
 Image approval context
 
 Revision `95f1ddb` derives the queue’s audience from the same inherited album policy and current image-view rule as the gallery. The queue reads the IPTC confirmation and compares it with the current local file. It displays the state without exposing embedded credit values. Separate HTTP runs passed on PHP 8.4.28, 8.5.13 and 8.6.0. Orqen review checked the gallery permission combinations and the read-only path. [Demo observations](SURFACES.md#image-approval-after-user-uploads) · [Runtime and evidence index](../.local/evidence/moderation-approval-verification.log)
