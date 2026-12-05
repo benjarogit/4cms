@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückkehr aus den Details zur Suchkarte
+
+Der Detailkontext enthält die Karten-ID zusammen mit Suchreferenz, Seite und Seitengröße. Nachbarlinks und Detailaktionen behalten diesen Ursprung bei. Beim Rückweg prüft der Server die ID beim Rendern der aktuellen Treffer. Eine native Sprungmarke verweist auf die passende Karte oder den Ergebniskopf. Der Hinweis auf einen fehlenden Treffer benötigt keine Abfrage seines Titels. Der Bearbeitungsbeleg nutzt denselben Rückweg, wenn das Medium inzwischen ausgeblendet ist. Geschweifte Klammern bleiben im zugänglichen Kartennamen beim Rendern der 4images-Vorlage erhalten. Nachweise unter `.local/evidence/search-card-return-*`.
+
 Suche und Korrekturen in der Kommentarmoderation
 
 Native Sprungmarken führen zur Ergebnisliste, zur Rückmeldung beim Bearbeiten oder Löschen und zum einmaligen Beleg. Die Fehlerübersicht verlinkt die Feld-IDs und verwendet deren sichtbare Beschriftungen. Bei ungültigen erweiterten Filtern öffnet bereits der Server den Abschnitt. Nur ein passender GET-Aufruf verbraucht den Beleg. Die Stylesheet-Adresse enthält den Anfang der Prüfsumme. Beim Abbrechen bleibt die vorhandene Listenreferenz erhalten und das Ergebnis erhält den Fokus. Nachweise unter `.local/evidence/comment-navigation-*`.

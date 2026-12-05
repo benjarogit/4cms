@@ -215,6 +215,33 @@ function fourcmsPublicSearchDetailQuery(int $page, int $size, string $reference)
     return '&from_search_page=' . $page . fourcmsPublicSearchListQuery($size, $reference);
 }
 
+function fourcmsPublicSearchImageId(mixed $value): ?int
+{
+    return filter_var($value, FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 4294967295],
+    ]) ?: null;
+}
+
+function fourcmsPublicSearchCardTarget(?int $imageId): string
+{
+    return $imageId === null ? '' : '&return_image=' . $imageId . '#fourcms-search-return';
+}
+
+function fourcmsPublicSearchEscape(string $text): string
+{
+    return strtr(htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        ['{' => '&#123;', '}' => '&#125;']);
+}
+
+function fourcmsPublicSearchMissingResultLabel(string $language): string
+{
+    return match ($language) {
+        'deutsch' => 'Das zuvor geöffnete Medium steht nicht mehr auf dieser Ergebnisseite.',
+        'spanish' => 'El medio que abriste ya no está en esta página de resultados.',
+        default => 'The item you opened is no longer on this results page.',
+    };
+}
+
 function fourcmsPublicSearchReturnLabel(string $language, bool $new): string
 {
     return match ($language) {
@@ -390,6 +417,5 @@ function fourcmsPublicSearchCriteria(array $values): string
     if ($values['new']) {
         $items[] = $lang['new_images_only'];
     }
-    return strtr(htmlspecialchars(implode(' · ', $items), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-        ['{' => '&#123;', '}' => '&#125;']);
+    return fourcmsPublicSearchEscape(implode(' · ', $items));
 }

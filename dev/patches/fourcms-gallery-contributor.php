@@ -104,7 +104,8 @@ function fourcmsContributorImageReturn(array $image, array $input): string
     if ($origin['searchPage'] > 0) {
         return 'search.php?show_result=1'
             . fourcmsPublicSearchListQuery($origin['searchOriginSize'], $input['from_search_ref'])
-            . ($origin['searchPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['searchPage'] : '');
+            . ($origin['searchPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['searchPage'] : '')
+            . fourcmsPublicSearchCardTarget($origin['searchOriginImage']);
     }
     if ($albumVisible) {
         return fourcmsGalleryAlbumPagePath($category, $origin['page']) . $origin['albumQuery'];

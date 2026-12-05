@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückkehr zur Suchkarte · Chromium bei 1200 Pixeln im dunklen und Firefox bei 360 Pixeln im hellen Modus prüfen ohne JavaScript den Fokus und die sichtbare Markierung der ursprünglichen Karte nach dem Blättern zum Nachbarmedium sowie den Hinweis am Ergebniskopf bei einem fehlenden Treffer. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen gefilterte Rückwege, übersetzte Hinweise, Anführungszeichen und geschweifte Klammern im Kartennamen, ausgeblendete Medien, abgelaufene Suchreferenzen und Bearbeitungsbelege nach dem Ausblenden. Nachweise unter `.local/evidence/search-card-return-*`.
+
 - ACP-Kommentarmoderation · Chromium bei 1280 Pixeln im hellen und Firefox bei 320 Pixeln im dunklen Modus prüfen ohne JavaScript den Tastaturfokus für Suche, Seitenwechsel, leere Treffer, Abbruch beim Bearbeiten und Feldlinks nach abgewiesenen Filtern und Bearbeitungen. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen gefilterte Rückwege, Rückmeldungen zur Auswahl, genaue Galerielinks, geschützte Schreibvorgänge, Rollback und die Verfügbarkeit des Belegs nach HEAD. Nachweise unter `.local/evidence/comment-navigation-*`.
 
 - Kontorückweg und Fokus · Chromium bei 1280 Pixeln im hellen Design und Firefox bei 320 Pixeln im dunklen Design prüfen ohne JavaScript Suche, Seitenwechsel, ungültige Bearbeitung, Speichern, Rückkehr zur richtigen Zeile und den Hinweis bei einem aus den Treffern gefallenen Konto. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen gefilterte Rückwege, abgelaufene und ungültige Referenzen, ein bei geöffnetem Editor gelöschtes Konto sowie die vorhandenen Konto-, Berechtigungs- und Löschabläufe. Nachweise unter `.local/evidence/directory-focus-*`.

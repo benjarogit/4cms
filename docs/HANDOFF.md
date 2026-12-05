@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return to the search card from the details
+
+The detail origin carries the card ID with its existing search reference, page and size. Neighbor links and detail actions retain the origin. On return the server checks the ID while rendering the current results. One native fragment names the matching card or the results header. A missing result is explained without looking up its title. The contributor receipt uses this same return when the media becomes unavailable. The accessible card name preserves literal braces through 4images template rendering. Evidence under `.local/evidence/search-card-return-*`.
+
 Comment moderation search and correction
 
 Native fragments distinguish the results, the edit or deletion feedback and the one-time receipt. A validation summary links to the same field IDs and uses the visible labels. Invalid advanced filters open the disclosure on the server. Only a matching GET consumes the receipt. The comment stylesheet URL carries its checksum prefix. Cancellation uses the existing list reference before focusing the results. Evidence under `.local/evidence/comment-navigation-*`.

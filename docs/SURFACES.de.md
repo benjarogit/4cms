@@ -282,6 +282,10 @@ Am Eintrag steht der Grund, wenn die Freigabe gesperrt ist. Der passende Korrekt
 
 In der zuvor betrachteten CrozzTube-Ansicht „Reports“ liegen Aktionen am jeweiligen Eintrag. Der zuvor betrachtete WoltLab-Editor zeigt den Namen des Eintrags und einen Rückweg. In 4cms bleibt die Auswahl der Warteschlange beim Bearbeiten erhalten. Beim Rücksprung öffnet das ACP das zugehörige Ergebnis und setzt den Fokus darauf. Das funktioniert auch ohne JavaScript. Der WoltLab-Tab war bei dieser Prüfung nicht erreichbar. Ein direkter Vergleich der Stapelergebnisse beider Referenz-ACPs steht aus.
 
+**Vom Suchtreffer zur ursprünglichen Karte zurückkehren**
+
+Im live betrachteten AnkerGames-Suchdialog führt ein Link zur vollständigen Trefferseite mit Karten. Die Detailseite bietet oben Wege zu Katalog und Genre. PortWatch verlinkt aus der Fortschrittsübersicht einzelne Einträge in der filterbaren Rangliste. In 4cms führen Navigationspfad und sichtbarer Rücklink zur ursprünglichen Medienkarte oder zu einem Hinweis am Ergebniskopf. Ein direkter Vergleich des Rückwegs zu einem inzwischen entfallenen Treffer steht aus. [AnkerGames-Ergebnisse](https://ankergames.net/search/Hela) · [PortWatch-Rangliste](https://portwatch-vi.xyz/#race)
+
 **Kommentarmoderation · ursprüngliche Diskussion prüfen**
 
 Das zuvor betrachtete CrozzTube-ACP ordnet in Content und Reports die Aktionen den jeweiligen Einträgen zu. Der zuvor betrachtete WoltLab-Kategorieeditor benennt den gespeicherten Eintrag oberhalb des Formulars. In 4cms steht das zugehörige Bild im Kommentarformular und in der Löschvorschau. Die Galerieaktion führt zur Moderation des einzelnen Kommentars. Das ACP verlinkt den Kommentar, wenn die Diskussion erreichbar ist. Ein erneuter Vergleich mit den Moderationsansichten von CrozzTube und WoltLab steht aus.

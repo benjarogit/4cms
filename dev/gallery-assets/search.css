@@ -11,6 +11,15 @@
     min-width: 0;
 }
 
+#fourcms-search-return {
+    scroll-margin-block-start: 1rem;
+}
+
+#fourcms-search-return:target {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: 3px;
+}
+
 .fourcms-search-title {
     scroll-margin-block-start: 1rem;
     display: flex;

@@ -401,7 +401,8 @@ def check_public_search(request, query):
         detail_params = parse_qs(detail_url.query)
         reference = detail_params.get("from_search_ref")
         require(detail_params.get("from_search_page") == ["2"] and detail_params.get("from_search_size") == ["1"]
-                and detail_params.get("mode") == ["search"] and reference,
+                and detail_params.get("mode") == ["search"] and reference
+                and detail_params.get("from_search_image") == ["1813"],
                 "The detail link did not identify its result page and size.")
         page_two = route + "&show_result=1&from_search_size=1&from_search_ref=" + reference[0] + "&page=2"
         alternate_page = resize_public_search(request, page_two, second, jar, 2, "spanish")
@@ -414,7 +415,8 @@ def check_public_search(request, query):
         require(status == 200 and 'class="fourcms-detail-previous"' in image and "Harbour &amp; light" in image
                 and "Restricted fixture image" not in image and "Volver a los resultados de búsqueda" in image
                 and results_return and vote_form and 'from_search_page=2' in vote_form[1]
-                and previous and 'from_search_page=2' in previous[1] and 'from_search_size=1' in previous[1],
+                and previous and 'from_search_page=2' in previous[1] and 'from_search_size=1' in previous[1]
+                and 'from_search_image=1813' in previous[1],
                 "Image-detail navigation did not follow the authorized search results.")
         return_url = urlsplit(html.unescape(results_return[1]))
         trail_links, trail_current = gallery_trail(image)
@@ -422,14 +424,46 @@ def check_public_search(request, query):
                 "The detail breadcrumb did not preserve the localized search result return.")
         return_params = parse_qs(return_url.query)
         require(return_params.get("page") == ["2"] and return_params.get("l") == ["spanish"]
-                and return_params.get("from_search_ref") == reference and return_params.get("from_search_size") == ["1"],
+                and return_params.get("from_search_ref") == reference and return_params.get("from_search_size") == ["1"]
+                and return_params.get("return_image") == ["1813"] and return_url.fragment == "fourcms-search-return",
                 "The return link followed the last tab's page size instead of the original result page.")
         status, returned, _ = request("/search.php?" + return_url.query, jar=jar)
         previous_page = re.search(r'href="([^"]+)" rel="prev"', returned)
         require(status == 200 and 'aria-current="page">2' in returned and '“coastalquery”' in returned
                 and 'value="1" selected="selected"' in returned and previous_page
-                and 'from_search_ref=' in previous_page[1] and 'from_search_size=1' in previous_page[1],
+                and 'from_search_ref=' in previous_page[1] and 'from_search_size=1' in previous_page[1]
+                and returned.count('id="fourcms-search-return"') == 1
+                and '<li id="fourcms-search-return" tabindex="-1" aria-label="Tidal flats">' in returned,
                 "Returning from the detail page lost the result page or accepted keywords.")
+        origin_neighbor = urlsplit(html.unescape(previous[1]))
+        status, adjacent, _ = request("/details.php?" + origin_neighbor.query, jar=jar)
+        neighbor_return = re.search(r'class="fourcms-detail-search-return" href="([^"]+)"', adjacent)
+        require(status == 200 and neighbor_return and neighbor_return[1] == results_return[1],
+                "Browsing to a neighbor changed the card that opened the details.")
+        literal_title = 'Tidal "flats" & {header} {footer} {name}'
+        query("UPDATE fixture_images SET image_name=UNHEX('" + literal_title.encode().hex() + "') WHERE image_id=1813;")
+        try:
+            status, literal, _ = request("/search.php?" + return_url.query, jar=jar)
+            label = re.search(r'<li id="fourcms-search-return" tabindex="-1" aria-label="([^"]+)"', literal)
+            require(status == 200 and label and html.unescape(label[1]) == literal_title,
+                    "The search card's accessible name lost quotes or literal template braces.")
+        finally:
+            query("UPDATE fixture_images SET image_name='Tidal flats' WHERE image_id=1813;")
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=1813;")
+        try:
+            status, unavailable, _ = request("/search.php?" + return_url.query, jar=jar)
+            require(status == 200 and unavailable.count('id="fourcms-search-return"') == 1
+                    and '<header class="fourcms-search-intro" id="fourcms-search-return"' in unavailable
+                    and 'aria-describedby="fourcms-search-return-message"' in unavailable
+                    and 'El medio que abriste ya no está en esta página de resultados.' in unavailable
+                    and 'Tidal flats' not in unavailable,
+                    "An unpublished result did not leave a localized, focusable explanation.")
+        finally:
+            query("UPDATE fixture_images SET image_active=1 WHERE image_id=1813;")
+        status, invalid_return, _ = request(page_two + "&return_image%5B%5D=1813", jar=jar)
+        require(status == 200 and 'id="fourcms-search-return-message"' not in invalid_return
+                and '<li id="fourcms-search-return"' not in invalid_return,
+                "Invalid return input changed the search results or selected a card.")
         vote_url = urlsplit(html.unescape(vote_form[1]))
         _, voted = post_public_rating(request, "/details.php?" + vote_url.query, {
             "id": "1813", "rating": "4", "__csrf": FormValue("__csrf", vote_form[0]).value,
@@ -1187,7 +1221,7 @@ def check_public_contributor(request, query, site, password, read_only):
                 label = "Back to discussion"
             elif "#comment" in expected:
                 label = "Back to comment"
-            elif expected == "/index.php#fourcms-gallery-latest":
+            elif expected == "/index.php#fourcms-gallery-latest" or expected.startswith("/search.php?"):
                 label = "Back to new images"
             elif expected.endswith("#fourcms-spotlight-return"):
                 label = "Back to featured media"
@@ -1425,6 +1459,33 @@ def check_public_contributor(request, query, site, password, read_only):
             require(status == 200 and 'id="fourcms-feature-unavailable"' in unavailable
                     and 'Western harbour' not in unavailable,
                     "The editing receipt returned to a spotlight that still showed unpublished media.")
+        finally:
+            query("UPDATE fixture_images SET image_active=1 WHERE image_id=1841;")
+        status, recent, _ = request("/search.php?search_new_images=1", jar=owner)
+        new_image_card = re.search(r'href="([^"]*details\.php\?image_id=1841[^"]*from_search_ref=[^"]*)"', recent)
+        require(status == 200 and new_image_card, "The edited image was not found in New Images.")
+        search_detail = html.unescape(new_image_card[1]).removeprefix(".")
+        status, from_search, _ = request(search_detail, jar=owner)
+        search_edit = action_path(from_search, "editimage")
+        origin_query = parse_qs(urlsplit(search_detail).query)
+        search_submit = route + "?" + urlencode({
+            name: value[0] for name, value in parse_qs(urlsplit(search_edit).query).items()
+            if name not in ("action", "image_id")
+        })
+        origin_page = int(origin_query["from_search_page"][0])
+        search_return = "/search.php?show_result=1&" + urlencode({
+            "from_search_size": origin_query["from_search_size"][0],
+            "from_search_ref": origin_query["from_search_ref"][0],
+        }) + (f"&page={origin_page}" if origin_page > 1 else "") + "&return_image=1841#fourcms-search-return"
+        image |= get_form("editimage", "image_id", path=search_edit)
+        try:
+            receipt(image | {"image_name": "Western harbour"}, "Image edited", submit=search_submit,
+                    expected=search_return,
+                    before_open=lambda: query("UPDATE fixture_images SET image_active=0 WHERE image_id=1841;"))
+            status, missing, _ = request(search_return.split("#")[0], jar=owner)
+            require(status == 200 and 'id="fourcms-search-return-message"' in missing
+                    and 'Western harbour' not in missing,
+                    "The edit receipt exposed an unpublished search result or lost its feedback.")
         finally:
             query("UPDATE fixture_images SET image_active=1 WHERE image_id=1841;")
         album_path = "/categories.php?cat_id=1841&page=2&from_album_size=1"

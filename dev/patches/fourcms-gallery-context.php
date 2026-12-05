@@ -240,6 +240,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     $searchQuery = '';
     $searchPage = 0;
     $searchOriginSize = null;
+    $searchOriginImage = null;
     $lightboxQuery = '';
     $lightboxPage = 0;
     $lightboxOriginSize = null;
@@ -253,7 +254,9 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
         if ($originPage !== false && $originSize !== null && fourcmsPublicSearchReferenceMatches($reference)) {
             $searchPage = $originPage;
             $searchOriginSize = $originSize;
-            $searchQuery = fourcmsPublicSearchDetailQuery($originPage, $originSize, $reference);
+            $searchOriginImage = fourcmsPublicSearchImageId($input['from_search_image'] ?? null);
+            $searchQuery = fourcmsPublicSearchDetailQuery($originPage, $originSize, $reference)
+                . ($searchOriginImage === null ? '' : '&from_search_image=' . $searchOriginImage);
         } else {
             $mode = '';
         }
@@ -303,7 +306,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     $query = ($page > 1 ? '&' . URL_PAGE . '=' . $page : '') . $albumQuery . $modeQuery . $rankingQuery . $homeQuery;
 
     return compact('mode', 'ranking', 'rankingQuery', 'homeShelf', 'homeQuery', 'spotlightOrigin', 'albumOriginSize', 'albumQuery', 'searchQuery',
-        'searchPage', 'searchOriginSize', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
+        'searchPage', 'searchOriginSize', 'searchOriginImage', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
 }
 
 function fourcmsGalleryReturnOrigin(array $input): array
@@ -368,6 +371,7 @@ if (($main_template ?? '') === 'details') {
         'searchQuery' => $fourcmsSearchQuery,
         'searchPage' => $fourcmsSearchPage,
         'searchOriginSize' => $fourcmsSearchOriginSize,
+        'searchOriginImage' => $fourcmsSearchOriginImage,
         'lightboxQuery' => $fourcmsLightboxQuery,
         'lightboxPage' => $fourcmsLightboxPage,
         'lightboxOriginSize' => $fourcmsLightboxOriginSize,

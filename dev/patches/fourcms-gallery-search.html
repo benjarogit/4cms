@@ -1,6 +1,6 @@
 {header}
 <div class="fourcms-gallery-search-page">
-  <header class="fourcms-search-intro">
+  <header class="fourcms-search-intro"{ifnot fourcms_gallery_search_return_found} id="fourcms-search-return" tabindex="-1" aria-labelledby="fourcms-search-heading"{if fourcms_gallery_search_return_message} aria-describedby="fourcms-search-return-message"{endif fourcms_gallery_search_return_message}{endifnot fourcms_gallery_search_return_found}>
     {fourcms_gallery_trail}
     {if fourcms_gallery_search_profile_url}
     <div><a class="fourcms-account-button" href="{fourcms_gallery_search_profile_url}">{fourcms_gallery_search_profile_back}</a></div>
@@ -14,6 +14,9 @@
       </div>
       {if paging_stats}{setperpage_dropdown_form}{endif paging_stats}
     </div>
+    {if fourcms_gallery_search_return_message}
+    <p id="fourcms-search-return-message" class="fourcms-gallery-message">{fourcms_gallery_search_return_message}</p>
+    {endif fourcms_gallery_search_return_message}
   </header>
 
   {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}

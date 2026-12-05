@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the media card that opened the details
+
+The return link and breadcrumb restore the original search page, size and card, even after browsing to a neighboring result. If the card is no longer on the page, the results heading receives focus and describes what changed. The target uses only results visible to the visitor, including when a contributor opens the editing receipt after the media becomes unavailable. Update the search and detail patches, shared gallery and contributor modules, gallery templates and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Reach comment results and corrections in the ACP
 
 Comment searches, pagination, clearing filters and cancelling an editor or deletion confirmation move focus to the result count or empty state. A rejected search or edit links each error to its field. The bulk selection opens at the confirmation or the relevant error, and successful writes keep their individual receipt. A HEAD request leaves the receipt available for the next GET. Update the comment controller, view and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

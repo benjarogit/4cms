@@ -1,12 +1,12 @@
 {
   "path": "search.php",
-  "after": "198a5599b6ea624a5128d9f10ffba8c07b7b9dbc208fba073d3c15eca5546bff",
+  "after": "f025e4a51cb2cb9cc2fa072863703e9e844427e7d6124310bbd3666f65ecb472",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
         "offset": 12916,
         "length": 0,
-        "text": "if ($fourcms_search) {\n  [$results_label, $edit_label, $pages_label] = fourcmsPublicSearchLabels($config['language_dir']);\n  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n  $site_template->register_vars([\n    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n    'fourcms_gallery_search_filter' => $edit_label,\n    'fourcms_gallery_search_pages' => $pages_label,\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n  ]);\n}\n"
+        "text": "if ($fourcms_search) {\n  [$results_label, $edit_label, $pages_label] = fourcmsPublicSearchLabels($config['language_dir']);\n  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n  $site_template->register_vars([\n    'fourcms_gallery_trail' => fourcmsGalleryTrail(\n      $show_result == 1 && !$new_gallery ? $results_label : $search_title,\n      $show_result == 1 && !$new_gallery ? [[$lang['search'], $site_sess->url(ROOT_PATH . 'search.php', '&')]] : []\n    ),\n    'fourcms_gallery_search_results' => $profileScope['title'] ?? ($new_gallery ? $search_title : $results_label),\n    'fourcms_gallery_search_profile_url' => $profileScope['url'] ?? '',\n    'fourcms_gallery_search_profile_back' => $profileScope['back'] ?? '',\n    'fourcms_gallery_search_filter' => $edit_label,\n    'fourcms_gallery_search_pages' => $pages_label,\n    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n  ]);\n}\n"
       },
       {
         "offset": 12395,
@@ -41,7 +41,7 @@
       {
         "offset": 9799,
         "length": 195,
-        "text": "  if ($fourcms_search) {\n    $content = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n    while ($image_row = $site_db->fetch_array($result)) {\n      show_image($image_row, 'search', 1, 0, $search_detail_args);\n      $content .= '<li>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    $content .= '</ul>';\n  } else {\n    $thumbnails = \"<table width=\\\"\".$config['image_table_width'].\"\\\" border=\\\"0\\\" cellpadding=\\\"\".$config['image_table_cellpadding'].\"\\\" cellspacing=\\\"\".$config['image_table_cellspacing'].\"\\\">\\n\";\n"
+        "text": "  if ($fourcms_search) {\n    $content = '<ul class=\"fourcms-gallery-grid\" role=\"list\">';\n    while ($image_row = $site_db->fetch_array($result)) {\n      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n    }\n    $content .= '</ul>';\n  } else {\n    $thumbnails = \"<table width=\\\"\".$config['image_table_width'].\"\\\" border=\\\"0\\\" cellpadding=\\\"\".$config['image_table_cellpadding'].\"\\\" cellspacing=\\\"\".$config['image_table_cellspacing'].\"\\\">\\n\";\n"
       },
       {
         "offset": 9629,
@@ -181,14 +181,14 @@
       {
         "offset": 1801,
         "length": 0,
-        "text": "$fourcms_search = $config['template_dir'] === 'default_960px';\n$searchTagRequested = $fourcms_search && array_key_exists('search_tag', $HTTP_POST_VARS + $HTTP_GET_VARS);\n$searchTag = null;\nif ($fourcms_search) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }\n  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n}\n"
+        "text": "$fourcms_search = $config['template_dir'] === 'default_960px';\n$searchTagRequested = $fourcms_search && array_key_exists('search_tag', $HTTP_POST_VARS + $HTTP_GET_VARS);\n$searchTag = null;\n$searchReturnImage = null;\n$searchReturnFound = false;\nif ($fourcms_search) {\n  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }\n  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n  }\n}\n"
       }
     ],
     "952ba14a702e625a6d84f9e949bee7183ffa746dc17e2cf86eb1ae946c1a99c5": [
       {
         "offset": 16082,
         "length": 251,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n"
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n    'fourcms_gallery_search_criteria' => fourcmsPublicSearchCriteria($form_values),\n    'prepend_head_title' => ($profileScope['title'] ?? format_text($search_title, 2)) . ' - ',\n"
       },
       {
         "offset": 15922,
@@ -217,8 +217,8 @@
       },
       {
         "offset": 12291,
-        "length": 39,
-        "text": "      show_image($image_row, 'search', 1, 0, $search_detail_args);"
+        "length": 126,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
       },
       {
         "offset": 11974,
@@ -313,7 +313,12 @@
       {
         "offset": 1887,
         "length": 66,
-        "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }\n  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n}"
+        "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }\n  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n  }\n}"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -330,7 +335,7 @@
       {
         "offset": 16564,
         "length": 159,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 16373,
@@ -359,8 +364,8 @@
       },
       {
         "offset": 12291,
-        "length": 39,
-        "text": "      show_image($image_row, 'search', 1, 0, $search_detail_args);"
+        "length": 126,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
       },
       {
         "offset": 11974,
@@ -455,7 +460,12 @@
       {
         "offset": 1887,
         "length": 66,
-        "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }\n  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n}"
+        "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }\n  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {\n    redirect(ROOT_PATH . 'search.php?search_expired=1');\n  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n  }\n}"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -472,7 +482,7 @@
       {
         "offset": 17879,
         "length": 159,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 17688,
@@ -488,6 +498,11 @@
         "offset": 16478,
         "length": 29,
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
+        "offset": 13492,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
       },
       {
         "offset": 13175,
@@ -560,6 +575,11 @@
         "text": "$profileAuthor = $fourcms_search && $show_result == 1\n  ? fourcmsPublicSearchProfileId($HTTP_POST_VARS['profile_author'] ?? $HTTP_GET_VARS['profile_author'] ?? null)\n  : null;\n"
       },
       {
+        "offset": 2441,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
         "offset": 1952,
         "length": 431,
         "text": "  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {"
@@ -568,6 +588,11 @@
         "offset": 1887,
         "length": 64,
         "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -584,7 +609,7 @@
       {
         "offset": 17874,
         "length": 159,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 17683,
@@ -602,6 +627,11 @@
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
+        "offset": 13487,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+      },
+      {
         "offset": 13170,
         "length": 113,
         "text": "ORDER BY $order\n          LIMIT"
@@ -672,6 +702,11 @@
         "text": "$profileAuthor = $fourcms_search && $show_result == 1\n  ? fourcmsPublicSearchProfileId($HTTP_POST_VARS['profile_author'] ?? $HTTP_GET_VARS['profile_author'] ?? null)\n  : null;\n"
       },
       {
+        "offset": 2436,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
         "offset": 1952,
         "length": 426,
         "text": "  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {"
@@ -680,6 +715,11 @@
         "offset": 1887,
         "length": 64,
         "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -696,7 +736,7 @@
       {
         "offset": 18124,
         "length": 159,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 17933,
@@ -714,6 +754,11 @@
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
+        "offset": 13487,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+      },
+      {
         "offset": 13170,
         "length": 113,
         "text": "ORDER BY $order\n          LIMIT"
@@ -784,6 +829,11 @@
         "text": "$profileAuthor = $fourcms_search && $show_result == 1\n  ? fourcmsPublicSearchProfileId($HTTP_POST_VARS['profile_author'] ?? $HTTP_GET_VARS['profile_author'] ?? null)\n  : null;\n"
       },
       {
+        "offset": 2436,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
         "offset": 1952,
         "length": 426,
         "text": "  $searchLightboxAction = $show_result == 1 && in_array($HTTP_POST_VARS['action'] ?? null,\n    ['addtolightbox', 'removefromlightbox'], true);\n  $requested_reference = $searchLightboxAction ? ($HTTP_GET_VARS['from_search_ref'] ?? null)\n    : ($HTTP_POST_VARS['from_search_ref'] ?? $HTTP_GET_VARS['from_search_ref'] ?? null);\n  $fourcmsBrowsePageSize = fourcmsGalleryPageSize($HTTP_GET_VARS['from_search_size'] ?? null);\n  if (($requested_reference !== null && !fourcmsPublicSearchReferenceMatches($requested_reference))\n      || (($searchLightboxAction || isset($HTTP_GET_VARS['from_search_size']))\n        && ($requested_reference === null || $fourcmsBrowsePageSize === null))) {"
@@ -792,6 +842,11 @@
         "offset": 1887,
         "length": 64,
         "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -808,7 +863,7 @@
       {
         "offset": 18504,
         "length": 159,
-        "text": "    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n    'fourcms_gallery_search_has_results' => $show_result == 1 || $profileScope !== null,\n    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
         "offset": 18313,
@@ -824,6 +879,11 @@
         "offset": 16853,
         "length": 29,
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
+        "offset": 13867,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
       },
       {
         "offset": 13550,
@@ -891,9 +951,19 @@
         "text": "$profileAuthor = $fourcms_search && $show_result == 1\n  ? fourcmsPublicSearchProfileId($HTTP_POST_VARS['profile_author'] ?? $HTTP_GET_VARS['profile_author'] ?? null)\n  : null;\n"
       },
       {
+        "offset": 2690,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
         "offset": 1887,
         "length": 64,
         "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -908,6 +978,11 @@
         "text": "    'fourcms_gallery_search_filters' => $show_result == 1 && empty($outcome['action']) ? $search_form : '',\n    'fourcms_gallery_search_outcome_title' => $outcome['title'] ?? '',\n    'fourcms_gallery_search_outcome_help' => $outcome['help'] ?? '',\n    'fourcms_gallery_search_outcome_kind' => $outcome['kind'] ?? '',\n    'fourcms_gallery_search_outcome_action' => $outcome['action'] ?? '',\n"
       },
       {
+        "offset": 19340,
+        "length": 0,
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
+      },
+      {
         "offset": 18691,
         "length": 0,
         "text": "  $outcome = $show_result == 1 && !$num_rows_all\n    ? fourcmsPublicSearchOutcome($form_values, $profileScope) : [];\n"
@@ -916,6 +991,11 @@
         "offset": 17515,
         "length": 29,
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
+        "offset": 14529,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
       },
       {
         "offset": 14212,
@@ -953,9 +1033,19 @@
         "text": "'cat_id', 'profile_author', 'search_tag'],"
       },
       {
+        "offset": 2690,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
         "offset": 1887,
         "length": 64,
         "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -964,6 +1054,16 @@
       }
     ],
     "e663365bee1d6fb6f7b1330f49100422f31d440585055182efdaaa0e31596e34": [
+      {
+        "offset": 19216,
+        "length": 0,
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
+      },
+      {
+        "offset": 14244,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+      },
       {
         "offset": 13927,
         "length": 113,
@@ -1000,9 +1100,19 @@
         "text": "'cat_id', 'profile_author', 'search_tag'],"
       },
       {
+        "offset": 2690,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
         "offset": 1887,
         "length": 64,
         "text": "  require_once ROOT_PATH . 'includes/fourcms-public-search.php';\n  if ($searchTagRequested) {\n    $show_result = 1;\n    $searchTag = fourcmsPublicSearchTagFromToken($HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag']);\n  }"
+      },
+      {
+        "offset": 1864,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       },
       {
         "offset": 1801,
@@ -1011,6 +1121,16 @@
       }
     ],
     "1bb0b1122b252c091c474eaf1668a17fab37ba89d449c64e6a31f6c71f0960fd": [
+      {
+        "offset": 19643,
+        "length": 0,
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
+      },
+      {
+        "offset": 14671,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+      },
       {
         "offset": 14354,
         "length": 113,
@@ -1025,9 +1145,29 @@
         "offset": 11723,
         "length": 0,
         "text": "if ($fourcms_search && $show_result == 1 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $setperpage !== null) {\n  $lastPage = max(1, (int)ceil($num_rows_all / $perpage));\n  $returnPage = min($page, $lastPage);\n  $return = 'search.php?show_result=1' . fourcmsPublicSearchListQuery((int)$perpage, $fourcmsSearchReference);\n  if ($returnPage > 1) {\n    $return .= '&' . URL_PAGE . '=' . $returnPage;\n  }\n  header('Cache-Control: no-store');\n  http_response_code(303);\n  redirect($return . ($num_rows_all ? '#fourcms-search-options' : ''));\n}\n\n"
+      },
+      {
+        "offset": 2984,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
+        "offset": 1990,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       }
     ],
     "90dcd117d57e45e96faeab07b94130707652b0fe57c7d8cceaee4fa9ded03fef": [
+      {
+        "offset": 20188,
+        "length": 0,
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
+      },
+      {
+        "offset": 15216,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+      },
       {
         "offset": 14899,
         "length": 113,
@@ -1037,6 +1177,38 @@
         "offset": 14247,
         "length": 49,
         "text": "  $order = $fourcms_search ? fourcmsPublicSearchOrder($form_values, 'i.')\n    : $config['image_order'] . ' ' . $config['image_sort'] . ', image_id ' . $config['image_sort'];\n  $sql = \"SELECT i.image_id, i.cat_id, i.user_id,"
+      },
+      {
+        "offset": 2984,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
+        "offset": 1990,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
+      }
+    ],
+    "198a5599b6ea624a5128d9f10ffba8c07b7b9dbc208fba073d3c15eca5546bff": [
+      {
+        "offset": 20280,
+        "length": 0,
+        "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
+      },
+      {
+        "offset": 15308,
+        "length": 153,
+        "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
+      },
+      {
+        "offset": 2984,
+        "length": 0,
+        "text": "  }\n  if (!$searchLightboxAction && $show_result == 1 && $requested_reference !== null) {\n    $searchReturnImage = fourcmsPublicSearchImageId($HTTP_GET_VARS['return_image'] ?? null);\n"
+      },
+      {
+        "offset": 1990,
+        "length": 0,
+        "text": "$searchReturnImage = null;\n$searchReturnFound = false;\n"
       }
     ]
   }

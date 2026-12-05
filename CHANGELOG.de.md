@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zur geöffneten Medienkarte zurückkehren
+
+Rücklink und Navigationspfad führen zur ursprünglichen Suchseite mit derselben Seitengröße und Medienkarte. Das gilt auch nach dem Blättern zu einem Nachbarmedium. Ist die Karte dort nicht mehr vorhanden, erhält der Ergebniskopf den Fokus und erklärt die Änderung. Das Sprungziel richtet sich nach den für den Besucher sichtbaren Treffern. Das gilt auch beim Bearbeitungsbeleg, wenn das Medium inzwischen ausgeblendet wurde. Such- und Detail-Patches, gemeinsame Galerie- und Beitragsmodule, Galerievorlagen und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### In der ACP-Kommentarverwaltung Treffer und Korrekturen erreichen
 
 Nach dem Suchen, Blättern, Zurücksetzen der Filter und Abbrechen einer Bearbeitung oder Löschbestätigung erhält die Trefferzahl oder der Leerzustand den Fokus. Weist das ACP eine Suche oder Bearbeitung ab, verlinkt die Übersicht jeden Fehler mit dem zugehörigen Feld. Die Sammelauswahl öffnet die Bestätigung oder den betreffenden Fehler. Erfolgreiche Änderungen behalten ihren eigenen Beleg. Eine HEAD-Anfrage lässt ihn für den nächsten GET-Aufruf verfügbar. Kommentarcontroller, Ansicht und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

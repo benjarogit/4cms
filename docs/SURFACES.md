@@ -282,6 +282,10 @@ The previously viewed CrozzTube Reports screen keeps actions attached to their o
 
 The same record now shows the cause when approval is unavailable. The relevant correction is adjacent to the edit action, and the decision menu includes the remaining choices. When a batch stops with an unconfirmed outcome, the result distinguishes each skipped decision from completed work. The uploader still receives the private pending confirmation, and an approved record still links to its gallery page. The current CrozzTube and WoltLab tabs could not be opened for direct comparison of these failure and recovery states.
 
+**Return from a search result to its card**
+
+In the live AnkerGames walkthrough the search dialog offers a full results page with a card link. Its detailed entry has catalogue and genre paths at the top. PortWatch links from its progress summary to individual entries in the filtered leaderboard. 4cms keeps its breadcrumb and visible return action and points both to the original search card or an explanation by the results heading. A direct reference comparison of a card that disappeared while its details were open remains pending. [AnkerGames results](https://ankergames.net/search/Hela) · [PortWatch leaderboard](https://portwatch-vi.xyz/#race)
+
 **Comment moderation · review the original discussion**
 
 The previously viewed CrozzTube ACP attaches actions to the corresponding record in Content and Reports. The previously viewed WoltLab ACP category editor identifies the saved record above its form. In 4cms, the associated image is visible in the comment form and deletion preview. The gallery action leads to moderation for the individual comment, and the ACP links back to that comment when the discussion is reachable. A fresh comparison with the CrozzTube and WoltLab moderation screens remains open.
