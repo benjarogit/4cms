@@ -20,6 +20,7 @@ END = '<!-- /surface-inventory -->'
 HANDLERS = {
     'admin/index.php': ['admin/admin_global.php'],
     'admin/progress.php': ['admin/fourcms-admin-progress.php'],
+    'admin/resizer.php': ['admin/fourcms-admin-resizer.php'],
     'admin/backup.php': ['admin/fourcms-admin-backup.php', 'admin/fourcms-admin-backup-view.php'],
     'admin/email.php': ['admin/fourcms-admin-mail.php', 'admin/fourcms-admin-mail-view.php'],
     'admin/plugins/clear_cache.php': ['admin/fourcms-admin-cache.php'],

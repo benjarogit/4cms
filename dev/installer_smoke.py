@@ -7559,8 +7559,9 @@ def check_thumbnailer(request, query, site, read_only):
 
 def check_resizer(request, query, site, web, read_only):
     route = "/admin/resizer.php"
-    scan = route + "?action=selectoptions&cat_id=1891&num_newimages=10&dimension=6&height=2&resize_type=1&quality=80&image_type="
-    save = route + "?action=resizeimages"
+    scan = route + "?cat_id=1891&num_newimages=10&dimension=6&height=2&resize_type=1&quality=80&action="
+    save = route + "?action=resizeoriginals"
+    thumb_save = route + "?action=resizeimages"
     media_root = site / "data/media"
     thumb_root = site / "data/thumbnails"
     media = media_root / "1891"
@@ -7586,22 +7587,30 @@ def check_resizer(request, query, site, web, read_only):
           "(1895,1891,'Resize animated','','','resize-animated.gif','');")
 
     def get_form(kind):
-        status, body, _ = request(scan + kind)
+        review = "selectoriginals" if kind == "media" else "selectoptions"
+        action = "resizeoriginals" if kind == "media" else "resizeimages"
+        status, body, _ = request(scan + review)
         fields = {name: FormValue(name, body).value for name in ("__csrf", "resize_ticket")}
         require(status == 200 and all(fields.values()) and 'data-fourcms-media-pending=' in body
                 and 'name="image_list[1891]"' in body and 'id="image-resizer-preview-limit"' not in body
-                and body.count('id="resizer-response"') == 1 and 'action=resizeimages#resizer-response' in body
+                and body.count('id="resizer-response"') == 1 and f'action={action}#resizer-response' in body
                 and all(f'name="image_list[{ident}]"' not in body for ident in (1892, 1893, 1894, 1895)),
                 f"The resize preview for {kind} did not restrict the selected rows.")
         return fields | {"image_list[1891]": "1"}
 
-    def receipt(data):
-        status, _, location = request(save, data, header="location")
+    def receipt(data, original=True):
+        endpoint = save if original else thumb_save
+        status, _, location = request(endpoint, data, header="location")
         require(status == 303, f"The resizer returned HTTP {status} instead of a receipt.")
         target = urlsplit(urljoin(save, location))
         require(target.path == route and "resize_receipt=" in target.query
                 and target.fragment == "resizer-response", "The redirect did not point to the result.")
         destination = target.path + "?" + target.query
+        action = "selectoriginals" if original else "selectoptions"
+        other_action = "selectoptions" if original else "selectoriginals"
+        require(parse_qs(target.query).get("action") == [action]
+                and request(destination.replace("action=" + action, "action=" + other_action))[0] == 409,
+                "The receipt left its original workflow or was accepted in the other workflow.")
         status, body, _ = request(destination)
         require(status == 200 and body.count('id="resizer-response"') == 1 and request(destination)[0] == 409,
                 "The resize receipt lacked a unique jump target or could be reused.")
@@ -7626,13 +7635,23 @@ def check_resizer(request, query, site, web, read_only):
                 "The verified result did not match the confirmed 3 × 2 bounds.")
 
     try:
-        require(request(save)[0] == 405, "The resize writer accepted GET.")
+        require(request(save)[0] == 405 and request(thumb_save)[0] == 405, "A resize writer accepted GET.")
         status, initial, _ = request(route)
-        require(status == 200 and FormValue("quality", initial).value == "100",
-                "The resizer did not retain the default JPEG quality.")
+        require(status == 200 and FormValue("action", initial).value == "selectoptions"
+                and 'name="image_type"' not in initial and "Resize thumbnails" in initial
+                and "action=selectoriginals" in initial,
+                "The default did not lead to thumbnail review or exposed a mixed file-type selector.")
+        status, original_page, _ = request(route + "?action=selectoriginals")
+        require(status == 200 and FormValue("quality", original_page).value == "100"
+                and FormValue("action", original_page).value == "selectoriginals"
+                and "Back to thumbnails" in original_page and "Replace original files" in original_page,
+                "The original workflow is not explicit or lost the default JPEG quality.")
+        status, wrong, _ = request(scan + "selectoptions&image_type=media")
+        require(status == 422 and "file type does not match" in wrong and 'name="resize_ticket"' not in wrong,
+                "A custom file type switched the default action to original files.")
         invalid = (scan.replace("dimension=6", "dimension=8193").replace("height=2", "height=")
                    .replace("quality=80", "quality=0"))
-        status, correction, _ = request(invalid + "media")
+        status, correction, _ = request(invalid + "selectoriginals")
         require(status == 422 and "Review the marked preview settings." in correction
                 and 'aria-describedby="image-resizer-error-dimension"' in correction
                 and 'aria-describedby="image-resizer-error-height"' in correction
@@ -7645,12 +7664,12 @@ def check_resizer(request, query, site, web, read_only):
                        .replace("resize_type=1", "resize_type=2"))
         fixed_height = scan.replace("dimension=6", "dimension=").replace("resize_type=1", "resize_type=3")
         for path in (fixed_width, fixed_height):
-            status, scoped, _ = request(path + "media")
+            status, scoped, _ = request(path + "selectoriginals")
             require(status == 200 and FormValue("resize_ticket", scoped).value
                     and "6 × 4 px" in scoped and "3 × 2 px" in scoped and source.read_bytes() == png,
                     "Fixed-width or fixed-height review did not use only its relevant bound.")
         small_scan = scan.replace("num_newimages=10", "num_newimages=1")
-        status, limited, _ = request(small_scan + "media")
+        status, limited, _ = request(small_scan + "selectoriginals")
         require(status == 200 and limited.count('name="image_list[') == 1
                 and 'id="image-resizer-preview-limit"' in limited
                 and '<dt>Ready to resize</dt><dd class="mb-0">1</dd>' in limited,
@@ -7661,12 +7680,16 @@ def check_resizer(request, query, site, web, read_only):
                 and 'role="alert" id="resizer-response" tabindex="-1"' in correction,
                 "Validation lost the preview limit or jump target.")
         unchanged_scan = small_scan.replace("dimension=6&height=2", "dimension=8192&height=8192")
-        status, omitted, _ = request(unchanged_scan + "media")
+        status, omitted, _ = request(unchanged_scan + "selectoriginals")
         require(status == 200 and 'name="resize_ticket"' not in omitted
                 and 'id="image-resizer-preview-limit"' in omitted
                 and '<dt>Already within dimensions</dt><dd class="mb-0">1</dd>' in omitted,
                 "The resizer did not describe the limit when only skipped files were displayed.")
         data = get_form("media")
+        thumb_data = get_form("thumb")
+        require(request(thumb_save, data)[0] == 409 and request(save, thumb_data)[0] == 409
+                and source.read_bytes() == png and thumb.read_bytes() == png,
+                "A preview ticket could be submitted to the other resize action.")
         require(request(save, {key: value for key, value in data.items() if key != "__csrf"})[0] == 403,
                 "A resize accepted a missing CSRF token.")
         status, correction, _ = request(save, data | {"image_list[1892]": "1"})
@@ -7676,7 +7699,7 @@ def check_resizer(request, query, site, web, read_only):
         recovery = "/var/www/fourcms-resize-backups"
         execute(["docker", "exec", web, "chmod", "0755", recovery])
         try:
-            status, unavailable, _ = request(scan + "media")
+            status, unavailable, _ = request(scan + "selectoriginals")
             require(status == 503 and "Recovery copy required" in unavailable
                     and "Configure a private recovery directory" in unavailable
                     and "6 × 4 px" in unavailable and "3 × 2 px" in unavailable
@@ -7720,7 +7743,7 @@ def check_resizer(request, query, site, web, read_only):
         body = receipt(data | {"dimension": "1", "height": "1"})
         check_replacement(body, source, changed, "data/media/1891/resize-source.png")
         require(request(save, data)[0] == 409, "A resize confirmation could be reused.")
-        check_replacement(receipt(get_form("thumb")), thumb, png, "data/thumbnails/1891/resize-thumb.png")
+        check_replacement(receipt(get_form("thumb"), original=False), thumb, png, "data/thumbnails/1891/resize-thumb.png")
         require(shared.read_bytes() == png and animated.read_bytes() == gif and query("SELECT CONCAT(image_media_file,'|',image_thumb_file) "
                 "FROM fixture_images WHERE image_id=1891;") == "resize-source.png|resize-thumb.png",
                 "A resize changed a shared file or the stored gallery paths.")
@@ -9929,7 +9952,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
-                tag_integration_only=False, date_range_only=False, webp_only=False):
+                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10244,6 +10267,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if resizer_only:
+            check_resizer(request, query, site, web, read_only)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: thumbnail and original resize flows passed.")
+            return
         if webp_only:
             check_webp_upload_previews(request, query, site, admin_password, web)
             return
@@ -10649,8 +10677,10 @@ if __name__ == "__main__":
     targeted.add_argument("--tag-integration-only", action="store_true")
     targeted.add_argument("--date-range-only", action="store_true")
     targeted.add_argument("--webp-only", action="store_true")
+    targeted.add_argument("--resizer-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
-                tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only, webp_only=args.webp_only)
+                tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
+                webp_only=args.webp_only, resizer_only=args.resizer_only)

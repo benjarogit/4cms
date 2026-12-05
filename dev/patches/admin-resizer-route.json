@@ -1,12 +1,19 @@
 {
   "path": "admin/resizer.php",
-  "after": "5951e5c5ef04a7827dd3d01075a5387a2da1b6e49aba42827dbacb268b1db6d0",
+  "after": "90cf103dd85c0ec3cd1f3ddca8b9761e770aae97337601d63ac7574f90214cbe",
   "inputs": {
     "9cfa8e193607ba43184c790fb1ced9a94954de59875a838c133a292ce9abed2f": [
       {
         "offset": 1576,
         "length": 9010,
-        "text": "define('IN_CP', 1);\ndefine('ROOT_PATH', './../');\n$fourcmsResizerInput = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\nrequire('admin_global.php');\n\nrequire_once ROOT_PATH . 'admin/fourcms-image-review.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-images.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-resizer.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-resizer-view.php';\n\nif ($action === '') {\n    $action = 'selectoptions';\n}\nfourcmsResizerDispatch($action === 'resizeimages', $fourcmsResizerInput);\n"
+        "text": "define('IN_CP', 1);\ndefine('ROOT_PATH', './../');\n$fourcmsResizerInput = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;\nrequire('admin_global.php');\n\nrequire_once ROOT_PATH . 'admin/fourcms-image-review.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-images.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-image-edit.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-resizer.php';\nrequire_once ROOT_PATH . 'admin/fourcms-admin-resizer-view.php';\n\nif ($action === '') {\n    $action = 'selectoptions';\n}\nfourcmsResizerDispatch($action, $fourcmsResizerInput);\n"
+      }
+    ],
+    "5951e5c5ef04a7827dd3d01075a5387a2da1b6e49aba42827dbacb268b1db6d0": [
+      {
+        "offset": 2105,
+        "length": 74,
+        "text": "fourcmsResizerDispatch($action, $fourcmsResizerInput);\n"
       }
     ]
   }

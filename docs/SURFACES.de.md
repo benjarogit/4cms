@@ -160,6 +160,8 @@ Auf Revision `2c683be` war „Bild-Datei“ im 4cms-ACP unter `admin/resizer.php
 
 WoltLabs Filterdialog in `media-list/` zeigte „Nur Bilder“. Die Medienliste war leer. CrozzTube Content zeigte die Eintragsaktionen „Watch content“, „Edit content“, Sichtbarkeit und Löschen. „Edit content“ führte in das Studio. Ein entsprechender ACP-Ablauf zum Verkleinern blieb in beiden Referenzen offen. Zur Besprechung steht, ob 4cms vorhandene Vorschaubilder als Standard anbietet und das Ersetzen von Originalen als ausdrücklich gewählte Wartungsaufgabe braucht.
 
+Die besprochene Trennung ist umgesetzt. In der Demo zeigte die Standardprüfung mit Galerie-Vorgaben nur Vorschaubilder. Ein eigener Link öffnete die Originalwartung mit Hinweis und eigenem Schreibvorgang. Der Browserdurchlauf ohne JavaScript prüfte die Auswahl, die Belege, die richtigen Galeriedateien und die Rückkehr nach der Anmeldung. Entsprechende Abläufe in den Referenzen bleiben offen. [Prüfung](PROJECT-STATUS.de.md#vorschaubilder-und-originale-getrennt-verkleinern)
+
 **WebP · Upload-Einstiege, Vorschauen und Originale**
 
 Das 4cms-Demoalbum Passstraßen lud `data/thumbnails/7/mountain-switchbacks.jpg` mit 560 × 374 Pixeln. Die Bilddetailseite lud `data/media/7/mountain-switchbacks.jpg` mit 1024 × 683 Pixeln. In der angemeldeten Demo wurden die ACP-Stapelanlage und das Galerie-Uploadformular einschließlich des optionalen Vorschaubilds geöffnet. Ein Gast erhielt an der Upload-Adresse der Galerie HTTP 403. Die Kategorie erlaubt registrierten Benutzern das Hochladen und behält die direkte Veröffentlichung der Administration vor. WebP fehlt in der aktuellen Dateitypenliste. GD meldet in der Demo keine WebP-Unterstützung. Bei der Prüfung wurde keine Datei hochgeladen oder konvertiert.
@@ -611,7 +613,7 @@ CrozzTube trennt in der Meldungsübersicht und der Rollenverwaltung die Seitenak
 
 ## Was zu prüfen ist
 
-Die integrierte Anwendung enthält 14 öffentliche Einstiegsdateien, einen Galerie-Installer und 22 Einstiege in die Administration einschließlich der vier mitgelieferten Wartungsplugins. Der Archivassistent läuft separat aus dem Checkout oder Paket. Eine Seite mit mehreren Aufgaben zählt hier einmal. Jede Aufgabe und ihre Zwischenzustände sind einzeln zu prüfen.
+Die integrierte Anwendung enthält 15 öffentliche Einstiegsdateien, einen Galerie-Installer und 22 Einstiege in die Administration einschließlich der vier mitgelieferten Wartungsplugins. Der Archivassistent läuft separat aus dem Checkout oder Paket. Eine Seite mit mehreren Aufgaben zählt hier einmal. Jede Aufgabe und ihre Zwischenzustände sind einzeln zu prüfen.
 
 ### Öffentliche Galerie
 
@@ -688,7 +690,8 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
     ↳ admin/fourcms-admin-search-index.php, admin/fourcms-admin-search-index-view.php
 ~ admin/progress.php  –
     ↳ admin/fourcms-admin-progress.php
-~ admin/resizer.php  resizeimages selectoptions
+~ admin/resizer.php  resizeimages resizeoriginals selectoptions selectoriginals
+    ↳ admin/fourcms-admin-resizer.php
 ~ admin/settings.php  modifysettings updatesettings
     ↳ admin/fourcms-admin-settings-view.php
 ~ admin/stats.php  editstats previewstats resetstats updatestats
@@ -740,6 +743,7 @@ Die Prüfung verifiziert den Archivhash, gleicht relevante integrierte Dateien m
     ◇ rss rss_item
 ~ search.php  –
     ◇ search search_form thumbnail_bit
++ thumbnail.php  –
 ~ top.php  –
     ◇ top
 
@@ -837,9 +841,10 @@ admin/settings.php
   fourcms-gallery-download-notice.php fourcms-gallery-download.php fourcms-gallery-lightbox.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-rss.php
-  fourcms-gallery-signout.php fourcms-gallery-upload.php fourcms-image-deletion.php
-  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
-  fourcms-tag-schema.php fourcms-tag-suggestions.php fourcms-tags.php fourcms-upload-file-limit.php
+  fourcms-gallery-signout.php fourcms-gallery-upload.php fourcms-gallery-webp.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
+  fourcms-public-search.php fourcms-tag-schema.php fourcms-tag-suggestions.php fourcms-tags.php
+  fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

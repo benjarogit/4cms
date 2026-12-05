@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Check thumbnails before resizing and separate original replacement
+
+The ACP Auto-Image-Resizer opens in thumbnail mode using the gallery thumbnail defaults. A read-only check lists the current and target dimensions. Administrators select the individual thumbnails to resize. Replacing the image file displayed in the gallery and offered for download has a dedicated maintenance action and requires a private recovery copy before each replacement. The two workflows have separate review, write and receipt routes. No data migration is required. [Verification](docs/PROJECT-STATUS.md#separate-thumbnail-and-original-resizing)
+
 ### Serve smaller WebP gallery previews
 
 The home grids, albums and search results can display a WebP copy of a local JPEG or PNG thumbnail. The preview route checks the current album and image permissions before serving either format. The existing thumbnail remains the fallback for browsers and servers without WebP and for images that would not benefit from conversion. The ACP batch form and gallery upload share automatic thumbnail generation and use the same size, fit and quality settings. Originals and custom thumbnails are preserved. No database migration or bulk conversion is required. [Verification](docs/PROJECT-STATUS.md#webp-gallery-previews)

@@ -14,6 +14,7 @@ function fourcmsResizerCopy(): array
         'de' => [
             'select' => 'Prüfe Größen, Qualität und Bildauswahl.',
             'invalid_options' => 'Prüfe die markierten Einstellungen für die Vorschau.',
+            'wrong_type' => 'Der Dateityp passt nicht zu dieser Aktion. Wähle den passenden Einstieg und prüfe die Dateien erneut.',
             'empty' => 'In dieser Auswahl können aktuell keine Bilder verkleinert werden.',
             'expired' => 'Die Vorschau ist abgelaufen. Prüfe die Bilder erneut.',
             'changed' => 'Datei oder Bilddatensatz hat sich seit der Vorschau geändert.',
@@ -25,6 +26,7 @@ function fourcmsResizerCopy(): array
         'es' => [
             'select' => 'Comprueba el tamaño, la calidad y las imágenes seleccionadas.',
             'invalid_options' => 'Revisa los ajustes marcados para la vista previa.',
+            'wrong_type' => 'El tipo de archivo no corresponde a esta acción. Abre la acción adecuada y vuelve a comprobar los archivos.',
             'empty' => 'No hay imágenes que se puedan reducir en esta selección.',
             'expired' => 'La vista previa caducó. Vuelve a comprobar las imágenes.',
             'changed' => 'El archivo o el registro cambió desde la vista previa.',
@@ -36,6 +38,7 @@ function fourcmsResizerCopy(): array
         default => [
             'select' => 'Review the dimensions, quality and image selection.',
             'invalid_options' => 'Review the marked preview settings.',
+            'wrong_type' => 'The file type does not match this action. Open the corresponding action and check the files again.',
             'empty' => 'No images in this selection can currently be reduced.',
             'expired' => 'The preview expired. Check the images again.',
             'changed' => 'The file or image record changed after the preview.',
@@ -260,10 +263,17 @@ function fourcmsResizerScan(array $categories, int $category, int $limit, array 
     return [[...$ready, ...$skipped], $limited];
 }
 
-function fourcmsResizerDispatch(bool $writing, array $input): never
+function fourcmsResizerDispatch(string $action, array $input): never
 {
     global $config, $site_sess, $user_info, $lang;
     header('Cache-Control: no-store');
+    if (!in_array($action, ['selectoptions', 'selectoriginals', 'resizeimages', 'resizeoriginals'], true)) {
+        http_response_code(404);
+        exit;
+    }
+    $originals = in_array($action, ['selectoriginals', 'resizeoriginals'], true);
+    $writing = in_array($action, ['resizeimages', 'resizeoriginals'], true);
+    $kind = $originals ? 'media' : 'thumb';
     if ($writing || ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         fourcmsReviewRequirePost();
     }
@@ -277,19 +287,22 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
     $category = is_string($rawCategory) && isset($categories[$rawCategory]) ? (int) $rawCategory : 0;
     $rawLimit = $input['num_newimages'] ?? '10';
     $limit = is_string($rawLimit) && preg_match('/\A(?:[1-9]|[1-4][0-9]|50)\z/', $rawLimit) ? (int) $rawLimit : 10;
-    $resizeType = (int) $config['auto_thumbnail_resize_type'];
+    $defaults = fourcmsUploadThumbnailDefaults($config);
+    $width = $originals ? ($config['max_image_width'] ?: 1000) : $defaults['dimension'];
+    $height = $originals ? ($config['max_image_height'] ?: 1000) : $defaults['dimension'];
     $options = [
-        'image_type' => 'media',
-        'dimension' => min(8192, max(1, (int) ($config['max_image_width'] ?: 1000))),
-        'height' => min(8192, max(1, (int) ($config['max_image_height'] ?: 1000))),
-        'resize_type' => in_array($resizeType, [1, 2, 3], true) ? $resizeType : 1,
-        'quality' => 100,
+        'image_type' => $kind,
+        'dimension' => min(8192, max(1, (int) $width)),
+        'height' => min(8192, max(1, (int) $height)),
+        'resize_type' => in_array($defaults['resize_type'], [1, 2, 3], true) ? $defaults['resize_type'] : 1,
+        'quality' => $originals ? 100 : $defaults['quality'],
     ];
     if (!$writing) {
         $receipt = $input['resize_receipt'] ?? null;
         if ($receipt !== null) {
             $entry = is_string($receipt) ? ($state[$receipt] ?? []) : [];
-            if (isset($entry['results']) && $entry['owner'] === $owner && $entry['expires'] >= time()) {
+            if (isset($entry['results']) && $entry['owner'] === $owner && $entry['expires'] >= time()
+                && ($entry['options']['image_type'] ?? null) === $kind) {
                 unset($state[$receipt]);
                 $site_sess->set_session_var('fourcms_resizer', $state);
                 fourcmsResizerRender($categories, $entry['category'], $entry['limit'], $entry['options'], results: $entry['results']);
@@ -308,10 +321,8 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
         if ((string) $limit !== $rawLimit) {
             $invalidOptions['num_newimages'] = true;
         }
-        $kind = $input['image_type'] ?? null;
-        if (in_array($kind, ['media', 'thumb'], true)) {
-            $options['image_type'] = $kind;
-        } else {
+        // Old links may carry a type. A contradictory type cannot change this action's scope.
+        if (array_key_exists('image_type', $input) && $input['image_type'] !== $kind) {
             $invalidOptions['image_type'] = true;
         }
         $mode = $input['resize_type'] ?? null;
@@ -333,7 +344,8 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
         if ($invalidOptions !== []) {
             http_response_code(422);
             fourcmsResizerRender($categories, $category, $limit, $options,
-                notice: $copy['invalid_options'], isError: true, invalidOptions: $invalidOptions);
+                notice: isset($invalidOptions['image_type']) ? $copy['wrong_type'] : $copy['invalid_options'],
+                isError: true, invalidOptions: $invalidOptions);
         }
 
         [$rows, $limited] = fourcmsResizerScan($categories, $category, $limit, $options);
@@ -356,7 +368,8 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
 
     $ticket = $input['resize_ticket'] ?? null;
     $entry = is_string($ticket) ? ($state[$ticket] ?? []) : [];
-    if (!isset($entry['rows']) || $entry['owner'] !== $owner || $entry['expires'] < time()) {
+    if (!isset($entry['rows']) || $entry['owner'] !== $owner || $entry['expires'] < time()
+        || ($entry['options']['image_type'] ?? null) !== $kind) {
         http_response_code(409);
         fourcmsResizerRender($categories, $category, $limit, $options, notice: $copy['expired'], isError: true);
     }
@@ -425,6 +438,7 @@ function fourcmsResizerDispatch(bool $writing, array $input): never
     $state[$receipt] = ['category' => $category, 'limit' => $limit, 'options' => $options,
         'results' => $results, 'owner' => $owner, 'expires' => time() + 1800];
     $site_sess->set_session_var('fourcms_resizer', array_slice($state, -6, null, true));
-    header('Location: ' . $site_sess->url('resizer.php?action=selectoptions&resize_receipt=' . $receipt . '#resizer-response', '&'), true, 303);
+    $reviewAction = $originals ? 'selectoriginals' : 'selectoptions';
+    header('Location: ' . $site_sess->url('resizer.php?action=' . $reviewAction . '&resize_receipt=' . $receipt . '#resizer-response', '&'), true, 303);
     exit;
 }

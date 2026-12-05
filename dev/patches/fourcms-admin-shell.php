@@ -152,6 +152,7 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
         'home.php' => ['home'],
         'progress.php' => [''],
         'images.php' => ['editimage', 'removeimage'],
+        'resizer.php' => ['selectoriginals'],
         'comments.php' => ['editcomment', 'removecomment'],
         'users.php' => ['edituser'],
         'usergroups.php' => ['editgroup', 'removegroup', 'edituser', 'editpermissions'],

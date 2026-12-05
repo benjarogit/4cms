@@ -541,6 +541,10 @@ Revision `2ab1d27` wurde live unter PHP 8.5.13 geprüft. Das direkt geladene JPE
 
 Separate HTTP-Tests bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Geprüft wurden alte GET- und HEAD-Aufrufe ohne Änderung des Downloadzählers, ZIP-Originaldateien, fehlende Dateien, unveröffentlichte Medien und das ZIP der Merkliste. Die Galerienavigation in Chromium bestand ebenfalls.
 
+### Vorschaubilder und Originale getrennt verkleinern
+
+Das geschützte Formular verlangt nach der Prüfung eine Dateiauswahl und bindet Freigabe und Beleg an den jeweiligen Ablauf. Die HTTP-Prüfung bestand getrennt auf PHP 8.4.28, 8.5.13 und 8.6.0. Geprüft wurden vertauschte Freigaben und Belege, ein unzureichend geschütztes Wiederherstellungsverzeichnis, erhaltene Auswahl, geänderte Dateien, gemeinsame Dateipfade und Wiederherstellungskopien. In der Live-Demo prüfte Chromium ohne JavaScript beide Abläufe. Ein Vorschaubild wurde von 100 × 66 auf 80 × 52 Pixel verkleinert. Das zugehörige Original blieb bytegleich. Die separate Originalaktion verkleinerte das andere Bild von 480 × 320 auf 240 × 160 Pixel. Galerieansicht und Download lieferten die neue Datei. Beide Sicherungskopien entsprachen byteweise ihren Eingabedateien und waren per HTTP gesperrt. Danach lief die Demo wieder mit ihren schreibgeschützten Einbindungen. Alle vier Testdateien hatten wieder ihre ursprünglichen Prüfsummen. Nachweise unter .local/evidence/resizer-mode-live-* und .local/evidence/resizer-mode-php*.log.
+
 ### WebP-Vorschauen in der Galerie
 
 Die bestehende Demo unter PHP 8.5.13 lud WebP in den Startseitenrastern, im Album „Passstraßen“ und in den Suchtreffern zu „Serpentinen“. Die 560 × 374 Pixel große Vorschau sank von 21.410 auf 6.704 Byte. Der Browser lud in der Detailansicht dasselbe Original mit 1024 × 683 Pixeln. Der HTTP-Test bestätigte seine SHA-256-Prüfsumme und lieferte ohne WebP exakt die JPEG-Vorschau. Das quadratische Raster behielt bei unterschiedlich proportionierten Bildern eine einheitliche Bildfläche.

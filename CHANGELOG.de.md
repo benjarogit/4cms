@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vorschaubilder gezielt verkleinern und Originale separat ersetzen
+
+Der Auto-Image-Resizer startet bei Vorschaubildern mit den Galerie-Vorgaben für Maße und Qualität. Die Prüfung zeigt ohne Dateischreibzugriff die aktuellen und geplanten Maße. Erst danach lassen sich einzelne Vorschauen zum Verkleinern auswählen. Das Ersetzen der Bilddatei für Galerieansicht und Download hat einen eigenen Wartungseinstieg und erfordert vor jedem Austausch eine private Wiederherstellungskopie. Prüfung, Schreibaktion und Ergebnisbeleg greifen jeweils nur für den gewählten Dateityp. Es ist keine Datenbankmigration nötig. [Prüfung](docs/PROJECT-STATUS.de.md#vorschaubilder-und-originale-getrennt-verkleinern)
+
 ### Kleinere WebP-Vorschauen in der Galerie
 
 Die Raster der Startseite, Alben und Suchtreffer können lokale JPEG- und PNG-Vorschaubilder als WebP anzeigen. Die Auslieferung prüft die aktuellen Album- und Bildrechte. Die vorhandene Vorschau bleibt für Browser und Server ohne WebP sowie für ungeeignete Dateien verfügbar. ACP-Stapel und Galerie-Upload erzeugen automatische Vorschauen mit derselben Verarbeitung für Größe, Anpassung und Qualität. Originaldateien und manuell gewählte Vorschauen bleiben erhalten. Es ist weder eine Datenbankmigration noch eine Stapelkonvertierung nötig. [Prüfung](docs/PROJECT-STATUS.de.md#webp-vorschauen-in-der-galerie)

@@ -156,6 +156,8 @@ On revision `2c683be`, 4cms ACP defaulted to the image file at `admin/resizer.ph
 
 WoltLab's `media-list/` filter dialog displayed the images-only option and the media list was empty. CrozzTube Content exposed watch, edit, visibility and delete actions on a row. Its edit action opened the studio. A comparable ACP resize flow remains unobserved in both references. Discuss using existing thumbnails as the default in 4cms and whether original replacement needs its own explicit maintenance action.
 
+The approved split is implemented. In the demo, the thumbnail check used the gallery defaults and offered only thumbnails. A separate link opened original maintenance with a warning and its own write action. The no-script browser run verified file selection, both receipts, the correct gallery files and the sign-in return. The equivalent reference workflows remain open. [Verification](PROJECT-STATUS.md#separate-thumbnail-and-original-resizing)
+
 **WebP · upload entry points, previews and originals**
 
 The live 4cms album Passstraßen loaded `data/thumbnails/7/mountain-switchbacks.jpg` at 560 × 374, and its image detail loaded `data/media/7/mountain-switchbacks.jpg` at 1024 × 683. In the existing demo, the signed-in ACP batch entry and the public gallery upload form, including its optional thumbnail, were opened. A guest received HTTP 403 at the gallery upload URL. The category permits uploads by registered users and reserves direct publication for administrators. The upload allowlist omitted WebP and GD in that baseline build did not support WebP. This initial walkthrough did not submit an upload.
@@ -610,7 +612,7 @@ CrozzTube’s Reports and Roles & Permissions pages separate page actions from i
 
 ## What to inspect
 
-The integrated tree has 14 public entry files, one gallery installer and 22 administration entries including the four bundled maintenance plugins. The archive wizard runs separately from the checkout or package. Count a page with several tasks once here. Review each task and its intermediate states separately.
+The integrated tree has 15 public entry files, one gallery installer and 22 administration entries including the four bundled maintenance plugins. The archive wizard runs separately from the checkout or package. Count a page with several tasks once here. Review each task and its intermediate states separately.
 
 ### Public gallery
 
@@ -687,7 +689,8 @@ The check verifies the archive digest, compares relevant integrated files agains
     ↳ admin/fourcms-admin-search-index.php, admin/fourcms-admin-search-index-view.php
 ~ admin/progress.php  –
     ↳ admin/fourcms-admin-progress.php
-~ admin/resizer.php  resizeimages selectoptions
+~ admin/resizer.php  resizeimages resizeoriginals selectoptions selectoriginals
+    ↳ admin/fourcms-admin-resizer.php
 ~ admin/settings.php  modifysettings updatesettings
     ↳ admin/fourcms-admin-settings-view.php
 ~ admin/stats.php  editstats previewstats resetstats updatestats
@@ -739,6 +742,7 @@ The check verifies the archive digest, compares relevant integrated files agains
     ◇ rss rss_item
 ~ search.php  –
     ◇ search search_form thumbnail_bit
++ thumbnail.php  –
 ~ top.php  –
     ◇ top
 
@@ -836,9 +840,10 @@ admin/settings.php
   fourcms-gallery-download-notice.php fourcms-gallery-download.php fourcms-gallery-lightbox.php
   fourcms-gallery-mail.php fourcms-gallery-postcard-route.php fourcms-gallery-postcards.php
   fourcms-gallery-profile.php fourcms-gallery-rankings.php fourcms-gallery-rss.php
-  fourcms-gallery-signout.php fourcms-gallery-upload.php fourcms-image-deletion.php
-  fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php fourcms-public-search.php
-  fourcms-tag-schema.php fourcms-tag-suggestions.php fourcms-tags.php fourcms-upload-file-limit.php
+  fourcms-gallery-signout.php fourcms-gallery-upload.php fourcms-gallery-webp.php
+  fourcms-image-deletion.php fourcms-image-storage.php fourcms-index-storage.php fourcms-product.php
+  fourcms-public-search.php fourcms-tag-schema.php fourcms-tag-suggestions.php fourcms-tags.php
+  fourcms-upload-file-limit.php
 
 = includes/
   captcha_utils.php constants.php db_field_definitions.php db_utils.php page_footer.php

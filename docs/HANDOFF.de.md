@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Vorschaubilder und Originale getrennt verkleinern
+
+Der ACP-Standardeinstieg übernimmt die Einstellungen für Vorschaubilder. Die Originalwartung hat eine eigene Prüfung mit Hinweis darauf, welche Anzeige- und Downloaddatei ersetzt wird. Schreibaktionen brauchen das bestehende private Wiederherstellungsverzeichnis. Der direkte Link zur Originalprüfung bleibt beim Anmelden erhalten. [Prüfung](PROJECT-STATUS.de.md#vorschaubilder-und-originale-getrennt-verkleinern) · [Live-Durchlauf](../.local/evidence/resizer-mode-live.log) · [Geprüfte Revision und Prüfsummen](../.local/evidence/resizer-mode-verification.log)
+
 WebP-Vorschauen in der Galerie
 
 Spiele das Galeriestylesheet, den Header, die gemeinsame Verarbeitung und die Vorschauroute zusammen ein. Uploadformat und Downloadlinks der Originale bleiben gleich. Die Route verwendet kleinere WebP-Ableitungen, sofern GD sie erzeugen kann. Die Dateien liegen im vorhandenen geschützten Anwendungscache und lassen sich mit der ACP-Cache-Aktion entfernen. Jede Karte behält die bisherige Vorschau als Rückfall. [Prüfung](PROJECT-STATUS.de.md#webp-vorschauen-in-der-galerie)

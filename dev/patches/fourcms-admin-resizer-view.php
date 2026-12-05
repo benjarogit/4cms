@@ -10,29 +10,38 @@ function fourcmsResizerViewCopy(): array
     global $config;
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
-            'intro' => 'Lege fest, welche lokalen Dateien du prüfen möchtest und auf welche Größe sie verkleinert werden sollen.',
+            'thumb_title' => 'Vorschaubilder verkleinern',
+            'original_title' => 'Originaldateien ersetzen',
+            'original_link' => 'Originaldateien als Wartungsaufgabe bearbeiten',
+            'thumb_link' => 'Zu den Vorschaubildern',
+            'thumb_intro' => 'Wähle die Zielmaße und prüfe vorhandene Vorschaubilder. Die Originaldateien bleiben unverändert.',
+            'original_intro' => 'Diese Aktion ersetzt die Bilddatei, die die Galerie anzeigt und zum Download anbietet. Vor jeder Änderung wird eine private Wiederherstellungskopie erstellt.',
+            'thumb_preview' => 'Vorschaubilder prüfen',
+            'original_preview' => 'Originaldateien prüfen',
+            'thumb_apply' => 'Ausgewählte Vorschaubilder verkleinern',
+            'original_apply' => 'Ausgewählte Originale mit Sicherung ersetzen',
+            'original_type' => 'Originaldatei',
+            'thumb_type' => 'Vorschaubild',
             'all' => 'Alle Kategorien',
             'limit' => 'Maximal zu verkleinernde Dateien',
             'limited' => 'Das Limit von %d gilt jeweils für geeignete und für übrige Dateien. Die Zahlen beziehen sich auf die angezeigten Dateien.',
             'type' => 'Dateityp',
+            'current_size' => 'Aktuelle Größe',
             'width' => 'Maximale Breite (px)',
             'height' => 'Maximale Höhe (px)',
             'mode_help' => 'Proportional nutzt beide Maße. Bei fester Breite oder Höhe genügt das jeweilige Maß.',
             'category_error' => 'Wähle eine vorhandene Kategorie oder alle Kategorien.',
             'limit_error' => 'Gib eine ganze Zahl zwischen 1 und 50 ein.',
-            'type_error' => 'Wähle Bilder oder Vorschaubilder.',
             'mode_error' => 'Wähle eine Größenanpassung.',
             'dimension_error' => 'Gib eine ganze Zahl zwischen 1 und 8192 ein.',
             'quality_error' => 'Gib eine ganze Zahl zwischen 0 und 100 ein.',
             'choose' => 'Bitte auswählen',
             'mode' => 'Größenanpassung',
             'fit' => 'Proportional in Breite und Höhe einpassen',
-            'preview' => 'Vorschau anzeigen',
             'review' => 'Maße vor der Änderung prüfen',
             'replace' => 'Vor dem Ersetzen jeder ausgewählten Datei legt der Resizer eine Kopie im privaten Wiederherstellungsverzeichnis an.',
             'select' => 'Diese Datei verkleinern',
             'select_all' => 'Alle geeigneten Dateien auswählen',
-            'apply' => 'Ausgewählte Dateien verkleinern',
             'results' => 'Ergebnisse der Größenänderung',
             'backup' => 'Wiederherstellungskopie',
             'file' => 'Datei',
@@ -44,29 +53,38 @@ function fourcmsResizerViewCopy(): array
             'shared' => 'Gemeinsam genutzte Datei',
         ],
         'spanish' => [
-            'intro' => 'Elige los archivos locales que quieres revisar y el tamaño al que quieres reducirlos.',
+            'thumb_title' => 'Reducir miniaturas',
+            'original_title' => 'Reemplazar archivos originales',
+            'original_link' => 'Abrir el mantenimiento de archivos originales',
+            'thumb_link' => 'Volver a las miniaturas',
+            'thumb_intro' => 'Elige las dimensiones y revisa las miniaturas existentes. Los archivos originales se conservan.',
+            'original_intro' => 'Esta acción reemplaza el archivo que muestra la galería y ofrece para descargar. Se crea una copia de recuperación privada antes de modificarlo.',
+            'thumb_preview' => 'Comprobar miniaturas',
+            'original_preview' => 'Comprobar archivos originales',
+            'thumb_apply' => 'Reducir las miniaturas seleccionadas',
+            'original_apply' => 'Reemplazar los originales seleccionados con copia de recuperación',
+            'original_type' => 'Archivo original',
+            'thumb_type' => 'Miniatura',
             'all' => 'Todas las categorías',
             'limit' => 'Máximo de archivos para reducir',
             'limited' => 'El límite de %d se aplica por separado a los archivos aptos y a los demás. Los recuentos se refieren a los archivos mostrados.',
             'type' => 'Tipo de archivo',
+            'current_size' => 'Tamaño actual',
             'width' => 'Ancho máximo (px)',
             'height' => 'Alto máximo (px)',
             'mode_help' => 'El ajuste proporcional usa ambas dimensiones. Con ancho o alto fijo, basta con la medida correspondiente.',
             'category_error' => 'Selecciona una categoría existente o todas las categorías.',
             'limit_error' => 'Introduce un número entero entre 1 y 50.',
-            'type_error' => 'Selecciona imágenes o miniaturas.',
             'mode_error' => 'Selecciona un modo de ajuste.',
             'dimension_error' => 'Introduce un número entero entre 1 y 8192.',
             'quality_error' => 'Introduce un número entero entre 0 y 100.',
             'choose' => 'Selecciona una opción',
             'mode' => 'Modo de ajuste',
             'fit' => 'Ajustar proporcionalmente al ancho y alto',
-            'preview' => 'Mostrar vista previa',
             'review' => 'Revisar las dimensiones antes de aplicar cambios',
             'replace' => 'Antes de reemplazar cada archivo seleccionado, se guarda una copia en el directorio privado de recuperación.',
             'select' => 'Reducir este archivo',
             'select_all' => 'Seleccionar todos los archivos aptos',
-            'apply' => 'Reducir los archivos seleccionados',
             'results' => 'Resultados del cambio de tamaño',
             'backup' => 'Copia de recuperación',
             'file' => 'Archivo',
@@ -78,29 +96,38 @@ function fourcmsResizerViewCopy(): array
             'shared' => 'Archivo compartido',
         ],
         default => [
-            'intro' => 'Choose the local files to check and the size you want to reduce them to.',
+            'thumb_title' => 'Resize thumbnails',
+            'original_title' => 'Replace original files',
+            'original_link' => 'Open original file maintenance',
+            'thumb_link' => 'Back to thumbnails',
+            'thumb_intro' => 'Choose the target dimensions and check existing thumbnails. Original files are preserved.',
+            'original_intro' => 'This action replaces the file displayed in the gallery and offered for download. A private recovery copy is created before each replacement.',
+            'thumb_preview' => 'Check thumbnails',
+            'original_preview' => 'Check original files',
+            'thumb_apply' => 'Resize selected thumbnails',
+            'original_apply' => 'Replace selected originals with recovery copies',
+            'original_type' => 'Original file',
+            'thumb_type' => 'Thumbnail',
             'all' => 'All categories',
             'limit' => 'Maximum files to resize',
             'limited' => 'A limit of %d applies separately to eligible files and other files. The counts apply to the files shown.',
             'type' => 'File type',
+            'current_size' => 'Current size',
             'width' => 'Maximum width (px)',
             'height' => 'Maximum height (px)',
             'mode_help' => 'Proportional resizing uses both dimensions. For a fixed width or height, enter that dimension.',
             'category_error' => 'Choose an existing category or all categories.',
             'limit_error' => 'Enter a whole number from 1 to 50.',
-            'type_error' => 'Choose images or thumbnails.',
             'mode_error' => 'Choose a resize mode.',
             'dimension_error' => 'Enter a whole number from 1 to 8192.',
             'quality_error' => 'Enter a whole number from 0 to 100.',
             'choose' => 'Choose an option',
             'mode' => 'Resize mode',
             'fit' => 'Fit proportionally within width and height',
-            'preview' => 'Preview resizing',
             'review' => 'Review dimensions before resizing',
             'replace' => 'Before replacing each selected file, the resizer saves a copy in the private recovery directory.',
             'select' => 'Resize this file',
             'select_all' => 'Select all eligible files',
-            'apply' => 'Resize selected files',
             'results' => 'Resize results',
             'backup' => 'Recovery copy',
             'file' => 'File',
@@ -149,9 +176,10 @@ function fourcmsResizerRender(
         'shared' => 'bg-warning-lt',
     ];
     $resizeTypes = [1 => $copy['fit'], 2 => $lang['resize_fixed_width'], 3 => $lang['resize_fixed_height']];
-    $imageTypes = ['media' => $lang['image_file'], 'thumb' => $lang['thumb']];
     $resizeType = (int) $options['resize_type'];
-    $imageType = $options['image_type'];
+    $originals = $options['image_type'] === 'media';
+    $reviewAction = $originals ? 'selectoriginals' : 'selectoptions';
+    $applyAction = $originals ? 'resizeoriginals' : 'resizeimages';
     $width = (int) $options['dimension'];
     $height = (int) $options['height'];
     $quality = (int) $options['quality'];
@@ -166,18 +194,21 @@ function fourcmsResizerRender(
     ?>
     <div class="d-grid gap-3">
         <form class="card" method="get" action="<?= fourcmsImagesHref('resizer.php#resizer-response') ?>" aria-labelledby="image-resizer-scan">
-            <input type="hidden" name="action" value="selectoptions">
+            <input type="hidden" name="action" value="<?= $reviewAction ?>">
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
             <?php endif; ?>
             <?php if (is_string($l) && $l !== ''): ?>
                 <input type="hidden" name="l" value="<?= $escape($l) ?>">
             <?php endif; ?>
-            <div class="card-header">
-                <h2 class="card-title" id="image-resizer-scan"><?= $escape($lang['resize_images']) ?></h2>
+            <div class="card-header d-flex flex-wrap gap-2">
+                <h2 class="card-title" id="image-resizer-scan"><?= $escape($copy[$originals ? 'original_title' : 'thumb_title']) ?></h2>
+                <a class="btn btn-sm ms-lg-auto" href="<?= fourcmsImagesHref('resizer.php?action=' . ($originals ? 'selectoptions' : 'selectoriginals') . '&cat_id=' . $category) ?>">
+                    <?= $escape($copy[$originals ? 'thumb_link' : 'original_link']) ?>
+                </a>
             </div>
             <div class="card-body d-grid gap-3">
-                <p class="mb-0"><?= $escape($copy['intro']) ?></p>
+                <p class="<?= $originals ? 'alert alert-warning ' : '' ?>mb-0"><?= $escape($copy[$originals ? 'original_intro' : 'thumb_intro']) ?></p>
                 <div class="row g-3">
                     <div class="col-sm-8 col-xl-5">
                         <label class="form-label" for="image-resizer-category"><?= $escape($lang['field_category']) ?></label>
@@ -195,18 +226,6 @@ function fourcmsResizerRender(
                         <label class="form-label" for="image-resizer-limit"><?= $escape($copy['limit']) ?></label>
                         <input class="form-control" type="number" id="image-resizer-limit" name="num_newimages" min="1" max="50" value="<?= isset($invalidOptions['num_newimages']) ? '' : $limit ?>" required<?= $invalidAttributes('num_newimages') ?>>
                         <?php $renderError('num_newimages', $copy['limit_error']); ?>
-                    </div>
-                    <div class="col-sm-6 col-xl-4">
-                        <label class="form-label" for="image-resizer-type"><?= $escape($copy['type']) ?></label>
-                        <select class="form-select" id="image-resizer-type" name="image_type" required<?= $invalidAttributes('image_type') ?>>
-                            <?php if (isset($invalidOptions['image_type'])): ?>
-                                <option value="" selected><?= $escape($copy['choose']) ?></option>
-                            <?php endif; ?>
-                            <?php foreach ($imageTypes as $type => $label): ?>
-                                <option value="<?= $type ?>"<?= !isset($invalidOptions['image_type']) && $type === $imageType ? ' selected' : '' ?>><?= $escape($label) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <?php $renderError('image_type', $copy['type_error']); ?>
                     </div>
                     <div class="col-sm-6 col-xl-5">
                         <label class="form-label" for="image-resizer-mode"><?= $escape($copy['mode']) ?></label>
@@ -239,7 +258,7 @@ function fourcmsResizerRender(
                 </div>
             </div>
             <div class="card-footer">
-                <button class="btn btn-primary" type="submit"><?= $escape($copy['preview']) ?></button>
+                <button class="btn btn-primary" type="submit"><?= $escape($copy[$originals ? 'original_preview' : 'thumb_preview']) ?></button>
             </div>
         </form>
 
@@ -285,7 +304,7 @@ function fourcmsResizerRender(
                 <?php else: ?>
                     <div class="card-body d-grid gap-3">
                         <dl class="d-flex flex-wrap gap-3 mb-0">
-                            <div><dt><?= $escape($copy['type']) ?></dt><dd class="mb-0"><?= $escape($imageTypes[$imageType]) ?></dd></div>
+                            <div><dt><?= $escape($copy['type']) ?></dt><dd class="mb-0"><?= $escape($copy[$originals ? 'original_type' : 'thumb_type']) ?></dd></div>
                             <div><dt><?= $escape($copy['mode']) ?></dt><dd class="mb-0"><?= $escape($resizeTypes[$resizeType]) ?></dd></div>
                             <?php if ($resizeType !== 3): ?><div><dt><?= $escape($copy['width']) ?></dt><dd class="mb-0"><?= $width ?></dd></div><?php endif; ?>
                             <?php if ($resizeType !== 2): ?><div><dt><?= $escape($copy['height']) ?></dt><dd class="mb-0"><?= $height ?></dd></div><?php endif; ?>
@@ -306,7 +325,7 @@ function fourcmsResizerRender(
                         <?php endif; ?>
                     </div>
                     <?php if ($canResize): ?>
-                        <form method="post" action="<?= fourcmsImagesHref('resizer.php?action=resizeimages#resizer-response') ?>" aria-labelledby="image-resizer-review"
+                        <form method="post" action="<?= fourcmsImagesHref('resizer.php?action=' . $applyAction . '#resizer-response') ?>" aria-labelledby="image-resizer-review"
                             aria-describedby="image-resizer-replacement" data-fourcms-bulk>
                             <?php fourcmsImagesToken(); ?>
                             <input type="hidden" name="resize_ticket" value="<?= $escape($ticket) ?>">
@@ -332,7 +351,7 @@ function fourcmsResizerRender(
                                     <div><dt><?= $escape($lang['field_category']) ?></dt><dd class="mb-0"><?= $escape($categoryLabel) ?></dd></div>
                                     <div><dt><?= $escape($copy['file']) ?></dt><dd class="mb-0"><?= $escape($row['name']) ?></dd></div>
                                     <?php if (isset($row['width'], $row['height'])): ?>
-                                        <div><dt><?= $escape($lang['resize_org_size']) ?></dt><dd class="mb-0"><?= (int) $row['width'] ?> × <?= (int) $row['height'] ?> px</dd></div>
+                                        <div><dt><?= $escape($copy['current_size']) ?></dt><dd class="mb-0"><?= (int) $row['width'] ?> × <?= (int) $row['height'] ?> px</dd></div>
                                     <?php endif; ?>
                                     <?php if (isset($row['target_width'], $row['target_height'])): ?>
                                         <div><dt><?= $escape($lang['resize_new_size']) ?></dt><dd class="mb-0"><?= (int) $row['target_width'] ?> × <?= (int) $row['target_height'] ?> px</dd></div>
@@ -350,7 +369,7 @@ function fourcmsResizerRender(
                     </ul>
                     <?php if ($canResize): ?>
                             <div class="card-footer d-flex flex-wrap align-items-center gap-2">
-                                <button class="btn btn-primary" type="submit"><?= $escape($copy['apply']) ?></button>
+                                <button class="btn btn-primary" type="submit"><?= $escape($copy[$originals ? 'original_apply' : 'thumb_apply']) ?></button>
                                 <?php fourcmsAdminMediaPending(); ?>
                             </div>
                         </form>

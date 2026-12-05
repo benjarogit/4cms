@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Separate thumbnail and original resizing
+
+The default ACP route uses gallery thumbnail settings. The original maintenance link opens a separate check that explains the displayed and downloaded file will be replaced. The existing private recovery directory is required for writes. Direct links to the read-only original check survive sign-in. [Verification](PROJECT-STATUS.md#separate-thumbnail-and-original-resizing) · [Live check](../.local/evidence/resizer-mode-live.log) · [Tested revision and evidence checksums](../.local/evidence/resizer-mode-verification.log)
+
 WebP gallery previews
 
 Deploy the generated gallery stylesheet, header, shared converter and thumbnail route together. The original upload format and all download links stay in place. The route makes a smaller WebP where GD supports it and keeps its derivatives in the existing protected application cache. The ACP cache action clears them. The original thumbnail is still available for each card. [Verification](PROJECT-STATUS.md#webp-gallery-previews)
