@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the original selection when a media detail is unavailable
+
+A detail link for a missing, unpublished or inaccessible media entry now returns a generic 404 page in the modern gallery. Its return link keeps the accessible album, search, ranking, home shelf, featured item or Lightbox origin when that context is available. An expired search leads back to the search form. A direct detail link offers a return to the gallery. The existing detail heading is the focus target when following a neighbour link. Neighbours whose title is `0` remain reachable. Update the detail controller, gallery helper and both detail templates together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep gallery pagination at the results
 
 Previous, next and numbered links now focus the result controls in albums, search and the Lightbox. The focus group includes the current page and result range. Search keeps its existing query and tells the user when the results have expired. The Lightbox keeps a focus target if the collection becomes empty. Update the shared pager, the three public controllers and templates, and the gallery stylesheet and header together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)

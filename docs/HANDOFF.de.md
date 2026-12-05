@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückweg von einer nicht verfügbaren Mediendetailseite
+
+Die moderne Detailroute liefert bei GET oder HEAD für ein nicht verfügbares Bild eine allgemeine private 404 ohne Cache. Die Ausgabe erfolgt vor den Mediendaten, Bewertungen und Kommentaren. Rangliste, Startseite und Album nutzen ihre bekannten Rückwege. Ziele in Suche und Leuchtkasten hängen von der geprüften Herkunft ab. Eine abgelaufene Suche führt zur Suchsteuerung und ihrem übersetzten Hinweis. Das gewohnte Sprungziel zur Überschrift gibt es auch auf der 404-Seite. Die Nachbarlinks prüfen die Bild-ID und bleiben damit auch beim Titel `0` verfügbar. Nachweise unter `.local/evidence/detail-unavailable-*`.
+
 Fokus nach dem Blättern in der Galerie
 
 Die gemeinsame Seitennavigation hängt das feste Sprungziel des jeweiligen Ergebnisbereichs an die bestehenden maskierten Seitenadressen an. Das Ziel stammt aus dem Controller. Der sichtbare Trefferbereich beschreibt die fokussierten Steuerelemente. Bei abgelaufenen Treffern bleibt der Suchkopf das Ziel. Verschwindet der letzte Treffer aus dem Leuchtkasten, liegt das Fokusziel im Leerzustand. Albumseiten verwenden eine neue Cache-Version, damit auch bisher gespeicherte Seiten die neuen Links erhalten. Nachweise unter `.local/evidence/gallery-pagination-focus-*`.

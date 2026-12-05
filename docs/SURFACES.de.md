@@ -12,6 +12,8 @@ Dieses Verzeichnis hilft bei Planung und Prüfung von Änderungen an der integri
 
 **Bestätigung des Galerie-Uploads.** Im betrachteten AnkerGames-Meldedialog steht der Name des ausgewählten Eintrags direkt am Formular. PortWatch Race platziert den Einstieg zur Testmeldung am jeweiligen Eintrag. In 4cms zeigt die Bestätigung eingereichten Titel und sichtbares Ziel zusammen. Nach einer direkten Veröffentlichung verlinkt sie die aktuell verfügbare Detailseite. Offene Einreichungen übernimmt die vorhandene ACP-Warteschlange. Der Vergleich erfasste die öffentlichen Einstiege und Eingabestände. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
+**Nicht verfügbare Mediendetailseite.** Die geprüfte Subnautica-Detailseite bei AnkerGames zeigt den Katalogpfad und Links zur Serie. PortWatch platziert im Bereich „The race“ die Links beim Status des jeweiligen Eintrags. In 4cms bietet die Fehlerseite eine Aktion zurück zur geprüften Auswahl. Ein Link zum Nachbarmedium fokussiert weiterhin die Detailüberschrift, wenn das Medium inzwischen fehlt. Der Referenzvergleich erfasste sichtbare Einstiegs- und Rückwege. Die Zustände für ausgeblendete Einträge bleiben dort offen. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Vorschauen benachbarter Medien.** Die Subnautica-Detailseite bei AnkerGames verlinkt unter „More from Subnautica Series“ einzelne Ziele. PortWatch Race platziert den Link der jeweiligen Version am zugehörigen Eintrag in der geordneten Liste. In 4cms folgen „Vorheriges Medium“ und „Nächstes Medium“ der aktuellen Reihenfolge und zeigen den Titel des Ziels mit Vorschaubild oder Symbol für die Medienart. Der Referenzvergleich erfasste Links im jeweiligen Inhaltskontext. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 Die live geprüfte AnkerGames-Detailseite zu Subnautica nennt jeden Eintrag der Serie. PortWatch zeigt die Beschriftung jeweils beim zugehörigen Fortschritt in Race. 4cms richtet beide Nachbarlinks auf Mobilgeräten gleich aus und setzt den Fokus auf den Titel des gewählten Mediums. Der Rückweg zum ursprünglichen Spotlight bleibt erreichbar. Vergleichbare Fokuswechsel in den Referenzen bleiben ungeprüft. [AnkerGames-Detailseite](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
@@ -791,9 +793,10 @@ admin/settings.php
 
 + templates/default_960px/
   fourcms-gallery.css fourcms-gallery.js fourcms_account.html fourcms_contributor_delete.html
-  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html fourcms_gallery_file.html
-  fourcms_postcard_card.html fourcms_postcard_compose.html fourcms_postcard_preview.html
-  fourcms_ranking_card.html fourcms_upload_receipt.html
+  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html
+  fourcms_gallery_detail_unavailable.html fourcms_gallery_file.html fourcms_postcard_card.html
+  fourcms_postcard_compose.html fourcms_postcard_preview.html fourcms_ranking_card.html
+  fourcms_upload_receipt.html
 
 = templates/default_960px/
   bbcode.html member.html member_deletecomment.html member_deleteimage.html member_editcomment.html

@@ -12,6 +12,8 @@ Use this register to plan and review changes across the integrated application. 
 
 **Gallery upload confirmation.** The inspected AnkerGames report form keeps the selected item’s name in the dialog. PortWatch Race places its report action by the associated build. In 4cms, the confirmation keeps the sent title and visible destination together and points to the currently available detail after a direct publication. The existing ACP queue takes over pending submissions. The comparison covered the public entry and input states. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
+**Unavailable media detail.** The inspected AnkerGames Subnautica detail shows its catalogue breadcrumb and series links. PortWatch Race places each build’s links next to its status. In 4cms the unavailable detail keeps the validated list return in a single action. A neighbour link still targets the detail heading when the item disappears. The reference observations cover visible entry and return controls. Their unpublished-item states remain open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Adjacent media previews.** The AnkerGames Subnautica page links to specific items in “More from Subnautica Series”. PortWatch Race places each build’s link at the corresponding entry in its ordered list. In 4cms, previous and next links represent the current media order and show the actual destination title with a thumbnail or type symbol. The reference comparison covered contextual item links. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 The live AnkerGames Subnautica detail names each entry in its series and PortWatch keeps labels alongside the corresponding progress in Race. 4cms gives each adjacent item a consistent mobile row and uses the selected item’s title as the arrival point, while the original Spotlight return remains available. Equivalent focus transitions in the references remain unverified. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
@@ -790,9 +792,10 @@ admin/settings.php
 
 + templates/default_960px/
   fourcms-gallery.css fourcms-gallery.js fourcms_account.html fourcms_contributor_delete.html
-  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html fourcms_gallery_file.html
-  fourcms_postcard_card.html fourcms_postcard_compose.html fourcms_postcard_preview.html
-  fourcms_ranking_card.html fourcms_upload_receipt.html
+  fourcms_contributor_editcomment.html fourcms_contributor_editimage.html
+  fourcms_gallery_detail_unavailable.html fourcms_gallery_file.html fourcms_postcard_card.html
+  fourcms_postcard_compose.html fourcms_postcard_preview.html fourcms_ranking_card.html
+  fourcms_upload_receipt.html
 
 = templates/default_960px/
   bbcode.html member.html member_deletecomment.html member_deleteimage.html member_editcomment.html

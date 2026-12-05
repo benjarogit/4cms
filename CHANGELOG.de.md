@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bei einem nicht verfügbaren Medium zur ursprünglichen Auswahl zurückkehren
+
+Fehlt der Medieneintrag, wurde er ausgeblendet oder fehlen die Leserechte, zeigt die moderne Galerie eine allgemeine 404-Seite. Der Rücklink erhält den zugänglichen Einstieg über Album, Suche, Rangliste, Startseitenliste, Startseitenvorschau oder Leuchtkasten, sofern dieser Kontext verfügbar ist. Eine abgelaufene Suche führt zum Suchformular, ein Direktlink ohne Einstieg zur Galerie. Beim Öffnen über die Nachbarvorschau fokussiert der Browser die Überschrift. Nachbarmedien mit dem Titel `0` bleiben erreichbar. Detailcontroller, Galerie-Hilfsfunktion und beide Detailvorlagen gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Beim Blättern in der Galerie bei den Ergebnissen bleiben
 
 Links zur vorherigen, nächsten oder nummerierten Seite setzen den Fokus im Album, in der Suche und im Leuchtkasten an die Ergebnissteuerung. Zu dieser Gruppe gehören die aktuelle Seite und der sichtbare Trefferbereich. Die Suche erhält die Suchkriterien und erklärt abgelaufene Ergebnisse. Der Leuchtkasten behält auch dann ein Fokusziel, wenn die Sammlung inzwischen leer ist. Gemeinsame Seitennavigation, die drei öffentlichen Controller und Vorlagen sowie Stylesheet und Galeriekopf gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

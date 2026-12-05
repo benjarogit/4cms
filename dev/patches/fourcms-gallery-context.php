@@ -416,6 +416,55 @@ function fourcmsGallerySpotlightReturnLabel(string $language): string
     };
 }
 
+function fourcmsGalleryUnavailableDetail(array $input): never
+{
+    global $config, $site_sess, $site_template;
+
+    $language = $config['language_dir'];
+    [$title, $browse, $search] = match ($language) {
+        'deutsch' => ['Medium nicht verfügbar', 'Zur Galerie', 'Zur Suche'],
+        'spanish' => ['Archivo no disponible', 'Volver a la galería', 'Volver a la búsqueda'],
+        default => ['Media unavailable', 'Back to gallery', 'Back to search'],
+    };
+    $origin = fourcmsGalleryReturnOrigin($input);
+    $path = $site_template->val_cache['fourcms_gallery_ranking_return']
+        ?: $site_template->val_cache['fourcms_gallery_list_return'];
+    $label = $site_template->val_cache['fourcms_gallery_ranking_return']
+        ? $site_template->val_cache['fourcms_gallery_ranking_return_label']
+        : $site_template->val_cache['fourcms_gallery_list_return_label'];
+    $returnUrl = static fn(string $target): string => htmlspecialchars($site_sess->url(ROOT_PATH . $target, '&'),
+        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+    if ($path === '' && $origin['mode'] === 'lightbox') {
+        $target = fourcmsLightboxPagePath($origin['lightboxPage'], $origin['lightboxOriginSize'], $origin['lightboxOriginImage']);
+        $path = $returnUrl($target . ($origin['lightboxOriginImage'] === null ? '#fourcms-lightbox-options' : ''));
+        $label = fourcmsLightboxReturnLabel($language);
+    } elseif ($path === '' && $origin['mode'] === 'search') {
+        $target = 'search.php?show_result=1' . ($origin['searchPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['searchPage'] : '')
+            . fourcmsPublicSearchListQuery($origin['searchOriginSize'], $input['from_search_ref']);
+        $path = $returnUrl($target . ($origin['searchOriginImage'] === null ? '#fourcms-search-options'
+            : fourcmsPublicSearchCardTarget($origin['searchOriginImage'])));
+        $criteria = json_decode((string) $site_sess->get_session_var('fourcms_search_form'), true);
+        $label = fourcmsPublicSearchReturnLabel($language, is_array($criteria) && fourcmsPublicSearchIsNew($criteria));
+    } elseif ($path === '' && ($input['mode'] ?? '') === 'search') {
+        $path = $returnUrl('search.php?search_expired=1#fourcms-search-options');
+        $label = $search;
+    }
+
+    http_response_code(404);
+    header('Cache-Control: private, no-store');
+    $site_template->register_vars([
+        'prepend_head_title' => $title . ' · ',
+        'fourcms_detail_unavailable_title' => $title,
+        'fourcms_detail_unavailable_href' => $path ?: $returnUrl('index.php'),
+        'fourcms_detail_unavailable_label' => $path === '' ? $browse : $label,
+        'fourcms_gallery_trail' => fourcmsGalleryTrail($title),
+    ]);
+    $site_template->print_template($site_template->parse_template('fourcms_gallery_detail_unavailable'));
+    require ROOT_PATH . 'includes/page_footer.php';
+    exit;
+}
+
 if (($main_template ?? '') === 'details') {
     [
         'mode' => $mode,

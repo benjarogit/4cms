@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return from an unavailable media detail
+
+The modern detail route serves a generic private, uncached 404 for an unavailable image on GET or HEAD. The response is rendered before media data, ratings or comments. It reuses the known ranking, start-page and album returns. Search and Lightbox destinations depend on the validated origin. An expired search points to the search options and the localized expiry message. The normal neighbour heading fragment is present on the 404. The neighbour link condition checks the image ID so a title of `0` remains usable. Evidence under `.local/evidence/detail-unavailable-*`.
+
 Focus after gallery pagination
 
 The shared gallery pager appends each screen’s fixed result fragment to its existing escaped page URLs. Fixed fragments keep screen targets out of request-derived data. A result range describes the focused controls. The search options remain the target when the result set expires, and the Lightbox options move to the empty state when its last results disappear. Album page caches use a new version so existing pages acquire the updated links. Evidence under `.local/evidence/gallery-pagination-focus-*`.

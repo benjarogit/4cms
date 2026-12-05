@@ -515,6 +515,12 @@ def check_public_search(request, query):
             query("UPDATE fixture_images SET image_name='Tidal flats' WHERE image_id=1813;")
         query("UPDATE fixture_images SET image_active=0 WHERE image_id=1813;")
         try:
+            missing_status, missing_detail, cache = request('/details.php?' + detail_url.query, jar=jar, header='cache-control')
+            missing_link = re.search(r'class="fourcms-account-button fourcms-account-primary" href="([^"]+)"', missing_detail)
+            require(missing_status == 404 and 'no-store' in cache and missing_link and missing_link[1] == results_return[1]
+                    and '<h1 id="fourcms-detail-title" tabindex="-1">Archivo no disponible</h1>' in missing_detail
+                    and 'Tidal flats' not in missing_detail,
+                    "An unavailable search image lost its original result return or exposed its title.")
             status, unavailable, _ = request("/search.php?" + return_url.query, jar=jar)
             require(status == 200 and unavailable.count('id="fourcms-search-return"') == 1
                     and '<header class="fourcms-search-intro" id="fourcms-search-return"' in unavailable
@@ -553,6 +559,10 @@ def check_public_search(request, query):
         status, expired_detail, _ = request("/details.php?" + detail_url.query, jar=jar)
         require(status == 200 and 'class="fourcms-detail-search-return"' not in expired_detail,
                 "An older detail link claimed to belong to a replacement search.")
+        status, expired_missing, _ = request('/details.php?' + detail_url.query.replace('image_id=1813', 'image_id=4294967295'), jar=jar)
+        require(status == 404 and 'search_expired=1&amp;l=spanish#fourcms-search-options' in expired_missing
+                and 'Volver a la búsqueda' in expired_missing,
+                "A missing image from an expired search linked to another search's results.")
         status, _, location = request("/search.php?" + return_url.query, jar=jar, header="location")
         expired = urlsplit(location)
         require(status == 302 and parse_qs(expired.query).get("search_expired") == ["1"],
@@ -2447,6 +2457,21 @@ def check_public_lightbox(request, query, site, password):
                 "The detail page lost the original album size in its navigation or actions.")
         back = re.search(r'class="fourcms-detail-album-return" href="([^"]+)"', album_detail)
         require(back, "The detail page did not offer an explicit return to the originating album card.")
+        neighbor = urlsplit(html.unescape(adjacent[1]))
+        neighbor_id = int(parse_qs(neighbor.query)['image_id'][0])
+        neighbor_name = query(f"SELECT HEX(image_name) FROM fixture_images WHERE image_id={neighbor_id};")
+        query(f"UPDATE fixture_images SET image_name='0' WHERE image_id={neighbor_id};")
+        try:
+            named = request('/details.php?' + detail_path.query, jar=jar)[1]
+            require(re.search(r'<nav class="fourcms-detail-adjacent"[^>]*>.*?<strong>0</strong>', named, re.S),
+                    "A visible neighbor with the title zero lost its preview link.")
+            query(f"UPDATE fixture_images SET image_active=0 WHERE image_id={neighbor_id};")
+            status, unavailable, _ = request('/details.php?' + neighbor.query, jar=jar)
+            require(status == 404 and f'href="{back[1]}">Back to album</a>' in unavailable
+                    and '<h1 id="fourcms-detail-title" tabindex="-1">Media unavailable</h1>' in unavailable,
+                    "A neighbor unpublished before opening lost its originating album return.")
+        finally:
+            query(f"UPDATE fixture_images SET image_active=1, image_name=UNHEX('{neighbor_name}') WHERE image_id={neighbor_id};")
         target = urlsplit(html.unescape(back[1]))
         album_return = target.path.removeprefix(".") + "?" + target.query
         expected = {"cat_id": ["1811"], "page": ["2"], "from_album_size": ["1"], "return_image": [album_image]}
@@ -2633,6 +2658,14 @@ def check_public_lightbox(request, query, site, password):
         require(status == 200 and result and 'fourcms-detail-adjacent' not in removed_detail,
                 "A removed item lost its Lightbox return or still offered adjacent items.")
         back_url = urlsplit(html.unescape(result[1]))
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=1813;")
+        try:
+            status, unavailable, _ = request('/details.php?' + destination.query, jar=jar)
+            require(status == 404 and f'href="{result[1]}">Back to lightbox</a>' in unavailable
+                    and 'Tidal flats' not in unavailable,
+                    "An unavailable saved image lost its collection return or exposed its title.")
+        finally:
+            query("UPDATE fixture_images SET image_active=1 WHERE image_id=1813;")
         status, clamped, _ = request("/lightbox.php?" + back_url.query, jar=jar)
         saved_cards = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>.*?</ul>', clamped, re.S)
         require(status == 200 and 'aria-current="page">2' in clamped and saved_cards
@@ -2839,6 +2872,15 @@ def check_gallery_media_labels(request, query, site):
         require(status == 200 and neighbors and 'rel="next"' in neighbors[1] and 'rel="prev"' not in neighbors[1]
                 and 'image_id=41519' not in neighbors[1] and 'Restricted media marker' not in neighbors[1],
                 "The global ranking treated a higher-ranked inaccessible item as a neighbor.")
+        for origin, target in (
+            ('from_rank=hits&from_rank_image=41512', 'top.php?rank=hits&amp;return_image=41512#fourcms-ranking-return'),
+            ('from_rank=hits&from_home=popular', 'index.php#fourcms-gallery-popular'),
+            ('from_home=latest', 'index.php#fourcms-gallery-latest'),
+            ('from_spotlight=41512', 'index.php?feature=41512#fourcms-spotlight-return'),
+        ):
+            status, unavailable, _ = request('/details.php?image_id=41519&' + origin, jar=jar)
+            require(status == 404 and f'href="./{target}"' in unavailable and 'Restricted media marker' not in unavailable,
+                    'An unavailable item lost its ranking or home return, or exposed its title.')
         status, home, _ = request("/?l=deutsch", jar=jar)
         options = home.split('<template id="fourcms-feature-options">', 1)[-1].split("</template>", 1)[0]
         require(status == 200 and all(label in options for label in ('Bilddetails', 'Audiodetails', 'Videodetails', 'Dateidetails'))
@@ -2923,7 +2965,7 @@ def check_gallery_embedded_metadata(request, query, site, web):
                 "The plain JPEG showed an empty metadata disclosure.")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=41513;")
         status, restricted, _ = request("/details.php?image_id=41531", jar="/tmp/restricted-metadata.cookies")
-        require(status == 302 and "4cms Fixture Camera" not in restricted and "Synthetic editorial credit" not in restricted,
+        require(status == 404 and "4cms Fixture Camera" not in restricted and "Synthetic editorial credit" not in restricted,
                 "The restricted image returned embedded metadata to a guest.")
     finally:
         query("DELETE FROM fixture_images WHERE cat_id=41513; DELETE FROM fixture_categories WHERE cat_id=41513;")
@@ -2978,7 +3020,9 @@ def check_media_players(request, query, site):
                 'An allowed gallery download was lost beside the player.')
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1871;")
         status, denied, _ = request('/details.php?image_id=1871', jar='/tmp/playback-denied.cookies')
-        require(status == 302 and '<audio ' not in denied and '/1871/tone.wav' not in denied, 'Restricted media appeared in the viewer.')
+        require(status == 404 and 'Media unavailable' in denied and 'Back to gallery' in denied
+                and '<audio ' not in denied and '/1871/tone.wav' not in denied,
+                'Restricted media appeared in the viewer or lost its generic return.')
     finally:
         query("DELETE FROM fixture_images WHERE cat_id=1871; DELETE FROM fixture_categories WHERE cat_id=1871;")
         for filename in ('tone.wav', 'wide.mov', 'tall.mov', 'tone.mp3'):
@@ -3169,7 +3213,7 @@ def check_media_file_views(request, query, site):
             query("UPDATE fixture_settings SET setting_value='default_960px' WHERE setting_name='template_dir';")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1892;")
         status, body, _ = request("/details.php?image_id=1892", jar="/tmp/file-view.cookies")
-        require(status == 302 and 'fourcms-file-stage' not in body, "A denied attachment showed its file view.")
+        require(status == 404 and 'fourcms-file-stage' not in body, "A denied attachment showed its file view.")
     finally:
         query("DELETE FROM fixture_images WHERE cat_id=1892; DELETE FROM fixture_categories WHERE cat_id=1892;"
               f"UPDATE fixture_settings SET setting_value=UNHEX('{previous_types}') WHERE setting_name='allowed_mediatypes';")
@@ -4070,7 +4114,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     ) and 'value="Guest check"' in rejected and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=1811;") == "1",
         "The comment form failed to link both invalid fields or stored a malformed submission.")
     restricted_status, _, _ = request("/details.php?image_id=1812", jar=jar)
-    require(restricted_status == 302, "The detail page allowed access to a restricted image.")
+    require(restricted_status == 404, "The detail page allowed access to a restricted image.")
     query("UPDATE fixture_categories SET auth_vote=9 WHERE cat_id=1811;")
     _, unvotable, _ = request("/details.php?image_id=1813", jar=jar)
     token = FormValue("__csrf", unvotable).value
@@ -7014,7 +7058,7 @@ def check_published_image_edit(request, query, site, web, read_only):
             and 'id="image-edit-response"' in request(earlier.path + "?" + earlier.query)[1],
             "A later save replaced an unread receipt for the same image.")
     require('details.php?image_id=1911' not in hidden_editor and '>Hidden</span>' in hidden_editor
-            and request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] in (302, 303),
+            and request("/details.php?image_id=1911", jar="/tmp/image-visibility.cookies")[0] == 404,
             "Clearing image visibility in the ACP still left the public detail directly reachable.")
     status, stale, _ = request(update, form | {"image_name": "Old form"})
     require(status == 409 and 'id="image-edit-response" role="alert" tabindex="-1"' in stale,

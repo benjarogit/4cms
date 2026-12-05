@@ -1,0 +1,6 @@
+{
+  "path": "templates/default_960px/fourcms_gallery_detail_unavailable.html",
+  "after": "8f87973ee9d87d56f1440965a6421d34865568b85449d78e684e9b7c9d1eed65",
+  "source": "fourcms-gallery-detail-unavailable.html",
+  "createIfMissing": true
+}
