@@ -69,6 +69,8 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 - **I-51** · Spoilerfunktion ähnlich der in WoltLab.
 - **I-53** · Seitensystem ähnlich dem in WoltLab.
 
+**Upload-Pipeline.** Bei der späteren Überarbeitung den vollständigen Medien-Upload in WoltLab live prüfen. Dateiauswahl, Einzel- und Stapelverarbeitung, Fortschritt, Fehlermeldungen, Wiederaufnahme und Weiterarbeit mit den hochgeladenen Medien mit den Abläufen in Galerie und ACP von 4cms abgleichen.
+
 ### Später · Kommunikation und Community
 
 - **I-29** · Ticketsystem.
