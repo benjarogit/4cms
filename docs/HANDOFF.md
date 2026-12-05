@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Repair missing thumbnails
+
+The default writer uses the same effective settings as gallery upload and requires a fresh scan if those settings changed. The custom action takes per-run settings without saving them to gallery configuration. The category write lock, source proof and thumbnail association checks still guard publishing. [Verification](PROJECT-STATUS.md#repair-missing-thumbnails)
+
 Remove single-file ZIP downloads
 
 Deploy the media renderer, gallery templates and download route together. The original-file action and the saved-list archive remain available. Retired links on visible downloadable media return HTTP 410 with a link back to the detail. [Verification](PROJECT-STATUS.md#removal-of-single-file-zip-downloads)

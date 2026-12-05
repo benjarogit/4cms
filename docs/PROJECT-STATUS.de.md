@@ -541,6 +541,16 @@ Revision `2ab1d27` wurde live unter PHP 8.5.13 geprüft. Das direkt geladene JPE
 
 Separate HTTP-Tests bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Geprüft wurden alte GET- und HEAD-Aufrufe ohne Änderung des Downloadzählers, ZIP-Originaldateien, fehlende Dateien, unveröffentlichte Medien und das ZIP der Merkliste. Die Galerienavigation in Chromium bestand ebenfalls.
 
+### Fehlende Vorschaubilder reparieren
+
+In der Demo auf Revision `9978ed7` prüfte Chromium bei 360 Pixeln ohne JavaScript „Passstraßen“. Per Tastatur wurde „Serpentinen im Abendlicht“ ausgewählt und unter den abweichenden Einstellungen 130 Pixel eingetragen. Die Standardaktion erzeugte weiterhin ein JPEG mit 100 × 66 Pixeln im Vorschauordner der Kategorie. Das Album lud es. Originalbild, vorherige Vorschau und ursprüngliche Zuordnung wurden wiederhergestellt und geprüft. Paketintegration und Updateprobe bestanden.
+
+- PHP 8.4.28 bestand den gezielten HTTP-Test für Standards, Sonderwerte, Validierung, Überspringgründe, geänderte Quellen und Wiederholungen.
+- PHP 8.5.13 bestand denselben HTTP-Test separat, die Live-Prüfung sowie einen schreibenden Test für Galerie-Upload und ACP-Stapelanlage.
+- PHP 8.6.0 bestand den gezielten HTTP-Test für Standards, Sonderwerte, Validierung, Überspringgründe, geänderte Quellen und Wiederholungen.
+
+Eine unabhängige Prüfung erfasste beide Schreibpfade, die gebundenen Einstellungen und die Eignungsprüfung lokaler Dateien. Nachweise und Browseraufnahmen liegen unter `.local/evidence/thumb-standards-*`.
+
 ## Nachweise und Grenzen
 
 - Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.

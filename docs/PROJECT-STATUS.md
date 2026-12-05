@@ -541,6 +541,16 @@ Revision `2ab1d27` was verified in the PHP 8.5.13 demo. The direct JPEG matched 
 
 Separate HTTP fixtures passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. They checked the retired GET and HEAD without a download counter change, original ZIP files, missing files, unpublished media and the saved-list ZIP. Chromium gallery navigation also passed.
 
+### Repair missing thumbnails
+
+On demo revision `9978ed7`, Chromium at 360 pixels with JavaScript disabled checked Passstraßen, selected “Serpentinen im Abendlicht”, opened the custom settings with the keyboard and entered 130 px. The standard action still generated a 100 × 66 JPEG in the category thumbnail directory. The album loaded it. The original image, predecessor thumbnail and original association were restored and checked. The package integration and update rehearsal passed.
+
+- PHP 8.4.28 passed the targeted HTTP fixture for standards, overrides, validation, skip reasons, source changes and replay.
+- PHP 8.5.13 passed the same HTTP fixture separately, the live demo and a writable Gallery upload and ACP batch creation fixture.
+- PHP 8.6.0 passed the targeted HTTP fixture for standards, overrides, validation, skip reasons, source changes and replay.
+
+An independent review checked the two writing paths, configuration snapshot and local file eligibility. Evidence and browser captures are under `.local/evidence/thumb-standards-*`.
+
 ## Evidence and limits
 
 - Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The complete accessibility and legacy-workflow matrix is open.

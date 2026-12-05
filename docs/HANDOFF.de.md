@@ -16,6 +16,10 @@ Suchindex-Fortschritt
 
 Der Browser sendet die vorhandenen geschützten POST-Formulare. Nach jeder bestätigten Antwort aktualisiert er Statuskarte und Zähler auf derselben Seite. Die Fortschritts-Snackbar erscheint nur außerhalb des sichtbaren Zählers. Beim Anhalten während einer Anfrage darf der laufende Stapel fertig werden. Die Pause wird mit dem danach gültigen Cursor gespeichert. Fehlt die Antwort, liest das ACP den gespeicherten Stand und wartet auf eine manuelle Fortsetzung. Die serverseitig gerenderten Formulare bleiben verfügbar. Nachweise und geprüfte Revision liegen unter `.local/evidence/search-index-progress-*`. [Prüfung](PROJECT-STATUS.de.md)
 
+Fehlende Vorschaubilder reparieren
+
+Die Standardaktion verwendet dieselben wirksamen Vorgaben wie der Galerie-Upload. Wurden die Vorgaben geändert, muss der Prüfbericht neu erstellt werden. Sonderwerte gelten für den jeweiligen Auftrag. Kategoriesperre, Quellnachweis und Prüfung der Vorschauzuordnung sichern das Schreiben. [Prüfnachweise](PROJECT-STATUS.de.md#fehlende-vorschaubilder-reparieren)
+
 Einzel-ZIP-Downloads entfernt
 
 Rendercode, Galerievorlagen und Downloadroute gemeinsam einspielen. Der Original-Download und das ZIP der Merkliste bleiben verfügbar. Alte Einzel-ZIP-Links für sichtbare und herunterladbare Medien liefern HTTP 410 mit einem Rückweg zum Bild. [Prüfnachweise](PROJECT-STATUS.de.md#einzel-zip-downloads-entfernt)
