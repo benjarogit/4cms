@@ -209,6 +209,8 @@
     "dev/patches/fourcms-gallery-download-notice.php.json": "patch-manifest",
     "dev/patches/fourcms-gallery-download.php": "suite-component",
     "dev/patches/fourcms-gallery-download.php.json": "patch-manifest",
+    "dev/patches/fourcms-gallery-detail-unavailable.html": "suite-component",
+    "dev/patches/fourcms-gallery-detail-unavailable.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-details.html": "suite-component",
     "dev/patches/fourcms-gallery-details.html.json": "patch-manifest",
     "dev/patches/fourcms-gallery-error.html": "suite-component",
