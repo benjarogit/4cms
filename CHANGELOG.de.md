@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eigener Beleg für jede Änderung am Kategoriebaum
+
+Anlegen, Bearbeiten, Sortieren, Verschieben und Löschen führen jeweils zum eigenen Beleg. Andere Tabs und HEAD-Anfragen lassen ihn für den zugehörigen GET-Aufruf verfügbar. Bei einer vorhandenen Kategorie zeigt der Beleg ihren aktuellen Pfad und die wirksame Berechtigung zur Kategorieansicht. Er verlinkt den Eintrag im Baum und in der Galerie. Beim erneuten Öffnen erscheint ein neutraler Hinweis. Controller, Ansicht, Stylesheet und Skript der Kategorieverwaltung gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Unteralben und Medien aus dem Albumkopf erreichen
 
 Alben mit Unteralben und Medien zeigen eine kurze Navigation mit der Anzahl pro Abschnitt. Sie zählt sichtbare direkte Unteralben und Medien im geöffneten Album. Enthält ein Album nur Unteralben, weist es auf diese hin. Der Link zu weiteren Unteralben und der Navigationspfad auf Mediendetailseiten setzen den Fokus am jeweiligen Abschnitt. Kategorieroute, gemeinsame Galeriemodule, Album- und Kopfvorlage sowie Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

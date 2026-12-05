@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP category receipts · Chromium at 1200 pixels in light mode and Firefox at 360 pixels in dark mode verify the native save and focus without JavaScript, the current path and effective category-view rule, the gallery breadcrumb and the replay notice. PHP 8.4.28, 8.5.13 and 8.6.0 verify independent confirmations, HEAD and unrelated views, guarded nested moves, guest visibility and the existing deletion and write rollback cases. Evidence under `.local/evidence/category-scoped-receipt-*`.
+
 - Gallery album sections · Chromium at 1200 pixels in dark mode and Firefox at 360 pixels in light mode verify both section jumps, the child-only album, and focus on the original media controls after changing page size and browsing a neighboring detail. Both run without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify direct-subalbum and media counts, an empty leaf, restricted media, an explicitly granted album below a denied ancestor, and the media return with its original page and size. Evidence under `.local/evidence/album-sections-*`.
 
 - Gallery search card return · Chromium at 1200 pixels in dark mode and Firefox at 360 pixels in light mode verify focus and the visible outline on the original card after browsing to a neighbor, plus the explanation at the results header when the card is absent. Both run without JavaScript. PHP 8.4.28, 8.5.13 and 8.6.0 verify filtered returns, localized feedback, quoted and braced card names, excluded media, expired references and the contributor receipt after unpublishing. Evidence under `.local/evidence/search-card-return-*`.

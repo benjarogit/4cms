@@ -559,5 +559,4 @@ function enableCategoryOrdering(container) {
 
 if (categoryWorkspace) {
     enableCategoryOrdering(categoryWorkspace);
-    categoryWorkspace.querySelector("#category-result")?.focus();
 }

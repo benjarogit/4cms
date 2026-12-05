@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep category confirmations with their own changes
+
+Category creation, editing, reordering, moving and removal each redirect to their own confirmation. Other tabs and HEAD requests leave the confirmation available for its intended GET. The notice shows the category's current path and effective category-view rule, with links to the tree and gallery when the record still exists. Replayed confirmations show a neutral notice. Apply the category controller, view, stylesheet and script together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Reach subalbums and media from the album heading
 
 Albums containing both subalbums and media show a short navigation with the count for each section. The counts reflect visible direct subalbums and the album's own media. Albums containing only subalbums point visitors to those albums. The overflow link and the media breadcrumb place focus at the corresponding section. Update the category route, shared gallery modules, album and header templates, and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

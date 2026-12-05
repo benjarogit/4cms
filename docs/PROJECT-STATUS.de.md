@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- ACP-Kategoriebelege · Chromium bei 1200 Pixeln im hellen und Firefox bei 360 Pixeln im dunklen Modus prüfen ohne JavaScript das Speichern mit anschließendem Fokus, den aktuellen Pfad und die wirksame Berechtigung zur Kategorieansicht, den Galerie-Navigationspfad und den Hinweis beim erneuten Öffnen. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen unabhängige Belege, HEAD und andere Ansichten, überprüfte Verschiebungen in Unterkategorien, Gastsichtbarkeit und die vorhandenen Lösch- und Wiederherstellungsfälle. Nachweise unter `.local/evidence/category-scoped-receipt-*`.
+
 - Albumabschnitte in der Galerie · Chromium bei 1200 Pixeln im dunklen und Firefox bei 360 Pixeln im hellen Modus prüfen ohne JavaScript beide Abschnittssprünge, ein Album mit ausschließlich Unteralben und den Fokus auf der ursprünglichen Mediensteuerung nach Änderung der Seitengröße und Blättern zum Nachbarmedium. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Anzahl direkter Unteralben und Medien, ein leeres Album, gesperrte Medien, die direkte Freigabe unter einem gesperrten Oberalbum und den Rückweg mit ursprünglicher Seite und Seitengröße. Nachweise unter `.local/evidence/album-sections-*`.
 
 - Rückkehr zur Suchkarte · Chromium bei 1200 Pixeln im dunklen und Firefox bei 360 Pixeln im hellen Modus prüfen ohne JavaScript den Fokus und die sichtbare Markierung der ursprünglichen Karte nach dem Blättern zum Nachbarmedium sowie den Hinweis am Ergebniskopf bei einem fehlenden Treffer. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen gefilterte Rückwege, übersetzte Hinweise, Anführungszeichen und geschweifte Klammern im Kartennamen, ausgeblendete Medien, abgelaufene Suchreferenzen und Bearbeitungsbelege nach dem Ausblenden. Nachweise unter `.local/evidence/search-card-return-*`.

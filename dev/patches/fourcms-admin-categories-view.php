@@ -22,6 +22,7 @@ function fourcmsCategoryViewLabels(): array
             'inactive_filter' => 'Mit inaktiven Bildern',
             'pending_filter' => 'Mit offenen Freigaben',
             'restricted_filter' => 'Sichtbarkeit eingeschränkt',
+            'current_path' => 'Aktueller Pfad',
             'view_levels' => ['Öffentlich', 'Nur angemeldet', 'Gruppenfreigabe', 'Nur Administration'],
             'view_unknown' => 'Zugriff prüfen', 'view_inherited' => 'geerbt',
             'view_saved' => 'Gespeicherte Sichtbarkeit', 'view_initial' => 'Sichtbarkeit der Startwerte',
@@ -82,6 +83,7 @@ function fourcmsCategoryViewLabels(): array
             'inactive_filter' => 'Con imágenes inactivas',
             'pending_filter' => 'Con revisiones pendientes',
             'restricted_filter' => 'Visibilidad restringida',
+            'current_path' => 'Ruta actual',
             'view_levels' => ['Pública', 'Solo usuarios registrados', 'Acceso por grupo', 'Solo administración'],
             'view_unknown' => 'Revisar acceso', 'view_inherited' => 'heredada',
             'view_saved' => 'Visibilidad guardada', 'view_initial' => 'Visibilidad inicial',
@@ -142,6 +144,7 @@ function fourcmsCategoryViewLabels(): array
             'inactive_filter' => 'With inactive images',
             'pending_filter' => 'Awaiting review',
             'restricted_filter' => 'Restricted visibility',
+            'current_path' => 'Current path',
             'view_levels' => ['Public', 'Signed-in users only', 'Group access', 'Administrators only'],
             'view_unknown' => 'Review access', 'view_inherited' => 'inherited',
             'view_saved' => 'Saved visibility', 'view_initial' => 'Initial visibility',
@@ -216,6 +219,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     }
     $record = $flash['record'] ?? null;
     $recordPath = $record !== null ? fourcmsCategoryPath($rows, $record) : null;
+    $access = array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']);
     $closeId = fourcmsCategoryId($_GET['closecat'] ?? null);
     $openId = fourcmsCategoryId($_GET['opencat'] ?? null);
     $openPath = [];
@@ -234,7 +238,10 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                 <p class="mb-0" id="category-result" tabindex="-1" role="<?= $style === 'danger' ? 'alert' : 'status' ?>">
                     <strong><?= $escape($flash['message']) ?></strong>
                     <?php if ($recordPath !== null): ?>
-                        <span class="d-block"><?= $escape(implode(' › ', array_map(static fn (int $id): string => $rows[$id]['cat_name'], array_reverse($recordPath)))) ?></span>
+                        <span class="d-block"><?= $escape($labels['current_path']) ?> · <?= $escape(implode(' › ', array_map(static fn (int $id): string => $rows[$id]['cat_name'], array_reverse($recordPath)))) ?></span>
+                        <span class="d-block"><?= $escape($lang['auth_viewcat']) ?> · <?= $escape($access[$rows[$record]['view_level']] ?? $labels['view_unknown']) ?></span>
+                    <?php elseif ($record !== null): ?>
+                        <span class="d-block"><?= $escape(fourcmsCategoryCopy()['missing']) ?></span>
                     <?php endif; ?>
                 </p>
                 <?php if ($recordPath !== null): ?>

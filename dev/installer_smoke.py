@@ -6663,8 +6663,13 @@ def check_categories(request, query, site, web, database, read_only):
                                          header="location")
         require(status == expected, f"Category action {action} returned HTTP {status}, expected {expected}.")
         if expected == 302:
-            require(location == "http://4cms.localhost:8411" + route + "?action=modifycats",
-                    f"Category action {action} did not return to the overview.")
+            target = urlsplit(location)
+            query_params = parse_qs(target.query)
+            key = query_params.pop("receipt", [""])[0]
+            require(target.path == route and query_params == {"action": ["modifycats"]}
+                    and re.fullmatch(r"[a-f0-9]{32}", key) and target.fragment == "category-result",
+                    f"Category action {action} did not return to its own confirmation.")
+            return target.path + "?" + target.query
         return body
 
     default_permissions = dict(zip(
@@ -6704,17 +6709,36 @@ def check_categories(request, query, site, web, database, read_only):
              "'$captcha_enable_upload = $captcha_enable_comments = $captcha_enable_postcards = 0;'"
              '."\n?>");'])
     title = "Benny's \"albums\" \\ Nord"
-    post("savecat", fields | {"cat_name": title, "auth_viewcat": "3",
+    alpha_receipt = post("savecat", fields | {"cat_name": title, "auth_viewcat": "3",
                               "cat_description": '<p class="fixture">Grüße <strong>Nord</strong></p>'}, add)
     alpha = int(query("SELECT cat_id FROM fixture_categories WHERE HEX(cat_name)='" + title.encode().hex().upper() + "';"))
-    status, created_page, _ = request(route)
+    beta_receipt = post("savecat", fields | {"cat_name": "Category beta", "cat_position": "last"}, add)
+    beta = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Category beta';"))
+    head_status, head_headers, _ = request(alpha_receipt, head=True)
+    require(alpha_receipt != beta_receipt
+            and 'id="category-result"' not in request(route)[1]
+            and 'id="category-result"' not in request(alpha_receipt.replace("action=modifycats", "action=addcat"))[1]
+            and 'id="category-result"' not in request(alpha_receipt, jar="/tmp/categories-guest.cookies")[1]
+            and head_status == 200 and re.search(r"^Cache-Control:.*\bno-store\b", head_headers, re.I | re.M),
+            "An unrelated view or HEAD request consumed or disclosed a category confirmation.")
+    status, second_confirmation, _ = request(beta_receipt)
+    require(status == 200 and f'#category-{beta}"' in second_confirmation
+            and 'Current path · Category beta' in second_confirmation
+            and f'#category-{alpha}"' not in second_confirmation,
+            "Opening the second receipt did not identify only its own category.")
+    status, created_page, _ = request(alpha_receipt)
     receipt = re.search(r'<div class="[^"]*fourcms-category-receipt"[^>]*>(.*?)</div>', created_page, re.S)
     require(status == 200 and receipt and 'Category created.' in receipt[1]
+            and 'Current path · ' in receipt[1] and 'Group access' in receipt[1]
             and title in html.unescape(receipt[1])
             and f'#category-{alpha}"' in receipt[1]
             and f'../categories.php?cat_id={alpha}' in receipt[1]
             and f'images.php?action=addimages&amp;cat_id={alpha}#image-create-batch' in receipt[1],
             "The creation receipt lost the saved name, tree, gallery or upload link.")
+    replay = request(alpha_receipt)[1]
+    require('This confirmation has already been opened or is no longer available.' in replay
+            and 'Category created.' not in replay and 'id="category-result" tabindex="-1"' in replay,
+            "Reopening an already viewed receipt repeated the write confirmation.")
     require((site / "data/media" / str(alpha)).is_dir() and (site / "data/thumbnails" / str(alpha)).is_dir(),
             "Category creation did not provision both media directories.")
     status, gallery, _ = request(f"/categories.php?cat_id={alpha}")
@@ -6725,8 +6749,6 @@ def check_categories(request, query, site, web, database, read_only):
             == "<p>Grüße <strong>Nord</strong></p>".encode().hex().upper(),
             "The category did not retain the supported description formatting and filter its attributes.")
 
-    post("savecat", fields | {"cat_name": "Category beta", "cat_position": "last"}, add)
-    beta = int(query("SELECT cat_id FROM fixture_categories WHERE cat_name='Category beta';"))
     child_form = add + f"&cat_parent_id={alpha}"
     status, inherited, _ = request(child_form)
     require(status == 200 and re.search(r'name="auth_viewcat"[^>]*>\s*.*?<option value="3"\s+selected', inherited, re.DOTALL),
@@ -6771,8 +6793,8 @@ def check_categories(request, query, site, web, database, read_only):
         return match[1]
 
     move = {"cat_id": str(alpha), "move": "position", "order_revision": revision(), "position": str(len(before))}
-    post("ordercat", move)
-    require(f'#category-{alpha}"' in request(route)[1], "Lost the moved category after saving.")
+    order_receipt = post("ordercat", move)
+    require(f'#category-{alpha}"' in request(order_receipt)[1], "Lost the moved category after saving.")
     post("ordercat", move | {"position": "1"}, expected=409)
     move["order_revision"] = revision()
     post("ordercat", move | {"position": str(len(before) + 1)}, expected=422)
@@ -6817,7 +6839,7 @@ def check_categories(request, query, site, web, database, read_only):
         require(ordered().splitlines() == before, "A rank failure left the category in its new parent.")
     finally:
         query("DROP TRIGGER reject_nested_rank;")
-    post("ordercat", nest)
+    moved_receipt = post("ordercat", nest)
     require(query(f"SELECT cat_parent_id,cat_name FROM fixture_categories WHERE cat_id={beta};") == f"{child}\tCategory beta",
             "Moving a category below a child lost its parent or name.")
     gallery_status, moved_album, _ = request(f"/categories.php?cat_id={beta}")
@@ -6829,8 +6851,8 @@ def check_categories(request, query, site, web, database, read_only):
                                               header="location")
     require(guest_status == 302 and urlsplit(guest_redirect).path.endswith("/index.php"),
             "The saved move exposed a category to guests beneath a restricted ancestor.")
-    saved = request(route)[1]
-    require("Category moved." in saved
+    saved = request(moved_receipt)[1]
+    require("Category moved." in saved and "Group access" in saved
             and "Category child › Category beta" in saved and f'#category-{beta}"' in saved,
             "The saved move receipt lost the new path or its category anchor.")
     root_revision = re.search(r'data-root-revision="([a-f0-9]{64})"', saved)
@@ -6868,12 +6890,12 @@ def check_categories(request, query, site, web, database, read_only):
 
     original_edit = edit_snapshot(custom)
     query(f"UPDATE fixture_categories SET cat_hits=17 WHERE cat_id={child};")
-    post("updatecat", fields | original_edit | {"cat_id": str(child), "cat_name": "Renamed child", "cat_parent_id": str(alpha),
+    updated_receipt = post("updatecat", fields | original_edit | {"cat_id": str(child), "cat_name": "Renamed child", "cat_parent_id": str(alpha),
                                "cat_hits": "0", "cat_position": "keep", "auth_viewcat": "3", "auth_download": "7"},
          edit_child)
     require(query(f"SELECT auth_download,cat_hits FROM fixture_categories WHERE cat_id={child};") == "7\t17",
             "Renaming changed the stored custom permission or reset concurrent gallery views.")
-    renamed = request(route)[1]
+    renamed = request(updated_receipt)[1]
     require("Renamed child" in renamed and f'#category-{child}"' in renamed and "Category saved." in renamed,
             "The edit receipt did not identify the saved name and permit inspection in the tree.")
     conflict = post("updatecat", fields | original_edit | {"cat_id": str(child), "cat_name": "Earlier draft",

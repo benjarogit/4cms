@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Belege für Änderungen am Kategoriebaum
+
+Die Administratorsitzung hält die zwölf jüngsten Kategoriebelege. Nur ein GET-Aufruf der Übersicht mit passender Kennung verbraucht einen Beleg. Die native Sprungmarke markiert die Rückmeldung oder den Hinweis beim erneuten Öffnen. Der Beleg verlinkt den aktuell gespeicherten Eintrag und zeigt die aktuell wirksame Berechtigung zur Kategorieansicht, die sich seit dem Vorgang geändert haben kann. Nachweise unter `.local/evidence/category-scoped-receipt-*`.
+
 Abschnittsnavigation im Album
 
 Die Links im Albumkopf erscheinen, wenn Unteralben und Medien sichtbar sind. Die Anzahl der Unteralben stammt aus denselben nach Berechtigungen gefilterten Einträgen wie die gerenderten Karten. Das gilt auch bei direkter Freigabe unter einem ausgeblendeten Oberalbum. Für die Medien gilt dieselbe Gesamtzahl wie für die Seitennavigation. Native Sprungmarken fokussieren die Unteralbenüberschrift oder die vorhandene Mediensteuerung. Der Navigationspfad eines aus dem Album geöffneten Mediums behält Seite und Seitengröße und verwendet dasselbe Sprungziel. Nachweise unter `.local/evidence/album-sections-*`.

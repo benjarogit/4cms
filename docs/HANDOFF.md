@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Category operation confirmations
+
+The administrator session keeps the twelve most recent category receipts. Only a GET on the overview with the matching receipt key consumes one. The native fragment marks the specific confirmation or replay notice. The receipt links to the current persisted record and shows the effective category-view rule, which may have changed since that operation. Evidence under `.local/evidence/category-scoped-receipt-*`.
+
 Album section navigation
 
 The header links appear when both the child and media lists are present. The child count comes from the same permission-filtered rows as the rendered subalbum cards. This also covers a direct grant below an unlisted ancestor. The media count uses the same direct result total as pagination. Native fragments focus the subalbum heading or the existing media controls. A media breadcrumb with an album origin preserves its page and size and uses the same target. Evidence under `.local/evidence/album-sections-*`.

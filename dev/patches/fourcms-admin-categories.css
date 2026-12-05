@@ -1107,3 +1107,12 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
         grid-row: 1;
     }
 }
+
+#category-result {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
+}
+
+#category-result:target {
+    outline: 2px solid var(--fourcms-acp-action);
+    outline-offset: 3px;
+}
