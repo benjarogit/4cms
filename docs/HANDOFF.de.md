@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rückweg nach einem Download-Fehler
+
+Die moderne Mediendetailseite und die Download-Fehlerseite nutzen dieselben geprüften Ziele. Ein sichtbarer Eintrag behält seine Detailadresse mit Sprungziel zur Überschrift. Ist der Eintrag nicht verfügbar, führt die Seite zum ursprünglichen sichtbaren Ergebnisbereich oder zur Galerie. Eine abgelaufene Suche führt zum Suchformular. Die Fehlermeldung für ein Leuchtkasten-ZIP erhält Seite und Seitengröße und verwendet das vorhandene Ziel für Steuerung oder Leerzustand. Die Download-Prüfungen entscheiden vor der Ausgabe der Meldung über Berechtigung und Auslieferung. Nachweise unter `.local/evidence/download-origin-*`.
+
 Rückweg von einer nicht verfügbaren Mediendetailseite
 
 Die moderne Detailroute liefert bei GET oder HEAD für ein nicht verfügbares Bild eine allgemeine private 404 ohne Cache. Die Ausgabe erfolgt vor den Mediendaten, Bewertungen und Kommentaren. Rangliste, Startseite und Album nutzen ihre bekannten Rückwege. Ziele in Suche und Leuchtkasten hängen von der geprüften Herkunft ab. Eine abgelaufene Suche führt zur Suchsteuerung und ihrem übersetzten Hinweis. Das gewohnte Sprungziel zur Überschrift gibt es auch auf der 404-Seite. Die Nachbarlinks prüfen die Bild-ID und bleiben damit auch beim Titel `0` verfügbar. Nachweise unter `.local/evidence/detail-unavailable-*`.

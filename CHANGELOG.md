@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the original selection after a failed download
+
+A download error offers a focused return to the media title if the entry is still visible. If the entry is unavailable, the notice links to the validated source selection, such as the original album page or the search that supplied the result if it is still active. A Lightbox ZIP error links to the saved page controls or the empty collection. The media detail and download notices share the return logic. Apply the gallery context and download notice patches together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the original selection when a media detail is unavailable
 
 A detail link for a missing, unpublished or inaccessible media entry now returns a generic 404 page in the modern gallery. Its return link keeps the accessible album, search, ranking, home shelf, featured item or Lightbox origin when that context is available. An expired search leads back to the search form. A direct detail link offers a return to the gallery. The existing detail heading is the focus target when following a neighbour link. Neighbours whose title is `0` remain reachable. Update the detail controller, gallery helper and both detail templates together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)

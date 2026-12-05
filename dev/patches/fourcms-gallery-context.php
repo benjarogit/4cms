@@ -416,48 +416,84 @@ function fourcmsGallerySpotlightReturnLabel(string $language): string
     };
 }
 
+function fourcmsGalleryDetailBrowseReturn(array $origin, string $language): array
+{
+    if ($origin['homeShelf'] !== null) {
+        return [fourcmsGalleryHomeShelfPath($origin['homeShelf']), fourcmsGalleryHomeShelfLabel($origin['homeShelf'], $language)];
+    }
+    if ($origin['ranking'] !== null) {
+        $label = match ($language) {
+            'deutsch' => 'Zurück zu den Top-Bildern',
+            'spanish' => 'Volver a la clasificación',
+            default => 'Back to rankings',
+        };
+        return [fourcmsGalleryRankingReturnPath($origin['ranking'], $origin['rankingOriginImage']), $label];
+    }
+    if ($origin['spotlightOrigin'] !== null) {
+        return [fourcmsGallerySpotlightPath($origin['spotlightOrigin']), fourcmsGallerySpotlightReturnLabel($language)];
+    }
+    if ($origin['albumOrigin'] !== null) {
+        return [fourcmsGalleryAlbumCardPath($origin['albumOrigin'], $origin['page'], $origin['albumOriginSize']),
+            fourcmsGalleryAlbumReturnLabel($language)];
+    }
+    return ['', ''];
+}
+
+function fourcmsGalleryMediaRecoveryTarget(array $input, string $language): array
+{
+    global $site_sess;
+
+    $origin = fourcmsGalleryReturnOrigin($input);
+    [$path, $label] = fourcmsGalleryDetailBrowseReturn($origin, $language);
+    if ($path !== '') {
+        return [$path, $label];
+    }
+
+    if ($origin['mode'] === 'lightbox') {
+        $path = fourcmsLightboxPagePath($origin['lightboxPage'], $origin['lightboxOriginSize'], $origin['lightboxOriginImage']);
+        return [$path . ($origin['lightboxOriginImage'] === null ? '#fourcms-lightbox-options' : ''), fourcmsLightboxReturnLabel($language)];
+    }
+    if ($origin['mode'] === 'search') {
+        $path = 'search.php?show_result=1' . ($origin['searchPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['searchPage'] : '')
+            . fourcmsPublicSearchListQuery($origin['searchOriginSize'], $input['from_search_ref']);
+        $path .= $origin['searchOriginImage'] === null ? '#fourcms-search-options'
+            : fourcmsPublicSearchCardTarget($origin['searchOriginImage']);
+        $criteria = json_decode((string) $site_sess->get_session_var('fourcms_search_form'), true);
+        return [$path, fourcmsPublicSearchReturnLabel($language, is_array($criteria) && fourcmsPublicSearchIsNew($criteria))];
+    }
+    if (($input['mode'] ?? '') === 'search') {
+        return ['search.php?search_expired=1#fourcms-search-options', match ($language) {
+            'deutsch' => 'Zur Suche',
+            'spanish' => 'Volver a la búsqueda',
+            default => 'Back to search',
+        }];
+    }
+    return ['index.php', match ($language) {
+        'deutsch' => 'Zur Galerie',
+        'spanish' => 'Volver a la galería',
+        default => 'Back to gallery',
+    }];
+}
+
 function fourcmsGalleryUnavailableDetail(array $input): never
 {
     global $config, $site_sess, $site_template;
 
     $language = $config['language_dir'];
-    [$title, $browse, $search] = match ($language) {
-        'deutsch' => ['Medium nicht verfügbar', 'Zur Galerie', 'Zur Suche'],
-        'spanish' => ['Archivo no disponible', 'Volver a la galería', 'Volver a la búsqueda'],
-        default => ['Media unavailable', 'Back to gallery', 'Back to search'],
+    $title = match ($language) {
+        'deutsch' => 'Medium nicht verfügbar',
+        'spanish' => 'Archivo no disponible',
+        default => 'Media unavailable',
     };
-    $origin = fourcmsGalleryReturnOrigin($input);
-    $path = $site_template->val_cache['fourcms_gallery_ranking_return']
-        ?: $site_template->val_cache['fourcms_gallery_list_return'];
-    $label = $site_template->val_cache['fourcms_gallery_ranking_return']
-        ? $site_template->val_cache['fourcms_gallery_ranking_return_label']
-        : $site_template->val_cache['fourcms_gallery_list_return_label'];
-    $returnUrl = static fn(string $target): string => htmlspecialchars($site_sess->url(ROOT_PATH . $target, '&'),
-        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-
-    if ($path === '' && $origin['mode'] === 'lightbox') {
-        $target = fourcmsLightboxPagePath($origin['lightboxPage'], $origin['lightboxOriginSize'], $origin['lightboxOriginImage']);
-        $path = $returnUrl($target . ($origin['lightboxOriginImage'] === null ? '#fourcms-lightbox-options' : ''));
-        $label = fourcmsLightboxReturnLabel($language);
-    } elseif ($path === '' && $origin['mode'] === 'search') {
-        $target = 'search.php?show_result=1' . ($origin['searchPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['searchPage'] : '')
-            . fourcmsPublicSearchListQuery($origin['searchOriginSize'], $input['from_search_ref']);
-        $path = $returnUrl($target . ($origin['searchOriginImage'] === null ? '#fourcms-search-options'
-            : fourcmsPublicSearchCardTarget($origin['searchOriginImage'])));
-        $criteria = json_decode((string) $site_sess->get_session_var('fourcms_search_form'), true);
-        $label = fourcmsPublicSearchReturnLabel($language, is_array($criteria) && fourcmsPublicSearchIsNew($criteria));
-    } elseif ($path === '' && ($input['mode'] ?? '') === 'search') {
-        $path = $returnUrl('search.php?search_expired=1#fourcms-search-options');
-        $label = $search;
-    }
+    [$path, $label] = fourcmsGalleryMediaRecoveryTarget($input, $language);
 
     http_response_code(404);
     header('Cache-Control: private, no-store');
     $site_template->register_vars([
         'prepend_head_title' => $title . ' · ',
         'fourcms_detail_unavailable_title' => $title,
-        'fourcms_detail_unavailable_href' => $path ?: $returnUrl('index.php'),
-        'fourcms_detail_unavailable_label' => $path === '' ? $browse : $label,
+        'fourcms_detail_unavailable_href' => htmlspecialchars($site_sess->url(ROOT_PATH . $path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        'fourcms_detail_unavailable_label' => $label,
         'fourcms_gallery_trail' => fourcmsGalleryTrail($title),
     ]);
     $site_template->print_template($site_template->parse_template('fourcms_gallery_detail_unavailable'));
@@ -466,6 +502,7 @@ function fourcmsGalleryUnavailableDetail(array $input): never
 }
 
 if (($main_template ?? '') === 'details') {
+    $detailOrigin = fourcmsGalleryDetailOrigin($_GET, $mode, (int)$page);
     [
         'mode' => $mode,
         'ranking' => $ranking,
@@ -486,48 +523,25 @@ if (($main_template ?? '') === 'details') {
         'lightboxOriginSize' => $fourcmsLightboxOriginSize,
         'lightboxOriginImage' => $fourcmsLightboxOriginImage,
         'query' => $fourcmsDetailOriginQuery,
-    ] = fourcmsGalleryDetailOrigin($_GET, $mode, (int)$page);
+    ] = $detailOrigin;
     $detailQuery = '?' . URL_IMAGE_ID . '=' . (int)$image_id . $fourcmsDetailOriginQuery;
-    $fourcmsHomeReturn = $fourcmsHomeShelf === null ? '' : htmlspecialchars(
-        $site_sess->url(ROOT_PATH . fourcmsGalleryHomeShelfPath($fourcmsHomeShelf), '&'),
-        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
-    );
-    $spotlightReturn = $fourcmsSpotlightOrigin === null ? '' : htmlspecialchars(
-        $site_sess->url(ROOT_PATH . fourcmsGallerySpotlightPath($fourcmsSpotlightOrigin), '&'),
-        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
-    );
-    $albumReturn = $fourcmsAlbumOrigin === null ? '' : htmlspecialchars(
-        $site_sess->url(ROOT_PATH . fourcmsGalleryAlbumCardPath($fourcmsAlbumOrigin, (int) $page, $fourcmsAlbumOriginSize), '&'),
-        ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8',
-    );
-    $rankingReturn = '';
-    $fourcmsRankingTrail = null;
-    if ($ranking !== null) {
-        $rankingPath = ROOT_PATH . fourcmsGalleryRankingReturnPath($ranking, $fourcmsRankingOriginImage);
-        $rankingReturn = $fourcmsHomeReturn ?: htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $fourcmsRankingTrail = $ranking + ['url' => $rankingReturn];
-    }
+    [$returnPath, $returnLabel] = fourcmsGalleryDetailBrowseReturn($detailOrigin + ['page' => (int)$page], $config['language_dir']);
+    $returnUrl = $returnPath === '' ? '' : htmlspecialchars($site_sess->url(ROOT_PATH . $returnPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $fourcmsHomeReturn = $fourcmsHomeShelf === null ? '' : $returnUrl;
+    $fourcmsRankingTrail = $ranking === null ? null : $ranking + ['url' => $returnUrl];
     $site_template->register_vars([
-        'fourcms_gallery_ranking_return' => $rankingReturn,
-        'fourcms_gallery_list_return' => $spotlightReturn ?: ($fourcmsHomeShelf === 'latest' ? $fourcmsHomeReturn : $albumReturn),
-        'fourcms_gallery_list_return_class' => $albumReturn !== '' ? 'fourcms-detail-album-return' : 'fourcms-detail-search-return',
-        'fourcms_gallery_list_return_label' => $spotlightReturn
-            ? fourcmsGallerySpotlightReturnLabel($config['language_dir'])
-            : ($albumReturn !== '' ? fourcmsGalleryAlbumReturnLabel($config['language_dir'])
-                : fourcmsGalleryHomeShelfLabel('latest', $config['language_dir'])),
+        'fourcms_gallery_ranking_return' => $ranking === null ? '' : $returnUrl,
+        'fourcms_gallery_list_return' => $ranking === null ? $returnUrl : '',
+        'fourcms_gallery_list_return_class' => $fourcmsAlbumOrigin === null ? 'fourcms-detail-search-return' : 'fourcms-detail-album-return',
+        'fourcms_gallery_list_return_label' => $returnLabel,
         'fourcms_gallery_detail_action' => htmlspecialchars($site_sess->url(ROOT_PATH . 'details.php' . $detailQuery, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'fourcms_gallery_postcard_action' => fourcmsGalleryDetailAction(
             $site_sess->url(ROOT_PATH . 'postcards.php' . $detailQuery, '&'),
             fourcmsGalleryDetailLabels($config['language_dir'])['postcard'],
         ),
-        'fourcms_gallery_ranking_return_label' => $fourcmsHomeShelf === 'popular'
-            ? fourcmsGalleryHomeShelfLabel('popular', $config['language_dir']) : match ($config['language_dir']) {
-            'deutsch' => 'Zurück zu den Top-Bildern',
-            'spanish' => 'Volver a la clasificación',
-            default => 'Back to rankings',
-        },
+        'fourcms_gallery_ranking_return_label' => $returnLabel,
     ]);
-    unset($ranking, $rankingReturn, $rankingPath, $detailQuery);
+    unset($detailOrigin, $ranking, $returnPath, $returnLabel, $returnUrl, $detailQuery);
 }
 
 $site_template->register_vars(['fourcms_gallery_rss_locale' => empty($l) ? '' : '&amp;l=' . rawurlencode($l)]);

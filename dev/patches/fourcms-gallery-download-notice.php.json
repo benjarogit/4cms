@@ -1,6 +1,9 @@
 {
   "path": "includes/fourcms-gallery-download-notice.php",
-  "after": "297ffb0130dfbffbac3da48c1324565ad337a42a5f4c16443f9ec501df99ca9d",
+  "after": "c7145037ad71673b682f042efe6219e16687c07bd9b82637f2478b3a70e916cb",
   "source": "fourcms-gallery-download-notice.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "297ffb0130dfbffbac3da48c1324565ad337a42a5f4c16443f9ec501df99ca9d"
+  ]
 }

@@ -152,7 +152,7 @@ The backup inventory and creation form share one workspace. The full selection i
 
 **Gallery download recovery**
 
-A notice explains the failure and offers a return to the visible media item, gallery or Lightbox page. The notice uses the shared gallery account layout. A missing or hidden item yields no media-specific data. The PHP and browser checks cover both local downloads and user recovery. The equivalent public reference workflow comparison remains open.
+The live AnkerGames Subnautica detail places its download next to item actions and keeps the catalogue breadcrumb above them. In PortWatch Race, the report and statistics links are tied to the build. In 4cms a failed download keeps the link to the current detail while the item remains visible. An unavailable item links to its validated source list, with the gallery as the fallback. A ZIP failure keeps its Lightbox page. The reference observations cover visible entry actions. Download failure states in the references remain open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Administration email**
 

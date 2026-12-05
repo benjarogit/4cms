@@ -72,7 +72,7 @@ Der Vorschlag zur Eingabe stammt aus der [Ideenliste](IDEEN.md). Vor der Planung
 
 **Nach einem fehlgeschlagenen Galerie-Download weiterkommen**
 
-Der Hinweis erklärt die Ursache und bietet die Rückkehr zum sichtbaren Medium, zur Galerie oder zum Leuchtkasten an. Der Hinweis nutzt das gemeinsame Kontolayout der Galerie. Für nicht sichtbare Medien werden keine medienspezifischen Daten ausgegeben. PHP- und Browserprüfungen decken lokale Downloads und Rückwege ab. Der Vergleich mit den entsprechenden Abläufen der öffentlichen Referenzen steht aus.
+Die live geprüfte Subnautica-Detailseite bei AnkerGames platziert den Download bei den Aktionen des Eintrags und zeigt den Katalogpfad darüber. Im Bereich „The race“ von PortWatch sind Meldung und Statistik der jeweiligen Version zugeordnet. In 4cms führt ein fehlgeschlagener Download zurück zur Detailseite, solange das Medium sichtbar bleibt. Ist es nicht verfügbar, führt der Link zur geprüften Ursprungsliste oder zur Galerie, falls der Einstieg fehlt. Beim ZIP-Fehler bleibt die Leuchtkastenseite erhalten. Der Referenzvergleich erfasste die sichtbaren Einstiegsaktionen. Die Download-Fehlerzustände der Referenzen bleiben offen. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Galeriesuche · leere Ergebnisse korrigieren**
 

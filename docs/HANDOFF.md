@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Return after a download failure
+
+The modern media detail and the download notice use the same validated browse destinations. A visible item keeps its detail route and the heading fragment. An unavailable item uses the original visible result context or the generic gallery fallback. An expired search points back to its form. The Lightbox ZIP notice retains page and size and uses the existing controls or empty-state target. The download checks still determine authorization and delivery before any notice is rendered. Evidence under `.local/evidence/download-origin-*`.
+
 Return from an unavailable media detail
 
 The modern detail route serves a generic private, uncached 404 for an unavailable image on GET or HEAD. The response is rendered before media data, ratings or comments. It reuses the known ranking, start-page and album returns. Search and Lightbox destinations depend on the validated origin. An expired search points to the search options and the localized expiry message. The normal neighbour heading fragment is present on the 404. The neighbour link condition checks the image ID so a title of `0` remains usable. Evidence under `.local/evidence/detail-unavailable-*`.

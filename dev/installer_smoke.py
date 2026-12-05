@@ -521,6 +521,11 @@ def check_public_search(request, query):
                     and '<h1 id="fourcms-detail-title" tabindex="-1">Archivo no disponible</h1>' in missing_detail
                     and 'Tidal flats' not in missing_detail,
                     "An unavailable search image lost its original result return or exposed its title.")
+            download_status, missing_download, _ = request('/download.php?' + detail_url.query, jar=jar)
+            require(download_status == 404 and 'Descarga no disponible' in missing_download
+                    and f'href="{results_return[1]}">Volver a los resultados de búsqueda</a>' in missing_download
+                    and 'Tidal flats' not in missing_download,
+                    "An unavailable download from search lost its result return or exposed its title.")
             status, unavailable, _ = request("/search.php?" + return_url.query, jar=jar)
             require(status == 200 and unavailable.count('id="fourcms-search-return"') == 1
                     and '<header class="fourcms-search-intro" id="fourcms-search-return"' in unavailable
@@ -2390,7 +2395,7 @@ def check_public_lightbox(request, query, site, password):
                 "The Lightbox offered an archive after download permission was revoked.")
         status, unavailable, _ = request("/download.php?action=lightbox&page=2&from_lightbox_size=6", jar=jar)
         require(status in (403, 404) and "Download unavailable" in unavailable
-                and "lightbox.php?page=2&amp;from_lightbox_size=6" in unavailable,
+                and 'lightbox.php?page=2&amp;from_lightbox_size=6#fourcms-lightbox-options' in unavailable,
                 "The ZIP endpoint ignored revoked download permission or dropped the Lightbox return.")
         query("UPDATE fixture_categories SET auth_download=0 WHERE cat_id=1811;")
         query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
@@ -3155,10 +3160,21 @@ def check_media_file_views(request, query, site):
             status, failed, cache = request("/download.php?image_id=1893&l=deutsch&from_rank=downloads&from_rank_category=1892",
                                             jar="/tmp/file-download.cookies")
             require(status == 404 and "Download nicht verfügbar" in failed and "no-store" in cache
-                    and "details.php?image_id=1893&amp;from_rank=downloads&amp;from_rank_category=1892" in failed
+                    and 'details.php?image_id=1893&amp;from_rank=downloads&amp;from_rank_category=1892&amp;l=deutsch#fourcms-detail-title' in failed
                     and query(downloads) == before, "A removed file lost its contextual return or incremented downloads.")
         finally:
             (directory / "sample.zip").write_bytes(archive.getvalue())
+        query("UPDATE fixture_images SET image_active=0 WHERE image_id=1893;")
+        try:
+            for operation in ("", "action=zip&"):
+                status, hidden, _ = request('/download.php?' + operation + 'image_id=1893&l=deutsch'
+                    '&page=2&from_album_size=1&from_album_category=1892&from_album_image=1892', jar="/tmp/file-download.cookies")
+                require(status == 404 and 'Download nicht verfügbar' in hidden
+                        and 'categories.php?cat_id=1892&amp;page=2&amp;from_album_size=1&amp;return_image=1892&amp;l=deutsch#fourcms-album-return' in hidden
+                        and 'sample.zip' not in hidden and query(downloads) == before,
+                        "An unpublished download exposed the file or lost its album return.")
+        finally:
+            query("UPDATE fixture_images SET image_active=1 WHERE image_id=1893;")
         status, unavailable, _ = request("/download.php?image_id=1893", jar="/tmp/uncached-download.cookies")
         require(status == 403 and "Open the media page" in unavailable and query(downloads) == before,
                 "A direct request without a token could not recover via the media page.")
