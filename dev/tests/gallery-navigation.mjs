@@ -512,15 +512,11 @@ try {
         // Verify the actual second-page return destination without casting a demo vote.
         await evaluate(images + "[0].closest('a').click()");
         await expect(`(() => {
-            const action = document.querySelector('.fourcms-score-jump');
-            const average = document.querySelector('.fourcms-detail-average');
-            const rating = document.querySelector('#fourcms-gallery-rating');
-            const facts = document.querySelector('.fourcms-detail-facts');
-            return action?.textContent.trim()
-                && action.getBoundingClientRect().height >= 44
-                && getComputedStyle(action).textDecorationLine === 'underline'
-                && action.parentElement === average?.parentElement
-                && rating?.nextElementSibling === facts;
+            const title = document.querySelector('.fourcms-detail-title');
+            const average = title?.querySelector('.fourcms-detail-average');
+            const rating = title?.querySelector('#fourcms-gallery-rating');
+            return Boolean(title?.querySelector('h1') && average?.textContent.trim()
+                && rating?.querySelector('.fourcms-gallery-vote'));
         })()`);
         await expect(`(() => {
             const nav = document.querySelector('.fourcms-detail-adjacent');
@@ -530,8 +526,6 @@ try {
                 && getComputedStyle(neighbor, '::before').content === 'none'
                 && neighbor.getBoundingClientRect().width >= nav.getBoundingClientRect().width * .90;
         })()`);
-        await evaluate("document.querySelector('.fourcms-score-jump').click()");
-        await expect("document.activeElement.id === 'fourcms-gallery-rating'");
         await expect(`(() => {
             const form = document.querySelector('.fourcms-gallery-vote');
             const choices = [...form.querySelectorAll('input[type=radio]')];

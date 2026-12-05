@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Rate an image directly beside its title
+
+The image detail places the five stars next to the average and vote count in the title area. The stars show the current selection. The separate Rate button submits it, and the result returns to the same area. Keyboard selection and submission work without JavaScript. Viewers without voting rights still see the public score and vote count. The update replaces the gallery detail template, rating form and stylesheet. No database migration is needed. [Verification](docs/PROJECT-STATUS.md#image-rating-at-the-title)
+
 ### Remove individual album and tag filters from search results
 
 Album and tag filters now have individual remove buttons beside the result count, including on empty searches. Removing a filter retains the other criteria, sort mode, result layout and page size, and opens page one. Removing the last search criterion opens the focused search form. The controls work without JavaScript. Updating replaces the gallery assets and the search route and needs no database migration. [Project status](docs/PROJECT-STATUS.md)

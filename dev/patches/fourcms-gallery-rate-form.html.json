@@ -1,12 +1,13 @@
 {
   "path": "templates/default_960px/rate_form.html",
-  "after": "e959ee97b41a1de22dd924ee943f1704fadbe0c16f00713cd829e367cbd3131d",
+  "after": "0c576210c8a68bf3a0e63ff51d282bf5706e52ca845fc60b95224f533d149887",
   "source": "fourcms-gallery-rate-form.html",
   "replaceInputs": [
     "7047e8a754f081bf40ecd07119ce97bbeb1a961da4ce5358a42bef620fdc220b",
     "8abae606f889a3225e7f4e4f9c742a4a88942c211428d5dbc043e59987c81ce6",
     "060ccb1326327dbebbf6d850587a87f7f20b1ef9690653727e1a5ffd7efcf33b",
-    "7fc9f6916a023c528f17681add18807f09765c0d225d04d2f84dbc78d56ab6ed"
+    "7fc9f6916a023c528f17681add18807f09765c0d225d04d2f84dbc78d56ab6ed",
+    "e959ee97b41a1de22dd924ee943f1704fadbe0c16f00713cd829e367cbd3131d"
   ],
   "createIfMissing": true
 }

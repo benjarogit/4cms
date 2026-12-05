@@ -1,27 +1,27 @@
 <form class="fourcms-gallery-vote" method="post" action="{if fourcms_gallery_detail_action}{fourcms_gallery_detail_action}{endif fourcms_gallery_detail_action}{ifnot fourcms_gallery_detail_action}{self}{endifnot fourcms_gallery_detail_action}">
   <fieldset>
-    <legend>{fourcms_gallery_detail_your_rating}</legend>
+    <legend class="sr-only">{fourcms_gallery_detail_your_rating}</legend>
     <div class="fourcms-gallery-vote-fields">
       <div class="fourcms-score-options">
         <label>
           <input type="radio" name="rating" value="1" required>
-          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg>1<span class="sr-only"> / 5</span></span>
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg><span class="sr-only">1 / 5</span></span>
         </label>
         <label>
           <input type="radio" name="rating" value="2" required>
-          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg>2<span class="sr-only"> / 5</span></span>
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg><span class="sr-only">2 / 5</span></span>
         </label>
         <label>
           <input type="radio" name="rating" value="3" required>
-          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg>3<span class="sr-only"> / 5</span></span>
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg><span class="sr-only">3 / 5</span></span>
         </label>
         <label>
           <input type="radio" name="rating" value="4" required>
-          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg>4<span class="sr-only"> / 5</span></span>
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg><span class="sr-only">4 / 5</span></span>
         </label>
         <label>
           <input type="radio" name="rating" value="5" required>
-          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg>5<span class="sr-only"> / 5</span></span>
+          <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-.9Z"/></svg><span class="sr-only">5 / 5</span></span>
         </label>
       </div>
       <input type="hidden" name="action" value="rateimage">

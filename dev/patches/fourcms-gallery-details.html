@@ -30,7 +30,6 @@
               {if fourcms_gallery_rating_valid}<span class="sr-only">{lang_rating}</span><strong>{image_rating} / {fourcms_gallery_rating_max}</strong>{endif fourcms_gallery_rating_valid}{if fourcms_gallery_rating_invalid}{fourcms_gallery_rating_unavailable}{endif fourcms_gallery_rating_invalid}{if image_votes} · {fourcms_gallery_detail_votes} {image_votes}{endif image_votes}
               {ifnot image_votes}{fourcms_gallery_detail_unrated}{endifnot image_votes}
             </span>
-            {if fourcms_rating_panel}<a class="fourcms-score-jump" href="#fourcms-gallery-rating">{fourcms_gallery_detail_your_rating}</a>{endif fourcms_rating_panel}
           </div>
           {if allow_comments}
             <a class="fourcms-detail-discussion-link" href="#comments">
@@ -39,6 +38,12 @@
             </a>
           {endif allow_comments}
         </div>
+        {if fourcms_rating_panel}
+        <section class="fourcms-detail-rating" id="fourcms-gallery-rating" tabindex="-1" aria-label="{fourcms_gallery_detail_your_rating}">
+          {if fourcms_rating_message}<p class="fourcms-gallery-message" role="status">{fourcms_rating_message}</p>{endif fourcms_rating_message}
+          {rate_form}
+        </section>
+        {endif fourcms_rating_panel}
       </div>
 
       <div class="fourcms-detail-viewer">
@@ -97,12 +102,6 @@
           <div>{image_description}</div>
         </section>
         {endif image_description}
-        {if fourcms_rating_panel}
-        <section class="fourcms-detail-rating" id="fourcms-gallery-rating" tabindex="-1" aria-label="{fourcms_gallery_detail_your_rating}">
-          {if fourcms_rating_message}<p class="fourcms-gallery-message" role="status">{fourcms_rating_message}</p>{endif fourcms_rating_message}
-          {rate_form}
-        </section>
-        {endif fourcms_rating_panel}
         <dl class="fourcms-detail-facts">
           <div><dt>{lang_added_by}</dt><dd>{user_name_link}</dd></div>
           <div><dt>{lang_date}</dt><dd>{image_date}</dd></div>

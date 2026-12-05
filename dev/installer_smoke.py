@@ -4475,10 +4475,11 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 f"The detail interface did not render in {locale}.")
     voting = re.search(r'<form class="fourcms-gallery-vote"[^>]*>.*?</form>', detail, re.DOTALL)
     comment = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', detail, re.DOTALL)
-    require(voting and comment and '<legend>Your rating</legend>' in voting[0]
+    require(voting and comment and '<legend class="sr-only">Your rating</legend>' in voting[0]
             and re.findall(r'type="radio" name="rating" value="([1-5])" required', voting[0]) == list("12345")
-            and '<a class="fourcms-score-jump" href="#fourcms-gallery-rating">Your rating</a>' in detail
-            and re.search(r'id="fourcms-gallery-rating".*?class="fourcms-detail-facts"', detail, re.DOTALL)
+            and re.search(r'class="fourcms-detail-title">(?:(?!class="fourcms-detail-viewer").)*'
+                          r'class="fourcms-detail-average"(?:(?!class="fourcms-detail-viewer").)*'
+                          r'id="fourcms-gallery-rating"', detail, re.DOTALL)
             and 'for="fourcms-gallery-comment-text"' in comment[0] and 'data-gallery-captcha-refresh' in comment[0],
             "The detail page did not render its labeled vote and CAPTCHA-enabled comment forms.")
     token = FormValue("__csrf", voting[0]).value

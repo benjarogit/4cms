@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder direkt am Titel bewerten
+
+Die Bilddetailseite zeigt die fünf Sterne gemeinsam mit Durchschnitt und Stimmenzahl im Titelbereich. Die Sterne zeigen die gewählte Punktzahl. Erst die separate Schaltfläche „Bewerten“ sendet die Stimme ab. Das Ergebnis erscheint an derselben Stelle. Auswahl und Absenden funktionieren per Tastatur und ohne JavaScript. Wer kein Stimmrecht hat, sieht weiterhin den öffentlichen Durchschnitt und die Stimmenzahl. Das Update ersetzt Detailvorlage, Bewertungsformular und Galerie-Stylesheet. Eine Datenbankmigration ist dafür nicht nötig. [Prüfnachweise](docs/PROJECT-STATUS.de.md#bildbewertung-am-titel)
+
 ### Album und Tag direkt an den Suchtreffern entfernen
 
 Aktive Album- und Tag-Filter haben je eine eigene Aktion unter der Trefferzahl. Die Aktionen stehen auch bei null Treffern bereit. Beim Entfernen bleiben die übrigen Kriterien, Sortierung, Ansicht und Seitengröße erhalten. Die Treffer öffnen wieder auf Seite eins. Entfällt das letzte Suchkriterium, öffnet sich das Suchformular mit Fokus im Eingabefeld. Die Aktionen funktionieren auch ohne JavaScript. Das Update ersetzt Galeriedateien und die Suchroute. Eine Datenbankmigration ist dafür nicht nötig. [Projektstatus](docs/PROJECT-STATUS.de.md)
