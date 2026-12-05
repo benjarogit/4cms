@@ -26,9 +26,12 @@ $site_template->register_vars([
     'fourcms_gallery_home_label' => fourcmsLightboxLabels($config['language_dir'])[1],
     'fourcms_build_label' => fourcmsBuildLabel($config['language_dir']),
     'fourcms_copyright_notice' => fourcmsCopyrightNotice(),
+    'fourcms_gallery_login_link' => fourcmsGalleryLoginLink(
+        $self_url, $HTTP_GET_VARS, $fourcmsSearchReference ?? null,
+    ),
     'fourcms_gallery_login_name' => htmlspecialchars($fourcmsLoginName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
     'fourcms_gallery_login_destination' => htmlspecialchars(
-        $fourcmsLoginDestination ?? fourcmsGalleryLoginDestination($self_url),
+        $fourcmsLoginDestination ?? 'index.php',
         ENT_QUOTES | ENT_SUBSTITUTE,
         'UTF-8',
     ),

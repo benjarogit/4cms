@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Rücksprung nach der Galerieanmeldung
+
+Das Gästemenü übergibt eine relative Galerieansicht und ihre Navigationsparameter. Die Anmelderoute prüft das Ziel vor dem Rücksprung erneut. Ein Wiederholungsversuch behält den Formularwert. Bei nicht unterstützten Zielen öffnet sich die Startseite. Die erlaubten Routen und Parameter schließen Formularaktionen und Sitzungskennungen im verschachtelten Ziel aus. Die Suche verwendet ihre vorhandene Referenz mit der Ablaufprüfung. Album- und Medienseiten prüfen am Ziel die aktuellen Berechtigungen. Nachweise unter `.local/evidence/gallery-login-origin-*`.
+
 Feldmeldungen beim Kommentieren
 
 Die Detailroute ordnet Eingabefehler dem Namen, Betreff, Kommentartext oder Bestätigungscode zu. Das Formular behält sein Sprungziel und verlinkt die betroffenen Felder. Beim Bestätigungscode bleiben Anleitung und Fehlermeldung zugeordnet. Upload und Beitragsbearbeitung verwenden denselben Helfer für Feldmeldungen. Meldungen zu Berechtigungen oder zum Speichern behalten ihr bisheriges Ziel. Die vorhandene Rechteprüfung gilt weiterhin. Geschweifte Klammern werden für die Verarbeitung durch die klassische Vorlage maskiert. Nachweise unter `.local/evidence/comment-fields-*`.

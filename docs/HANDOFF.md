@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery sign-in return
+
+The guest menu carries a relative gallery view and its navigation parameters. The login controller validates the return again before using it. It keeps the explicit form value on retry and falls back to the gallery home for unsupported destinations. The route and query allowlists keep form actions and session identifiers out of the nested target. Search uses the existing reference and expiry behaviour, and album and media routes check current permissions at the destination. Evidence under `.local/evidence/gallery-login-origin-*`.
+
 Gallery comment field feedback
 
 The detail controller assigns validation errors to the name, headline, comment and verification fields. The form keeps the native fragment, renders links to those controls, and combines the verification hint with its new error description. The upload and contributor forms use the same field feedback helper. General authorization or persistence notices keep their existing destination and writes follow the existing permission checks. Literal braces are escaped for the legacy template pass. Evidence under `.local/evidence/comment-fields-*`.

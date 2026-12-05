@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the current gallery view after signing in
+
+The gallery menu passes the current album, media, ranking, search or Lightbox view to sign-in. A rejected sign-in keeps the destination and user name for the next attempt. An active search uses its existing session reference, with an explanation if those results have since expired. The return preserves the display context and forwards only navigation parameters of local gallery views. Update the gallery login controller, account helper, gallery context and header together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Correct comment fields directly on the media page
 
 The comment form groups rejected fields above the draft and links each message to its input. The fields also show their own associated messages. A verification-code error keeps the standard challenge instructions. Text already entered stays in the form, including literal braces. A failed save still shows its general message at the form. Update the detail controller, comment template, gallery context, upload helper, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

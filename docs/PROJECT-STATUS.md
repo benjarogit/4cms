@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Gallery sign-in return · Chromium at 1200 pixels verifies retry, return to the same search and the expired-search notice. Firefox at 320 pixels verifies retry and return to the German media detail with its ranking context. Both run without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify allowed destinations, normalized ranking and Spotlight context, a search reference without the query text, and rejected external or malformed targets. Both recognized login controllers produce the same patched file. Evidence under `.local/evidence/gallery-login-origin-*`.
+
 - Gallery comment field feedback · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify without scripts that the draft stays visible, the correction link focuses the named input, the name stays stable, the invalid border is visible and the saved comment receives focus. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify concurrent errors, rejected array input, verification help, literal braces in the draft and the originating ranking. The controller and reused upload and contributor feedback also passed the extended HTTP fixtures. Independent review replayed 28 detail inputs to one checksum. Evidence under `.local/evidence/comment-fields-*`.
 
 - RSS feed scope · PHP 8.4.28, 8.5.13 and 8.6.0 independently verify valid album, gallery and comment feeds alongside denied access and malformed or unavailable IDs. The new cases include arrays and control bytes that the old initialization removes. The deployed development instance also verifies POST precedence with a valid form token. Independent review replayed three controller inputs to one checksum. Evidence under `.local/evidence/rss-scope-*`.

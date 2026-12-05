@@ -5,13 +5,65 @@ if (!defined('ROOT_PATH')) {
     exit;
 }
 
-function fourcmsGalleryLoginDestination(string $destination): string
+function fourcmsGalleryBrowseDestination(string $route, array $query): string
 {
-    $destination = html_entity_decode($destination, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    if (!preg_match('/\A(?:categories|details|search|top|lightbox)\.php(?:\?[a-zA-Z0-9_%&=+.,~-]*)?\z/', $destination)) {
+    $fields = match ($route) {
+        'categories.php' => ['cat_id', 'page', 'from_album_size', 'return_image'],
+        'details.php' => [
+            'image_id', 'page', 'mode', 'from_home', 'from_spotlight',
+            'from_album_category', 'from_album_size', 'from_album_image',
+            'from_rank', 'from_rank_category', 'from_rank_image',
+            'from_search_ref', 'from_search_page', 'from_search_size', 'from_search_image',
+            'from_lightbox_page', 'from_lightbox_size', 'from_lightbox_image',
+        ],
+        'search.php' => [
+            'show_result', 'page', 'edit_search', 'search_expired', 'search_tag', 'profile_author',
+            'from_search_ref', 'from_search_size', 'return_image',
+        ],
+        'top.php' => ['rank', 'cat_id', 'return_image'],
+        'lightbox.php' => ['page', 'from_lightbox_size', 'return_image'],
+        default => null,
+    };
+    if ($fields === null) {
         return 'index.php';
     }
-    return $destination;
+
+    $navigation = [];
+    foreach ($fields as $field) {
+        $value = $query[$field] ?? null;
+        if (is_string($value) && preg_match('/\A[a-zA-Z0-9_-]{1,512}\z/', $value)) {
+            $navigation[$field] = $value;
+        }
+    }
+    return $route . ($navigation === [] ? '' : '?' . http_build_query($navigation, '', '&', PHP_QUERY_RFC3986));
+}
+
+function fourcmsGalleryLoginDestination(mixed $destination): string
+{
+    if (!is_string($destination) || strlen($destination) > 2048) {
+        return 'index.php';
+    }
+    $destination = html_entity_decode($destination, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    [$route, $query] = array_pad(explode('?', $destination, 2), 2, '');
+    parse_str($query, $parameters);
+    return fourcmsGalleryBrowseDestination($route, $parameters);
+}
+
+function fourcmsGalleryLoginLink(string $self, array $query, ?string $searchReference): string
+{
+    global $site_sess;
+    [$route, $current] = array_pad(explode('?', $self, 2), 2, '');
+    parse_str(html_entity_decode($current, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $rendered);
+    $query = $rendered + $query;
+    if ($route === 'search.php' && $searchReference !== null) {
+        $query['from_search_ref'] = $searchReference;
+    }
+    $destination = fourcmsGalleryBrowseDestination($route, $query);
+    $path = ROOT_PATH . 'login.php';
+    if ($destination !== 'index.php') {
+        $path .= '?url=' . rawurlencode($destination);
+    }
+    return htmlspecialchars($site_sess->url($path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function fourcmsGalleryRegistrationFields(array $definitions, array $submitted): string

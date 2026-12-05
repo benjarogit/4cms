@@ -144,6 +144,10 @@ Auf breiten Bildschirmen stehen Nachricht und Empfängerauswahl nebeneinander. D
 
 Das Galeriemenü bietet angemeldeten Besuchern einen sichtbaren Einstieg. Die Kontoseite erklärt den Umfang und bietet die Möglichkeit abzubrechen. Der vorhandene ACP-Button führt zurück zur ACP-Anmeldung. Die verlinkte Bestätigung und die direkte ACP-Aktion wurden getrennt geprüft. Der Referenzvergleich für den Ablauf bleibt offen.
 
+**Galerieanmeldung · Rückkehr zur aktuellen Ansicht**
+
+Der sichtbare Anmeldelink im PortWatch Lab nennt das Lab als Rücksprungziel. Die geöffnete Subnautica-Detailseite bei AnkerGames war bereits angemeldet und zeigte die Aktionen direkt am Eintrag. 4cms übergibt die aktuelle Galerieansicht über den Kopfbereich und behält sie im Anmeldeformular bei. Ist eine Suche inzwischen abgelaufen, erklärt die Galerie den Zustand. Die Rücksprünge nach der Anmeldung auf den Referenzseiten sind offen. [PortWatch Lab](https://portwatch-vi.xyz/lab/) · [AnkerGames-Detail](https://ankergames.net/game/subnautica)
+
 **Galerie-Feeds**
 
 Fußzeile und automatische Feed-Erkennung führen auf Startseite, Album und Mediendetail dieselbe sprachabhängige Adresse. Der Feed behält den Kategorieumfang bei und verlinkt auf das jeweilige Album, Medium oder den Kommentar. Dieser Stand deckt die bestehenden RSS-Antworten und ihre Einstiege ab. Eine eigene Abonnementansicht braucht den Vergleich mit öffentlichen Referenzen.

@@ -403,6 +403,15 @@ def check_public_search(request, query):
                 and '<span class="fourcms-search-criteria">“coastalquery”</span>' in results
                 and 'name="search_keywords" value="coastalquery"' in results,
                 "Keyword results did not preserve the visible catalogue, permissions or inline filters.")
+        login_entry = re.search(r'class="fourcms-nav-login" href="([^"]+)"', results)
+        require(login_entry, "The search results did not show a gallery login link.")
+        login_query = parse_qs(urlsplit(html.unescape(login_entry[1])).query)
+        login_return = urlsplit(login_query.get("url", [""])[0])
+        return_params = parse_qs(login_return.query)
+        require(login_return.path == "search.php" and return_params.get("show_result") == ["1"]
+                and re.fullmatch(r"[a-f0-9]{24}", return_params.get("from_search_ref", [""])[0])
+                and "coastalquery" not in login_return.query,
+                "The login link lost the POST-based search or embedded the private query text.")
         rated = preview_rating(results, 1811)
         require(rated and float(rated[1]) == 5,
                 "The search did not show the current rating on the correct thumbnail.")
@@ -758,6 +767,33 @@ def check_signout(request, query, password):
 
 def check_public_account(request, password):
     jar = "/tmp/public-gallery-account.cookies"
+    status, ranking, _ = request("/top.php?rank=rating&cat_id=0&l=deutsch", jar=jar)
+    entry = re.search(r'class="fourcms-nav-login" href="([^"]+)"', ranking)
+    require(status == 200 and entry, "The ranking page did not expose a gallery sign-in link.")
+    sign_in_link = urlsplit(urljoin("/", html.unescape(entry[1])))
+    sign_in_query = parse_qs(sign_in_link.query)
+    require(sign_in_link.path == "/login.php"
+            and sign_in_query.get("url") == ["top.php?rank=rating&cat_id=0"]
+            and sign_in_query.get("l") == ["deutsch"],
+            "The gallery header lost the ranking scope or locale on the way to sign-in.")
+
+    for candidate, expected in (
+        ("https://example.invalid/details.php?image_id=1", "index.php"),
+        ("./details.php?image_id=1", "index.php"),
+        ("admin/index.php", "index.php"),
+        ("details.php?image_id=1&action=postcomment&mode=search&from_search_page=2",
+         "details.php?image_id=1&mode=search&from_search_page=2"),
+        ("details.php?image_id=1&from_spotlight=1", "details.php?image_id=1&from_spotlight=1"),
+        ("search.php?show_result=1&search_keywords=fixture-private-words&from_search_ref=abcdefghijklmnopqrstuvwx",
+         "search.php?show_result=1&from_search_ref=abcdefghijklmnopqrstuvwx"),
+    ):
+        status, page, _ = request("/login.php?" + urlencode({"url": candidate}), jar=jar)
+        require(status == 200 and FormValue("url", page).value == expected,
+                "The gallery sign-in retained a foreign or non-navigation destination, or lost its browse context.")
+    status, malformed, _ = request("/login.php?url%5B%5D=details.php", jar=jar)
+    require(status == 200 and FormValue("url", malformed).value == "index.php",
+            "The gallery sign-in rejected an invalid destination without a usable fallback.")
+
     status, sign_in, _ = request("/login.php?url=search.php%3Fshow_result%3D1", jar=jar)
     token = FormValue("__csrf", sign_in).value
     destination = FormValue("url", sign_in).value

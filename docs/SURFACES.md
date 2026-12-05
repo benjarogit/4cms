@@ -144,6 +144,10 @@ The compose page places the message beside the recipient chooser on wide screens
 
 The gallery menu gives signed-in users an explicit entry. Its account panel explains the scope and offers cancellation. The existing ACP button uses its own sign-in destination. The linked confirmation and the direct ACP action were exercised separately. The reference workflow comparison remains open.
 
+**Gallery sign-in · return to the current view**
+
+PortWatch Lab's visible login link names the Lab as its return destination. The open AnkerGames Subnautica detail was already signed in and showed item actions in context. 4cms passes the current browse route from its header and keeps it through the login form, with an explicit stale-search state when applicable. The reference sign-in results remain unverified. [PortWatch Lab](https://portwatch-vi.xyz/lab/) · [AnkerGames detail](https://ankergames.net/game/subnautica)
+
 **Gallery feeds**
 
 The footer and feed discovery advertise the same language-aware URL on the home, album and media detail pages. The feed keeps the current category scope and links back to the matching album, media item or comment. This work covers the existing RSS responses and their entry points. A dedicated subscription view would need comparison with public references.
