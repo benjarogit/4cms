@@ -3160,8 +3160,12 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     require('class="fourcms-gallery-category-nav"' not in header[0] and 'fourcms-footer-directory' not in empty
             and 'name="jumpbox"' not in empty, "The empty gallery offered category navigation without any destinations.")
     style_status, style, _ = request("/templates/default_960px/fourcms-gallery.css")
+    stylesheet = site / "templates/default_960px/fourcms-gallery.css"
+    style_version = hashlib.sha256(stylesheet.read_bytes()).hexdigest()[:12]
     require(style_status == 200 and "tailwindcss v4.1.12" in style and ".fourcms-gallery" in style,
             "The compiled local Flowbite and Tailwind stylesheet did not load.")
+    require(f'fourcms-gallery.css?v={style_version}"' in empty,
+            "The gallery header did not link its installed stylesheet version.")
 
     query("INSERT INTO fixture_categories (cat_id,cat_parent_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_upload,"
           "auth_download,auth_vote,auth_sendpostcard,auth_readcomment,auth_postcomment) VALUES "

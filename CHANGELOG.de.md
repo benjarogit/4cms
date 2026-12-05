@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kompakte Galerieliste auf dem Handy einspaltig halten
+
+Die Größenregeln für kurze Alben gelten jetzt für das Raster. In der kompakten Liste bekommt jedes Medium eine eigene Zeile. Auf schmalen Bildschirmen nutzt der Titel den Platz oberhalb der Lightbox-Aktion. In Albumlisten können Name und Kommentarzahl bei wenig Platz untereinander stehen. Der vorhandene Vorschaulink zeigt seinen Tastaturfokus sichtbar an. Galeriestylesheet und Kopfvorlage gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Kategorien aus gefilterten Treffern verschieben
 
 Die Zeilenaktion „Kategorie verschieben“ bleibt nach dem Filtern erreichbar. Der Dialog berechnet die Position für die vollständige Zielebene, einschließlich ausgeblendeter Nachbarn. Beim Abbrechen bleibt der Filter erhalten und der Fokus kehrt zum Zeilenmenü zurück. Im gefilterten Baum erfolgt das Verschieben über die ausdrückliche Zielauswahl. Kategorieansicht, Asset-Verweise im Controller, Skript und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

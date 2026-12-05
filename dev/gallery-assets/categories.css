@@ -170,7 +170,7 @@
     min-width: 0;
 }
 
-.fourcms-gallery .fourcms-gallery-category-page .fourcms-gallery-grid {
+.fourcms-gallery .fourcms-gallery-category-page .fourcms-gallery-grid:where(:not([data-view]), [data-view="grid"]) {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(7.5rem, 20vw, 13rem)), 1fr));
     gap: clamp(.75rem, 1.4vw, 1.125rem);
 }
@@ -199,7 +199,12 @@
 }
 
 .fourcms-category-images .fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-meta {
-    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.fourcms-category-images .fourcms-gallery-grid[data-view="list"] .fourcms-gallery-image-author {
+    flex: 1 1 7ch;
 }
 
 .fourcms-category-images .fourcms-gallery-image-actions,
@@ -280,7 +285,7 @@
 }
 
 /* Short albums should give their own artwork priority over the random suggestion. */
-.fourcms-gallery .fourcms-category-images .fourcms-gallery-grid:has(> li:last-child:nth-child(-n+4)) {
+.fourcms-gallery .fourcms-category-images .fourcms-gallery-grid:where(:not([data-view]), [data-view="grid"]):has(> li:last-child:nth-child(-n+4)) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(9rem, 22vw, 16rem)), 1fr));
 }
 
@@ -295,7 +300,7 @@
 
 /* Keep four works in two balanced rows when a third column would orphan one. */
 @media (min-width: 24rem) and (max-width: 71.999rem) {
-    .fourcms-gallery .fourcms-category-images .fourcms-gallery-grid:has(> li:last-child:nth-child(4)) {
+    .fourcms-gallery .fourcms-category-images .fourcms-gallery-grid:where(:not([data-view]), [data-view="grid"]):has(> li:last-child:nth-child(4)) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

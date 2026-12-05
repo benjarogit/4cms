@@ -174,7 +174,7 @@ CrozzTube bietet Bearbeiten und Löschen im Menü der jeweiligen Medienzeile an.
 
 **Lange Namen und kompakte Lightbox-Aktionen in der Galerie**
 
-Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wichtigste Beschriftung erhält einen planbaren Platz und bleibt vollständig erreichbar. Wiederkehrende Aktionen je Ansicht sinnvoll platzieren. Leere und eingeschränkt sichtbare Varianten prüfen.
+Die live betrachtete AnkerGames-Sammlung „Subnautica Series“ verwendet gleich große Vorschaubereiche. Die PortWatch-Rangliste ordnet Namen, Status und Links jeweils dem zugehörigen Eintrag zu. In kurzen 4cms-Alben bleibt die kompakte Liste auf schmalen Geräten einspaltig. Die Titel nutzen die Beschriftungsbreite oberhalb der Lightbox-Aktion. Der Vorschaulink führt zur Detailseite. Leere und eingeschränkt sichtbare Alben zeigen ihre eigenen Hinweise. Der Vergleich erfasste den Aufbau und die Platzierung der Aktionen. [AnkerGames-Sammlung](https://ankergames.net/collection/subnautica-series) · [PortWatch-Rangliste](https://portwatch-vi.xyz/#race)
 
 **Startseite · Seitengröße für vollständige Listen übernehmen**
 

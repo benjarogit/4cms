@@ -42,6 +42,10 @@ Bestätigungen für das Leeren des Galerie-Caches
 
 Vor der Verarbeitung erhält jeder Vorgang eine Zufallskennung. Die Sitzung hält bis zu zwölf Ergebnisse fest, jeweils dem ACP-Konto zugeordnet. Ein passender GET-Aufruf verbraucht sein Ergebnis. Normale Aufrufe und HEAD-Anfragen lassen ausstehende Bestätigungen verfügbar. Die Weiterleitung setzt den Fokus auf den Rückmeldebereich. Der angezeigte Bestand liest das aktuelle Cache-Verzeichnis nach denselben Dateiregeln wie der Löschvorgang. Nachweise unter `.local/evidence/acp-cache-receipts-*`.
 
+Kompakte Galeriezeilen in kurzen Alben
+
+Die Spaltenregeln für kurze Alben gelten für das Raster oder die native Standardansicht. Die kompakte Liste und die großen Vorschauen verwenden ihre eigenen Breiten. In der kompakten Liste kann der Titel auf schmalen Bildschirmen die ganze Beschriftungsbreite oberhalb der Aktion nutzen. In Albumlisten können Name und Kommentarzahl bei wenig Platz untereinander stehen. Raster und kompakte Liste zeigen den Tastaturfokus außen an der Vorschau. Die Einzelansicht für ein Album mit genau einem Medium und ohne Seitennavigation bleibt außerhalb des Ansichtswechsels. Nachweise unter `.local/evidence/compact-gallery-media-*`.
+
 Verschieben aus gefilterten Kategorien
 
 Der Filter blendet Zeilen im vorhandenen Baum aus. Der Verschiebedialog baut seine Zielauswahl und Positionen weiterhin aus dem vollständigen Baum auf. Beim Speichern gelten die vorhandenen Revisionsprüfungen. Die Zeilenaktion bleibt beim Filtern erreichbar. Ein Hinweis am Positionsfeld erklärt den vollständigen Umfang. Abbrechen gibt den Fokus an das Zeilenmenü zurück. Ziehen und schrittweises Sortieren bleiben im gefilterten Baum deaktiviert. Nachweise unter `.local/evidence/category-move-filter-*`.

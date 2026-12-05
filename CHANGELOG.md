@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the compact gallery list in a single column on phones
+
+The grid sizing for short albums now applies to the grid view. In the compact list, each album item gets a full row, and on narrow screens its title uses the space above the Lightbox action. In album lists, the author and comment count can wrap when space is tight. The existing thumbnail link shows a visible focus outline. Update the gallery stylesheet and header together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Move a category from filtered results
 
 The row’s Move category action stays available after filtering. Its dialog uses the complete destination level to calculate the position, including siblings hidden by the filter. Cancelling keeps the current filter and returns focus to the row menu. The explicit destination picker is used while the tree is filtered. Update the category view, controller asset references, script and stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

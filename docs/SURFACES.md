@@ -174,7 +174,7 @@ CrozzTube Content puts editing and deletion in the selected row menu. The local 
 
 **Long names and compact Lightbox actions in the gallery**
 
-Review proportions with deliberately short, long and unbroken names. Give the primary label a predictable amount of space and retain access to the full label. Place repeated actions in an appropriate slot for each layout. Verify that empty and permission-restricted variants retain their own visible state.
+The live AnkerGames Subnautica collection shows consistent cover slots. The live PortWatch Race places each build’s name, state and links in its own entry. In 4cms a short album keeps the compact list in one column on narrow screens. Titles have the available caption width above the Lightbox action, while the thumbnail remains the detail link. Empty and restricted albums retain their messages. The references were inspected for layout and action placement. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Home · apply a size to the full lists**
 

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Compact gallery rows · Chromium at 360 and 960 pixels and Firefox at 320 pixels with 150% base font check the single-column album list, equal grid-card heights, preview focus, saving to the Lightbox and the last page with one item. The narrow desktop-engine run also checks the home, search and Lightbox lists, the unpaginated single-image presentation and empty and restricted albums. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify public gallery workflows and the installed stylesheet. Evidence under `.local/evidence/compact-gallery-media-*`.
+
 - Move from filtered categories · Chromium at 1440 pixels checks the name filter. Firefox at 320 pixels checks the visibility filter and touch entry. Both verify hidden destinations and siblings, the position hint, inactive dragging, focus and filter retention on cancellation, the focused receipt and return to the moved category. The guest fixture still cannot view the moved restricted category. PHP 8.4.28, 8.5.13 and 8.6.0 independently check the deployed category assets, progressive controls and saved order. Evidence under `.local/evidence/category-move-filter-*`.
 
 - Category move placement · Chromium at 1440 pixels checks dropping inside a parent and placing between siblings. Firefox at 320 pixels in dark German checks the touch destination picker and keyboard position changes. Both check unchanged placement, focus on the saved receipt and preservation of the moved branch. PHP 8.4.28, 8.5.13 and 8.6.0 independently check committed order, the current position when an older receipt is opened and single use. Evidence under `.local/evidence/category-move-position-*`.

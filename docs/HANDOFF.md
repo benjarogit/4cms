@@ -42,6 +42,10 @@ Gallery cache confirmations
 
 Clearing the cache creates a random receipt key before processing files. The session keeps up to twelve results, each bound to the ACP account. A matching GET consumes its result. A normal visit or HEAD request leaves the pending confirmations available. The redirect targets the focusable feedback region. The inventory reads the current cache directory using the same managed-file rules as the clear action. Evidence under `.local/evidence/acp-cache-receipts-*`.
 
+Compact gallery rows in short albums
+
+The album stylesheet limits its column rules for short sets to the grid or native fallback. The selected compact list gets its own columns, and the large-preview layout controls its own widths. At narrow viewports the compact title spans its caption above the action. Album attribution can wrap rather than compress the author beside the comment count. Grid and compact-list previews share the outer keyboard focus outline. The unpaginated single-image presentation stays outside the view switcher. Evidence under `.local/evidence/compact-gallery-media-*`.
+
 Move from filtered categories
 
 Filtering hides rows in the existing tree. The move dialog still builds its choices and sibling positions from the complete DOM and uses the existing revision checks on submit. The row action remains available during filtering. A hint beside the position field explains the full scope and Cancel restores focus to the row menu. Drag and the one-step order forms stay disabled in the filtered outline. Evidence under `.local/evidence/category-move-filter-*`.
