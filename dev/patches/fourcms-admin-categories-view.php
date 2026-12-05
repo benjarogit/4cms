@@ -37,6 +37,8 @@ function fourcmsCategoryViewLabels(): array
             'awaiting' => 'Zur Freigabe',
             'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
             'move_to' => 'Kategorie verschieben',
+            'move_filtered_hint' => 'Wähle im Menü Aktionen der Kategorie den Eintrag Kategorie verschieben.',
+            'move_filtered_scope' => 'Die Position wird unter allen Kategorien dieser Zielebene berechnet.',
             'move_hint' => 'An den Rand einer Zeile ziehen, um zu sortieren. Auf die Mitte ziehen, um die Kategorie darunter einzuordnen. Über den Griff kannst du das Ziel auch auswählen.',
             'move_parent' => 'Oberkategorie am Ziel', 'move_root' => 'Hauptebene',
             'move_path' => 'Neuer Pfad und Position',
@@ -103,6 +105,8 @@ function fourcmsCategoryViewLabels(): array
             'awaiting' => 'Por revisar',
             'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
             'move_to' => 'Mover categoría',
+            'move_filtered_hint' => 'Elige Mover categoría en el menú de acciones de la categoría.',
+            'move_filtered_scope' => 'La posición se calcula entre todas las categorías del nivel de destino.',
             'move_hint' => 'Arrastra hacia el borde de una fila para ordenar o hacia el centro para anidar. También puedes pulsar el control para elegir el destino.',
             'move_parent' => 'Categoría superior de destino', 'move_root' => 'Nivel principal',
             'move_path' => 'Ruta y posición nuevas',
@@ -169,6 +173,8 @@ function fourcmsCategoryViewLabels(): array
             'awaiting' => 'Awaiting review',
             'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
             'move_to' => 'Move category',
+            'move_filtered_hint' => 'Choose Move category from the category’s Actions menu.',
+            'move_filtered_scope' => 'The position includes all categories at the destination level.',
             'move_hint' => 'Drag to the edge of a row to reorder or to its center to nest. You can also activate the handle to choose a destination.',
             'move_parent' => 'Destination parent', 'move_root' => 'Top level',
             'move_path' => 'New path and position',
@@ -399,6 +405,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                                 <span data-move-preview></span>
                                 <span data-move-placement></span>
                             </output>
+                            <p id="sort-filtered-scope" data-move-filtered hidden><?= $escape($labels['move_filtered_scope']) ?></p>
                             <p data-move-branch><?= $escape($labels['move_branch']) ?></p>
                             <div role="status" aria-atomic="true" class="fourcms-sort-access">
                                 <div data-move-access hidden>
@@ -451,7 +458,8 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                     </div>
                     <div class="fourcms-sort-hint" hidden>
                         <dt><?= $escape($labels['help_topics'][2]) ?></dt>
-                        <dd><?= $escape($labels['move_hint']) ?></dd>
+                        <dd class="fourcms-sort-hint-unfiltered"><?= $escape($labels['move_hint']) ?></dd>
+                        <dd class="fourcms-sort-hint-filtered"><?= $escape($labels['move_filtered_hint']) ?></dd>
                     </div>
                 </dl>
             </details>

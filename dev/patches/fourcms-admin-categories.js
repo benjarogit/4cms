@@ -435,6 +435,7 @@ function enableCategoryOrdering(container) {
     const save = form.querySelector('[type="submit"]');
     const preview = form.querySelector("[data-move-preview]");
     const placement = form.querySelector("[data-move-placement]");
+    const filteredScope = form.querySelector("[data-move-filtered]");
     const access = form.querySelector("[data-move-access]");
     const oldView = form.querySelector("[data-move-view-before]");
     const newView = form.querySelector("[data-move-view-after]");
@@ -518,6 +519,13 @@ function enableCategoryOrdering(container) {
         dialog.querySelector("h2").textContent = dialog.dataset.move + " · " + identity(item);
         dialog.querySelector("[data-current-parent]").textContent = path(current);
         dialog.querySelector("[data-move-branch]").hidden = !childrenOf(item).length;
+        const filtered = container.classList.contains("fourcms-category-filtering");
+        filteredScope.hidden = !filtered;
+        if (filtered) {
+            position.setAttribute("aria-describedby", filteredScope.id);
+        } else {
+            position.removeAttribute("aria-describedby");
+        }
         form.elements.namedItem("cat_id").value = item.dataset.categoryId;
         form.elements.namedItem("order_revision").value = list.dataset.orderRevision;
         form.elements.namedItem("source_parent_revision").value = current?.dataset.targetRevision ?? dialog.dataset.rootRevision;

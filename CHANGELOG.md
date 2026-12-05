@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Move a category from filtered results
+
+The row’s Move category action stays available after filtering. Its dialog uses the complete destination level to calculate the position, including siblings hidden by the filter. Cancelling keeps the current filter and returns focus to the row menu. The explicit destination picker is used while the tree is filtered. Update the category view, controller asset references, script and stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Preview the exact category position before moving
 
 The move dialog now shows the position within the destination level and names the adjacent categories. When the position is unchanged, it explains why Save is disabled. After a successful move or reorder, the existing confirmation shows the category’s current position. Update the category view, controller asset references, script and stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

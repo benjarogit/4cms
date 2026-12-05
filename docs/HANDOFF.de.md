@@ -42,6 +42,10 @@ Bestätigungen für das Leeren des Galerie-Caches
 
 Vor der Verarbeitung erhält jeder Vorgang eine Zufallskennung. Die Sitzung hält bis zu zwölf Ergebnisse fest, jeweils dem ACP-Konto zugeordnet. Ein passender GET-Aufruf verbraucht sein Ergebnis. Normale Aufrufe und HEAD-Anfragen lassen ausstehende Bestätigungen verfügbar. Die Weiterleitung setzt den Fokus auf den Rückmeldebereich. Der angezeigte Bestand liest das aktuelle Cache-Verzeichnis nach denselben Dateiregeln wie der Löschvorgang. Nachweise unter `.local/evidence/acp-cache-receipts-*`.
 
+Verschieben aus gefilterten Kategorien
+
+Der Filter blendet Zeilen im vorhandenen Baum aus. Der Verschiebedialog baut seine Zielauswahl und Positionen weiterhin aus dem vollständigen Baum auf. Beim Speichern gelten die vorhandenen Revisionsprüfungen. Die Zeilenaktion bleibt beim Filtern erreichbar. Ein Hinweis am Positionsfeld erklärt den vollständigen Umfang. Abbrechen gibt den Fokus an das Zeilenmenü zurück. Ziehen und schrittweises Sortieren bleiben im gefilterten Baum deaktiviert. Nachweise unter `.local/evidence/category-move-filter-*`.
+
 Position beim Verschieben einer Kategorie
 
 Die Vorschau verwendet dieselbe Liste benachbarter Kategorien wie das Positionsfeld. Sie zeigt den Zielpfad, die Position auf der Zielebene und die geplanten Nachbarn. Bei einer unveränderten Auswahl bleibt Speichern deaktiviert und die Vorschau erklärt den Grund. Nach erfolgreichem Verschieben oder Umsortieren zeigt die Bestätigung die aktuelle Reihenfolge des Servers. Die Vorschau speichert keine Platzierungsdaten. Nachweise unter `.local/evidence/category-move-position-*`.

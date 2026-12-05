@@ -42,6 +42,10 @@ Gallery cache confirmations
 
 Clearing the cache creates a random receipt key before processing files. The session keeps up to twelve results, each bound to the ACP account. A matching GET consumes its result. A normal visit or HEAD request leaves the pending confirmations available. The redirect targets the focusable feedback region. The inventory reads the current cache directory using the same managed-file rules as the clear action. Evidence under `.local/evidence/acp-cache-receipts-*`.
 
+Move from filtered categories
+
+Filtering hides rows in the existing tree. The move dialog still builds its choices and sibling positions from the complete DOM and uses the existing revision checks on submit. The row action remains available during filtering. A hint beside the position field explains the full scope and Cancel restores focus to the row menu. Drag and the one-step order forms stay disabled in the filtered outline. Evidence under `.local/evidence/category-move-filter-*`.
+
 Category move placement
 
 The move preview uses the same sibling list as its position select. It shows the destination path, position relative to the other entries at that level, and the proposed neighbours. An unchanged choice keeps Save disabled and says why. A successful move or reorder uses the current server ordering when it renders the existing confirmation. No placement data is written by the preview. Evidence under `.local/evidence/category-move-position-*`.

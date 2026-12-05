@@ -7339,6 +7339,13 @@ def check_categories(request, query, site, web, database, read_only):
         query("DELETE FROM fixture_categories WHERE cat_id IN (1791,1792);")
     status, script, _ = request("/admin/fourcms-admin-categories.js")
     require(status == 200 and 'syncPositions' in script, "The category workspace script did not load.")
+    for extension in ("css", "js"):
+        asset = site / f"admin/fourcms-admin-categories.{extension}"
+        version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        require(f"fourcms-admin-categories.{extension}?v={version}" in page,
+                f"The category workspace did not link its installed {extension.upper()} version.")
+    require("data-move-filtered hidden" in page and 'data-move-category hidden aria-haspopup="dialog"' in page,
+            "The category move controls lost their progressive filtered placement state.")
     status, guest, _ = request(route, jar="/tmp/categories-guest.cookies")
     require(status == 200 and 'name="loginusername"' in guest and '<div class="fourcms-categories">' not in guest
             and 'fourcms-acp-trail' not in guest,

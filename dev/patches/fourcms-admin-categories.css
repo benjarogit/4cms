@@ -889,7 +889,12 @@
 }
 
 .fourcms-categories .fourcms-category-actions [data-move-category][hidden],
-.fourcms-categories.fourcms-category-filtering :is(.fourcms-sort-handle, .fourcms-sort-hint, [data-move-category]) {
+.fourcms-categories.fourcms-category-filtering .fourcms-sort-handle {
+    display: none;
+}
+
+.fourcms-categories:not(.fourcms-category-filtering) .fourcms-sort-hint-filtered,
+.fourcms-categories.fourcms-category-filtering .fourcms-sort-hint-unfiltered {
     display: none;
 }
 

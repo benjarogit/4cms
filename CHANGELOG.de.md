@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorien aus gefilterten Treffern verschieben
+
+Die Zeilenaktion „Kategorie verschieben“ bleibt nach dem Filtern erreichbar. Der Dialog berechnet die Position für die vollständige Zielebene, einschließlich ausgeblendeter Nachbarn. Beim Abbrechen bleibt der Filter erhalten und der Fokus kehrt zum Zeilenmenü zurück. Im gefilterten Baum erfolgt das Verschieben über die ausdrückliche Zielauswahl. Kategorieansicht, Asset-Verweise im Controller, Skript und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Genaue Kategorieposition vor dem Verschieben sehen
 
 Der Verschiebedialog zeigt die Stelle innerhalb der Zielebene und nennt die benachbarten Kategorien. Bleibt die Position gleich, erklärt der Dialog, warum Speichern deaktiviert ist. Nach dem Verschieben oder Umsortieren zeigt die vorhandene Bestätigung die aktuelle Position der Kategorie. Kategorieansicht, Asset-Verweise im Controller, Skript und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
