@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kleinere WebP-Vorschauen in der Galerie
+
+Die Raster der Startseite, Alben und Suchtreffer können lokale JPEG- und PNG-Vorschaubilder als WebP anzeigen. Die Auslieferung prüft die aktuellen Album- und Bildrechte. Die vorhandene Vorschau bleibt für Browser und Server ohne WebP sowie für ungeeignete Dateien verfügbar. ACP-Stapel und Galerie-Upload erzeugen automatische Vorschauen mit derselben Verarbeitung für Größe, Anpassung und Qualität. Originaldateien und manuell gewählte Vorschauen bleiben erhalten. Es ist weder eine Datenbankmigration noch eine Stapelkonvertierung nötig. [Prüfung](docs/PROJECT-STATUS.de.md#webp-vorschauen-in-der-galerie)
+
 ### Fehlende Vorschaubilder mit Galerie-Standards reparieren
 
 Der Auto-Thumbnailer zeigt auswählbare Bilder zuerst und nennt für übersprungene Dateien den Grund. Die Zähler beziehen sich auf die angezeigten Zeilen. Ein Hinweis macht einen begrenzten Bericht erkennbar. Ausgewählte Vorschauen lassen sich mit denselben wirksamen Vorgaben für Größe, Qualität und Größenanpassung wie beim Galerie-Upload erzeugen. Abweichende Einstellungen stehen eingeklappt bereit. Geänderte Galerie-Standards erfordern vor dem Schreiben eine erneute Prüfung. Das Update ersetzt die betroffenen Galerie- und ACP-Dateien. Eine Datenbankmigration ist dafür nicht nötig. [Prüfnachweise](docs/PROJECT-STATUS.de.md#fehlende-vorschaubilder-reparieren)

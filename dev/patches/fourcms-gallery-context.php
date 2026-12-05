@@ -878,6 +878,12 @@ function fourcmsGalleryAlbumCards(mysqli_result $result, int $category, string $
     return fourcmsGalleryCollectionCards($result, '', $detailPage . '&amp;from_album_category=' . $category, $returnImage);
 }
 
+function fourcmsGalleryGridPicture(string $image, int $id, int $category, string $name, array|false $size): string
+{
+    require_once ROOT_PATH . 'includes/fourcms-gallery-webp.php';
+    return fourcmsWebpPicture($image, $id, $category, $name, $size);
+}
+
 function fourcmsGalleryCollectionCards(mysqli_result $result, string $mode, string $detailArgs, ?int $returnImage): string
 {
     global $site_db, $site_template;

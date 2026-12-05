@@ -541,6 +541,16 @@ Revision `2ab1d27` wurde live unter PHP 8.5.13 geprüft. Das direkt geladene JPE
 
 Separate HTTP-Tests bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Geprüft wurden alte GET- und HEAD-Aufrufe ohne Änderung des Downloadzählers, ZIP-Originaldateien, fehlende Dateien, unveröffentlichte Medien und das ZIP der Merkliste. Die Galerienavigation in Chromium bestand ebenfalls.
 
+### WebP-Vorschauen in der Galerie
+
+Die bestehende Demo unter PHP 8.5.13 lud WebP in den Startseitenrastern, im Album „Passstraßen“ und in den Suchtreffern zu „Serpentinen“. Die 560 × 374 Pixel große Vorschau sank von 21.410 auf 6.704 Byte. Der Browser lud in der Detailansicht dasselbe Original mit 1024 × 683 Pixeln. Der HTTP-Test bestätigte seine SHA-256-Prüfsumme und lieferte ohne WebP exakt die JPEG-Vorschau. Das quadratische Raster behielt bei unterschiedlich proportionierten Bildern eine einheitliche Bildfläche.
+
+- PHP 8.4.28 bestand den separaten HTTP-Test mit GD und WebP.
+- PHP 8.5.13 bestand den HTTP-Test und die Live-Prüfung in der Demo.
+- PHP 8.6.0 bestand den separaten HTTP-Test mit GD und WebP.
+
+Die Tests prüften ACP-Stapel und registrierten Galerie-Upload, identische automatische Vorschauen, Originaldateien, die Freigabewarteschlange, wiederholte Abrufe, HEAD, den Rückfall und die Zugriffssperren bei eingeschränkten oder inaktiven Bildern. Vor dem Aktivieren von GD-WebP lieferte dieselbe Route in der Demo das JPEG. Nachweise stehen in .local/evidence/webp-live-browser.log, .local/evidence/webp-live-http.log und den PHP-Laufzeitprotokollen. Lastmessungen mit großen Galerien und die WebP-Unterstützung auf der späteren Release-Umgebung bleiben offen. Eine Datenbankmigration ist nicht nötig.
+
 ### Fehlende Vorschaubilder reparieren
 
 In der Demo auf Revision `9978ed7` prüfte Chromium bei 360 Pixeln ohne JavaScript „Passstraßen“. Per Tastatur wurde „Serpentinen im Abendlicht“ ausgewählt und unter den abweichenden Einstellungen 130 Pixel eingetragen. Die Standardaktion erzeugte weiterhin ein JPEG mit 100 × 66 Pixeln im Vorschauordner der Kategorie. Das Album lud es. Originalbild, vorherige Vorschau und ursprüngliche Zuordnung wurden wiederhergestellt und geprüft. Paketintegration und Updateprobe bestanden.

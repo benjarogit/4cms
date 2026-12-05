@@ -3,8 +3,8 @@ FROM ${PHP_BASE}
 
 RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
-    && apt-get install -y --no-install-recommends libfreetype6-dev libjpeg62-turbo-dev libpng-dev libzip-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && apt-get install -y --no-install-recommends libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j2 exif gd mysqli zip \
     && apt-get clean \
     && find /var/lib/apt/lists -mindepth 1 -delete

@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "4984146e8b6962a9c8831cd1b9628b42ef72d9679a32f83df77d00580eec204a",
+  "after": "c343415693caeb32a52401076109fe6460acf562ba31f1740a1c30b1e19cba58",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -194,6 +194,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 20192,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 19369,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -205,8 +210,8 @@
       },
       {
         "offset": 19054,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 19027,
@@ -219,9 +224,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 17605,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 17601,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 17439,
@@ -466,6 +471,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 20192,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 19369,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -477,8 +487,8 @@
       },
       {
         "offset": 19054,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 19027,
@@ -491,9 +501,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 17605,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 17601,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 17439,
@@ -668,6 +678,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 20192,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 19369,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -679,8 +694,8 @@
       },
       {
         "offset": 19054,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 19027,
@@ -693,9 +708,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 17605,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 17601,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 17439,
@@ -860,6 +875,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21415,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 20592,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -871,8 +891,8 @@
       },
       {
         "offset": 20277,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 20250,
@@ -885,9 +905,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 18828,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 18824,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 18662,
@@ -1052,6 +1072,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21895,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 21072,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -1063,8 +1088,8 @@
       },
       {
         "offset": 20757,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 20730,
@@ -1077,9 +1102,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 19308,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 19304,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 19142,
@@ -1234,6 +1259,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21895,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 21072,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -1245,8 +1275,8 @@
       },
       {
         "offset": 20757,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 20730,
@@ -1259,9 +1289,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 19308,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 19304,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 19142,
@@ -1426,6 +1456,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21895,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 21072,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -1437,8 +1472,8 @@
       },
       {
         "offset": 20757,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 20730,
@@ -1451,9 +1486,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 19308,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 19304,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 19142,
@@ -1613,6 +1648,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 21933,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 21110,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -1624,8 +1664,8 @@
       },
       {
         "offset": 20795,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 20768,
@@ -1638,9 +1678,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 19308,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 19304,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 19142,
@@ -1800,6 +1840,11 @@
         "text": "  if ($show_link) {\n    $detail_url = $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_id.((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args);\n    if ($open_window) {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\" onclick=\\\"opendetailwindow()\\\" target=\\\"detailwindow\\\">\".$thumb.\"</a>\";\n    }\n    else {\n      $thumb = \"<a href=\\\"\".$detail_url.\"\\\">\".$thumb.\"</a>\";\n    }\n  }"
       },
       {
+        "offset": 22279,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 21456,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -1811,8 +1856,8 @@
       },
       {
         "offset": 21141,
-        "length": 149,
-        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\") {"
+        "length": 150,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
       },
       {
         "offset": 21114,
@@ -1825,9 +1870,9 @@
         "text": "\"thumbnail_openwindow\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 1, $detail_args),"
       },
       {
-        "offset": 19654,
-        "length": 189,
-        "text": "\"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args),"
+        "offset": 19650,
+        "length": 194,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 19488,
@@ -1982,6 +2027,11 @@
         "text": ", $resolvedMedia = null"
       },
       {
+        "offset": 22361,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 21538,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -1992,9 +2042,19 @@
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
+        "offset": 21204,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
         "offset": 21177,
         "length": 0,
         "text": ", $resolvedMedia"
+      },
+      {
+        "offset": 19682,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 19206,
@@ -2144,6 +2204,11 @@
         "text": ", $resolvedMedia = null"
       },
       {
+        "offset": 22727,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 21904,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -2154,9 +2219,19 @@
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
+        "offset": 21570,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
         "offset": 21543,
         "length": 0,
         "text": ", $resolvedMedia"
+      },
+      {
+        "offset": 20048,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 19572,
@@ -2281,6 +2356,11 @@
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
       },
       {
+        "offset": 23208,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 22385,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -2289,6 +2369,16 @@
         "offset": 22251,
         "length": 45,
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
+        "offset": 22051,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20513,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 20037,
@@ -2398,6 +2488,11 @@
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
       },
       {
+        "offset": 23318,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 22495,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -2406,6 +2501,16 @@
         "offset": 22361,
         "length": 45,
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
+        "offset": 22161,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20623,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 20147,
@@ -2510,6 +2615,11 @@
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
       },
       {
+        "offset": 23538,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
         "offset": 22715,
         "length": 68,
         "text": "    if (!$has_thumbnail) {\n"
@@ -2518,6 +2628,16 @@
         "offset": 22581,
         "length": 45,
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
+      },
+      {
+        "offset": 22381,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20843,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 20367,
@@ -2622,6 +2742,21 @@
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
       },
       {
+        "offset": 23948,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22381,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20843,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
+      {
         "offset": 20367,
         "length": 51,
         "text": "    \"download_zip_button\" => \"\",\n"
@@ -2704,6 +2839,21 @@
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
       },
       {
+        "offset": 23948,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22381,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20843,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
+      {
         "offset": 20367,
         "length": 51,
         "text": "    \"download_zip_button\" => \"\",\n"
@@ -2769,6 +2919,21 @@
         "offset": 33463,
         "length": 68,
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
+        "offset": 23948,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22381,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20843,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 20367,
@@ -2838,6 +3003,21 @@
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
+        "offset": 23982,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22415,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20877,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
+      {
         "offset": 20401,
         "length": 51,
         "text": "    \"download_zip_button\" => \"\",\n"
@@ -2903,6 +3083,21 @@
         "offset": 33511,
         "length": 68,
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
+      },
+      {
+        "offset": 23996,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22429,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20891,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 20415,
@@ -2972,6 +3167,21 @@
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
+        "offset": 24035,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22468,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20930,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
+      {
         "offset": 20454,
         "length": 51,
         "text": "    \"download_zip_button\" => \"\",\n"
@@ -3024,6 +3234,21 @@
         "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
+        "offset": 24035,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22468,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20930,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
+      {
         "offset": 20454,
         "length": 51,
         "text": "    \"download_zip_button\" => \"\",\n"
@@ -3069,6 +3294,21 @@
         "offset": 50217,
         "length": 38,
         "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
+      },
+      {
+        "offset": 24035,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22468,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20930,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       },
       {
         "offset": 20454,
@@ -3118,6 +3358,21 @@
         "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
+        "offset": 24561,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22994,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 21456,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
+      {
         "offset": 20980,
         "length": 51,
         "text": "    \"download_zip_button\" => \"\",\n"
@@ -3144,6 +3399,21 @@
       }
     ],
     "592dc73478bcc78f54e6c84109c50a4d654804bbb1250b175238384be08bc455": [
+      {
+        "offset": 24561,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22994,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 21456,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
       {
         "offset": 20980,
         "length": 51,
@@ -3172,6 +3442,21 @@
     ],
     "bee247f00cb25a7bd2f4e874f6cd2cc3b3f74df8cc853fe9872d7b136e7704d9": [
       {
+        "offset": 24817,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 23250,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 21712,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
+      },
+      {
         "offset": 21236,
         "length": 51,
         "text": "    \"download_zip_button\" => \"\",\n"
@@ -3190,6 +3475,23 @@
         "offset": 15498,
         "length": 181,
         "text": ""
+      }
+    ],
+    "4984146e8b6962a9c8831cd1b9628b42ef72d9679a32f83df77d00580eec204a": [
+      {
+        "offset": 24080,
+        "length": 0,
+        "text": "      if ($gridPreview && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryGridPicture')) {\n        $thumb = fourcmsGalleryGridPicture($thumb, (int) $image_id, (int) $cat_id, (string) $thumb_file_name, $image_info);\n      }\n"
+      },
+      {
+        "offset": 22513,
+        "length": 169,
+        "text": "function get_thumbnail_code($media_file_name, $thumb_file_name, $image_id, $cat_id, $image_name = \"\", $mode = \"\", $show_link = 1, $open_window = 0, $detail_args = \"\", bool $gridPreview = false) {\n"
+      },
+      {
+        "offset": 20975,
+        "length": 211,
+        "text": "    \"thumbnail\" => get_thumbnail_code($image_row['image_media_file'], $image_row['image_thumb_file'], $image_row['image_id'], $image_row['cat_id'], $image_row['image_name'], $mode, $show_link, 0, $detail_args,\n      $homeShelf !== null || $mode === 'search' || str_contains($detail_args, '&amp;from_album_image=')),\n"
       }
     ]
   }

@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
+import zlib
 from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
@@ -6620,6 +6621,125 @@ def check_published_images(request, query, site):
     print("ACP published images: authorized list, safe thumbnail states, complete search controls, pagination and legacy actions passed.")
 
 
+def check_webp_upload_previews(request, query, site, password, web):
+    def png_chunk(name, data):
+        return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+
+    width, height = 180, 120
+    pixels = b"".join(b"\0" + bytes((x * 3 + y * 5 + channel * 67) % 256
+                                   for x in range(width) for channel in range(3)) for y in range(height))
+    png = (b"\x89PNG\r\n\x1a\n"
+           + png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+           + png_chunk(b"IDAT", zlib.compress(pixels)) + png_chunk(b"IEND", b""))
+    source = site / "data/media/webp-fixture.png"
+    source.write_bytes(png)
+    source.chmod(0o644)
+    origin = "/var/www/html/data/media/" + source.name
+    member = "/tmp/webp-member.cookies"
+    guest = "/tmp/webp-guest.cookies"
+    # The disposable fixture tests uploads, separate from the CAPTCHA coverage.
+    execute(["docker", "exec", "-u", "www-data", web, "php", "-r",
+             '$p="/var/www/html/config.php"; $s=file_get_contents($p); '
+             'if (!is_string($s) || !str_ends_with($s, "?>")) {exit(1);} '
+             'if (file_put_contents($p, substr($s, 0, -2).'
+             "'$captcha_enable_upload = 0;'"
+             '."\n?>") === false) {exit(1);}'])
+    query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name IN "
+          "('auto_thumbnail','gz_compress');"
+          "UPDATE fixture_settings SET setting_value='80' WHERE setting_name='auto_thumbnail_dimension';"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 1921,'webp-member','webp-fixture@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage,auth_upload,auth_directupload) "
+          "VALUES (1921,'WebP fixture preview','',0,0,2,2),(1922,'WebP fixture review','',0,0,2,9);")
+    for category in (1921, 1922):
+        for root in ("media", "thumbnails"):
+            directory = site / f"data/{root}/{category}"
+            directory.mkdir()
+            directory.chmod(0o777)
+    execute(["docker", "exec", web, "chmod", "0777", "/var/www/html/data/tmp_media",
+             "/var/www/html/data/tmp_thumbnails"])
+    require(request("/member.php?action=uploadform&cat_id=1921", jar=guest)[0] == 403,
+            "The gallery upload form admitted the guest.")
+    _, login, _ = request("/login.php", jar=member)
+    require(request("/login.php", {"user_name": "webp-member", "user_password": password,
+                                  "__csrf": FormValue("__csrf", login).value}, jar=member)[0] == 302,
+            "The gallery fixture member did not sign in.")
+    wait_for(lambda: 'id="captcha_input"' not in request(
+        "/member.php?action=uploadform&cat_id=1921", jar=member)[1], "the isolated upload settings")
+
+    def gallery_upload(category, name):
+        status, form, _ = request(f"/member.php?action=uploadform&cat_id={category}", jar=member)
+        require(status == 200 and FormValue("cat_id", form).value == str(category), "Gallery upload form is unavailable.")
+        return request("/member.php?action=uploadimage", {
+            "action": "uploadimage", "__csrf": FormValue("__csrf", form).value, "cat_id": str(category),
+            "image_name": name, "fourcms_upload_change_category": "1",
+            "remote_media_file": "", "remote_thumb_file": "",
+        }, jar=member, uploads={"media_file": origin}, header="location")
+
+    status, body, receipt = gallery_upload(1921, "WebP fixture gallery")
+    errors = re.findall(r'<(?:section|div|p) [^>]*id="fourcms-upload-(?:feedback|[^"]+-error)"[^>]*>(.*?)</(?:section|div|p)>',
+                        body, re.DOTALL)
+    errors = [" ".join(re.sub(r"<[^>]*>", " ", error).split()) for error in errors]
+    require(status == 303 and "uploadreceipt" in receipt,
+            f"The member upload did not publish (HTTP {status}): {errors}.")
+    status, _, receipt = gallery_upload(1922, "WebP fixture queued")
+    require(status == 303 and "uploadreceipt" in receipt, f"The moderated upload returned HTTP {status}.")
+    require(query("SELECT COUNT(*) FROM fixture_images_temp WHERE cat_id=1922 AND image_thumb_file<>'';") == "1",
+            "The moderated upload did not generate a pending thumbnail.")
+    require(query("SELECT COUNT(*) FROM fixture_images WHERE cat_id=1922;") == "0",
+            "The moderated upload was published early.")
+
+    status, form, _ = request("/admin/images.php?action=addimages&num_newimages=1&cat_id=1921")
+    require(status == 200, "The ACP creation form is unavailable.")
+    fields = {key: FormValue(key, form).value for key in ("__csrf", "batch_ticket", "num_newimages", "batch_context")}
+    fields = {key: value for key, value in fields.items() if value is not None}
+    status, _, receipt = request("/admin/images.php?action=saveimages",
+                                 fields | {"image_name_1": "WebP fixture admin", "cat_id_1": "1921", "image_active_1": "1"},
+                                 uploads={"file_1": origin}, header="location")
+    require(status == 303 and "batch_receipt" in receipt, "The ACP batch upload did not publish.")
+
+    rows = query("SELECT image_id,image_media_file,image_thumb_file FROM fixture_images WHERE cat_id=1921 ORDER BY image_id;")
+    files = [line.split("\t") for line in rows.splitlines()]
+    require(len(files) == 2, "Expected one published image from each upload entry point.")
+    fallbacks = []
+    for image_id, original, fallback in files:
+        require((site / "data/media/1921" / original).read_bytes() == png,
+                "The uploaded original was changed.")
+        data = (site / "data/thumbnails/1921" / fallback).read_bytes()
+        fallbacks.append(data)
+        route = f"/thumbnail.php?image_id={image_id}"
+        status, contents, content_type = request(route, jar=guest, binary=True, header="content-type", accept="image/webp")
+        require(status == 200 and content_type == "image/webp" and contents[8:12] == b"WEBP"
+                and len(contents) < len(data), "The permitted card did not receive a smaller WebP.")
+        require(request(route, jar=guest, binary=True, header="content-type", accept="image/webp") == (status, contents, content_type),
+                "A repeat request changed the WebP result.")
+        require(request(route, jar=guest, binary=True, header="content-type", accept="image/jpeg") == (200, data, "image/png"),
+                "A client without WebP did not receive the exact fallback.")
+        require(request(route, jar=guest, binary=True, head=True, header="content-length", accept="image/webp")
+                [2] == str(len(contents)), "HEAD did not describe the selected WebP representation.")
+        require(request(route, {}, jar=guest, header="allow")[-1] == "GET, HEAD", "The preview route accepted POST.")
+    require(fallbacks[0] == fallbacks[1] and struct.unpack_from(">II", fallbacks[0], 16) == (80, 53),
+            "Gallery and ACP did not use the same fallback with gallery dimensions.")
+    status, album, _ = request("/categories.php?cat_id=1921", jar=guest)
+    require(status == 200 and album.count('<source type="image/webp"') == 2, "The album lacked both generated preview options.")
+
+    target = "/thumbnail.php?image_id=" + files[0][0]
+    for column in ("auth_viewcat", "auth_viewimage"):
+        query(f"UPDATE fixture_categories SET {column}=9 WHERE cat_id=1921;")
+        require(request(target, jar=guest, accept="image/webp")[0] == 404
+                and request(target, jar=member, accept="image/webp")[0] == 404
+                and request(target, binary=True, accept="image/webp")[0] == 200,
+                f"A cached derivative bypassed {column} or denied the administrator.")
+        query(f"UPDATE fixture_categories SET {column}=0 WHERE cat_id=1921;")
+    query("UPDATE fixture_images SET image_active=0 WHERE image_id=" + files[0][0] + ";")
+    require(request(target, jar=guest, accept="image/webp")[0] == 404
+            and request(target, accept="image/webp")[0] == 404, "An inactive image retained a WebP response.")
+    require(request("/cache/thumb-webp." + str(int(files[0][0]) % 128), jar=guest)[0] == 403,
+            "The private WebP cache is directly accessible.")
+    version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+    print(f"PHP {version}: WebP, fallback, ACP and gallery uploads, moderation and permissions passed.")
+
+
 def check_published_image_create(request, query, site, read_only, database=None):
     route = "/admin/images.php"
     form_route = route + "?action=addimages&num_newimages=2"
@@ -9809,7 +9929,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
-                tag_integration_only=False, date_range_only=False):
+                tag_integration_only=False, date_range_only=False, webp_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -9908,7 +10028,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         web = start_web(read_only)
 
         def request(route, form=None, jar="/tmp/setup-test.cookies", *, header="cache-control", uploads=None, binary=False,
-                    palette=None, head=False):
+                    palette=None, head=False, accept=None):
             args = ["docker", "exec", "-i", web, "curl", "--silent", "--show-error", "--max-time", "10",
                     "--noproxy", "*", "--connect-to", "4cms.localhost:8411:127.0.0.1:80",
                     "--cookie", jar, "--cookie-jar", jar,
@@ -9917,6 +10037,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                 args.extend(["--cookie", "fourcms_gallery_palette=" + palette])
             if head:
                 args.append("--head")
+            if accept is not None:
+                args.extend(["--header", "Accept: " + accept])
             data = None
             # An explicit empty mapping exercises multipart text fields without a file.
             if uploads is not None:
@@ -10122,6 +10244,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if webp_only:
+            check_webp_upload_previews(request, query, site, admin_password, web)
+            return
         if date_range_only or not tag_integration_only:
             check_acp_date_ranges(request, query)
         if date_range_only:
@@ -10523,8 +10648,9 @@ if __name__ == "__main__":
     targeted = parser.add_mutually_exclusive_group()
     targeted.add_argument("--tag-integration-only", action="store_true")
     targeted.add_argument("--date-range-only", action="store_true")
+    targeted.add_argument("--webp-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
-                tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only)
+                tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only, webp_only=args.webp_only)

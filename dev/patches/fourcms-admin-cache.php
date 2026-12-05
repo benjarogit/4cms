@@ -15,7 +15,8 @@ function fourcmsAdminCacheFiles(string $directory): Generator
 
     foreach (new FilesystemIterator($resolved) as $entry) {
         $name = $entry->getFilename();
-        if (!preg_match('/\A(?:page\.(?:index|categories|top|rss)|data\.(?:auth_and_info|dropdown_selfjump|dropdown_form))(?:\.policy2)?\.-?[0-9]+(?:\..+)?\z/', $name)) {
+        if (!preg_match('/\Athumb-webp\.[0-9]{1,3}\z/', $name)
+            && !preg_match('/\A(?:page\.(?:index|categories|top|rss)|data\.(?:auth_and_info|dropdown_selfjump|dropdown_form))(?:\.policy2)?\.-?[0-9]+(?:\..+)?\z/', $name)) {
             continue;
         }
         $path = $entry->getPathname();

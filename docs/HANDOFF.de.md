@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+WebP-Vorschauen in der Galerie
+
+Spiele das Galeriestylesheet, den Header, die gemeinsame Verarbeitung und die Vorschauroute zusammen ein. Uploadformat und Downloadlinks der Originale bleiben gleich. Die Route verwendet kleinere WebP-Ableitungen, sofern GD sie erzeugen kann. Die Dateien liegen im vorhandenen geschützten Anwendungscache und lassen sich mit der ACP-Cache-Aktion entfernen. Jede Karte behält die bisherige Vorschau als Rückfall. [Prüfung](PROJECT-STATUS.de.md#webp-vorschauen-in-der-galerie)
+
 Filter an Suchtreffern entfernen
 
 Das Formular der aktiven Filter sendet einen geschützten POST mit der Referenz der angezeigten Suche. Der Server entfernt das gewählte Kriterium aus gespeicherter Abfrage und Formularwerten, erzeugt eine neue Referenz und führt zur Überschrift auf Seite eins. Beim letzten Kriterium öffnet sich das Suchfeld. Die anschließende Verfeinerung übernimmt die Seitengröße der aktuellen Treffer. Veraltete Aktionen führen zum Suchformular. Erweitertes Formular und Profilbereich bleiben verfügbar. Nachweise unter `.local/evidence/search-remove-filters-*`. [Prüfung](PROJECT-STATUS.de.md)

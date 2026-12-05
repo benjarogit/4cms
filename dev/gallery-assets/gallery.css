@@ -1010,6 +1010,8 @@ html.dark .fourcms-gallery {
 }
 
 .fourcms-gallery-grid[data-view="grid"] .fourcms-gallery-image-frame img {
+    position: absolute;
+    inset: 0;
     object-fit: cover;
 }
 
@@ -1364,6 +1366,10 @@ html.dark .fourcms-gallery {
     width: 100%;
     height: 100%;
     border-radius: inherit;
+}
+
+.fourcms-gallery-image-frame picture {
+    display: contents;
 }
 
 .fourcms-gallery-image-frame img {

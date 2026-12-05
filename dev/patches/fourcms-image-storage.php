@@ -16,6 +16,43 @@ function fourcmsUploadThumbnailDefaults(array $config): array
     ];
 }
 
+function fourcmsCreateUploadThumbnail(string $source, string $destination, array $config): bool
+{
+    global $convert_options;
+    $type = match (strtolower(pathinfo($source, PATHINFO_EXTENSION))) {
+        'jpg', 'jpeg' => IMAGETYPE_JPEG,
+        'gif' => IMAGETYPE_GIF,
+        'png' => IMAGETYPE_PNG,
+        default => null,
+    };
+    $info = $type === null ? false : @getimagesize($source);
+    if ($info === false || $info[2] !== $type || $info[0] < 1 || $info[1] < 1) {
+        return false;
+    }
+
+    require_once ROOT_PATH . 'includes/image_utils.php';
+    $convert_options = init_convert_options();
+    if ($convert_options['convert_error']) {
+        return false;
+    }
+    // The legacy external converters interpolate paths into command strings.
+    if ($convert_options['convert_tool'] !== 'gd' && (
+        !preg_match('~\A[0-9a-z_./-]+\z~i', $source) || !preg_match('~\A[0-9a-z_./-]+\z~i', $destination))) {
+        return false;
+    }
+
+    $options = fourcmsUploadThumbnailDefaults($config);
+    $target = get_width_height($options['dimension'], $info[0], $info[1], $options['resize_type']);
+    $sourcePixels = $info[0] * $info[1];
+    $targetPixels = $target['width'] * $target['height'];
+    $memory = ini_parse_quantity((string) ini_get('memory_limit'));
+    if ($sourcePixels > 64_000_000 || $targetPixels < 1 || $targetPixels > 16_000_000
+        || ($memory > 0 && ($sourcePixels + $targetPixels) * 8 > $memory - memory_get_usage(true))) {
+        return false;
+    }
+    return @create_thumbnail($source, $destination, $options['quality'], $options['dimension'], $options['resize_type']);
+}
+
 function fourcmsReviewLocalName(string $name): bool
 {
     return preg_match('/\A[^.\/\\\\\x00-\x1f\x7f][^\/\\\\\x00-\x1f\x7f]*\z/u', $name) === 1

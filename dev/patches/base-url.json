@@ -1,8 +1,18 @@
 {
   "path": "global.php",
-  "after": "db988962c7b71639b11720bb4d1f3c5fb3d349eaee737f029aa3a023cbe599d2",
+  "after": "5b09fd2027832bc7ea81f8d9af4b12dfda959099cb3894b4957ca4d983ad299d",
   "inputs": {
     "d8ca7395d1ec07e6faceea8dadf2656164ab9626d206b0fe2629f51391169474": [
+      {
+        "offset": 20692,
+        "length": 70,
+        "text": "        if (isset($cat_cache[$row['cat_id']])) {\n            $cat_cache[$row['cat_id']]['num_images'] = $row['num_images'];\n        }"
+      },
+      {
+        "offset": 19975,
+        "length": 0,
+        "text": "    if (defined('FOURCMS_PERMISSIONS_ONLY')) {\n        return;\n    }\n\n"
+      },
       {
         "offset": 14314,
         "length": 435
@@ -15,20 +25,38 @@
     ],
     "203ad9b6870863f1b72185f3e64deca07372926b492dbab166d7125b6a6e2de9": [
       {
+        "offset": 20925,
+        "length": 70,
+        "text": "        if (isset($cat_cache[$row['cat_id']])) {\n            $cat_cache[$row['cat_id']]['num_images'] = $row['num_images'];\n        }"
+      },
+      {
+        "offset": 20208,
+        "length": 0,
+        "text": "    if (defined('FOURCMS_PERMISSIONS_ONLY')) {\n        return;\n    }\n\n"
+      },
+      {
         "offset": 14226,
         "length": 48,
         "text": "if (defined('FOURCMS_GALLERY_URL') && FOURCMS_GALLERY_URL !== '') {\n    $script_url = FOURCMS_GALLERY_URL;\n    // Keep the configured gallery base while preserving the entry point's relative directory.\n    $entry = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');\n    $root = __DIR__ . DIRECTORY_SEPARATOR;\n    if ($entry !== false && str_starts_with($entry, $root)) {\n        $routeDirectory = dirname(substr($entry, strlen($root)));\n        if ($routeDirectory !== '.') {\n            $script_url .= '/' . str_replace(DIRECTORY_SEPARATOR, '/', $routeDirectory);\n        }\n    }\n} elseif (defined(\"SCRIPT_URL\") && SCRIPT_URL != \"\") {"
       }
     ],
-    "35106fcad842458d461f731400f51fe36fe7c4746791b3049e3cb74073705910": []
-  },
-  "finalStage": {
-    "input": "35106fcad842458d461f731400f51fe36fe7c4746791b3049e3cb74073705910",
-    "edits": [
+    "35106fcad842458d461f731400f51fe36fe7c4746791b3049e3cb74073705910": [
       {
         "offset": 21506,
         "length": 70,
         "text": "        if (isset($cat_cache[$row['cat_id']])) {\n            $cat_cache[$row['cat_id']]['num_images'] = $row['num_images'];\n        }"
+      },
+      {
+        "offset": 20789,
+        "length": 0,
+        "text": "    if (defined('FOURCMS_PERMISSIONS_ONLY')) {\n        return;\n    }\n\n"
+      }
+    ],
+    "db988962c7b71639b11720bb4d1f3c5fb3d349eaee737f029aa3a023cbe599d2": [
+      {
+        "offset": 20789,
+        "length": 0,
+        "text": "    if (defined('FOURCMS_PERMISSIONS_ONLY')) {\n        return;\n    }\n\n"
       }
     ]
   }

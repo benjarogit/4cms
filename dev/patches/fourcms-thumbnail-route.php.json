@@ -1,0 +1,6 @@
+{
+  "path": "thumbnail.php",
+  "after": "59f1dfd4f95f296f21a2b53cc0a30bd39602d87578e829880c36699c303485a4",
+  "source": "fourcms-thumbnail-route.php",
+  "createIfMissing": true
+}

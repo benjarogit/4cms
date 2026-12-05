@@ -541,6 +541,16 @@ Revision `2ab1d27` was verified in the PHP 8.5.13 demo. The direct JPEG matched 
 
 Separate HTTP fixtures passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. They checked the retired GET and HEAD without a download counter change, original ZIP files, missing files, unpublished media and the saved-list ZIP. Chromium gallery navigation also passed.
 
+### WebP gallery previews
+
+The existing PHP 8.5.13 demo loaded WebP in the home grid, Passstraßen album and “Serpentinen” search results. The 560 × 374 preview decreased from 21,410 to 6,704 bytes. The browser loaded the same 1024 × 683 original in the detail view. HTTP confirmed its SHA-256 and returned the exact JPEG fallback when WebP was unavailable. The square grid kept the same card area for previews of different dimensions.
+
+- PHP 8.4.28 passed the independent HTTP fixture under GD with WebP.
+- PHP 8.5.13 passed the HTTP fixture and the live demo checks.
+- PHP 8.6.0 passed the independent HTTP fixture under GD with WebP.
+
+The fixtures exercised the ACP batch and a registered gallery upload, identical automatic thumbnails, originals, queued moderation, repeat responses, HEAD, fallbacks and blocked access for restricted or inactive images. Before enabling GD WebP in the existing demo image, the route returned the JPEG. See .local/evidence/webp-live-browser.log, .local/evidence/webp-live-http.log and the PHP runtime logs. Full catalogue load testing and WebP support on release hosting remain open. No schema update is required.
+
 ### Repair missing thumbnails
 
 On demo revision `9978ed7`, Chromium at 360 pixels with JavaScript disabled checked Passstraßen, selected “Serpentinen im Abendlicht”, opened the custom settings with the keyboard and entered 130 px. The standard action still generated a 100 × 66 JPEG in the category thumbnail directory. The album loaded it. The original image, predecessor thumbnail and original association were restored and checked. The package integration and update rehearsal passed.

@@ -412,18 +412,11 @@ final class FourcmsGalleryUploadFiles
         }
         $stage = null;
         try {
-            require_once ROOT_PATH . 'includes/image_utils.php';
-            global $convert_options;
-            $convert_options = init_convert_options();
-            if ($convert_options['convert_error']) {
-                return '';
-            }
             $extension = strtolower(pathinfo($source, PATHINFO_EXTENSION));
             $stage = $this->stagingDirectory($directory);
             $staged = "$stage/preview.$extension";
             require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
-            $options = fourcmsUploadThumbnailDefaults($config);
-            if (!create_thumbnail($source, $staged, $options['quality'], $options['dimension'], $options['resize_type'])) {
+            if (!fourcmsCreateUploadThumbnail($source, $staged, $config)) {
                 return '';
             }
             return $this->publish($staged, $directory, pathinfo($source, PATHINFO_FILENAME), $extension);

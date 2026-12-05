@@ -29,7 +29,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 - **I-08** · **HTTPS und Proxy.** Ausgehende HTTPS-Verbindungen und Unterstützung von Proxy-Servern bei den Systemvoraussetzungen berücksichtigen. Abhängigkeit einzelner Funktionen klären.
 - **I-06** · **Version und Updates.** Abgleich über GitHub und automatischer Update-Ablauf mit Prüfung und Rollback.
 - **I-12** · **Geplante Aufgaben.** Cronjob-System nach WoltLab-Inspiration für bisher manuelle Arbeiten. Der Suchindex ist ein erster Kandidat für einen Hintergrundlauf nach Änderungen an der Indexlogik oder bei festgestellten Abweichungen. Die laufende Indexpflege bei Änderungen bleibt bestehen. Ein manueller Reparaturstart bleibt verfügbar. Die vorhandene Snackbar bleibt als Rückmeldung für manuell gestartete Läufe erhalten.
-- **I-09** · **Bildverarbeitung und WebP.** GD oder Imagick mit WebP-Unterstützung abhängig vom Server nutzen. Automatische WebP-Ableitungen und die Behandlung der Originaldateien vorab besprechen. [WoltLab-Dokumentation 6.3](https://github.com/WoltLab/docs.woltlab.com/tree/6.3)
+- **I-09** · **Bildverarbeitung und WebP.** Lokal umgesetzt für Startseitenraster, Alben und Suche mit GD-WebP, Rückfall auf die vorhandene Vorschau und bytegleichen Originalen. ACP und Galerie nutzen dieselbe automatische Vorschauerzeugung. WebP als Uploadformat, größere Anzeigeversionen und alternative Encoder bleiben einzeln zu prüfen. [WoltLab-Dokumentation 6.3](https://github.com/WoltLab/docs.woltlab.com/tree/6.3)
 
 ### Schutz, Einwilligung und Erweiterbarkeit · Konzept klären
 
@@ -109,7 +109,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 - **Lokal umgesetzt · Merkliste und Sammeldownload (I-23).** „Merken“, „Merkliste“, kompakte Kartenaktionen und geprüfte ZIP-Anzahl sind in der Demo sichtbar. Mehrere benannte Listen bleiben unter I-35 offen.
 - **Entschieden und lokal umgesetzt · Einzel-Download (I-23).** Automatisch erzeugte Einzel-ZIPs sind entfallen. Am Bild steht der direkte Dateidownload. Für die Merkliste gibt es weiterhin den Sammeldownload als ZIP.
 - **Lokal umgesetzt und geprüft · Fehlende Vorschaubilder reparieren (I-09).** Der Auto-Thumbnailer zeigt fehlende Vorschauen und Gründe fürs Überspringen. Erzeugung mit Galerie-Standards und eingeklappte Sonderoptionen sind live geprüft. [Prüfnachweise](PROJECT-STATUS.de.md#fehlende-vorschaubilder-reparieren)
-- **Offene Entscheidungen · Bildverarbeitung.** WebP-Ableitungen und Behandlung der Originale unter I-09 besprechen. I-64 bleibt für Bildnachweis und Wasserzeichen offen. I-65 bleibt für die Prüfung von Intervention Image offen.
+- **Offene Entscheidungen · Bildverarbeitung.** WebP als Uploadformat und größere Anzeigeversionen unter I-09 besprechen. I-64 bleibt für Bildnachweis und Wasserzeichen offen. I-65 bleibt für die Prüfung von Intervention Image offen.
 - **Zusätzliche Ideen zur Galerie.** Lazyload gehört zur Ladeleistung der bestehenden Medienansichten. Masonry ist eine mögliche weitere Ansicht. Die vorgeschlagenen Slider-Beispiele gehören zu I-32 und I-59.
 - **Separat entscheiden · Statistik.** Zuerst bestimmen, welche Aufgaben ein Dashboard beantworten soll. Erst daraus ergeben sich Kennzahlen, Zeiträume und Gruppierungen.
 - **Separat entscheiden · Migration.** Der neue Vorschlag und die bisherige Neuinstallationsentscheidung stehen bei I-55. Das Dateiformat und die Kosten einer Migration hängen davon ab, welche Installationen und Daten überhaupt unterstützt werden sollen.

@@ -93,9 +93,37 @@ function fourcmsImageCreateValidate(array $input, array $rows, array $categories
     return [$rows, array_filter($errors), $fields, $uploads];
 }
 
+function fourcmsImageCreateAutomaticThumbnail(string $name, int $category, array &$created): string
+{
+    global $config;
+    $temp = realpath(sys_get_temp_dir());
+    $webRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? ROOT_PATH);
+    if ($temp === false || $webRoot === false || $temp === $webRoot || str_starts_with($temp, $webRoot . '/')) {
+        return '';
+    }
+    $stage = $temp . '/fourcms-thumb-' . bin2hex(random_bytes(12));
+    if (!@mkdir($stage, 0700)) {
+        return '';
+    }
+    $destination = $stage . '/preview.' . get_file_extension($name);
+    try {
+        $source = rtrim(MEDIA_PATH, '/') . '/' . $category . '/' . $name;
+        return fourcmsCreateUploadThumbnail($source, $destination, $config)
+            ? fourcmsReviewPublishFile($destination, rtrim(THUMB_PATH, '/'), $category, $name, 'image_thumb_file', $created)
+            : '';
+    } catch (RuntimeException | ValueError) {
+        return '';
+    } finally {
+        if (is_file($destination)) {
+            @unlink($destination);
+        }
+        @rmdir($stage);
+    }
+}
+
 function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transactional): array
 {
-    global $site_db;
+    global $site_db, $config;
     $created = [];
     try {
         $category = $fields['cat_id'];
@@ -107,6 +135,10 @@ function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transacti
                 }
                 $fields[$column] = fourcmsReviewPublishFile($source, rtrim($root, '/'), $category, $name, $column, $created);
             }
+        }
+        if ($uploads['image_media_file'] !== null && $fields['image_thumb_file'] === ''
+            && (int) $config['auto_thumbnail'] === 1) {
+            $fields['image_thumb_file'] = fourcmsImageCreateAutomaticThumbnail($fields['image_media_file'], $category, $created);
         }
         if (!$transactional) {
             // MyISAM can retain a failed insert. The table lock makes this check unambiguous.

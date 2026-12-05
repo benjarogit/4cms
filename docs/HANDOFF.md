@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+WebP gallery previews
+
+Deploy the generated gallery stylesheet, header, shared converter and thumbnail route together. The original upload format and all download links stay in place. The route makes a smaller WebP where GD supports it and keeps its derivatives in the existing protected application cache. The ACP cache action clears them. The original thumbnail is still available for each card. [Verification](PROJECT-STATUS.md#webp-gallery-previews)
+
 Repair missing thumbnails
 
 The default writer uses the same effective settings as gallery upload and requires a fresh scan if those settings changed. The custom action takes per-run settings without saving them to gallery configuration. The category write lock, source proof and thumbnail association checks still guard publishing. [Verification](PROJECT-STATUS.md#repair-missing-thumbnails)
