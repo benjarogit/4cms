@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Copy a gallery link from a category row
+
+The category row menu now has a gallery-link copy action. Only a successful clipboard write triggers the three-second status. The copy address includes just the category and available language, with a manual fallback on clipboard failure. Review the pilot with the owner before reusing the status design for other actions. The live evidence, three fixture runtimes and revision are under `.local/evidence/category-gallery-copy-*`. [Verification](PROJECT-STATUS.md)
+
 Category move confirmation
 
 The same row confirmation covers reordering. The browser removes the one-time receipt parameter after rendering. Used links redirect without a notice and keep a valid row anchor or fall back to the content anchor. Both flows were exercised live on the existing demo. The source revision and compact evidence are recorded under `.local/evidence/category-order-feedback-*`. Review the row treatment with the owner before applying it elsewhere. [Live comparison](SURFACES.md) · [Verification](PROJECT-STATUS.md)

@@ -74,6 +74,8 @@ function fourcmsCategoryViewLabels(): array
             'delete_pending' => 'Bearbeite die ausstehenden Bilder in der Bildfreischaltung, bevor du diese Kategorie löschst.',
             'cancel' => 'Abbrechen',
             'actions' => 'Aktionen', 'gallery' => 'In der Galerie ansehen',
+            'copy_gallery' => 'Galerielink kopieren', 'gallery_copied' => 'Galerielink kopiert.',
+            'copy_gallery_manually' => 'Kopiere den Galerielink manuell.',
             'saved_album' => 'Album öffnen', 'saved_gallery' => 'Gespeichertes Album öffnen (neuer Tab)',
             'details' => 'Name und Beschreibung', 'placement' => 'Platz im Kategoriebaum',
         ],
@@ -142,6 +144,8 @@ function fourcmsCategoryViewLabels(): array
             'delete_pending' => 'Revisa las imágenes pendientes en la cola de aprobación antes de eliminar esta categoría.',
             'cancel' => 'Cancelar',
             'actions' => 'Acciones', 'gallery' => 'Ver en la galería',
+            'copy_gallery' => 'Copiar enlace de la galería', 'gallery_copied' => 'Enlace de la galería copiado.',
+            'copy_gallery_manually' => 'Copia el enlace de la galería manualmente.',
             'saved_album' => 'Abrir álbum', 'saved_gallery' => 'Abrir álbum guardado (nueva pestaña)',
             'details' => 'Nombre y descripción', 'placement' => 'Ubicación en la jerarquía',
         ],
@@ -210,6 +214,8 @@ function fourcmsCategoryViewLabels(): array
             'delete_pending' => 'Review the pending images in the validation queue before deleting this category.',
             'cancel' => 'Cancel',
             'actions' => 'Actions', 'gallery' => 'View in gallery',
+            'copy_gallery' => 'Copy gallery link', 'gallery_copied' => 'Gallery link copied.',
+            'copy_gallery_manually' => 'Copy the gallery link manually.',
             'saved_album' => 'Open album', 'saved_gallery' => 'Open album (saved version, new tab)',
             'details' => 'Name and description', 'placement' => 'Placement in category tree',
         ],
@@ -273,6 +279,8 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     fourcmsCategoryHeader();
     ?>
     <div class="fourcms-categories"<?= $outlineOverride ? ' data-category-outline-override' : '' ?><?= $outlineTarget !== null ? ' data-category-outline-target="' . $outlineTarget . '"' : '' ?>>
+        <p class="fourcms-category-snackbar" role="status" aria-atomic="true"
+            data-gallery-copied="<?= $escape($labels['gallery_copied']) ?>"></p>
         <?php if ($moveError !== null): ?>
             <p class="alert alert-danger" role="alert" data-move-error-fallback><?= $escape($moveError['message']) ?>
                 <a href="<?= fourcmsCategoryHref('categories.php?action=editcat&cat_id=' . $moveError['record']) ?>"><?= $escape($lang['nav_categories_edit']) ?></a>
@@ -616,7 +624,12 @@ function fourcmsCategoryRenderTree(
                     <div class="fourcms-category-actions">
                         <a href="<?= fourcmsCategoryHref('images.php?action=addimages' . $query) ?>#image-create-batch"><?= $escape($lang['nav_images_add']) ?></a>
                         <a class="fourcms-category-menu-add-child" href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
-                        <a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
+                        <a data-category-gallery-link href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
+                        <button type="button" data-copy-category-gallery hidden><?= $escape($labels['copy_gallery']) ?></button>
+                        <label class="fourcms-category-copy-fallback" data-copy-category-fallback hidden>
+                            <span><?= $escape($labels['copy_gallery_manually']) ?></span>
+                            <input class="form-control" type="url" readonly>
+                        </label>
                         <button type="button" data-move-category hidden aria-haspopup="dialog"><?= $escape($labels['move_to']) ?></button>
                         <?php
                         $disabledMoves = [

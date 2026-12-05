@@ -485,6 +485,49 @@ if __name__ == "__main__":
     """
     exercise("move receipt at destination", moved, moved_check)
     exercise("native move receipt at destination", moved, moved_check, enhance=False)
+    exercise("copy gallery link", LIST, r"""
+        const row = document.querySelector('#category-1');
+        const menu = row.querySelector('.fourcms-category-menu');
+        menu.open = true;
+        const button = menu.querySelector('[data-copy-category-gallery]');
+        const gallery = menu.querySelector('[data-category-gallery-link]');
+        const status = document.querySelector('[data-gallery-copied]');
+        const fallback = menu.querySelector('[data-copy-category-fallback]');
+        const field = fallback.querySelector('input');
+        gallery.setAttribute('href', 'https://example.test/4cms/categories.php?cat_id=1&sid=private&l=deutsch');
+        let copied;
+        let rejected = false;
+        Object.defineProperty(navigator, 'clipboard', {
+            value: {async writeText(link) {
+                if (rejected) throw new DOMException('Denied', 'NotAllowedError');
+                copied = link;
+            }},
+        });
+        const expected = 'https://example.test/4cms/categories.php?cat_id=1&l=deutsch';
+        (async () => {
+            button.focus();
+            button.click();
+            if (button.getAttribute('aria-disabled') !== 'true' || document.activeElement !== button) return;
+            await Promise.resolve();
+            if (copied !== expected || !button.checkVisibility() || document.activeElement !== button
+                || button.hasAttribute('aria-disabled') || !menu.open
+                || status.textContent !== 'Galerielink kopiert.' || !fallback.hidden) return;
+            rejected = true;
+            button.click();
+            await Promise.resolve();
+            if (!status.textContent && !fallback.hidden && field.value === expected && document.activeElement === field) {
+                parent.document.body.dataset.result = 'passed';
+            }
+        })();
+    """)
+    exercise("native gallery link", LIST, r"""
+        const menu = document.querySelector('#category-1 .fourcms-category-menu');
+        menu.open = true;
+        if (menu.querySelector('[data-category-gallery-link]').checkVisibility()
+            && !menu.querySelector('[data-copy-category-gallery]').checkVisibility()) {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """, enhance=False)
     reordered = moved.replace("'code'=>'moved'", "'code'=>'ordered'").replace("Verschoben", "Reihenfolge gespeichert")
     exercise("order receipt at destination", reordered, moved_check.replace(
         "&& !document.querySelector('.fourcms-category-receipt')",

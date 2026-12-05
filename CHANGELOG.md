@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Copy a gallery link from a category row
+
+The ACP category menu offers “Copy gallery link”. The copied address retains the category and language and excludes session parameters. A short status appears after the clipboard accepts the link, and keyboard focus stays on the action. If clipboard access is unavailable, the menu presents the clean address for manual copying. Verified in the live demo with keyboard and mouse. Updating replaces the category assets and needs no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Show category ordering and moving feedback at the row
 
 Both saves focus the affected row and show one compact confirmation with the saved path and a gallery link. Reordering also shows the current position. The one-time receipt is removed from the address after display. Reloading or opening a used link returns to the tree without an extra notice and keeps the row anchor when available. The live demo verified both saves and reloads. This update replaces the category assets and needs no database migration. [Project status](docs/PROJECT-STATUS.md)

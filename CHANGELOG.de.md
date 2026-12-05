@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Galerielink direkt an der Kategorie kopieren
+
+Im ACP-Kategoriemenü gibt es „Galerielink kopieren“. Die kopierte Adresse behält Kategorie und Sprache. Sitzungsparameter werden entfernt. Nach erfolgreichem Kopieren erscheint ein kurzer Statushinweis, und der Tastaturfokus bleibt auf der Aktion. Ist der Zugriff auf die Zwischenablage nicht verfügbar, bietet das Menü die bereinigte Adresse zum manuellen Kopieren an. In der Live-Demo mit Tastatur und Maus geprüft. Die Aktualisierung ersetzt die Kategoriedateien und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Umsortieren und Verschieben an der Kategoriezeile bestätigen
 
 Nach beiden Speichervorgängen erhält die betroffene Zeile den Fokus. Darunter stehen eine kompakte Bestätigung, der gespeicherte Pfad und ein Galerielink. Beim Umsortieren erscheint zusätzlich die aktuelle Position. Nach der Anzeige verschwindet die Beleg-ID aus der Adresse. Neuladen und bereits verwendete Beleg-Links führen ohne zusätzliche Meldung zum Baum und behalten den Zeilenanker, sofern die Kategorie noch vorhanden ist. Die Live-Demo hat beide Speichervorgänge und das Neuladen bestätigt. Die Aktualisierung ersetzt die Kategoriedateien und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)

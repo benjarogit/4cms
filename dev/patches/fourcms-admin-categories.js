@@ -435,6 +435,46 @@ function enableCategoryFilter(container) {
 const categoryWorkspace = document.querySelector(".fourcms-categories");
 if (categoryWorkspace) enableCategoryFilter(categoryWorkspace);
 
+function enableCategoryGalleryCopy(container) {
+    const status = container.querySelector("[data-gallery-copied]");
+    if (!status) return;
+    const buttons = container.querySelectorAll("[data-copy-category-gallery]");
+    let timer;
+    for (const button of buttons) {
+        button.hidden = false;
+        button.addEventListener("click", async () => {
+            if (button.hasAttribute("aria-disabled")) return;
+            const actions = button.parentElement;
+            const gallery = new URL(actions.querySelector("[data-category-gallery-link]").href);
+            // Share the album and locale without forwarding a URL-based session.
+            const link = new URL(gallery.pathname, gallery.origin);
+            for (const key of ["cat_id", "l"]) {
+                if (gallery.searchParams.has(key)) link.searchParams.set(key, gallery.searchParams.get(key));
+            }
+            const fallback = actions.querySelector("[data-copy-category-fallback]");
+            for (const action of buttons) action.setAttribute("aria-disabled", "true");
+            clearTimeout(timer);
+            status.textContent = "";
+            try {
+                await navigator.clipboard.writeText(link.href);
+                fallback.hidden = true;
+                status.textContent = status.dataset.galleryCopied;
+                timer = setTimeout(() => { status.textContent = ""; }, 3000);
+            } catch {
+                const field = fallback.querySelector("input");
+                field.value = link.href;
+                fallback.hidden = false;
+                if (document.activeElement === button) {
+                    field.focus();
+                    field.select();
+                }
+            } finally {
+                for (const action of buttons) action.removeAttribute("aria-disabled");
+            }
+        });
+    }
+}
+
 // Dragging and choosing a position both prepare the same server-validated
 // move. Keep the tree unchanged until the editor confirms and the write succeeds.
 function enableCategoryOrdering(container) {
@@ -657,4 +697,5 @@ function enableCategoryOrdering(container) {
 
 if (categoryWorkspace) {
     enableCategoryOrdering(categoryWorkspace);
+    enableCategoryGalleryCopy(categoryWorkspace);
 }

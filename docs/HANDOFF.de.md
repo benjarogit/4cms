@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Galerielink an einer Kategoriezeile kopieren
+
+Im Kategoriemenü lässt sich jetzt der Galerielink kopieren. Erst nach erfolgreichem Schreiben in die Zwischenablage erscheint der Hinweis für drei Sekunden. Die Kopieradresse enthält die Kategorie und gegebenenfalls die Sprache. Bei einem Fehler steht sie zur manuellen Übernahme bereit. Vor dem Einsatz des Statushinweises für weitere Aktionen den Pilotbetrieb mit dem Eigentümer durchgehen. Live-Nachweise, die drei Prüflaufzeiten und die Revision stehen unter `.local/evidence/category-gallery-copy-*`. [Prüfung](PROJECT-STATUS.de.md)
+
 Bestätigung nach einem Kategorieumzug
 
 Dieselbe Bestätigung an der Zeile gilt beim Umsortieren. Nach der Anzeige entfernt der Browser den einmaligen Belegparameter. Verwendete Links leiten ohne Meldung weiter und behalten den gültigen Zeilenanker oder öffnen den Inhaltsanker. Beide Abläufe wurden live in der vorhandenen Demo geprüft. Quellrevision und kompakte Nachweise stehen unter `.local/evidence/category-order-feedback-*`. Vor der Übernahme in weitere Bereiche die Darstellung mit dem Eigentümer durchgehen. [Live-Vergleich](SURFACES.de.md) · [Prüfung](PROJECT-STATUS.de.md)
