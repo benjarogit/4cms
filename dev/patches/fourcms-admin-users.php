@@ -5,6 +5,13 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once ROOT_PATH . 'admin/fourcms-admin-date-range.php';
+
+const FOURCMS_USER_DATE_FIELDS = [
+    'user_joindate' => ['dateafter', 'datebefore'],
+    'user_lastaction' => ['lastactionafter', 'lastactionbefore'],
+];
+
 function fourcmsUsersHref(string $route): string
 {
     global $site_sess;
@@ -79,19 +86,10 @@ function fourcmsUsersQuery(string $sql, array $parameters): mysqli_result
     return $result;
 }
 
-function fourcmsUsersDate(string $value): ?int
+function fourcmsUsersLegacyTimestamp(string $date): ?int
 {
-    $format = match (strlen($value)) {
-        10 => 'Y-m-d',
-        16 => 'Y-m-d H:i',
-        default => 'Y-m-d H:i:s',
-    };
-    $date = DateTimeImmutable::createFromFormat('!' . $format, $value, new DateTimeZone('UTC'));
-    if (!$date || $date->format($format) !== $value) {
-        return null;
-    }
-    $timestamp = fourcmsUsersQuery('SELECT UNIX_TIMESTAMP(?)', [$date->format('Y-m-d H:i:s')])->fetch_row()[0];
-    return $timestamp === null || (int) $timestamp > 4294967295 ? null : (int) $timestamp;
+    $timestamp = fourcmsUsersQuery('SELECT UNIX_TIMESTAMP(?)', [$date])->fetch_row()[0];
+    return $timestamp === null ? null : (int) $timestamp;
 }
 
 function fourcmsUsersSearches(): array
@@ -118,9 +116,9 @@ function fourcmsUsersList(array $post, array $query): never
     if ($submitted && isset($query['direction'])) {
         $values['direction'] = $query['direction'];
     }
+    $dateFields = array_fill_keys(array_merge(...array_values(FOURCMS_USER_DATE_FIELDS)), '');
     $defaults = ['user_name' => '', 'user_email' => '', 'user_level' => (string) GUEST,
-        'dateafter' => '', 'datebefore' => '', 'lastactionafter' => '', 'lastactionbefore' => '',
-        'orderby' => 'user_name', 'direction' => 'ASC', 'limitnumber' => '50'];
+        'orderby' => 'user_name', 'direction' => 'ASC', 'limitnumber' => '50'] + $dateFields;
     $filters = $defaults;
     $errors = [];
     $invalid = strip_tags($lang['lostfield_error']);
@@ -132,7 +130,7 @@ function fourcmsUsersList(array $post, array $query): never
             default => 'This search has expired. Start a new search.',
         };
     }
-    foreach ($defaults as $key => $default) {
+    foreach (array_diff_key($defaults, $dateFields) as $key => $default) {
         $value = $values[$key] ?? $default;
         if (!is_string($value) || strlen($value) > 1024 || preg_match('/\A[^\x00-\x1f\x7f]*\z/u', $value) !== 1) {
             $errors[$key] = $invalid;
@@ -177,6 +175,15 @@ function fourcmsUsersList(array $post, array $query): never
     $total = 0;
     $page = 1;
     try {
+        $dateRanges = [];
+        foreach (FOURCMS_USER_DATE_FIELDS as $column => $fields) {
+            $range = fourcmsAdminDateRange($values, fourcmsUsersLegacyTimestamp(...), $fields);
+            $filters = array_replace($filters, $range['values']);
+            $errors += $range['errors'];
+            if ($range['intervals'] !== []) {
+                $dateRanges[$column] = $range['intervals'];
+            }
+        }
         if ($errors === []) {
             $where = [$columns['user_id'] . ' <> ?'];
             $parameters = [GUEST];
@@ -190,21 +197,10 @@ function fourcmsUsersList(array $post, array $query): never
                     $parameters[] = $filters[$key];
                 }
             }
-            foreach (['dateafter' => ['user_joindate', '>'], 'datebefore' => ['user_joindate', '<'],
-                'lastactionafter' => ['user_lastaction', '>'], 'lastactionbefore' => ['user_lastaction', '<']] as $key => [$field, $operator]) {
-                if ($filters[$key] === '') {
-                    continue;
-                }
-                $timestamp = fourcmsUsersDate($filters[$key]);
-                if ($timestamp === null) {
-                    $errors[$key] = $invalid;
-                    continue;
-                }
-                $where[] = ($columns[$field] ?? 'NULL') . ' ' . $operator . ' ?';
-                $parameters[] = $timestamp;
+            foreach ($dateRanges as $column => $intervals) {
+                $where[] = fourcmsAdminDateCondition($columns[$column] ?? 'NULL', $intervals);
+                array_push($parameters, ...array_merge(...$intervals));
             }
-        }
-        if ($errors === []) {
             $from = ' FROM ' . USERS_TABLE . ' WHERE ' . implode(' AND ', $where);
             $total = (int) fourcmsUsersQuery('SELECT COUNT(*)' . $from, $parameters)->fetch_row()[0];
             $limit = (int) $filters['limitnumber'];

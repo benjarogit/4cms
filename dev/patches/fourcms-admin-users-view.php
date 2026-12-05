@@ -11,7 +11,7 @@ function fourcmsUsersDirectoryCopy(): array
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
             'advanced' => 'Datumsfilter und Sortierung',
-            'date_hint' => 'JJJJ-MM-TT oder JJJJ-MM-TT HH:MM (Sekunden optional)',
+            'registration' => 'Registrierung', 'last_activity' => 'Letzte Aktivität',
             'direction' => 'Sortierrichtung',
             'review' => 'Prüfe die markierten Felder.',
             'clear' => 'Filter zurücksetzen',
@@ -26,7 +26,7 @@ function fourcmsUsersDirectoryCopy(): array
         ],
         'spanish' => [
             'advanced' => 'Filtros de fecha y orden',
-            'date_hint' => 'AAAA-MM-DD o AAAA-MM-DD HH:MM (segundos opcionales)',
+            'registration' => 'Registro', 'last_activity' => 'Última actividad',
             'direction' => 'Dirección de ordenación',
             'review' => 'Revisa los campos marcados.',
             'clear' => 'Restablecer filtros',
@@ -41,7 +41,7 @@ function fourcmsUsersDirectoryCopy(): array
         ],
         default => [
             'advanced' => 'Date filters and sorting',
-            'date_hint' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM (seconds optional)',
+            'registration' => 'Registration', 'last_activity' => 'Last activity',
             'direction' => 'Sort direction',
             'review' => 'Review the marked fields.',
             'clear' => 'Clear filters',
@@ -63,15 +63,12 @@ function fourcmsUsersDirectoryField(
     string $value,
     array $errors,
     ?array $options = null,
-    ?string $hintId = null,
 ): void {
     $escape = 'fourcmsAdminEscape';
     $id = 'user-directory-' . $field;
     $error = $errors[$field] ?? null;
     $invalid = $error !== null ? ' is-invalid' : '';
-    $described = array_filter([$hintId, $error !== null ? $id . '-error' : null]);
-    $attributes = $described === [] ? '' : ' aria-describedby="' . implode(' ', $described) . '"';
-    $attributes .= $error !== null ? ' aria-invalid="true"' : '';
+    $attributes = $error === null ? '' : ' aria-describedby="' . $id . '-error" aria-invalid="true"';
     ?>
     <label class="form-label" for="<?= $id ?>"><?= $escape($label) ?></label>
     <?php if ($options !== null): ?>
@@ -171,13 +168,9 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
         'user_joindate' => $lang['field_joindate'],
         'user_lastaction' => $lang['field_lastaction'],
     ];
-    $dateFilters = [
-        'dateafter' => $lang['field_joindate_after'],
-        'datebefore' => $lang['field_joindate_before'],
-        'lastactionafter' => $lang['field_lastaction_after'],
-        'lastactionbefore' => $lang['field_lastaction_before'],
-    ];
-    $advancedDefaults = array_fill_keys(array_keys($dateFilters), '') + ['orderby' => 'user_name', 'direction' => 'ASC', 'limitnumber' => '50'];
+    $dateGroups = ['user_joindate' => $copy['registration'], 'user_lastaction' => $copy['last_activity']];
+    $advancedDefaults = array_fill_keys(array_merge(...array_values(FOURCMS_USER_DATE_FIELDS)), '')
+        + ['orderby' => 'user_name', 'direction' => 'ASC', 'limitnumber' => '50'];
     $advancedOpen = array_intersect_key($errors, $advancedDefaults) !== [] || array_diff_assoc($advancedDefaults, $filters) !== [];
     $limit = max(1, (int) $filters['limitnumber']);
     $lastPage = max(1, (int) ceil($total / $limit));
@@ -209,11 +202,13 @@ function fourcmsUsersView(array $filters, array $errors, array $rows, int $total
                 </div>
                 <details class="border-top pt-3"<?= $advancedOpen ? ' open' : '' ?>>
                     <summary class="fw-semibold"><?= $escape($copy['advanced']) ?></summary>
-                    <p class="form-hint mt-3 mb-2" id="user-directory-date-hint"><?= $escape($copy['date_hint']) ?></p>
-                    <div class="row g-3">
-                        <?php foreach ($dateFilters as $field => $label): ?>
-                            <div class="col-sm-6">
-                                <?php fourcmsUsersDirectoryField($field, $label, $filters[$field], $errors, hintId: 'user-directory-date-hint'); ?>
+                    <div class="row g-3 pt-3">
+                        <?php foreach (FOURCMS_USER_DATE_FIELDS as $column => $fields): ?>
+                            <div class="col-lg-6">
+                                <?php fourcmsAdminDateFields(
+                                    'user-directory-' . $column . '-', $dateGroups[$column], $filters, $errors,
+                                    databaseTimes: true, fields: $fields,
+                                ); ?>
                             </div>
                         <?php endforeach; ?>
                     </div>

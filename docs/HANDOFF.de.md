@@ -6,6 +6,8 @@ ACP-Kalenderfilter für Bilder und Kommentare
 
 Der gemeinsame Helfer verwendet für Tagesgrenzen die Zeitzone und den Anzeigeversatz der Listen. Er bildet Kalendertage auf Zeitstempelintervalle mit ausschließender Obergrenze ab. Uhrzeiten in bestehenden Links behalten ihre ausschließenden Grenzen. Für genaue Kommentarfilter gilt weiterhin die Zeitzone der Datenbanksitzung wie im Kommentarformular. Beide Editoren erlauben weiterhin genaue Zeitstempel. Der Datumsfiltertest deckt beide Listeneinstiege, einseitige Zeiträume, lokale Zeitumstellungen, Feldprüfung und bestehende Uhrzeit-Links ab. [Projektstatus](PROJECT-STATUS.de.md)
 
+Das Benutzerverzeichnis übergibt beide Feldpaare an denselben Datumshelfer. Bei weiteren Änderungen an Filtern und Anzeige bleiben die POST-Suche und ihre Sitzungsreferenz die Grundlage für Blättern und Rücksprung.
+
 Zentrale Medien-Tags
 
 Die bestehende Entwicklungsinstanz verwendet das zentrale Tag-Schema. Die ID dient dem exakten Filter und bleibt beim Umbenennen erhalten. Trigger erhalten die Kompatibilität mit den bisherigen Schreibpfaden für Medien. Die Umbenennung aktualisiert den zentralen Namen, die Medienfelder und den betroffenen Suchindex in einer Transaktion. Die Neuinstallation richtet das Schema ein. Die ursprüngliche und die migrierte Datenbanksicherung sowie der Sicherungspunkt der geänderten Dateien liegen im privaten Aktivierungsverzeichnis. Vor Abschluss die drei Bedienabläufe gemeinsam mit dem Eigentümer abnehmen. [Prüfung](PROJECT-STATUS.de.md) · [Aktualisierung](UPDATING.de.md#zentrale-medien-tags)

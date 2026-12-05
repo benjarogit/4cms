@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Filter users by registration and last activity dates
+
+The advanced user directory filters group registration and last activity separately. Each accepts either calendar boundary with keyboard entry and a native calendar. Through includes the full selected day in the directory's displayed time zone. The directory uses the same PHP validation and range logic as the image and comment lists. Existing precise searches retain their exclusive bounds and the database session's time zone. Search tickets still retain the criteria for pagination and the return from an account. No database migration is needed. [Project status](docs/PROJECT-STATUS.md)
+
 ### Filter images and comments by calendar date
 
 The advanced ACP filters group optional From and Through fields in a native date picker with keyboard entry. Through includes the full local day, and the same date in both fields selects that day. The image list filters on the stored date shown in the gallery. Both lists use the time zone of the displayed timestamp. Reversed ranges and invalid dates receive field feedback. Existing exact-time links remain exclusive and retain their original time-zone interpretation. Image and comment editors keep their precise timestamp entry.

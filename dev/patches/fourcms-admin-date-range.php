@@ -83,25 +83,29 @@ function fourcmsAdminDateCopy(): array
     return match (fourcmsAdminLabels()[0]) {
         'de' => [
             'from' => 'Von', 'until' => 'Bis einschließlich', 'after_time' => 'Nach', 'before_time' => 'Vor',
-            'zone' => 'Kalendertage in %s.', 'legacy_zone' => 'Uhrzeiten in bestehenden Kommentarfiltern nutzen die Datenbank-Zeitzone.', 'date_error' => 'Gib ein gültiges Datum ein.',
+            'zone' => 'Kalendertage in %s.', 'legacy_zone' => 'Uhrzeiten in bestehenden Filtern nutzen die Datenbank-Zeitzone.', 'date_error' => 'Gib ein gültiges Datum ein.',
             'order_error' => 'Das Ende muss nach dem Beginn liegen oder denselben Kalendertag einschließen.',
         ],
         'es' => [
             'from' => 'Desde', 'until' => 'Hasta inclusive', 'after_time' => 'Después de', 'before_time' => 'Antes de',
-            'zone' => 'Días naturales en %s.', 'legacy_zone' => 'Las horas de los filtros de comentarios existentes usan la zona horaria de la base de datos.', 'date_error' => 'Introduce una fecha válida.',
+            'zone' => 'Días naturales en %s.', 'legacy_zone' => 'Las horas de los filtros existentes usan la zona horaria de la base de datos.', 'date_error' => 'Introduce una fecha válida.',
             'order_error' => 'El final debe ser posterior al inicio o incluir el mismo día.',
         ],
         default => [
             'from' => 'From', 'until' => 'Through', 'after_time' => 'After', 'before_time' => 'Before',
-            'zone' => 'Calendar dates in %s.', 'legacy_zone' => 'Times in existing comment filters use the database time zone.', 'date_error' => 'Enter a valid date.',
+            'zone' => 'Calendar dates in %s.', 'legacy_zone' => 'Times in existing filters use the database time zone.', 'date_error' => 'Enter a valid date.',
             'order_error' => 'The end must follow the start or include the same calendar day.',
         ],
     };
 }
 
-/** @return array{values: array, intervals: array, errors: array} */
-function fourcmsAdminDateRange(array $input, ?callable $legacyTimestamp = null): array
-{
+/** @param array{0: string, 1: string} $fields
+ *  @return array{values: array, intervals: array, errors: array}
+ */
+function fourcmsAdminDateRange(
+    array $input, ?callable $legacyTimestamp = null, array $fields = ['dateafter', 'datebefore'],
+): array {
+    [$startField, $endField] = $fields;
     $copy = fourcmsAdminDateCopy();
     $zone = new DateTimeZone(date_default_timezone_get());
     $offset = fourcmsAdminDateOffset();
@@ -110,7 +114,7 @@ function fourcmsAdminDateRange(array $input, ?callable $legacyTimestamp = null):
     $from = 0;
     $until = $limit;
     $values = $errors = [];
-    foreach (['dateafter' => false, 'datebefore' => true] as $field => $upper) {
+    foreach ([$startField => false, $endField => true] as $field => $upper) {
         $value = $input[$field] ?? '';
         if (!is_string($value) || strlen($value) > 19 || !preg_match('//u', $value) || str_contains($value, "\0")) {
             $errors[$field] = $copy['date_error'];
@@ -144,11 +148,11 @@ function fourcmsAdminDateRange(array $input, ?callable $legacyTimestamp = null):
     }
 
     $intervals = [];
-    if ($errors === [] && ($values['dateafter'] !== '' || $values['datebefore'] !== '')) {
+    if ($errors === [] && ($values[$startField] !== '' || $values[$endField] !== '')) {
         $intervals = fourcmsAdminCalendarIntervals($fromDay, $untilDay, $from, $until, $zone, $offset);
         $orderedTimes = $fromDay === null && $untilDay === null && $from - 1 <= $until;
-        if ($intervals === [] && !$orderedTimes && $values['dateafter'] !== '' && $values['datebefore'] !== '') {
-            $errors['datebefore'] = $copy['order_error'];
+        if ($intervals === [] && !$orderedTimes && $values[$startField] !== '' && $values[$endField] !== '') {
+            $errors[$endField] = $copy['order_error'];
         }
         // An exclusive time at the edge of storage can validly match nothing.
         if ($intervals === [] && $errors === []) {
@@ -163,25 +167,27 @@ function fourcmsAdminDateCondition(string $column, array $intervals): string
     return '(' . implode(' OR ', array_fill(0, count($intervals), "($column >= ? AND $column < ?)")) . ')';
 }
 
-function fourcmsAdminDateLabels(string $group, array $filters): array
+function fourcmsAdminDateLabels(string $group, array $filters, array $fields = ['dateafter', 'datebefore']): array
 {
     $copy = fourcmsAdminDateCopy();
     $labels = [];
-    foreach (['dateafter' => ['from', 'after_time'], 'datebefore' => ['until', 'before_time']] as $name => [$day, $time]) {
+    foreach ([$fields[0] => ['from', 'after_time'], $fields[1] => ['until', 'before_time']] as $name => [$day, $time]) {
         $label = preg_match('/[ T][0-9]{2}:[0-9]{2}/', $filters[$name] ?? '') ? $time : $day;
         $labels[$name] = $group . ' · ' . $copy[$label];
     }
     return $labels;
 }
 
-function fourcmsAdminDateFields(string $prefix, string $group, array $filters, array $errors, bool $databaseTimes = false): void
-{
+function fourcmsAdminDateFields(
+    string $prefix, string $group, array $filters, array $errors, bool $databaseTimes = false,
+    array $fields = ['dateafter', 'datebefore'],
+): void {
     $copy = fourcmsAdminDateCopy();
-    $labels = fourcmsAdminDateLabels($group, $filters);
+    $labels = fourcmsAdminDateLabels($group, $filters, $fields);
     $escape = 'fourcmsAdminEscape';
     $hint = $prefix . 'date-range-hint';
     $zoneHint = sprintf($copy['zone'], fourcmsAdminDateZone());
-    if ($databaseTimes && (strlen($filters['dateafter']) > 10 || strlen($filters['datebefore']) > 10)) {
+    if ($databaseTimes && (strlen($filters[$fields[0]] ?? '') > 10 || strlen($filters[$fields[1]] ?? '') > 10)) {
         $zoneHint .= ' ' . $copy['legacy_zone'];
     }
     ?>

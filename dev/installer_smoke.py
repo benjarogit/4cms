@@ -6231,11 +6231,63 @@ def check_acp_date_ranges(request, query):
             else:
                 require("database time zone" in timed,
                         "The precise legacy comment filter did not explain its original time zone.")
+        activity_points = [repeated_first, start - 1, end, start, end - 1, repeated_second]
+        for index, (registered, activity) in enumerate(zip(points, activity_points), 1):
+            query("INSERT INTO fixture_users (user_id,user_name,user_email,user_level,user_joindate,user_lastaction) "
+                  f"VALUES ({52700 + index},'Date range account {index}',"
+                  f"'date-range-{index}@example.invalid',2,{registered},{activity});")
+
+        search = "/admin/users.php?action=findusers"
+        token = FormValue("__csrf", request("/admin/users.php?action=modifyusers")[1]).value
+        require(token, "The user date range was not reachable through the authenticated search form.")
+
+        def user_dates(**filters):
+            status, body, location = request(search, filters | {"user_name": "Date range account", "__csrf": token},
+                                             header="location")
+            if status != 303:
+                return status, body, ""
+            target = urlsplit(urljoin(search, location))
+            require(target.path == "/admin/users.php" and "user_search=" in target.query
+                    and "Date+range" not in target.query and "2024-" not in target.query,
+                    "The date filter did not retain the opaque user search ticket.")
+            destination = target.path + "?" + target.query
+            status, page, _ = request(destination)
+            return status, page, destination
+
+        def user_ids(page):
+            return set(re.findall(r'action=edituser&amp;user_id=(5270[1-6])', page))
+
+        day = "2024-10-27"
+        status, registered, _ = user_dates(dateafter=day, datebefore=day)
+        require(status == 200 and user_ids(registered) == {"52702", "52703", "52704", "52705"}
+                and registered.count('type="date"') == 4 and "Europe/Berlin" in registered,
+                "The registration day did not include both occurrences of the repeated hour.")
+        status, active, _ = user_dates(lastactionafter=day, lastactionbefore=day)
+        require(status == 200 and user_ids(active) == {"52701", "52704", "52705", "52706"},
+                "The last activity filter used the wrong column or missed part of the selected day.")
+        status, combined, destination = user_dates(datebefore=day, lastactionafter=day, limitnumber="1")
+        require(status == 200 and user_ids(combined) == {"52701"}
+                and FormValue("datebefore", combined).value == day and FormValue("lastactionafter", combined).value == day,
+                "The independent one-sided date filters did not survive the redirect.")
+        require(user_ids(request(destination.replace("&page=1&", "&page=4&"))[1]) == {"52705"},
+                "User date filters or page size were lost on pagination.")
+        legacy_from, legacy_until = query(f"SELECT FROM_UNIXTIME({start}),FROM_UNIXTIME({end});").split("\t")
+        status, precise, _ = user_dates(lastactionafter=legacy_from[:-3], lastactionbefore=legacy_until)
+        require(status == 200 and user_ids(precise) == {"52701", "52705", "52706"}
+                and precise.count('type="datetime-local"') == 2 and "database time zone" in precise,
+                "The user directory did not preserve precise legacy time bounds in the database time zone.")
+        status, invalid, _ = user_dates(dateafter="2024-02-31", lastactionafter="2024-10-28", lastactionbefore=day)
+        require(status == 422 and 'id="user-directory-user_joindate-dateafter-error"' in invalid
+                and 'id="user-directory-user_lastaction-lastactionbefore-error"' in invalid
+                and FormValue("dateafter", invalid).value == "2024-02-31"
+                and FormValue("lastactionbefore", invalid).value == day,
+                "Invalid registration and activity ranges were not attached to their own fields.")
     finally:
         query("DELETE FROM fixture_comments WHERE comment_id BETWEEN 52701 AND 52706;"
               "DELETE FROM fixture_images WHERE image_id BETWEEN 52701 AND 52706;"
-              "DELETE FROM fixture_categories WHERE cat_id=52701;")
-    print("ACP date ranges: images and comments, calendar endpoints, precise links, invalid input and daylight saving passed.")
+              "DELETE FROM fixture_categories WHERE cat_id=52701;"
+              "DELETE FROM fixture_users WHERE user_id BETWEEN 52701 AND 52706;")
+    print("ACP date ranges: images, comments and users, calendar endpoints, precise links, invalid input and daylight saving passed.")
 
 
 def check_published_images(request, query, site):
