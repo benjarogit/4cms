@@ -615,7 +615,7 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
                 continue;
             }
             $visited[$id] = true;
-            $name = $escape($categories[$id]['cat_name']);
+            $name = strtr($escape($categories[$id]['cat_name']), ['{' => '&#123;', '}' => '&#125;']);
             $href = $escape($categoryUrl($id));
             $active = $id === $current ? ' aria-current="page"' : '';
             $link = '<a href="' . $href . '"' . $active . '>' . $name . '</a>';
@@ -682,11 +682,12 @@ $galleryOpenAlbum = match ($config['language_dir'] ?? '') {
     default => 'Open album',
 };
 $galleryCurrentAlbum = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'categories.php' ? (int) ($cat_id ?? 0) : 0;
+$gallerySelectedAlbum = ($main_template ?? '') === 'search' ? ($form_values['category'] ?? 0) : ($cat_id ?? 0);
 $site_template->register_vars(fourcmsGalleryCategoryNavigation(
     $cat_cache ?? [],
     $cat_parent_cache ?? [],
     $galleryCurrentAlbum,
-    (int) ($cat_id ?? 0),
+    (int) $gallerySelectedAlbum,
     static fn (int $id): string => $site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id),
     $galleryOpenAlbum,
     match ($config['language_dir'] ?? '') {
@@ -695,7 +696,7 @@ $site_template->register_vars(fourcmsGalleryCategoryNavigation(
         default => 'More categories',
     },
 ));
-unset($galleryOpenAlbum, $galleryCurrentAlbum);
+unset($galleryOpenAlbum, $galleryCurrentAlbum, $gallerySelectedAlbum);
 
 $site_template->register_vars(array_combine(
     ['fourcms_album_filter', 'fourcms_album_clear', 'fourcms_album_matches', 'fourcms_album_empty'],

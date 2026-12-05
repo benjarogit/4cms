@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Album scope in gallery search
+
+The modern search form uses the native option list from the gallery navigation's permission-filtered tree. The gallery context selects the saved search album when rendering the search route. The result summary uses the permission-checked trail. When a direct grant permits the selected album but hides an ancestor, the form adds only the selected album and the summary shows only its name. The native form still submits the category ID, and the controller keeps the existing search and descendant matching. The older templates keep their category dropdown. Evidence under `.local/evidence/search-album-scope-*`.
+
 Exact tag in the gallery refinement form
 
 The existing form POST sends the validated exact-tag token only while its native checkbox is checked. An unchecked checkbox omits the token, which the current search controller already handles when rebuilding the search from the other submitted criteria. The server escapes the full label, including braces used by the template engine. The label is visually limited to two lines for long tags. The search summary and accessible checkbox name retain the full name. Evidence under `.local/evidence/search-tag-refinement-*`.

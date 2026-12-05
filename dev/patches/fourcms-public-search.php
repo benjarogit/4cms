@@ -322,6 +322,20 @@ function fourcmsPublicSearchFieldLabels(array $fields): array
     return $choices;
 }
 
+/** @return array{string, bool} Search scope label and whether the selected album is absent from the tree. */
+function fourcmsPublicSearchAlbumScope(int $category): array
+{
+    global $cat_cache;
+
+    if ($category === 0 || !isset($cat_cache[$category]) || !check_permission('auth_viewcat', $category)) {
+        return ['', false];
+    }
+
+    $trail = fourcmsGalleryTrailAlbums($category);
+    $names = $trail ? implode(' › ', array_column($trail, 0)) : $cat_cache[$category]['cat_name'];
+    return [html_entity_decode($names, ENT_QUOTES, 'UTF-8'), $trail === []];
+}
+
 function fourcmsPublicSearchForm(array $values, array $fields): array
 {
     global $config, $lang, $site_sess;
@@ -350,6 +364,13 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
         'spanish' => 'Mantener etiqueta · «%s»',
         default => 'Keep tag · “%s”',
     };
+    [$album, $allAlbums, $albumHint] = match ($config['language_dir']) {
+        'deutsch' => ['Album', 'Alle Alben', 'Die Suche im gewählten Album schließt seine Unteralben ein.'],
+        'spanish' => ['Álbum', 'Todos los álbumes', 'La búsqueda en el álbum seleccionado incluye sus subálbumes.'],
+        default => ['Album', 'All albums', 'Searching an album also includes its subalbums.'],
+    };
+    $category = (int) $values['category'];
+    [$albumName, $directAlbum] = fourcmsPublicSearchAlbumScope($category);
 
     $form = [
         'search_keywords' => $escape($values['keywords']),
@@ -358,7 +379,11 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
         'search_user' => $escape($values['user']),
         'fourcms_gallery_search_profile_active' => $values['profile_author'] !== null,
         'fourcms_gallery_search_profile_author' => (string) $values['profile_author'],
-        'category_dropdown' => get_category_dropdown($values['category']),
+        'fourcms_gallery_search_album_label' => $album,
+        'fourcms_gallery_search_all_albums' => $allAlbums,
+        'fourcms_gallery_search_album_hint' => $albumHint,
+        'fourcms_gallery_search_direct_album_option' => $directAlbum
+            ? '<option value="' . $category . '" selected>' . fourcmsPublicSearchEscape($albumName) . '</option>' : '',
         'fourcms_gallery_search_new_only' => $values['new'],
         'fourcms_gallery_search_reset_label' => $author === null ? $newSearch : $searchAll,
         'fourcms_gallery_search_reset_profile' => $resetProfile,
@@ -395,7 +420,7 @@ function fourcmsPublicSearchRefinementLabels(string $language): array
 
 function fourcmsPublicSearchCriteria(array $values): string
 {
-    global $cat_cache, $config, $lang, $search_match_fields;
+    global $config, $lang, $search_match_fields;
 
     $items = [];
     if (($values['tag'] ?? null) !== null) {
@@ -417,9 +442,9 @@ function fourcmsPublicSearchCriteria(array $values): string
     if ($values['user'] !== '') {
         $items[] = '@' . $values['user'];
     }
-    $category = $values['category'];
-    if (isset($cat_cache[$category]) && check_permission('auth_viewcat', $category)) {
-        $items[] = $cat_cache[$category]['cat_name'];
+    [$albumName] = fourcmsPublicSearchAlbumScope((int) $values['category']);
+    if ($albumName !== '') {
+        $items[] = $albumName;
     }
     if ($values['new']) {
         $items[] = $lang['new_images_only'];

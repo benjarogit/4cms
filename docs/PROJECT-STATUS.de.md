@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Suchbereich der Albumauswahl · Chromium bei 1200 Pixeln im Hellmodus und Firefox bei 320 Pixeln im Dunkelmodus prüfen ohne JavaScript gleichnamige Alben, den gewählten Pfad, leere Trefferlisten und das Ändern allein des Albumfilters. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen verschachtelte und gesperrte Pfade, eine direkte Freigabe unter einem gesperrten Oberalbum, eine gespeicherte Suche und ein Medium aus einem Unteralbum auf Seite zwei der Suche im ausgewählten Oberalbum. Alle 14 erkannten Eingabestände des Suchcontrollers ergeben denselben Stand. PHP 8.5.13 prüft auch die Albumauswahl in beiden älteren Galerievorlagen. Nachweise unter `.local/evidence/search-album-scope-*`.
+
 - Galeriesuche mit exaktem Tag verfeinern · Chromium bei 1200 Pixeln im Hellmodus und Firefox bei 320 Pixeln im Dunkelmodus prüfen per Tastatur, ob sich der Tag beibehalten und abwählen lässt, das gewählte Album erhalten bleibt und die Ergebnisse den Fokus erhalten. Beide laufen ohne JavaScript und prüfen einen langen Tag bei null Treffern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen exakte Treffer, Berechtigungen, Blättern, den Rückweg aus den Details und das Abwählen des Tags bei beibehaltenem Album. Nachweise unter `.local/evidence/search-tag-refinement-*`.
 
 - Gemeinsame ACP-Moderationsfilter · Chromium bei 1200 Pixeln im Dunkelmodus und Firefox bei 320 Pixeln im Hellmodus prüfen ohne JavaScript das Entfernen per Tastatur, verbleibende Kriterien, die Korrektur eines ungültigen Datums und den Fokus beim Blättern in der Warteschlange. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen veröffentlichte Bilder, Kommentare und offene Uploads unabhängig voneinander. Nachweise unter `.local/evidence/acp-moderation-filters-*`.

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show the full album scope in the gallery search
+
+The search picker and result summary show the path of a nested album, so albums with the same name remain distinguishable. The form labels the unfiltered choice and explains that an album search includes its visible subalbums. The selected path is restored when revisiting results or changing pages. A directly granted album below a restricted parent is identified by its own name. Update the gallery context, search controller, helper and form together. [Verification](docs/PROJECT-STATUS.md)
+
 ### Remove an exact tag while refining the gallery search
 
 An exact tag opened from a media detail appears as a checked option in the refinement form. Clear it and submit to keep the other chosen criteria, such as the album or search terms. The option remains available on an empty result. Long tag names wrap in the search summary and the form label shows a compact preview. Update the search helper and form together with the gallery header and built stylesheet. [Verification](docs/PROJECT-STATUS.md)

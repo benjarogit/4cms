@@ -1,6 +1,6 @@
 {
   "path": "search.php",
-  "after": "9420c2550e332cda8f63ae069f4fc76dca319a691c9fc0f670bd991751c77966",
+  "after": "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
@@ -17,6 +17,11 @@
         "offset": 12164,
         "length": 60,
         "text": "  if ($fourcms_search) {\n    $site_template->register_vars(fourcmsPublicSearchForm($form_values, $search_match_fields));\n  }\n  $search_form = $site_template->parse_template(\"search_form\");\n  if (!$num_rows_all || $show_result != 1) {\n    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n  }\n"
+      },
+      {
+        "offset": 11719,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
       },
       {
         "offset": 10939,
@@ -211,6 +216,11 @@
         "text": "  $search_form = $site_template->parse_template(\"search_form\");\n  if (!$num_rows_all || $show_result != 1) {\n    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n  }\n"
       },
       {
+        "offset": 14443,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 13663,
         "length": 7,
         "text": "\n// Results also expose the populated search form for inline refinement.\nif ($fourcms_search || !$num_rows_all || $show_result != 1) {\n"
@@ -368,6 +378,11 @@
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
+        "offset": 14571,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 12291,
         "length": 126,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -510,6 +525,11 @@
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
+        "offset": 15799,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 13492,
         "length": 153,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -640,6 +660,11 @@
         "offset": 16473,
         "length": 29,
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
+      },
+      {
+        "offset": 15794,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
       },
       {
         "offset": 13487,
@@ -774,6 +799,11 @@
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
+        "offset": 15794,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 13487,
         "length": 153,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -906,6 +936,11 @@
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
+        "offset": 16174,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 13867,
         "length": 153,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -1023,6 +1058,11 @@
         "text": "    $content = $fourcms_search && $show_result == 1 ? '' : $search_form;\n"
       },
       {
+        "offset": 16836,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 14529,
         "length": 153,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -1093,6 +1133,11 @@
         "offset": 19216,
         "length": 0,
         "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
+      },
+      {
+        "offset": 16551,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
       },
       {
         "offset": 14244,
@@ -1167,6 +1212,11 @@
         "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
       },
       {
+        "offset": 16978,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 14671,
         "length": 153,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -1209,6 +1259,11 @@
         "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
       },
       {
+        "offset": 17523,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 15216,
         "length": 153,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -1246,6 +1301,11 @@
         "text": "    'fourcms_gallery_search_return_found' => $searchReturnFound,\n    'fourcms_gallery_search_return_message' => $searchReturnImage !== null && !$searchReturnFound\n      ? fourcmsPublicSearchMissingResultLabel($config['language_dir']) : '',\n"
       },
       {
+        "offset": 17615,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 15308,
         "length": 153,
         "text": "      $resultImage = (int)$image_row['image_id'];\n      show_image($image_row, 'search', 1, 0, $search_detail_args . '&amp;from_search_image=' . $resultImage);\n      $attributes = '';\n      if ($resultImage === $searchReturnImage) {\n        $searchReturnFound = true;\n        $label = fourcmsPublicSearchEscape((string)$image_row['image_name']);\n        $attributes = ' id=\"fourcms-search-return\" tabindex=\"-1\" aria-label=\"' . $label . '\"';\n      }\n      $content .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';\n"
@@ -1268,9 +1328,21 @@
     ],
     "f025e4a51cb2cb9cc2fa072863703e9e844427e7d6124310bbd3666f65ecb472": [
       {
+        "offset": 18254,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      },
+      {
         "offset": 13847,
         "length": 52,
         "text": "$getpaging->get_gallery_paging($gallery_page_labels, 'fourcms-search-options')"
+      }
+    ],
+    "9420c2550e332cda8f63ae069f4fc76dca319a691c9fc0f670bd991751c77966": [
+      {
+        "offset": 18280,
+        "length": 53,
+        "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
       }
     ]
   }

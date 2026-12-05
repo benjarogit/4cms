@@ -29,10 +29,15 @@
     </div>
     {endifnot fourcms_gallery_search_profile_active}
 
-    <label class="fourcms-search-field">
-      <span>{lang_category}</span>
-      {category_dropdown}
-    </label>
+    <div class="fourcms-search-field">
+      <label for="fourcms-search-album">{fourcms_gallery_search_album_label}</label>
+      <select id="fourcms-search-album" name="cat_id" aria-describedby="fourcms-search-album-hint">
+        <option value="0">{fourcms_gallery_search_all_albums}</option>
+        {fourcms_gallery_search_direct_album_option}
+        {fourcms_gallery_category_options}
+      </select>
+      <p class="fourcms-search-hint" id="fourcms-search-album-hint">{fourcms_gallery_search_album_hint}</p>
+    </div>
 
     <div class="fourcms-search-field">
       <label for="fourcms-search-scope">{lang_search_fields}</label>

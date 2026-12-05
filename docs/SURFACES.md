@@ -390,6 +390,8 @@ The signed-in AnkerGames detail view keeps the comment composer and its moderati
 
 The public WoltLab Plugin Store keeps the selection close to the catalogue. The 4cms criteria stay visible while the form is collapsed. The summary describes saved form choices so a language change does not reinterpret the previous matching mode. The fresh search uses an ordinary link and works without JavaScript.
 
+**Gallery search · choose and recover an album scope.** The open AnkerGames Subnautica detail shows its catalogue and genre path together, while PortWatch Race places scope controls directly before the list. 4cms uses the gallery's full native option paths in the search form and repeats the chosen path in the collapsed summary, including when a nested album has no matches. The reference checks did not cover reopening a saved nested scope on page two. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Gallery search · change the exact-tag constraint.** On the opened AnkerGames Subnautica detail, the review filters expose selected quick options alongside their result group. PortWatch Race places named toggle filters immediately before its list. 4cms gives the existing exact-tag search a checked option within refinement. It applies the changed criteria through the same Search action. The collapsed summary keeps the current tag visible. The exact combined-tag and empty-result states in the references remain unverified. [AnkerGames detail](https://ankergames.net/game/subnautica#reviews-section) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Home shelves, albums and rankings**

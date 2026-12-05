@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Suchbereich der Albumauswahl
+
+Das moderne Suchformular verwendet die native Optionsliste aus dem nach Berechtigungen gefilterten Galeriebaum. Beim Rendern der Suche wählt der Galeriekontext das gespeicherte Album aus. Die Suchübersicht verwendet den auf Leserechte geprüften Pfad. Wenn eine direkte Freigabe den Zugriff auf das gewählte Album erlaubt und ein Vorfahr gesperrt ist, führt das Formular das gewählte Album allein auf und die Übersicht zeigt nur seinen Namen. Das Formular sendet weiterhin die Kategorie-ID. Suchlogik und Einbeziehung der Unteralben bleiben erhalten. Ältere Vorlagen behalten ihre Albumauswahl. Nachweise unter `.local/evidence/search-album-scope-*`.
+
 Exakter Tag im Suchformular der Galerie
 
 Das bestehende Formular sendet das geprüfte Token für den exakten Tag nur, solange das Kästchen aktiviert ist. Bei abgewähltem Kästchen fehlt das Token. Der vorhandene Suchcontroller baut die Suche dann aus den übrigen übermittelten Kriterien auf. Der Server maskiert die vollständige Beschriftung einschließlich der geschweiften Klammern, die das Vorlagensystem verwendet. Bei langen Tags ist die sichtbare Beschriftung auf zwei Zeilen begrenzt. Suchübersicht und zugänglicher Name des Kästchens enthalten den vollständigen Namen. Nachweise unter `.local/evidence/search-tag-refinement-*`.

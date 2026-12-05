@@ -393,6 +393,11 @@ def check_public_search(request, query):
                 and all(f'name="{field}"' in search_form[0] for field in
                         ("search_keywords", "search_user", "search_new_images", "search_terms", "cat_id", "search_fields"))
                 and 'for="fourcms-search-keywords"' in search_form[0]
+                and 'for="fourcms-search-album">Álbum' in search_form[0]
+                and 'aria-describedby="fourcms-search-album-hint"' in search_form[0]
+                and '<option value="0">Todos los álbumes</option>' in search_form[0]
+                and '<option value="1818">Coastal studies › Empty inlet › Outer bay</option>' in search_form[0]
+                and 'Hidden inlet' not in search_form[0] and 'Behind closed inlet' not in search_form[0]
                 and 'name="show_result" value="1"' in search_form[0]
                 and re.search(r'action="[^"]*search[.]php[^"]*#fourcms-search-options"', search_form[0])
                 and re.search(r'<form [^>]+action="[^"]*search[.]php[^"]*#fourcms-search-options" '
@@ -412,6 +417,16 @@ def check_public_search(request, query):
         require(status == 200 and 'data-search-outcome="category"' in blocked and "Album unavailable" in blocked
                 and "Hidden inlet" not in blocked and 'fourcms-gallery-grid' not in blocked,
                 "An unavailable album leaked its name or showed unrelated results.")
+        status, nested, _ = request("/search.php?show_result=1&cat_id=1818", jar=recovery_jar)
+        path = 'Coastal studies › Empty inlet › Outer bay'
+        require(status == 200 and 'data-search-outcome="no-matches"' in nested
+                and f'<option value="1818" selected>{path}</option>' in nested
+                and f'<span class="fourcms-search-criteria">{path}</span>' in nested,
+                "The empty nested album search lost its selected path.")
+        status, reopened, _ = request("/search.php?show_result=1", jar=recovery_jar)
+        require(status == 200 and 'data-search-outcome="no-matches"' in reopened
+                and f'<option value="1818" selected>{path}</option>' in reopened,
+                "Returning to the search lost the selected nested album.")
         status, unmatched, _ = request("/search.php?search_keywords=fixture-nonmatching-term", jar=recovery_jar)
         require(status == 200 and 'data-search-outcome="no-matches"' in unmatched
                 and '<details class="fourcms-search-refine" open>' in unmatched
@@ -608,8 +623,10 @@ def check_public_search(request, query):
                 and 'class="fourcms-search-pagination"' not in scoped,
                 "Search field and AND filters did not narrow the result set.")
         _, edited, _ = request(route + "&edit_search=1", jar=jar)
-        require('name="search_terms" value="all" checked' in edited
-                and '<option value="image_name" selected>' in edited and 'value="1811" selected=' in edited,
+        edited_form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', edited, re.S)
+        require(edited_form and 'name="search_terms" value="all" checked' in edited_form[0]
+                and '<option value="image_name" selected>' in edited_form[0]
+                and '<option value="1811" selected>Coastal studies</option>' in edited_form[0],
                 "Editing the query lost its term, field, or category selection.")
         _, clean, _ = request(route, jar=jar)
         require('name="search_keywords" value=""' in clean and '<option value="all" selected>' in clean
@@ -631,6 +648,17 @@ def check_public_search(request, query):
                                       jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' in category and "Harbour &amp; light" in category,
                 "The gallery category-only search did not return image results.")
+        query("UPDATE fixture_images SET cat_id=1818 WHERE image_id=1813;")
+        try:
+            category_first = resize_public_search(request, route, category, jar, 1, "spanish")
+            next_page = re.search(r'href="([^"]+)" rel="next"', category_first)
+            require(next_page, "The parent scope lost its second result.")
+            status, descendant, _ = request("/" + html.unescape(next_page[1]).removeprefix("./"), jar=jar)
+            require(status == 200 and re.search(r'class="fourcms-gallery-image-frame">\s*<a href="[^"]*details\.php\?image_id=1813', descendant)
+                    and '<option value="1811" selected>Coastal studies</option>' in descendant,
+                    "The parent scope did not include its descendant or retain the selection during pagination.")
+        finally:
+            query("UPDATE fixture_images SET cat_id=1811 WHERE image_id=1813;")
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1811;")
         status, revoked, _ = request(route + "&show_result=1", jar=jar)
         require(status == 200 and 'class="fourcms-gallery-grid"' not in revoked,
@@ -3702,6 +3730,19 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
                 "The direct grant did not focus the original card without disclosing its ancestor.")
         require(request("/categories.php?cat_id=1851", jar=member)[0] == 302,
                 "A child grant also opened its restricted ancestor.")
+        scope_url = "/search.php?show_result=1&cat_id=1852"
+        for path in (scope_url, "/search.php?show_result=1"):
+            status, scoped_search, _ = request(path, jar=member)
+            form = re.search(r'<form class="fourcms-search-form"[^>]*>.*?</form>', scoped_search, re.S)
+            require(status == 200 and form
+                    and '<option value="1852" selected>Directly granted album</option>' in form[0]
+                    and '<span class="fourcms-search-criteria">Directly granted album</span>' in scoped_search
+                    and 'Direct album fixture media' in scoped_search and 'Unlisted ancestor' not in scoped_search,
+                    "A direct gallery search grant lost its selected scope or showed a hidden ancestor.")
+        status, denied_search, _ = request(scope_url, jar="/tmp/no-direct-album-grant.cookies")
+        require(status == 200 and 'data-search-outcome="category"' in denied_search
+                and 'Directly granted album' not in denied_search and 'Direct album fixture media' not in denied_search,
+                "The direct search scope became visible without a grant.")
     finally:
         query("DELETE FROM fixture_images WHERE image_id=1853;"
               "DELETE FROM fixture_groupaccess WHERE group_id=17011; DELETE FROM fixture_groupmatch WHERE group_id=17011;"
