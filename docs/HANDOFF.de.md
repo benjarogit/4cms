@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Feldfehler beim Galerie-Upload
+
+Der Upload-Dienst liefert Fehler nach Eingabefeld. Das moderne Formular zeigt die Übersicht am nativen Sprungziel des Formulars und ordnet Feldfehler den sichtbaren Eingaben zu. Das Formular erhält die abgesendeten Werte zurück. Bei einem nicht mehr verfügbaren Album kann die vorhandene Albumauswahl erscheinen. Fehlt das Formular, erscheint der Hinweis ohne Sprunglink zu einer fehlenden Eingabe. Die Ausgabe schützt geschweifte Klammern vor der Auswertung durch das Vorlagensystem. Ein unklarer Schreibvorgang nutzt dasselbe Fokusziel mit einem Statushinweis ohne Formular für einen erneuten Upload. Nachweise unter `.local/evidence/upload-field-feedback-*`.
+
 Bestätigung des Galerie-Uploads
 
 Die Weiterleitung springt zur fokussierbaren Überschrift. Passende HEAD-Anfragen lassen den Beleg verfügbar. Belege gehören zum angemeldeten Konto und nutzen dessen Sitzungsspeicher. Beim GET verwendet der Beleg den aktuell sichtbaren Pfad des ursprünglichen Ziels. Ein direkt hochgeladenes Medium erhält einen Link, wenn der veröffentlichte Eintrag der einreichenden Person gehört und die Galerie den Zugriff auf die aktuelle Kategorie erlaubt. Die Warteschlange übernimmt die Freigabe. Der Upload-Beleg bestätigt die Einreichung zur Prüfung. Nachweise unter `.local/evidence/upload-receipt-context-*`.

@@ -12,6 +12,11 @@ function fourcmsUploadEscape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function fourcmsGalleryUploadEscapeView(string $value): string
+{
+    return strtr(fourcmsUploadEscape($value), ['{' => '&#123;', '}' => '&#125;']);
+}
+
 function fourcmsUploadText(array $form, string $key): string
 {
     return stripslashes(trim($form[$key] ?? ''));
@@ -60,7 +65,13 @@ function fourcmsGalleryUploadLabels(): array
             'Submitting the image. The result will appear on the next page.',
             'Upload too large', 'Back to upload', 'Choose smaller files and enter the image details again.'],
     };
-    return array_combine($keys, $labels) + ['keywords_label' => $lang['keywords']];
+    return array_combine($keys, $labels) + [
+        'keywords_label' => $lang['keywords'],
+    ] + match ($config['language_dir']) {
+        'deutsch' => ['review_fields' => 'Prüfe deine Eingaben', 'thumb_url_label' => 'Vorschau-URL'],
+        'spanish' => ['review_fields' => 'Revisa los datos introducidos', 'thumb_url_label' => 'URL de la miniatura'],
+        default => ['review_fields' => 'Check your entries', 'thumb_url_label' => 'Thumbnail URL'],
+    };
 }
 
 function fourcmsGalleryUploadTooLarge(int $category): never
@@ -157,16 +168,15 @@ function fourcmsGalleryUploadReceiptContext(array $result): array
     global $lang;
 
     $albums = fourcmsGalleryTrailAlbums((int) $result['category']);
-    $escape = static fn(string $text): string => strtr(fourcmsUploadEscape($text), ['{' => '&#123;', '}' => '&#125;']);
 
     return [
-        'fourcms_gallery_upload_title' => $escape($result['title']),
-        'fourcms_gallery_upload_album_label' => $escape($lang['category']),
-        'fourcms_gallery_upload_album_path' => $escape(implode(' › ', array_column($albums, 0))),
+        'fourcms_gallery_upload_title' => fourcmsGalleryUploadEscapeView($result['title']),
+        'fourcms_gallery_upload_album_label' => fourcmsGalleryUploadEscapeView($lang['category']),
+        'fourcms_gallery_upload_album_path' => fourcmsGalleryUploadEscapeView(implode(' › ', array_column($albums, 0))),
     ];
 }
 
-function fourcmsGalleryUploadOptions(int $selected): string
+function fourcmsGalleryUploadOptions(int $selected, string $attributes = ''): string
 {
     global $cat_cache, $cat_parent_cache, $lang;
     $walk = static function (int $id, array $parents) use (&$walk, $selected, $cat_cache, $cat_parent_cache): string {
@@ -176,7 +186,7 @@ function fourcmsGalleryUploadOptions(int $selected): string
         $parents[$id] = $cat_cache[$id]['cat_name'];
         $options = fourcmsGalleryCanUpload($id)
             ? '<option value="' . $id . '"' . ($id === $selected ? ' selected' : '') . '>'
-            . fourcmsUploadEscape(implode(' / ', $parents)) . '</option>'
+            . fourcmsGalleryUploadEscapeView(implode(' / ', $parents)) . '</option>'
             : '';
         foreach ($cat_parent_cache[$id] ?? [] as $child) {
             $options .= $walk((int)$child, $parents);
@@ -188,8 +198,8 @@ function fourcmsGalleryUploadOptions(int $selected): string
     foreach ($cat_parent_cache[0] ?? [] as $root) {
         $options .= $walk((int)$root, []);
     }
-    return $options === '' ? '' : '<select id="fourcms-upload-category" name="cat_id" required><option value="">'
-        . fourcmsUploadEscape($lang['select_category']) . '</option>' . $options . '</select>';
+    return $options === '' ? '' : '<select id="fourcms-upload-category" name="cat_id" required' . $attributes . '><option value="">'
+        . fourcmsGalleryUploadEscapeView($lang['select_category']) . '</option>' . $options . '</select>';
 }
 
 function fourcmsGalleryUploadFields(array $definitions, bool $includePending = true): array
@@ -217,13 +227,55 @@ function fourcmsGalleryFieldFeedback(string $id, string $message, string $help =
         $errorId = $id . '-error';
         $descriptions = trim($descriptions . ' ' . $errorId);
         $attributes = ' aria-invalid="true"';
-        $feedback = '<small class="fourcms-account-field-error" id="' . fourcmsUploadEscape($errorId) . '">'
-            . fourcmsUploadEscape($message) . '</small>';
+        $feedback = '<small class="fourcms-account-field-error" id="' . fourcmsGalleryUploadEscapeView($errorId) . '">'
+            . fourcmsGalleryUploadEscapeView($message) . '</small>';
     }
     if ($descriptions !== '') {
-        $attributes .= ' aria-describedby="' . fourcmsUploadEscape($descriptions) . '"';
+        $attributes .= ' aria-describedby="' . fourcmsGalleryUploadEscapeView($descriptions) . '"';
     }
     return [$attributes, $feedback];
+}
+
+function fourcmsGalleryUploadFeedback(array $errors, array $definitions, bool $hasForm, string $general): array
+{
+    global $lang;
+    $labels = fourcmsGalleryUploadLabels();
+    $fields = [
+        'cat_id' => ['fourcms-upload-category', $lang['category'], ''],
+        'media_file' => ['fourcms-upload-media-file', $lang['media_file'], ''],
+        'remote_media_file' => ['fourcms-upload-media-url', $labels['url_label'], 'fourcms-upload-media-limits fourcms-upload-source-help'],
+        'thumb_file' => ['fourcms-upload-thumb-file', $lang['thumb_file'], ''],
+        'remote_thumb_file' => ['fourcms-upload-thumb-url', $labels['thumb_url_label'], 'fourcms-upload-thumb-limits'],
+        'image_name' => ['fourcms-upload-name', $lang['image_name'], ''],
+        'image_description' => ['fourcms-upload-description', $lang['description'], ''],
+        'image_keywords' => ['fourcms-upload-keywords', $labels['keywords_label'], 'fourcms-upload-keywords-help'],
+        'captcha' => ['captcha_input', $lang['captcha'], 'fourcms-upload-captcha-help'],
+    ];
+    $vars = [];
+    foreach ($fields as $key => [$id, , $help]) {
+        if ($key === 'media_file' || $key === 'thumb_file') {
+            continue;
+        }
+        [$attributes, $message] = fourcmsGalleryFieldFeedback($id, $errors[$key] ?? '', $help);
+        $vars['fourcms_upload_attributes_' . $key] = $attributes;
+        $vars['fourcms_upload_error_' . $key] = $message;
+    }
+
+    foreach ($definitions as $name => $definition) {
+        $fields[$name] ??= ['fourcms-extra-' . $name, (string) $definition[0], ''];
+    }
+    $items = '';
+    foreach ($errors as $key => $message) {
+        [$id, $label] = $fields[$key] ?? ['', ''];
+        $message = fourcmsGalleryUploadEscapeView($message);
+        $items .= $hasForm && $id !== ''
+            ? '<li><a href="#' . $id . '">' . fourcmsGalleryUploadEscapeView(rtrim($label, ': ')) . '</a> · ' . $message . '</li>'
+            : '<li>' . $message . '</li>';
+    }
+    $vars['fourcms_upload_feedback'] = $items !== '' ? '<ul>' . $items . '</ul>'
+        : ($general !== '' ? '<p>' . fourcmsGalleryUploadEscapeView(html_entity_decode(strip_tags($general), ENT_QUOTES | ENT_HTML5, 'UTF-8')) . '</p>' : '');
+
+    return $vars;
 }
 
 function fourcmsGalleryUploadExtraMarkup(array $definitions, array $submitted, array $errors = []): string
@@ -231,7 +283,7 @@ function fourcmsGalleryUploadExtraMarkup(array $definitions, array $submitted, a
     global $lang;
     $html = '';
     foreach ($definitions as $name => $definition) {
-        $label = fourcmsUploadEscape((string)$definition[0]);
+        $label = fourcmsGalleryUploadEscapeView((string)$definition[0]);
         $value = fourcmsUploadText($submitted, $name);
         $id = 'fourcms-extra-' . $name;
         [$feedbackAttributes, $feedback] = fourcmsGalleryFieldFeedback($id, $errors[$name] ?? '');
@@ -241,13 +293,13 @@ function fourcmsGalleryUploadExtraMarkup(array $definitions, array $submitted, a
             $html .= '<fieldset class="fourcms-account-choice"><legend>' . $label . '</legend>';
             foreach ([1 => 'yes', 0 => 'no'] as $option => $key) {
                 $html .= '<label><input type="radio" name="' . $name . '" value="' . $option . '"'
-                    . ($selected === $option ? ' checked' : '') . $feedbackAttributes . '> ' . fourcmsUploadEscape($lang[$key]) . '</label>';
+                    . ($selected === $option ? ' checked' : '') . $feedbackAttributes . '> ' . fourcmsGalleryUploadEscapeView($lang[$key]) . '</label>';
             }
             $html .= $feedback . '</fieldset>';
         } else {
             $control = $definition[1] === 'textarea'
-                ? '<textarea id="' . $id . '" name="' . $name . '"' . $required . $feedbackAttributes . '>' . fourcmsUploadEscape($value) . '</textarea>'
-                : '<input type="text" id="' . $id . '" name="' . $name . '" value="' . fourcmsUploadEscape($value) . '"' . $required . $feedbackAttributes . '>';
+                ? '<textarea id="' . $id . '" name="' . $name . '"' . $required . $feedbackAttributes . '>' . fourcmsGalleryUploadEscapeView($value) . '</textarea>'
+                : '<input type="text" id="' . $id . '" name="' . $name . '" value="' . fourcmsGalleryUploadEscapeView($value) . '"' . $required . $feedbackAttributes . '>';
             $html .= '<div class="fourcms-account-field"><label for="' . $id . '">' . $label . '</label>'
                 . $control . $feedback . '</div>';
         }
@@ -284,6 +336,14 @@ function fourcmsGalleryUploadRemote(string $value, array $extensions, bool $thum
     return ($thumbnail ? check_remote_thumb($stored) : check_remote_media($stored)) ? $stored : '';
 }
 
+final class FourcmsGalleryUploadFileValidation extends RuntimeException
+{
+    public function __construct(public readonly string $field, string $message)
+    {
+        parent::__construct($message);
+    }
+}
+
 final class FourcmsGalleryUploadFiles
 {
     private array $created = [];
@@ -295,39 +355,40 @@ final class FourcmsGalleryUploadFiles
     public function local(array $file, string $directory, Upload $policy, string $kind, ?string $preferredStem = null): string
     {
         global $lang;
+        $field = $kind === 'media' ? 'media_file' : 'thumb_file';
         if ($file['error'] !== UPLOAD_ERR_OK) {
-            throw new RuntimeException(in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+            throw new FourcmsGalleryUploadFileValidation($field, in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
                 ? $lang['invalid_file_size'] : $lang['file_upload_error']);
         }
         if (!is_uploaded_file($file['tmp_name'])) {
-            throw new RuntimeException($lang['file_upload_error']);
+            throw new FourcmsGalleryUploadFileValidation($field, $lang['file_upload_error']);
         }
         $name = preg_replace('/[^.\w-]/', '', str_replace(' ', '_', $file['name']));
         $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         $stem = trim($preferredStem ?? pathinfo($name, PATHINFO_FILENAME), '.');
         if ($stem === '' || !in_array($extension, $policy->accepted_extensions[$kind], true)) {
-            throw new RuntimeException($lang['invalid_file_type']);
+            throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_file_type']);
         }
 
         $limits = ['jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG, 'gif' => IMAGETYPE_GIF, 'png' => IMAGETYPE_PNG];
         $info = isset($limits[$extension]) ? @getimagesize($file['tmp_name']) : null;
         if (isset($limits[$extension]) && ($info[2] ?? null) !== $limits[$extension]) {
-            throw new RuntimeException($lang['invalid_file_type']);
+            throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_file_type']);
         }
         $mime = $info['mime'] ?? strtolower(explode(';', $file['type'], 2)[0]);
         if (!in_array($mime, (array)($policy->accepted_mime_types[$extension] ?? []), true)) {
-            throw new RuntimeException($lang['invalid_file_type']);
+            throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_file_type']);
         }
 
         $size = filesize($file['tmp_name']);
         if ($size === false || $size === 0 || ($policy->max_size[$kind] > 0 && $size > $policy->max_size[$kind])) {
-            throw new RuntimeException($lang['invalid_file_size']);
+            throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_file_size']);
         }
         if ($info && $policy->max_width[$kind] > 0 && $info[0] > $policy->max_width[$kind]) {
-            throw new RuntimeException($lang['invalid_image_width']);
+            throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_image_width']);
         }
         if ($info && $policy->max_height[$kind] > 0 && $info[1] > $policy->max_height[$kind]) {
-            throw new RuntimeException($lang['invalid_image_height']);
+            throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_image_height']);
         }
         if ($info) {
             $read = match ($info[2]) {
@@ -338,10 +399,10 @@ final class FourcmsGalleryUploadFiles
             if (function_exists($read)) {
                 $memoryLimit = ini_parse_quantity((string)ini_get('memory_limit'));
                 if ($memoryLimit > 0 && $info[0] * $info[1] > intdiv(max(0, $memoryLimit - memory_get_usage(true)), 8)) {
-                    throw new RuntimeException($lang['invalid_file_size']);
+                    throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_file_size']);
                 }
                 if (!@$read($file['tmp_name'])) {
-                    throw new RuntimeException($lang['invalid_file_type']);
+                    throw new FourcmsGalleryUploadFileValidation($field, $lang['invalid_file_type']);
                 }
             }
         }
@@ -486,17 +547,18 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
     $keywords = preg_split('/[,\r\n]/', fourcmsUploadText($form, 'image_keywords'));
     $keywords = implode(',', array_unique(array_filter(array_map('trim', $keywords), static fn(string $word): bool => $word !== '')));
     $errors = [];
+    $labels = fourcmsGalleryUploadLabels();
     if (!fourcmsGalleryCanUpload($category)) {
-        $errors[] = fourcmsGalleryUploadLabels()['category_unavailable'];
+        $errors['cat_id'] = $labels['category_unavailable'];
     }
     if ($title === '') {
-        $errors[] = str_replace('{field_name}', rtrim($lang['image_name'], ':'), $lang['field_required']);
+        $errors['image_name'] = str_replace('{field_name}', rtrim($lang['image_name'], ':'), $lang['field_required']);
     }
     $extra = [];
     foreach ($definitions as $name => $definition) {
         $value = fourcmsUploadText($form, $name);
         if (!empty($definition[2]) && $value === '' && $definition[1] !== 'radio') {
-            $errors[] = str_replace('{field_name}', fourcmsUploadEscape((string)$definition[0]), $lang['field_required']);
+            $errors[$name] = str_replace('{field_name}', (string)$definition[0], $lang['field_required']);
         }
         $extra[$name] = $definition[1] === 'radio' ? (int)($value !== '0') : $value;
     }
@@ -515,29 +577,35 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
     $thumb = $thumbUpload === null ? fourcmsGalleryUploadRemote($thumbUrl, $policy->accepted_extensions['thumb'], true) : '';
     $download = fourcmsUploadEscape(fourcmsGalleryUploadUrl(fourcmsUploadText($form, 'image_download_url')));
     if ($mediaUpload === null && $media === '') {
-        $errors[] = $mediaUrl === '' ? $lang['image_file_required'] : fourcmsGalleryUploadLabels()['invalid_url'];
-    } elseif ($thumbUpload === null && $thumb === '' && $thumbUrl !== '') {
-        $errors[] = fourcmsGalleryUploadLabels()['invalid_url'];
+        $errors[$mediaUrl === '' ? 'media_file' : 'remote_media_file'] =
+            $mediaUrl === '' ? $lang['image_file_required'] : $labels['invalid_url'];
+    }
+    if ($thumbUpload === null && $thumb === '' && $thumbUrl !== '') {
+        $errors['remote_thumb_file'] = $labels['invalid_url'];
     }
     if ($captcha_enable_upload && !captcha_validate(fourcmsUploadText($form, 'captcha'))) {
-        $errors[] = $lang['captcha_required'];
+        $errors['captcha'] = $lang['captcha_required'];
     }
-    if (preg_match_all('/./us', $title) > 255 || strlen($storedDescription) > 65535 || strlen($keywords) > 65535
-        || max(strlen($media), strlen($thumb), strlen($download)) > 255) {
-        $errors[] = fourcmsGalleryUploadLabels()['too_long'];
+    foreach (['image_name' => [preg_match_all('/./us', $title), 255], 'image_description' => [strlen($storedDescription), 65535],
+        'image_keywords' => [strlen($keywords), 65535], 'remote_media_file' => [strlen($media), 255],
+        'remote_thumb_file' => [strlen($thumb), 255], 'image_download_url' => [strlen($download), 255]] as $field => [$length, $limit]) {
+        if ($length > $limit) {
+            $errors[$field] = $labels['too_long'];
+        }
     }
     $fileErrors = array_filter([
-        'media' => fourcmsUploadFileLimitError($mediaUpload),
-        'thumb' => fourcmsUploadFileLimitError($thumbUpload),
+        'media_file' => fourcmsUploadFileLimitError($mediaUpload),
+        'thumb_file' => fourcmsUploadFileLimitError($thumbUpload),
     ]);
-    if ($errors || $fileErrors) {
-        return ['error' => implode('<br>', $errors ?: [$lang['invalid_file_size']]), 'file_errors' => $fileErrors];
+    $errors = array_replace($errors, $fileErrors);
+    if ($errors !== []) {
+        return ['error' => $labels['review_fields'], 'field_errors' => $errors, 'reselect' => isset($errors['cat_id'])];
     }
 
     require_once ROOT_PATH . 'includes/fourcms-category-upload-guard.php';
     $guard = fourcmsUploadCategoryAcquire($category);
     if ($guard === null) {
-        return ['error' => fourcmsGalleryUploadLabels()['category_unavailable'], 'reselect' => true];
+        return ['error' => $labels['category_unavailable'], 'field_errors' => ['cat_id' => $labels['category_unavailable']], 'reselect' => true];
     }
 
     [$lock, $direct] = $guard;
@@ -586,6 +654,8 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
         if ($direct) {
             fourcmsGalleryUploadIndex($imageId, ['image_description' => $description] + $columns);
         }
+    } catch (FourcmsGalleryUploadFileValidation $error) {
+        return ['error' => $labels['review_fields'], 'field_errors' => [$error->field => $error->getMessage()]];
     } catch (RuntimeException $error) {
         return ['error' => $error instanceof mysqli_sql_exception ? $lang['general_error'] : $error->getMessage()];
     } finally {

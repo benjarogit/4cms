@@ -1068,12 +1068,23 @@ def check_public_upload(request, query, site, password, read_only):
                   "image_keywords": "blue hour,light", "remote_media_file": "https://fixture.invalid/queued.png", "remote_thumb_file": ""}
         require(request(send_route, fields, jar=jar)[0] == 403, "The upload writer accepted a missing CSRF token.")
         fields["__csrf"] = csrf
-        status, draft, _ = request(send_route, fields | {"remote_media_file": "https://fixture.invalid/not-an-image.zzz"}, jar=jar)
-        require(status == 200 and "Check the media or thumbnail address" in draft and "Fixture text &amp; detail" in draft
-                and 'value="1832" selected' in draft, "A rejected upload lost its text and category.")
+        status, draft, _ = request(send_route, fields | {
+            "remote_media_file": "https://fixture.invalid/not-an-image.zzz",
+            "remote_thumb_file": "https://fixture.invalid/not-a-thumbnail.zzz",
+            "image_name": "", "image_description": "{header} & detail {footer}",
+        }, jar=jar)
+        require(status == 200 and "Check the media or thumbnail address" in draft
+                and "&#123;header&#125; &amp; detail &#123;footer&#125;" in draft
+                and 'value="1832" selected' in draft and 'id="fourcms-upload-feedback" tabindex="-1"' in draft,
+                "A rejected upload lost its text, category or focus target.")
+        for field in ("media-url", "thumb-url", "name"):
+            field_id = "fourcms-upload-" + field
+            require(f'href="#{field_id}"' in draft and f'id="{field_id}-error"' in draft
+                    and re.search(rf'id="{field_id}"[^>]+aria-invalid="true"[^>]+aria-describedby="[^"]*{field_id}-error', draft),
+                    f"The upload validation did not associate its summary and inline error with {field_id}.")
         status, limited, _ = request(send_route, fields, jar=jar, uploads={"thumb_file": OVERSIZED_FILE})
         require(status == 200 and re.search(r'name="thumb_file"[^>]*fourcms-upload-thumb-error[^>]*aria-invalid="true"', limited)
-                and f'id="fourcms-upload-thumb-error">{FILE_LIMIT_MESSAGE}' in limited
+                and f'id="fourcms-upload-thumb-error">{FILE_LIMIT_MESSAGE}' in limited and 'href="#fourcms-upload-thumb-file"' in limited
                 and 'id="fourcms-upload-media-error"' not in limited and "Fixture text &amp; detail" in limited
                 and query("SELECT COUNT(*) FROM fixture_images_temp WHERE cat_id=1832;") == "0",
                 "The gallery did not report the thumbnail's PHP limit or retain its form without creating a queue record.")
@@ -1145,6 +1156,7 @@ def check_public_upload(request, query, site, password, read_only):
                            "image_keywords": "directtestingterm,Direct testing phrase"}
         status, rejected, _ = write_upload(direct, media_upload | invalid_thumb)
         require(status == 200 and "Choose local files again" in rejected
+                and 'href="#fourcms-upload-thumb-file"' in rejected and 'id="fourcms-upload-thumb-error"' in rejected
                 and pending.read_bytes() == b"existing queued media" and not list(media_root.iterdir()),
                 "An invalid thumbnail did not preserve the unrelated queued file or remove the direct file.")
         query("CREATE TRIGGER reject_public_upload BEFORE INSERT ON fixture_images FOR EACH ROW "

@@ -1,3 +1,10 @@
+{if fourcms_upload_feedback}
+<section class="fourcms-gallery-message fourcms-upload-feedback" id="fourcms-upload-feedback" tabindex="-1"
+  aria-labelledby="fourcms-upload-feedback-title">
+  <h2 id="fourcms-upload-feedback-title">{fourcms_upload_feedback_title}</h2>
+  {fourcms_upload_feedback}
+</section>
+{endif fourcms_upload_feedback}
 {if fourcms_gallery_upload_has_categories}
 <form class="fourcms-account-form fourcms-gallery-upload" method="post" action="{fourcms_gallery_upload_action}" enctype="multipart/form-data">
   <input type="hidden" name="action" value="uploadimage">
@@ -12,6 +19,7 @@
   <div class="fourcms-account-field fourcms-upload-category-field">
     <label for="fourcms-upload-category">{lang_category}</label>
     {fourcms_gallery_upload_category_select}
+    {fourcms_upload_error_cat_id}
   </div>
   {endifnot fourcms_gallery_upload_fixed_category}
 
@@ -40,8 +48,9 @@
       </div>
       <label class="fourcms-account-field">
         <span>{fourcms_gallery_upload_url_label}</span>
-        <input type="text" name="remote_media_file" value="{remote_media_file}" inputmode="url" autocomplete="off" spellcheck="false"
-          aria-describedby="fourcms-upload-media-limits{if fourcms_gallery_upload_source_help} fourcms-upload-source-help{endif fourcms_gallery_upload_source_help}">
+        <input type="text" id="fourcms-upload-media-url" name="remote_media_file" value="{remote_media_file}" inputmode="url"
+          autocomplete="off" spellcheck="false"{fourcms_upload_attributes_remote_media_file}>
+        {fourcms_upload_error_remote_media_file}
       </label>
     </div>
   </fieldset>
@@ -63,9 +72,10 @@
         {endif fourcms_gallery_upload_thumb_error}
       </div>
       <label class="fourcms-account-field">
-        <span>{fourcms_gallery_upload_url_label}</span>
-        <input type="text" name="remote_thumb_file" value="{remote_thumb_file}" inputmode="url" autocomplete="off" spellcheck="false"
-          aria-describedby="fourcms-upload-thumb-limits">
+        <span>{fourcms_gallery_upload_thumb_url_label}</span>
+        <input type="text" id="fourcms-upload-thumb-url" name="remote_thumb_file" value="{remote_thumb_file}" inputmode="url"
+          autocomplete="off" spellcheck="false"{fourcms_upload_attributes_remote_thumb_file}>
+        {fourcms_upload_error_remote_thumb_file}
       </label>
     </div>
   </fieldset>
@@ -74,17 +84,20 @@
     {if fourcms_gallery_upload_metadata_label}<h2>{fourcms_gallery_upload_metadata_label}</h2>{endif fourcms_gallery_upload_metadata_label}
     <label class="fourcms-account-field">
       <span>{lang_image_name}</span>
-      <input type="text" name="image_name" value="{image_name}" maxlength="255" required>
+      <input type="text" id="fourcms-upload-name" name="image_name" value="{image_name}" maxlength="255" required{fourcms_upload_attributes_image_name}>
+      {fourcms_upload_error_image_name}
     </label>
     <label class="fourcms-account-field">
       <span>{lang_description}</span>
-      <textarea name="image_description" rows="5">{image_description}</textarea>
+      <textarea id="fourcms-upload-description" name="image_description" rows="5"{fourcms_upload_attributes_image_description}>{image_description}</textarea>
+      {fourcms_upload_error_image_description}
     </label>
     <div class="fourcms-account-field">
       <label for="fourcms-upload-keywords">{if fourcms_gallery_upload_keywords_label}{fourcms_gallery_upload_keywords_label}{endif fourcms_gallery_upload_keywords_label}{ifnot fourcms_gallery_upload_keywords_label}{lang_keywords}{endifnot fourcms_gallery_upload_keywords_label}</label>
-      <textarea id="fourcms-upload-keywords" name="image_keywords" rows="3" aria-describedby="fourcms-upload-keywords-help"
+      <textarea id="fourcms-upload-keywords" name="image_keywords" rows="3"{fourcms_upload_attributes_image_keywords}
                 data-fourcms-keywords="fourcms-upload-keywords-help">{image_keywords}</textarea>
       <small class="fourcms-account-help" id="fourcms-upload-keywords-help">{fourcms_gallery_upload_keywords_hint}</small>
+      {fourcms_upload_error_image_keywords}
     </div>
 
     {if fourcms_gallery_upload_extra_fields}
@@ -100,8 +113,9 @@
     </div>
     <label class="fourcms-account-field" for="captcha_input">
       <span>{lang_captcha}</span>
-      <input id="captcha_input" type="text" name="captcha" aria-describedby="fourcms-upload-captcha-help"
+      <input id="captcha_input" type="text" name="captcha"{fourcms_upload_attributes_captcha}
         autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      {fourcms_upload_error_captcha}
     </label>
     <p class="fourcms-account-help" id="fourcms-upload-captcha-help">{fourcms_gallery_detail_captcha_help}</p>
   </div>
@@ -118,5 +132,7 @@
 <script defer src="./templates/fourcms-upload-status.js"></script>
 {endif fourcms_gallery_upload_has_categories}
 {ifnot fourcms_gallery_upload_has_categories}
+{ifnot fourcms_upload_result_uncertain}
 <p class="fourcms-gallery-message">{fourcms_gallery_upload_no_categories}</p>
+{endifnot fourcms_upload_result_uncertain}
 {endifnot fourcms_gallery_upload_has_categories}

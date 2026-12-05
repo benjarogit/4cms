@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Direkt zu den Feldern springen, die beim Upload korrigiert werden müssen
+
+Abgelehnte Galerie-Uploads öffnen eine fokussierbare Fehlerübersicht. Ihre Links führen zu den betroffenen Eingaben, etwa der Medien- und Vorschau-URL, dem Titel und den Dateifeldern. Bei einem unklaren Speicherergebnis erscheint eine fokussierbare Meldung ohne Formular für einen erneuten Upload. Die Meldungen am Feld sind der jeweiligen Eingabe zugeordnet. Entwurfstexte und Albumauswahl bleiben im Formular. Upload-Route, Hilfsdatei, Formularvorlage, Kopfvorlage und Galeriestylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Upload-Bestätigung mit Zielalbum und aktuellem Galerielink
 
 Nach einem Upload führt die Weiterleitung zur Bestätigungsüberschrift. Der Beleg nennt das Zielalbum, wenn sein Pfad für die einreichende Person sichtbar ist. Bei einer direkten Veröffentlichung erscheint der Galerielink nur, solange der Eintrag aktiv und für dieses Konto sichtbar ist. HEAD kann die Verfügbarkeit des privaten Belegs prüfen, ohne ihn zu verbrauchen. Der erste GET-Aufruf aus der Sitzung des einreichenden Kontos öffnet ihn einmalig. Bereits ausgegebene Beleglinks im alten Format führen nach dem Update zum Uploadformular. Upload-Route, Hilfsdatei, Beleg, Kopfvorlage und Galeriestylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

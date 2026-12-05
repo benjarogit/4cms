@@ -31,6 +31,32 @@
     gap: .875rem;
 }
 
+.fourcms-upload-feedback,
+.fourcms-gallery-upload :is(input, select, textarea) {
+    scroll-margin-block-start: 5rem;
+}
+
+.fourcms-upload-feedback {
+    margin-block-end: 1rem;
+    border-inline-start: .25rem solid var(--gallery-alert);
+}
+
+.fourcms-upload-feedback h2 {
+    margin: 0 0 .375rem;
+    font-size: 1.125rem;
+}
+
+.fourcms-upload-feedback ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+}
+
+.fourcms-upload-feedback:target {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: .25rem;
+}
+
 .fourcms-upload-receipt :is(h2, p) {
     margin: 0;
 }

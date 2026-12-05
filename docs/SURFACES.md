@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Gallery upload validation.** The previously inspected AnkerGames report form keeps the selected item visible while asking for its reason and description. PortWatch places reporting at the relevant build. 4cms keeps the draft with the error and places links to the correct inputs at the start of the upload form. The reference comparison covered entry and input states. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Gallery upload confirmation.** The inspected AnkerGames report form keeps the selected item’s name in the dialog. PortWatch Race places its report action by the associated build. In 4cms, the confirmation keeps the sent title and visible destination together and points to the currently available detail after a direct publication. The existing ACP queue takes over pending submissions. The comparison covered the public entry and input states. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Adjacent media previews.** The AnkerGames Subnautica page links to specific items in “More from Subnautica Series”. PortWatch Race places each build’s link at the corresponding entry in its ordered list. In 4cms, previous and next links represent the current media order and show the actual destination title with a thumbnail or type symbol. The reference comparison covered contextual item links. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Go directly to the upload fields that need correction
+
+Rejected gallery uploads open a focusable error summary. Its links lead to the affected entries, including the media and thumbnail URLs, title and files. An unconfirmed write shows a focused status without a retry form. Inline errors are associated with their inputs. Existing draft text and album selection remain in the form. Update the upload route, helper, form template, header and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep the upload confirmation with its album and current gallery link
 
 The upload redirects to the confirmation heading. It names the destination album when its path is visible to the contributor. A directly published upload has a gallery link only while its record is active and visible to that contributor. HEAD can check that the private receipt exists without consuming it. The first GET from the submitting account’s session still opens it once. Confirmation links already issued in the previous format lead back to the upload form after this update. Update the upload route, helper, receipt, header and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery upload field errors
+
+The upload service returns field errors by input name. The modern form places the summary at its native action fragment and associates field errors with their visible controls. The same form receives the submitted values. An unavailable album can lead to the existing category picker. An unavailable form shows the message without a link to a missing control. View escaping preserves literal braces before the legacy template pass. An uncertain write uses the same focus target with a status message and no retry form. Evidence under `.local/evidence/upload-field-feedback-*`.
+
 Public upload confirmation
 
 The redirect jumps to the focusable heading. Matching HEAD requests return without consuming the receipt. Receipts belong to the authenticated account and use the same session storage as the account. On GET the receipt uses the current visible path of the original destination. A direct upload is a candidate for a link only when the currently published record belongs to the contributing account and the gallery ACL allows the current category. The review queue still handles the pending entry and the upload receipt records that it was submitted for review. Evidence under `.local/evidence/upload-receipt-context-*`.
