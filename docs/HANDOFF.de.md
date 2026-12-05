@@ -6,6 +6,8 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 
 Bestätigung nach einem Kategorieumzug
 
+Dieselbe Bestätigung an der Zeile gilt beim Umsortieren. Nach der Anzeige entfernt der Browser den einmaligen Belegparameter. Verwendete Links leiten ohne Meldung weiter und behalten den gültigen Zeilenanker oder öffnen den Inhaltsanker. Beide Abläufe wurden live in der vorhandenen Demo geprüft. Quellrevision und kompakte Nachweise stehen unter `.local/evidence/category-order-feedback-*`. Vor der Übernahme in weitere Bereiche die Darstellung mit dem Eigentümer durchgehen. [Live-Vergleich](SURFACES.de.md) · [Prüfung](PROJECT-STATUS.de.md)
+
 Nach erfolgreichem Wechsel der Oberkategorie öffnet sich der gespeicherte Zielpfad und der einmalige Beleg steht unter der verschobenen Zeile. Bei korrigierbaren Konflikten zeigt das ACP den aktuellen Baum und öffnet die Auswahl erneut. Wenn Ziel oder Position fehlen, beginnt der Entwurf am gespeicherten Ort. Die bestehende Demo steht auf „Architektur › Bögen und Treppen › Passstraßen“. Vor der nächsten Änderung an der Kategorieverwaltung den kompakten Beleg mit dem Eigentümer durchgehen. [Prüfung](PROJECT-STATUS.de.md)
 
 ACP-Editoren für genaue Zeitpunkte

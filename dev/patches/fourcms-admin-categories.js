@@ -416,10 +416,19 @@ function enableCategoryFilter(container) {
     window.addEventListener("pageshow", () => setTimeout(update, 0));
     filter.hidden = false;
     update();
-    const moved = container.querySelector("[data-category-moved]");
-    if (moved && location.hash === "#" + moved.id) {
-        moved.focus({ preventScroll: true });
-        moved.scrollIntoView({ block: "start", inline: "nearest" });
+    const placementResult = container.querySelector("[data-category-placement-result]");
+    if (placementResult && location.hash === "#" + placementResult.id) {
+        placementResult.focus({ preventScroll: true });
+        placementResult.scrollIntoView({ block: "start", inline: "nearest" });
+        const url = new URL(location.href);
+        if (url.searchParams.has("receipt")) {
+            url.searchParams.delete("receipt");
+            try {
+                history.replaceState(history.state, "", url);
+            } catch {
+                // The server also redirects a used receipt to the clean tree URL.
+            }
+        }
     }
 }
 

@@ -20,7 +20,6 @@ function fourcmsCategoryCopy(): array
 {
     return match (fourcmsAdminLabels()[0]) {
         'de' => [
-            'receipt_unavailable' => 'Dieser Beleg wurde bereits geöffnet oder ist nicht mehr verfügbar.',
             'invalid' => 'Prüfe die markierten Angaben.',
             'position' => 'Wähle eine Position innerhalb der gewählten Oberkategorie.',
             'permission' => 'Wähle eine gültige Berechtigung.',
@@ -43,7 +42,6 @@ function fourcmsCategoryCopy(): array
             'untracked' => 'Die Medienordner enthalten nicht zugeordnete Dateien oder lassen sich nicht sicher prüfen.',
         ],
         'es' => [
-            'receipt_unavailable' => 'Este comprobante ya se abrió o no está disponible.',
             'invalid' => 'Revisa los campos marcados.', 'position' => 'Elige una posición dentro de la categoría superior.',
             'permission' => 'Elige un permiso válido.', 'hits' => 'Introduce un número no negativo.',
             'missing' => 'Esta categoría ya no está disponible.', 'method' => 'Envía este cambio desde el formulario.',
@@ -63,7 +61,6 @@ function fourcmsCategoryCopy(): array
             'untracked' => 'Las carpetas contienen archivos sin asociar o no se pueden verificar de forma segura.',
         ],
         default => [
-            'receipt_unavailable' => 'This confirmation has already been opened or is no longer available.',
             'invalid' => 'Review the marked fields.', 'position' => 'Choose a position within the selected parent category.',
             'permission' => 'Choose a valid permission.', 'hits' => 'Enter a valid non-negative count.',
             'missing' => 'This category is no longer available.', 'method' => 'Submit this change from the form.',
@@ -104,8 +101,8 @@ function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $
         'title' => $title,
         'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=5fd0e2c0d7c6">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=947c0ce6cb79"></script>', $page);
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=6b3fc5bbb53a">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=ebb0815fbe44"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void
@@ -638,7 +635,8 @@ function fourcmsCategoryRedirect(string $code, ?int $record = null): never
     $site_sess->set_session_var('fourcms_category_receipts', array_slice($receipts, -12, null, true));
     header('Cache-Control: no-store');
     $route = fourcmsCategoryOutlineRoute() . '&receipt=' . $key;
-    redirect($code === 'moved' ? $route . '&opencat=' . $record . '#category-' . $record : $route . '#category-result');
+    redirect(in_array($code, ['ordered', 'moved'], true)
+        ? $route . '&opencat=' . $record . '#category-' . $record : $route . '#category-result');
 }
 
 function fourcmsCategoryReceipt(mixed $key, string $method): ?array
@@ -652,7 +650,7 @@ function fourcmsCategoryReceipt(mixed $key, string $method): ?array
     $receipts = (array) $site_sess->get_session_var('fourcms_category_receipts');
     $receipt = $receipts[$key] ?? null;
     if ($receipt === null) {
-        return ['style' => 'info', 'message' => fourcmsCategoryCopy()['receipt_unavailable']];
+        return null;
     }
     if ($method === 'GET') {
         unset($receipts[$key]);
@@ -792,6 +790,16 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
     if ($action !== '' && $action !== 'modifycats') {
         fourcmsCategoryFail('missing', 404);
     }
-    $receipt = $action === 'modifycats' ? fourcmsCategoryReceipt($_GET['receipt'] ?? null, $_SERVER['REQUEST_METHOD'] ?? '') : null;
+    $receipt = null;
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    if ($action === 'modifycats' && array_key_exists('receipt', $_GET) && in_array($method, ['GET', 'HEAD'], true)) {
+        $receipt = fourcmsCategoryReceipt($_GET['receipt'], $method);
+        if ($receipt === null) {
+            $target = fourcmsCategoryId($_GET['opencat'] ?? null);
+            header('Cache-Control: no-store');
+            redirect($target !== null && isset($rows[$target])
+                ? fourcmsCategoryOutlineRoute($target) : fourcmsCategoryOutlineRoute() . '#acp-content');
+        }
+    }
     fourcmsCategoryList($rows, $children, $receipt, $awaiting);
 }

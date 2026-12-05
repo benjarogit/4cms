@@ -240,19 +240,23 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     }
     $record = $flash['record'] ?? null;
     $recordPath = $record !== null ? fourcmsCategoryPath($rows, $record) : null;
-    $inlineReceipt = $recordPath !== null && ($flash['code'] ?? null) === 'moved' ? [
-        'record' => $record,
-        'message' => $flash['message'],
-        'path' => implode(' › ', array_map(static fn (int $id): string => $rows[$id]['cat_name'], array_reverse($recordPath))),
-    ] : null;
+    $receiptPath = $recordPath === null ? null
+        : implode(' › ', array_map(static fn (int $id): string => $rows[$id]['cat_name'], array_reverse($recordPath)));
+    $resultCode = $flash['code'] ?? null;
     $receiptPosition = null;
-    if ($recordPath !== null && in_array($flash['code'] ?? null, ['ordered', 'moved'], true)) {
+    if ($receiptPath !== null && $resultCode === 'ordered') {
         $siblings = $children[(int) $rows[$record]['cat_parent_id']] ?? [];
         $index = array_search($record, $siblings, true);
         if ($index !== false) {
             $receiptPosition = sprintf($labels['current_position_summary'], $index + 1, count($siblings));
         }
     }
+    $inlineReceipt = $receiptPath !== null && in_array($resultCode, ['ordered', 'moved'], true) ? [
+        'record' => $record,
+        'message' => $flash['message'],
+        'path' => $receiptPath,
+        'position' => $receiptPosition,
+    ] : null;
     $access = array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']);
     $closeId = fourcmsCategoryId($_GET['closecat'] ?? null);
     $openId = $inlineReceipt['record'] ?? $moveError['record'] ?? fourcmsCategoryId($_GET['opencat'] ?? null);
@@ -280,10 +284,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                 <p class="mb-0" id="category-result" tabindex="-1" role="<?= $style === 'danger' ? 'alert' : 'status' ?>">
                     <strong><?= $escape($flash['message']) ?></strong>
                     <?php if ($recordPath !== null): ?>
-                        <span class="d-block"><?= $escape($labels['current_path']) ?> · <?= $escape(implode(' › ', array_map(static fn (int $id): string => $rows[$id]['cat_name'], array_reverse($recordPath)))) ?></span>
-                        <?php if ($receiptPosition !== null): ?>
-                            <span class="d-block" data-category-result-position><?= $escape($receiptPosition) ?></span>
-                        <?php endif; ?>
+                        <span class="d-block"><?= $escape($labels['current_path']) ?> · <?= $escape($receiptPath) ?></span>
                         <span class="d-block"><?= $escape($lang['auth_viewcat']) ?> · <?= $escape($access[$rows[$record]['view_level']] ?? $labels['view_unknown']) ?></span>
                     <?php elseif ($record !== null): ?>
                         <span class="d-block"><?= $escape(fourcmsCategoryCopy()['missing']) ?></span>
@@ -572,7 +573,7 @@ function fourcmsCategoryRenderTree(
         ]));
         ?>
         <li data-category-id="<?= $id ?>" data-category-states="<?= implode(' ', $states) ?>" id="category-<?= $id ?>" tabindex="-1"<?php if ($showReceipt): ?>
-            data-category-moved aria-labelledby="category-name-<?= $id ?>" aria-describedby="category-result"<?php endif; ?><?php if ($linked): ?>
+            data-category-placement-result aria-labelledby="category-name-<?= $id ?>" aria-describedby="category-result"<?php endif; ?><?php if ($linked): ?>
             data-view-rule="<?= (int) $row['auth_viewcat'] ?>" data-view-level="<?= $visibility ?>"
             data-target-revision="<?= fourcmsCategoryTargetRevision($rows, $children, $id) ?>"<?php endif; ?>>
             <div class="fourcms-category-row">
@@ -640,6 +641,9 @@ function fourcmsCategoryRenderTree(
                     <p class="mb-0" id="category-result" role="status" aria-atomic="true">
                         <strong><?= $escape($inlineReceipt['message']) ?></strong>
                         <span><?= $escape($inlineReceipt['path']) ?></span>
+                        <?php if ($inlineReceipt['position'] !== null): ?>
+                            <span data-category-result-position> · <?= $escape($inlineReceipt['position']) ?></span>
+                        <?php endif; ?>
                     </p>
                     <a href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
                 </div>

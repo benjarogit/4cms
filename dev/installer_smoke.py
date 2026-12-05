@@ -8161,10 +8161,13 @@ def check_categories(request, query, site, web, database, read_only):
             target = urlsplit(location)
             query_params = parse_qs(target.query)
             key = query_params.pop("receipt", [""])[0]
+            row = query_params.pop("opencat", None)
+            fragment = f"category-{fields['cat_id']}" if row is not None else "category-result"
             require(target.path == route and query_params == {"action": ["modifycats"]}
-                    and re.fullmatch(r"[a-f0-9]{32}", key) and target.fragment == "category-result",
+                    and (row is None or action == "ordercat" and row == [fields["cat_id"]])
+                    and re.fullmatch(r"[a-f0-9]{32}", key) and target.fragment == fragment,
                     f"Category action {action} did not return to its own confirmation.")
-            return target.path + "?" + target.query
+            return target.path + "?" + target.query + "#" + target.fragment
         return body
 
     default_permissions = dict(zip(
@@ -8230,10 +8233,20 @@ def check_categories(request, query, site, web, database, read_only):
             and f'../categories.php?cat_id={alpha}' in receipt[1]
             and f'images.php?action=addimages&amp;cat_id={alpha}#image-create-batch' in receipt[1],
             "The creation receipt lost the saved name, tree, gallery or upload link.")
-    replay = request(alpha_receipt)[1]
-    require('This confirmation has already been opened or is no longer available.' in replay
-            and 'Category created.' not in replay and 'id="category-result" tabindex="-1"' in replay,
-            "Reopening an already viewed receipt repeated the write confirmation.")
+    def check_receipt_replay(receipt_url, row=None):
+        status, _, location = request(receipt_url, header="location")
+        target = urlsplit(location)
+        parameters = parse_qs(target.query)
+        expected_outline = {"opencat": [str(row)]} if row is not None else {}
+        require(status == 302 and "receipt" not in parameters and parameters.get("action") == ["modifycats"]
+                and {key: value for key, value in parameters.items() if key != "action"} == expected_outline
+                and target.fragment == (f"category-{row}" if row is not None else "acp-content"),
+                "A used category receipt did not return to the clean tree URL.")
+        clean_status, page, _ = request(target.path + "?" + target.query)
+        require(clean_status == 200 and 'id="category-result"' not in page,
+                "Reopening an already viewed receipt displayed a notice.")
+
+    check_receipt_replay(alpha_receipt)
     require((site / "data/media" / str(alpha)).is_dir() and (site / "data/thumbnails" / str(alpha)).is_dir(),
             "Category creation did not provision both media directories.")
     status, gallery, _ = request(f"/categories.php?cat_id={alpha}")
@@ -8298,9 +8311,11 @@ def check_categories(request, query, site, web, database, read_only):
     move = {"cat_id": str(alpha), "move": "position", "order_revision": revision(), "position": str(len(before))}
     order_receipt = post("ordercat", move)
     _, receipt_page, _ = request(order_receipt)
-    require(f'#category-{alpha}"' in receipt_page
-            and f'data-category-result-position>Current position {len(before)} of {len(before)}</span>' in receipt_page,
+    require(urlsplit(order_receipt).fragment == f'category-{alpha}'
+            and 'class="fourcms-category-inline-receipt"' in receipt_page
+            and f'data-category-result-position> · Current position {len(before)} of {len(before)}</span>' in receipt_page,
             "The order confirmation lost the moved category or its current sibling position.")
+    check_receipt_replay(order_receipt, alpha)
     post("ordercat", move | {"position": "1"}, expected=409)
     move["order_revision"] = revision()
     post("ordercat", move | {"position": str(len(before) + 1)}, expected=422)
@@ -8358,9 +8373,10 @@ def check_categories(request, query, site, web, database, read_only):
     require(guest_status == 302 and urlsplit(guest_redirect).path.endswith("/index.php"),
             "The saved move exposed a category to guests beneath a restricted ancestor.")
     saved = request(moved_receipt)[1]
-    require("Category moved." in saved and "Group access" in saved
-            and "Category child › Category beta" in saved and f'#category-{beta}"' in saved,
+    require("Category moved." in saved and 'class="fourcms-category-inline-receipt"' in saved
+            and "Category child › Category beta" in saved and urlsplit(moved_receipt).fragment == f'category-{beta}',
             "The saved move receipt lost the new path or its category anchor.")
+    check_receipt_replay(moved_receipt, beta)
     root_revision = re.search(r'data-root-revision="([a-f0-9]{64})"', saved)
     require(root_revision, "Missing top-level placement revision.")
     source_revision = hashlib.sha256(f"{child}/{beta}".encode()).hexdigest()

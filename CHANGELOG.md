@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Show category ordering and moving feedback at the row
+
+Both saves focus the affected row and show one compact confirmation with the saved path and a gallery link. Reordering also shows the current position. The one-time receipt is removed from the address after display. Reloading or opening a used link returns to the tree without an extra notice and keeps the row anchor when available. The live demo verified both saves and reloads. This update replaces the category assets and needs no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Return directly to a moved category
 
 After a category moves to a different parent, the ACP opens the destination branch and focuses the moved row. The compact confirmation below it shows the saved path and a gallery link. A recoverable conflict reopens the move dialog with current hierarchy and permissions. If the proposed destination or position is unavailable, the dialog starts at the saved position and asks for a new selection. The demo confirmed the focused row and the matching gallery path for Passstraßen. Category rendering and retry fixtures ran separately on PHP 8.4.28, 8.5.13 and 8.6.0. Updating replaces the category assets and needs no database migration. [Project status](docs/PROJECT-STATUS.md)

@@ -6,6 +6,8 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 Category move confirmation
 
+The same row confirmation covers reordering. The browser removes the one-time receipt parameter after rendering. Used links redirect without a notice and keep a valid row anchor or fall back to the content anchor. Both flows were exercised live on the existing demo. The source revision and compact evidence are recorded under `.local/evidence/category-order-feedback-*`. Review the row treatment with the owner before applying it elsewhere. [Live comparison](SURFACES.md) · [Verification](PROJECT-STATUS.md)
+
 A successful change of parent opens the saved destination and puts the one-time receipt under the relocated row. A recoverable move conflict renders the current tree and reopens the selection. A draft with a missing target or position starts at the saved location. The existing demo keeps Passstraßen under Architektur › Bögen und Treppen. Review the compact receipt with the owner before the next category change. [Verification](PROJECT-STATUS.md)
 
 ACP timestamp editors

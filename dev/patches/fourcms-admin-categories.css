@@ -482,12 +482,12 @@
     box-shadow: inset 0 0 0 2px var(--fourcms-nav-indicator);
 }
 
-.fourcms-categories li[data-category-moved]:target > .fourcms-category-row {
+.fourcms-categories li[data-category-placement-result]:target > .fourcms-category-row {
     background: transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .fourcms-categories li[data-category-moved] > .fourcms-category-row {
+    .fourcms-categories li[data-category-placement-result] > .fourcms-category-row {
         animation: fourcms-category-moved 1.8s ease-out;
     }
 }

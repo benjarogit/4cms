@@ -485,6 +485,12 @@ if __name__ == "__main__":
     """
     exercise("move receipt at destination", moved, moved_check)
     exercise("native move receipt at destination", moved, moved_check, enhance=False)
+    reordered = moved.replace("'code'=>'moved'", "'code'=>'ordered'").replace("Verschoben", "Reihenfolge gespeichert")
+    exercise("order receipt at destination", reordered, moved_check.replace(
+        "&& !document.querySelector('.fourcms-category-receipt')",
+        "&& receipt.querySelector('[data-category-result-position]')?.textContent.includes('1 von 1')"
+        " && !document.querySelector('.fourcms-category-receipt')",
+    ))
     retry = LIST.replace(
         "fourcmsCategoryList($rows, $children, null, 4);",
         "fourcmsCategoryList($rows, $children, null, 4, ['record'=>3,'parent'=>10,'position'=>2,'message'=>'Bitte erneut prüfen']);",

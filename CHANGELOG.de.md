@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Umsortieren und Verschieben an der Kategoriezeile bestätigen
+
+Nach beiden Speichervorgängen erhält die betroffene Zeile den Fokus. Darunter stehen eine kompakte Bestätigung, der gespeicherte Pfad und ein Galerielink. Beim Umsortieren erscheint zusätzlich die aktuelle Position. Nach der Anzeige verschwindet die Beleg-ID aus der Adresse. Neuladen und bereits verwendete Beleg-Links führen ohne zusätzliche Meldung zum Baum und behalten den Zeilenanker, sofern die Kategorie noch vorhanden ist. Die Live-Demo hat beide Speichervorgänge und das Neuladen bestätigt. Die Aktualisierung ersetzt die Kategoriedateien und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Direkt zur verschobenen Kategorie springen
 
 Nach einem Wechsel der Oberkategorie öffnet das ACP den Zielzweig und setzt den Fokus auf die verschobene Zeile. Die kompakte Bestätigung darunter zeigt den gespeicherten Pfad und einen Galerielink. Bei einem korrigierbaren Konflikt öffnet sich der Verschiebedialog mit dem aktuellen Baum und den geltenden Berechtigungen erneut. Ist das vorgeschlagene Ziel oder die Position nicht mehr verfügbar, beginnt er an der gespeicherten Position und fordert eine neue Auswahl. Die Demo bestätigte den Fokus auf „Passstraßen“ und den passenden Galeriepfad. Die Tests für die Kategorieansicht und erneute Auswahl liefen getrennt auf PHP 8.4.28, 8.5.13 und 8.6.0. Die Aktualisierung ersetzt die Kategoriedateien und benötigt keine Datenbankmigration. [Projektstatus](docs/PROJECT-STATUS.de.md)
