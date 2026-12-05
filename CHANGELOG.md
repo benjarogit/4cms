@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep the category tree open where you were working
+
+Expand all and Collapse all now update the ACP category tree in place. The tab remembers which branches you open, including after a visit to the editor. Returning to a particular category also opens its ancestors. Filtering can temporarily reveal additional branches and clearing it restores the prior outline. The existing links still work without scripts. Update the category view, controller asset reference and script together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Group the direct and ZIP downloads on media pages
 
 The direct download remains the primary button. When a ZIP download is also available, its link sits in a small disclosure beside the button. The disclosure works without scripts. With scripts it also closes on Escape or when focus moves away. The Lightbox action remains visible and uses a secondary treatment while the direct download is available. Update the detail and header templates, gallery labels, stylesheet and script together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

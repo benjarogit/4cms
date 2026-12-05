@@ -7340,7 +7340,15 @@ def check_categories(request, query, site, web, database, read_only):
             "An inherited category restriction was not shown in the tree.")
     query(f"UPDATE fixture_categories SET auth_viewcat=3 WHERE cat_id={child};")
     require(status == 200 and re.search(r'<details class="fourcms-category-branch"\s*>', folded)
-            and "Category child" in folded, "Collapse all broke the category tree.")
+            and "Category child" in folded
+            and re.search(r'href="[^"]*openall=1" data-category-expand="open"', folded)
+            and re.search(r'href="[^"]*closeall=1" data-category-expand="close"', folded)
+            and "data-category-outline-override" in folded,
+            "Collapse all broke the category tree or its native expansion links.")
+    _, direct_outline, _ = request(route + f"?action=modifycats&opencat={alpha}&opencat={child}&closecat=invalid")
+    require(f'data-category-outline-target="{child}"' in direct_outline
+            and "data-category-outline-override" not in direct_outline,
+            "The enhanced tree did not receive the same validated category as the native outline.")
     require('class="fourcms-category-filter" hidden' in folded and 'id="category-filter"' in folded
             and 'class="fourcms-category-results mb-0" role="status"' in folded
             and 'aria-describedby="category-path-hint"' in folded and 'Example path: City / Roads' in folded

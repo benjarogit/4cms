@@ -196,6 +196,8 @@ The existing ordering handle and destination picker stay as documented in the ea
 
 Earlier reviews found ordering handles and a record breadcrumb in WoltLab ACP and row-specific actions in CrozzTube ACP. In 4cms creation, editing and moving now lead to a visible receipt with the saved path, a link to the affected row and a link to the gallery. The editor opens the saved album beside the draft. Cancel navigates to the associated row, including when creating a child or reviewing deletion. The gallery applies the saved category and inherited permissions. The current reference tabs could not be reopened, so this pass used the existing page structure and the previously recorded reference observations.
 
+CrozzTube Content keeps broader list controls separate from the actions of each record. Earlier WoltLab ACP inspection showed a saved category in the editor breadcrumb. 4cms keeps the bulk controls with the outline and opens the destination path on return alongside the branches the administrator already opened. The current WoltLab ACP opened its sign-in page. Its authenticated tree-state behaviour remains unverified. [CrozzTube Content](https://crozztube.local:8443/admin/content) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/)
+
 **Find the parent when moving a category**
 
 Earlier inspection of WoltLab ACP showed ordering handles, and CrozzTube ACP kept row actions distinct from page actions. In 4cms the category editor and move dialog share the destination search. It allows name, path and ID, shows the selected branch, and keeps sibling position separate. The result appears in the public gallery breadcrumb after saving. Direct comparison with the two current ACP reference tabs remains open because the chat could not reopen them for this pass.

@@ -57,6 +57,7 @@ function fourcmsCategoryViewLabels(): array
             'empty' => 'Lege eine Kategorie an, um Bilder in der Galerie zu organisieren.',
             'up' => 'Nach oben', 'down' => 'Nach unten', 'keep' => 'Position beibehalten',
             'open_all' => 'Alle aufklappen', 'close_all' => 'Alle zuklappen',
+            'opened_all' => 'Alle Zweige sind aufgeklappt.', 'closed_all' => 'Alle Zweige sind zugeklappt.',
             'position' => 'Wähle für eine genaue Position eine Kategorie unter demselben übergeordneten Eintrag.',
             'review' => 'Prüfe die markierten Felder.',
             'unlinked' => 'Kategorien außerhalb der Baumstruktur',
@@ -118,6 +119,7 @@ function fourcmsCategoryViewLabels(): array
             'empty' => 'Crea una categoría para organizar las imágenes de la galería.',
             'up' => 'Subir', 'down' => 'Bajar', 'keep' => 'Conservar la posición',
             'open_all' => 'Expandir todas', 'close_all' => 'Contraer todas',
+            'opened_all' => 'Todas las ramas están desplegadas.', 'closed_all' => 'Todas las ramas están contraídas.',
             'position' => 'Para indicar una posición exacta, elige una categoría del mismo nivel bajo la misma categoría superior.',
             'review' => 'Revisa los campos marcados.',
             'unlinked' => 'Categorías fuera de la jerarquía',
@@ -179,6 +181,7 @@ function fourcmsCategoryViewLabels(): array
             'empty' => 'Create a category to organize images in the gallery.',
             'up' => 'Move up', 'down' => 'Move down', 'keep' => 'Keep position',
             'open_all' => 'Expand all', 'close_all' => 'Collapse all',
+            'opened_all' => 'All branches expanded.', 'closed_all' => 'All branches collapsed.',
             'position' => 'For an exact position, choose a category under the same parent.',
             'review' => 'Review the marked fields.',
             'unlinked' => 'Categories outside the hierarchy',
@@ -222,6 +225,9 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     $access = array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']);
     $closeId = fourcmsCategoryId($_GET['closecat'] ?? null);
     $openId = fourcmsCategoryId($_GET['opencat'] ?? null);
+    $outlineTarget = $openId !== null && isset($rows[$openId]) ? $openId : null;
+    $outlineOverride = ($closeId !== null && isset($rows[$closeId]))
+        || ($_GET['openall'] ?? null) === '1' || ($_GET['closeall'] ?? null) === '1';
     $openPath = [];
     while ($openId !== null && isset($rows[$openId]) && !isset($openPath[$openId])) {
         $openPath[$openId] = true;
@@ -231,7 +237,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
     $openBranch = static fn (int $id): bool => $id !== $closeId && ($openAll || isset($openPath[$id]));
     fourcmsCategoryHeader();
     ?>
-    <div class="fourcms-categories">
+    <div class="fourcms-categories"<?= $outlineOverride ? ' data-category-outline-override' : '' ?><?= $outlineTarget !== null ? ' data-category-outline-target="' . $outlineTarget . '"' : '' ?>>
         <?php if ($flash !== null): ?>
             <?php $style = in_array($flash['style'], ['success', 'warning', 'danger', 'info'], true) ? $flash['style'] : 'danger'; ?>
             <div class="alert alert-<?= $style ?> mb-0 fourcms-category-receipt">
@@ -313,12 +319,13 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                             </svg>
                         </button>
                     </div>
-                    <div class="fourcms-category-expand d-flex flex-wrap gap-2">
-                        <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&openall=1') ?>" title="<?= $escape($labels['open_all']) ?>">
+                    <div class="fourcms-category-expand d-flex flex-wrap gap-2"
+                         data-opened="<?= $escape($labels['opened_all']) ?>" data-closed="<?= $escape($labels['closed_all']) ?>">
+                        <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&openall=1') ?>" data-category-expand="open" title="<?= $escape($labels['open_all']) ?>">
                             <span><?= $escape($labels['open_all']) ?></span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6-6 6 6M6 15l6 6 6-6"/></svg>
                         </a>
-                        <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&closeall=1') ?>" title="<?= $escape($labels['close_all']) ?>">
+                        <a class="btn btn-outline-secondary" href="<?= fourcmsCategoryHref('categories.php?action=modifycats&closeall=1') ?>" data-category-expand="close" title="<?= $escape($labels['close_all']) ?>">
                             <span><?= $escape($labels['close_all']) ?></span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 3 6 6 6-6M6 21l6-6 6 6"/></svg>
                         </a>

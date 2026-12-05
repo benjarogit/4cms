@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Geöffnete Zweige im ACP-Kategoriebaum
+
+Der Baum speichert die IDs der offenen Zweige für den aktuellen Tab und ACP-Pfad im Sitzungsspeicher. Der Server liefert das geprüfte Ziel und kennzeichnet ausdrückliche Anweisungen zur Baumansicht. Das Skript ergänzt beim Rücksprung den Zielpfad und berücksichtigt solche Anweisungen. Die Sammelaktionen behalten ihre Serverlinks. Filter folgen vorübergehend den Treffern. Beim Zurücksetzen erscheint der vorherige Zustand. Bei ungültigem oder nicht verfügbarem Browserspeicher gilt der vom Server erzeugte Baum. Nachweise unter `.local/evidence/category-branch-state-*`. Die isolierte UI-Prüfung setzt den Ausgangsfokus, den beim echten Speichern die Weiterleitung setzt.
+
 Download-Optionen der Galerie
 
 Die moderne Mediendetailseite bündelt den direkten Download und die native ZIP-Auswahl. Die vorhandenen Downloadlinks und Berechtigungsprüfungen bestimmen, welche Bedienelemente verfügbar sind. Der gemeinsame Galerie-Handler schließt das offene Menü mit Escape oder bei einer Interaktion außerhalb. Der direkte Download bleibt die Hauptaktion. Neben einem verfügbaren Direktdownload ist die Lightbox-Schaltfläche dezenter gestaltet. Der vorhandene Download-Controller liefert weiterhin die Dateien aus. Nachweise unter `.local/evidence/detail-download-options-*`.

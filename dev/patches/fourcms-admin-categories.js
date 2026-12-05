@@ -225,11 +225,13 @@ function enableParentPicker(select) {
 
 // Put the disclosure first in keyboard order. Without scripts the native
 // summary follows the row and still opens the same list.
-function enableBranch(item, branch) {
+function enableBranch(item, branch, onChange) {
     const summary = branch.querySelector("summary");
     const button = document.createElement("button");
     button.type = "button";
     button.className = "fourcms-branch-toggle";
+    branch.id = item.id + "-branch";
+    button.setAttribute("aria-controls", branch.id);
     const count = document.createElement("span");
     button.append(count);
     const label = summary.dataset.branchLabel;
@@ -237,6 +239,7 @@ function enableBranch(item, branch) {
     button.addEventListener("click", () => {
         branch.open = !branch.open;
         expanded();
+        onChange();
     });
     branch.addEventListener("toggle", expanded);
     item.prepend(button);
@@ -272,17 +275,61 @@ function enableCategoryFilter(container) {
             item, link, locate: item.querySelector(".fourcms-category-locate"),
             name: normalize(link.textContent),
             parent: byItem.get(item.parentElement.closest("li[data-category-id]")),
-            branch, refresh: branch && enableBranch(item, branch),
+            branch, refresh: branch && enableBranch(item, branch, rememberBranches),
             wasOpen: false,
         });
     }
     const entries = [...byItem.values()].reverse();
+    const branches = entries.filter(entry => entry.branch);
+    const storageKey = "fourcms.category.expansion:" + location.pathname;
+    let filtering = false;
+
+    function rememberBranches() {
+        if (filtering) return;
+        try {
+            const open = branches.filter(({branch}) => branch.open).map(({item}) => item.dataset.categoryId);
+            sessionStorage.setItem(storageKey, JSON.stringify(open));
+        } catch {
+            // The current tree remains usable with browser storage disabled.
+        }
+    }
+
+    if (!container.hasAttribute("data-category-outline-override")) {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(storageKey));
+            if (Array.isArray(saved) && saved.every(id => typeof id === "string" && /^[1-9]\d*$/.test(id))) {
+                const open = new Set(saved);
+                const directTarget = byItem.get(document.getElementById("category-" + container.dataset.categoryOutlineTarget));
+                for (let entry = directTarget; entry; entry = entry.parent) {
+                    open.add(entry.item.dataset.categoryId);
+                }
+                for (const {item, branch} of branches) {
+                    branch.open = open.has(item.dataset.categoryId);
+                }
+            }
+        } catch {
+            // Preserve the server-rendered branches when there is no usable state.
+        }
+    }
+
+    const outlineControls = container.querySelector(".fourcms-category-expand");
+    outlineControls?.addEventListener("click", event => {
+        const action = event.target.closest("[data-category-expand]");
+        if (!action || filtering || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const open = action.dataset.categoryExpand === "open";
+        for (const {branch, refresh} of branches) {
+            branch.open = open;
+            refresh();
+        }
+        rememberBranches();
+        status.textContent = open ? outlineControls.dataset.opened : outlineControls.dataset.closed;
+    });
+
     for (const option of scope.options) {
         const count = option.value ? entries.filter(entry => entry.states.includes(option.value)).length : entries.length;
         option.textContent += " (" + count + ")";
     }
-    let filtering = false;
-
     function update() {
         const active = input.value.trim() !== "" || scope.value !== "";
         const matchesQuery = categoryMatcher(input.value);
@@ -343,6 +390,7 @@ function enableCategoryFilter(container) {
         for (let cursor = entry; cursor; cursor = cursor.parent) {
             if (cursor.branch) cursor.branch.open = true;
         }
+        rememberBranches();
     }
     container.addEventListener("click", event => {
         const result = event.target.closest("[data-category-result-locate]");

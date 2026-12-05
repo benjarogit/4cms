@@ -90,6 +90,16 @@ function search(value, expected) {
     check(visible.join('|') === expected, value + ' returned ' + visible.join('|'));
 }
 const toggle = branches[0].parentElement.querySelector('.fourcms-branch-toggle');
+const expand = document.querySelector('[data-category-expand="open"]');
+const collapse = document.querySelector('[data-category-expand="close"]');
+const treeMessage = document.querySelector('.fourcms-category-results');
+expand.click();
+check(branches.every(branch => branch.open) && treeMessage.textContent === 'Alle Zweige sind aufgeklappt.',
+    'Expand all did not update and announce the tree');
+collapse.click();
+check(branches.every(branch => !branch.open) && treeMessage.textContent === 'Alle Zweige sind zugeklappt.',
+    'Collapse all did not update and announce the tree');
+check(toggle.getAttribute('aria-controls') === branches[0].id, 'Disclosure has no associated branch');
 const dialog = document.querySelector('.fourcms-sort-dialog');
 const access = dialog.querySelector('[data-move-access]');
 const accessBefore = access.querySelector('[data-move-view-before]');
@@ -441,13 +451,16 @@ if __name__ == "__main__":
         const row = document.querySelector('#category-4');
         const search = document.querySelector('#category-filter');
         const locate = document.querySelector('.fourcms-category-receipt a[href$="#category-4"]');
+        // This srcdoc has no save redirect. Simulate arrival at its fragment target.
+        notice.focus();
         const focused = document.activeElement === notice;
         search.value = 'Bögen';
         search.dispatchEvent(new Event('input'));
         const filtered = row.hidden;
         locate.click();
         if (focused && notice.textContent.includes('Stadt › #Sommer')
-            && filtered && !row.hidden && row.checkVisibility() && search.value === '') {
+            && filtered && !row.hidden && row.checkVisibility() && search.value === ''
+            && document.activeElement === row) {
             parent.document.body.dataset.result = 'passed';
         }
     """)

@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Den aufgeklappten Kategoriebaum beim Weiterarbeiten behalten
+
+„Alle aufklappen“ und „Alle zuklappen“ aktualisieren den Kategoriebaum direkt. Der Tab merkt sich aufgeklappte Zweige auch nach einem Besuch im Editor. Beim Rücksprung zu einer Kategorie öffnen sich zusätzlich ihre Oberkategorien. Filter können vorübergehend weitere Zweige öffnen. Beim Zurücksetzen erscheint der vorherige Baumzustand. Die vorhandenen Links funktionieren auch ohne Skripte. Kategorieansicht, Skript und Skriptverweis im Controller gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Direkten Download und ZIP-Auswahl bei den Medien bündeln
 
 Der direkte Download bleibt die Hauptaktion. Wenn auch ein ZIP-Download verfügbar ist, steht dessen Link in einem kleinen Menü neben der Schaltfläche. Das Menü funktioniert ohne Skripte und schließt mit Skripten bei Escape oder beim Wechsel des Fokus. Die Lightbox-Aktion bleibt sichtbar und ist dezenter gestaltet, solange der direkte Download verfügbar ist. Detail- und Kopfvorlagen, Galerie-Beschriftungen, Stylesheet und Skript gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

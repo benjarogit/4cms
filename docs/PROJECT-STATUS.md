@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP category branch state · Chromium and Firefox verify bulk controls, reload, tab isolation, filter restoration, direct route overrides, invalid browser state and the focused return from the editor at 320 pixels in dark German and 1200 pixels in light English. They also verify the native links and return without scripts at 360 pixels. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify native and validated outline parameters alongside category creation, guarded moves and permission-aware gallery breadcrumbs. Evidence under `.local/evidence/category-branch-state-*`.
+
 - Gallery download options · Chromium and Firefox verify keyboard operation and a ZIP download at 320 pixels in dark German without scripts and at 1200 pixels in light English with dismissal handling. Both verify direct-only, missing-file and guest-restricted states. PHP 8.4.28, 8.5.13 and 8.6.0 independently check available and restricted download markup, the bytes of the original file and the contents of the generated ZIP, file previews and the classic route. Evidence under `.local/evidence/detail-download-options-*`.
 
 - Gallery search focus · Chromium and Firefox verify quick search, the retained draft after no matches, a refined match, a blank submission and direct focus on the advanced keyword field. They use 320 pixels in dark German without scripts and 1200 pixels in light English with the search dialog. The Chromium suite also covers the script-free route from the shared header to a recoverable empty search. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify form targets and the result description, scope and permissions. Evidence under `.local/evidence/search-response-focus-*`.
