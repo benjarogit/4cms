@@ -50,7 +50,8 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 ### Entwicklung und Projektpflege
 
 - **I-15** · **Funktionen und System modernisieren.** Übergreifende Richtung des 4cms-Ziels.
-- **I-27** · **Funktionen einzeln besprechen.** Veraltete Abläufe erkennen und gemeinsam entscheiden, welche davon grundlegend überarbeitet werden.
+- **I-27** · **Funktionen einzeln besprechen.** Ideenliste und den vollständigen Ablauf vom Einstieg bis zur Rückmeldung einbeziehen. ACP-Abläufe live mit WoltLab ACP und CrozzTube ACP vergleichen. Für die Galerie dienen AnkerGames, PortWatch und bei Katalogansichten ergänzend der WoltLab Plugin Store als Referenz. Pro Funktion gemeinsam entscheiden, was erhalten, vereinfacht, erweitert oder entfernt werden soll. Bedienung, PHP-Logik, Browsercode, Performance und die Auswirkungen zwischen ACP und Galerie zusammen prüfen. Entscheidungen und Nachweise im Oberflächenregister und umgesetzte Änderungen im Changelog festhalten.
+- **I-62** · **JavaScript schrittweise durch TypeScript ersetzen.** Pro besprochener Funktion prüfen, welche Browserlogik, Datentypen und PHP-Schnittstellen vom Refactoring profitieren. WoltLabs Quellstruktur und Build dienen als Referenz. 4cms liefert gebautes JavaScript aus. Node.js und TypeScript gehören ausschließlich zur Entwicklung. Tastatur, Touch, Formular-Fallback, Ladeumfang und Laufzeit am jeweiligen Ablauf prüfen.
 - **I-25** · **Upstream und Korrekturen dokumentieren.** Die Herkunft von Änderungen festhalten, damit Übernahmen und spätere Cherry-picks nachvollziehbar sind.
 - **I-26** · **Credits pflegen.** Eingesetzte Dienste, übernommene Modifikationen und Gestaltungsreferenzen mit ihrer jeweiligen Rolle aufführen.
 - **I-28** · **WoltLab-Bridge.** Eine mögliche Anbindung eines WoltLab-Forums klären.
@@ -96,7 +97,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 ## Entscheidungen und Gesprächsvorschläge
 
-- **Jetzt naheliegend · ACP-Kategorien.** Sichtbarkeit der Griffe und Verständlichkeit der Positionswahl gehören zur laufenden Gestaltung. Eine Änderung am Speicherablauf wie Ajax wäre ein eigener Vorschlag. Sie spart nur dann spürbar Schritte, wenn mehrere Sortierungen hintereinander häufig sind. Dabei müssen Konflikte, Erfolg und Fehler weiterhin klar sein.
+- **Jetzt naheliegend · ACP-Kategorien (I-22).** Den Ablauf von der Suche im Baum über Anlegen, Bearbeiten und Verschieben bis zum Rückweg und zur Auswirkung in der Galerie gemeinsam prüfen. Unterkategorie-Aktion, Ziehen, manuelle Zielwahl und Sichtbarkeitsvorschau sind bereits vorhanden. An einer tiefen Demo-Hierarchie prüfen, wie schnell die Aktionen erreichbar sind und wie eindeutig sie Ziel und Rechte erklären. Für kurzes Erfolgsfeedback prüfen, ob die Snackbar-Idee aus dem Eingang passt. Konflikte und Feldfehler brauchen eine erreichbare Korrekturmöglichkeit. Eine Änderung am Speicherablauf lohnt sich zur Diskussion, wenn wiederholtes Sortieren tatsächlich Schritte spart. Der [Live-Vergleich](SURFACES.de.md#gestaltungsprüfung-je-funktion) ist dokumentiert.
 - **Anschließend naheliegend · Suche.** Mehr Filter oder Vorschläge lohnen sich, wenn sie einen konkreten Suchweg verkürzen. Vor einer Umsetzung festhalten, wie oft Begriffe, Autoren, Kategorien oder andere Kriterien tatsächlich gebraucht werden.
 - **Separat entscheiden · Statistik.** Zuerst bestimmen, welche Aufgaben ein Dashboard beantworten soll. Erst daraus ergeben sich Kennzahlen, Zeiträume und Gruppierungen.
 - **Separat entscheiden · Migration.** Der neue Vorschlag und die bisherige Neuinstallationsentscheidung stehen bei I-55. Das Dateiformat und die Kosten einer Migration hängen davon ab, welche Installationen und Daten überhaupt unterstützt werden sollen.
