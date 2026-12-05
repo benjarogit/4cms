@@ -159,11 +159,30 @@ function fourcmsCommentsRenderList(
     $start = ($page - 1) * $limit + 1;
     $advancedDefaults = ['image_id' => '', 'comment_headline' => '', 'dateafter' => '', 'datebefore' => '',
         'orderby' => 'c.comment_date', 'direction' => 'DESC', 'limitnumber' => '50'];
-    $advancedOpen = array_intersect_key($errors, $advancedDefaults) !== []
-        || array_diff_assoc($advancedDefaults, $filters) !== [];
-    $pageHref = static fn (int $number): string => fourcmsCommentsHref(
-        'comments.php?' . http_build_query(['action' => 'findcomments'] + $filters + ['page' => $number], '', '&', PHP_QUERY_RFC3986) . '#comment-moderation-results',
-    );
+    $advancedOpen = $errors !== [] && (array_intersect_key($errors, $advancedDefaults) !== []
+        || array_diff_assoc($advancedDefaults, $filters) !== []);
+    $searchRoute = static fn (array $criteria, int $number): string => 'comments.php?' . http_build_query(
+        ['action' => 'findcomments'] + $criteria + ['page' => $number], '', '&', PHP_QUERY_RFC3986,
+    ) . '#comment-moderation-results';
+    $pageHref = static fn (int $number): string => fourcmsCommentsHref($searchRoute($filters, $number));
+    $fieldLabels = [
+        'comment_text' => $lang['field_comment_contains'], 'image_name' => $lang['field_image_name_contains'],
+        'user_name' => $lang['field_username_contains'], 'image_id' => $lang['field_image_id_contains'],
+        'comment_headline' => $lang['field_headline_contains'], 'dateafter' => $lang['field_date_after'],
+        'datebefore' => $lang['field_date_before'],
+    ];
+    $links = [];
+    if ($errors === []) {
+        foreach (array_intersect_key($filters, $fieldLabels) as $name => $value) {
+            if ($value !== '') {
+                $remaining = $filters;
+                unset($remaining[$name]);
+                $links[] = [$fieldLabels[$name] . ' · ' . $value, $searchRoute($remaining, 1)];
+            }
+        }
+    }
+    $sortSummary = [$orderBy[$filters['orderby']], $filters['direction'] === 'ASC' ? $lang['asc'] : $lang['desc'], $limit];
+    $showSort = array_diff_assoc(array_slice($advancedDefaults, -3), $filters) !== [];
     $status = match ($result) {
         'updated' => $lang['comment_edit_success'],
         'deleted' => $lang['comment_delete_success'],
@@ -177,12 +196,7 @@ function fourcmsCommentsRenderList(
                 <?= $escape($status) ?>
             </div>
         <?php endif; ?>
-        <?php fourcmsCommentsErrorSummary($errors, $copy['review'], 'comment-moderation-results', [
-            'comment_text' => $lang['field_comment_contains'], 'image_name' => $lang['field_image_name_contains'],
-            'user_name' => $lang['field_username_contains'], 'image_id' => $lang['field_image_id_contains'],
-            'comment_headline' => $lang['field_headline_contains'], 'dateafter' => $lang['field_date_after'],
-            'datebefore' => $lang['field_date_before'],
-        ]); ?>
+        <?php fourcmsCommentsErrorSummary($errors, $copy['review'], 'comment-moderation-results', $fieldLabels); ?>
         <form class="card fourcms-comments-search" method="get" action="<?= fourcmsCommentsHref('comments.php#comment-moderation-results') ?>">
             <input type="hidden" name="action" value="findcomments">
             <?php if ($site_sess->mode === 'get'): ?>
@@ -201,7 +215,7 @@ function fourcmsCommentsRenderList(
                 fourcmsCommentsField('user_name', $lang['field_username_contains'], $filters['user_name'], $errors);
                 ?>
                 <details class="fourcms-comments-advanced fourcms-comments-field-wide"<?= $advancedOpen ? ' open' : '' ?>>
-                    <summary><?= $escape($copy['advanced']) ?></summary>
+                    <summary><?= $escape($copy['advanced']) ?><?php if ($showSort): ?> <span class="text-secondary fw-normal">· <?= $escape(implode(' · ', $sortSummary)) ?></span><?php endif; ?></summary>
                     <div class="fourcms-comments-fields">
                         <?php
                         fourcmsCommentsField('image_id', $lang['field_image_id_contains'], $filters['image_id'], $errors, 'numeric');
@@ -223,12 +237,14 @@ function fourcmsCommentsRenderList(
         <?php if ($rows === [] && $errors === []): ?>
             <section class="card card-body fourcms-comments-empty">
                 <h2 id="comment-moderation-results" tabindex="-1"><?= $escape($lang['no_search_results']) ?></h2>
+                <?php fourcmsAdminActiveFilters($links); ?>
             </section>
         <?php elseif ($rows !== []): ?>
             <form class="fourcms-comments-results" method="post" action="<?= fourcmsCommentsHref(fourcmsCommentsRoute('removecomment', $listContext) . '#comment-moderation-feedback') ?>" data-comments-bulk>
                 <?php fourcmsCommentsToken(); ?>
                 <div class="fourcms-comments-results-header">
                     <h2 id="comment-moderation-results" tabindex="-1"><?= $escape(sprintf($copy['range'], $start, $start + count($rows) - 1, $total)) ?></h2>
+                    <?php fourcmsAdminActiveFilters($links); ?>
                     <div class="fourcms-comments-actions">
                         <label class="fourcms-comments-select-all" hidden>
                             <input class="form-check-input" type="checkbox" data-comments-select-all>

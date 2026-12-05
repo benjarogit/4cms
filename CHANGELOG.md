@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Finish unavailable gallery details through the standard footer
+
+An unavailable or newly hidden image completes the standard gallery response and session handling. The page continues to return a private 404 and offers the appropriate route back. Update the gallery context patch. [Verification](docs/PROJECT-STATUS.md)
+
+### Show active filters in ACP moderation
+
+The comment list and pending-upload queue show removable filters next to the result count or empty state. Removing one starts at page one with the remaining criteria, sort and page size. Submitting a queue filter or paging focuses the result heading. Comment search keeps advanced controls compact and opens them when correction requires them. Apply the shared ACP shell and styles together with the affected lists and queue patches. The database schema is unchanged. [Verification](docs/PROJECT-STATUS.md)
+
 ### Remove individual media filters from the ACP results
 
 The image list shows applied filters beside its results, including when a search has no matches. Each filter can be removed with a direct link while keeping the other criteria, sort and page size. Removing the category also clears its subcategory option. The wider result set starts on page one. If a search needs correction, advanced fields open automatically when they are marked invalid or contain submitted values. Update the image-list view and stylesheet together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)

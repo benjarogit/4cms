@@ -6,6 +6,10 @@
 
 ## Lokal umgesetzt
 
+- Gemeinsame ACP-Moderationsfilter · Chromium bei 1200 Pixeln im Dunkelmodus und Firefox bei 320 Pixeln im Hellmodus prüfen ohne JavaScript das Entfernen per Tastatur, verbleibende Kriterien, die Korrektur eines ungültigen Datums und den Fokus beim Blättern in der Warteschlange. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen veröffentlichte Bilder, Kommentare und offene Uploads unabhängig voneinander. Nachweise unter `.local/evidence/acp-moderation-filters-*`.
+
+- Galeriefuß bei nicht verfügbaren Bildern · Bei der Moderationsprüfung trat ein fataler PHP-Fehler auf, als die Ansicht den Originalfooter einband. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen private 404-Antworten bei GET und HEAD, vollständiges HTML bei GET und das PHP-Protokoll auf unerwartete Meldungen. Nachweise unter `.local/evidence/acp-moderation-filters-gallery-*`.
+
 - Angewendete ACP-Medienfilter · Chromium bei 1200 Pixeln prüft das Entfernen per Tastatur, die verbleibenden Filter bei der Rückkehr aus dem Editor und den Rückweg bei null Treffern. Firefox bei 320 Pixeln in dunklem Deutsch ohne Skripte und mit 150 % Basisschrift prüft denselben Ablauf, die Bedienflächen und einen langen Kategorienamen. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt Filterlinks, die Abhängigkeit der Unterkategorien, Sortierung, Seitengröße und Eingabeprüfung. Nachweise unter `.local/evidence/acp-image-filter-chips-*`.
 
 - Rückweg nach einem Download-Fehler · Chromium bei 1200 Pixeln und Firefox bei 320 Pixeln prüfen den Tastaturrückweg zur Medienüberschrift nach Entfernen der Datei und zur ursprünglichen Albumkarte nach Ausblenden des Eintrags. Beide prüfen auch den Tastaturfokus im leeren Leuchtkasten nach einer ZIP-Anfrage. Firefox läuft auf Deutsch in Dunkel ohne Skripte. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt Direktdateien, Einzel-ZIPs, Rückwege für Suche und Leuchtkasten, Berechtigungen und Downloadzähler. Nachweise unter `.local/evidence/download-origin-*`.

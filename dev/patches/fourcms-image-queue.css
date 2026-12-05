@@ -203,11 +203,11 @@
     }
 }
 
-.fourcms-image-queue :is(#image-review-return, #queue-editor-feedback, .is-invalid) {
+.fourcms-image-queue :is(#image-review-return, #image-review-results, #queue-editor-feedback, .is-invalid) {
     scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
 }
 
-.fourcms-image-queue :is(#image-review-return, #queue-editor-feedback):target {
+.fourcms-image-queue :is(#image-review-return, #image-review-results, #queue-editor-feedback):target {
     outline: 2px solid var(--fourcms-acp-action);
     outline-offset: 2px;
 }

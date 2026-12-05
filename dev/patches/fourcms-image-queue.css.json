@@ -1,11 +1,12 @@
 {
   "path": "admin/fourcms-image-queue.css",
-  "after": "282277bdc292156753258d3597ac120246190c7aabfa05a9167c34cb7817bb04",
+  "after": "3fd8e5972c4e7fe85f6235c11206f7a76d9e77505462c0f389d9acf39b967c74",
   "source": "fourcms-image-queue.css",
   "createIfMissing": true,
   "replaceInputs": [
     "0258817ef9983612e454c3dd8f87c59c91dc493fdbc6f7e31a39743a9b9a655b",
     "4f34a8dd51b822cc50c7b203c73feefaa0810ff8b8397aeb2bc5883e477be357",
-    "91b1ea3926d73382af9c95898a219c82bc4bd83ab8c002e291b4d1f0ff3c633f"
+    "91b1ea3926d73382af9c95898a219c82bc4bd83ab8c002e291b4d1f0ff3c633f",
+    "282277bdc292156753258d3597ac120246190c7aabfa05a9167c34cb7817bb04"
   ]
 }

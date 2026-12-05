@@ -7,7 +7,7 @@ if (!defined('IN_CP')) {
 
 function fourcmsQueueStylesheet(): string
 {
-    return '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css?v=282277bdc292">';
+    return '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-image-queue.css?v=3fd8e5972c4e">';
 }
 
 function fourcmsQueueRoute(array $filters): string
@@ -179,6 +179,11 @@ function fourcmsQueueRender(string $action): never
     // Keep an unread receipt available if loading the queue itself fails.
     $messages = fourcmsQueueTakeResults($_GET['receipt'] ?? null, $receiptFilters);
     $publishedLinks = fourcmsQueuePublishedLinks($messages);
+    $category = $filters['cat_id'];
+    $links = $category === 0 ? [] : [[
+        $lang['field_category'] . ' · ' . ($cat_cache[$category]['cat_name'] ?? '#' . $category),
+        fourcmsQueueRoute(array_replace($filters, ['cat_id' => 0, 'page' => 1])) . '#image-review-results',
+    ]];
     show_admin_header(fourcmsQueueStylesheet());
     ?>
 <div class="fourcms-image-queue">
@@ -219,7 +224,7 @@ function fourcmsQueueRender(string $action): never
     <?php if ($returnId !== null && !$returnVisible): ?>
         <p class="alert alert-info mb-0" id="image-review-return" tabindex="-1"><?= $escape($label['return_missing']) ?></p>
     <?php endif; ?>
-    <form class="card" method="get" action="<?= fourcmsQueueHref('validateimages.php') ?>">
+    <form class="card" method="get" action="<?= fourcmsQueueHref('validateimages.php#image-review-results') ?>">
         <div class="card-body fourcms-queue-filters">
             <input type="hidden" name="action" value="validateimages">
             <?php if ($site_sess->mode === 'get'): ?>
@@ -258,9 +263,13 @@ function fourcmsQueueRender(string $action): never
         </div>
     </form>
     <?php if ($rows === []): ?>
-        <p class="card card-body mb-0"><?= $escape($label['empty']) ?></p>
+        <section class="card card-body mb-0">
+            <h2 class="h3 mb-0" id="image-review-results" tabindex="-1"><?= $escape($label['empty']) ?></h2>
+            <?php fourcmsAdminActiveFilters($links); ?>
+        </section>
     <?php else: ?>
-        <p class="fourcms-queue-count mb-0"><?= $escape($lang['showing']) ?> <?= $offset + 1 ?>–<?= $offset + count($rows) ?> · <?= $escape($lang['found']) ?> <?= $total ?></p>
+        <h2 class="fourcms-queue-count h3 mb-0" id="image-review-results" tabindex="-1"><?= $escape($lang['showing']) ?> <?= $offset + 1 ?>–<?= $offset + count($rows) ?> · <?= $escape($lang['found']) ?> <?= $total ?></h2>
+        <?php fourcmsAdminActiveFilters($links); ?>
         <form method="post" action="<?= fourcmsQueueHref('validateimages.php?action=saveimages') ?>">
             <?php fourcmsReviewToken(); ?>
             <input type="hidden" name="action" value="saveimages">
@@ -357,9 +366,9 @@ function fourcmsQueueRender(string $action): never
         </form>
         <?php if ($pages > 1): ?>
             <nav class="fourcms-queue-pages" aria-label="<?= $escape($lang['nav_images_validate']) ?>">
-                <?php if ($page > 1): ?><a rel="prev" class="btn btn-outline-secondary" href="<?= fourcmsQueueHref(fourcmsQueueRoute(array_replace($filters, ['page' => $page - 1]))) ?>"><?= $escape($label['previous']) ?></a><?php endif; ?>
-                <span><?= $page ?> / <?= $pages ?></span>
-                <?php if ($page < $pages): ?><a rel="next" class="btn btn-outline-secondary" href="<?= fourcmsQueueHref(fourcmsQueueRoute(array_replace($filters, ['page' => $page + 1]))) ?>"><?= $escape($label['next']) ?></a><?php endif; ?>
+                <?php if ($page > 1): ?><a rel="prev" class="btn btn-outline-secondary" href="<?= fourcmsQueueHref(fourcmsQueueRoute(array_replace($filters, ['page' => $page - 1])) . '#image-review-results') ?>"><?= $escape($label['previous']) ?></a><?php endif; ?>
+                <span aria-current="page"><?= $page ?> / <?= $pages ?></span>
+                <?php if ($page < $pages): ?><a rel="next" class="btn btn-outline-secondary" href="<?= fourcmsQueueHref(fourcmsQueueRoute(array_replace($filters, ['page' => $page + 1])) . '#image-review-results') ?>"><?= $escape($label['next']) ?></a><?php endif; ?>
             </nav>
         <?php endif; ?>
     <?php endif; ?>

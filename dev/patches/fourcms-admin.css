@@ -835,3 +835,60 @@ html:has(.fourcms-acp-drawer[open]) {
 .fourcms-acp-drawer nav :is(.fourcms-acp-link, summary) {
     min-height: 2.75rem;
 }
+
+.fourcms-admin-active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem .5rem;
+    min-width: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card-body > h2 + .fourcms-admin-active-filters {
+    margin-block-start: .5rem;
+}
+
+.fourcms-admin-active-filters li {
+    min-width: 0;
+    max-inline-size: min(100%, 32rem);
+}
+
+.fourcms-admin-active-filters a {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-block-size: 2.75rem;
+    padding: .375rem .625rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.fourcms-admin-active-filters a:is(:hover, :focus-visible) {
+    border-color: var(--fourcms-nav-indicator);
+    text-decoration: underline;
+}
+
+.fourcms-admin-active-filters a:focus-visible {
+    outline: 2px solid var(--fourcms-nav-indicator);
+    outline-offset: 2px;
+}
+
+.fourcms-admin-active-filters span {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.fourcms-admin-active-filters svg {
+    flex: none;
+}

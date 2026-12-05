@@ -2,6 +2,14 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Unavailable detail response and session completion
+
+The unavailable view renders inside a function. Its footer include now receives the request-scoped database, timing and compression variables used by the upstream footer. That include closes the connection and finishes the current session on the existing private 404 path. The installer check requests restricted media with GET and HEAD and verifies the private 404 headers, complete GET markup and absence of unexpected PHP diagnostics.
+
+Shared active filters in the ACP
+
+The shell renders the same links for the published image list, comment list and pending-upload queue. Links use each controller's normalized criteria and target the result heading on page one. The queue also uses the heading for ordinary GET filtering and previous/next links. The queue's return-to-entry and decision receipts keep their own targets. The stylesheet version is linked from the shared admin functions. Evidence under `.local/evidence/acp-moderation-filters-*`.
+
 Applied filters in the ACP image list
 
 The image-list view renders removable filters only after successful validation. Each link rebuilds the existing search route on page one from the remaining normalized criteria. Category removal also removes the dependent subcategory flag. The result heading receives native focus. A long label can wrap to two lines and keeps its full text in the accessible name. On validation failure the advanced disclosure opens if it contains a field error or submitted advanced criteria. Evidence under `.local/evidence/acp-image-filter-chips-*`.

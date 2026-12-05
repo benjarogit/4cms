@@ -20,7 +20,6 @@ function fourcmsImagesViewCopy(): array
             'returned_image_missing' => 'Dieses Bild steht auf dieser Ergebnisseite nicht mehr.',
             'ordering' => 'Sortierung und Seitenlänge', 'applied' => 'Angewendet',
             'advanced' => 'Erweiterte Filter', 'clear' => 'Filter zurücksetzen',
-            'active_filters' => 'Aktive Filter', 'remove_filter' => '%s entfernen',
             'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
             'date_format' => 'Zeitzone %s. YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS.',
             'range' => 'Bilder %d–%d von %d', 'page' => 'Seite %d von %d', 'previous' => 'Vorherige Seite',
@@ -43,7 +42,6 @@ function fourcmsImagesViewCopy(): array
             'returned_image_missing' => 'Esta imagen ya no aparece en esta página de resultados.',
             'ordering' => 'Orden y tamaño de página', 'applied' => 'Aplicado',
             'advanced' => 'Filtros avanzados', 'clear' => 'Restablecer filtros',
-            'active_filters' => 'Filtros activos', 'remove_filter' => 'Quitar %s',
             'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
             'date_format' => 'Zona horaria %s. YYYY-MM-DD o YYYY-MM-DD HH:MM:SS.',
             'range' => 'Imágenes %d–%d de %d', 'page' => 'Página %d de %d', 'previous' => 'Página anterior',
@@ -66,7 +64,6 @@ function fourcmsImagesViewCopy(): array
             'returned_image_missing' => 'This image is no longer on this results page.',
             'ordering' => 'Sort and page size', 'applied' => 'Applied',
             'advanced' => 'Advanced filters', 'clear' => 'Clear filters',
-            'active_filters' => 'Active filters', 'remove_filter' => 'Remove %s',
             'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
             'date_format' => 'Time zone %s. YYYY-MM-DD or YYYY-MM-DD HH:MM:SS.',
             'range' => 'Images %d–%d of %d', 'page' => 'Page %d of %d', 'previous' => 'Previous page',
@@ -131,31 +128,22 @@ function fourcmsImagesActiveFilters(array $filters, array $fields, array $catego
         return;
     }
 
-    $escape = 'fourcmsAdminEscape';
-    ?>
-    <ul class="fourcms-images-active-filters" role="list" aria-label="<?= $escape($copy['active_filters']) ?>">
-        <?php foreach ($active as $name => $value):
-            $caption = match ($name) {
-                'cat_id' => $fields['cat_id'] . ' · ' . $categories[$value],
-                'include_children' => $copy['children'],
-                'tag_status' => $copy['tag_filter'][$value],
-                default => $fields[$name] . ' · ' . $value,
-            };
-            $remaining = $filters;
-            unset($remaining[$name]);
-            if ($name === 'cat_id') {
-                unset($remaining['include_children']);
-            }
-            ?>
-            <li><a href="<?= fourcmsImagesHref(fourcmsImagesRoute($remaining, 1)) ?>#image-search-results"
-                aria-label="<?= $escape(sprintf($copy['remove_filter'], $caption)) ?>" title="<?= $escape($caption) ?>">
-                <span><?= $escape($caption) ?></span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m7 7 10 10M17 7 7 17"/></svg>
-            </a></li>
-        <?php endforeach; ?>
-    </ul>
-    <?php
+    $links = [];
+    foreach ($active as $name => $value) {
+        $caption = match ($name) {
+            'cat_id' => $fields['cat_id'] . ' · ' . $categories[$value],
+            'include_children' => $copy['children'],
+            'tag_status' => $copy['tag_filter'][$value],
+            default => $fields[$name] . ' · ' . $value,
+        };
+        $remaining = $filters;
+        unset($remaining[$name]);
+        if ($name === 'cat_id') {
+            unset($remaining['include_children']);
+        }
+        $links[] = [$caption, fourcmsImagesRoute($remaining, 1) . '#image-search-results'];
+    }
+    fourcmsAdminActiveFilters($links);
 }
 
 function fourcmsImagesResult(array $row, array $copy, ?string $source, bool $isReturnTarget): void
@@ -303,7 +291,7 @@ function fourcmsImagesRender(
     ]);
     $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number)) . $resultsFragment;
     $showReturnHint = $returnImage !== null && !in_array($returnImage, array_map('intval', array_column($rows, 'image_id')), true);
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=c4c032e32c27') . '">');
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=25ff1f2f359b') . '">');
     ?>
     <div class="fourcms-images">
         <div class="fourcms-images-heading">

@@ -13,6 +13,32 @@ function fourcmsAdminEscape(string $text): string
     return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function fourcmsAdminActiveFilters(array $links): void
+{
+    global $site_sess;
+    if ($links === []) {
+        return;
+    }
+    [$label, $remove] = match (fourcmsAdminLabels()[0]) {
+        'de' => ['Aktive Filter', '%s entfernen'],
+        'es' => ['Filtros activos', 'Quitar %s'],
+        default => ['Active filters', 'Remove %s'],
+    };
+    $escape = 'fourcmsAdminEscape';
+    ?>
+    <ul class="fourcms-admin-active-filters" role="list" aria-label="<?= $escape($label) ?>">
+        <?php foreach ($links as [$caption, $route]): ?>
+            <li><a href="<?= $escape($site_sess->url($route, '&')) ?>"
+                aria-label="<?= $escape(sprintf($remove, $caption)) ?>" title="<?= $escape($caption) ?>">
+                <span><?= $escape($caption) ?></span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m7 7 10 10M17 7 7 17"/></svg>
+            </a></li>
+        <?php endforeach; ?>
+    </ul>
+    <?php
+}
+
 function fourcmsAdminMediaPending(): void
 {
     $message = match (fourcmsAdminLabels()[0]) {

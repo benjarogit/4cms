@@ -3024,8 +3024,13 @@ def check_media_players(request, query, site):
                 and '/wav.gif' in allowed and 'tone%20cover.jpg' not in allowed,
                 'An allowed gallery download was lost beside the player.')
         query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=1871;")
-        status, denied, _ = request('/details.php?image_id=1871', jar='/tmp/playback-denied.cookies')
-        require(status == 404 and 'Media unavailable' in denied and 'Back to gallery' in denied
+        denied_route = '/details.php?image_id=1871'
+        denied_jar = '/tmp/playback-denied.cookies'
+        status, denied, cache = request(denied_route, jar=denied_jar)
+        head_status, _, head_cache = request(denied_route, jar=denied_jar, head=True)
+        require(status == head_status == 404 and cache == head_cache == 'private, no-store'
+                and 'Media unavailable' in denied and 'Back to gallery' in denied
+                and denied.rstrip().endswith('</html>')
                 and '<audio ' not in denied and '/1871/tone.wav' not in denied,
                 'Restricted media appeared in the viewer or lost its generic return.')
     finally:
@@ -5431,8 +5436,22 @@ def check_image_review(request, query, site, read_only):
     status, page, _ = request(queue + "?cat_id=9&orderby=i.image_name&direction=DESC&limitnumber=2&page=2")
     require(status == 200 and 'rel="prev"' in page and "Queue missing" in page and "Queue shared" not in page,
             "The review queue did not advance to the next page.")
+    queue_filter = re.search(r'<ul class="fourcms-admin-active-filters"[^>]*>\s*<li><a href="([^"]+)"', page)
+    require(queue_filter and 'id="image-review-results" tabindex="-1"' in page
+            and 'action="validateimages.php#image-review-results"' in page
+            and re.search(r'rel="prev"[^>]+href="[^"]*page=1#image-review-results"', page),
+            "The queue filter and pagination did not share the result focus target.")
+    clear_queue = urlsplit(urljoin(queue, html.unescape(queue_filter[1])))
+    require(parse_qs(clear_queue.query) == {
+                'action': ['validateimages'], 'cat_id': ['0'], 'orderby': ['i.image_name'],
+                'direction': ['DESC'], 'limitnumber': ['2'], 'page': ['1'],
+            } and clear_queue.fragment == 'image-review-results'
+            and 'class="fourcms-admin-active-filters"' not in request(clear_queue.path + '?' + clear_queue.query)[1],
+            "Clearing the queue category changed sort or size, or retained the category filter.")
     status, empty, _ = request(queue + "?cat_id=1234")
-    require(status == 200 and empty.count("No pending images match this selection.") == 1,
+    require(status == 200 and empty.count("No pending images match this selection.") == 1
+            and 'id="image-review-results" tabindex="-1"' in empty
+            and '· #1234' in empty and 'class="fourcms-admin-active-filters"' in empty,
             "The review queue did not show a filtered empty state.")
     query("UPDATE fixture_images_temp SET cat_id=1234,image_thumb_file='missing.png' WHERE image_id=714;")
     try:
@@ -5828,7 +5847,7 @@ def check_published_images(request, query, site):
             "Image bulk selection did not load the shared controls.")
     require(listing.count('id="image-search-results"') == 1
             and re.search(r'<form class="card card-body fourcms-images-search"[^>]+action="[^"]*#image-search-results"', listing)
-            and re.search(r'id="image-search-results" tabindex="-1">Images 1–4 of 4</h2>\s*<ul class="fourcms-images-active-filters"', listing),
+            and re.search(r'id="image-search-results" tabindex="-1">Images 1–4 of 4</h2>\s*<ul class="fourcms-admin-active-filters"', listing),
             "The image filter did not target the heading immediately above the results.")
 
     require('name="images_layout" value="grid"' in listing and 'data-fourcms-selected="Selected"' in listing
@@ -5854,7 +5873,7 @@ def check_published_images(request, query, site):
                 "Branch search ignored its other filters.")
         chip_route = branch + '&include_children=1&tag_status=with&image_keywords=range&limitnumber=1&direction=ASC&page=2'
         status, filtered, _ = request(chip_route)
-        active = re.search(r'<ul class="fourcms-images-active-filters"[^>]*>(.*?)</ul>', filtered, re.S)
+        active = re.search(r'<ul class="fourcms-admin-active-filters"[^>]*>(.*?)</ul>', filtered, re.S)
         require(status == 200 and '<details class="fourcms-images-advanced">' in filtered and active,
                 "Applied advanced filters obscured the results or disappeared from the summary.")
         links = {html.unescape(label): urlsplit(urljoin(route, html.unescape(href))) for href, label in
@@ -5893,7 +5912,7 @@ def check_published_images(request, query, site):
     status, empty, _ = request(route + "?action=findimages&image_name=NoMatchingImageFixture")
     require(status == 200 and empty.count('id="image-search-results"') == 1
             and 'id="image-search-results" tabindex="-1"' in empty.partition('class="card card-body fourcms-images-empty"')[2]
-            and 'class="fourcms-images-active-filters"' in empty and 'NoMatchingImageFixture' in empty,
+            and 'class="fourcms-admin-active-filters"' in empty and 'NoMatchingImageFixture' in empty,
             "An empty image search did not expose a focusable result heading.")
 
     query_values = {"action": "findimages", "cat_id": "001992", "image_name": title, "image_description": "Water & sky",
@@ -7287,7 +7306,20 @@ def check_comments(request, query):
             and '<details class="fourcms-comments-advanced fourcms-comments-field-wide" open>' in invalid_search,
             "An impossible date was accepted or its field could not be reached from the search summary.")
     status, empty, _ = request(route + "?action=findcomments&comment_text=absent-moderation-fixture")
-    require(status == 200 and results_target in empty, "Empty comment results lack the same focus target.")
+    require(status == 200 and results_target in empty and 'class="fourcms-admin-active-filters"' in empty,
+            "Empty comment results lack the same focus target or a way to remove the filter.")
+    status, combined, _ = request(search + '&dateafter=2024-01-01&direction=ASC')
+    group = re.search(r'<ul class="fourcms-admin-active-filters"[^>]*>(.*?)</ul>', combined, re.S)
+    require(status == 200 and group and '<details class="fourcms-comments-advanced fourcms-comments-field-wide">' in combined,
+            "The active comment criteria were hidden or the advanced fields stayed open.")
+    hrefs = [urlsplit(urljoin(route, html.unescape(href))) for href in re.findall(r'<a href="([^"]+)"', group[1])]
+    remove_date = next((link for link in hrefs if 'dateafter' not in parse_qs(link.query)), None)
+    require(remove_date and remove_date.fragment == 'comment-moderation-results'
+            and parse_qs(remove_date.query).get('image_name') == ['Moderation']
+            and parse_qs(remove_date.query).get('limitnumber') == ['1']
+            and parse_qs(remove_date.query).get('direction') == ['ASC']
+            and parse_qs(remove_date.query).get('page') == ['1'],
+            "Removing a comment date filter changed another criterion or the page controls.")
 
     edit = route + "?action=editcomment&comment_id=901"
     status, form, _ = request(edit)

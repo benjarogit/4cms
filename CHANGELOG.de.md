@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Nicht verfügbare Galeriedetails über den regulären Footer abschließen
+
+Bei einem nicht verfügbaren oder inzwischen ausgeblendeten Bild schließt die Galerie die Antwort und die Sitzungsverarbeitung regulär ab. Die Seite liefert weiterhin eine private 404-Antwort und bietet den passenden Rückweg. Den Patch für den Galeriekontext aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
+### Aktive Filter in der ACP-Moderation anzeigen
+
+Kommentarliste und Upload-Warteschlange zeigen entfernbare Filter bei der Trefferzahl oder beim Leerhinweis. Nach dem Entfernen eines Filters beginnt die Liste auf Seite eins und behält die übrigen Kriterien, die Sortierung und die Seitengröße. Filtern und Blättern in der Warteschlange führen zur Ergebnisüberschrift. Die Kommentarsuche hält erweiterte Optionen kompakt und öffnet sie, wenn sie bei der Korrektur gebraucht werden. ACP-Rahmen und gemeinsame Styles mit den Patches für die betroffenen Listen und die Warteschlange einspielen. Das Datenbankschema bleibt unverändert. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Einzelne Medienfilter direkt an den ACP-Ergebnissen entfernen
 
 Die Bilderliste zeigt angewendete Filter bei den Ergebnissen, auch wenn die Suche keine Treffer hat. Jeder Filter lässt sich über einen direkten Link entfernen. Die übrigen Kriterien, Sortierung und Seitengröße bleiben erhalten. Wird die Kategorie entfernt, entfällt auch ihre Unterkategorien-Option. Die neue Ergebnisliste beginnt auf Seite eins. Muss die Suche korrigiert werden, öffnen sich erweiterte Felder automatisch, wenn sie einen Fehler oder eine Eingabe enthalten. Bilderlistenansicht und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)

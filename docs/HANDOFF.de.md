@@ -2,6 +2,14 @@
 
 [English](HANDOFF.md)
 
+Antwort und Sitzungsverarbeitung bei nicht verfügbaren Galeriedetails abschließen
+
+Die Ansicht für nicht verfügbare Bilder wird innerhalb einer Funktion gerendert. Der eingebundene Originalfooter erhält jetzt die Datenbank-, Zeitmessungs- und Kompressionsvariablen der Anfrage. Er schließt die Verbindung und beendet die aktuelle Sitzungsverarbeitung auf dem bestehenden privaten 404-Pfad. Die Installer-Prüfung ruft ein gesperrtes Medium per GET und HEAD auf. Sie prüft die privaten 404-Header, das vollständige HTML der GET-Antwort und das PHP-Protokoll auf unerwartete Meldungen.
+
+Gemeinsame aktive Filter im ACP
+
+Der ACP-Rahmen rendert dieselben Links für die veröffentlichte Bilderliste, die Kommentarliste und die Upload-Warteschlange. Die Links nutzen die normalisierten Kriterien des jeweiligen Controllers und führen zur Ergebnisüberschrift auf Seite eins. In der Warteschlange führen auch das Filterformular und die Navigation zur vorherigen oder nächsten Seite zur Überschrift. Rückkehr zum einzelnen Eintrag und Entscheidungsbelege behalten eigene Sprungziele. Die gemeinsame ACP-Funktionsdatei verlinkt die Versionskennung des Stylesheets. Nachweise unter `.local/evidence/acp-moderation-filters-*`.
+
 Angewendete Filter in der ACP-Bilderliste
 
 Die Bilderlistenansicht zeigt entfernbare Filter nach erfolgreicher Eingabeprüfung. Jeder Link baut die bestehende Suchadresse auf Seite eins mit den verbleibenden gültigen Kriterien auf. Mit der Kategorie entfällt die abhängige Unterkategorien-Option. Der native Fokus landet auf der Ergebnisüberschrift. Lange Beschriftungen können über zwei Zeilen laufen und bleiben im zugänglichen Namen vollständig. Bei einer fehlgeschlagenen Eingabeprüfung öffnen sich die erweiterten Felder, wenn sie Fehler oder eingegebene Werte enthalten. Nachweise unter `.local/evidence/acp-image-filter-chips-*`.

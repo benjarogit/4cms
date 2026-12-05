@@ -478,6 +478,8 @@ function fourcmsGalleryMediaRecoveryTarget(array $input, string $language): arra
 function fourcmsGalleryUnavailableDetail(array $input): never
 {
     global $config, $site_sess, $site_template;
+    // The upstream footer normally runs at page scope and needs its request state here.
+    global $site_db, $start_time, $do_gzip_compress, $HTTP_SERVER_VARS;
 
     $language = $config['language_dir'];
     $title = match ($language) {
