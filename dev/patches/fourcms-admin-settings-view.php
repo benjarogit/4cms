@@ -112,9 +112,11 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     $escape = 'fourcmsAdminEscape';
     [$stored, $submitted, $options, $errors, $copy] = $context;
     [$title, $help] = fourcmsSettingLabel($key);
-    if ($type === 'integer' && $help === '') {
+    if ($type === 'integer' && ($help === '' || in_array($key, ['image_cells', 'default_image_rows', 'custom_row_steps'], true))) {
         [$minimum, $maximum] = fourcmsSettingsRange($key);
-        $help = $maximum < 2147483647 ? "{$minimum}–{$maximum}" : '';
+        if ($maximum < 2147483647) {
+            $help = trim($help . " {$minimum}–{$maximum}.");
+        }
     }
     $id = 'settings-' . $key;
     $name = 'setting_item[' . $key . ']';
@@ -194,6 +196,49 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     <?php
 }
 
+function fourcmsSettingsPageSizePreview(array $stored, array $submitted): void
+{
+    global $config;
+    [$title, $default, $choices, $hidden, $invalid] = match (fourcmsAdminLabels()[0]) {
+        'de' => ['Vorschau für die moderne Galerie', 'Medien pro Seite beim ersten Besuch', 'Auswahl beim ersten Besuch',
+            'Seitengrößenauswahl ausgeblendet', 'Gib gültige Werte ein, um die Vorschau zu sehen.'],
+        'es' => ['Vista previa de la galería moderna', 'Archivos por página en la primera visita', 'Opciones en la primera visita',
+            'Selector de tamaño de página oculto', 'Introduce valores válidos para ver la vista previa.'],
+        default => ['Modern gallery preview', 'Items per page on a first visit', 'Choices on a first visit',
+            'Page-size selector hidden', 'Enter valid values to see the preview.'],
+    };
+    $keys = ['image_cells', 'default_image_rows', 'custom_row_steps'];
+    $values = $submitted + $stored + $config;
+    $limits = [];
+    $valid = true;
+    foreach ($keys as $key) {
+        $limits[$key] = fourcmsSettingsRange($key);
+        $valid = fourcmsSettingsValid($key, 'integer', trim((string) ($values[$key] ?? '')), []) && $valid;
+    }
+    $defaultSize = $valid ? fourcmsGalleryDefaultPageSize($values) : null;
+    $sizes = $valid ? fourcmsGalleryPageSizeChoices($values, $defaultSize) : [];
+    $visibleSizes = count($sizes) > 8 ? implode(', ', array_slice($sizes, 0, 7)) . ', … ' . end($sizes) : implode(', ', $sizes);
+    $escape = 'fourcmsAdminEscape';
+    ?>
+    <div class="fourcms-page-size-preview" aria-live="polite" aria-atomic="true"
+        data-page-size-preview data-limits="<?= $escape(json_encode($limits, JSON_THROW_ON_ERROR)) ?>"
+        data-hidden="<?= $escape($hidden) ?>">
+        <p class="fw-semibold mb-2"><?= $escape($title) ?></p>
+        <dl class="mb-0" data-page-size-values<?= $valid ? '' : ' hidden' ?>>
+            <div>
+                <dt><?= $escape($default) ?></dt>
+                <dd data-page-size-default><?= $defaultSize ?></dd>
+            </div>
+            <div>
+                <dt><?= $escape($choices) ?></dt>
+                <dd data-page-size-choices><?= $escape(count($sizes) <= 1 ? $hidden : $visibleSizes) ?></dd>
+            </div>
+        </dl>
+        <p class="text-secondary mb-0" data-page-size-invalid<?= $valid ? ' hidden' : '' ?>><?= $escape($invalid) ?></p>
+    </div>
+    <?php
+}
+
 function fourcmsSettingsPage(string $action, array $rawPost): never
 {
     global $lang, $site_db, $site_sess, $csrf_protection_name, $csrf_protection_enable, $csrf_protection_backend;
@@ -260,8 +305,8 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
         $site_sess->drop_session_var('fourcms_settings_saved');
     }
 
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-settings.css">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-settings.js"></script>');
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-settings.css?v=c9b6193e9820">'
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-settings.js?v=8461cac90e10"></script>');
     ?>
 <div class="fourcms-settings">
     <?php if ($result !== null): ?>
@@ -298,6 +343,7 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
                                 <?php fourcmsSettingsField($name, $type, [$stored, $submitted, $options, $errors, $copy]); ?>
                             <?php endforeach; ?>
                         </div>
+                        <?php if ($group === 'gallery_page_size') { fourcmsSettingsPageSizePreview($stored, $submitted); } ?>
                     </section>
                 <?php endforeach; ?>
             </div>

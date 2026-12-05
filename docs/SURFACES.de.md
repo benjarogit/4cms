@@ -170,7 +170,7 @@ Das Feld am Ende der Startseite benennt den Geltungsbereich der Einstellung. Nac
 
 **Seitengröße · Auswahl an die aktuelle Liste anpassen**
 
-Der ACP-Bereich „Bilder“ gruppiert die drei Zahlenfelder für Standardgröße und Auswahlstufen. In der Galerie stehen das beschriftete Auswahlfeld und „Übernehmen“ weiterhin bei der Seitennavigation. Das Feld zeigt die Größe der aktuellen Liste, auch wenn ein Link von der Detailseite einen eigenen Wert mitbringt. Die offenen ACP-Tabs von CrozzTube und WoltLab waren nicht erreichbar. Ein direkter Vergleich dieser Einstellungen steht aus.
+CrozzTube zeigt in der Website-Konfiguration eine Live-Vorschau für Anmeldung und Registrierung neben den zugehörigen Einstellungen. 4cms platziert entsprechend die berechnete Standardgröße und die Auswahl für den ersten Besuch bei den drei Zahlenfeldern für die moderne Galerie. Der AnkerGames-Katalog hält die Bedienelemente bei den Ergebnissen, die PortWatch-Watchlist bündelt Filter und Sortierung bei der Liste. Die Galerie verwendet weiterhin die beschriftete Größenauswahl mit ausdrücklicher Übernahme bei der Seitensteuerung. Das lokale WoltLab-ACP öffnete seine Anmeldeseite. Die vergleichbaren Einstellungen bleiben ungeprüft. [CrozzTube-Website-Konfiguration](https://crozztube.local:8443/admin/website-configuration) · [WoltLab-ACP](https://shr1nkr-qa.localhost/acp/) · [AnkerGames-Katalog](https://ankergames.net/games-list) · [PortWatch-Watchlist](https://portwatch-vi.xyz/#watchlist)
 
 **Albumansichten · Darstellung auf der letzten Seite beibehalten**
 

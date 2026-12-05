@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery page-size preview
+
+The ACP uses the same server-side calculation as the modern gallery. The preview represents a first visit, so a visitor's active override remains a gallery concern. The live preview validates the same integer bounds and recalculates after restored form values. Without scripts the server uses saved values or the submitted values on a failed save. The recognized predecessors of both upstream PHP files converge to their respective integrated versions. Evidence under `.local/evidence/gallery-page-size-preview-*`.
+
 ACP file-check return
 
 The session holds the current check and bounded findings. Report links carry the exact batch cursor and page. The shared image source leads to the same finding through the editor, save receipt and single-record removal. The audit route rechecks whether the row is available, including during an unfinished batch. A replaced batch or an older source without a cursor leads to a focused explanation and a link to the current check. Removal from the report uses its protected selection. Evidence under `.local/evidence/acp-file-audit-return-*`.

@@ -170,7 +170,7 @@ The choice at the bottom of the home page now names the lists it affects. The ex
 
 **Page size · match the active catalogue**
 
-The ACP Images section groups the three numeric inputs that set the default and the available increments. The gallery keeps its native labelled selector and explicit Apply action alongside pagination. The rendered choice matches the size on the current list, including an explicit size carried by a detail link. The current CrozzTube and WoltLab ACP tabs could not be reopened, so a direct comparison of these settings remains open.
+CrozzTube Website Configuration places a live login and registration preview alongside the settings that affect it. 4cms applies the same proximity to the computed first-visit size and choices for the modern gallery. The AnkerGames catalogue places controls with its results and the PortWatch watchlist groups filters and sorting with the list. The gallery keeps its labelled size control and explicit Apply action alongside pagination. The local WoltLab ACP opened its sign-in page. Its equivalent settings remain unverified. [CrozzTube website configuration](https://crozztube.local:8443/admin/website-configuration) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/) · [AnkerGames catalogue](https://ankergames.net/games-list) · [PortWatch watchlist](https://portwatch-vi.xyz/#watchlist)
 
 **Album views · keep the last page consistent**
 

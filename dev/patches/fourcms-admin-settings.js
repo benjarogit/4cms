@@ -3,6 +3,39 @@
     const form = document.querySelector(".fourcms-settings-form");
     if (!finder || !form) return;
 
+    function createPageSizePreview(preview) {
+        if (!preview) return null;
+        const limits = JSON.parse(preview.dataset.limits);
+        const [increment, rows, steps] = Object.keys(limits).map(key => form.elements.namedItem(`setting_item[${key}]`));
+        const values = preview.querySelector("[data-page-size-values]");
+        const invalid = preview.querySelector("[data-page-size-invalid]");
+        const defaultOutput = preview.querySelector("[data-page-size-default]");
+        const choicesOutput = preview.querySelector("[data-page-size-choices]");
+        const controls = [increment, rows, steps];
+        function updatePageSizes() {
+            const numbers = controls.map(control => {
+                const text = control.value.replace(/^[ \t\n\r\v\0]+|[ \t\n\r\v\0]+$/g, "");
+                return /^\d{1,10}$/.test(text) ? Number(text) : NaN;
+            });
+            const valid = Object.values(limits).every(([min, max], i) => numbers[i] >= min && numbers[i] <= max);
+            values.hidden = !valid;
+            invalid.hidden = valid;
+            if (!valid) return;
+            const [size, defaultRows, count] = numbers;
+            const defaultSize = size * defaultRows;
+            const sizes = count > 0
+                ? [...new Set([defaultSize, ...Array.from({ length: count }, (_, index) => size * (index + 1))])].sort((a, b) => a - b)
+                : [];
+            defaultOutput.textContent = defaultSize;
+            choicesOutput.textContent = sizes.length <= 1 ? preview.dataset.hidden
+                : sizes.length > 8 ? sizes.slice(0, 7).join(", ") + ", … " + sizes.at(-1) : sizes.join(", ");
+        }
+        controls.forEach(control => control.addEventListener("input", updatePageSizes));
+        return updatePageSizes;
+    }
+
+    const updatePageSizes = createPageSizePreview(form.querySelector("[data-page-size-preview]"));
+
     const input = finder.querySelector("input");
     const clear = finder.querySelector("button");
     const status = finder.querySelector("[data-count]");
@@ -116,9 +149,11 @@
     window.addEventListener("pageshow", () => setTimeout(() => {
         search();
         trackChanges();
+        updatePageSizes?.();
     }, 0));
     finder.hidden = false;
     search();
     trackChanges();
     focusSetting();
+    updatePageSizes?.();
 })();

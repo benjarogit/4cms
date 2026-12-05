@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Vorschau der Galerieseitengröße
+
+Das ACP verwendet dieselbe serverseitige Berechnung wie die moderne Galerie. Die Vorschau zeigt den ersten Besuch. Eine bereits getroffene Auswahl berücksichtigt weiterhin die Galerie. Die Live-Vorschau prüft dieselben Ganzzahlgrenzen und berechnet nach Wiederherstellung der Formularwerte erneut. Ohne Skripte verwendet der Server die gespeicherten Werte oder bei einem fehlgeschlagenen Speicherversuch die übermittelten Eingaben. Die erkannten Vorversionen beider PHP-Dateien ergeben jeweils dieselbe integrierte Fassung. Nachweise unter `.local/evidence/gallery-page-size-preview-*`.
+
 Rücksprung in die ACP-Dateiprüfung
 
 Die Sitzung hält den aktuellen Prüflauf und eine begrenzte Ergebnisliste bereit. Die Berichtslinks enthalten die genaue Durchgangskennung und Seite. Der gemeinsame Rückweg der Bildverwaltung führt von der Bearbeitung, Speicherbestätigung und einzelnen Löschung zum ursprünglichen Befund. Die Dateiprüfung prüft auch in laufenden Durchgängen, ob die Ergebniszeile noch verfügbar ist. Bei einem ersetzten Durchgang oder einem älteren Link ohne Kennung erhält ein Hinweis mit einem Link zur aktuellen Prüfung den Fokus. Die Löschprüfung verwendet die geschützte Auswahl des Berichts. Nachweise unter `.local/evidence/acp-file-audit-return-*`.

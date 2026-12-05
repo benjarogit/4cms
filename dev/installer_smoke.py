@@ -3515,17 +3515,18 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     original_size = {key: query(f"SELECT setting_value FROM fixture_settings WHERE setting_name='{key}';")
                      for key in ("image_cells", "default_image_rows", "custom_row_steps")}
 
-    def save_page_size(values):
+    def save_page_size(values, expected=302):
         status, settings_page, _ = request(settings_path + "&l=english")
         require(status == 200 and "<h2>Media per gallery page</h2>" in settings_page
                 and 'id="settings-custom_row_steps-hint"' in settings_page,
                 "The ACP did not group or explain the gallery's page-size settings.")
-        status, _, _ = request("/admin/settings.php?action=updatesettings", {
+        status, body, _ = request("/admin/settings.php?action=updatesettings", {
             "action": "updatesettings", "settings_section": "images",
             "settings_revision": FormValue("settings_revision", settings_page).value,
             "__csrf": FormValue("__csrf", settings_page).value,
         } | {f"setting_item[{key}]": value for key, value in values.items()})
-        require(status == 302, f"The ACP rejected valid gallery page-size settings (HTTP {status}).")
+        require(status == expected, f"The page-size form returned HTTP {status}, expected {expected}.")
+        return body
 
     def sizes(page):
         form = re.search(r'<form [^>]*name="perpagebox"[^>]*>.*?</form>', page, re.S)
@@ -3535,8 +3536,17 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     try:
         save_page_size({"image_cells": "3", "default_image_rows": "5", "custom_row_steps": "2"})
         status, with_default, _ = request(category_route, jar=gallery_jar)
+        _, preview, _ = request(settings_path + "&l=english")
         require(status == 200 and sizes(with_default) == [("3", ""), ("6", ""), ("15", ' selected="selected"')],
                 "The gallery did not offer or select the configured default beyond the custom increments.")
+        require("<dd data-page-size-default>15</dd>" in preview and "<dd data-page-size-choices>3, 6, 15</dd>" in preview,
+                "The saved ACP preview disagreed with the gallery options.")
+        invalid_preview = save_page_size({"image_cells": "0", "default_image_rows": "6"}, 422)
+        require("data-page-size-values hidden" in invalid_preview and
+                "data-page-size-invalid>Enter valid values to see the preview." in invalid_preview and
+                'id="settings-image_cells-error"' in invalid_preview and
+                query("SELECT setting_value FROM fixture_settings WHERE setting_name='default_image_rows';") == "5",
+                "An invalid page-size draft showed a calculated result or saved another field.")
         status, one_at_a_time, _ = request(category_route + "&from_album_size=1&page=2", jar=gallery_jar)
         require(status == 200 and sizes(one_at_a_time) == [
             ("1", ' selected="selected"'), ("3", ""), ("6", ""), ("15", ""),
@@ -3571,9 +3581,13 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
         require("Seitengröße für Listen übernommen" not in request(home_url, jar=home_jar)[1],
                 "An ordinary home GET repeated the feedback from the earlier form submission.")
         save_page_size({"custom_row_steps": "0"})
+        _, hidden_preview, _ = request(settings_path + "&l=english")
         status, no_choices, _ = request(category_route + "&from_album_size=1&page=2", jar=gallery_jar)
         require(status == 200 and 'name="perpagebox"' not in no_choices and 'aria-current="page">2' in no_choices,
                 "Disabling additional sizes left a blank form or broke an existing album link.")
+        require("<dd data-page-size-default>15</dd>" in hidden_preview and
+                "<dd data-page-size-choices>Page-size selector hidden</dd>" in hidden_preview,
+                "The ACP did not distinguish a hidden selector from the configured default.")
     finally:
         save_page_size(original_size)
 
