@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Eingebettete Bilddaten · Chromium und Firefox prüfen ohne JavaScript getrennte Aufklappbereiche, Eingabe- und Leertaste, zugeordnete Feldnamen und Werte sowie den Umbruch bei 320 Pixeln in dunkler deutscher und bei 1280 Pixeln in heller englischer Ansicht. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen eingebettetes EXIF und IPTC auf Englisch, Deutsch und Spanisch, ein JPEG ohne Metadaten und den verweigerten Gastzugriff auf ein gesperrtes Bild. Nachweise unter `.local/evidence/detail-metadata-*`.
+
 - Galerievorschauen · Chromium und Firefox prüfen die Badge-Positionen und lesbare Titel in Raster, kompakter Liste und großen Vorschauen bei 320 Pixeln mit 150 Prozent Grundschriftgröße sowie bei 360 und 1440 Pixeln mit Standard-Schriftgröße. Das Testalbum enthält lange Titel, fehlende Vorschaubilder, mehrere Medienarten und übersetzte Labels. Die gezielten Galerie-Smoke-Tests laufen separat unter PHP 8.4.28, 8.5.13 und 8.6.0. Nachweise unter `.local/evidence/thumbnail-status-*`.
 
 - ACP-Kategoriebelege · Chromium bei 1200 Pixeln im hellen und Firefox bei 360 Pixeln im dunklen Modus prüfen ohne JavaScript das Speichern mit anschließendem Fokus, den aktuellen Pfad und die wirksame Berechtigung zur Kategorieansicht, den Galerie-Navigationspfad und den Hinweis beim erneuten Öffnen. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen unabhängige Belege, HEAD und andere Ansichten, überprüfte Verschiebungen in Unterkategorien, Gastsichtbarkeit und die vorhandenen Lösch- und Wiederherstellungsfälle. Nachweise unter `.local/evidence/category-scoped-receipt-*`.

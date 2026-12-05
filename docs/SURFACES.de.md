@@ -8,6 +8,8 @@ Dieses Verzeichnis hilft bei Planung und Prüfung von Änderungen an der integri
 
 ## Gestaltungsprüfung je Funktion
 
+**Eingebettete Bilddaten.** Auf der Subnautica-Detailseite bei AnkerGames haben die Systemanforderungen einen eigenen Abschnitt unter den Angaben zum Spiel. PortWatch stellt technische Messwerte direkt mit ihrer Bezeichnung beim jeweiligen Eintrag dar. In 4cms gehören eingebettete Daten zum Medium. Bei vorhandenen Daten erscheinen einzeln aufklappbare Beschreibungslisten. In schmalen Bereichen steht der Feldname über seinem Wert. Verglichen wurden die beschrifteten technischen Angaben in den beiden öffentlichen Ansichten. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Galerievorschauen.** Die Sammlung bei AnkerGames unterscheidet Zustände mit eigenen Labels auf dem Vorschaubild. PortWatch zeigt kompakte Statusangaben beim Namen. 4cms zeigt „Neu“ und die Bewertung auf der Vorschau und erlaubt den Umbruch der Medienart neben oder unter den Titel. Verglichen wurden die öffentliche Sammlung mit ihren Karten und die öffentlichen Einträge im Bereich „The race“. [AnkerGames-Sammlung](https://ankergames.net/collection/subnautica-series) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Kontorückweg im ACP.** Im live betrachteten CrozzTube-ACP öffnet die Benutzerliste „Edit user“ aus der jeweiligen Zeile. „Cancel“ führt zurück zur Liste. Der Aufruf der lokalen WoltLab-Benutzerliste führte zur Anmeldung. Der vorhandene Seiteneditor in 4cms führt zur selben gefilterten Zeile oder zu einem Hinweis bei den verbleibenden Treffern. Der Referenzvergleich erfasste die Liste, die Bearbeitung und den Abbruch in CrozzTube. [CrozzTube-ACP Benutzer](https://crozztube.local:8443/admin/users) · [WoltLab-ACP Benutzer](https://shr1nkr-qa.localhost/acp/index.php?user-list/)
@@ -730,18 +732,17 @@ admin/settings.php
   fourcms_ranking_card.html fourcms_upload_receipt.html
 
 = templates/default_960px/
-  bbcode.html exif_bit.html iptc_bit.html member.html member_deletecomment.html
-  member_deleteimage.html member_editcomment.html member_editimage.html postcard_create.html
-  postcard_preview.html postcard_send.html register.html rss.xml rss_item.xml style.css
-  user_logininfo.html
+  bbcode.html member.html member_deletecomment.html member_deleteimage.html member_editcomment.html
+  member_editimage.html postcard_create.html postcard_preview.html postcard_send.html register.html
+  rss.xml rss_item.xml style.css user_logininfo.html
 
 ~ templates/default_960px/
   categories.html category_bit.html category_dropdown_form.html comment_bit.html comment_form.html
-  details.html error.html footer.html header.html home.html lightbox.html member_editprofile.html
-  member_lostpassword.html member_mailform.html member_profile.html member_uploadform.html
-  random_cat_image.html random_image.html rate_form.html register_form.html register_signup.html
-  search.html search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html
-  user_loginform.html whos_online.html
+  details.html error.html exif_bit.html footer.html header.html home.html iptc_bit.html
+  lightbox.html member_editprofile.html member_lostpassword.html member_mailform.html
+  member_profile.html member_uploadform.html random_cat_image.html random_image.html rate_form.html
+  register_form.html register_signup.html search.html search_form.html setperpage_dropdown_form.html
+  thumbnail_bit.html top.html user_loginform.html whos_online.html
 
 = templates/default_960px/media/
   gif.html jpg.html png.html

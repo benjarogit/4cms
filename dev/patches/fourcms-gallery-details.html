@@ -96,14 +96,14 @@
         </dl>
         {if iptc_info}
         <details class="fourcms-detail-metadata">
-          <summary id="fourcms-detail-iptc">IPTC</summary>
-          <table aria-labelledby="fourcms-detail-iptc"><tbody>{iptc_info}</tbody></table>
+          <summary id="fourcms-detail-iptc"><span>{fourcms_gallery_detail_iptc} <small>IPTC</small></span></summary>
+          <dl aria-labelledby="fourcms-detail-iptc">{iptc_info}</dl>
         </details>
         {endif iptc_info}
         {if exif_info}
         <details class="fourcms-detail-metadata">
-          <summary id="fourcms-detail-exif">EXIF</summary>
-          <table aria-labelledby="fourcms-detail-exif"><tbody>{exif_info}</tbody></table>
+          <summary id="fourcms-detail-exif"><span>{fourcms_gallery_detail_exif} <small>EXIF</small></span></summary>
+          <dl aria-labelledby="fourcms-detail-exif">{exif_info}</dl>
         </details>
         {endif exif_info}
       </section>

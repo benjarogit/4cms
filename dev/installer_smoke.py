@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import secrets
 import shutil
+import struct
 import subprocess
 import tempfile
 import time
@@ -2423,6 +2424,72 @@ def check_gallery_media_labels(request, query, site):
         media.rmdir()
         query("DELETE FROM fixture_images WHERE cat_id IN (41511,41512);"
               "DELETE FROM fixture_categories WHERE cat_id IN (41511,41512);")
+
+
+def create_embedded_metadata_fixture(web, directory):
+    plain = subprocess.check_output(["docker", "exec", web, "php", "-r",
+                                     "imagejpeg(imagecreatetruecolor(32,18));"])
+    editorial = subprocess.check_output([
+        "docker", "exec", web, "php", "-r",
+        '$p=tempnam(sys_get_temp_dir(),"meta"); imagejpeg(imagecreatetruecolor(32,18),$p); '
+        '$caption="Synthetic caption " . str_repeat("Fjord",12); $credit="Synthetic editorial credit"; '
+        '$tags="\\x1c\\x02".chr(120).pack("n",strlen($caption)).$caption; '
+        '$tags.="\\x1c\\x02".chr(110).pack("n",strlen($credit)).$credit; '
+        'echo iptcembed($tags,$p); unlink($p);',
+    ])
+    # TIFF IFD0 contains Make and the EXIF subdirectory pointer. The EXIF
+    # subdirectory contains DateTimeOriginal. The strings follow both directories.
+    make = b"4cms Fixture Camera\x00"
+    date = b"2026:03:12 14:15:00\x00"
+    exif_offset = 8 + 2 + 2 * 12 + 4
+    data_offset = exif_offset + 2 + 12 + 4
+    tiff = b"II" + struct.pack("<HIH", 42, 8, 2)
+    tiff += struct.pack("<HHII", 271, 2, len(make), data_offset)
+    tiff += struct.pack("<HHII", 34665, 4, 1, exif_offset) + struct.pack("<I", 0)
+    tiff += struct.pack("<HHHII", 1, 36867, 2, len(date), data_offset + len(make))
+    tiff += struct.pack("<I", 0) + make + date
+    exif = b"Exif\x00\x00" + tiff
+    segment = b"\xff\xe1" + struct.pack(">H", len(exif) + 2) + exif
+    (directory / "metadata.jpg").write_bytes(editorial[:2] + segment + editorial[2:])
+    (directory / "plain.jpg").write_bytes(plain)
+
+
+def check_gallery_embedded_metadata(request, query, site, web):
+    directory = site / "data/media/41513"
+    directory.mkdir()
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage) VALUES "
+          "(41513,'Embedded metadata fixture','',0,0);"
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
+          "image_media_file,image_thumb_file) VALUES "
+          "(41531,41513,'Embedded JPEG','','',1,'metadata.jpg',''),"
+          "(41532,41513,'Plain JPEG','','',1,'plain.jpg','');")
+    try:
+        create_embedded_metadata_fixture(web, directory)
+        jar = "/tmp/public-gallery-metadata.cookies"
+        for language, capture, editorial in [
+            ("english", "Capture data", "Editorial image data"),
+            ("deutsch", "Aufnahmedaten", "Redaktionelle Bilddaten"),
+            ("spanish", "Datos de captura", "Datos editoriales de la imagen"),
+        ]:
+            status, body, _ = request(f"/details.php?image_id=41531&l={language}", jar=jar)
+            require(status == 200 and '<summary id="fourcms-detail-exif"><span>' + capture in body
+                    and '<summary id="fourcms-detail-iptc"><span>' + editorial in body,
+                    f"Missing localized metadata disclosures in {language}.")
+            for kind, value in [("exif", "4cms Fixture Camera"), ("iptc", "Synthetic editorial credit")]:
+                fields = re.search(rf'<dl aria-labelledby="fourcms-detail-{kind}">(.*?)</dl>', body, re.S)
+                require(fields and re.search(r'<dt>[^<]+</dt>\s*<dd>' + re.escape(value) + r'</dd>', fields[1]),
+                        f"Rendered {kind.upper()} data lost the field label or value in {language}.")
+        status, plain, _ = request("/details.php?image_id=41532", jar=jar)
+        require(status == 200 and 'class="fourcms-detail-metadata"' not in plain,
+                "The plain JPEG showed an empty metadata disclosure.")
+        query("UPDATE fixture_categories SET auth_viewimage=9 WHERE cat_id=41513;")
+        status, restricted, _ = request("/details.php?image_id=41531", jar="/tmp/restricted-metadata.cookies")
+        require(status == 302 and "4cms Fixture Camera" not in restricted and "Synthetic editorial credit" not in restricted,
+                "The restricted image returned embedded metadata to a guest.")
+    finally:
+        query("DELETE FROM fixture_images WHERE cat_id=41513; DELETE FROM fixture_categories WHERE cat_id=41513;")
+        shutil.rmtree(directory)
+    print("Embedded EXIF and IPTC fields, three languages, missing metadata and guest visibility passed.")
 
 
 def check_media_players(request, query, site):
@@ -8402,6 +8469,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         check_public_account(request, admin_password)
         check_profile_media_search(request, query)
         check_gallery_media_labels(request, query, site)
+        check_gallery_embedded_metadata(request, query, site, web)
         upload_limit = check_upload_limit_notices(web)
         require(execute(["docker", "exec", web, "php", "-r",
                         "echo ini_parse_quantity(ini_get('upload_max_filesize'));"]).strip() == "2097152"

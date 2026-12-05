@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Eingebettete Bilddaten leichter lesen
+
+Die Bilddetailseite benennt Aufnahmedaten (EXIF) und redaktionelle Bilddaten (IPTC) in der gewählten Sprache. Jede vorhandene Gruppe lässt sich einzeln aufklappen. Jeder Feldname ist seinem Wert zugeordnet. In schmalen Detailspalten stehen beide untereinander, in breiten nebeneinander. Bei Bildern ohne eingebettete Felder entfallen beide Bereiche. Detail- und Zeilenvorlagen, Beschriftungen, Kopfvorlage und Galeriestylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Lesbare Badges und Titel in den Galerievorschauen
 
 „Neu“ und die Bewertung teilen sich eine Ebene, die innerhalb der Vorschau umbrechen kann und den Bildlink bedienbar lässt. Die kompakte Liste platziert beide Badges in getrennten Ecken. Die Medienart kann unter einen langen Titel wechseln. Bei geringer Kartenbreite stehen Bild und Details in der großen Vorschau untereinander. Thumbnail- und Kopfvorlage gemeinsam mit dem Galeriestylesheet aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

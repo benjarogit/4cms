@@ -653,7 +653,6 @@
     height: auto;
 }
 
-.fourcms-detail-metadata,
 .fourcms-detail-rating,
 .fourcms-detail-comment-form {
     margin-block-start: 1rem;
@@ -674,17 +673,61 @@
     margin: 0;
 }
 
+.fourcms-detail-metadata {
+    container-type: inline-size;
+    margin-block-start: .75rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .5rem;
+    background: var(--gallery-surface);
+}
+
 .fourcms-detail-metadata > summary {
-    min-height: 2.5rem;
-    padding: .5rem .625rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    border-radius: .5rem;
     color: var(--gallery-link);
     font-size: .9375rem;
     font-weight: 650;
     cursor: pointer;
 }
 
-.fourcms-detail-metadata > summary:hover {
+.fourcms-detail-metadata > summary::-webkit-details-marker {
+    display: none;
+}
+
+.fourcms-detail-metadata > summary::after {
+    content: "";
+    flex: none;
+    inline-size: .5rem;
+    block-size: .5rem;
+    margin-inline-end: .125rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-.1rem) rotate(45deg);
+}
+
+.fourcms-detail-metadata > summary small {
+    margin-inline-start: .25rem;
+    color: var(--gallery-muted);
+    white-space: nowrap;
+}
+
+.fourcms-detail-metadata > summary:hover,
+.fourcms-detail-metadata[open] > summary {
     background: var(--gallery-mat);
+}
+
+.fourcms-detail-metadata[open] > summary {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.fourcms-detail-metadata[open] > summary::after {
+    transform: translateY(.1rem) rotate(225deg);
 }
 
 .fourcms-detail-rating,
@@ -698,18 +741,30 @@
     border-block-start: 1px solid var(--gallery-rule);
 }
 
-.fourcms-gallery-detail .fourcms-detail-metadata > table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
+.fourcms-detail-metadata > dl,
+.fourcms-detail-metadata dd {
+    margin: 0;
 }
 
-.fourcms-detail-metadata > table > tbody > tr > td {
-    padding: .375rem .625rem;
-    text-align: start;
-    vertical-align: top;
+.fourcms-detail-metadata > dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .75rem;
+    padding: .5rem .75rem;
     overflow-wrap: anywhere;
-    white-space: normal;
+    border-block-start: 1px solid var(--gallery-rule);
+}
+
+.fourcms-detail-metadata dt {
+    color: var(--gallery-muted);
+    font-weight: 650;
+}
+
+@container (max-width: 22rem) {
+    .fourcms-detail-metadata > dl > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .125rem;
+    }
 }
 
 .fourcms-discussion-heading,

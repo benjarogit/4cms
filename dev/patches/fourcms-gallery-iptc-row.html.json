@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/iptc_bit.html",
+  "after": "fa1fd1178cf876994d12e9fe79953c0fef03cb49afecf93d2a2536f27cf0a095",
+  "source": "fourcms-gallery-iptc-row.html",
+  "replaceInputs": [
+    "65d4fcfb726615b669cb6385e33d37689a204a07bd1ad47d3840d78fb692f846"
+  ]
+}

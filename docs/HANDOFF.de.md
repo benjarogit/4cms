@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Eingebettete Bilddaten auf Detailseiten
+
+Die moderne Detailvorlage zeigt nur gefüllte IPTC- und EXIF-Gruppen. Jede native Aufklappzeile benennt die zugehörige Beschreibungsliste und kennzeichnet ihren offenen Zustand. Die bisherige Verarbeitung liefert die Werte, die Detailroute prüft die Berechtigungen. Die Zeilenvorlagen ordnen jedem Feldnamen seinen Wert zu. Das Detailstylesheet stellt beide in schmalen Bereichen untereinander und bricht lange Texte um. Das Prüf-JPEG entsteht mit synthetischen APP1- und APP13-Metadaten. Nachweise unter `.local/evidence/detail-metadata-*`.
+
 Badges und Titel in den Galerievorschauen
 
 Die gemeinsame Vorschauvorlage gruppiert „Neu“ und Bewertung. CSS positioniert die Gruppe im Bildrahmen. Maus- und Touch-Eingaben erreichen den darunterliegenden Bildlink. Kompakte Karten zeigen „Neu“ unten und die Bewertung oben. Große Vorschauen richten die Anordnung von Bild und Details an der verfügbaren Kartenbreite aus. Spotlight und Ranking verwenden ihre eigenen Positionsregeln. Nachweise unter `.local/evidence/thumbnail-status-*`.

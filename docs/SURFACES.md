@@ -8,6 +8,8 @@ Use this register to plan and review changes across the integrated application. 
 
 ## Design review by function
 
+**Embedded image data.** The AnkerGames Subnautica detail gives system requirements their own section below the item information. PortWatch Race places each technical measure beside its label on the build entry. In 4cms, embedded data stays with the media and uses two optional, independently expandable description lists that place labels above values on narrow panels. The comparison covered labelled specifications on those public surfaces. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch Race](https://portwatch-vi.xyz/#race)
+
 **Gallery thumbnails.** The AnkerGames collection uses distinct status labels on the cover. PortWatch places compact status labels beside the name. 4cms keeps New and rating on the media and lets the type label wrap beside or below the title. The comparison covered the public collection and its cards and the public Race entries. [AnkerGames collection](https://ankergames.net/collection/subnautica-series) · [PortWatch Race](https://portwatch-vi.xyz/#race)
 
 **Account return in the ACP.** The live CrozzTube Users view opens its Edit user dialog from the row, where Cancel returns to the list. The local WoltLab ACP user-list route opened the sign-in screen. In 4cms, the existing full-page editor returns to the same filtered row or to a notice beside the remaining results. The reference observation covered the list, edit and cancellation in CrozzTube. [CrozzTube ACP Users](https://crozztube.local:8443/admin/users) · [WoltLab ACP users](https://shr1nkr-qa.localhost/acp/index.php?user-list/)
@@ -729,18 +731,17 @@ admin/settings.php
   fourcms_ranking_card.html fourcms_upload_receipt.html
 
 = templates/default_960px/
-  bbcode.html exif_bit.html iptc_bit.html member.html member_deletecomment.html
-  member_deleteimage.html member_editcomment.html member_editimage.html postcard_create.html
-  postcard_preview.html postcard_send.html register.html rss.xml rss_item.xml style.css
-  user_logininfo.html
+  bbcode.html member.html member_deletecomment.html member_deleteimage.html member_editcomment.html
+  member_editimage.html postcard_create.html postcard_preview.html postcard_send.html register.html
+  rss.xml rss_item.xml style.css user_logininfo.html
 
 ~ templates/default_960px/
   categories.html category_bit.html category_dropdown_form.html comment_bit.html comment_form.html
-  details.html error.html footer.html header.html home.html lightbox.html member_editprofile.html
-  member_lostpassword.html member_mailform.html member_profile.html member_uploadform.html
-  random_cat_image.html random_image.html rate_form.html register_form.html register_signup.html
-  search.html search_form.html setperpage_dropdown_form.html thumbnail_bit.html top.html
-  user_loginform.html whos_online.html
+  details.html error.html exif_bit.html footer.html header.html home.html iptc_bit.html
+  lightbox.html member_editprofile.html member_lostpassword.html member_mailform.html
+  member_profile.html member_uploadform.html random_cat_image.html random_image.html rate_form.html
+  register_form.html register_signup.html search.html search_form.html setperpage_dropdown_form.html
+  thumbnail_bit.html top.html user_loginform.html whos_online.html
 
 = templates/default_960px/media/
   gif.html jpg.html png.html

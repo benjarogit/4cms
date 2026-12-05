@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Make embedded image details easier to scan
+
+Media details name camera data (EXIF) and editorial image data (IPTC) in the selected language. Each available group opens independently. Each field has a label and value. On narrow detail columns the pair stacks, while wider columns align values side by side. Images without embedded fields show neither panel. Update the detail and row templates, detail labels, header and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep status badges and titles legible in gallery previews
 
 New and rating badges share a layer that wraps inside the preview and leaves the image link clickable. The compact list keeps both badges in separate corners and lets the media type wrap below a long title. At narrow card widths, large previews stack the image and details. Update the thumbnail and header templates and gallery stylesheet together. [Validation](docs/PROJECT-STATUS.md)

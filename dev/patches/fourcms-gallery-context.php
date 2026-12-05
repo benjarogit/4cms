@@ -599,6 +599,16 @@ function fourcmsGalleryDetailLabels(string $language): array
     };
     return array_combine($keys, $labels) + [
         'your_rating' => $yourRating, 'unrated' => $unrated, 'votes' => $votes,
+        'exif' => match ($language) {
+            'deutsch' => 'Aufnahmedaten',
+            'spanish' => 'Datos de captura',
+            default => 'Capture data',
+        },
+        'iptc' => match ($language) {
+            'deutsch' => 'Redaktionelle Bilddaten',
+            'spanish' => 'Datos editoriales de la imagen',
+            default => 'Editorial image data',
+        },
         'back_to_media' => match ($language) {
             'deutsch' => 'Zurück zum Medium',
             'spanish' => 'Volver al contenido multimedia',

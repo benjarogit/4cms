@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Embedded image data on detail pages
+
+The modern detail template exposes only populated IPTC and EXIF groups. Each native disclosure names its description list and indicates its open state. The original extractor supplies values and the detail route checks access. The row templates pair each term with its value. The detail stylesheet stacks the pair on narrow panels and wraps long text. The test JPEG is generated with synthetic APP1 and APP13 metadata. Evidence under `.local/evidence/detail-metadata-*`.
+
 Gallery thumbnail status and title layout
 
 The shared thumbnail template groups New and rating. CSS positions the group inside the frame and leaves pointer events to the underlying link. Compact cards keep New at the bottom and ratings at the top. Large previews use the available card width to stack media and details. Existing Spotlight and ranking templates retain their own positioning rules. Evidence under `.local/evidence/thumbnail-status-*`.

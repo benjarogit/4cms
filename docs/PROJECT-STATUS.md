@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Embedded image data · Chromium and Firefox verify independent disclosures, Enter and Space, paired labels and values and wrapping without JavaScript at 320 pixels in German dark mode and 1280 pixels in English light mode. PHP 8.4.28, 8.5.13 and 8.6.0 verify embedded EXIF and IPTC in English, German and Spanish, a plain JPEG and denial of guest access to a restricted image. Evidence under `.local/evidence/detail-metadata-*`.
+
 - Gallery thumbnails · Chromium and Firefox verify badge placement and readable titles in grid, compact list and large previews at 320 pixels with 150% base font size, and at 360 and 1440 pixels with standard font size. The synthetic album includes long titles, missing previews, multiple media types and localized labels. The targeted gallery smoke checks run separately on PHP 8.4.28, 8.5.13 and 8.6.0. Evidence under `.local/evidence/thumbnail-status-*`.
 
 - ACP category receipts · Chromium at 1200 pixels in light mode and Firefox at 360 pixels in dark mode verify the native save and focus without JavaScript, the current path and effective category-view rule, the gallery breadcrumb and the replay notice. PHP 8.4.28, 8.5.13 and 8.6.0 verify independent confirmations, HEAD and unrelated views, guarded nested moves, guest visibility and the existing deletion and write rollback cases. Evidence under `.local/evidence/category-scoped-receipt-*`.

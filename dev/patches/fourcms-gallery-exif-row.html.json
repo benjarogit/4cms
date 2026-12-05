@@ -1,0 +1,8 @@
+{
+  "path": "templates/default_960px/exif_bit.html",
+  "after": "d5fab0301b86d73d5663cc329bbf09dc16c209d13bae4c83b12cac4230334676",
+  "source": "fourcms-gallery-exif-row.html",
+  "replaceInputs": [
+    "a49b9f7a96a02b1fd89da921d2459fce87fd2e8daf7d005f55b494417372dcc5"
+  ]
+}
