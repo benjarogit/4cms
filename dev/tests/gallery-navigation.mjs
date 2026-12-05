@@ -997,9 +997,25 @@ try {
     await evaluate("document.querySelector('.fourcms-gallery-header-search summary').click()");
     await expect("document.querySelector('#fourcms-gallery-search').offsetWidth > 0 && document.querySelector('.fourcms-gallery-search > a').href.includes('search.php')");
     console.log("Gallery follows system changes and retains category links without its script");
+    await evaluate("document.querySelector('.fourcms-gallery-search > a').click()");
+    await expect("location.hash === '#fourcms-search-keywords' && document.activeElement.id === 'fourcms-search-keywords'");
+    await evaluate(`(() => {
+        const input = document.activeElement;
+        input.value = 'qzxvjfictionaltest';
+        input.form.requestSubmit();
+    })()`);
+    await expect(`location.hash === '#fourcms-search-options'
+        && document.activeElement.id === 'fourcms-search-options'
+        && document.activeElement.getAttribute('aria-describedby') ===
+            'fourcms-search-outcome-title fourcms-search-outcome-help'
+        && document.querySelector('[data-search-outcome="no-matches"]')
+        && document.querySelector('.fourcms-search-refine').open
+        && document.querySelector('#fourcms-search-keywords').value === 'qzxvjfictionaltest'`);
+    console.log("Advanced search field and empty search response focus passed without gallery scripts");
 
     // Test the server-rendered tiles without relying on stable demo IDs.
-    await evaluate("document.querySelector('.fourcms-gallery-header-search summary').click()");
+    await page("Page.navigate", { url: home });
+    await expect("document.querySelector('.fourcms-gallery-category-grid') && document.readyState === 'complete'");
     for (const width of [320, 768, 1440]) {
         await page("Emulation.setDeviceMetricsOverride", { width, height: 850, deviceScaleFactor: 1, mobile: false });
         await expect(`(() => {

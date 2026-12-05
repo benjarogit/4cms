@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Gallery search focus
+
+Both search form actions carry the native fragment for the existing result group. If an outcome exists, the group describes it using the outcome heading and help text. The quick search’s advanced link points directly to the keyword field on the advanced form. The controller still accepts the same criteria and keeps them as before. Evidence under `.local/evidence/search-response-focus-*`.
+
 Neighbouring media arrival
 
 The modern detail template appends the existing title fragment to both neighbour URLs. The fragment lets the browser focus the heading with scripts disabled. The controller still builds the routes and their permission-filtered context. The return link to the original Spotlight or catalogue retains its separate destination. On narrow screens the two thumbnails and captions line up at the start of their rows. At wider sizes the previews continue to frame the adjacent links. Evidence under `.local/evidence/detail-neighbor-arrival-*`.

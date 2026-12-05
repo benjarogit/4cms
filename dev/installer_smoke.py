@@ -370,7 +370,11 @@ def check_public_search(request, query):
                 and all(f'name="{field}"' in search_form[0] for field in
                         ("search_keywords", "search_user", "search_new_images", "search_terms", "cat_id", "search_fields"))
                 and 'for="fourcms-search-keywords"' in search_form[0]
-                and 'name="show_result" value="1"' in search_form[0],
+                and 'name="show_result" value="1"' in search_form[0]
+                and re.search(r'action="[^"]*search[.]php[^"]*#fourcms-search-options"', search_form[0])
+                and re.search(r'<form [^>]+action="[^"]*search[.]php[^"]*#fourcms-search-options" '
+                              r'class="fourcms-gallery-search"', form)
+                and re.search(r'href="[^"]*search[.]php[^"]*#fourcms-search-keywords"', form),
                 "The gallery search form did not preserve its existing controls and labels.")
         token = FormValue("__csrf", search_form[0]).value
         require(token, "The gallery search form did not have a CSRF token.")
@@ -389,6 +393,8 @@ def check_public_search(request, query):
         require(status == 200 and 'data-search-outcome="no-matches"' in unmatched
                 and '<details class="fourcms-search-refine" open>' in unmatched
                 and '“fixture-nonmatching-term”' in unmatched and 'value="fixture-nonmatching-term"' in unmatched
+                and 'aria-describedby="fourcms-search-outcome-title fourcms-search-outcome-help"' in unmatched
+                and 'id="fourcms-search-outcome-help"' in unmatched
                 and 'fourcms-search-random' not in unmatched and 'class="fourcms-search-reset"' in unmatched,
                 "A search without matches lost its criteria or suggested unrelated content.")
 

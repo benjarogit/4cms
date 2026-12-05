@@ -21,7 +21,7 @@
 }
 
 .fourcms-search-title {
-    scroll-margin-block-start: 1rem;
+    scroll-margin-block-start: 6rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -29,7 +29,11 @@
     gap: .625rem 1rem;
 }
 
-.fourcms-search-title:focus-visible {
+.fourcms-gallery-search-page #fourcms-search-keywords {
+    scroll-margin-block-start: 6rem;
+}
+
+.fourcms-search-title:is(:target, :focus-visible) {
     outline: 2px solid var(--gallery-focus);
     outline-offset: 3px;
 }

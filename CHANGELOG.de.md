@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Fokus auf Suchergebnis und erweitertes Suchfeld setzen
+
+Nach dem Absenden der Schnell- oder erweiterten Suche steht der Tastaturfokus bei der Ergebnisüberschrift. Bei einer leeren Ergebnisliste verknüpft das Fokusziel auch den Hinweis und die nächsten Schritte. Der Link zur erweiterten Suche in der Schnellsuche führt direkt ins Suchfeld. Beide Wege funktionieren ohne Skripte. Galerie-Kopfvorlage, Suchvorlagen und Stylesheet gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Beim Weiterblättern direkt am Medientitel ankommen
 
 Die Links zum vorherigen und nächsten Medium setzen den Fokus auf den neuen Medientitel. Der Rückweg zur Ausgangsliste oder zum Spotlight bleibt erreichbar. Auf schmalen Bildschirmen sind beide Vorschauen und Titel bündig ausgerichtet. Die Pfeile folgen der Leserichtung. Detailvorlage, Galerie-Stylesheet und Kopfvorlage gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

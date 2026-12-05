@@ -6,6 +6,7 @@
     <div><a class="fourcms-account-button" href="{fourcms_gallery_search_profile_url}">{fourcms_gallery_search_profile_back}</a></div>
     {endif fourcms_gallery_search_profile_url}
     <div id="fourcms-search-options" tabindex="-1" role="group" aria-labelledby="fourcms-search-heading"
+         {if fourcms_gallery_search_outcome_title}aria-describedby="fourcms-search-outcome-title fourcms-search-outcome-help"{endif fourcms_gallery_search_outcome_title}
          class="fourcms-search-title">
       <div>
         {if fourcms_gallery_search_has_results}<h1 id="fourcms-search-heading">{fourcms_gallery_search_results}</h1>{endif fourcms_gallery_search_has_results}
@@ -23,7 +24,7 @@
   {if fourcms_gallery_search_outcome_title}
   <section class="fourcms-search-outcome" aria-labelledby="fourcms-search-outcome-title" data-search-outcome="{fourcms_gallery_search_outcome_kind}">
     <h2 id="fourcms-search-outcome-title">{fourcms_gallery_search_outcome_title}</h2>
-    <p>{fourcms_gallery_search_outcome_help}</p>
+    <p id="fourcms-search-outcome-help">{fourcms_gallery_search_outcome_help}</p>
     {if fourcms_gallery_search_outcome_action}
     <div><a class="fourcms-search-reset" href="{url_search}">{fourcms_gallery_search_outcome_action}</a></div>
     {endif fourcms_gallery_search_outcome_action}

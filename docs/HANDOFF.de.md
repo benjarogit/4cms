@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Fokus in der Galeriesuche
+
+Die beiden Suchformulare verwenden den nativen Sprungpunkt für die vorhandene Ergebnisgruppe. Bei einem Hinweis verknüpft die Gruppe dessen Überschrift und Hilfetext als Beschreibung. Der Link zur erweiterten Suche führt aus der Schnellsuche direkt zum Suchfeld im erweiterten Formular. Der Controller verarbeitet und erhält die Suchkriterien wie bisher. Nachweise unter `.local/evidence/search-response-focus-*`.
+
 Fokus beim Wechsel zum Nachbarmedium
 
 Die moderne Detailvorlage hängt den vorhandenen Sprungpunkt für den Medientitel an beide Nachbarlinks. Der Browser setzt den Fokus damit auch ohne Skripte auf die Überschrift. Der Controller bestimmt weiterhin die Ziele und berücksichtigt die Berechtigungen. Der Rücklink zum ursprünglichen Spotlight oder zum Katalog behält sein eigenes Ziel. Auf schmalen Bildschirmen beginnen beide Vorschauen und Titel bündig. Auf breiten Bildschirmen rahmen die Vorschauen weiterhin die Links ein. Nachweise unter `.local/evidence/detail-neighbor-arrival-*`.

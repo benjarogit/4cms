@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Focus the search response and the advanced search field
+
+Submitting quick or advanced gallery search places keyboard focus at the result heading. When the result is empty, the focus target also describes the outcome and the next step. The advanced-search link in quick search opens at the search field. Both paths work without scripts. Update the gallery header, search templates and stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Start at the media title after following a neighbour
 
 Previous and next links in the modern gallery focus the new media title on arrival. The original catalogue or Spotlight return remains available. Narrow layouts align both previews and labels, while the directional arrows follow the reading direction. Update the detail template, gallery stylesheet and header together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

@@ -11,7 +11,7 @@
   <meta http-equiv="imagetoolbar" content="no">
   <script src="{template_url}/fourcms-gallery.js?v=da98e796567b"></script>
   <link rel="stylesheet" href="{template_url}/style.css">
-  <link rel="stylesheet" href="{template_url}/fourcms-gallery.css?v=210cf77a554e">
+  <link rel="stylesheet" href="{template_url}/fourcms-gallery.css?v=16079c0e076d">
   {if fourcms_gallery_keyword_input}
   <link rel="stylesheet" href="./templates/fourcms-keywords.css?v=66cb7c4c0fb9">
   <script defer src="./templates/fourcms-keywords.js?v=06ac8e8896bd"></script>
@@ -101,13 +101,13 @@
               <path d="m15 15 4 4"/>
             </svg>
           </summary>
-          <form method="post" action="{url_search}" class="fourcms-gallery-search" role="search" aria-label="{lang_search}">
+          <form method="post" action="{url_search}#fourcms-search-options" class="fourcms-gallery-search" role="search" aria-label="{lang_search}">
             <label for="fourcms-gallery-search">{lang_search}</label>
             <div class="fourcms-gallery-search-fields">
               <input id="fourcms-gallery-search" type="search" name="search_keywords">
               <button type="submit" name="submit" value="{lang_search}">{lang_search}</button>
             </div>
-            <a href="{url_search}">{lang_advanced_search}</a>
+            <a href="{url_search}#fourcms-search-keywords">{lang_advanced_search}</a>
           </form>
         </details>
         <label class="fourcms-gallery-theme" data-gallery-theme-control hidden>
