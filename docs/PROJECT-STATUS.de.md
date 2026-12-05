@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Nachbarvorschauen · Chromium und Firefox prüfen einzelne Links über die verfügbare Breite, ausgerichtete Richtungsangaben in der zweispaltigen Ansicht, lokale Vorschaubilder und ein Dateisymbol, Navigation per Tastatur und einen Einzeleintrag ohne Nachbarlinks. Beide prüfen ohne Skripte bei 320 Pixeln in dunkler deutscher und bei 1280 Pixeln in heller englischer Ansicht. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen die Galerieabläufe und sechs Medienarten. Die Blätterlinks der globalen Rangliste überspringen einen gesperrten Eintrag. Alle akzeptierten Ausgangsstände des Detailpatches erzeugen dieselbe Ausgabedatei. Nachweise unter `.local/evidence/detail-neighbors-*`.
+
 - Galerievorschau in der ACP-Kommentarmoderation · Chromium bei 1280 Pixeln im hellen und Firefox bei 320 Pixeln im dunklen Modus prüfen ohne JavaScript den konkreten Galeriekommentar aus Bearbeitung, Eingabefehler und Löschprüfung. Nach Schließen der Vorschau bleibt der Entwurf offen. Ergebnislinks verwenden den aktuellen Tab. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt Linkattribute, Validierung, Stapelauswahl, ausgeblendete Diskussionen, Suchrückwege und die vorhandenen Schreibvorgänge. Nachweise unter `.local/evidence/acp-comment-preview-*`.
 
 - Eingebettete Bilddaten · Chromium und Firefox prüfen ohne JavaScript getrennte Aufklappbereiche, Eingabe- und Leertaste, zugeordnete Feldnamen und Werte sowie den Umbruch bei 320 Pixeln in dunkler deutscher und bei 1280 Pixeln in heller englischer Ansicht. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen eingebettetes EXIF und IPTC auf Englisch, Deutsch und Spanisch, ein JPEG ohne Metadaten und den verweigerten Gastzugriff auf ein gesperrtes Bild. Nachweise unter `.local/evidence/detail-metadata-*`.

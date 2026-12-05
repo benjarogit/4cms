@@ -410,41 +410,48 @@
 
 .fourcms-gallery-detail .fourcms-detail-adjacent a {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: .125rem;
-    align-content: center;
-    min-height: 2.5rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .75rem;
+    align-items: center;
+    min-height: 2.75rem;
     padding: .375rem .5rem;
     border-radius: .25rem;
     text-decoration: none;
 }
 
-.fourcms-detail-adjacent img {
-    grid-row: 1 / 3;
-    align-self: center;
-    width: clamp(3rem, 6vw, 5rem);
-    height: auto;
+.fourcms-detail-neighbor-preview {
+    display: grid;
+    inline-size: clamp(3rem, 6vw, 5rem);
     aspect-ratio: 1;
-    object-fit: contain;
     background: var(--gallery-mat);
     border-radius: .375rem;
+    overflow: hidden;
 }
 
-.fourcms-detail-adjacent .fourcms-detail-previous:has(img) {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: .875rem;
+.fourcms-detail-neighbor-preview img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
 }
 
-.fourcms-detail-adjacent .fourcms-detail-next:has(img) {
+.fourcms-detail-neighbor-preview .fourcms-media-symbol {
+    inline-size: 68%;
+}
+
+.fourcms-gallery-detail .fourcms-detail-adjacent .fourcms-detail-next {
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: .875rem;
+    text-align: end;
 }
 
-.fourcms-detail-next img {
-    grid-column: 2;
+.fourcms-detail-adjacent > a:only-child {
+    grid-column: 1 / -1;
 }
 
 @media (width > 36rem) {
+    .fourcms-detail-adjacent > a:not(:only-child) {
+        align-items: start;
+    }
+
     .fourcms-detail-adjacent:has(.fourcms-detail-previous + .fourcms-detail-next) {
         position: relative;
     }
@@ -465,10 +472,6 @@
     .fourcms-detail-adjacent {
         grid-template-columns: minmax(0, 1fr);
         gap: .5rem;
-    }
-
-    .fourcms-detail-adjacent .fourcms-detail-next {
-        grid-column: 1;
     }
 
     .fourcms-detail-adjacent .fourcms-detail-previous + .fourcms-detail-next {
@@ -495,19 +498,20 @@
     text-decoration: underline;
 }
 
-.fourcms-detail-adjacent span {
+.fourcms-detail-neighbor-caption {
+    display: grid;
+    gap: .125rem;
+}
+
+.fourcms-detail-neighbor-direction {
     color: var(--gallery-muted);
     font-size: .8125rem;
+    overflow-wrap: anywhere;
 }
 
 .fourcms-detail-adjacent strong {
     font: 650 1rem/1.35 system-ui, sans-serif;
     overflow-wrap: anywhere;
-}
-
-.fourcms-detail-next {
-    grid-column: 2;
-    text-align: end;
 }
 
 .fourcms-detail-layout {

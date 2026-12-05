@@ -56,16 +56,20 @@
         <nav class="fourcms-detail-adjacent" aria-label="{fourcms_gallery_detail_navigation}">
           {if prev_image_name}
           <a class="fourcms-detail-previous" href="{prev_image_url}" rel="prev">
-            {if fourcms_prev_preview}<img src="{fourcms_prev_preview}" width="80" height="80" loading="lazy" alt="">{endif fourcms_prev_preview}
-            <span><b aria-hidden="true">←</b> {lang_prev_image}</span>
-            <strong>{prev_image_name}</strong>
+            <span class="fourcms-detail-neighbor-preview" aria-hidden="true">{fourcms_prev_preview}</span>
+            <span class="fourcms-detail-neighbor-caption">
+              <span class="fourcms-detail-neighbor-direction"><b aria-hidden="true">←</b> {fourcms_gallery_detail_previous}</span>
+              <strong>{prev_image_name}</strong>
+            </span>
           </a>
           {endif prev_image_name}
           {if next_image_name}
           <a class="fourcms-detail-next" href="{next_image_url}" rel="next">
-            {if fourcms_next_preview}<img src="{fourcms_next_preview}" width="80" height="80" loading="lazy" alt="">{endif fourcms_next_preview}
-            <span>{lang_next_image} <b aria-hidden="true">→</b></span>
-            <strong>{next_image_name}</strong>
+            <span class="fourcms-detail-neighbor-caption">
+              <span class="fourcms-detail-neighbor-direction">{fourcms_gallery_detail_next} <b aria-hidden="true">→</b></span>
+              <strong>{next_image_name}</strong>
+            </span>
+            <span class="fourcms-detail-neighbor-preview" aria-hidden="true">{fourcms_next_preview}</span>
           </a>
           {endif next_image_name}
         </nav>

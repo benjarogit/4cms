@@ -599,6 +599,16 @@ function fourcmsGalleryDetailLabels(string $language): array
     };
     return array_combine($keys, $labels) + [
         'your_rating' => $yourRating, 'unrated' => $unrated, 'votes' => $votes,
+        'previous' => match ($language) {
+            'deutsch' => 'Vorheriges Medium',
+            'spanish' => 'Contenido anterior',
+            default => 'Previous item',
+        },
+        'next' => match ($language) {
+            'deutsch' => 'Nächstes Medium',
+            'spanish' => 'Siguiente contenido',
+            default => 'Next item',
+        },
         'exif' => match ($language) {
             'deutsch' => 'Aufnahmedaten',
             'spanish' => 'Datos de captura',
@@ -804,6 +814,20 @@ function fourcmsGalleryMediaPlaceholder(string|false|null $extension): string
         . '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" '
         . 'stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="' . $path . '"/></svg>'
         . '</span></span>';
+}
+
+function fourcmsGalleryNeighborPreview(?array $row): string
+{
+    if ($row === null) {
+        return '';
+    }
+
+    $src = fourcmsGalleryLocalPreview($row);
+    if ($src !== '') {
+        return '<img src="' . $src . '" width="80" height="80" loading="lazy" alt="">';
+    }
+
+    return fourcmsGalleryMediaPlaceholder(get_file_extension((string) ($row['image_media_file'] ?? '')));
 }
 
 function fourcmsGalleryNewMediaCutoff(): int

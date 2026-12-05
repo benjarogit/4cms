@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Vorherige und nächste Medien leichter finden
+
+Ein einzelner Blätterlink nutzt die verfügbare Breite. Sind beide Links vorhanden, stehen gleich große Vorschauen mit einem Trenner bereit. Fehlt ein lokales Vorschaubild, zeigt die Galerie das passende Symbol für die Medienart. Die Richtungsangaben passen zu Fotos, Audio, Video und Dateien. Detailroute, gemeinsamen Galeriekontext, Detail- und Kopfvorlage sowie Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Kommentarentwürfe beim Blick in die Galerie offen halten
 
 Die ACP-Kommentarbearbeitung und die Löschprüfung öffnen den konkreten Galeriekommentar über einen beschrifteten Link in einem eigenen Tab. Eingaben und ausgewählte Einträge bleiben zum Prüfen verfügbar. Aus der Ergebnisliste öffnet sich die Galerie im aktuellen Tab. Für alle drei Ansichten gilt dieselbe Sichtbarkeitsprüfung. Die ACP-Kommentaransicht aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

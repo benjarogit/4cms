@@ -509,10 +509,11 @@ try {
         })()`);
         await expect(`(() => {
             const nav = document.querySelector('.fourcms-detail-adjacent');
-            const next = nav?.querySelector('[rel=next]');
+            const neighbor = nav?.querySelector('a');
             return nav?.querySelectorAll('a').length === 1
                 && getComputedStyle(nav, '::before').content === 'none'
-                && (!next || getComputedStyle(next, '::before').content === 'none');
+                && getComputedStyle(neighbor, '::before').content === 'none'
+                && neighbor.getBoundingClientRect().width >= nav.getBoundingClientRect().width * .90;
         })()`);
         await evaluate("document.querySelector('.fourcms-score-jump').click()");
         await expect("document.activeElement.id === 'fourcms-gallery-rating'");
@@ -544,8 +545,12 @@ try {
         await expect(`(() => {
             const nav = ${nav};
             const divider = getComputedStyle(innerWidth > 576 ? nav : nav.querySelector('[rel=next]'), '::before');
+            const directions = Array.from(nav.querySelectorAll('.fourcms-detail-neighbor-direction'),
+                node => node.getBoundingClientRect().top);
             return divider.content === '""' && divider.pointerEvents === 'none'
-                && (innerWidth > 576 ? divider.borderInlineStartWidth : divider.borderBlockStartWidth) === '1px';
+                && (innerWidth > 576 ? divider.borderInlineStartWidth : divider.borderBlockStartWidth) === '1px'
+                && directions.length === 2
+                && (innerWidth > 576 ? directions[0] === directions[1] : directions[0] < directions[1]);
         })()`);
         await evaluate(nav + ".scrollIntoView({block:'center'})");
         await expect("[..." + nav + ".querySelectorAll('img')].every(i => i.alt === '' && i.naturalWidth > 0)");

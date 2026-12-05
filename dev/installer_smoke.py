@@ -2393,13 +2393,41 @@ def check_gallery_media_labels(request, query, site):
                         f"The single {filename} retained a legacy icon or lost its link name.")
             if filename in ("picture.png", "song.wav"):
                 status, detail, _ = request(f"/details.php?image_id={index}", jar=jar)
-                require(status == 200 and ("Preview unavailable" in detail) == (filename == "song.wav"),
+                require(status == 200 and ("Preview unavailable" in detail) == (filename == "song.wav")
+                        and 'class="fourcms-detail-adjacent"' not in detail,
                         "The spotlight detail did not distinguish an available original from a missing file.")
             query(f"UPDATE fixture_images SET image_active=0 WHERE image_id={index};")
         query("UPDATE fixture_images SET image_active=1 WHERE cat_id=41511;"
               "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active,"
               "image_media_file,image_hits,image_date) VALUES "
               "(41519,41512,'Restricted media marker','','',1,'private.zip',99,UNIX_TIMESTAMP());")
+        expected_neighbors = dict(enumerate(types, 41511))
+        seen_neighbors = set()
+        for index in expected_neighbors:
+            status, details, _ = request(f"/details.php?image_id={index}&l=deutsch", jar=jar)
+            neighbors = re.search(r'<nav class="fourcms-detail-adjacent"[^>]*>(.*?)</nav>', details, re.S)
+            require(status == 200 and neighbors, "The mixed album lost its adjacent media links.")
+            for neighbor_id, direction, link in re.findall(
+                r'<a [^>]+href="[^"]*details\.php\?image_id=(\d+)[^"]*" rel="(prev|next)">(.*?)</a>',
+                neighbors[1], re.S,
+            ):
+                neighbor_id = int(neighbor_id)
+                require(neighbor_id in expected_neighbors and neighbor_id != index
+                        and ('Vorheriges Medium' if direction == 'prev' else 'Nächstes Medium') in link,
+                        "A neighboring link lost the permitted item or its direction label.")
+                media_type = expected_neighbors[neighbor_id]
+                visual = ('/thumbnails/41511/picture.png' if media_type == 'image'
+                          else f'class="fourcms-media-placeholder" data-media-type="{media_type}"')
+                require(visual in link and '/data/media/' not in link,
+                        f"The {media_type} link lost its preview or referenced the original file.")
+                seen_neighbors.add(neighbor_id)
+        require(seen_neighbors == set(expected_neighbors), "The neighbor preview test skipped a public media type.")
+        query("UPDATE fixture_images SET image_hits=98 WHERE image_id=41512;")
+        status, ranked, _ = request("/details.php?image_id=41512&from_rank=hits", jar=jar)
+        neighbors = re.search(r'<nav class="fourcms-detail-adjacent"[^>]*>(.*?)</nav>', ranked, re.S)
+        require(status == 200 and neighbors and 'rel="next"' in neighbors[1] and 'rel="prev"' not in neighbors[1]
+                and 'image_id=41519' not in neighbors[1] and 'Restricted media marker' not in neighbors[1],
+                "The global ranking treated a higher-ranked inaccessible item as a neighbor.")
         status, home, _ = request("/?l=deutsch", jar=jar)
         options = home.split('<template id="fourcms-feature-options">', 1)[-1].split("</template>", 1)[0]
         require(status == 200 and all(label in options for label in ('Bilddetails', 'Audiodetails', 'Videodetails', 'Dateidetails'))

@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Vorschauen benachbarter Medien
+
+Die Detailroute übergibt die berechtigten Nachbareinträge an dieselbe Funktion für lokale Vorschaubilder, die auch sonst in der Galerie zum Einsatz kommt. Fehlt ein Vorschaubild, erscheint ein dekoratives Symbol für die Medienart. Titel und übersetzte Richtungsangaben benennen den Link. Ein einzelner Link nutzt auf breiten Ansichten beide Spalten. Die Galerie verwendet native Detaillinks und rendert auch ohne Skripte. Nachweise unter `.local/evidence/detail-neighbors-*`.
+
 Galeriekontext in der ACP-Kommentarmoderation
 
 Bearbeitung und Löschprüfung öffnen das vorhandene, berechtigungsgeprüfte Galerieziel in einem neuen Tab mit `noopener`. Der Link nennt Aktion und Tabwechsel in der aktuellen Sprache. Der Ergebnislink verwendet den aktuellen Tab. Das native Öffnen erhält Formular, Auswahl und Rückweg ohne JavaScript. Nachweise unter `.local/evidence/acp-comment-preview-*`.

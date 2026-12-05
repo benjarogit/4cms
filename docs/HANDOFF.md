@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Adjacent media previews
+
+The detail route passes its authorized neighbor rows to the same local-thumbnail reader used elsewhere in the gallery. If a thumbnail is unavailable, the media type supplies a decorative symbol. Titles and localized directions name the links. A sole link spans both desktop columns. The gallery keeps its normal native detail links and rendering without scripts. Evidence under `.local/evidence/detail-neighbors-*`.
+
 Gallery context in ACP comment moderation
 
 The editor and deletion review share a link that opens the existing, permission-checked gallery destination in a new tab with `noopener`. The start of the link identifies the action and the tab change in the current language. The results link still uses the current tab. Native opening preserves the form, selection and return context without JavaScript. Evidence under `.local/evidence/acp-comment-preview-*`.

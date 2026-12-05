@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "b18019e525f4e5abff8bc89b9543f38e7c8483475bcfbe3e237fa43f85a413ff",
+  "after": "148d3097b454e4174f0f67004028f46fb0453f52fff826aba458a0750564f0a2",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -111,7 +111,7 @@
       {
         "offset": 10521,
         "length": 0,
-        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
       },
       {
         "offset": 9495,
@@ -343,7 +343,7 @@
       {
         "offset": 10521,
         "length": 0,
-        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n  \"fourcms_gallery_detail_has_neighbors\" => (bool)($next_image_id || $prev_image_id),\n"
       },
       {
         "offset": 9495,
@@ -580,7 +580,7 @@
       {
         "offset": 10967,
         "length": 0,
-        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 9941,
@@ -802,7 +802,7 @@
       {
         "offset": 11692,
         "length": 0,
-        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 10666,
@@ -984,7 +984,7 @@
       {
         "offset": 11897,
         "length": 0,
-        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 10871,
@@ -1181,7 +1181,7 @@
       {
         "offset": 11897,
         "length": 0,
-        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryLocalPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 10871,
@@ -1376,6 +1376,11 @@
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
+        "offset": 11897,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 10871,
         "length": 60,
         "text": "$prev_image_id.$detail_mode_query);"
@@ -1561,6 +1566,11 @@
         "offset": 12820,
         "length": 40,
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
+      },
+      {
+        "offset": 11897,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 10871,
@@ -1750,6 +1760,11 @@
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
+        "offset": 12015,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 10989,
         "length": 60,
         "text": "$prev_image_id.$detail_mode_query);"
@@ -1935,6 +1950,11 @@
         "offset": 12938,
         "length": 40,
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
+      },
+      {
+        "offset": 12015,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 10989,
@@ -2127,6 +2147,11 @@
         "offset": 12938,
         "length": 40,
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
+      },
+      {
+        "offset": 12015,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 10989,
@@ -2341,6 +2366,11 @@
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
+        "offset": 12124,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 9665,
         "length": 69,
         "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -2533,6 +2563,11 @@
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
+        "offset": 12179,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 9696,
         "length": 93,
         "text": "if ($page > 1) {\n    $detail_mode_query .= '&amp;' . URL_PAGE . '=' . (int) $page;\n  }\n  $detail_mode_query .= str_replace(\"&\", \"&amp;\", $fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -2703,6 +2738,11 @@
         "offset": 13191,
         "length": 40,
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
+      },
+      {
+        "offset": 12268,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 9833,
@@ -2877,6 +2917,11 @@
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
+        "offset": 12291,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 9833,
         "length": 68,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3034,6 +3079,11 @@
         "text": "$error = 0;\n$commentFeedback = [];\nif ($action == \"postcomment\""
       },
       {
+        "offset": 12291,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 9833,
         "length": 68,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3121,6 +3171,11 @@
         "text": "($fourcmsRankingQuery ?? \"\").($fourcmsSearchQuery ?? \"\").($fourcmsLightboxQuery ?? \"\").($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
+        "offset": 12291,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 9833,
         "length": 68,
         "text": "$fourcmsSearchQuery . $fourcmsLightboxQuery . $fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3203,6 +3258,11 @@
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
+        "offset": 12312,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 9879,
         "length": 43,
         "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3275,6 +3335,11 @@
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
+        "offset": 12312,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 9879,
         "length": 43,
         "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3335,6 +3400,11 @@
         "offset": 18004,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
+      },
+      {
+        "offset": 12312,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       },
       {
         "offset": 9879,
@@ -3399,6 +3469,11 @@
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
+        "offset": 13062,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 10629,
         "length": 43,
         "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3446,6 +3521,11 @@
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
+        "offset": 13245,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 10812,
         "length": 43,
         "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3488,6 +3568,11 @@
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
+        "offset": 13504,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 11071,
         "length": 43,
         "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3525,6 +3610,11 @@
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
       },
       {
+        "offset": 13610,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      },
+      {
         "offset": 11177,
         "length": 43,
         "text": "$fourcmsRankingQuery . $fourcmsAlbumQuery . $fourcmsHomeQuery);"
@@ -3540,6 +3630,18 @@
         "offset": 37159,
         "length": 0,
         "text": "    $return_path .= fourcmsPublicSearchCardTarget($fourcmsSearchOriginImage);\n"
+      },
+      {
+        "offset": 14160,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      }
+    ],
+    "b18019e525f4e5abff8bc89b9543f38e7c8483475bcfbe3e237fa43f85a413ff": [
+      {
+        "offset": 14160,
+        "length": 242,
+        "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
       }
     ]
   }

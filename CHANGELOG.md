@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Make adjacent media easier to find on detail pages
+
+A single previous or next link fills the available row. When both links are shown, they have equally sized previews and a divider. If a local thumbnail is unavailable, the gallery uses the icon for the media type. Direction labels work for photos, audio, video and files. Update the detail route, shared gallery context, detail and header templates and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep comment drafts open while checking the gallery
 
 The ACP comment editor and the deletion review open the exact gallery comment in a separately labelled browser tab. This keeps edits and the selected items available for review. The results list opens the gallery link in the current tab. The same visibility check applies in all three views. Update the ACP comment view. [Validation](docs/PROJECT-STATUS.md)
