@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Remove generated ZIP downloads for individual files
+
+The image detail offers a single direct download. The single-file ZIP menu and archive generation have been removed. Retired links return a notice and a way back to visible media for users with download rights. A file that is already a ZIP still downloads in its original format. The saved-list ZIP remains available. The update replaces the gallery assets and the download route and needs no database migration. [Verification](docs/PROJECT-STATUS.md#removal-of-single-file-zip-downloads)
+
 ### Find saved images and see the ZIP count
 
 The German gallery now uses “Merken” at the image and “Merkliste” in the menu, collection and confirmations. Each saved card puts a compact, keyboard-accessible remove control in a fixed position. The ZIP label counts readable local files within the current size limit across the entire collection, using the same rights and file selection as the archive. External files are identified separately and checked when downloading. The update replaces gallery routes, templates and assets. Existing saved lists need no database migration. [Verification](docs/PROJECT-STATUS.md#saved-images-and-zip-count)

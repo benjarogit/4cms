@@ -1,6 +1,6 @@
 {
   "path": "download.php",
-  "after": "a9df02d3c4efdd5eefe5bd118068f716f4a05f3ea4871de73cd2a22fe6bc667c",
+  "after": "bd33b0d47b624886285cae220f026dc311b5bc06d23b19737b367f3ad1a91bce",
   "inputs": {
     "744db878d8fdcb5b8d1eff76ff81f255efa1a2cb6c082db7ef2094c4ad7b72dc": [
       {
@@ -19,24 +19,29 @@
         "text": "    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n    }\n"
       },
       {
-        "offset": 8813,
-        "length": 45,
-        "text": "      require_once ROOT_PATH . 'includes/zip.php';\n"
+        "offset": 8676,
+        "length": 442,
+        "text": "    send_file($file['file_name'], $file['file_path']);\n"
       },
       {
         "offset": 8342,
         "length": 0,
-        "text": "  if ($fourcms_download && ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {\n    if ($remote_url) {\n      redirect($file['file_path']);\n    }\n    $zipRequested = $action === 'zip' && !preg_match(\"/\\\\.zip$/i\", $file['file_name']) && function_exists('gzcompress');\n    $name = $zipRequested ? get_file_name($file['file_name']) . '.zip' : $file['file_name'];\n    fourcmsDownloadHeaders($name, $zipRequested ? 'application/zip' : 'application/octet-stream');\n    exit;\n  }\n\n"
+        "text": "  if ($fourcms_download && ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {\n    if ($remote_url) {\n      redirect($file['file_path']);\n    }\n    fourcmsDownloadHeaders($file['file_name'], 'application/octet-stream');\n    exit;\n  }\n\n"
       },
       {
         "offset": 6887,
         "length": 0,
-        "text": "    }\n  }\n\n  if ($fourcms_download) {\n    $source = $image_row['image_download_url'] ?: $image_row['image_media_file'];\n    $localOverride = !empty($image_row['image_download_url']) && is_local_file($source);\n    $localOriginal = empty($image_row['image_download_url']) && !is_remote($source);\n    if ($localOverride || $localOriginal) {\n      $name = basename($source);\n      if ($name === '' || !preg_match('/\\\\A[^\\\\x00-\\\\x1f\\\\x7f\\\\\\\\\\\\\\\\]+\\\\z/u', $name)) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      $extension = pathinfo($name, PATHINFO_EXTENSION);\n      if ($size && $extension !== '') {\n        $name = pathinfo($name, PATHINFO_FILENAME) . '_' . $size . '.' . $extension;\n      }\n      $directory = dirname(fourcmsDownloadStoredPath($source, (int) $image_row['cat_id']));\n      $stream = fourcmsDownloadOpen($directory . '/' . $name);\n      if ($stream === false) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      if ($action === 'zip' && strtolower($extension) !== 'zip') {\n        $data = function_exists('gzcompress') ? fourcmsDownloadZipData($stream) : false;\n        fclose($stream);\n        if ($data === false) {\n          throw new FourcmsDownloadProblem('archive', 503, (int) $image_id);\n        }\n        $zip = new FourcmsDownloadArchive((int) $image_id);\n        $used = [];\n        $zip->add_file($data, fourcmsDownloadZipEntry($name, (int) $image_id, $used));\n        $zip->deliver(pathinfo($name, PATHINFO_FILENAME) . '.zip', [(int) $image_id]);\n      }\n      $stat = fstat($stream);\n      fourcmsDownloadStream($stream, $name, 'application/octet-stream', [(int) $image_id], $stat['size'] ?? null);\n"
+        "text": "    }\n  }\n\n  if ($fourcms_download) {\n    $source = $image_row['image_download_url'] ?: $image_row['image_media_file'];\n    $localOverride = !empty($image_row['image_download_url']) && is_local_file($source);\n    $localOriginal = empty($image_row['image_download_url']) && !is_remote($source);\n    if ($localOverride || $localOriginal) {\n      $name = basename($source);\n      if ($name === '' || !preg_match('/\\\\A[^\\\\x00-\\\\x1f\\\\x7f\\\\\\\\\\\\\\\\]+\\\\z/u', $name)) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      $extension = pathinfo($name, PATHINFO_EXTENSION);\n      if ($size && $extension !== '') {\n        $name = pathinfo($name, PATHINFO_FILENAME) . '_' . $size . '.' . $extension;\n      }\n      $directory = dirname(fourcmsDownloadStoredPath($source, (int) $image_row['cat_id']));\n      $stream = fourcmsDownloadOpen($directory . '/' . $name);\n      if ($stream === false) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      $stat = fstat($stream);\n      fourcmsDownloadStream($stream, $name, 'application/octet-stream', [(int) $image_id], $stat['size'] ?? null);\n"
       },
       {
         "offset": 6812,
         "length": 0,
         "text": "      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('entry', 403, (int) $image_id);\n      }\n"
+      },
+      {
+        "offset": 6755,
+        "length": 0,
+        "text": "    if ($action === 'zip') {\n      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('singleretired', 410, (int) $image_id);\n      }\n      redirect(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int) $image_id);\n      exit;\n    }\n\n"
       },
       {
         "offset": 6726,
@@ -116,24 +121,29 @@
         "text": "    if ($fourcms_download) {\n      throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n    }\n"
       },
       {
-        "offset": 9072,
-        "length": 45,
-        "text": "      require_once ROOT_PATH . 'includes/zip.php';\n"
+        "offset": 8935,
+        "length": 442,
+        "text": "    send_file($file['file_name'], $file['file_path']);\n"
       },
       {
         "offset": 8601,
         "length": 0,
-        "text": "  if ($fourcms_download && ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {\n    if ($remote_url) {\n      redirect($file['file_path']);\n    }\n    $zipRequested = $action === 'zip' && !preg_match(\"/\\\\.zip$/i\", $file['file_name']) && function_exists('gzcompress');\n    $name = $zipRequested ? get_file_name($file['file_name']) . '.zip' : $file['file_name'];\n    fourcmsDownloadHeaders($name, $zipRequested ? 'application/zip' : 'application/octet-stream');\n    exit;\n  }\n\n"
+        "text": "  if ($fourcms_download && ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {\n    if ($remote_url) {\n      redirect($file['file_path']);\n    }\n    fourcmsDownloadHeaders($file['file_name'], 'application/octet-stream');\n    exit;\n  }\n\n"
       },
       {
         "offset": 7146,
         "length": 0,
-        "text": "    }\n  }\n\n  if ($fourcms_download) {\n    $source = $image_row['image_download_url'] ?: $image_row['image_media_file'];\n    $localOverride = !empty($image_row['image_download_url']) && is_local_file($source);\n    $localOriginal = empty($image_row['image_download_url']) && !is_remote($source);\n    if ($localOverride || $localOriginal) {\n      $name = basename($source);\n      if ($name === '' || !preg_match('/\\\\A[^\\\\x00-\\\\x1f\\\\x7f\\\\\\\\\\\\\\\\]+\\\\z/u', $name)) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      $extension = pathinfo($name, PATHINFO_EXTENSION);\n      if ($size && $extension !== '') {\n        $name = pathinfo($name, PATHINFO_FILENAME) . '_' . $size . '.' . $extension;\n      }\n      $directory = dirname(fourcmsDownloadStoredPath($source, (int) $image_row['cat_id']));\n      $stream = fourcmsDownloadOpen($directory . '/' . $name);\n      if ($stream === false) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      if ($action === 'zip' && strtolower($extension) !== 'zip') {\n        $data = function_exists('gzcompress') ? fourcmsDownloadZipData($stream) : false;\n        fclose($stream);\n        if ($data === false) {\n          throw new FourcmsDownloadProblem('archive', 503, (int) $image_id);\n        }\n        $zip = new FourcmsDownloadArchive((int) $image_id);\n        $used = [];\n        $zip->add_file($data, fourcmsDownloadZipEntry($name, (int) $image_id, $used));\n        $zip->deliver(pathinfo($name, PATHINFO_FILENAME) . '.zip', [(int) $image_id]);\n      }\n      $stat = fstat($stream);\n      fourcmsDownloadStream($stream, $name, 'application/octet-stream', [(int) $image_id], $stat['size'] ?? null);\n"
+        "text": "    }\n  }\n\n  if ($fourcms_download) {\n    $source = $image_row['image_download_url'] ?: $image_row['image_media_file'];\n    $localOverride = !empty($image_row['image_download_url']) && is_local_file($source);\n    $localOriginal = empty($image_row['image_download_url']) && !is_remote($source);\n    if ($localOverride || $localOriginal) {\n      $name = basename($source);\n      if ($name === '' || !preg_match('/\\\\A[^\\\\x00-\\\\x1f\\\\x7f\\\\\\\\\\\\\\\\]+\\\\z/u', $name)) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      $extension = pathinfo($name, PATHINFO_EXTENSION);\n      if ($size && $extension !== '') {\n        $name = pathinfo($name, PATHINFO_FILENAME) . '_' . $size . '.' . $extension;\n      }\n      $directory = dirname(fourcmsDownloadStoredPath($source, (int) $image_row['cat_id']));\n      $stream = fourcmsDownloadOpen($directory . '/' . $name);\n      if ($stream === false) {\n        throw new FourcmsDownloadProblem('missing', 404, (int) $image_id);\n      }\n      $stat = fstat($stream);\n      fourcmsDownloadStream($stream, $name, 'application/octet-stream', [(int) $image_id], $stat['size'] ?? null);\n"
       },
       {
         "offset": 7071,
         "length": 0,
         "text": "      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('entry', 403, (int) $image_id);\n      }\n"
+      },
+      {
+        "offset": 7014,
+        "length": 0,
+        "text": "    if ($action === 'zip') {\n      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('singleretired', 410, (int) $image_id);\n      }\n      redirect(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int) $image_id);\n      exit;\n    }\n\n"
       },
       {
         "offset": 6985,
@@ -197,6 +207,26 @@
       }
     ],
     "aaa39cdfcac2f401ea6ff4d51db434900fd3d344cd53ff6043987ef4912a8ffc": [
+      {
+        "offset": 13606,
+        "length": 448,
+        "text": "    send_file($file['file_name'], $file['file_path']);\n"
+      },
+      {
+        "offset": 12944,
+        "length": 313,
+        "text": "    fourcmsDownloadHeaders($file['file_name'], 'application/octet-stream');\n"
+      },
+      {
+        "offset": 10634,
+        "length": 561,
+        "text": ""
+      },
+      {
+        "offset": 9397,
+        "length": 0,
+        "text": "    if ($action === 'zip') {\n      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('singleretired', 410, (int) $image_id);\n      }\n      redirect(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int) $image_id);\n      exit;\n    }\n\n"
+      },
       {
         "offset": 8339,
         "length": 101,
@@ -266,6 +296,28 @@
         "offset": 3841,
         "length": 0,
         "text": "if ($action === 'lightbox' && $fourcms_download) {\n  fourcmsDownloadLightbox();\n}\n\n"
+      }
+    ],
+    "a9df02d3c4efdd5eefe5bd118068f716f4a05f3ea4871de73cd2a22fe6bc667c": [
+      {
+        "offset": 11487,
+        "length": 448,
+        "text": "    send_file($file['file_name'], $file['file_path']);\n"
+      },
+      {
+        "offset": 10825,
+        "length": 313,
+        "text": "    fourcmsDownloadHeaders($file['file_name'], 'application/octet-stream');\n"
+      },
+      {
+        "offset": 8515,
+        "length": 561,
+        "text": ""
+      },
+      {
+        "offset": 7278,
+        "length": 0,
+        "text": "    if ($action === 'zip') {\n      if ($fourcms_download) {\n        throw new FourcmsDownloadProblem('singleretired', 410, (int) $image_id);\n      }\n      redirect(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int) $image_id);\n      exit;\n    }\n\n"
       }
     ]
   }

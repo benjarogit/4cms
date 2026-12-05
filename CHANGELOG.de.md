@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Einzel-ZIPs von der Bilddetailseite entfernen
+
+Die Bilddetailseite bietet den direkten Dateidownload. Das Einzel-ZIP-Menü und die Erzeugung solcher Archive entfallen. Alte Links zeigen bei sichtbaren Medien und vorhandenem Downloadrecht einen Hinweis mit Rückweg zum Bild. Bereits als ZIP gespeicherte Dateien werden weiterhin im Originalformat ausgeliefert. Der ZIP-Download der Merkliste bleibt verfügbar. Das Update ersetzt Galeriedateien und die Downloadroute. Eine Datenbankmigration ist dafür nicht nötig. [Prüfnachweise](docs/PROJECT-STATUS.de.md#einzel-zip-downloads-entfernt)
+
 ### Bilder merken und den ZIP-Umfang erkennen
 
 Die deutsche Galerie bietet „Merken“ am Bild an und verwendet „Merkliste“ im Menü, in der Sammlung und in Rückmeldungen. Jede Karte hat eine kompakte Entfernen-Aktion an einer festen Position, die auch mit der Tastatur erreichbar ist. Die ZIP-Schaltfläche zählt die lesbaren lokalen Dateien innerhalb des aktuellen Größenlimits in der gesamten Liste. Anzeige und Archiv verwenden dieselbe Auswahl nach Rechten und verfügbaren Dateien. Externe Dateien sind separat gekennzeichnet und werden beim Download geprüft. Das Update ersetzt Galerierouten, Vorlagen und Galeriedateien. Für bestehende Merklisten ist keine Datenbankmigration nötig. [Prüfnachweise](docs/PROJECT-STATUS.de.md#merkliste-und-zip-anzahl)

@@ -339,84 +339,13 @@
     color: var(--gallery-action-ink);
 }
 
-.fourcms-detail-download-group {
-    display: inline-flex;
-    align-items: stretch;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-}
-
-.fourcms-detail-download-group:has(.fourcms-detail-download-options) .fourcms-detail-download a {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-}
-
-.fourcms-detail-download-options {
-    position: relative;
-    flex: none;
-}
-
-.fourcms-detail-download-options > summary {
-    display: grid;
-    place-items: center;
-    min-inline-size: 44px;
-    min-block-size: 44px;
-    block-size: 100%;
-    box-sizing: border-box;
-    list-style: none;
-    cursor: pointer;
-    border: 1px solid var(--gallery-action);
-    border-inline-start-color: currentColor;
-    border-start-end-radius: .25rem;
-    border-end-end-radius: .25rem;
-    background: var(--gallery-action);
-    color: var(--gallery-action-ink);
-}
-
-.fourcms-detail-download-options > summary::-webkit-details-marker {
-    display: none;
-}
-
-.fourcms-detail-download-options > summary:hover,
-.fourcms-detail-download-options[open] > summary {
-    background: var(--gallery-action-hover);
-}
-
-.fourcms-detail-download-options[open] > summary svg {
-    transform: rotate(180deg);
-}
-
-.fourcms-detail-download-options > summary:focus-visible {
-    outline: 2px solid var(--gallery-focus);
-    outline-offset: 3px;
-}
-
-.fourcms-detail-download-options > div {
-    position: absolute;
-    z-index: 2;
-    inset-block-start: calc(100% + .375rem);
-    inset-inline-end: 0;
-    inline-size: max-content;
-    min-inline-size: 100%;
-    max-inline-size: min(12rem, calc(100vw - 3rem));
-    padding: .25rem;
-    border: 1px solid var(--gallery-rule);
-    border-radius: .375rem;
-    background: var(--gallery-surface);
-    box-shadow: 0 .25rem .75rem var(--gallery-rule);
-}
-
-.fourcms-gallery-detail .fourcms-detail-actions .fourcms-detail-download-options a {
-    border-color: transparent;
-}
-
-.fourcms-gallery .fourcms-detail-actions:has(> .fourcms-detail-download-group) .fourcms-gallery-lightbox-action button {
+.fourcms-gallery .fourcms-detail-actions:has(> .fourcms-detail-download) .fourcms-gallery-lightbox-action button {
     border-color: var(--gallery-rule);
     background: var(--gallery-surface);
     color: var(--gallery-link);
 }
 
-.fourcms-gallery .fourcms-detail-actions:has(> .fourcms-detail-download-group) .fourcms-gallery-lightbox-action button:hover {
+.fourcms-gallery .fourcms-detail-actions:has(> .fourcms-detail-download) .fourcms-gallery-lightbox-action button:hover {
     background: var(--gallery-mat);
     color: var(--gallery-ink);
     text-decoration: underline;

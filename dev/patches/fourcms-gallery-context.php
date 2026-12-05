@@ -720,11 +720,11 @@ $site_template->register_vars(array_combine(
 
 function fourcmsGalleryDetailLabels(string $language): array
 {
-    $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download', 'zip'];
+    $keys = ['information', 'navigation', 'score', 'refresh', 'captcha_help', 'save', 'remove', 'postcard', 'download'];
     $labels = match ($language) {
-        'deutsch' => ['Bilddetails', 'Bildnavigation', 'Punkte', 'Neues Prüfzeichen', 'Gib die Zeichen aus dem Bild ein.', 'Merken', 'Aus Merkliste entfernen', 'E-Card senden', 'Herunterladen', 'ZIP herunterladen'],
-        'spanish' => ['Detalles de la imagen', 'Navegación de imágenes', 'Puntuación', 'Renovar la imagen de verificación', 'Escribe los caracteres de la imagen.', 'Añadir a la caja de luz', 'Quitar de la caja de luz', 'Enviar una postal', 'Descargar', 'Descargar ZIP'],
-        default => ['Image details', 'Image navigation', 'Score', 'Refresh verification image', 'Enter the characters shown in the image.', 'Add to lightbox', 'Remove from lightbox', 'Send an eCard', 'Download', 'Download ZIP'],
+        'deutsch' => ['Bilddetails', 'Bildnavigation', 'Punkte', 'Neues Prüfzeichen', 'Gib die Zeichen aus dem Bild ein.', 'Merken', 'Aus Merkliste entfernen', 'E-Card senden', 'Herunterladen'],
+        'spanish' => ['Detalles de la imagen', 'Navegación de imágenes', 'Puntuación', 'Renovar la imagen de verificación', 'Escribe los caracteres de la imagen.', 'Añadir a la caja de luz', 'Quitar de la caja de luz', 'Enviar una postal', 'Descargar'],
+        default => ['Image details', 'Image navigation', 'Score', 'Refresh verification image', 'Enter the characters shown in the image.', 'Add to lightbox', 'Remove from lightbox', 'Send an eCard', 'Download'],
     };
     [$yourRating, $unrated, $votes] = match ($language) {
         'deutsch' => ['Deine Bewertung', 'Noch keine Bewertungen', 'Stimmen'],
@@ -733,11 +733,6 @@ function fourcmsGalleryDetailLabels(string $language): array
     };
     return array_combine($keys, $labels) + [
         'your_rating' => $yourRating, 'unrated' => $unrated, 'votes' => $votes,
-        'download_options' => match ($language) {
-            'deutsch' => 'Download-Optionen',
-            'spanish' => 'Opciones de descarga',
-            default => 'Download options',
-        },
         'previous' => match ($language) {
             'deutsch' => 'Vorheriges Medium',
             'spanish' => 'Contenido anterior',

@@ -1,6 +1,6 @@
 {
   "path": "includes/functions.php",
-  "after": "bee247f00cb25a7bd2f4e874f6cd2cc3b3f74df8cc853fe9872d7b136e7704d9",
+  "after": "4984146e8b6962a9c8831cd1b9628b42ef72d9679a32f83df77d00580eec204a",
   "inputs": {
     "158812e6e4203dc5a522c5e460b782757e0bc59f45ad5b5d8075b5558c8f3570": [
       {
@@ -146,7 +146,7 @@
       {
         "offset": 23687,
         "length": 71,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
       },
       {
         "offset": 21584,
@@ -229,6 +229,11 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 17138,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 15920,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
@@ -236,7 +241,7 @@
       {
         "offset": 14581,
         "length": 250,
-        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?' . $downloadQuery, '&'), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?' . $downloadQuery, '&'), $labels['download'], $target !== '')\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
       },
       {
         "offset": 14392,
@@ -246,7 +251,12 @@
       {
         "offset": 13991,
         "length": 323,
-        "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+        "text": ""
+      },
+      {
+        "offset": 13316,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13150,
@@ -408,7 +418,7 @@
       {
         "offset": 23687,
         "length": 71,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
       },
       {
         "offset": 21584,
@@ -491,6 +501,11 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 17138,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 15920,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
@@ -498,7 +513,7 @@
       {
         "offset": 14581,
         "length": 250,
-        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?' . $downloadQuery, '&'), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?' . $downloadQuery, '&'), $labels['download'], $target !== '')\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
       },
       {
         "offset": 14392,
@@ -508,7 +523,12 @@
       {
         "offset": 13991,
         "length": 323,
-        "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+        "text": ""
+      },
+      {
+        "offset": 13316,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13150,
@@ -600,7 +620,7 @@
       {
         "offset": 23687,
         "length": 71,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
       },
       {
         "offset": 21584,
@@ -683,6 +703,11 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 17138,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 15920,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
@@ -690,7 +715,7 @@
       {
         "offset": 14581,
         "length": 250,
-        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?' . $downloadQuery, '&'), $labels['download'], $target !== '')\n      : '';\n    $download_zip_button = !empty($allow_zip)\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip'])\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
+        "text": "    $postcard_url = $site_sess->url(ROOT_PATH.\"postcards.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\"));\n    $postcard_button = \"<a href=\\\"\" .$postcard_url. \"\\\"><img src=\\\"\".get_gallery_image(\"postcard.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\";\n  }\n\n  if ($detailed_view && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryDetailAction')) {\n    $labels = fourcmsGalleryDetailLabels($config['language_dir']);\n    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?' . $downloadQuery, '&'), $labels['download'], $target !== '')\n      : '';\n    $postcard_button = $allow_postcard ? fourcmsGalleryDetailAction($postcard_url, $labels['postcard']) : '';\n    $site_template->register_vars('fourcms_gallery_detail_has_actions', $lightbox_button !== '' || $download_button !== '' || $postcard_button !== '');\n"
       },
       {
         "offset": 14392,
@@ -700,7 +725,12 @@
       {
         "offset": 13991,
         "length": 323,
-        "text": "    $allow_zip = $target == \"\" && function_exists(\"gzcompress\") && function_exists(\"crc32\");\n    $download_zip_button = $allow_zip ? \"<a href=\\\"\".$site_sess->url(ROOT_PATH.\"download.php?action=zip&amp;\".URL_IMAGE_ID.\"=\".$image_row['image_id']).\"\\\"\".$target.\"><img src=\\\"\".get_gallery_image(\"download_zip.gif\").\"\\\" border=\\\"0\\\" alt=\\\"\\\" /></a>\" : \"\";\n"
+        "text": ""
+      },
+      {
+        "offset": 13316,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13150,
@@ -782,7 +812,7 @@
       {
         "offset": 24910,
         "length": 71,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
       },
       {
         "offset": 22807,
@@ -865,14 +895,19 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 18361,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 17143,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
       },
       {
-        "offset": 15638,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 15572,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 15424,
@@ -883,6 +918,16 @@
         "offset": 15169,
         "length": 247,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 14036,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 13361,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13195,
@@ -959,7 +1004,7 @@
       {
         "offset": 25390,
         "length": 71,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
       },
       {
         "offset": 23287,
@@ -1042,14 +1087,19 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 18841,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
       },
       {
-        "offset": 16118,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 16052,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 15904,
@@ -1060,6 +1110,16 @@
         "offset": 15857,
         "length": 39,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 14724,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14049,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13883,
@@ -1126,7 +1186,7 @@
       {
         "offset": 25390,
         "length": 71,
-        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Prüfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexión o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
+        "text": "    if (($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        && in_array($file_extension, ['mp3', 'wav', 'aif', 'au', 'mov', 'avi', 'mpg'], true)) {\n      $unavailable = match ($GLOBALS['config']['language_dir'] ?? '') {\n        'deutsch' => 'Diese Datei kann hier nicht abgespielt werden. Pr\u00fcfe die Verbindung oder versuche einen anderen Browser.',\n        'spanish' => 'No se puede reproducir este archivo. Comprueba la conexi\u00f3n o prueba otro navegador.',\n        default => 'This file cannot be played here. Check your connection or try another browser.',\n      };\n      $site_template->register_vars([\n        'fourcms_playback_poster' => $detailed_view && function_exists('fourcmsGalleryLocalPreview')\n          ? fourcmsGalleryLocalPreview(['cat_id' => $cat_id, 'image_thumb_file' => $preview_file])\n          : '',\n        'fourcms_playback_src' => htmlspecialchars($media_src, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_title' => htmlspecialchars($image_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),\n        'fourcms_playback_unavailable' => $unavailable,\n      ]);\n    }\n    $media = $site_template->parse_template($media_template);\n"
       },
       {
         "offset": 23287,
@@ -1209,14 +1269,19 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 18841,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
       },
       {
-        "offset": 16118,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 16052,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 15904,
@@ -1227,6 +1292,16 @@
         "offset": 15857,
         "length": 39,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 14724,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14049,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13883,
@@ -1386,14 +1461,19 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 18841,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
       },
       {
-        "offset": 16118,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 16052,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 15904,
@@ -1404,6 +1484,16 @@
         "offset": 15857,
         "length": 39,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 14724,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14049,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13883,
@@ -1558,14 +1648,19 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 18841,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 17623,
         "length": 0,
         "text": "  if (function_exists('fourcmsGalleryValidRating')) {\n    $votes = (int) $image_row['image_votes'];\n    $valid = fourcmsGalleryValidRating($votes, (float) $image_row['image_rating']);\n    $site_template->register_vars([\n      'fourcms_gallery_rating_valid' => $valid,\n      'fourcms_gallery_rating_invalid' => $votes > 0 && !$valid,\n    ]);\n  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }\n\n"
       },
       {
-        "offset": 16118,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 16052,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 15904,
@@ -1576,6 +1671,16 @@
         "offset": 15857,
         "length": 39,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 14724,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14049,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13883,
@@ -1730,14 +1835,19 @@
         "text": "\"image_url\" => ($show_link) ? $site_sess->url(ROOT_PATH.\"details.php?\".URL_IMAGE_ID.\"=\".$image_row['image_id'].((!empty($mode)) ? \"&amp;mode=\".$mode : \"\").$detail_args) : \"\","
       },
       {
+        "offset": 19187,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 17964,
         "length": 3,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
       },
       {
-        "offset": 16118,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 16052,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 15904,
@@ -1748,6 +1858,16 @@
         "offset": 15857,
         "length": 39,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 14724,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14049,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13883,
@@ -1877,14 +1997,19 @@
         "text": ", $resolvedMedia"
       },
       {
+        "offset": 19206,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 17983,
         "length": 3,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
       },
       {
-        "offset": 16137,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 16071,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 15923,
@@ -1895,6 +2020,16 @@
         "offset": 15876,
         "length": 39,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 14743,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14068,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13902,
@@ -2024,14 +2159,19 @@
         "text": ", $resolvedMedia"
       },
       {
+        "offset": 19572,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18349,
         "length": 3,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
       },
       {
-        "offset": 16503,
-        "length": 140,
-        "text": "fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip']"
+        "offset": 16437,
+        "length": 208,
+        "text": ""
       },
       {
         "offset": 16289,
@@ -2042,6 +2182,16 @@
         "offset": 16242,
         "length": 39,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n    $download_button = $allow_download\n"
+      },
+      {
+        "offset": 15109,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14434,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 14268,
@@ -2141,24 +2291,34 @@
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
+        "offset": 20037,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18814,
         "length": 3,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
       },
       {
-        "offset": 16960,
-        "length": 150,
-        "text": "      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?action=zip&' . $downloadQuery, '&'), $labels['zip'])\n"
-      },
-      {
         "offset": 16746,
-        "length": 156,
+        "length": 364,
         "text": "      ? fourcmsGalleryDetailAction($site_sess->url(ROOT_PATH . 'download.php?' . $downloadQuery, '&'), $labels['download'], $target !== '')\n"
       },
       {
         "offset": 16707,
         "length": 0,
         "text": "    global $fourcmsDetailOriginQuery;\n    $downloadQuery = URL_IMAGE_ID . '=' . (int) $image_row['image_id'] . ($fourcmsDetailOriginQuery ?? '');\n"
+      },
+      {
+        "offset": 15574,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14899,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13123,
@@ -2248,9 +2408,29 @@
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
+        "offset": 20147,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18924,
         "length": 3,
         "text": "  }\n\n  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17032,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15574,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14899,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13123,
@@ -2340,9 +2520,29 @@
         "text": "  $valid_media = check_media_type($media_file_name);\n  $has_thumbnail = $valid_media && get_file_path($thumb_file_name, \"thumb\", $cat_id, 0, 0);\n  if (!$has_thumbnail && $config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPlaceholder')) {\n    $thumb = fourcmsGalleryMediaPlaceholder(get_file_extension($media_file_name));\n    if ($show_link) {\n      $thumb .= '<span class=\"sr-only\">' . format_text($image_name, 2) . '</span>';\n    }\n  }\n  elseif (!$valid_media) {\n"
       },
       {
+        "offset": 20367,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18929,
         "length": 218,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17032,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15574,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14899,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13123,
@@ -2422,9 +2622,29 @@
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
       },
       {
+        "offset": 20367,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18929,
         "length": 218,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17032,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15574,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14899,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13123,
@@ -2484,9 +2704,29 @@
         "text": "      $extension = get_file_extension($media_file_name);\n      $problem = !check_media_type($media_file_name)\n        && !fourcmsGalleryMissingLocalOriginal((string)$media_file_name, (int)$cat_id) ? 'disabled' : 'missing';\n      fourcmsGalleryRegisterFilePreview($extension ?: null, (int)$cat_id, (string)$preview_file, $problem);\n"
       },
       {
+        "offset": 20367,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18929,
         "length": 218,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17032,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15574,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14899,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13123,
@@ -2531,9 +2771,29 @@
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
+        "offset": 20367,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18929,
         "length": 218,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17032,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15574,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14899,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13123,
@@ -2578,9 +2838,29 @@
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
+        "offset": 20401,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18963,
         "length": 218,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17066,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15608,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14933,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13167,
@@ -2625,9 +2905,29 @@
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
+        "offset": 20415,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 18963,
         "length": 232,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17066,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15608,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14933,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 13167,
@@ -2672,9 +2972,29 @@
         "text": "      $spotlightArgs = $template === 'random_image' && defined('MAIN_SCRIPT')\n        && basename(MAIN_SCRIPT) === 'index.php' && ($GLOBALS['main_template'] ?? '') === 'home'\n        && ($GLOBALS['config']['template_dir'] ?? '') === 'default_960px'\n        ? '&amp;from_spotlight=' . (int) $random_image_cache[$category_id]['image_id'] : '';\n      show_image($random_image_cache[$category_id], \"\", $show_link, 0, $spotlightArgs);"
       },
       {
+        "offset": 20454,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 19002,
         "length": 232,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17105,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15647,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14972,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 11060,
@@ -2704,9 +3024,29 @@
         "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
+        "offset": 20454,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 19002,
         "length": 232,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17105,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15647,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14972,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 11060,
@@ -2731,9 +3071,29 @@
         "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
+        "offset": 20454,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
         "offset": 19002,
         "length": 232,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17105,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 15647,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 14972,
+        "length": 181,
+        "text": ""
       },
       {
         "offset": 11060,
@@ -2758,16 +3118,78 @@
         "text": "function get_categories($cat_id = 0, ?int $returnChild = null) {"
       },
       {
-        "offset": 19528,
-        "length": 232,
-        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
-      }
-    ],
-    "592dc73478bcc78f54e6c84109c50a4d654804bbb1250b175238384be08bc455": [
+        "offset": 20980,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
       {
         "offset": 19528,
         "length": 232,
         "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17631,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 16173,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 15498,
+        "length": 181,
+        "text": ""
+      }
+    ],
+    "592dc73478bcc78f54e6c84109c50a4d654804bbb1250b175238384be08bc455": [
+      {
+        "offset": 20980,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
+        "offset": 19528,
+        "length": 232,
+        "text": "  if ($config['template_dir'] === 'default_960px' && function_exists('fourcmsGalleryMediaPresentation')) {\n    $site_template->register_vars(fourcmsGalleryMediaPresentation((string)$image_row['image_media_file'], $description));\n    $albumParents = fourcmsGalleryCardAlbumParents((int)$image_row['cat_id']);\n    $site_template->register_vars([\n      'fourcms_gallery_card_album_parents' => $albumParents,\n      'fourcms_gallery_card_has_album_parents' => $albumParents !== '',\n    ]);\n  }"
+      },
+      {
+        "offset": 17631,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 16173,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 15498,
+        "length": 181,
+        "text": ""
+      }
+    ],
+    "bee247f00cb25a7bd2f4e874f6cd2cc3b3f74df8cc853fe9872d7b136e7704d9": [
+      {
+        "offset": 21236,
+        "length": 51,
+        "text": "    \"download_zip_button\" => \"\",\n"
+      },
+      {
+        "offset": 17631,
+        "length": 188,
+        "text": ""
+      },
+      {
+        "offset": 16173,
+        "length": 350,
+        "text": ""
+      },
+      {
+        "offset": 15498,
+        "length": 181,
+        "text": ""
       }
     ]
   }

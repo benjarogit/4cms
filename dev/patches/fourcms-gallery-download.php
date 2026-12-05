@@ -24,11 +24,11 @@ final class FourcmsDownloadArchive extends Zipfile
 {
     protected bool $utf8Names = true;
 
-    public function __construct(private readonly int $visibleId = 0, private readonly bool $lightbox = false)
+    public function __construct()
     {
         $this->tmpfp = @tmpfile();
         if (!$this->tmpfp) {
-            throw new FourcmsDownloadProblem('archive', 503, $visibleId, $lightbox);
+            throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
         }
     }
 
@@ -36,13 +36,13 @@ final class FourcmsDownloadArchive extends Zipfile
     {
         $before = ftell($this->tmpfp);
         if ($before === false || $before > 2147483648 || count($this->ctrl_dirs) >= 65534) {
-            throw new FourcmsDownloadProblem('archive', 503, $this->visibleId, $this->lightbox);
+            throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
         }
         $this->checkedWrite(fn () => parent::add_file($data, $name));
         $entry = $this->ctrl_dirs[array_key_last($this->ctrl_dirs)];
         // Local header, filename, compressed bytes and the legacy data descriptor.
         if (ftell($this->tmpfp) !== $before + 30 + strlen($name) + $entry['zlen'] + 12) {
-            throw new FourcmsDownloadProblem('archive', 503, $this->visibleId, $this->lightbox);
+            throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
         }
     }
 
@@ -51,7 +51,7 @@ final class FourcmsDownloadArchive extends Zipfile
         $bytes = $this->checkedWrite(fn () => $this->prepare());
         // Verify the completed archive before sending headers or counting entries.
         if (ftell($this->tmpfp) !== $bytes || !rewind($this->tmpfp)) {
-            throw new FourcmsDownloadProblem('archive', 503, $this->visibleId, $this->lightbox);
+            throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
         }
         fourcmsDownloadStream($this->tmpfp, $filename, 'application/zip', $ids, $bytes);
     }
@@ -60,7 +60,7 @@ final class FourcmsDownloadArchive extends Zipfile
     {
         set_error_handler(function (int $severity, string $message): bool {
             if (preg_match('/\A(?:fwrite|ftell|gzcompress)\(\): /', $message)) {
-                throw new FourcmsDownloadProblem('archive', 503, $this->visibleId, $this->lightbox);
+                throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
             }
             return false;
         }, E_WARNING);
@@ -165,7 +165,7 @@ function fourcmsDownloadLightbox(): never
     if ($entries === null) {
         throw new FourcmsDownloadProblem('archive', 503, lightbox: true);
     }
-    $archive = new FourcmsDownloadArchive(lightbox: true);
+    $archive = new FourcmsDownloadArchive();
     $added = [];
     $names = [];
     foreach ($entries as $entry) {

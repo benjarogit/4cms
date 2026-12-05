@@ -3586,13 +3586,11 @@ def check_media_file_views(request, query, site):
             custom.unlink(missing_ok=True)
         query("UPDATE fixture_categories SET auth_download=0 WHERE cat_id=1892;")
         status, body, _ = request("/details.php?image_id=1893&l=english", jar="/tmp/file-download.cookies")
-        download_choices = re.search(r'<details class="fourcms-detail-download-options">(.*?)</details>', body, re.S)
         require(status == 200 and "You can download this file." in body
                 and body.count('href="./download.php?image_id=1893') == 1
-                and download_choices and 'aria-label="Download options"' in download_choices[1]
-                and 'download.php?action=zip&amp;image_id=1893' in download_choices[1]
-                and 'download.php?image_id=1893' not in download_choices[1],
-                "The archive did not distinguish its direct download from the optional ZIP action.")
+                and 'fourcms-detail-download-options' not in body
+                and 'download.php?action=zip' not in body,
+                "The archive did not offer just the direct download.")
         status, file_only, _ = request("/details.php?image_id=1900&l=deutsch", jar="/tmp/file-download.cookies")
         require(status == 200 and "Für dieses Format ist keine Vorschau eingerichtet." in file_only
                 and 'href="./download.php?image_id=1900' in file_only,
@@ -3632,24 +3630,17 @@ def check_media_file_views(request, query, site):
         status, unavailable, _ = request("/download.php?image_id=1893", jar="/tmp/uncached-download.cookies")
         require(status == 403 and "Open the media page" in unavailable and query(downloads) == before,
                 "A direct request without a token could not recover via the media page.")
-        request("/details.php?image_id=1892", jar="/tmp/file-download.cookies")
-        status, wrapped, disposition = request("/download.php?action=zip&image_id=1892", jar="/tmp/file-download.cookies",
-                                               binary=True, header="content-disposition")
-        require(status == 200 and "sample.zip" in disposition and zipfile.is_zipfile(BytesIO(wrapped)),
-                "A normal file could not be wrapped in a ZIP.")
-        with zipfile.ZipFile(BytesIO(wrapped)) as compressed:
-            require(compressed.namelist() == ["sample.pdf"] and compressed.read("sample.pdf") == bytes(pdf),
-                    "The ZIP contained different media bytes.")
-        zip_downloads = "SELECT image_downloads FROM fixture_images WHERE image_id=1892;"
-        counted = query(zip_downloads)
-        try:
-            with (directory / "sample.pdf").open("wb") as file:
-                file.truncate(65 * 1024 * 1024)
-            status, failed, _ = request("/download.php?action=zip&image_id=1892", jar="/tmp/file-download.cookies")
-            require(status == 503 and "The ZIP archive could not be created." in failed and query(zip_downloads) == counted,
-                    "An oversized archive source did not return a notice before counting a download.")
-        finally:
-            (directory / "sample.pdf").write_bytes(pdf)
+        retired = "/download.php?action=zip&image_id=1892"
+        downloads = "SELECT image_downloads FROM fixture_images WHERE image_id=1892;"
+        before = query(downloads)
+        status, notice, _ = request(retired, jar="/tmp/file-download.cookies")
+        require(status == 410 and "ZIP downloads for individual files have been removed." in notice
+                and 'details.php?image_id=1892#fourcms-detail-title' in notice
+                and query(downloads) == before,
+                "The retired single-file ZIP did not lead back to the original or changed the download counter.")
+        status, _, _ = request(retired, jar="/tmp/file-download.cookies", head=True)
+        require(status == 410 and query(downloads) == before,
+                "HEAD still exposed or counted a retired single-file archive.")
         status, missing, _ = request("/details.php?image_id=1899&l=english", jar="/tmp/file-download.cookies")
         require(status == 200 and "Preview unavailable" in missing and 'href="./download.php' not in missing,
                 "A missing file without an alternative still offered a download.")
@@ -4393,7 +4384,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and "media/1811/harbour.png" in detail
             and "Synthetic gallery fixture" in detail and "Harbour notes" in detail and 'id="comment1811"' in detail
             and "Tidal flats" in detail and 'href="./download.php?image_id=1811' in detail
-            and 'href="./download.php?action=zip&amp;image_id=1811' in detail
+            and 'href="./download.php?action=zip' not in detail
             and 'href="./postcards.php?image_id=1811' in detail and 'Add to lightbox' not in detail,
             "The public image detail lost content, adjacent navigation, comments or authorized media actions.")
     detail_body = detail.split('<article class="fourcms-gallery-detail">', 1)[1]

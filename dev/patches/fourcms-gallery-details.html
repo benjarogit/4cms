@@ -51,21 +51,7 @@
         {if fourcms_gallery_detail_has_actions}
         <div class="fourcms-detail-actions">
           {if admin_links}<div class="fourcms-detail-admin">{admin_links}</div>{endif admin_links}
-          {if download_button}
-          <div class="fourcms-detail-download-group">
-            <span class="fourcms-detail-download">{download_button}</span>
-            {if download_zip_button}
-            <details class="fourcms-detail-download-options">
-              <summary aria-label="{fourcms_gallery_detail_download_options}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
-              </summary>
-              <div>{download_zip_button}</div>
-            </details>
-            {endif download_zip_button}
-          </div>
-          {endif download_button}
-          {ifnot download_button}{download_zip_button}{endifnot download_button}
+          {if download_button}<span class="fourcms-detail-download">{download_button}</span>{endif download_button}
           {lightbox_button}
           {if postcard_button}{fourcms_gallery_postcard_action}{endif postcard_button}
         </div>

@@ -1,9 +1,10 @@
 {
   "path": "includes/fourcms-gallery-download.php",
-  "after": "090d522a8a6be391d65f8465e5551024be90c9c84fed046388258d6c621acaf9",
+  "after": "9083e4d8c648181534b2b5eb605747e8de56ebf9fc7c706e4bd6d3257a6e04c5",
   "source": "fourcms-gallery-download.php",
   "createIfMissing": true,
   "replaceInputs": [
-    "e2aace95793867a750bf8aeda2b0a1e7ea529e2b1714e6dbdb09bd232b43fe35"
+    "e2aace95793867a750bf8aeda2b0a1e7ea529e2b1714e6dbdb09bd232b43fe35",
+    "090d522a8a6be391d65f8465e5551024be90c9c84fed046388258d6c621acaf9"
   ]
 }
