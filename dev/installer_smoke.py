@@ -7756,6 +7756,18 @@ def check_categories(request, query, site, web, database, read_only):
     print("Public upload waited for the category lock and rejected the removed destination.")
 
 
+def settings_receipt_path(location, section=None):
+    target = urlsplit(location)
+    parameters = parse_qs(target.query)
+    keys = parameters.get("receipt", [])
+    require(target.netloc == "4cms.localhost:8411" and target.path == "/admin/settings.php"
+            and target.fragment == "settings-save-feedback" and parameters.get("action") == ["modifysettings"]
+            and parameters.get("section") == ([section] if section else None)
+            and len(keys) == 1 and re.fullmatch(r"[a-f0-9]{32}", keys[0]),
+            "Settings did not redirect to a focused receipt for the saved section.")
+    return target.path + "?" + target.query
+
+
 def check_admin_settings(request, query, archive, site, legacy_settings):
     route = "/admin/settings.php?action=modifysettings"
     if legacy_settings:
@@ -7835,9 +7847,8 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
 
     def save(values, section=None, extra=None, notice="success"):
         status, _, location = post_settings(values, section, extra)
-        expected = "http://4cms.localhost:8411" + route + ("&section=" + section if section else "")
-        require(status == 302 and location == expected, f"Settings did not redirect to the saved section (HTTP {status}).")
-        status, form, _ = request(location.removeprefix("http://4cms.localhost:8411"))
+        require(status == 302, f"Settings did not redirect after saving (HTTP {status}).")
+        status, form, _ = request(settings_receipt_path(location, section))
         require(status == 200 and f'class="alert alert-{notice}"' in form,
                 "The settings did not show the save result.")
         return form
@@ -7850,6 +7861,28 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
             "The retired separator was still exposed in the navigation section or settings finder.")
     separator = value("category_separator")
     paging_range = value("paging_range")
+    status, _, first = post_settings({"paging_range": "9"}, "navigation")
+    require(status == 302, "The navigation changes could not be saved.")
+    first = settings_receipt_path(first, "navigation")
+    status, _, second = post_settings({"site_name": value("site_name")}, "general")
+    require(status == 302, "The unchanged general settings could not be submitted.")
+    second = settings_receipt_path(second, "general")
+    feedback = 'id="settings-save-feedback" tabindex="-1"'
+    neutral = "This confirmation is no longer available."
+    require(request(first, head=True)[0] == 200 and feedback not in request(route)[1]
+            and feedback not in request(first, jar="/tmp/settings-guest.cookies")[1]
+            and neutral in request(first.replace("section=navigation", "section=uploads"))[1],
+            "A different section, ordinary request, guest or HEAD request read or consumed the receipt.")
+    status, unchanged, cache = request(second)
+    require(status == 200 and feedback in unchanged and "No settings changed in this section." in unchanged
+            and "no-store" in cache.split(", "),
+            f"The unchanged receipt lost its status or cache protection (HTTP {status}, cache {cache!r}).")
+    status, saved, _ = request(first)
+    require(status == 200 and feedback in saved and 'class="alert alert-success"' in saved
+            and FormValue("setting_item[paging_range]", saved).value == "9"
+            and neutral in request(first)[1] and neutral in request(second)[1],
+            "Receipts did not match their own submissions or were read more than once.")
+    save({"paging_range": paging_range}, "navigation")
     require(post_settings({"category_separator": "obsolete form", "paging_range": "9"}, "navigation")[0] == 422
             and value("category_separator") == separator and value("paging_range") == paging_range,
             "A stale form reached the retired separator or partially updated pagination.")
@@ -8263,7 +8296,9 @@ def check_admin_account_forms(request, query, web):
                 and new_role == '2' and re.fullmatch(r'[0-9a-f]{32}', new_key) and new_key != old_key,
                 'Activating a pending account did not store the status, rotate the key and receive a mail acknowledgement.')
         captured = execute(['docker', 'exec', web, 'sh', '-ec',
-                            'for mail in /run/fourcms-recovery/mail-*; do [ ! -f "$mail" ] || grep -il "^To: acp-forms-pending@example.invalid" "$mail"; done'])
+                            'for mail in /run/fourcms-recovery/mail-*; do '
+                            'if [ -f "$mail" ] && grep -qi "^To: acp-forms-pending@example[.]invalid[[:space:]]*$" "$mail"; '
+                            'then printf "%s\\n" "$mail"; fi; done'])
         require(len(captured.splitlines()) == 1, 'The fixture mail sink did not record exactly one activation message for the new account.')
         require(request(route, edit_form(pending_id) | {'user_level': '1'})[0] == 200,
                 'The account fixture could not reset the role for a delivery failure test.')
@@ -9067,12 +9102,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             status, _, location = request("/admin/settings.php", {
                 "action": "updatesettings", "__csrf": token, "setting_item[language_dir]": language,
             }, header="location")
-            require(status == 302 and location == "http://4cms.localhost:8411" + settings_route,
-                    "Saving settings did not redirect to the shared page.")
-            status, localized, _ = request(settings_route)
+            require(status == 302, "Saving settings did not redirect to the shared page.")
+            receipt = settings_receipt_path(location)
+            status, localized, _ = request(receipt)
             require(status == 200 and f'<html lang="{locale}"' in localized and 'class="alert alert-success"' in localized,
                     "The language or save notice did not appear after the redirect.")
-            require('class="alert alert-success"' not in request(settings_route)[1],
+            require('class="alert alert-success"' not in request(receipt)[1],
                     "The settings save notice remained after being read.")
             status, translated_dashboard, _ = request("/admin/home.php")
             require(status == 200 and pending_label in translated_dashboard,

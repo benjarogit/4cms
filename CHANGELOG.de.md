@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Jede ACP-Speicherbestätigung bleibt bei ihren Einstellungen
+
+Speichern öffnet den betroffenen Einstellungsbereich und setzt den Fokus auf die zugehörige Bestätigung. Normale Aufrufe in anderen Tabs lassen die Bestätigung verfügbar. Sie unterscheidet gespeicherte Änderungen von einem Speicherversuch ohne Änderungen. Wer die Adresse erneut öffnet, sieht einen Hinweis und die aktuell gespeicherten Werte. Beide Einstellungsmodule und das zugehörige Stylesheet gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)
+
 ### Galerieseitengrößen im ACP vorab sehen
 
 Die Bildeinstellungen zeigen, wie viele Medien die moderne Galerie beim ersten Besuch anzeigt und welche Seitengrößen zur Auswahl stehen. Die Vorschau aktualisiert sich bei der Eingabe und erklärt, wann die Auswahl ausgeblendet wird. Gespeicherte Werte sind ohne Skripte sichtbar. Bei vielen Optionen zeigt die Vorschau den Anfang und den größten Wert. Einstellungsansicht, zugehörige Assets und beide Galerie-Hilfsfunktionen gemeinsam aktualisieren. Die Datenbank braucht keine Änderung. [Prüfnachweise](docs/PROJECT-STATUS.de.md)

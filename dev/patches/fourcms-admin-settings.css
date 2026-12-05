@@ -5,6 +5,15 @@
     --tblr-bg-forms: light-dark(#f7f9fb, #172330);
 }
 
+#settings-save-feedback {
+    scroll-margin-block-start: calc(var(--fourcms-acp-top-height, 4rem) + 1rem);
+}
+
+#settings-save-feedback:target {
+    outline: 2px solid var(--fourcms-acp-action);
+    outline-offset: 2px;
+}
+
 .fourcms-settings-groups {
     display: grid;
     gap: 1rem;

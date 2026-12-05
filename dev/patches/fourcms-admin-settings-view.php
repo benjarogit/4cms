@@ -242,6 +242,7 @@ function fourcmsSettingsPageSizePreview(array $stored, array $submitted): void
 function fourcmsSettingsPage(string $action, array $rawPost): never
 {
     global $lang, $site_db, $site_sess, $csrf_protection_name, $csrf_protection_enable, $csrf_protection_backend;
+    global $user_info;
     $allSections = fourcmsSettingsSections();
     $sectionInput = $action === 'updatesettings' ? ($rawPost['settings_section'] ?? null) : ($_GET['section'] ?? null);
     $validSection = is_string($sectionInput) && isset($allSections[$sectionInput]);
@@ -251,9 +252,11 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
     $escape = 'fourcmsAdminEscape';
     $href = static fn ($path) => fourcmsAdminEscape($site_sess->url($path, '&'));
     $result = null;
+    $method = $_SERVER['REQUEST_METHOD'] ?? '';
+    $account = (int) $user_info['user_id'];
     $errors = $submitted = [];
 
-    if ($action === 'updatesettings' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    if ($action === 'updatesettings' && $method !== 'POST') {
         header('Allow: POST');
         http_response_code(405);
         $result = 'method';
@@ -278,11 +281,15 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
                     $result = 'invalid';
                 } else {
                     $permitted = $validSection ? $fields : fourcmsSettingsFields($allSections);
+                    $receiptKey = bin2hex(random_bytes(16));
                     [$result, $errors, $submitted] = fourcmsSettingsSave($db, $rawPost, $permitted, $options, $validSection);
                 }
                 if ($result === 'saved' || $result === 'unchanged') {
-                    $site_sess->set_session_var('fourcms_settings_saved', $result);
-                    redirect(fourcmsSettingsUrl($validSection ? $section : null));
+                    $receipts = (array) $site_sess->get_session_var('fourcms_settings_receipts');
+                    $receipts[$receiptKey] = ['account' => $account, 'section' => $section, 'result' => $result];
+                    $site_sess->set_session_var('fourcms_settings_receipts', array_slice($receipts, -12, null, true));
+                    header('Cache-Control: private, no-store');
+                    redirect(fourcmsSettingsUrl($validSection ? $section : null) . '&receipt=' . $receiptKey . '#settings-save-feedback');
                 }
                 http_response_code(match ($result) {
                     'conflict' => 409,
@@ -295,17 +302,28 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
                 $stored = fourcmsSettingsRead($db);
             }
         }
-    } catch (RuntimeException) {
+    } catch (RuntimeException | Random\RandomException) {
         http_response_code(503);
         $result = 'unavailable';
     }
     $showForm = !in_array($result, ['method', 'csrf', 'unavailable', 'uncertain'], true);
-    $flash = $site_sess->get_session_var('fourcms_settings_saved');
-    if ($flash && $result === null) {
-        $site_sess->drop_session_var('fourcms_settings_saved');
+    $flash = null;
+    $receiptKey = $_GET['receipt'] ?? null;
+    if ($result === null && $method === 'GET' && ($sectionInput === null || $validSection)
+        && is_string($receiptKey) && preg_match('/\A[a-f0-9]{32}\z/', $receiptKey)
+    ) {
+        $receipts = (array) $site_sess->get_session_var('fourcms_settings_receipts');
+        $receipt = $receipts[$receiptKey] ?? null;
+        if (($receipt['account'] ?? null) === $account && $receipt['section'] === $section) {
+            $flash = $receipt['result'];
+            unset($receipts[$receiptKey]);
+            $site_sess->set_session_var('fourcms_settings_receipts', $receipts);
+        } else {
+            $flash = 'receipt_unavailable';
+        }
     }
 
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-settings.css?v=c9b6193e9820">'
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-settings.css?v=c7202df41bd6">'
         . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-settings.js?v=8461cac90e10"></script>');
     ?>
 <div class="fourcms-settings">
@@ -321,9 +339,11 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
             <?php endif; ?>
         </div>
     <?php elseif ($flash): ?>
-        <p class="alert <?= $flash === 'unchanged' ? 'alert-info' : 'alert-success' ?>" role="status"><?= $escape(
-            $flash === 'unchanged' ? $copy['unchanged'] : $lang['save_settings_success'],
-        ) ?></p>
+        <div id="settings-save-feedback" tabindex="-1">
+            <p class="alert <?= $flash === 'saved' ? 'alert-success' : 'alert-info' ?>" role="status"><?= $escape(
+                $flash === 'saved' ? $lang['save_settings_success'] : $copy[$flash],
+            ) ?></p>
+        </div>
     <?php endif; ?>
     <?php if ($showForm): ?>
         <?php fourcmsSettingsFinder($allSections, $section, $copy, $href); ?>

@@ -168,6 +168,10 @@ Proportionen mit bewusst kurzen, langen und ungetrennten Namen prüfen. Die wich
 
 Das Feld am Ende der Startseite benennt den Geltungsbereich der Einstellung. Nach dem Absenden führt der Browser auch ohne Galerieskript zum Bereich mit der Rückmeldung. Die berechtigungsabhängigen Vorschauen behalten ihren Umfang. Das nächste Album verwendet die geänderte Auswahl. Der direkte Vergleich mit den aktuellen Tabs von AnkerGames und PortWatch war nicht möglich.
 
+**ACP-Einstellungen · Rückmeldung nach dem Speichern**
+
+CrozzTube benennt in der Website-Konfiguration die Speicheraktion für den jeweiligen Bereich. In 4cms bleiben auch Rückweg und Bestätigung beim betroffenen Bereich. Zwei Speichervorgänge behalten eigene Ergebnisse, auch wenn Administratoren den Tab wechseln. Das lokale WoltLab-ACP öffnete zuvor die Anmeldung. Die vergleichbare Rückmeldung in WoltLab und das Ergebnis eines Speichervorgangs in CrozzTube bleiben ungeprüft. [CrozzTube-ACP](https://crozztube.local:8443/admin/website-configuration) · [WoltLab-ACP](https://shr1nkr-qa.localhost/acp/)
+
 **Seitengröße · Auswahl an die aktuelle Liste anpassen**
 
 CrozzTube zeigt in der Website-Konfiguration eine Live-Vorschau für Anmeldung und Registrierung neben den zugehörigen Einstellungen. 4cms platziert entsprechend die berechnete Standardgröße und die Auswahl für den ersten Besuch bei den drei Zahlenfeldern für die moderne Galerie. Der AnkerGames-Katalog hält die Bedienelemente bei den Ergebnissen, die PortWatch-Watchlist bündelt Filter und Sortierung bei der Liste. Die Galerie verwendet weiterhin die beschriftete Größenauswahl mit ausdrücklicher Übernahme bei der Seitensteuerung. Das lokale WoltLab-ACP öffnete seine Anmeldeseite. Die vergleichbaren Einstellungen bleiben ungeprüft. [CrozzTube-Website-Konfiguration](https://crozztube.local:8443/admin/website-configuration) · [WoltLab-ACP](https://shr1nkr-qa.localhost/acp/) · [AnkerGames-Katalog](https://ankergames.net/games-list) · [PortWatch-Watchlist](https://portwatch-vi.xyz/#watchlist)

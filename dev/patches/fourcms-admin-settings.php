@@ -101,6 +101,7 @@ function fourcmsSettingsCopy(): array
             'uncertain' => 'Der Speichervorgang konnte nicht vollständig geprüft werden. Lade den Bereich erneut und kontrolliere die Werte.',
             'unavailable' => 'Die Einstellungen sind derzeit nicht verfügbar.',
             'unchanged' => 'In diesem Bereich gab es keine Änderungen.',
+            'receipt_unavailable' => 'Die Bestätigung ist nicht mehr verfügbar. Unten siehst du die aktuell gespeicherten Werte.',
         ],
         'es' => [
             'website' => 'Sitio e idioma', 'mail' => 'Correo electrónico', 'processing' => 'Procesamiento de imágenes',
@@ -121,6 +122,7 @@ function fourcmsSettingsCopy(): array
             'uncertain' => 'No se pudo verificar el guardado. Vuelve a abrir la sección y comprueba los valores.',
             'unavailable' => 'Los ajustes no están disponibles en este momento.',
             'unchanged' => 'No había cambios en esta sección.',
+            'receipt_unavailable' => 'La confirmación ya no está disponible. Debajo se muestran los valores guardados actualmente.',
         ],
         default => [
             'website' => 'Website and language', 'mail' => 'Email delivery', 'processing' => 'Image processing',
@@ -141,6 +143,7 @@ function fourcmsSettingsCopy(): array
             'uncertain' => 'The save could not be fully verified. Reopen this section and check its values.',
             'unavailable' => 'Settings are currently unavailable.',
             'unchanged' => 'No settings changed in this section.',
+            'receipt_unavailable' => 'This confirmation is no longer available. The currently saved values appear below.',
         ],
     };
 }

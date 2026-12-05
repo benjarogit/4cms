@@ -168,6 +168,10 @@ Review proportions with deliberately short, long and unbroken names. Give the pr
 
 The choice at the bottom of the home page now names the lists it affects. The explicit Apply action returns to a named feedback area with or without gallery scripts. The existing permission-filtered shelves keep their length, and the next album uses the changed preference. Direct comparison with the current AnkerGames and PortWatch tabs was unavailable.
 
+**ACP settings · confirmation after save**
+
+CrozzTube Website Configuration labels its save action for the area it affects. 4cms also keeps the return and confirmation within the affected section. Two submissions can retain their own results even when the administrator changes tabs. The local WoltLab ACP previously opened at sign-in. Its matching save outcome and the result of a write on CrozzTube remain unverified. [CrozzTube ACP](https://crozztube.local:8443/admin/website-configuration) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/)
+
 **Page size · match the active catalogue**
 
 CrozzTube Website Configuration places a live login and registration preview alongside the settings that affect it. 4cms applies the same proximity to the computed first-visit size and choices for the modern gallery. The AnkerGames catalogue places controls with its results and the PortWatch watchlist groups filters and sorting with the list. The gallery keeps its labelled size control and explicit Apply action alongside pagination. The local WoltLab ACP opened its sign-in page. Its equivalent settings remain unverified. [CrozzTube website configuration](https://crozztube.local:8443/admin/website-configuration) · [WoltLab ACP](https://shr1nkr-qa.localhost/acp/) · [AnkerGames catalogue](https://ankergames.net/games-list) · [PortWatch watchlist](https://portwatch-vi.xyz/#watchlist)

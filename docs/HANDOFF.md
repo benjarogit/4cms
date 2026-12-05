@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP settings confirmations
+
+The settings redirect carries a unique result key and focuses the feedback. The session keeps up to twelve confirmations, scoped to the current account and destination section. A matching GET reads the result once. Ordinary visits and HEAD requests leave it available. A reused or unavailable receipt falls back to the current saved form and a neutral notice. The existing permission, validation, revision and persistence checks still determine the save result. Evidence under `.local/evidence/settings-receipts-*`. The activation-mail smoke check now counts only matching recipient headers and continues past messages for other recipients.
+
 Gallery page-size preview
 
 The ACP uses the same server-side calculation as the modern gallery. The preview represents a first visit, so a visitor's active override remains a gallery concern. The live preview validates the same integer bounds and recalculates after restored form values. Without scripts the server uses saved values or the submitted values on a failed save. The recognized predecessors of both upstream PHP files converge to their respective integrated versions. Evidence under `.local/evidence/gallery-page-size-preview-*`.

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep each ACP settings confirmation with its save
+
+Each save returns to the affected settings section and focuses its own confirmation. Ordinary visits in other tabs leave the confirmation available. The message distinguishes a change from a submission with no changes. Reopening its address shows an explanation and the current saved values. Update both settings modules and the settings stylesheet together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)
+
 ### Preview gallery page sizes in the ACP
 
 The Images settings show how many items the modern gallery displays on a first visit and which page sizes visitors can choose. The preview updates while editing and explains when the selector is hidden. Saved values are visible without scripts. Larger sets show the beginning and the maximum. Update the settings view, its assets and both gallery helpers together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

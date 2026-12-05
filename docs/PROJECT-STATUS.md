@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP settings confirmations · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify without scripts that the confirmation receives focus below the header, reload shows the neutral notice and the form stays responsive. PHP 8.4.28 with MyISAM and PHP 8.5.13 and 8.6.0 with InnoDB verify two outstanding submissions with different outcomes, HEAD, ordinary visits, guest and section isolation, replay and the saved value. Evidence under `.local/evidence/settings-receipts-*`.
+
 - Gallery page-size preview · Chromium at 1200 pixels in light English verifies live updates, invalid input, the hidden selector and an abbreviated large set. Firefox at 320 pixels in dark German verifies the saved preview without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify accepted and rejected settings, matching gallery choices and pagination. All 22 shared helper inputs and 14 gallery header inputs converge to their respective checksums. Evidence under `.local/evidence/gallery-page-size-preview-*`.
 
 - ACP file-check return · Chromium at 1200 pixels in light English and Firefox at 320 pixels in dark German verify without scripts that the results heading receives focus and editing returns to the original row. Chromium saves an edit, Firefox cancels, and both verify focused feedback after starting another check. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify running and completed reports, report-scoped selection, cancellation, a single-record deletion receipt on page two and the fallback for a missing record. Evidence under `.local/evidence/acp-file-audit-return-*`.

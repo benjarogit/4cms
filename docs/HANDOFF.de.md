@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Speicherbestätigungen für ACP-Einstellungen
+
+Die Weiterleitung enthält eine eindeutige Ergebniskennung und setzt den Fokus auf die Rückmeldung. Die Sitzung hält bis zu zwölf Bestätigungen für das aktuelle Konto und den Zielbereich bereit. Ein passender GET-Aufruf liest das Ergebnis einmalig. Normale Aufrufe und HEAD-Anfragen lassen es verfügbar. Ein erneut geöffneter oder nicht verfügbarer Beleg führt zum Formular mit den aktuell gespeicherten Werten und einem neutralen Hinweis. Die vorhandenen Berechtigungs-, Eingabe-, Versions- und Speicherprüfungen bestimmen weiterhin das Ergebnis. Nachweise unter `.local/evidence/settings-receipts-*`. Der Smoke-Test für Aktivierungsmails zählt passende Empfängerzeilen und prüft nach Nachrichten an andere Empfänger weiter.
+
 Vorschau der Galerieseitengröße
 
 Das ACP verwendet dieselbe serverseitige Berechnung wie die moderne Galerie. Die Vorschau zeigt den ersten Besuch. Eine bereits getroffene Auswahl berücksichtigt weiterhin die Galerie. Die Live-Vorschau prüft dieselben Ganzzahlgrenzen und berechnet nach Wiederherstellung der Formularwerte erneut. Ohne Skripte verwendet der Server die gespeicherten Werte oder bei einem fehlgeschlagenen Speicherversuch die übermittelten Eingaben. Die erkannten Vorversionen beider PHP-Dateien ergeben jeweils dieselbe integrierte Fassung. Nachweise unter `.local/evidence/gallery-page-size-preview-*`.
