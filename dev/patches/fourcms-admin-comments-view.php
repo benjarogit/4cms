@@ -17,7 +17,7 @@ function fourcmsCommentsViewCopy(): array
             'select_all' => 'Alle auf dieser Seite auswählen',
             'delete_selected' => 'Auswahl löschen',
             'confirm_delete' => 'Ausgewählte Kommentare endgültig löschen?',
-            'filter_date' => 'YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS',
+            'date_group' => 'Kommentardatum',
             'range' => 'Kommentare %d–%d von %d',
             'page' => 'Seite %d von %d',
             'previous' => 'Vorherige Seite',
@@ -33,7 +33,7 @@ function fourcmsCommentsViewCopy(): array
             'select_all' => 'Seleccionar todos en esta página',
             'delete_selected' => 'Eliminar selección',
             'confirm_delete' => '¿Eliminar definitivamente los comentarios seleccionados?',
-            'filter_date' => 'YYYY-MM-DD o YYYY-MM-DD HH:MM:SS',
+            'date_group' => 'Fecha del comentario',
             'range' => 'Comentarios %d–%d de %d',
             'page' => 'Página %d de %d',
             'previous' => 'Página anterior',
@@ -49,7 +49,7 @@ function fourcmsCommentsViewCopy(): array
             'select_all' => 'Select all on this page',
             'delete_selected' => 'Delete selected',
             'confirm_delete' => 'Permanently delete the selected comments?',
-            'filter_date' => 'YYYY-MM-DD or YYYY-MM-DD HH:MM:SS',
+            'date_group' => 'Comment date',
             'range' => 'Comments %d–%d of %d',
             'page' => 'Page %d of %d',
             'previous' => 'Previous page',
@@ -168,9 +168,8 @@ function fourcmsCommentsRenderList(
     $fieldLabels = [
         'comment_text' => $lang['field_comment_contains'], 'image_name' => $lang['field_image_name_contains'],
         'user_name' => $lang['field_username_contains'], 'image_id' => $lang['field_image_id_contains'],
-        'comment_headline' => $lang['field_headline_contains'], 'dateafter' => $lang['field_date_after'],
-        'datebefore' => $lang['field_date_before'],
-    ];
+        'comment_headline' => $lang['field_headline_contains'],
+    ] + fourcmsAdminDateLabels($copy['date_group'], $filters);
     $links = [];
     if ($errors === []) {
         foreach (array_intersect_key($filters, $fieldLabels) as $name => $value) {
@@ -220,8 +219,11 @@ function fourcmsCommentsRenderList(
                         <?php
                         fourcmsCommentsField('image_id', $lang['field_image_id_contains'], $filters['image_id'], $errors, 'numeric');
                         fourcmsCommentsField('comment_headline', $lang['field_headline_contains'], $filters['comment_headline'], $errors);
-                        fourcmsCommentsField('dateafter', $lang['field_date_after'], $filters['dateafter'], $errors, hint: $copy['filter_date']);
-                        fourcmsCommentsField('datebefore', $lang['field_date_before'], $filters['datebefore'], $errors, hint: $copy['filter_date']);
+                        ?>
+                        <div class="fourcms-comments-field-wide">
+                            <?php fourcmsAdminDateFields('comments-', $copy['date_group'], $filters, $errors, databaseTimes: true); ?>
+                        </div>
+                        <?php
                         fourcmsCommentsField('orderby', $lang['order_by'], $filters['orderby'], $errors, 'select', $orderBy);
                         fourcmsCommentsField('direction', $lang['sort_options'], $filters['direction'], $errors, 'select', ['ASC' => $lang['asc'], 'DESC' => $lang['desc']]);
                         fourcmsCommentsField('limitnumber', $lang['results_per_page'], $filters['limitnumber'], $errors, 'numeric');

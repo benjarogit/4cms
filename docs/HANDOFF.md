@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+ACP calendar filters for images and comments
+
+The shared helper interprets day bounds in the same time zone and display offset as the lists. It maps calendar bounds to half-open stored timestamp intervals. Exact times in existing links stay exclusive. For comment links the precise legacy path retains the database session conversion used by the comment editor. Both editors still accept precise saved timestamps. The date-range smoke fixture covers both list entry points and one-sided ranges, local transition days, validation and legacy times. [Project status](PROJECT-STATUS.md)
+
 Central image tags
 
 The existing development instance uses the central tag schema. Tag IDs serve the exact filters and stay stable during rename. Triggers retain compatibility with the current media writers, and the rename transaction updates the central name, media fields and affected keyword index. Fresh setup initializes the schema. The original and migrated database backups and the changed-file checkpoint remain under the private activation directory. Confirm the three workflows with the owner before closing the tag work. [Verification](PROJECT-STATUS.md) · [Update procedure](UPDATING.md#central-image-tags)

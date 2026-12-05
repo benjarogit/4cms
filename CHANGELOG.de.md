@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Bilder und Kommentare nach Kalendertag filtern
+
+In den erweiterten ACP-Filtern stehen zwei optionale Felder mit Kalender und Tastatureingabe. „Bis einschließlich“ erfasst den ganzen lokalen Tag. Derselbe Tag in beiden Feldern filtert genau diesen Tag. Die Bilderliste filtert nach dem gespeicherten Datum, das die Galerie am Bild zeigt. Beide Listen verwenden die Zeitzone ihrer Datumsanzeige. Ungültige Eingaben und umgekehrte Zeiträume werden am Feld gemeldet. Bestehende Filterlinks mit Uhrzeit behalten ihre ausschließenden Grenzen und die ursprüngliche Zeitzonenauslegung. Bilder und Kommentare können beim Bearbeiten weiterhin mit genauer Uhrzeit gespeichert werden.
+
+Die gemeinsame PHP-Logik filtert gespeicherte Zeitstempel über ein oder mehrere Intervalle. Sie berücksichtigt kurze und lange Kalendertage und hält bei einer Rückstellung über Mitternacht den Nachbartag aus der Auswahl heraus. Eine Datenbankmigration entfällt. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Tags direkt im ACP anlegen und verwalten
 
 Das ACP hat einen Menüpunkt „Tags“. Die Übersicht zeigt Namen, verlinkte Bildanzahlen aus der Bibliothek und die Umbenennung in festen Spalten. Suche, Sortierung und der Filter für die Bildzuordnung bleiben bei der Liste. Ein kompaktes Formular auf derselben Seite legt Tags an oder führt durch Vorschau und Bestätigung der Umbenennung. Doppelte Namen werden direkt am Feld gemeldet. Bei der Überarbeitung einer Vorschau bleibt der vorgeschlagene Name erhalten. Eine exakte Auswahl folgt dem umbenannten Tag. Auch unzugeordnete Tags sind in den ACP-Vorschlägen verfügbar. Die Galerie schlägt weiterhin nur Tags sichtbarer veröffentlichter Bilder vor.

@@ -5,6 +5,8 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once ROOT_PATH . 'admin/fourcms-admin-date-range.php';
+
 function fourcmsImagesHref(string $route): string
 {
     global $site_sess;
@@ -147,32 +149,6 @@ function fourcmsImagesQuery(string $sql, array $parameters = []): mysqli_result
     return $result;
 }
 
-function fourcmsImagesDateOffset(): int
-{
-    return defined('TIME_OFFSET') ? (int) (3600 * TIME_OFFSET) : 0;
-}
-
-function fourcmsImagesDateZone(): string
-{
-    $zone = date_default_timezone_get();
-    $offset = fourcmsImagesDateOffset();
-    return $offset === 0 ? $zone : sprintf('%s (%+g h)', $zone, $offset / 3600);
-}
-
-function fourcmsImagesDate(string $value): ?int
-{
-    $format = 'Y-m-d H:i:s';
-    if (strlen($value) === 10) {
-        $value .= ' 00:00:00';
-    }
-    $date = DateTimeImmutable::createFromFormat('!' . $format, $value);
-    if (!$date || $date->format($format) !== $value) {
-        return null;
-    }
-    $timestamp = $date->getTimestamp() - fourcmsImagesDateOffset();
-    return $timestamp >= 0 && $timestamp <= 4294967295 ? $timestamp : null;
-}
-
 function fourcmsImagesStoredFile(string $root, int $category, string $name): ?string
 {
     if (!preg_match('~\A[^./\\\\\x00-\x1f\x7f][^/\\\\\x00-\x1f\x7f]*\z~u', $name)) {
@@ -254,7 +230,7 @@ function fourcmsImagesList(array $input): never
     ];
     $labels = ['fields' => array_map(static fn (string $key): string => $lang[$key], $fields), 'order' => $order];
     $errors = $filters = $where = $parameters = [];
-    foreach ($fields as $key => $_) {
+    foreach (array_diff_key($fields, array_flip(['dateafter', 'datebefore'])) as $key => $_) {
         $value = $input[$key] ?? '';
         if (!is_string($value) || strlen($value) > 255 || !preg_match('//u', $value) || str_contains($value, "\0")) {
             $errors[$key] = $lang['lostfield_error'];
@@ -262,6 +238,9 @@ function fourcmsImagesList(array $input): never
         }
         $filters[$key] = trim($value);
     }
+    $dates = fourcmsAdminDateRange($input);
+    $filters += $dates['values'];
+    $errors += $dates['errors'];
     $filters['cat_id'] = $filters['cat_id'] !== '' ? $filters['cat_id'] : '0';
     foreach (['cat_id', 'image_id'] as $key) {
         if (preg_match('/\A[0-9]{1,10}\z/', $filters[$key])) {
@@ -336,17 +315,9 @@ function fourcmsImagesList(array $input): never
             $where[] = 'INSTR(LOWER(i.' . $key . '), LOWER(?)) > 0';
             $parameters[] = $value;
         }
-        foreach (['dateafter' => '>', 'datebefore' => '<'] as $key => $operator) {
-            if ($filters[$key] === '') {
-                continue;
-            }
-            $date = fourcmsImagesDate($filters[$key]);
-            if ($date === null) {
-                $errors[$key] = $lang['lostfield_error'];
-            } else {
-                $where[] = 'i.image_date ' . $operator . ' ?';
-                $parameters[] = $date;
-            }
+        if ($dates['intervals'] !== []) {
+            $where[] = fourcmsAdminDateCondition('i.image_date', $dates['intervals']);
+            array_push($parameters, ...array_merge(...$dates['intervals']));
         }
         foreach (['downloads', 'rating', 'votes', 'hits'] as $field) {
             foreach (['upper' => '>', 'lower' => '<'] as $suffix => $operator) {

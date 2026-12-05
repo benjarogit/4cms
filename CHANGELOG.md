@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Filter images and comments by calendar date
+
+The advanced ACP filters group optional From and Through fields in a native date picker with keyboard entry. Through includes the full local day, and the same date in both fields selects that day. The image list filters on the stored date shown in the gallery. Both lists use the time zone of the displayed timestamp. Reversed ranges and invalid dates receive field feedback. Existing exact-time links remain exclusive and retain their original time-zone interpretation. Image and comment editors keep their precise timestamp entry.
+
+The shared PHP range builder compares stored timestamps against one or more intervals. It handles short and long calendar days and keeps the neighbouring day out when a clock rollback crosses midnight. The update needs no database migration. [Project status](docs/PROJECT-STATUS.md)
+
 ### Add and manage tags from the ACP
 
 The ACP has one Tags destination. The catalogue displays the name, clickable library image count and rename action in aligned columns. Search, sorting and the image assignment filter stay with the list. A compact editor on that page creates a tag or previews and confirms a rename. Duplicate-name feedback appears beside the input. Revising a preview preserves the proposed name. The exact catalogue selection follows a renamed tag. Unassigned tags can be suggested in the ACP. Gallery suggestions still depend on visible published images.

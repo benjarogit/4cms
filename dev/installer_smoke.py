@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 from contextlib import ExitStack, contextmanager
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import secrets
@@ -22,6 +23,7 @@ import time
 import zipfile
 from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlsplit
 from xml.etree import ElementTree
+from zoneinfo import ZoneInfo
 
 from baseline_smoke import FormValue, ROOT, require
 
@@ -6167,6 +6169,75 @@ def check_image_review(request, query, site, read_only):
     print("ACP image review passed filters, guarded decisions, approval/rejection, retries, collision handling and SQL failure cases.")
 
 
+def check_acp_date_ranges(request, query):
+    zone = ZoneInfo("Europe/Berlin")
+    start = int(datetime(2024, 10, 27, tzinfo=zone).timestamp())
+    end = int(datetime(2024, 10, 28, tzinfo=zone).timestamp())
+    repeated_first = int(datetime(2024, 10, 27, 2, 30, tzinfo=zone, fold=0).timestamp())
+    repeated_second = int(datetime(2024, 10, 27, 2, 30, tzinfo=zone, fold=1).timestamp())
+    points = [start - 1, start, repeated_first, repeated_second, end - 1, end]
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) "
+          "VALUES (52701,'Date range fixture','');")
+    try:
+        for index, timestamp in enumerate(points, 1):
+            identifier = 52700 + index
+            name = f"Date range fixture {index}"
+            query(f"INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_date) "
+                  f"VALUES ({identifier},52701,'{name}','','',{timestamp});"
+                  f"INSERT INTO fixture_comments (comment_id,image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
+                  f"VALUES ({identifier},{identifier},1,'fixtureadmin','{name}','Date range fixture',{timestamp});")
+
+        for area, action, field, prefix, row_pattern in (
+            ("images", "findimages", "image_name", "images-filter-", r'action=editimage&amp;image_id=(5270[1-6])'),
+            ("comments", "findcomments", "comment_headline", "comments-", r'action=editcomment&amp;comment_id=(5270[1-6])'),
+        ):
+            route = f"/admin/{area}.php?" + urlencode({"action": action, field: "Date range fixture"})
+            def dates(**filters):
+                return request(route + "&" + urlencode(filters))
+
+            status, day, _ = dates(dateafter="2024-10-27", datebefore="2024-10-27")
+            require(status == 200 and set(re.findall(row_pattern, day)) == {"52702", "52703", "52704", "52705"}
+                    and day.count('type="date"') == 2 and 'Europe/Berlin' in day,
+                    f"The {area} calendar range did not include both occurrences of the repeated hour and both day boundaries.")
+            status, until, _ = dates(datebefore="2024-10-27")
+            require(status == 200 and set(re.findall(row_pattern, until)) == {"52701", "52702", "52703", "52704", "52705"},
+                    f"The {area} upper-only range excluded part of the selected date.")
+            status, since, _ = dates(dateafter="2024-10-27")
+            require(status == 200 and set(re.findall(row_pattern, since)) == {"52702", "52703", "52704", "52705", "52706"},
+                    f"The {area} lower-only range omitted midnight.")
+            precise_start, precise_end = ("2024-10-27 00:00:00", "2024-10-28 00:00:00")
+            if area == "comments":
+                precise_start, precise_end = query(
+                    f"SELECT FROM_UNIXTIME({start}),FROM_UNIXTIME({end});"
+                ).split("\t")
+            status, timed, _ = dates(dateafter=precise_start, datebefore=precise_end.replace(" ", "T"))
+            require(status == 200 and set(re.findall(row_pattern, timed)) == {"52703", "52704", "52705"}
+                    and timed.count('type="datetime-local"') == 2,
+                    f"The {area} exact-time links lost their exclusive comparison or precision.")
+            status, adjacent, _ = dates(dateafter="2024-10-27 12:00:00", datebefore="2024-10-27 12:00:01")
+            require(status == 200 and not re.search(row_pattern, adjacent),
+                    f"The {area} filter rejected a valid empty interval between adjacent seconds.")
+            status, reversed_range, _ = dates(dateafter="2024-10-28", datebefore="2024-10-27")
+            require(status == 422 and f'id="{prefix}datebefore-error"' in reversed_range
+                    and FormValue("datebefore", reversed_range).value == "2024-10-27",
+                    f"The {area} filter accepted reversed bounds or lost the entered date.")
+            status, impossible, _ = dates(dateafter="2024-02-31")
+            require(status == 422 and f'id="{prefix}dateafter-error"' in impossible
+                    and FormValue("dateafter", impossible).value == "2024-02-31",
+                    f"The {area} filter accepted a malformed day or lost the date when showing its error.")
+            if area == "images":
+                require(dates(dateafter="2024-03-31T02:30:00")[0] == 422,
+                        "The image filter accepted a time skipped by the spring clock change.")
+            else:
+                require("database time zone" in timed,
+                        "The precise legacy comment filter did not explain its original time zone.")
+    finally:
+        query("DELETE FROM fixture_comments WHERE comment_id BETWEEN 52701 AND 52706;"
+              "DELETE FROM fixture_images WHERE image_id BETWEEN 52701 AND 52706;"
+              "DELETE FROM fixture_categories WHERE cat_id=52701;")
+    print("ACP date ranges: images and comments, calendar endpoints, precise links, invalid input and daylight saving passed.")
+
+
 def check_published_images(request, query, site):
     route = "/admin/images.php"
     status, guest, _ = request(route, jar="/tmp/published-images-guest.cookies")
@@ -7426,8 +7497,8 @@ def check_published_image_edit(request, query, site, web, read_only):
             execute(write_config, data=config.replace("Europe/Berlin", "America/Sao_Paulo", 1))
             wait_for(lambda: 'Time zone America/Sao_Paulo.' in request(edit)[1], "the skipped-midnight fixture time zone")
             require(request(update, inputs() | {"image_date": "2018-11-04"})[0] == 422
-                    and request(route + "?action=findimages&dateafter=2018-11-04")[0] == 422,
-                    "A date whose local midnight was skipped was accepted by the image editor or filter.")
+                    and request(route + "?action=findimages&dateafter=2018-11-04")[0] == 200,
+                    "The image editor accepted a missing midnight or the calendar filter rejected a valid day.")
         finally:
             constants_path.write_text(constants)
             execute(write_config, data=config)
@@ -9495,7 +9566,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
-                tag_integration_only=False):
+                tag_integration_only=False, date_range_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -9808,6 +9879,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if date_range_only or not tag_integration_only:
+            check_acp_date_ranges(request, query)
+        if date_range_only:
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: ACP date-range fixture passed.")
+            return
         if has_tag_schema:
             check_tag_integration(request, query)
         if tag_integration_only:
@@ -10200,9 +10277,11 @@ if __name__ == "__main__":
     parser.add_argument("--read-only", action="store_true")
     parser.add_argument("--recovery", action="store_true")
     parser.add_argument("--legacy-settings", action="store_true")
-    parser.add_argument("--tag-integration-only", action="store_true")
+    targeted = parser.add_mutually_exclusive_group()
+    targeted.add_argument("--tag-integration-only", action="store_true")
+    targeted.add_argument("--date-range-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
-                tag_integration_only=args.tag_integration_only)
+                tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only)

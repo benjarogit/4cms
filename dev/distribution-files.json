@@ -72,6 +72,8 @@
     "dev/patches/fourcms-admin-dashboard.css.json": "patch-manifest",
     "dev/patches/fourcms-admin-dashboard.php": "suite-component",
     "dev/patches/fourcms-admin-dashboard.php.json": "patch-manifest",
+    "dev/patches/fourcms-admin-date-range.php": "suite-component",
+    "dev/patches/fourcms-admin-date-range.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-file-audit-view.php": "suite-component",
     "dev/patches/fourcms-admin-file-audit-view.php.json": "patch-manifest",
     "dev/patches/fourcms-admin-file-audit.php": "suite-component",

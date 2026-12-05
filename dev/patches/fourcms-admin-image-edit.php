@@ -84,7 +84,7 @@ function fourcmsImageEditRevision(array $row): string
         $key = bin2hex(random_bytes(32));
         $site_sess->set_session_var('fourcms_image_edit_key', $key);
     }
-    $snapshot = [fourcmsImageEditSnapshot($row), date_default_timezone_get(), fourcmsImagesDateOffset()];
+    $snapshot = [fourcmsImageEditSnapshot($row), date_default_timezone_get(), fourcmsAdminDateOffset()];
     return hash_hmac('sha256', serialize($snapshot), $key)
         . '.' . hash_hmac('sha256', serialize(array_intersect_key($row, fourcmsImageEditCounters())), $key);
 }
@@ -197,7 +197,7 @@ function fourcmsImageEditFields(array $row, array $values, array $categories, ar
     $date = $values['image_date'];
     // Keep accepting a calendar date without a time, as in the list filters.
     $timestamp = fourcmsReviewEditorTimestamp(strlen($date) === 10 ? $date . ' 00:00:00' : $date,
-        isset($row['image_date']) ? (int) $row['image_date'] : null, fourcmsImagesDateOffset());
+        isset($row['image_date']) ? (int) $row['image_date'] : null, fourcmsAdminDateOffset());
     if ($timestamp === null) {
         $errors['image_date'] = fourcmsImageEditCopy()['invalid_date'];
     }

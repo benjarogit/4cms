@@ -6,6 +6,7 @@ if (!defined('IN_CP')) {
 }
 
 require_once ROOT_PATH . 'includes/fourcms-comment-storage.php';
+require_once ROOT_PATH . 'admin/fourcms-admin-date-range.php';
 
 function fourcmsCommentsCopy(): array
 {
@@ -91,7 +92,7 @@ function fourcmsCommentsId(mixed $value): ?int
     return (int) $value;
 }
 
-function fourcmsCommentsDate(string $value): ?int
+function fourcmsCommentsEditorTimestamp(string $value): ?int
 {
     $format = strlen($value) === 10 ? 'Y-m-d' : 'Y-m-d H:i:s';
     $date = DateTimeImmutable::createFromFormat('!' . $format, $value, new DateTimeZone('UTC'));
@@ -180,21 +181,12 @@ function fourcmsCommentsList(array $input, bool $isSearch, ?string $returningCon
             }
         }
     }
-    foreach (['dateafter' => '>', 'datebefore' => '<'] as $name => $operator) {
-        $value = $input[$name] ?? '';
-        $filters[$name] = is_string($value) ? trim($value) : '';
-        if (!is_string($value) || strlen($value) > 19 || str_contains($value, "\0")) {
-            $errors[$name] = $copy['date'];
-            $filters[$name] = '';
-        } elseif ($filters[$name] !== '') {
-            $timestamp = fourcmsCommentsDate($filters[$name]);
-            if ($timestamp === null) {
-                $errors[$name] = $copy['date'];
-            } else {
-                $where[] = 'c.comment_date ' . $operator . ' ?';
-                $parameters[] = $timestamp;
-            }
-        }
+    $dates = fourcmsAdminDateRange($input, fourcmsCommentsEditorTimestamp(...));
+    $filters += $dates['values'];
+    $errors += $dates['errors'];
+    if ($dates['intervals'] !== []) {
+        $where[] = fourcmsAdminDateCondition('c.comment_date', $dates['intervals']);
+        array_push($parameters, ...array_merge(...$dates['intervals']));
     }
     $sort = $input['orderby'] ?? null;
     $filters['orderby'] = is_string($sort) && isset($orderBy[$sort]) ? $sort : 'c.comment_date';
@@ -277,7 +269,7 @@ function fourcmsCommentsEditValues(array $post, array $row): array
     }
     $date = $post['comment_date'] ?? null;
     $row['displayed_date'] = is_string($date) && strlen($date) <= 19 && !str_contains($date, "\0") ? trim($date) : '';
-    $timestamp = $row['displayed_date'] === '' ? time() : fourcmsCommentsDate($row['displayed_date']);
+    $timestamp = $row['displayed_date'] === '' ? time() : fourcmsCommentsEditorTimestamp($row['displayed_date']);
     if (!is_string($date) || strlen($date) > 19 || str_contains($date, "\0") || $timestamp === null) {
         $errors['comment_date'] = $copy['date'];
     }

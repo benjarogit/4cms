@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP calendar filters · The image filter is labelled “Date shown in the gallery” and filters the date recorded on the image. Comment filtering uses the comment display date. PHP 8.4.28, 8.5.13 and 8.6.0 verify same-day and open ranges, existing timestamps, field errors and a day with a repeated hour. Chromium and Firefox verify keyboard access to the range, native fields, reflow at 320 pixels and script-free correction. A PHP 8.5.13 full writable fixture also checked the published image and comment editors and the gallery time offset. Evidence under `.local/evidence/acp-date-range-*`.
+
 - Unified ACP Tags page · The authenticated WoltLab ACP was checked live. Review and tag fixtures cover creation on the list, retaining the current filter and a rename draft, duplicate validation, a disappeared tag and the exact filter following a rename. Chromium and Firefox cover the catalogue in all three appearances at 320 and 1180 pixels and the script-free flow. Evidence under `.local/evidence/tags-unified-*`.
 
 - ACP tag workflow follow-up · PHP 8.4.28, 8.5.13 and 8.6.0 independently verify protected creation, duplicate and invalid names, a new entry among 50 partial matches, assignment filters, exact links, suggestions and rename rollback. Chromium and Firefox check the catalogue at 320 and 1180 pixels in System, Light and Dark. Both verify the add form and duplicate feedback at 320 pixels in Dark and 1180 pixels in Light, the sort and filter return, the rename preview and the script-free catalogue. Owner acceptance remains open. Evidence under `.local/evidence/tags-acp-workspace-*`.

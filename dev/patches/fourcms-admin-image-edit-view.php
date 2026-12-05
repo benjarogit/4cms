@@ -260,7 +260,7 @@ function fourcmsImageEditRender(
                         fourcmsImageEditField('image_description', $fieldLabels['image_description'], $values['image_description'], $errors, 'textarea', suggestion: $iptc['image_description'] ?? null);
                         fourcmsImageEditField('image_keywords', $fieldLabels['image_keywords'], $values['image_keywords'], $errors, 'textarea', hint: $copy['keywords_hint'], suggestion: $iptc['image_keywords'] ?? null);
                         fourcmsImageEditField('image_date', $fieldLabels['image_date'], $values['image_date'], $errors,
-                            hint: sprintf($copy['date_hint'], fourcmsImagesDateZone()), suggestion: $iptc['image_date'] ?? null);
+                            hint: sprintf($copy['date_hint'], fourcmsAdminDateZone()), suggestion: $iptc['image_date'] ?? null);
                         ?>
                     </div>
                 </section>

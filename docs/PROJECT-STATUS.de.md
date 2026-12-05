@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- ACP-Kalenderfilter · In der Bilderliste filtert „Datum in der Galerie“ nach dem am Bild gespeicherten Datum. In der Kommentarliste zählt das angezeigte Kommentardatum. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen einzelne Tage und einseitige Zeiträume, bestehende Uhrzeit-Links, Feldfehler und einen Tag mit doppelter Stunde. Chromium und Firefox prüfen die Tastaturbedienung, native Felder, 320 Pixel Breite und Korrekturen ohne Skripte. Ein vollständiger beschreibbarer Test unter PHP 8.5.13 prüfte auch die Bearbeitung veröffentlichter Bilder und Kommentare sowie den Galerieversatz. Nachweise unter `.local/evidence/acp-date-range-*`.
+
 - Gemeinsame Tag-Seite im ACP · Das angemeldete WoltLab-ACP wurde live geprüft. Review und Tag-Prüfungen decken Anlage in der Liste, Erhalt von Filter und Umbenennungsentwurf, doppelte Namen, einen inzwischen fehlenden Tag und den exakten Filter nach der Umbenennung ab. Chromium und Firefox prüfen die Übersicht bei 320 und 1180 Pixeln in allen drei Darstellungen und die Bedienung ohne Skripte. Nachweise unter `.local/evidence/tags-unified-*`.
 
 - Nacharbeit an der ACP-Tag-Verwaltung · PHP 8.4.28, 8.5.13 und 8.6.0 prüfen jeweils geschützte Anlage, doppelte und ungültige Namen, einen neuen Eintrag unter 50 Teiltreffern, Zuordnungsfilter, exakte Verweise, Vorschläge und das Zurückrollen einer Umbenennung. Chromium und Firefox prüfen die Übersicht bei 320 und 1180 Pixeln in System, Hell und Dunkel. Beide prüfen Anlage und Duplikatmeldung bei 320 Pixeln in Dunkel und 1180 Pixeln in Hell, die Sortierung und Filterrückkehr, die Vorschau der Umbenennung sowie die Übersicht ohne Skripte. Die Abnahme durch den Eigentümer ist offen. Nachweise unter `.local/evidence/tags-acp-workspace-*`.

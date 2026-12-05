@@ -21,7 +21,7 @@ function fourcmsImagesViewCopy(): array
             'ordering' => 'Sortierung und Seitenlänge', 'applied' => 'Angewendet',
             'advanced' => 'Erweiterte Filter', 'clear' => 'Filter zurücksetzen',
             'review' => 'Prüfe die markierten Felder.', 'sort_direction' => 'Sortierrichtung',
-            'date_format' => 'Zeitzone %s. YYYY-MM-DD oder YYYY-MM-DD HH:MM:SS.',
+            'date_group' => 'Datum in der Galerie',
             'range' => 'Bilder %d–%d von %d', 'page' => 'Seite %d von %d', 'previous' => 'Vorherige Seite',
             'select' => 'Bild auswählen', 'select_all' => 'Alle auf dieser Seite auswählen', 'delete_selected' => 'Ausgewählte Bilder löschen …', 'clear_selected' => 'Auswahl aufheben',
             'owner' => 'Hochgeladen von',
@@ -44,7 +44,7 @@ function fourcmsImagesViewCopy(): array
             'ordering' => 'Orden y tamaño de página', 'applied' => 'Aplicado',
             'advanced' => 'Filtros avanzados', 'clear' => 'Restablecer filtros',
             'review' => 'Revisa los campos marcados.', 'sort_direction' => 'Dirección de ordenación',
-            'date_format' => 'Zona horaria %s. YYYY-MM-DD o YYYY-MM-DD HH:MM:SS.',
+            'date_group' => 'Fecha en la galería',
             'range' => 'Imágenes %d–%d de %d', 'page' => 'Página %d de %d', 'previous' => 'Página anterior',
             'select' => 'Seleccionar imagen', 'select_all' => 'Seleccionar todas en esta página', 'delete_selected' => 'Eliminar imágenes seleccionadas …', 'clear_selected' => 'Quitar selección',
             'owner' => 'Subida por',
@@ -67,7 +67,7 @@ function fourcmsImagesViewCopy(): array
             'ordering' => 'Sort and page size', 'applied' => 'Applied',
             'advanced' => 'Advanced filters', 'clear' => 'Clear filters',
             'review' => 'Review the marked fields.', 'sort_direction' => 'Sort direction',
-            'date_format' => 'Time zone %s. YYYY-MM-DD or YYYY-MM-DD HH:MM:SS.',
+            'date_group' => 'Date shown in the gallery',
             'range' => 'Images %d–%d of %d', 'page' => 'Page %d of %d', 'previous' => 'Previous page',
             'select' => 'Select image', 'select_all' => 'Select all on this page', 'delete_selected' => 'Delete selected images …', 'clear_selected' => 'Clear selection',
             'owner' => 'Uploaded by',
@@ -274,6 +274,7 @@ function fourcmsImagesRender(
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImagesViewCopy();
+    $labels['fields'] = fourcmsAdminDateLabels($copy['date_group'], $filters) + $labels['fields'];
     $copy['exact_tag_name'] = $labels['tag_name'] ?? '';
     $tagOverview = array_intersect_key($filters, array_fill_keys(['tag_query', 'tag_sort', 'tag_direction', 'tag_page', 'tag_exact', 'tag_usage'], true));
     $tagRoute = 'images.php?' . http_build_query(['action' => 'tags'] + $tagOverview, '', '&', PHP_QUERY_RFC3986);
@@ -356,14 +357,12 @@ function fourcmsImagesRender(
                         ?>
                     </div>
                     <div class="fourcms-images-ranges">
-                        <?php foreach ([['dateafter', 'datebefore'], ...array_chunk($advancedNumber, 2)] as $pair): ?>
+                        <?php fourcmsAdminDateFields('images-filter-', $copy['date_group'], $filters, $errors); ?>
+                        <?php foreach (array_chunk($advancedNumber, 2) as $pair): ?>
                             <div class="fourcms-images-pair">
                                 <?php foreach ($pair as $field) {
-                                    $dateField = str_starts_with($field, 'date');
                                     $mode = str_starts_with($field, 'rating') ? 'decimal' : 'numeric';
-                                    fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors,
-                                        hint: $dateField ? sprintf($copy['date_format'], fourcmsImagesDateZone()) : '',
-                                        inputMode: $dateField ? null : $mode);
+                                    fourcmsImagesFilterField($field, $fields[$field], $filters[$field], $errors, inputMode: $mode);
                                 } ?>
                             </div>
                         <?php endforeach; ?>
