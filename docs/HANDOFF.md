@@ -4,7 +4,7 @@
 
 Applied filters in the ACP image list
 
-The image-list view renders removable filters only after successful validation. Each link rebuilds the existing search route on page one from the remaining normalized criteria. Category removal also removes the dependent subcategory flag. The result heading receives native focus. A long label can wrap to two lines and keeps its full text in the accessible name. The advanced disclosure opens when its fields need correction. Evidence under `.local/evidence/acp-image-filter-chips-*`.
+The image-list view renders removable filters only after successful validation. Each link rebuilds the existing search route on page one from the remaining normalized criteria. Category removal also removes the dependent subcategory flag. The result heading receives native focus. A long label can wrap to two lines and keeps its full text in the accessible name. On validation failure the advanced disclosure opens if it contains a field error or submitted advanced criteria. Evidence under `.local/evidence/acp-image-filter-chips-*`.
 
 Return after a download failure
 

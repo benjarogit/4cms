@@ -294,7 +294,7 @@ function fourcmsImagesRender(
     $advancedFields = array_flip($advancedKeys);
     $advancedCount = count(array_filter(array_intersect_key($filters, $advancedFields),
         static fn ($value) => $value !== ''));
-    $advancedOpen = array_intersect_key($errors, $advancedFields) !== [];
+    $advancedOpen = $errors !== [] && ($advancedCount > 0 || array_intersect_key($errors, $advancedFields) !== []);
     $orderOpen = array_intersect_key($errors, array_flip(['orderby', 'direction', 'limitnumber'])) !== [];
     $orderSummary = implode(' · ', [
         $labels['order'][$filters['orderby']],

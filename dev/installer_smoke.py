@@ -5886,6 +5886,10 @@ def check_published_images(request, query, site):
     require(status == 422 and '<details class="fourcms-images-advanced" open>' in invalid
             and 'aria-invalid="true"' in invalid and 'id="image-search-results" tabindex="-1">Review the marked fields.</p>' in invalid,
             "An invalid image ID was hidden inside closed filters or the response target was missing.")
+    status, invalid_category, _ = request(route + "?action=findimages&cat_id=99998&image_keywords=range")
+    require(status == 422 and '<details class="fourcms-images-advanced" open>' in invalid_category
+            and FormValue("image_keywords", invalid_category).value == "range",
+            "An invalid category hid the user's already entered advanced criteria.")
     status, empty, _ = request(route + "?action=findimages&image_name=NoMatchingImageFixture")
     require(status == 200 and empty.count('id="image-search-results"') == 1
             and 'id="image-search-results" tabindex="-1"' in empty.partition('class="card card-body fourcms-images-empty"')[2]

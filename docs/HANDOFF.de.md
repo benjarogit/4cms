@@ -4,7 +4,7 @@
 
 Angewendete Filter in der ACP-Bilderliste
 
-Die Bilderlistenansicht zeigt entfernbare Filter nach erfolgreicher Eingabeprüfung. Jeder Link baut die bestehende Suchadresse auf Seite eins mit den verbleibenden gültigen Kriterien auf. Mit der Kategorie entfällt die abhängige Unterkategorien-Option. Der native Fokus landet auf der Ergebnisüberschrift. Lange Beschriftungen können über zwei Zeilen laufen und bleiben im zugänglichen Namen vollständig. Die erweiterten Felder öffnen sich, wenn sie korrigiert werden müssen. Nachweise unter `.local/evidence/acp-image-filter-chips-*`.
+Die Bilderlistenansicht zeigt entfernbare Filter nach erfolgreicher Eingabeprüfung. Jeder Link baut die bestehende Suchadresse auf Seite eins mit den verbleibenden gültigen Kriterien auf. Mit der Kategorie entfällt die abhängige Unterkategorien-Option. Der native Fokus landet auf der Ergebnisüberschrift. Lange Beschriftungen können über zwei Zeilen laufen und bleiben im zugänglichen Namen vollständig. Bei einer fehlgeschlagenen Eingabeprüfung öffnen sich die erweiterten Felder, wenn sie Fehler oder eingegebene Werte enthalten. Nachweise unter `.local/evidence/acp-image-filter-chips-*`.
 
 Rückweg nach einem Download-Fehler
 

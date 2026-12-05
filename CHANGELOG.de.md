@@ -10,7 +10,7 @@ Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein ö
 
 ### Einzelne Medienfilter direkt an den ACP-Ergebnissen entfernen
 
-Die Bilderliste zeigt angewendete Filter bei den Ergebnissen, auch wenn die Suche keine Treffer hat. Jeder Filter lässt sich über einen direkten Link entfernen. Die übrigen Kriterien, Sortierung und Seitengröße bleiben erhalten. Wird die Kategorie entfernt, entfällt auch ihre Unterkategorien-Option. Die neue Ergebnisliste beginnt auf Seite eins. Erweiterte Felder öffnen bei Eingabefehlern automatisch. Zum Bearbeiten lassen sie sich mit den eingegebenen Werten wieder öffnen. Bilderlistenansicht und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+Die Bilderliste zeigt angewendete Filter bei den Ergebnissen, auch wenn die Suche keine Treffer hat. Jeder Filter lässt sich über einen direkten Link entfernen. Die übrigen Kriterien, Sortierung und Seitengröße bleiben erhalten. Wird die Kategorie entfernt, entfällt auch ihre Unterkategorien-Option. Die neue Ergebnisliste beginnt auf Seite eins. Muss die Suche korrigiert werden, öffnen sich erweiterte Felder automatisch, wenn sie einen Fehler oder eine Eingabe enthalten. Bilderlistenansicht und Stylesheet gemeinsam aktualisieren. Die Datenbank benötigt keine Änderung. [Prüfung](docs/PROJECT-STATUS.de.md)
 
 ### Nach einem fehlgeschlagenen Download zur Auswahl zurückkehren
 
