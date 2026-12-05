@@ -273,9 +273,13 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
     $site_sess->set_session_var('fourcms_image_import', $state);
     $locked = false;
     try {
-        fourcmsContentQuery('LOCK TABLES ' . CATEGORIES_TABLE . ' READ, ' . IMAGES_TABLE . ' WRITE, '
-            . WORDMATCH_TABLE . ' WRITE, ' . WORDLIST_TABLE . ' WRITE, ' . IMAGES_TEMP_TABLE . ' READ');
-        $locked = true;
+        require_once ROOT_PATH . 'includes/fourcms-tags.php';
+        $transactional = fourcmsTagsAvailable();
+        if (!$transactional) {
+            fourcmsContentQuery('LOCK TABLES ' . CATEGORIES_TABLE . ' READ, ' . IMAGES_TABLE . ' WRITE, '
+                . WORDMATCH_TABLE . ' WRITE, ' . WORDLIST_TABLE . ' WRITE, ' . IMAGES_TEMP_TABLE . ' READ');
+            $locked = true;
+        }
         [$latest] = fourcmsImagesCategories();
         $registered = [];
         foreach ($chosen as $key => $title) {
@@ -296,7 +300,7 @@ function fourcmsImageImportDispatch(bool $writing, array $input): never
                         'cat_id' => $id, 'user_id' => $owner, 'image_name' => $title, 'image_description' => '',
                         'image_keywords' => '', 'image_active' => 1, 'image_allow_comments' => 1, 'image_date' => time(),
                         'image_media_file' => $name, 'image_thumb_file' => $row['thumb'][0], 'image_download_url' => '',
-                    ], ['image_media_file' => null, 'image_thumb_file' => null]);
+                    ], ['image_media_file' => null, 'image_thumb_file' => null], $transactional);
                     $message = match ($status) {
                         'saved' => $lang['image_add_success'],
                         'index' => fourcmsImageEditCopy()['index'],

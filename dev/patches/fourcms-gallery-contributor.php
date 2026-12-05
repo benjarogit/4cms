@@ -295,7 +295,7 @@ function fourcmsContributorUpdateImage(int $id, array $image, array $fields): st
         fourcmsContentQuery($sql, [...array_values($fields), $id]);
         $ordered = array_replace($original, $fields);
         if ($matches($ordered)) {
-            return fourcmsImageEditIndex($id, array_replace($image, $fields)) ? 'saved' : 'index';
+            return fourcmsImageEditIndex($id, array_replace($image, $fields), managedWrite: true) ? 'saved' : 'index';
         }
     } catch (RuntimeException) {
         // MyISAM can retain a partial write.

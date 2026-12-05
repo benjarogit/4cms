@@ -1,6 +1,6 @@
 {
   "path": "search.php",
-  "after": "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178",
+  "after": "d55fba088bae062b8996a001daabe5a518e470f1f61399d343bc010dedf18b94",
   "inputs": {
     "5a8b6de145d3b3666d6d810f1a5717596fbb075305e6a35ead7d624a2e1d1537": [
       {
@@ -1343,6 +1343,32 @@
         "offset": 18280,
         "length": 53,
         "text": "\"category_dropdown\" => $fourcms_search ? '' : get_category_dropdown($cat_id)"
+      }
+    ],
+    "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178": []
+  },
+  "finalStage": {
+    "input": "c5952acafc54a7b8ad5cab1e3193c373db74f1be11a27bcbb5a45700a3f6e178",
+    "edits": [
+      {
+        "offset": 5284,
+        "length": 37,
+        "text": "if ($searchTagId !== null) {\n    $search_id['tag_id'] = $searchTagId;\n  } else {\n    $search_id['tag'] = $searchTag ?? '';\n  }"
+      },
+      {
+        "offset": 4614,
+        "length": 20,
+        "text": "'tag' => $searchTag,\n    'tag_id' => $searchTagId,"
+      },
+      {
+        "offset": 2188,
+        "length": 108,
+        "text": "$tagToken = $HTTP_POST_VARS['search_tag'] ?? $HTTP_GET_VARS['search_tag'];\n    $searchTagId = fourcmsPublicSearchTagIdFromToken($tagToken);\n    $searchTag = $searchTagId === null ? fourcmsPublicSearchTagFromToken($tagToken) : null;"
+      },
+      {
+        "offset": 1971,
+        "length": 18,
+        "text": "$searchTag = null;\n$searchTagId = null;\nif (($_GET['action'] ?? '') === 'tagsuggestions') {\n  require_once ROOT_PATH . 'includes/fourcms-tag-suggestions.php';\n  fourcmsTagSuggestionsRespond(false, $_GET);\n}"
       }
     ]
   }

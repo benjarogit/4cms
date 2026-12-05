@@ -1,0 +1,10 @@
+{
+  "path": "admin/fourcms-admin-backup-tags.php",
+  "source": "fourcms-admin-backup-tags.php",
+  "createIfMissing": true,
+  "after": "a1672a5806544ab1b98e5c524c6e0af77187455832d5b98cf0c76348a49bc022",
+  "replaceInputs": [
+    "198416082dcb7bfdfc86f57c01033a6a6c2482dd14504d263483fc2efe2f0260",
+    "65ea862b65a2b31c13958b81928a00f0e269783d169f8c57bd358cd82655fb15"
+  ]
+}

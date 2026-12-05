@@ -1,11 +1,13 @@
 {
   "path": "includes/fourcms-image-storage.php",
-  "after": "f1e6e53ea25428f95c92b39b49022e9c9be963583f8565a1a07bc7c823015a4c",
+  "after": "268c7565339dca53118dce1294ac0653a183133227d2beac79388ac1f7509c4b",
   "source": "fourcms-image-storage.php",
   "replaceInputs": [
     "52a0dc236a7781b37cb9c610901aefa1a2f3df0d64caff45e3ab2e4e97cefd14",
     "f1ad38afd179724937dea77bae539a3e584d13594ae21023d86faccf375a79a8",
-    "d10c4eba4a157e83292cfca4489f29e058115e0442c63527fc12246ca83ca8e5"
+    "d10c4eba4a157e83292cfca4489f29e058115e0442c63527fc12246ca83ca8e5",
+    "f1e6e53ea25428f95c92b39b49022e9c9be963583f8565a1a07bc7c823015a4c",
+    "d2ec1c1989a829aa09ee27d3029de59cc1d962bc772686b5001071c139a44b72"
   ],
   "createIfMissing": true
 }

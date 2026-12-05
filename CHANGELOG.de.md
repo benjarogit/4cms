@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Medien-Tags zentral verwalten
+
+Die ACP-Bibliothek zeigt Tags mit ihrer Bildanzahl und öffnet die Bilderliste mit einem exakten Filter. Das Tag-Feld schlägt vorhandene Namen vor. Freie Eingaben bleiben möglich. In der Galerie stammen Vorschläge nur aus Medien, die die aktuelle Person sehen darf. Administratoren sehen vor dem globalen Umbenennen die Auswirkungen auf die Bibliothek und die Freigabewarteschlange. Verweise mit Tag-ID funktionieren auch nach einer Umbenennung.
+
+Das Anlegen von Bilderstapeln, der Serverimport und Änderungen an den Tags eines gespeicherten Bildes nutzen im ACP InnoDB-Transaktionen zusammen mit der bestehenden Mediensperre. Vollständige ACP-Wiederherstellungen erhalten Tag-IDs, die Reihenfolge der Zuordnungen und die archivierten nächsten IDs.
+
+Die Neuinstallation richtet die Tag-Tabellen ein und hält sie mit den vorhandenen Schreibabläufen für Medien synchron. Migration 002 braucht einen Wartungszeitraum und eine geprüfte Datenbanksicherung. Daten mit utf8mb3 müssen vorher die Unicode-Konvertierung auf einer separaten Datenbank durchlaufen. Die lokalen Prüfungen decken PHP 8.4.28, 8.5.13 und 8.6.0 ab. [Anleitung zur Tag-Migration](docs/UPDATING.de.md#zentrale-medien-tags) · [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Oberalben auf Galeriekarten anzeigen
 
 Medienkarten zeigen sichtbare Oberalben unter dem Albumnamen. So lassen sich gleichnamige Alben in Trefferlisten und gespeicherten Medien unterscheiden. Pro Album bleibt ein Link. Kompakte Ansichten kürzen lange Pfade optisch. Bei einem direkt freigegebenen Album unter einem gesperrten Oberalbum erscheint der eigene Name. Gemeinsamen Galeriekontext, Patch zur Bildausgabe, Kartenvorlagen, Ranglistenausgabe, Galeriekopf und gebautes Stylesheet zusammen einspielen. [Prüfung](docs/PROJECT-STATUS.de.md)

@@ -60,3 +60,16 @@ Die [Integrationsanleitung](INTEGRATION.de.md) enthält die genauen Befehle und 
 4. Erprobe die Rücknahme am unveränderten Ergebnis der Aktivierung. Prüfe den Ausgangsstand, aktiviere erneut und teste dann die zusammengeführten Anpassungen. Prüfe nach einer Unterbrechung zuerst den Wiederherstellungsstatus. Bei einer erkannten Mischung aus Ausgangs- und Zielstand kannst du fortsetzen oder zurückrollen. Stoppe bei unbekannten Inhalten oder Metadaten. Auch nachträgliche Anpassungen können die Rücknahme blockieren. Stelle bei Bedarf die vollständige zusammengehörige Sicherung wieder her.
 
 Bewahre Prüfergebnisse und Sicherung auf. Eine erfolgreiche Dateiprobe allein reicht für den Produktivbetrieb nicht aus.
+
+## Zentrale Medien-Tags
+
+Neuinstallationen legen das Tag-Schema während der Einrichtung an. Um die Übernahme für eine bestehende 4cms-Entwicklungsdatenbank zu erproben, stoppe Schreibzugriffe und stelle eine geprüfte Datenbanksicherung in einer separaten privaten Datenbank wieder her. Die wiederhergestellte Datenbank muss das 4cms-Unicode-Schema verwenden. Für den geprüften utf8mb3-Ausgangsstand enthält der Entwicklungsquellbaum Migration 001 in `dev/migrations/001-utf8mb4.php` und ihre Probe in `dev/migration_smoke.py`. Führe Migration 001 auf einer separaten Zieldatenbank aus und richte die Konfiguration für Migration 002 auf diese Datenbank.
+
+```sh
+php dev/migrations/002-tags.php --check /privat/test/config.php
+php dev/migrations/002-tags.php --apply /privat/test/config.php
+```
+
+Die Migration legt Zuordnungstabellen, Fremdschlüssel und Trigger an und stellt die betroffenen Medien- und Suchindextabellen auf InnoDB um. Das Datenbankkonto braucht Rechte zum Anlegen und Ändern der Tabellen sowie zum Anlegen von Triggern. Die lesende Vorprüfung prüft das Ausgangsschema. Nach einer Unterbrechung prüfe den Stand und wiederhole denselben Befehl. Das Datenbankjournal erfasst abgeschlossene Stapel. Prüfe die Zuordnungen in Bibliothek und Freigabe und erprobe eine vollständige Wiederherstellung einschließlich Triggern. Der Dateisicherungspunkt sichert die Suite-Dateien. Bewahre die passende Datenbanksicherung für die Rücknahme von Schemaänderungen auf.
+
+Ein vollständiges ACP-Archiv enthält den Tag-Katalog und beide Zuordnungstabellen. Eine vollständige Wiederherstellung erhält Tag-IDs, Zuordnungsreihenfolge und archivierte ID-Zähler. Bei einer Teilwiederherstellung einer Medientabelle baut 4cms deren Zuordnungen neu auf. Kann eine Teilsicherung einen archivierten ID-Zähler nicht erhalten oder enthält sie zusätzlich nicht transaktionale Tabellen, stelle den kompletten Medien- und Tag-Verbund gemeinsam wieder her.

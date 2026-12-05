@@ -292,6 +292,13 @@ function fourcmsSetupInstall(array $values, #[SensitiveParameter] string $dbPass
         if (fourcmsSetupTables($db, $prefix) !== array_fill_keys(array_keys($expected), 'BASE TABLE')) {
             throw new FourcmsSetupFailure('verification');
         }
+        require_once FOURCMS_SETUP_ROOT . '/includes/fourcms-tag-schema.php';
+        try {
+            \Fourcms\TagSchema\install($db, $prefix);
+        } catch (RuntimeException $error) {
+            error_log('4cms tag schema installation failed: ' . $error->getMessage());
+            throw new FourcmsSetupFailure('verification');
+        }
         // Use the future application account to exercise required lock permissions.
         $locks = implode(' WRITE, ', array_map(static fn ($table) => "`$table`", array_keys($expected)));
         $db->query('LOCK TABLES ' . $locks . ' WRITE');

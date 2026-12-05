@@ -70,17 +70,13 @@ function planLocalPatches(string $site, ?array $manifests = null): array
         if ($replacement === false) {
             throw new RuntimeException('Could not read the local patch fragment: ' . $relative);
         }
-        // Edits are ordered from the end of the source so earlier byte offsets remain stable.
-        $updated = $original;
-        $limit = strlen($original);
-        foreach ($edits as $edit) {
-            $offset = $edit['offset'];
-            $length = $edit['length'];
-            if ($offset < 0 || $length < 0 || $offset + $length > $limit) {
-                throw new RuntimeException('Invalid patch range: ' . $relative);
+        $updated = applyLocalPatchEdits($original, $edits, rtrim($replacement, "\n"), $relative);
+        if (isset($manifest['finalStage'])) {
+            $stage = $manifest['finalStage'];
+            if (hash('sha256', $updated) !== $stage['input']) {
+                throw new RuntimeException('Local patch intermediate state failed its integrity check: ' . $relative);
             }
-            $updated = substr_replace($updated, $edit['text'] ?? rtrim($replacement, "\n"), $offset, $length);
-            $limit = $offset;
+            $updated = applyLocalPatchEdits($updated, $stage['edits'], '', $relative);
         }
         if (hash('sha256', $updated) !== $manifest['after']) {
             throw new RuntimeException('Patch output failed its integrity check: ' . $relative);
@@ -89,6 +85,22 @@ function planLocalPatches(string $site, ?array $manifests = null): array
     }
 
     return $changes;
+}
+
+function applyLocalPatchEdits(string $contents, array $edits, string $replacement, string $relative): string
+{
+    // Apply edits from the end of the input so earlier byte offsets stay stable.
+    $limit = strlen($contents);
+    foreach ($edits as $edit) {
+        $offset = $edit['offset'];
+        $length = $edit['length'];
+        if ($offset < 0 || $length < 0 || $offset + $length > $limit) {
+            throw new RuntimeException('Invalid patch range: ' . $relative);
+        }
+        $contents = substr_replace($contents, $edit['text'] ?? $replacement, $offset, $length);
+        $limit = $offset;
+    }
+    return $contents;
 }
 
 function applyLocalPatch(string $target, string $updated, bool $create): void

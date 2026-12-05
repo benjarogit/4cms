@@ -8,6 +8,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Manage image tags centrally
+
+The ACP library lists tags with their image counts and opens the image list with an exact filter. The tag field suggests existing names alongside free entry. Gallery suggestions draw only from media visible to the current user. Administrators can preview a global rename, including its effect on pending uploads, and confirm the change. Links generated with the tag ID continue to work after renaming.
+
+ACP batch creation, server imports and changes to a saved image's tags use InnoDB transactions alongside the existing media write lock. Full ACP restores preserve tag IDs, association order and the archived next IDs.
+
+Fresh setup installs the tag tables and synchronizes them with the existing media writers. Migration 002 requires maintenance mode and a verified database backup. Legacy utf8mb3 data must first pass the staged Unicode conversion. The local verification covers PHP 8.4.28, 8.5.13 and 8.6.0. [Tag migration instructions](docs/UPDATING.md#central-image-tags) · [Verification](docs/PROJECT-STATUS.md)
+
 ### Show the parent album path on gallery cards
 
 Media cards keep the album name and add its visible ancestors on a separate line. This distinguishes identical album names in results and saved media while keeping one link per album. Compact views shorten long paths visually. A directly accessible album below a restricted ancestor shows its own name. Apply the shared gallery context, image rendering patch, card templates, ranking renderer, gallery header and built stylesheet together. [Verification](docs/PROJECT-STATUS.md)

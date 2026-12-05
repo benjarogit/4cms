@@ -1,6 +1,10 @@
 {
   "path": "admin/fourcms-admin-backup-storage.php",
-  "after": "8c5ee9a5cec4e5da677f414a0febfc274c6514d7c788e0ce74293ccb75fe65f8",
+  "after": "07a92c2588488f5f72709a6bcee745519f1f4193c5d18ba91db3ae24559016a4",
   "source": "fourcms-admin-backup-storage.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "8c5ee9a5cec4e5da677f414a0febfc274c6514d7c788e0ce74293ccb75fe65f8",
+    "f013ac38927c16c4156c06bd061b5843fe013184fd36e69eb9716fabaed5c1b2"
+  ]
 }

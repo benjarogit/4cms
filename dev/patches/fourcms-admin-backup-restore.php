@@ -70,7 +70,7 @@ function fourcmsBackupLines($stream): Generator
 function fourcmsBackupDecodeValues(string $line): array
 {
     $pattern = <<<'PCRE'
-    ~\G(NULL|[-+]?\d+(?:\.\d+)?(?:E[-+]?\d+)?|'(?:[^'\\]++|\\.)*+')\s*(,\s*|\z)~i
+    ~\G(X'(?:[0-9a-f]{2})*+'|NULL|[-+]?\d+(?:\.\d+)?(?:E[-+]?\d+)?|'(?:[^'\\]++|\\.)*+')\s*(,\s*|\z)~i
     PCRE;
     $values = [];
     $offset = 0;
@@ -79,7 +79,9 @@ function fourcmsBackupDecodeValues(string $line): array
             throw new InvalidArgumentException('format');
         }
         $literal = $match[1];
-        if ($literal[0] === "'") {
+        if (strtoupper($literal[0]) === 'X') {
+            $values[] = hex2bin(substr($literal, 2, -1));
+        } elseif ($literal[0] === "'") {
             $values[] = preg_replace_callback('/\\\\(.)/s', static fn (array $escaped): string =>
                 match ($escaped[1]) {
                     '0' => "\0", 'n' => "\n", 'r' => "\r", 'Z' => "\x1a",
@@ -93,7 +95,26 @@ function fourcmsBackupDecodeValues(string $line): array
     return $values;
 }
 
-function fourcmsBackupParse(array $file, array $allowed, string $digest, ?callable $insert = null): array
+function fourcmsBackupCheckSequence(array $columns, string $next): void
+{
+    $limits = [
+        'tinyint' => ['127', '255'], 'smallint' => ['32767', '65535'],
+        'mediumint' => ['8388607', '16777215'], 'int' => ['2147483647', '4294967295'],
+        'bigint' => ['9223372036854775807', '18446744073709551615'],
+    ];
+    foreach ($columns as $column) {
+        if ($column['Extra'] === 'auto_increment'
+            && preg_match('/\A(tinyint|smallint|mediumint|int|bigint)\b/', $column['Type'], $match)) {
+            $maximum = $limits[$match[1]][(int) str_contains($column['Type'], 'unsigned')];
+            if (strlen($next) < strlen($maximum) || (strlen($next) === strlen($maximum) && strcmp($next, $maximum) <= 0)) {
+                return;
+            }
+        }
+    }
+    throw new InvalidArgumentException('format');
+}
+
+function fourcmsBackupParse(array $file, array $allowed, string $digest, ?callable $insert = null, ?array &$nextIds = null): array
 {
     $stream = fourcmsBackupSnapshot($file, $digest);
     $tables = [];
@@ -106,6 +127,15 @@ function fourcmsBackupParse(array $file, array $allowed, string $digest, ?callab
             }
             if ($expects === 'definition') {
                 if (preg_match('/\A\).*;\z/', $line)) {
+                    // Read only MariaDB's generated table option immediately following
+                    // ENGINE. Text later inside a quoted COMMENT is never an ID option.
+                    if (preg_match('/\A\) ENGINE=[a-z0-9_]+ AUTO_INCREMENT=([^ ;]+)(?=[ ;])/i', $line, $option)) {
+                        if (!preg_match('/\A[1-9][0-9]{0,19}\z/', $option[1])
+                            || (strlen($option[1]) === 20 && strcmp($option[1], '18446744073709551615') > 0)) {
+                            throw new InvalidArgumentException('format');
+                        }
+                        $nextIds[$table] = $option[1];
+                    }
                     $expects = 'rows';
                     continue;
                 }
@@ -153,12 +183,8 @@ function fourcmsBackupParse(array $file, array $allowed, string $digest, ?callab
     return $tables;
 }
 
-function fourcmsBackupRestore(array $file, string $digest, string $directory, array $allowed): array
+function fourcmsBackupRestorePlan(array $names, array $allowed): ?array
 {
-    global $site_db;
-    $tables = fourcmsBackupParse($file, $allowed, $digest);
-    $names = array_keys($tables);
-    $marks = implode(',', array_fill(0, count($names), '?'));
     // Metadata queries only list triggers visible to this database account.
     $canInspectTriggers = fourcmsBackupQuery("SELECT EXISTS (
         SELECT 1 FROM information_schema.SCHEMA_PRIVILEGES
@@ -171,16 +197,29 @@ function fourcmsBackupRestore(array $file, string $digest, string $directory, ar
     if ((int) $canInspectTriggers !== 1) {
         throw new InvalidArgumentException('metadata');
     }
+    $plan = fourcmsBackupTagPlan($names, $allowed);
+    $names = $plan['affected'] ?? $names;
+    $marks = implode(',', array_fill(0, count($names), '?'));
     $triggers = fourcmsBackupQuery("SELECT COUNT(*) FROM information_schema.TRIGGERS
         WHERE EVENT_OBJECT_SCHEMA = DATABASE() AND EVENT_OBJECT_TABLE IN ($marks)", $names)->fetch_row()[0];
     $references = fourcmsBackupQuery("SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE
         WHERE REFERENCED_TABLE_NAME IS NOT NULL AND ((TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ($marks))
           OR (REFERENCED_TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IN ($marks)))",
         [...$names, ...$names])->fetch_row()[0];
-    if ((int) $triggers !== 0 || (int) $references !== 0) {
+    if ((int) $triggers !== ($plan['triggers'] ?? 0) || (int) $references !== ($plan['references'] ?? 0)) {
         throw new InvalidArgumentException('dependencies');
     }
 
+    return $plan;
+}
+
+function fourcmsBackupRestore(array $file, string $digest, string $directory, array $allowed): array
+{
+    global $site_db;
+    $nextIds = [];
+    $tables = fourcmsBackupParse($file, $allowed, $digest, nextIds: $nextIds);
+    $names = array_keys($tables);
+    $plan = fourcmsBackupRestorePlan($names, $allowed);
     $suffix = bin2hex(random_bytes(12));
     $recoveryName = 'before-restore-' . gmdate('Ymd-His') . '-' . $suffix . '.sql';
     $prepared = $retired = $exchange = $expectedColumns = [];
@@ -192,10 +231,11 @@ function fourcmsBackupRestore(array $file, string $digest, string $directory, ar
             $current = fourcmsBackupTableName($table);
             fourcmsBackupQuery('CREATE TABLE ' . fourcmsBackupTableName($stage) . ' LIKE ' . $current);
             $prepared[$table] = $stage;
-            $expectedColumns[$table] = array_column(
-                fourcmsBackupQuery('SHOW COLUMNS FROM ' . fourcmsBackupTableName($stage))->fetch_all(MYSQLI_ASSOC),
-                'Field'
-            );
+            $columns = fourcmsBackupQuery('SHOW COLUMNS FROM ' . fourcmsBackupTableName($stage))->fetch_all(MYSQLI_ASSOC);
+            $expectedColumns[$table] = array_column($columns, 'Field');
+            if (isset($nextIds[$table])) {
+                fourcmsBackupCheckSequence($columns, $nextIds[$table]);
+            }
             $retired[$table] = $previous;
             $exchange[] = $current . ' TO ' . fourcmsBackupTableName($previous);
             $exchange[] = fourcmsBackupTableName($stage) . ' TO ' . $current;
@@ -221,6 +261,23 @@ function fourcmsBackupRestore(array $file, string $digest, string $directory, ar
             if ((int) $count !== $tables[$table]) {
                 throw new InvalidArgumentException('format');
             }
+            if (isset($nextIds[$table])) {
+                // SQL receives only the validated unsigned decimal, never archive DDL.
+                fourcmsBackupQuery('ALTER TABLE ' . fourcmsBackupTableName($stage) . ' AUTO_INCREMENT=' . $nextIds[$table]);
+                $actual = fourcmsBackupQuery('SELECT AUTO_INCREMENT FROM information_schema.TABLES
+                    WHERE TABLE_SCHEMA=DATABASE() AND BINARY TABLE_NAME=BINARY ?', [$stage])->fetch_row()[0] ?? null;
+                if ((string) $actual !== $nextIds[$table]) {
+                    throw new InvalidArgumentException('format');
+                }
+            }
+        }
+        if (isset($prepared[SETTINGS_TABLE]) && fourcmsBackupTagState($prepared[SETTINGS_TABLE]) !== fourcmsBackupTagState(SETTINGS_TABLE)) {
+            throw new InvalidArgumentException('tag_state');
+        }
+        if ($plan['complete'] ?? false) {
+            fourcmsBackupStageTagFamily($prepared, $plan, $suffix);
+        } elseif ($plan !== null) {
+            return fourcmsBackupRestoreTagRows($prepared, $plan, $directory, $recoveryName, $nextIds);
         }
         $journal = fourcmsBackupJournal($directory, $suffix, [
             'file' => $file['name'], 'sha256' => $digest, 'prepared' => $prepared, 'previous' => $retired,
@@ -230,13 +287,13 @@ function fourcmsBackupRestore(array $file, string $digest, string $directory, ar
         $swapped = true;
     } finally {
         if (!$swapped && $prepared !== []) {
-            fourcmsBackupQuery('DROP TABLE IF EXISTS ' . implode(', ', array_map('fourcmsBackupTableName', $prepared)));
+            fourcmsBackupDropTables($prepared, $plan);
         }
     }
 
     try {
         $copy = fourcmsBackupWrite($directory, $retired, false, $recoveryName);
-        fourcmsBackupQuery('DROP TABLE ' . implode(', ', array_map('fourcmsBackupTableName', $retired)));
+        fourcmsBackupDropTables($retired, $plan);
         @unlink($journal);
         return ['restored', $copy, []];
     } catch (RuntimeException) {

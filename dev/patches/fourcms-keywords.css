@@ -79,6 +79,38 @@
     white-space: nowrap;
 }
 
+.fourcms-keywords-suggestions {
+    margin: .375rem 0 0;
+    padding: .25rem;
+    max-block-size: 15rem;
+    overflow: auto;
+    list-style: none;
+    border: 1px solid var(--gallery-input-rule, var(--tblr-border-color, currentColor));
+    border-radius: .375rem;
+    background: var(--gallery-surface, var(--tblr-bg-surface, transparent));
+    color: var(--gallery-ink, var(--tblr-body-color, inherit));
+}
+
+.fourcms-keywords-suggestions[hidden] {
+    display: none;
+}
+
+.fourcms-keywords-suggestions [role="option"] {
+    display: flex;
+    align-items: center;
+    min-block-size: 2rem;
+    padding: .375rem .625rem;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.fourcms-keywords-suggestions [role="option"]:is(:hover, [aria-selected="true"]) {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    outline: 1px solid var(--gallery-focus, var(--tblr-primary, currentColor));
+    outline-offset: -1px;
+    border-radius: .25rem;
+}
+
 @media (pointer: coarse) {
     .fourcms-keywords-field .fourcms-keywords-tag {
         min-width: 2.75rem;
@@ -87,5 +119,9 @@
 
     .fourcms-keywords .fourcms-keywords-field input.fourcms-keywords-entry {
         min-height: 2.75rem;
+    }
+
+    .fourcms-keywords-suggestions [role="option"] {
+        min-block-size: 2.75rem;
     }
 }

@@ -25,6 +25,7 @@ ROLES = {
 }
 PATCH_ROOT = "dev/patches/"
 BROWSER_FILES = {"dev/browser/index.php", "dev/browser-view.php"}
+MIGRATION_FILES = {"dev/migrations/002-tags.php"}
 REQUIRED = {
     "dev/baseline.json", "dev/integrate.php", "dev/patch.php", "dev/prepare.php",
     "dev/patches/fourcms-gallery-LICENSE.txt", "dev/patches/fourcms-tabler-LICENSE.txt",
@@ -66,7 +67,7 @@ def json_bytes(value):
 def allowed_path(path):
     if re.fullmatch(r"(?:README|CHANGELOG|docs/[A-Z][A-Z-]*)(?:\.de)?\.md", path):
         return True
-    if path in REQUIRED or path in BROWSER_FILES:
+    if path in REQUIRED or path in BROWSER_FILES or path in MIGRATION_FILES:
         return True
     return re.fullmatch(r"dev/patches/[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:json|php|js|css|html|txt)", path) is not None
 

@@ -24,7 +24,7 @@ function fourcmsIndexStorageReplace(array $row, bool $transactional): void
     $wordIds = array_unique(array_column($matches, 'word_id'));
     $words = $transactional ? [] : fourcmsCategoryRowsFor(WORDLIST_TABLE, 'word_id', $wordIds);
     $wordUpper = $transactional ? 0 : (int) fourcmsContentQuery('SELECT MAX(word_id) FROM ' . WORDLIST_TABLE)->fetch_row()[0];
-    if (!fourcmsImageEditIndex($id, $row)) {
+    if (!fourcmsImageEditIndex($id, $row, managedWrite: true)) {
         if (!$transactional) {
             fourcmsContentQuery('DELETE FROM ' . WORDMATCH_TABLE . ' WHERE image_id = ?', [$id]);
             fourcmsContentQuery('DELETE FROM ' . WORDLIST_TABLE

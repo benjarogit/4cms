@@ -312,7 +312,7 @@ function fourcmsReviewDropPending(int $id): bool
 /** @return array{string, ?int} Status and confirmed published ID. */
 function fourcmsReviewApprove(array $row, array $files): array
 {
-    global $site_db, $additional_image_fields, $search_match_fields;
+    global $site_db, $additional_image_fields;
     $id = (int) $row['image_id'];
     $category = (int) $row['cat_id'];
     $connection = $site_db->connection;
@@ -406,16 +406,8 @@ function fourcmsReviewApprove(array $row, array $files): array
     }
 
     $clean = fourcmsReviewClean($files);
-    $driver = new mysqli_driver();
-    $report = $driver->report_mode;
-    try {
-        // The shared indexer uses the legacy adapter and otherwise ignores false returns.
-        $driver->report_mode = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
-        add_searchwords($published, array_intersect_key($row, $search_match_fields));
-    } catch (mysqli_sql_exception) {
+    if (!fourcmsImageEditIndex($published, $row)) {
         $clean = false;
-    } finally {
-        $driver->report_mode = $report;
     }
     return [$clean ? 'approved' : 'cleanup', $published];
 }

@@ -132,6 +132,7 @@ try {
             $digest = fourcmsBackupDigest($file);
             if ($action === 'reviewrestore') {
                 $affected = fourcmsBackupParse($file, $tables, $digest);
+                fourcmsBackupRestorePlan(array_keys($affected), $tables);
             }
             $review = $action === 'reviewdelete' ? 'deletebackup' : 'restorebackup';
             $revision = bin2hex(random_bytes(16));

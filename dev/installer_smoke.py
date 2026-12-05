@@ -10,7 +10,7 @@ import re
 import hashlib
 import json
 import os
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import secrets
@@ -76,6 +76,213 @@ def stage(workspace, archive, package_bytes=None, *, pristine=False):
         return workspace / ".local/site"
     execute(["php", str(dev / "integrate.php"), str(archive), "--apply", "http-fixture"])
     return workspace / ".local/integrations/http-fixture/site"
+
+
+def fixture_engines(query, *tables):
+    engines = dict(line.split("\t") for line in query(
+        "SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() "
+        "AND TABLE_NAME IN (" + ",".join(f"'{table}'" for table in tables) + ");"
+    ).splitlines())
+    require(len(engines) == len(tables) and set(engines.values()) <= {"InnoDB", "MyISAM"},
+            "The fixture did not use the expected storage engines.")
+    return engines
+
+
+def set_fixture_engines(query, engines):
+    current = fixture_engines(query, *engines)
+    for table, engine in engines.items():
+        if current[table] != engine:
+            query(f"ALTER TABLE {table} ENGINE={engine};")
+
+
+@contextmanager
+def legacy_keyword_images(query):
+    word_engines = fixture_engines(query, "fixture_wordlist", "fixture_wordmatch")
+    # The migrated library has incoming tag foreign keys. Keep it intact while a
+    # disposable copy of just the two affected images exercises legacy recovery.
+    query("RENAME TABLE fixture_images TO keyword_prior_images;")
+    try:
+        query("CREATE TABLE fixture_images LIKE keyword_prior_images;"
+              "INSERT INTO fixture_images SELECT * FROM keyword_prior_images WHERE image_id IN (34004,34005);")
+        set_fixture_engines(query, {"fixture_images": "MyISAM", **dict.fromkeys(word_engines, "MyISAM")})
+        query("CREATE TABLE keyword_prior_matches LIKE fixture_wordmatch;"
+              "INSERT INTO keyword_prior_matches SELECT * FROM fixture_wordmatch WHERE image_id IN (34004,34005);")
+        try:
+            yield
+        finally:
+            query("DELETE FROM fixture_wordmatch WHERE image_id IN (34004,34005);"
+                  "INSERT INTO fixture_wordmatch SELECT * FROM keyword_prior_matches;"
+                  "DROP TABLE keyword_prior_matches;")
+    finally:
+        query("DROP TABLE IF EXISTS fixture_images; RENAME TABLE keyword_prior_images TO fixture_images;")
+        set_fixture_engines(query, word_engines)
+
+
+def check_tag_integration(request, query):
+    admin = "/admin/images.php"
+    visitor = "/tmp/tag-catalogue-guest.cookies"
+    names = ("Azureglow", "Azureglow extended", "Azurescreen", "Azureprivate", "Azureinactive", "Azurepending")
+    renamed = "Azureveil & Mist"
+    selection = "action=tags&tag_query=Azure&tag_sort=usage&tag_direction=desc"
+
+    def public_ids(markup):
+        grid = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>.*?</ul>', markup, re.S)
+        return set(re.findall(r'details\.php\?image_id=(\d+)', grid[0])) if grid else set()
+
+    def library_ids(markup):
+        return set(re.findall(r'images\.php\?action=editimage&amp;image_id=(\d+)', markup))
+
+    def form_fields(markup, *names):
+        form = next((form for form in re.findall(r'<form\b[^>]*method="post"[^>]*>.*?</form>', markup, re.S)
+                     if 'name="tag_step"' in form), None)
+        require(form, "The tag editor did not expose a rename form.")
+        fields = {name: FormValue(name, form).value for name in names}
+        require(all(value is not None for value in fields.values()), "A rename form field was missing.")
+        return fields
+
+    def suggestions(path, prefix, *, jar="/tmp/setup-test.cookies", excluded=()):
+        values = {"action": "tagsuggestions", "q": prefix, "exclude[]": excluded}
+        status, body, cache = request(path + "?" + urlencode(values, doseq=True), jar=jar)
+        require(status == 200 and cache == "private, no-store", "The tag suggestion route did not return private JSON.")
+        return json.loads(body)
+
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage) VALUES "
+          "(52601,'Tag public','',0,0),(52602,'Tag private category','',9,0),(52603,'Tag private media','',0,9);"
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) VALUES "
+          "(52601,52601,'First tag fixture','','Flare,Azureglow,Azureglow,Water',1),"
+          "(52602,52601,'Longer tag fixture','','Azureglow extended',1),"
+          "(52603,52602,'Category denied tag fixture','','Azureglow,Azureprivate',1),"
+          "(52604,52603,'Image denied tag fixture','','Azureglow,Azurescreen',1),"
+          "(52605,52601,'Inactive tag fixture','','Azureglow,Azureinactive',0);"
+          "INSERT INTO fixture_images_temp (image_id,cat_id,image_name,image_description,image_keywords) VALUES "
+          "(52601,52601,'Pending tag fixture','','Azureglow,Azurepending');"
+          "INSERT INTO fixture_wordlist (word_id,word_text) VALUES (52673,'azureglow');"
+          "INSERT INTO fixture_wordmatch (image_id,word_id,keys_match) VALUES (52601,52673,1);")
+    try:
+        tag = query("SELECT id FROM fixture_fourcms_tags WHERE name_hash=UNHEX(SHA2('Azureglow',256));")
+        require(tag.isdigit() and query(f"SELECT COUNT(*) FROM fixture_fourcms_image_tags WHERE tag_id={tag}; "
+                                    f"SELECT COUNT(*) FROM fixture_fourcms_pending_image_tags WHERE tag_id={tag};") == "4\n1",
+                "Tag associations did not count each item once or included pending media in the library count.")
+        status, tags, _ = request(admin + "?" + selection)
+        require(status == 200 and 'Tags (6)' in tags
+                and f'exact_tag_id={tag}' in tags and 'View images tagged “Azureglow” (4)' in tags
+                and f'tag_id={tag}' in tags and all(name in tags for name in names),
+                "The ACP overview lost its tags, counts or contextual links.")
+        exact = re.search(r'href="([^"]*exact_tag_id=' + tag + r'\b[^"]*)"', tags)
+        require(exact, "The exact library link was not present.")
+        exact_route = urlsplit(urljoin(admin, html.unescape(exact[1])))
+        status, filtered, _ = request(exact_route.path + "?" + exact_route.query)
+        require(status == 200 and library_ids(filtered) == {"52601", "52603", "52604", "52605"}
+                and 'Pending tag fixture' not in filtered,
+                "The ACP exact filter included the longer tag, omitted library records or showed the pending image.")
+        status, _, _ = request(admin + "?action=findimages&exact_tag_id=not-a-tag")
+        require(status == 422, "An invalid ACP tag filter silently broadened results.")
+
+        stable = "/search.php?search_tag=id-" + tag
+        status, detail, _ = request("/details.php?image_id=52601", jar=visitor)
+        require(status == 200 and re.search(r'search_tag=id-' + tag + r'[^"\s]*">Azureglow</a>', detail)
+                and detail.count(">Azureglow</a>") == 1,
+                "The published card did not use a stable, deduplicated tag link.")
+        status, public, _ = request(stable, jar=visitor)
+        require(status == 200 and public_ids(public) == {"52601"},
+                "The public exact search exposed a restricted or inactive item, or matched a substring.")
+        require(suggestions("/search.php", "A", jar=visitor) == []
+                and suggestions("/search.php", "aZ", jar=visitor) == ["Azureglow", "Azureglow extended"]
+                and suggestions("/search.php", "az", jar=visitor, excluded=("Azureglow",)) == ["Azureglow extended"],
+                "Public suggestions lost case-insensitive prefixes, exclusions or permission boundaries.")
+        require(suggestions(admin, "Azurep") == ["Azurepending", "Azureprivate"]
+                and suggestions(admin, "aZu") == list(names[:2]) + ["Azureinactive", "Azurepending", "Azureprivate"],
+                "ACP suggestions omitted known tags or did not enforce the five-result limit.")
+        status, body, _ = request(admin + "?action=tagsuggestions&q=Azureprivate", jar=visitor)
+        require(status in (200, 302, 401, 403) and 'Azureprivate' not in body,
+                "The ACP suggestions exposed a restricted tag before sign-in.")
+
+        rename_route = admin + "?" + selection + "&tag_id=" + tag
+        status, edit, _ = request(rename_route)
+        require(status == 200 and 'Rename tag “Azureglow”' in edit, "The tag editor did not open the selected tag.")
+        form = form_fields(edit, "__csrf", "tag_id", "tag_step", "tag_query", "tag_sort", "tag_direction")
+        fields = form | {"action": "tags", "tag_name": renamed}
+        require(form["tag_step"] == "preview" and request(rename_route + "&tag_step=confirm")[0] == 405,
+                "The tag editor accepted a write step via GET.")
+        require(request(admin, fields | {"tag_name": "Azureglow extended"})[0] == 409,
+                "A rename to an existing tag did not reject the collision.")
+        require(request(admin, fields | {"__csrf": "invalid"})[0] == 403,
+                "An unprotected tag rename preview was accepted.")
+        def preview_rename():
+            status, preview, _ = request(admin, fields)
+            confirm = form_fields(preview, "__csrf", "tag_id", "tag_step", "tag_name", "tag_revision",
+                                  "tag_query", "tag_sort", "tag_direction") | {"action": "tags"}
+            require(status == 200 and confirm["tag_step"] == "confirm" and html.escape(renamed) in preview
+                    and re.search(r'Images in the library</dt><dd>4</dd>', preview)
+                    and re.search(r'Images awaiting approval</dt><dd>1</dd>', preview)
+                    and query(f"SELECT name FROM fixture_fourcms_tags WHERE id={tag};") == "Azureglow",
+                    "The preview wrote data or omitted its stable revision and separate counts.")
+            return confirm
+
+        stale = preview_rename()
+        query("UPDATE fixture_images_temp SET image_keywords='Azurepending' WHERE image_id=52601;")
+        try:
+            require(request(admin, stale)[0] == 409
+                    and query(f"SELECT name FROM fixture_fourcms_tags WHERE id={tag}; "
+                              "SELECT image_keywords FROM fixture_images WHERE image_id=52601; "
+                              "SELECT image_keywords FROM fixture_images_temp WHERE image_id=52601;")
+                    == "Azureglow\nFlare,Azureglow,Azureglow,Water\nAzurepending",
+                    "A stale rename confirmation overwrote a newer pending tag assignment.")
+        finally:
+            query("UPDATE fixture_images_temp SET image_keywords='Azureglow,Azurepending' WHERE image_id=52601;")
+        confirm = preview_rename()
+
+        query("CREATE TRIGGER reject_tag_fixture BEFORE UPDATE ON fixture_images_temp FOR EACH ROW "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='tag fixture rollback';")
+        try:
+            require(request(admin, confirm)[0] == 503
+                    and query(f"SELECT name FROM fixture_fourcms_tags WHERE id={tag}; "
+                              "SELECT image_keywords FROM fixture_images WHERE image_id=52601; "
+                              "SELECT image_keywords FROM fixture_images_temp WHERE image_id=52601; "
+                              "SELECT w.word_text FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "
+                              "WHERE m.image_id=52601 AND m.keys_match=1;")
+                    == "Azureglow\nFlare,Azureglow,Azureglow,Water\nAzureglow,Azurepending\nazureglow",
+                    "A failure in pending media left a partial library or keyword-index rename.")
+        finally:
+            query("DROP TRIGGER reject_tag_fixture;")
+
+        status, _, location = request(admin, confirm, header="location")
+        require(status == 303 and 'tag_receipt=' in location and 'tag_sort=usage' in location,
+                "The confirmed rename did not retain the overview and redirect to its receipt.")
+        receipt = urlsplit(urljoin(admin, location))
+        receipt_route = receipt.path + "?" + receipt.query
+        require('Renamed “Azureglow” to “Azureveil &amp; Mist”.' in request(receipt_route)[1]
+                and 'Renamed “Azureglow”' not in request(receipt_route)[1]
+                and request(admin, confirm)[0] in (409, 422),
+                "A rename completion was missing, repeated or left the old confirmation usable.")
+        require(query(f"SELECT name FROM fixture_fourcms_tags WHERE id={tag}; "
+                      "SELECT image_keywords FROM fixture_images WHERE image_id=52601; "
+                      "SELECT image_keywords FROM fixture_images_temp WHERE image_id=52601;")
+                == "Azureveil & Mist\nFlare,Azureveil & Mist,Azureveil & Mist,Water\nAzureveil & Mist,Azurepending",
+                "The rename changed its stable ID, lost tags or skipped the pending assignment.")
+        for route in ("/search.php?show_result=1", stable):
+            status, renamed_public, _ = request(route, jar=visitor)
+            require(status == 200 and public_ids(renamed_public) == {"52601"}
+                    and 'Azureveil &amp; Mist' in renamed_public,
+                    "A stored search or stable tag URL lost the renamed tag and its original permissions.")
+        keywords_only = "/search.php?" + urlencode({"show_result": 1, "search_keywords": "Azureveil*",
+                                                    "search_fields": "image_keywords"})
+        status, index_results, _ = request(keywords_only, jar=visitor)
+        indexed = query("SELECT LOWER(w.word_text) FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "
+                        "WHERE m.image_id=52601 AND m.keys_match=1 AND LOWER(w.word_text) LIKE 'azure%';")
+        require(status == 200 and public_ids(index_results) == {"52601"} and indexed == "azureveil & mist",
+                "The tag rename did not rebuild the keyword-only search for the new spelling.")
+        require(suggestions("/search.php", "Azurev", jar=visitor) == [renamed]
+                and suggestions("/search.php", "Azureglow", jar=visitor) == ["Azureglow extended"],
+                "Suggestions did not reflect the committed rename.")
+    finally:
+        query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 52601 AND 52605;"
+              "DELETE FROM fixture_wordlist WHERE word_id=52673;"
+              "DELETE FROM fixture_images_temp WHERE image_id=52601;"
+              "DELETE FROM fixture_images WHERE image_id BETWEEN 52601 AND 52605;"
+              "DELETE FROM fixture_categories WHERE cat_id BETWEEN 52601 AND 52603;"
+              "DELETE FROM fixture_fourcms_tags WHERE name LIKE 'Azure%' OR name IN ('Flare','Water');")
+    print("Tag catalogue, exact filters, hidden suggestions, rename rollback, stable IDs and keyword search passed.")
 
 
 def check_public_rankings(request, query):
@@ -4565,12 +4772,13 @@ def check_admin_cache(request, web, query, password):
 
 def check_admin_search_index(request, query, password):
     route = "/admin/plugins/rebuild_searchindex.php"
+    engines = fixture_engines(query, "fixture_wordmatch", "fixture_wordlist")
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,cat_parent_id,auth_viewcat,auth_viewimage) "
           "VALUES (17100,'Index fixture','',0,0,0),(17101,'Index subalbum','',17100,0,0),(17102,'Unselected','',0,0,0); "
           "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) "
           "VALUES (17101,17100,'Pineglade fixture','','',1),(19101,17101,'Creekglade fixture','','',1),"
-          "(21101,17102,'Outsideglade fixture','','',1); "
-          "ALTER TABLE fixture_wordmatch ENGINE=InnoDB; ALTER TABLE fixture_wordlist ENGINE=InnoDB;")
+          "(21101,17102,'Outsideglade fixture','','',1);")
+    set_fixture_engines(query, dict.fromkeys(engines, "InnoDB"))
     start = {"action": "buildsearchindex", "cat_id": "17100", "batchstart": "17100", "batchsize": "1", "subcat": "1"}
 
     def page(jar="/tmp/setup-test.cookies"):
@@ -4626,20 +4834,23 @@ def check_admin_search_index(request, query, password):
     failed = post(start, token, 503)
     require("This batch was interrupted." in failed and match("pineglade") == "17101",
             "An interrupted transactional batch did not restore its previous search terms.")
-    query("ALTER TABLE fixture_wordmatch ENGINE=MyISAM; ALTER TABLE fixture_wordlist ENGINE=MyISAM;")
     try:
-        # A match insertion failure must be visible. The same batch remains available for a retry.
-        failed = post(start, token, 503)
-        require("This batch was interrupted." in failed and FormValue("cursor", failed).value
-                and match("pineglade") == "17101"
-                and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_text='newfixtureword';") == "0",
-                "A failed legacy-engine batch did not restore its previous matches or lost its retry.")
+        set_fixture_engines(query, dict.fromkeys(engines, "MyISAM"))
+        try:
+            # A match insertion failure must be visible. The same batch remains available for a retry.
+            failed = post(start, token, 503)
+            require("This batch was interrupted." in failed and FormValue("cursor", failed).value
+                    and match("pineglade") == "17101"
+                    and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_text='newfixtureword';") == "0",
+                    "A failed legacy-engine batch did not restore its previous matches or lost its retry.")
+        finally:
+            query("DROP TRIGGER reject_index_match;")
+        retry, token = page()
+        repaired, token = post({"action": "buildsearchindex", "cursor": FormValue("cursor", retry).value}, token)
+        require("Last image ID: 17101." in repaired and match("riverglade") == "17101" and match("pineglade") == "",
+                "The legacy-engine retry did not replace stale matches.")
     finally:
-        query("DROP TRIGGER reject_index_match;")
-    retry, token = page()
-    repaired, token = post({"action": "buildsearchindex", "cursor": FormValue("cursor", retry).value}, token)
-    require("Last image ID: 17101." in repaired and match("riverglade") == "17101" and match("pineglade") == "",
-            "The legacy-engine retry did not replace stale matches.")
+        set_fixture_engines(query, engines)
     old_cursor = FormValue("cursor", repaired).value
 
     other = "/tmp/search-index-admin.cookies"
@@ -4648,16 +4859,30 @@ def check_admin_search_index(request, query, password):
                                         "__csrf": FormValue("__csrf", login).value}, jar=other)[0] == 302,
             "The second administrator session could not sign in.")
     _, other_token = page(other)
-    query("CREATE TRIGGER reject_clear_word BEFORE DELETE ON fixture_wordlist FOR EACH ROW "
-          "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='index fixture';")
+    counts = "SELECT COUNT(*) FROM fixture_wordmatch; SELECT COUNT(*) FROM fixture_wordlist;"
+    set_fixture_engines(query, dict.fromkeys(engines, "InnoDB"))
     try:
-        failed_clear = post({"action": "emptyindex", "confirm": "1"}, other_token, 503, other)
-        require("The clear failed." in failed_clear and "Search index cleared." not in failed_clear
-                and query("SELECT COUNT(*) FROM fixture_wordmatch;") == "0"
-                and int(query("SELECT COUNT(*) FROM fixture_wordlist;")) > 0,
-                "A partial MyISAM clear did not report the actual outcome.")
+        before_clear = query(counts)
+        require(all(int(count) > 0 for count in before_clear.splitlines()),
+                "The index fixture did not seed both tables before the failure checks.")
+        query("CREATE TRIGGER reject_clear_word BEFORE DELETE ON fixture_wordlist FOR EACH ROW "
+              "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='index fixture';")
+        try:
+            clear = {"action": "emptyindex", "confirm": "1"}
+            failed_clear = post(clear, other_token, 503, other)
+            require("The clear failed." in failed_clear and "Search index cleared." not in failed_clear
+                    and query(counts) == before_clear,
+                    "An interrupted InnoDB clear did not preserve both index tables.")
+            set_fixture_engines(query, dict.fromkeys(engines, "MyISAM"))
+            _, other_token = page(other)
+            failed_clear = post(clear, other_token, 503, other)
+            require("The clear failed." in failed_clear and "Search index cleared." not in failed_clear
+                    and query(counts) == "0\n" + before_clear.splitlines()[1],
+                    "A partial MyISAM clear did not report the actual outcome.")
+        finally:
+            query("DROP TRIGGER reject_clear_word;")
     finally:
-        query("DROP TRIGGER reject_clear_word;")
+        set_fixture_engines(query, engines)
     _, other_token = page(other)
     cleared, _ = post({"action": "emptyindex", "confirm": "1"}, other_token, jar=other)
     require("Search index cleared." in cleared and query("SELECT COUNT(*) FROM fixture_wordmatch;") == "0"
@@ -4844,6 +5069,7 @@ def check_admin_file_audit(request, query, site):
 
 def check_admin_keyword_migration(request, query):
     route = "/admin/plugins/migrate_keywords.php"
+    engines = fixture_engines(query, "fixture_images", "fixture_wordmatch", "fixture_wordlist")
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage) "
           "VALUES (34000,'Keyword fixture','',0,0); "
           "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) "
@@ -4851,9 +5077,8 @@ def check_admin_keyword_migration(request, query):
           "(34002,34000,'Modern phrase','','Blue hour,Harbour lights',1),"
           "(34003,34000,'Unselected phrase','','Golden hour',1),"
           "(34004,34000,'Stale sample','','silver coast',1),"
-          "(34005,34000,'Failure sample','','river coast',1); "
-          "ALTER TABLE fixture_images ENGINE=InnoDB; ALTER TABLE fixture_wordmatch ENGINE=InnoDB; "
-          "ALTER TABLE fixture_wordlist ENGINE=InnoDB;")
+          "(34005,34000,'Failure sample','','river coast',1);")
+    set_fixture_engines(query, dict.fromkeys(engines, "InnoDB"))
 
     def page():
         status, body, cache = request(route)
@@ -4914,25 +5139,26 @@ def check_admin_keyword_migration(request, query):
         failed = apply(fields, [34004, 34005], 503)
         require("Confirmed updates: 0." in failed and keywords(34004) == "silver harbour" and keywords(34005) == "river coast",
                 "A failed InnoDB conversion did not roll back the selection.")
-        query("ALTER TABLE fixture_images ENGINE=MyISAM; ALTER TABLE fixture_wordmatch ENGINE=MyISAM; "
-              "ALTER TABLE fixture_wordlist ENGINE=MyISAM;")
-        _, fields = page()
-        failed = apply(fields, [34004, 34005], 503)
-        require("Confirmed updates: 1." in failed and keywords(34004) == "silver,harbour" and keywords(34005) == "river coast"
-                and query("SELECT word_id FROM fixture_wordmatch WHERE image_id=34005;") == "830001",
-                "A failed MyISAM conversion lost its previous term or misstated the partial result.")
+        with legacy_keyword_images(query):
+            try:
+                _, fields = page()
+                failed = apply(fields, [34004, 34005], 503)
+                require("Confirmed updates: 1." in failed and keywords(34004) == "silver,harbour"
+                        and keywords(34005) == "river coast"
+                        and query("SELECT word_id FROM fixture_wordmatch WHERE image_id=34005;") == "830001",
+                        "A failed MyISAM conversion lost its previous term or misstated the partial result.")
+            finally:
+                query("DROP TRIGGER reject_keyword_match;")
+            query("CREATE TRIGGER rewrite_keywords BEFORE UPDATE ON fixture_images FOR EACH ROW "
+                  "SET NEW.image_keywords = IF(NEW.image_id=34005, 'fixture rewrite', NEW.image_keywords);")
+            _, fields = page()
+            uncertain = apply(fields, [34005], 503)
+            require("The previous tags for image #34005 could not be verified." in uncertain
+                    and keywords(34005) == "fixture rewrite",
+                    "The conversion hid an unverified legacy-engine recovery.")
     finally:
-        query("DROP TRIGGER reject_keyword_match;")
-    query("CREATE TRIGGER rewrite_keywords BEFORE UPDATE ON fixture_images FOR EACH ROW "
-          "SET NEW.image_keywords = IF(NEW.image_id=34005, 'fixture rewrite', NEW.image_keywords);")
-    try:
-        _, fields = page()
-        uncertain = apply(fields, [34005], 503)
-        require("The previous keywords for image #34005 could not be verified." in uncertain
-                and keywords(34005) == "fixture rewrite",
-                "The conversion hid an unverified legacy-engine recovery.")
-    finally:
-        query("DROP TRIGGER rewrite_keywords;")
+        query("DROP TRIGGER IF EXISTS reject_keyword_match;")
+        set_fixture_engines(query, engines)
     print("ACP keyword migration preview, scope, stale selection, index updates and engine-specific recovery passed.")
 
 
@@ -5102,9 +5328,9 @@ def check_admin_backup(request, query, web):
     require(request(route, stale)[0] == 409 and request(link("downloadbackup", plain))[0] == 200,
             "A stale deletion confirmation removed a different revision.")
 
+    restore = review("reviewrestore", packed) | {"action": "restorebackup", "maintenance": "1"}
     query("CREATE TRIGGER fourcms_backup_fixture BEFORE INSERT ON fixture_categories "
           "FOR EACH ROW SET NEW.cat_name = NEW.cat_name;")
-    restore = review("reviewrestore", packed) | {"action": "restorebackup", "maintenance": "1"}
     status, rejected, _ = request(route, restore)
     require(status == 422 and "These tables use triggers" in rejected
             and query(current) == "Archive ' & <entry>",
@@ -5135,18 +5361,54 @@ def check_admin_backup(request, query, web):
             and request(link("downloadbackup", plain))[0] == 404 and request(link("downloadbackup", packed), binary=True)[0] == 200,
             "Deletion did not affect exactly the confirmed file.")
     selected = re.findall(r'name="db_tables\[\]" value="([^"]+)" checked', request(route)[1])
-    require(len(selected) == 15, "The default backup did not include every gallery table.")
+    tag_tables = {"fixture_fourcms_tags", "fixture_fourcms_image_tags", "fixture_fourcms_pending_image_tags"}
+    tag_schema = query("SHOW TABLES LIKE 'fixture_fourcms_tags';") == "fixture_fourcms_tags"
+    require(len(selected) == (18 if tag_schema else 15) and (not tag_schema or tag_tables.issubset(selected)),
+            "The default backup did not include every gallery table.")
+    image_id = 41003
+    tag_snapshot = ""
+    if tag_schema:
+        query(f"INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) "
+              f"VALUES ({image_id},{fixture},'Tag restore fixture','','tagsnapshot',1); "
+              f"INSERT INTO fixture_images_temp (image_id,cat_id,image_name,image_description,image_keywords) "
+              f"VALUES ({image_id},{fixture},'Pending tag restore fixture','','tagsnapshot,pendingtagsnapshot');")
+        tag_snapshot = (
+            "SELECT id,name FROM fixture_fourcms_tags WHERE name IN ('tagsnapshot','pendingtagsnapshot') ORDER BY id; "
+            f"SELECT tag_id,position FROM fixture_fourcms_image_tags WHERE image_id={image_id} ORDER BY position; "
+            f"SELECT tag_id,position FROM fixture_fourcms_pending_image_tags WHERE image_id={image_id} ORDER BY position;"
+        )
+        expected_tags = query(tag_snapshot)
+        require(len(expected_tags.splitlines()) == 5,
+                "The full restore fixture did not seed published and pending tag relationships.")
     complete = re.search(r'backup-\d{8}-\d{6}-[a-f0-9]{12}\.sql', redirect(
         route, create | {"db_tables[]": selected}
     ))
     require(complete is not None, "A database-wide archive was not published.")
+    if tag_schema:
+        query(f"UPDATE fixture_images SET image_keywords='later' WHERE image_id={image_id}; "
+              f"UPDATE fixture_images_temp SET image_keywords='pendinglater' WHERE image_id={image_id};")
+    query(f"UPDATE fixture_categories SET cat_name='After full archive' WHERE cat_id={fixture};")
     restore = review("reviewrestore", complete[0]) | {"action": "restorebackup", "maintenance": "1"}
     require("The selected tables were restored." in redirect(route, restore) and query(current) == "Archive ' & <entry>",
             "The complete database restore did not retain the fixture or the administrator session.")
+    if tag_schema:
+        keywords = (f"SELECT image_keywords FROM fixture_images WHERE image_id={image_id}; "
+                    f"SELECT image_keywords FROM fixture_images_temp WHERE image_id={image_id};")
+        require(query(keywords) == "tagsnapshot\ntagsnapshot,pendingtagsnapshot" and query(tag_snapshot) == expected_tags
+                and query("SELECT COUNT(*) FROM fixture_fourcms_tags WHERE name IN ('later','pendinglater');") == "0",
+                "The database-wide archive did not restore both text fields and stable tag IDs/positions.")
+        query(f"UPDATE fixture_images SET image_keywords='afterrestore' WHERE image_id={image_id};")
+        require(query(f"SELECT tag.name FROM fixture_fourcms_image_tags mapping "
+                      f"JOIN fixture_fourcms_tags tag ON tag.id=mapping.tag_id WHERE mapping.image_id={image_id};")
+                == "afterrestore",
+                "Writes on the restored published table no longer maintain the tag mappings.")
+        query(f"DELETE FROM fixture_images WHERE image_id={image_id}; "
+              f"DELETE FROM fixture_images_temp WHERE image_id={image_id}; "
+              "DELETE FROM fixture_fourcms_tags WHERE name IN ('tagsnapshot','pendingtagsnapshot','afterrestore');")
 
     query(f"DELETE FROM fixture_categories WHERE cat_id={fixture};"
           f"DELETE FROM fixture_groups WHERE group_id={fixture};")
-    print("ACP backup export, integrity and dependencies, partial and full restores, public category and protected deletion passed.")
+    print("ACP backup export, integrity and dependencies, supported restore scopes, public category and protected deletion passed.")
 
 
 def check_admin_runtime(request, query, web, password):
@@ -5388,6 +5650,7 @@ def check_admin_stats(request, query):
 
     # The dashboard fixtures are reused later. Swap in empty tables in this disposable
     # database so even the all-gallery and storage engine checks leave their rows intact.
+    # Incoming tag foreign keys continue pointing to the saved InnoDB image table.
     query("RENAME TABLE fixture_categories TO stats_prior_categories, fixture_images TO stats_prior_images;")
     try:
         query("""
@@ -6052,6 +6315,13 @@ def check_published_image_create(request, query, site, read_only, database=None)
     name = "Batch north & coast"
     second = "Batch evening"
     rows = "FROM fixture_images WHERE cat_id=1851"
+    tag_schema = query("SHOW TABLES LIKE 'fixture_fourcms_tags';") == "fixture_fourcms_tags"
+
+    def tag_assignments():
+        return query("SELECT i.image_name,t.name,m.position FROM fixture_images i "
+                     "JOIN fixture_fourcms_image_tags m USING(image_id) JOIN fixture_fourcms_tags t ON t.id=m.tag_id "
+                     "WHERE i.cat_id=1851 ORDER BY i.image_name,m.position;")
+
     query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description) VALUES (1851,'Batch category','');")
     media = site / "data/media/1851"
     thumbs = site / "data/thumbnails/1851"
@@ -6163,7 +6433,8 @@ def check_published_image_create(request, query, site, read_only, database=None)
             "remote_file_1": "https://example.invalid/test.png" if read_only else "",
             "remote_thumb_file_1": "https://example.invalid/test-thumb.png" if read_only else "",
             "remote_file_2": "https://example.invalid/another.png" if read_only else "", "user_id_2": "-1",
-            "image_active_2": "0", "image_allow_comments_2": "0", "image_keywords_1": "batchtestingword",
+            "image_active_2": "0", "image_allow_comments_2": "0",
+            "image_keywords_1": "batchtestingword", "image_keywords_2": "batchretryword",
         }
         missing_csrf = {key: value for key, value in posted.items() if key != "__csrf"}
         require(request(save_route, missing_csrf, uploads=uploads)[0] == 403,
@@ -6202,12 +6473,21 @@ def check_published_image_create(request, query, site, read_only, database=None)
         receipt = follow(location)
         status, body, _ = request(receipt)
         retry = fields(body)
-        require(status == 200 and "Image added" in body and "The image was not created" in body
-                and '<strong>Image 1</strong>' in body and 'id="create-image-row-1">Image 2</h2>' in body
-                and retry['num_newimages'] == '1' and FormValue("image_name_1", body).value == second
-                and 'name="cat_id" value="1851"' in body
-                and 'name="image_name_2"' not in body and query("SELECT COUNT(*) " + rows) == "1",
-                "The receipt did not separate the successful row from the safely rejected row.")
+        expected_sections = {
+            "successful result": "Image added",
+            "retry message": "The image was not created",
+            "successful position": "<strong>Image 1</strong>",
+            "pending position": 'id="create-image-row-1">Image 2</h2>',
+            "category context": 'name="cat_id" value="1851"',
+        }
+        missing = [label for label, marker in expected_sections.items() if marker not in body]
+        pending_title = FormValue("image_name_1", body).value
+        persisted = query("SELECT COUNT(*) " + rows)
+        require(status == 200 and not missing and retry['num_newimages'] == '1' and pending_title == second
+                and 'name="image_name_2"' not in body and persisted == "1",
+                "The receipt did not separate the successful row from the safely rejected row. "
+                f"HTTP {status}, missing {missing}, remaining {retry['num_newimages']}, "
+                f"draft {pending_title!r}, persisted {persisted}.")
         require(body.index('id="image-create-entry-1"') < body.index('id="image-create-results"')
                 and 'target="_blank" rel="noopener" aria-describedby="image-create-editor-hint"' in body
                 and html.escape(name) in body,
@@ -6221,6 +6501,10 @@ def check_published_image_create(request, query, site, read_only, database=None)
         require(query("SELECT COUNT(*) FROM fixture_wordmatch JOIN fixture_wordlist USING (word_id) "
                       "JOIN fixture_images USING (image_id) WHERE cat_id=1851 AND word_text='batchtestingword';") == "1",
                 "A verified image was not indexed from its stored metadata.")
+        if tag_schema:
+            require(tag_assignments() == f"{name}\tbatchtestingword\t0"
+                    and query("SELECT COUNT(*) FROM fixture_fourcms_tags WHERE name='batchretryword';") == "0",
+                    "The failed row left a tag or the successful row lost its assignment.")
         if not read_only:
             require((media / source.name).read_bytes() == b"existing file"
                     and (media / "batch-image_2.png").read_bytes() == png
@@ -6257,15 +6541,20 @@ def check_published_image_create(request, query, site, read_only, database=None)
                 and query("SELECT CONCAT(user_id, ':', image_active, ':', image_allow_comments) "
                           + rows + " AND image_name='Batch evening';") == "-1:0:0",
                 "Retry did not preserve the owner and visibility choices.")
+        if tag_schema:
+            require(tag_assignments().splitlines() == [f"{second}\tbatchretryword\t0", f"{name}\tbatchtestingword\t0"],
+                    "Retry did not assign the tag to the original pending image position.")
         require('<strong>Image 1</strong>' in body and html.escape(name) in body and html.escape(second) in body
                 and request(save_route, retry, uploads=retry_uploads)[0] == 409,
                 "The complete receipt lost the prior result or accepted a replay.")
         check_receipt_editor(body, 2, second, receipt)
     finally:
         query("DELETE m FROM fixture_wordmatch m JOIN fixture_images i USING (image_id) WHERE i.cat_id=1851;"
-              "DELETE FROM fixture_wordlist WHERE word_text='batchtestingword';"
+              "DELETE FROM fixture_wordlist WHERE word_text IN ('batchtestingword','batchretryword');"
               "DELETE FROM fixture_images WHERE cat_id=1851;"
               "DELETE FROM fixture_categories WHERE cat_id=1851;")
+        if tag_schema:
+            query("DELETE FROM fixture_fourcms_tags WHERE name IN ('batchtestingword','batchretryword');")
         if not read_only:
             for path in (source, preview, second_source, second_preview, media / source.name,
                          media / "batch-image_2.png", thumbs / "batch-image_2.png", media / second_source.name,
@@ -6974,6 +7263,15 @@ def check_published_image_edit(request, query, site, web, read_only):
     route = "/admin/images.php"
     edit = route + "?action=editimage&image_id=1911"
     update = route + "?action=updateimage"
+    tag_schema = query("SHOW TABLES LIKE 'fixture_fourcms_tags';") == "fixture_fourcms_tags"
+
+    def tag_assignments():
+        return query("SELECT t.name FROM fixture_fourcms_image_tags m JOIN fixture_fourcms_tags t ON m.tag_id=t.id "
+                     "WHERE m.image_id=1911 ORDER BY m.position;")
+
+    def indexed_tags():
+        return query("SELECT w.word_text FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "
+                     "WHERE m.image_id=1911 AND m.keys_match=1 ORDER BY w.word_text;")
 
     def inputs(path=edit):
         status, page, _ = request(path)
@@ -7184,6 +7482,7 @@ def check_published_image_edit(request, query, site, web, read_only):
             "A rejected rating did not reopen the statistics panel with the submitted value.")
     status, _, location = request(linked_update, form | {"image_name": title, "update_counters": "1", "image_rating": "8.50", "image_downloads": "29",
                                                 "image_hits": "48", "image_active": "0", "image_allow_comments": "0",
+                                                "image_keywords": "moonward,editorink",
                                                 "old_cat_id": "1", "old_file_name": "ignored.png"}, header="location")
     receipt = urlsplit(urljoin(route, location))
     receipt_query = parse_qs(receipt.query)
@@ -7196,6 +7495,9 @@ def check_published_image_edit(request, query, site, web, read_only):
             and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
                       "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
             "Image editing failed to preserve literal fields, ignore client paths or update the search index.")
+    if tag_schema:
+        require(tag_assignments() == "moonward\neditorink" and indexed_tags() == "editorink\nmoonward",
+                "The published editor did not store ordered tag links and keyword-only index entries.")
     receipt_path = receipt.path + "?" + receipt.query
     require('id="image-edit-response"' not in request(linked_editor)[1]
             and 'id="image-edit-response"' not in request(edit + "&receipt=" + key)[1]
@@ -7222,19 +7524,37 @@ def check_published_image_edit(request, query, site, web, read_only):
     require(status == 409 and 'id="image-edit-response" role="alert" tabindex="-1"' in stale,
             "An outdated image form overwrote current values.")
     form = inputs()
+    original_description = query("SELECT image_description FROM fixture_images WHERE image_id=1911;")
+    index_retry = {"image_description": "Index retry marker"}
+    if tag_schema:
+        index_retry["image_keywords"] = "editretryink"
     query("CREATE TRIGGER reject_published_index BEFORE INSERT ON fixture_wordmatch FOR EACH ROW "
           "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='fixture';")
-    status, _, index_receipt = request(update, form | {"image_description": "Index retry marker"}, header="location")
-    query("DROP TRIGGER reject_published_index;")
-    index_target = urlsplit(urljoin(route, index_receipt))
-    editor = request(index_target.path + "?" + index_target.query)[1]
-    require(status == 302 and "search index could not be fully updated" in editor
-            and query("SELECT image_description FROM fixture_images WHERE image_id=1911;") == "Index retry marker",
-            "A failed index refresh was not reported separately from the verified image save.")
+    try:
+        status, response, index_receipt = request(update, form | index_retry, header="location")
+    finally:
+        query("DROP TRIGGER reject_published_index;")
+    if tag_schema:
+        require(status == 500 and 'id="image-edit-response"' in response
+                and "editretryink" in response and "Index retry marker" in response
+                and query("SELECT image_description FROM fixture_images WHERE image_id=1911;") == original_description
+                and tag_assignments() == "moonward\neditorink" and indexed_tags() == "editorink\nmoonward"
+                and query("SELECT COUNT(*) FROM fixture_fourcms_tags WHERE name='editretryink';") == "0",
+                "A failed tagged edit lost its draft or partially updated the image, catalogue, mappings or search index.")
+        require(request(update, inputs() | index_retry)[0] == 302
+                and query("SELECT image_description FROM fixture_images WHERE image_id=1911;") == "Index retry marker"
+                and tag_assignments() == "editretryink" and indexed_tags() == "editretryink",
+                "Retry did not commit the edited image, tag assignments and keyword-only index together.")
+    else:
+        index_target = urlsplit(urljoin(route, index_receipt))
+        editor = request(index_target.path + "?" + index_target.query)[1]
+        require(status == 302 and "search index could not be fully updated" in editor
+                and query("SELECT image_description FROM fixture_images WHERE image_id=1911;") == "Index retry marker",
+                "A failed index refresh was not reported separately from the verified image save.")
     require(request(update, inputs())[0] == 302
             and query("SELECT COUNT(*) FROM fixture_wordmatch m JOIN fixture_wordlist w ON m.word_id=w.word_id "
                       "WHERE m.image_id=1911 AND w.word_text='mosaic';") == "1",
-            "Retrying a saved image did not repair its search index.")
+            "The tested image did not retain the title in its search index.")
     status, _, detached_location = request(linked_update, inputs(linked_editor), header="location")
     detached = urlsplit(urljoin(route, detached_location))
     require(status == 302 and detached.fragment == "image-edit-response",
@@ -9112,7 +9432,8 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
           f'DELETE FROM fixture_users WHERE user_id={user_other};')
 
 
-def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None):
+def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
+                tag_integration_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -9392,7 +9713,20 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
 
         count = query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() "
                       "AND LEFT(TABLE_NAME, 8) = 'fixture_' AND TABLE_COLLATION = 'utf8mb4_unicode_520_ci';")
-        require(count == "15", "The installed schema did not have 15 Unicode tables.")
+        has_tag_schema = (site / 'includes/fourcms-tag-schema.php').is_file()
+        expected_tables = "18" if has_tag_schema else "15"
+        require(count == expected_tables, f"The installed schema did not have {expected_tables} Unicode tables.")
+        if has_tag_schema:
+            settings = query("SELECT setting_value FROM fixture_settings WHERE setting_name='fourcms_tag_schema_002';")
+            engines = query("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() "
+                            "AND TABLE_NAME IN ('fixture_fourcms_tags','fixture_fourcms_image_tags',"
+                            "'fixture_fourcms_pending_image_tags','fixture_images','fixture_images_temp',"
+                            "'fixture_wordlist','fixture_wordmatch');")
+            triggers = query("SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE() "
+                             "AND TRIGGER_NAME IN ('fixture_fc002_images_ai','fixture_fc002_images_au',"
+                             "'fixture_fc002_images_temp_ai','fixture_fc002_images_temp_au');")
+            require(settings == 'ready' and engines.splitlines() == ['InnoDB'] * 7 and triggers == '4',
+                    "Fresh setup did not persist the tag schema marker, engines and four synchronization triggers.")
         require(query("SELECT user_name FROM fixture_users WHERE user_id = 1;") == "fixtureadmin",
                 "The HTTP installer did not initialize the administrator.")
         require(request("/install.php", form)[0] == 302, "An active site accepted another setup request.")
@@ -9412,6 +9746,13 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if has_tag_schema:
+            check_tag_integration(request, query)
+        if tag_integration_only:
+            require(has_tag_schema, "The targeted tag fixture was installed without the tag integration.")
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: tag fixture passed.")
+            return
         check_public_account(request, admin_password)
         check_public_album_sign_in(request, admin_password, query)
         check_public_media_sign_in(request, admin_password)
@@ -9585,6 +9926,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                 and acp_login(changed_password, "/tmp/profile-new.cookies"),
                 "Profile password change did not replace the authenticator.")
 
+        admin_password = changed_password
+
         if recovery:
             def captured_mail():
                 return set(execute(["docker", "exec", web, "find", "/run/fourcms-recovery",
@@ -9700,6 +10043,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             require(not acp_login(changed_password, "/tmp/recovery-old.cookies")
                     and acp_login(new_password, "/tmp/recovery-new.cookies"),
                     "Recovery did not replace the authentication credential.")
+            admin_password = new_password
             print("Recovery request, confirmation, cooldown, notification and session invalidation passed.")
 
             if read_only:
@@ -9742,6 +10086,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                     query("DELETE FROM fixture_users WHERE user_name='New gallery fixture';")
                 print("Public registration and email activation passed in the isolated mail fixture.")
 
+        # These checks follow password changes and must start with the current
+        # credential rather than reuse the setup cookie that recovery invalidated.
+        execute(["docker", "exec", web, "rm", "-f", "/tmp/setup-test.cookies"])
+        require(acp_login(admin_password, "/tmp/setup-test.cookies"),
+                "The installer fixture could not reopen the ACP with the current credential.")
         check_admin_search_index(request, query, admin_password)
         check_admin_keyword_migration(request, query)
         check_admin_file_audit(request, query, site)
@@ -9789,7 +10138,9 @@ if __name__ == "__main__":
     parser.add_argument("--read-only", action="store_true")
     parser.add_argument("--recovery", action="store_true")
     parser.add_argument("--legacy-settings", action="store_true")
+    parser.add_argument("--tag-integration-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
-    run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes)
+    run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
+                tag_integration_only=args.tag_integration_only)

@@ -60,3 +60,16 @@ Follow the [integration procedure](INTEGRATION.md) for exact commands and filesy
 4. Rehearse rollback on the unmodified activation result. Verify the starting state, repeat activation and test the merged customizations. After interruption, inspect recovery first. Mixed starting and target files can be resumed or rolled back if recognized. Stop on unknown content or metadata. Later custom edits may also block file rollback. Restore the full consistent backup when file rollback cannot recover the complete site.
 
 Keep test results and the restore point. A successful file rehearsal alone cannot authorize production deployment.
+
+## Central image tags
+
+Fresh installations create the tag schema during setup. To rehearse adoption for an existing 4cms development database, stop its writers and restore a verified database backup into a separate private database. The restored database must use the 4cms Unicode schema. For the audited utf8mb3 baseline, the development checkout provides migration 001 in `dev/migrations/001-utf8mb4.php` and a rehearsal in `dev/migration_smoke.py`. Run migration 001 on a separate candidate and point the migration 002 configuration to that candidate.
+
+```sh
+php dev/migrations/002-tags.php --check /private/candidate/config.php
+php dev/migrations/002-tags.php --apply /private/candidate/config.php
+```
+
+The migration creates association tables, foreign keys and triggers and converts the affected media and index tables to InnoDB. The migration account needs permission to create and alter the tables and create triggers. The read-only check validates the starting schema. Recheck and repeat the same command after an interruption. The database journal records completed batches. Verify library and pending tag assignments and rehearse a full restore that includes triggers. The file checkpoint covers the suite files. Keep the matching database backup for recovery from schema changes.
+
+A full ACP archive includes the tag catalogue and both association tables. A complete restore preserves tag IDs, assignment order and archived sequence counters. For a media-only partial restore, 4cms rebuilds that table's assignments. If the partial archive cannot preserve an archived sequence or also contains other nontransactional tables, restore the complete media and tag family together.

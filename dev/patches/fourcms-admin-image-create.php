@@ -93,7 +93,7 @@ function fourcmsImageCreateValidate(array $input, array $rows, array $categories
     return [$rows, array_filter($errors), $fields, $uploads];
 }
 
-function fourcmsImageCreateInsert(array $fields, array $uploads): array
+function fourcmsImageCreateInsert(array $fields, array $uploads, bool $transactional): array
 {
     global $site_db;
     $created = [];
@@ -108,10 +108,16 @@ function fourcmsImageCreateInsert(array $fields, array $uploads): array
                 $fields[$column] = fourcmsReviewPublishFile($source, rtrim($root, '/'), $category, $name, $column, $created);
             }
         }
-        // Keep the high-water mark to identify an insert that persists despite a server-side error.
-        $lastId = (int) fourcmsReviewQuery('SELECT MAX(image_id) FROM ' . IMAGES_TABLE, [])->fetch_row()[0];
+        if (!$transactional) {
+            // MyISAM can retain a failed insert. The table lock makes this check unambiguous.
+            $lastId = (int) fourcmsReviewQuery('SELECT MAX(image_id) FROM ' . IMAGES_TABLE, [])->fetch_row()[0];
+        }
     } catch (RuntimeException) {
         return [fourcmsReviewDiscard($created) ? 'retry' : 'attention', null];
+    }
+
+    if ($transactional) {
+        return fourcmsImageCreateTaggedInsert($fields, $created);
     }
 
     $id = null;
@@ -127,7 +133,7 @@ function fourcmsImageCreateInsert(array $fields, array $uploads): array
     }
 
     if ($confirmed) {
-        return [fourcmsImageEditIndex($id, $fields) ? 'saved' : 'index', $id];
+        return [fourcmsImageEditIndex($id, $fields, managedWrite: true) ? 'saved' : 'index', $id];
     }
 
     try {
@@ -146,6 +152,41 @@ function fourcmsImageCreateInsert(array $fields, array $uploads): array
         return [fourcmsReviewDiscard($created) ? 'retry' : 'attention', null];
     } catch (FourcmsReviewQueryError) {
         return ['attention', null];
+    }
+}
+
+function fourcmsImageCreateTaggedInsert(array $fields, array $created): array
+{
+    global $site_db, $search_match_fields, $search_index_types;
+    require_once ROOT_PATH . 'includes/search_utils.php';
+    $db = $site_db->connection;
+    $driver = new mysqli_driver();
+    $report = $driver->report_mode;
+    $driver->report_mode = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
+    $committing = false;
+    try {
+        $db->begin_transaction();
+        $columns = implode(', ', array_map(static fn(string $field): string => "`$field`", array_keys($fields)));
+        $markers = implode(', ', array_fill(0, count($fields), '?'));
+        fourcmsReviewQuery('INSERT INTO ' . IMAGES_TABLE . " ($columns) VALUES ($markers)", array_values($fields));
+        $id = (int) $db->insert_id;
+        if ($id < 1 || !fourcmsImageEditStoredValues($fields, fourcmsImageEditRow($id))) {
+            throw new RuntimeException('The stored image could not be verified.');
+        }
+        add_searchwords($id, array_intersect_key($fields, $search_match_fields));
+        $committing = true;
+        $db->commit();
+        return ['saved', $id];
+    } catch (RuntimeException) {
+        try {
+            $db->rollback();
+        } catch (RuntimeException) {
+            return ['attention', null];
+        }
+        // A lost commit reply can hide a persisted image. Preserve its files in that case.
+        return [!$committing && fourcmsReviewDiscard($created) ? 'retry' : 'attention', null];
+    } finally {
+        $driver->report_mode = $report;
     }
 }
 
@@ -249,8 +290,12 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
             unset($batches[$batchKey]);
             $site_sess->set_session_var('fourcms_image_create', $batches);
             try {
-                fourcmsReviewQuery('LOCK TABLES ' . CATEGORIES_TABLE . ' READ, ' . USERS_TABLE . ' READ, '
-                    . IMAGES_TABLE . ' WRITE, ' . WORDMATCH_TABLE . ' WRITE, ' . WORDLIST_TABLE . ' WRITE', []);
+                require_once ROOT_PATH . 'includes/fourcms-tags.php';
+                $transactional = fourcmsTagsAvailable();
+                if (!$transactional) {
+                    fourcmsReviewQuery('LOCK TABLES ' . CATEGORIES_TABLE . ' READ, ' . USERS_TABLE . ' READ, '
+                        . IMAGES_TABLE . ' WRITE, ' . WORDMATCH_TABLE . ' WRITE, ' . WORDLIST_TABLE . ' WRITE', []);
+                }
                 try {
                     [$latestCategories] = fourcmsImagesCategories();
                     $latestOwners = fourcmsImageEditOwners();
@@ -273,7 +318,7 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
                         if (isset($errors[$number])) {
                             continue;
                         }
-                        [$status, $id] = fourcmsImageCreateInsert($image, $uploads[$number]);
+                        [$status, $id] = fourcmsImageCreateInsert($image, $uploads[$number], $transactional);
                         if ($status === 'retry') {
                             $errors[$number]['general'] = $copy['retry'];
                             continue;
@@ -288,7 +333,9 @@ function fourcmsImageCreateDispatch(bool $writing, array $input): never
                         unset($rows[$number]);
                     }
                 } finally {
-                    fourcmsReviewQuery('UNLOCK TABLES', []);
+                    if (!$transactional) {
+                        fourcmsReviewQuery('UNLOCK TABLES', []);
+                    }
                 }
             } catch (RuntimeException) {
                 $errors[0]['general'] = $copy['attention'];

@@ -1,6 +1,6 @@
 {
   "path": "admin/images.php",
-  "after": "84fbf6dc29307c1e7a6e3e5db45bfb878adf5fe9ec3ac33263403ee578abba95",
+  "after": "82f7cf3cc5f9437d60217e0302d466e6aadb70757db2be09674367d6ccb635b8",
   "inputs": {
     "0ea7b3853b622bcd016b9515c6ccb8d4f68a00e68f1d0596d56e00240d0a52a9": [
       {
@@ -90,6 +90,17 @@
         "offset": 1580,
         "length": 0,
         "text": "require_once ROOT_PATH . 'admin/fourcms-admin-upload-limit.php';\nfourcmsAdminRejectOversizedImagePost();\n"
+      }
+    ],
+    "84fbf6dc29307c1e7a6e3e5db45bfb878adf5fe9ec3ac33263403ee578abba95": []
+  },
+  "finalStage": {
+    "input": "84fbf6dc29307c1e7a6e3e5db45bfb878adf5fe9ec3ac33263403ee578abba95",
+    "edits": [
+      {
+        "offset": 1844,
+        "length": 28,
+        "text": "require('admin_global.php');\nif ($action === 'tagsuggestions') {\n    require_once ROOT_PATH . 'includes/fourcms-tag-suggestions.php';\n    fourcmsTagSuggestionsRespond(true, $fourcmsImagesSearch);\n}\nif ($action === 'tags') {\n    require_once ROOT_PATH . 'includes/fourcms-tags.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-images.php';\n    require_once ROOT_PATH . 'admin/fourcms-admin-tags.php';\n    fourcmsTagsAdminPage($fourcmsImagesSearch);\n}"
       }
     ]
   }

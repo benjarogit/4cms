@@ -359,6 +359,46 @@ function fourcmsImageEditCommit(array $row, array $fields): string
     }
 }
 
+function fourcmsImageEditCommitTagged(array $row, array $fields): string
+{
+    global $site_db, $search_match_fields, $search_index_types;
+    require_once ROOT_PATH . 'includes/search_utils.php';
+    $db = $site_db->connection;
+    $driver = new mysqli_driver();
+    $report = $driver->report_mode;
+    $driver->report_mode = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
+    $commitStarted = false;
+    $id = (int) $row['image_id'];
+    $includesCounters = array_intersect_key($fields, fourcmsImageEditCounters()) !== [];
+    try {
+        $db->begin_transaction();
+        $latest = fourcmsReviewQuery('SELECT * FROM ' . IMAGES_TABLE . ' WHERE image_id = ? FOR UPDATE', [$id])->fetch_assoc();
+        if ($latest === null || fourcmsImageEditSnapshot($latest, $includesCounters) !== fourcmsImageEditSnapshot($row, $includesCounters)) {
+            $db->rollback();
+            return 'stale';
+        }
+        fourcmsImageEditWrite($id, $fields);
+        $stored = fourcmsImageEditRow($id);
+        if (!fourcmsImageEditStoredValues($fields, $stored)) {
+            throw new RuntimeException('The stored image could not be verified.');
+        }
+        fourcmsReviewQuery('DELETE FROM ' . WORDMATCH_TABLE . ' WHERE image_id = ?', [$id]);
+        add_searchwords($id, array_intersect_key($stored, $search_match_fields));
+        $commitStarted = true;
+        $db->commit();
+        return 'saved';
+    } catch (RuntimeException) {
+        try {
+            $db->rollback();
+        } catch (RuntimeException) {
+            return 'attention';
+        }
+        return $commitStarted ? 'attention' : 'failed';
+    } finally {
+        $driver->report_mode = $report;
+    }
+}
+
 function fourcmsImageEditIptc(array $row): array
 {
     $path = fourcmsImagesStoredFile(MEDIA_PATH, (int) $row['cat_id'], $row['image_media_file']);
@@ -386,6 +426,8 @@ function fourcmsImageEditIptc(array $row): array
 
 function fourcmsImageEditApply(array $row, array $values, array $fields): array
 {
+    require_once ROOT_PATH . 'includes/fourcms-tags.php';
+    $transactional = $fields['image_keywords'] !== $row['image_keywords'] && fourcmsTagsAvailable();
     $created = $obsolete = [];
     try {
         $invalid = fourcmsImageEditMedia($row, $values, $fields, $created, $obsolete);
@@ -396,7 +438,7 @@ function fourcmsImageEditApply(array $row, array $values, array $fields): array
         return fourcmsReviewDiscard($created) ? ['invalid', $invalid] : ['attention'];
     }
     try {
-        $outcome = fourcmsImageEditCommit($row, $fields);
+        $outcome = $transactional ? fourcmsImageEditCommitTagged($row, $fields) : fourcmsImageEditCommit($row, $fields);
     } catch (FourcmsReviewQueryError) {
         return ['attention'];
     }
@@ -407,7 +449,7 @@ function fourcmsImageEditApply(array $row, array $values, array $fields): array
         return [$outcome];
     }
     $clean = fourcmsImageEditClean($obsolete, (int) $row['cat_id']);
-    $index = fourcmsImageEditIndex((int) $row['image_id'], $fields + $row);
+    $index = $transactional || fourcmsImageEditIndex((int) $row['image_id'], $fields + $row);
     return ['saved', array_filter([$clean ? null : 'cleanup', $index ? null : 'index'])];
 }
 

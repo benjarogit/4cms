@@ -1,0 +1,9 @@
+{
+  "path": "admin/fourcms-admin-tags.php",
+  "source": "fourcms-admin-tags.php",
+  "createIfMissing": true,
+  "after": "2130683f733eaef90cda74aa710a531f4b8871a3541dd1334f5968c4d9cc2880",
+  "replaceInputs": [
+    "1b012232b167969804f9494e96ecd511e820dad7c2cd2ab88b718df0f44b554e"
+  ]
+}

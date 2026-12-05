@@ -8,7 +8,7 @@ const publicBase = new URL("../", base).href;
 async function composer(page, label, nth = 0) {
     const source = page.locator("textarea[data-fourcms-keywords]").nth(nth);
     const editor = source.locator("xpath=following-sibling::*[1]");
-    const entry = editor.getByRole("textbox");
+    const entry = editor.locator("input.fourcms-keywords-entry");
     await entry.waitFor();
     assert(await source.isHidden());
     const labels = await entry.evaluate(input => Array.from(input.labels, item => item.textContent.trim().replace(/:$/, "")));

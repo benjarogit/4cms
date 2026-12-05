@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "656c9e8fb7fd9dc827b739ec7fea47492623d6d4fb526bf7185a2185ab4044cd",
+  "after": "fec664fc2b9cf4a674d961dfcff3ceb2f31ab9a9ade99e4840c4907db08e0d2d",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -5250,6 +5250,17 @@
         "offset": 9415,
         "length": 82,
         "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
+      }
+    ],
+    "656c9e8fb7fd9dc827b739ec7fea47492623d6d4fb526bf7185a2185ab4044cd": []
+  },
+  "finalStage": {
+    "input": "656c9e8fb7fd9dc827b739ec7fea47492623d6d4fb526bf7185a2185ab4044cd",
+    "edits": [
+      {
+        "offset": 4577,
+        "length": 65,
+        "text": "fourcmsPublicSearchTagLinks((string)$image_row['image_keywords'], (int)$image_row['image_id'])"
       }
     ]
   }

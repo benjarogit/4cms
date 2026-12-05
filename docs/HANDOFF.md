@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Central image tags
+
+The existing development instance uses the central tag schema. Tag IDs serve the exact filters and stay stable during rename. Triggers retain compatibility with the current media writers, and the rename transaction updates the central name, media fields and affected keyword index. Fresh setup initializes the schema. The original and migrated database backups and the changed-file checkpoint remain under the private activation directory. Confirm the three workflows with the owner before closing the tag work. [Verification](PROJECT-STATUS.md) · [Update procedure](UPDATING.md#central-image-tags)
+
 Parent album context on media cards
 
 The shared image renderer refreshes the parent label for every card. The separate ranking renderer calls the same trail helper. It uses the gallery's permission-checked trail and leaves the parent line empty when the trail is hidden. Thumbnail cards and rankings link to the album of each card. The templates use a separate presence flag so a parent named `0` still renders. Compact layouts visually truncate the parent line while the link retains the full text. Evidence under `.local/evidence/card-album-context-*`.

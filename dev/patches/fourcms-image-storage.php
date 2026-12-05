@@ -154,18 +154,37 @@ function fourcmsImageEditReferencedPath(string $relative, string $name): bool
     return false;
 }
 
-function fourcmsImageEditIndex(int $id, array $row): bool
+function fourcmsImageEditIndex(int $id, array $row, bool $managedWrite = false): bool
 {
-    global $search_match_fields, $search_index_types;
+    global $site_db, $search_match_fields, $search_index_types;
     require_once ROOT_PATH . 'includes/search_utils.php';
+    require_once ROOT_PATH . 'includes/fourcms-tags.php';
     $driver = new mysqli_driver();
     $report = $driver->report_mode;
+    $transaction = false;
     try {
         $driver->report_mode = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
-        remove_searchwords((string) $id);
-        add_searchwords($id, array_intersect_key($row, $search_match_fields));
+        // A caller that owns a transaction or table locks controls its own write scope.
+        if (!$managedWrite && fourcmsTagsAvailable()) {
+            $site_db->connection->begin_transaction();
+            $transaction = true;
+            // A global rename and a delayed upload/edit index update must index the same committed row.
+            $row = fourcmsTagsQuery('SELECT * FROM ' . IMAGES_TABLE . ' WHERE image_id = ? FOR UPDATE', [$id])->fetch_assoc();
+            fourcmsTagsQuery('DELETE FROM ' . WORDMATCH_TABLE . ' WHERE image_id = ?', [$id]);
+        } else {
+            remove_searchwords((string) $id);
+        }
+        if ($row !== null) {
+            add_searchwords($id, array_intersect_key($row, $search_match_fields));
+        }
+        if ($transaction) {
+            $site_db->connection->commit();
+        }
         return true;
-    } catch (mysqli_sql_exception) {
+    } catch (RuntimeException) {
+        if ($transaction) {
+            $site_db->connection->rollback();
+        }
         return false;
     } finally {
         $driver->report_mode = $report;

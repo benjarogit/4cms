@@ -1,6 +1,9 @@
 {
   "path": "includes/fourcms-index-storage.php",
-  "after": "9b13f90b602734b4cbe69cac342e719969b31dd24836dc24bd4652e6756673a7",
+  "after": "358b7c0eb7d2c0e88a3178f475cabe28a0604f0fc5480a0c3da5d160843b25eb",
   "source": "fourcms-index-storage.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "9b13f90b602734b4cbe69cac342e719969b31dd24836dc24bd4652e6756673a7"
+  ]
 }

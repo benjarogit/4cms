@@ -1,0 +1,9 @@
+{
+  "path": "includes/fourcms-tags.php",
+  "source": "fourcms-tags.php",
+  "createIfMissing": true,
+  "after": "aadbba39a51f2f2968df96a5c06b8dda2beeb7803bbb80ce9828c04f51d495bd",
+  "replaceInputs": [
+    "6433859fd8a5423a00dd8c19071d244b5e2a870f62f618cd3e417a0ea71c1fa0"
+  ]
+}

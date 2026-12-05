@@ -28,6 +28,11 @@ $copy = match ($locale) {
         'format' => 'Diese Sicherung hat kein unterstütztes Format für die Wiederherstellung im ACP.',
         'metadata' => 'Dem Datenbankkonto fehlt die Berechtigung, Trigger vollständig zu prüfen.',
         'dependencies' => 'Die betroffenen Tabellen verwenden Trigger oder Fremdschlüssel. Stelle sie in einer isolierten Datenbank wieder her.',
+        'tag_scope' => 'Für die Wiederherstellung von Tag-IDs werden der Tag-Katalog, beide Zuordnungstabellen und beide Bildertabellen zusammen benötigt. Einzelne Bildertabellen lassen sich auch separat wiederherstellen.',
+        'tag_sequence' => 'Die Sicherung reserviert höhere IDs als die aktuelle Tabelle. Stelle die beiden Bildertabellen mit dem Tag-Katalog und beiden Zuordnungstabellen gemeinsam wieder her.',
+        'tag_state' => 'Der Migrationsstand der gesicherten Einstellungen passt nicht zur installierten Tag-Verwaltung.',
+        'tag_mixed' => 'Diese Teilsicherung verbindet Bilder mit nicht transaktionsfähigen Tabellen. Für diese Kombination werden beide Bildertabellen, der Tag-Katalog und beide Zuordnungstabellen benötigt.',
+        'tag_help' => 'Die vollständige Datenbanksicherung enthält Tag-IDs und Bildzuordnungen. Wähle bei einer Teilsicherung beide Bildertabellen, den Tag-Katalog und beide Zuordnungstabellen, um Tag-IDs zu erhalten. Bei einer einzelnen Bildertabelle werden die Zuordnungen anhand ihrer Tags neu aufgebaut.',
         'maintenance_needed' => 'Bestätige die Wartungsvorbereitung, bevor du Tabellen wiederherstellst.',
         'request' => 'Öffne die Aktion über das Formular.', 'busy' => 'Eine andere Sicherungsaktion läuft gerade.',
     ],
@@ -52,6 +57,11 @@ $copy = match ($locale) {
         'format' => 'Esta copia no tiene un formato compatible con la restauración desde la administración.',
         'metadata' => 'La cuenta de base de datos no puede comprobar todos los disparadores.',
         'dependencies' => 'Las tablas usan disparadores o claves foráneas. Restáuralas en una base de datos aislada.',
+        'tag_scope' => 'Para restaurar los identificadores de etiquetas, incluye el catálogo, las dos tablas de asociaciones y las dos tablas de imágenes. También puedes restaurar las tablas de imágenes por separado.',
+        'tag_sequence' => 'La copia reserva identificadores superiores a los de esta tabla. Restaura ambas tablas de imágenes junto con el catálogo y las dos tablas de asociaciones.',
+        'tag_state' => 'La versión de migración de los ajustes guardados no coincide con la instalación de etiquetas.',
+        'tag_mixed' => 'Esta copia parcial combina imágenes con tablas sin transacciones. Esta combinación requiere ambas tablas de imágenes, el catálogo y las dos tablas de asociaciones.',
+        'tag_help' => 'La copia completa incluye los identificadores y las asociaciones de las etiquetas. Para conservarlos en una copia parcial, incluye ambas tablas de imágenes, el catálogo y ambas tablas de asociaciones. Al restaurar una tabla de imágenes por separado, se reconstruyen sus asociaciones.',
         'maintenance_needed' => 'Confirma la preparación del mantenimiento antes de restaurar las tablas.',
         'request' => 'Inicia la acción desde el formulario.', 'busy' => 'Hay otra operación de copia en curso.',
     ],
@@ -76,6 +86,11 @@ $copy = match ($locale) {
         'format' => 'This backup does not have a supported format for restoring through the ACP.',
         'metadata' => 'The database account does not have permission to verify all triggers.',
         'dependencies' => 'These tables use triggers or foreign keys. Restore them in an isolated database.',
+        'tag_scope' => 'Restoring tag IDs requires the catalogue, both association tables and both image tables together. Image tables can also be restored separately.',
+        'tag_sequence' => 'The backup reserves higher IDs than the current table. Restore both image tables together with the tag catalogue and both association tables.',
+        'tag_state' => 'The saved settings contain a different tag migration state from this installation.',
+        'tag_mixed' => 'This partial backup combines images with nontransactional tables. This combination requires both image tables, the tag catalogue and both association tables.',
+        'tag_help' => 'Full database backups include tag IDs and image associations. To preserve IDs in a partial backup, include both image tables, the tag catalogue and both association tables. Restoring an image table on its own rebuilds its tag associations.',
         'maintenance_needed' => 'Confirm the maintenance preparation before restoring tables.',
         'request' => 'Start the action from the form.', 'busy' => 'Another backup operation is running.',
     ],
@@ -97,6 +112,10 @@ $tableLabels = [
     WORDLIST_TABLE => ['Search terms', 'Suchbegriffe', 'Términos de búsqueda'],
     WORDMATCH_TABLE => ['Search matches', 'Suchzuordnungen', 'Coincidencias de búsqueda'],
 ];
+[$tagCatalogue, $tagImages, $tagPending] = fourcmsBackupTagTables();
+$tableLabels[$tagCatalogue] = ['Tag catalogue', 'Tag-Katalog', 'Catálogo de etiquetas'];
+$tableLabels[$tagImages] = ['Image tag associations', 'Tag-Zuordnungen der Bilder', 'Etiquetas de imágenes'];
+$tableLabels[$tagPending] = ['Pending image tag associations', 'Tag-Zuordnungen ausstehender Bilder', 'Etiquetas de imágenes pendientes'];
 $language = match ($locale) {
     'de' => 1,
     'es' => 2,
@@ -196,6 +215,7 @@ show_admin_header('', ['title' => $copy['title']]);
                 <header class="card-header"><h2 class="card-title"><?= $escape($copy['create']) ?></h2></header>
                 <div class="card-body">
                     <p class="text-secondary"><?= $escape($copy['database']) ?></p>
+                    <?php if (in_array($tagCatalogue, $tables, true)): ?><p class="text-secondary"><?= $escape($copy['tag_help']) ?></p><?php endif; ?>
                     <details class="border rounded p-3">
                         <summary id="backup-scope" class="fw-semibold"><?= $escape($copy['scope']) ?></summary>
                         <fieldset class="mt-3" aria-labelledby="backup-scope">

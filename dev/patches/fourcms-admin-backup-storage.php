@@ -5,6 +5,8 @@ if (!defined('IN_CP')) {
     exit;
 }
 
+require_once __DIR__ . '/fourcms-admin-backup-tags.php';
+
 function fourcmsBackupTableName(string $name): string
 {
     if (!preg_match('/\A[a-z0-9_]{1,64}\z/i', $name)) {
@@ -117,7 +119,7 @@ function fourcmsBackupTables(): array
 {
     $managed = [CATEGORIES_TABLE, COMMENTS_TABLE, GROUP_ACCESS_TABLE, GROUP_MATCH_TABLE, GROUPS_TABLE,
         IMAGES_TABLE, IMAGES_TEMP_TABLE, LIGHTBOXES_TABLE, POSTCARDS_TABLE, SESSIONS_TABLE, SESSIONVARS_TABLE,
-        SETTINGS_TABLE, USERS_TABLE, WORDLIST_TABLE, WORDMATCH_TABLE];
+        SETTINGS_TABLE, USERS_TABLE, WORDLIST_TABLE, WORDMATCH_TABLE, ...fourcmsBackupTagTables()];
     $result = fourcmsBackupQuery("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
     $tables = [];
     foreach ($result->fetch_all(MYSQLI_NUM) as [$name]) {
@@ -148,10 +150,12 @@ function fourcmsBackupSyncPath(string $path): void
     }
 }
 
-function fourcmsBackupWriteRows(array $tables, callable $write): void
+function fourcmsBackupWriteRows(array $tables, callable $write, bool $alreadyLocked): void
 {
     $sources = array_map(static fn (string $physical): string => fourcmsBackupTableName($physical) . ' READ', $tables);
-    fourcmsBackupQuery('LOCK TABLES ' . implode(', ', $sources));
+    if (!$alreadyLocked) {
+        fourcmsBackupQuery('LOCK TABLES ' . implode(', ', $sources));
+    }
     try {
         foreach ($tables as $logical => $physical) {
             $identifier = fourcmsBackupTableName($logical);
@@ -166,16 +170,20 @@ function fourcmsBackupWriteRows(array $tables, callable $write): void
             $copied = 0;
             $rows = fourcmsBackupQuery("SELECT * FROM $source", mode: MYSQLI_USE_RESULT);
             try {
-                $fields = array_map(static fn ($field): string => fourcmsBackupTableName($field->name), $rows->fetch_fields());
+                $metadata = $rows->fetch_fields();
+                $fields = array_map(static fn ($field): string => fourcmsBackupTableName($field->name), $metadata);
                 $columns = implode(',', $fields);
                 while ($row = $rows->fetch_row()) {
-                    $values = array_map(static function (mixed $value): string {
+                    $values = array_map(static function (mixed $value, object $field): string {
                         if ($value === null) {
                             return 'NULL';
                         }
+                        if ($field->charsetnr === 63 && $field->type === MYSQLI_TYPE_STRING) {
+                            return "X'" . bin2hex($value) . "'";
+                        }
                         return "'" . strtr((string) $value, ["\\" => "\\\\", "'" => "\\'", "\0" => "\\0",
                             "\n" => "\\n", "\r" => "\\r", "\x1a" => "\\Z"]) . "'";
-                    }, $row);
+                    }, $row, $metadata);
                     $statement = "INSERT INTO $identifier ($columns) VALUES (" . implode(',', $values) . ");\n";
                     if (strlen($statement) > FOURCMS_BACKUP_LINE_LIMIT) {
                         throw new RuntimeException('A backup row exceeds the supported size.');
@@ -191,11 +199,13 @@ function fourcmsBackupWriteRows(array $tables, callable $write): void
             }
         }
     } finally {
-        fourcmsBackupQuery('UNLOCK TABLES');
+        if (!$alreadyLocked) {
+            fourcmsBackupQuery('UNLOCK TABLES');
+        }
     }
 }
 
-function fourcmsBackupWrite(string $directory, array $tables, bool $gzip, ?string $name = null): string
+function fourcmsBackupWrite(string $directory, array $tables, bool $gzip, ?string $name = null, bool $alreadyLocked = false): string
 {
     if ($gzip && !extension_loaded('zlib')) {
         throw new RuntimeException('Gzip is unavailable.');
@@ -223,7 +233,7 @@ function fourcmsBackupWrite(string $directory, array $tables, bool $gzip, ?strin
             hash_update($hash, $contents);
         };
         $write(FOURCMS_BACKUP_HEADER);
-        fourcmsBackupWriteRows($tables, $write);
+        fourcmsBackupWriteRows($tables, $write, $alreadyLocked);
         $write('# 4cms end sha256 ' . hash_final(hash_copy($hash)) . "\n");
         if (!fflush($stream) || !fclose($stream)) {
             throw new RuntimeException('Cannot finish the backup file.');

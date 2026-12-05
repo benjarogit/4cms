@@ -5,15 +5,29 @@ if (!defined('ROOT_PATH')) {
     exit;
 }
 
+require_once ROOT_PATH . 'includes/fourcms-tags.php';
+
 function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?string
 {
     global $cat_parent_cache;
 
     $clauses = [];
-    if (array_key_exists('tag', $criteria)) {
+    if (array_key_exists('tag_id', $criteria)) {
+        $tagId = fourcmsTagId($criteria['tag_id']);
+        if ($tagId === null || !fourcmsTagsAvailable()) {
+            return null;
+        }
+        $links = fourcmsTagTables()['images'];
+        $outer = $tablePrefix !== '' ? $tablePrefix : IMAGES_TABLE . '.';
+        $clauses[] = "EXISTS (SELECT 1 FROM $links tag_link WHERE tag_link.image_id = {$outer}image_id AND tag_link.tag_id = $tagId)";
+    } elseif (array_key_exists('tag', $criteria)) {
         $tag = fourcmsPublicSearchTag($criteria['tag']);
         if ($tag === null) {
             return null;
+        }
+        if (fourcmsTagsAvailable()) {
+            $tagId = fourcmsTagIdByName($tag);
+            return $tagId === null ? null : fourcmsPublicSearchFilter(['tag_id' => $tagId] + $criteria, $tablePrefix);
         }
         $column = $tablePrefix . 'image_keywords';
         $separated = "REPLACE(REPLACE($column, CHAR(13), ','), CHAR(10), ',')";
@@ -80,13 +94,48 @@ function fourcmsPublicSearchTagFromToken(mixed $token): ?string
     return fourcmsPublicSearchTag(hex2bin($token));
 }
 
-function fourcmsPublicSearchTagLinks(string $stored): string
+function fourcmsPublicSearchTagIdFromToken(mixed $token): ?int
+{
+    return is_string($token) && preg_match('/\Aid-([1-9][0-9]{0,18})\z/', $token, $match)
+        ? fourcmsTagId($match[1]) : null;
+}
+
+function fourcmsPublicSearchVisibleTagName(int $id): ?string
+{
+    if (!fourcmsTagsAvailable()) {
+        return null;
+    }
+    ['tags' => $tags, 'images' => $links] = fourcmsTagTables();
+    $categories = get_auth_cat_sql('auth_viewcat', 'NOTIN');
+    $images = get_auth_cat_sql('auth_viewimage', 'NOTIN');
+    return fourcmsTagsQuery(
+        "SELECT t.name FROM $tags t WHERE t.id = ? AND EXISTS (
+           SELECT 1 FROM $links l JOIN " . IMAGES_TABLE . " i ON i.image_id = l.image_id
+           JOIN " . CATEGORIES_TABLE . " c ON c.cat_id = i.cat_id
+           WHERE l.tag_id = t.id AND i.image_active = 1 AND i.cat_id NOT IN ($categories) AND i.cat_id NOT IN ($images)
+         )",
+        [$id],
+    )->fetch_row()[0] ?? null;
+}
+
+function fourcmsPublicSearchTagLabel(array $values): ?string
+{
+    $id = fourcmsTagId($values['tag_id'] ?? null);
+    return $id === null ? ($values['tag'] ?? null) : fourcmsPublicSearchVisibleTagName($id);
+}
+
+function fourcmsPublicSearchTagLinks(string $stored, int $imageId = 0): string
 {
     global $config, $site_sess;
 
     $items = [];
-    foreach (preg_split('/[,\r\n]/', $stored) as $value) {
-        $tag = fourcmsPublicSearchTag($value);
+    $linked = $imageId > 0 && fourcmsTagsAvailable();
+    $tags = $linked ? fourcmsImageTags($imageId) : array_map(
+        static fn(string $name): array => ['id' => null, 'name' => $name],
+        preg_split('/[,\r\n]/', $stored),
+    );
+    foreach ($tags as ['id' => $id, 'name' => $value]) {
+        $tag = $linked ? $value : fourcmsPublicSearchTag($value);
         $text = $tag ?? trim($value);
         $label = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         if ($label === '' || ($tag === null && preg_match('/(*UCP)\A[[:space:]]+\z/u', $value))) {
@@ -95,7 +144,8 @@ function fourcmsPublicSearchTagLinks(string $stored): string
         if ($tag === null) {
             $item = '<li><span>' . $label . '</span></li>';
         } else {
-            $url = $site_sess->url(ROOT_PATH . 'search.php?show_result=1&search_tag=' . bin2hex($tag), '&');
+            $token = $id === null ? bin2hex($tag) : 'id-' . $id;
+            $url = $site_sess->url(ROOT_PATH . 'search.php?show_result=1&search_tag=' . $token, '&');
             $item = '<li><a href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
                 . $label . '</a></li>';
         }
@@ -184,7 +234,7 @@ function fourcmsPublicSearchLabels(string $language): array
 
 function fourcmsPublicSearchIsNew(array $values): bool
 {
-    return !empty($values['new']) && ($values['tag'] ?? null) === null && ($values['keywords'] ?? '') === ''
+    return !empty($values['new']) && ($values['tag_id'] ?? $values['tag'] ?? null) === null && ($values['keywords'] ?? '') === ''
         && ($values['user'] ?? '') === '' && empty($values['category']) && ($values['profile_author'] ?? null) === null;
 }
 
@@ -262,7 +312,7 @@ function fourcmsPublicSearchExpiredLabel(string $language): string
 
 function fourcmsPublicSearchHasFilters(array $values): bool
 {
-    return ($values['tag'] ?? null) !== null || $values['keywords'] !== '' || $values['user'] !== '' || $values['category'] || $values['new'];
+    return ($values['tag_id'] ?? $values['tag'] ?? null) !== null || $values['keywords'] !== '' || $values['user'] !== '' || $values['category'] || $values['new'];
 }
 
 function fourcmsPublicSearchOutcome(array $values, ?array $profile): array
@@ -358,7 +408,8 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
     };
     $resetProfile = $author > 0 && $hasFilters && fourcmsPublicSearchProfileName($author) !== ''
         ? $escape($site_sess->url(ROOT_PATH . 'search.php?show_result=1&profile_author=' . $author, '&')) : '';
-    $tag = $values['tag'] ?? null;
+    $tag = fourcmsPublicSearchTagLabel($values);
+    $tagId = fourcmsTagId($values['tag_id'] ?? null);
     $keepTag = match ($config['language_dir']) {
         'deutsch' => 'Tag beibehalten · „%s“',
         'spanish' => 'Mantener etiqueta · «%s»',
@@ -374,7 +425,7 @@ function fourcmsPublicSearchForm(array $values, array $fields): array
 
     $form = [
         'search_keywords' => $escape($values['keywords']),
-        'fourcms_gallery_search_tag_token' => $tag === null ? '' : bin2hex($tag),
+        'fourcms_gallery_search_tag_token' => $tag === null ? '' : ($tagId === null ? bin2hex($tag) : 'id-' . $tagId),
         'fourcms_gallery_search_keep_tag' => $tag === null ? '' : fourcmsPublicSearchEscape(sprintf($keepTag, $tag)),
         'search_user' => $escape($values['user']),
         'fourcms_gallery_search_profile_active' => $values['profile_author'] !== null,
@@ -423,8 +474,9 @@ function fourcmsPublicSearchCriteria(array $values): string
     global $config, $lang, $search_match_fields;
 
     $items = [];
-    if (($values['tag'] ?? null) !== null) {
-        $items[] = ($config['language_dir'] === 'spanish' ? 'Etiqueta' : 'Tag') . ' “' . $values['tag'] . '”';
+    $tag = fourcmsPublicSearchTagLabel($values);
+    if ($tag !== null) {
+        $items[] = ($config['language_dir'] === 'spanish' ? 'Etiqueta' : 'Tag') . ' “' . $tag . '”';
     }
     if ($values['keywords'] !== '') {
         $items[] = '“' . $values['keywords'] . '”';

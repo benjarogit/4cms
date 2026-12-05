@@ -654,17 +654,9 @@ function fourcmsGalleryUploadSubmit(int $category, array $form, array $files, ar
 
 function fourcmsGalleryUploadIndex(int $imageId, array $columns): void
 {
-    global $search_match_fields, $search_index_types;
-    require_once ROOT_PATH . 'includes/search_utils.php';
-    $driver = new mysqli_driver();
-    $previous = $driver->report_mode;
-    try {
-        $driver->report_mode = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
-        add_searchwords($imageId, array_intersect_key($columns, $search_match_fields));
-    } catch (mysqli_sql_exception) {
+    require_once ROOT_PATH . 'includes/fourcms-image-storage.php';
+    if (!fourcmsImageEditIndex($imageId, $columns)) {
         error_log('4cms public upload could not index the saved image.');
-    } finally {
-        $driver->report_mode = $previous;
     }
 }
 

@@ -2,6 +2,7 @@
     const separators = /[,\r\n]/;
     const parse = value => value.split(separators).map(tag => tag.trim()).filter(Boolean);
     const language = document.documentElement.lang.split("-")[0];
+    const suggestionRoute = document.querySelector('meta[name="fourcms-tag-suggestions"]')?.content;
     const copy = {
         de: {
             help: "Enter oder Komma übernimmt einen Tag. Zum Ändern antippen oder mit Pfeil links und Enter wählen. Leeren Text mit Enter entfernen.",
@@ -12,6 +13,7 @@
             changed: tag => `Tag zu „${tag}“ geändert.`,
             removed: tag => `„${tag}“ entfernt.`,
             duplicate: "Diese Tags sind bereits in der Liste.",
+            suggestions: "Tag-Vorschläge",
         },
         es: {
             help: "Confirma con Intro o coma. Para editar, toca una etiqueta o elígela con la flecha izquierda e Intro. Borra el texto y pulsa Intro para quitarla.",
@@ -22,6 +24,7 @@
             changed: tag => `Se cambió la etiqueta a «${tag}».`,
             removed: tag => `Se eliminó «${tag}».`,
             duplicate: "Estas etiquetas ya están en la lista.",
+            suggestions: "Sugerencias de etiquetas",
         },
     }[language] ?? {
         help: "Add tags with Enter or a comma. To edit, tap a tag or select it with Left Arrow and Enter. Clear its text and press Enter to remove it.",
@@ -32,7 +35,124 @@
         changed: tag => `Changed tag to “${tag}”.`,
         removed: tag => `Removed “${tag}”.`,
         duplicate: "These tags are already in the list.",
+        suggestions: "Tag suggestions",
     };
+
+    function enhanceSuggestions(entry, selectedTags, choose) {
+        if (!suggestionRoute) return null;
+
+        const list = document.createElement("ul");
+        list.className = "fourcms-keywords-suggestions";
+        list.id = `${entry.id}-suggestions`;
+        list.hidden = true;
+        list.setAttribute("role", "listbox");
+        list.setAttribute("aria-label", copy.suggestions);
+        entry.setAttribute("role", "combobox");
+        entry.setAttribute("aria-autocomplete", "list");
+        entry.setAttribute("aria-controls", list.id);
+        entry.setAttribute("aria-expanded", "false");
+
+        let timer;
+        let request;
+        let active = -1;
+
+        function close() {
+            clearTimeout(timer);
+            request?.abort();
+            request = null;
+            active = -1;
+            list.hidden = true;
+            list.replaceChildren();
+            entry.setAttribute("aria-expanded", "false");
+            entry.removeAttribute("aria-activedescendant");
+        }
+
+        function selection(option) {
+            choose(option.textContent);
+            entry.focus();
+        }
+
+        function render(matches) {
+            for (const [index, tag] of matches.entries()) {
+                const option = document.createElement("li");
+                option.id = `${list.id}-${index}`;
+                option.setAttribute("role", "option");
+                option.setAttribute("aria-selected", "false");
+                option.textContent = tag;
+                option.addEventListener("pointerdown", event => {
+                    if (event.button === 0) event.preventDefault();
+                });
+                option.addEventListener("click", () => selection(option));
+                list.append(option);
+            }
+            if (matches.length) {
+                list.hidden = false;
+                entry.setAttribute("aria-expanded", "true");
+            }
+        }
+
+        async function load(prefix) {
+            const controller = new AbortController();
+            request = controller;
+            const folded = prefix.toLowerCase();
+            const existing = new Set(selectedTags());
+            const url = new URL(suggestionRoute, document.baseURI);
+            url.searchParams.set("action", "tagsuggestions");
+            url.searchParams.set("q", prefix);
+            // Bound the request URL even for existing entries with many long tags.
+            for (const tag of existing) {
+                const encoded = new URLSearchParams({ "exclude[]": tag });
+                if (!tag.toLowerCase().startsWith(folded) || url.href.length + encoded.toString().length > 1600) continue;
+                url.searchParams.append("exclude[]", tag);
+            }
+            try {
+                const response = await fetch(url, { signal: controller.signal, credentials: "same-origin" });
+                if (!response.ok) return;
+                const matches = await response.json();
+                if (request !== controller || entry !== document.activeElement || prefix !== entry.value.trim()) return;
+                if (Array.isArray(matches)) {
+                    render(matches.filter(tag => typeof tag === "string" && tag !== ""
+                        && !existing.has(tag)).slice(0, 5));
+                }
+            } catch {
+                // Suggestions can fail without blocking typed tags or form submission.
+            }
+        }
+
+        function update() {
+            close();
+            const prefix = entry.value.trim();
+            if ([...prefix].length >= 2 && entry === document.activeElement) {
+                timer = setTimeout(() => load(prefix), 180);
+            }
+        }
+
+        function keydown(event) {
+            if (event.key === "Escape") {
+                const open = !list.hidden;
+                close();
+                return open;
+            }
+            if (!list.hidden && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+                const options = list.children;
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                options[active]?.setAttribute("aria-selected", "false");
+                active = active === -1 && step < 0 ? options.length - 1 : (active + step + options.length) % options.length;
+                options[active].setAttribute("aria-selected", "true");
+                entry.setAttribute("aria-activedescendant", options[active].id);
+                options[active].scrollIntoView({ block: "nearest" });
+                return true;
+            }
+            if (event.key === "Enter" && active >= 0) {
+                selection(list.children[active]);
+                return true;
+            }
+            return false;
+        }
+
+        entry.addEventListener("blur", close);
+        return { list, close, update, keydown };
+    }
 
     function enhance(source) {
         if (!source.form || source.disabled || source.readOnly || source.required || source.maxLength >= 0) return;
@@ -65,6 +185,7 @@
         let editing = null;
         let composing = false;
         let buttons = [];
+        const suggestions = enhanceSuggestions(entry, () => tags, tag => commit(tag));
 
         function proposal(submitted) {
             if (editing !== null && submitted.length === 1 && submitted[0] === tags[editing]) {
@@ -85,6 +206,7 @@
         }
 
         function commit(value, remaining = "", removeEmpty = false) {
+            suggestions?.close();
             const previous = editing === null ? null : tags[editing];
             const submitted = parse(value);
             if (previous !== null && !submitted.length && !removeEmpty) {
@@ -108,6 +230,7 @@
 
         function edit(position) {
             if (composing) return;
+            suggestions?.close();
             const originalLength = tags.length;
             const previousPosition = editing;
             if (entry.value.trim()) commit(entry.value);
@@ -165,11 +288,18 @@
             } else {
                 synchronize();
             }
+            suggestions?.update();
         }
 
-        entry.addEventListener("compositionstart", () => { composing = true; });
+        entry.addEventListener("compositionstart", () => {
+            composing = true;
+            suggestions?.close();
+        });
         entry.addEventListener("input", event => {
-            if (event.isComposing) composing = true;
+            if (event.isComposing) {
+                composing = true;
+                suggestions?.close();
+            }
             if (!composing) handleInput();
         });
         entry.addEventListener("compositionend", () => {
@@ -178,12 +308,17 @@
         });
         entry.addEventListener("keydown", event => {
             if (composing || event.isComposing || event.keyCode === 229) return;
+            if (suggestions?.keydown(event)) {
+                event.preventDefault();
+                return;
+            }
             if (event.key === "Enter") {
                 event.preventDefault();
                 commit(entry.value, "", true);
             }
             if (event.key === "Escape" && editing !== null) {
                 event.preventDefault();
+                suggestions?.close();
                 entry.value = "";
                 editing = null;
                 render();
@@ -206,6 +341,7 @@
         source.form.addEventListener("reset", event => {
             setTimeout(() => {
                 if (event.defaultPrevented) return;
+                suggestions?.close();
                 composing = false;
                 editing = null;
                 entry.value = "";
@@ -223,6 +359,7 @@
         });
         field.append(entry);
         composer.append(field, status);
+        if (suggestions) composer.append(suggestions.list);
         source.after(composer);
         render();
         synchronize();

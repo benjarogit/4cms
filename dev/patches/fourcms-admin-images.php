@@ -234,6 +234,7 @@ function fourcmsImagesCategories(?int $branchRoot = null): array
 function fourcmsImagesList(array $input): never
 {
     global $lang, $user_table_fields, $site_sess;
+    require_once ROOT_PATH . 'includes/fourcms-tags.php';
     $order = [
         'i.image_date' => $lang['field_date'], 'i.image_name' => $lang['field_image_name'],
         'i.image_media_file' => $lang['field_image_file'], 'i.image_thumb_file' => $lang['field_thumb_file'],
@@ -272,14 +273,44 @@ function fourcmsImagesList(array $input): never
     $limit = preg_match('/\A[1-9][0-9]{0,8}\z/', $filters['limitnumber']) ? min((int) $filters['limitnumber'], 100) : 50;
     $filters['limitnumber'] = (string) $limit;
     $filters['include_children'] = ($input['include_children'] ?? '') === '1' ? '1' : '';
+    $exactTag = $input['exact_tag_id'] ?? '';
+    $filters['exact_tag_id'] = '';
+    $tagName = null;
+    if ($exactTag !== '') {
+        $tagId = fourcmsTagId($exactTag);
+        $tagName = $tagId !== null && fourcmsTagsAvailable() ? fourcmsTagNameById($tagId) : null;
+        if ($tagName === null) {
+            $errors['exact_tag_id'] = $lang['lostfield_error'];
+        } else {
+            $filters['exact_tag_id'] = (string) $tagId;
+            $links = fourcmsTagTables()['images'];
+            $where[] = "EXISTS (SELECT 1 FROM $links tag_link WHERE tag_link.image_id = i.image_id AND tag_link.tag_id = ?)";
+            $parameters[] = $tagId;
+        }
+    }
+    $overview = [];
+    foreach (['tag_query', 'tag_sort', 'tag_direction', 'tag_page'] as $name) {
+        $value = $input[$name] ?? null;
+        if (is_string($value) && preg_match('/\A[^\x00]{0,255}\z/su', $value)) {
+            $overview[$name] = $value;
+        }
+    }
+    $filters += $overview;
+    $labels['tag_name'] = $tagName;
     $filters['tag_status'] = $input['tag_status'] ?? '';
     if (!in_array($filters['tag_status'], ['', 'with', 'without'], true)) {
         $errors['tag_status'] = $lang['lostfield_error'];
         $filters['tag_status'] = '';
     }
     if ($filters['tag_status'] !== '') {
-        $operator = $filters['tag_status'] === 'with' ? 'REGEXP' : 'NOT REGEXP';
-        $where[] = "i.image_keywords $operator '[^,[:space:]]'";
+        if (fourcmsTagsAvailable()) {
+            $links = fourcmsTagTables()['images'];
+            $operator = $filters['tag_status'] === 'with' ? 'EXISTS' : 'NOT EXISTS';
+            $where[] = "$operator (SELECT 1 FROM $links tag_link WHERE tag_link.image_id = i.image_id)";
+        } else {
+            $operator = $filters['tag_status'] === 'with' ? 'REGEXP' : 'NOT REGEXP';
+            $where[] = "i.image_keywords $operator '[^,[:space:]]'";
+        }
     }
     $categories = [0 => $lang['all_categories']];
     try {
@@ -353,9 +384,14 @@ function fourcmsImagesList(array $input): never
             $owner = 'u.`' . str_replace('`', '``', $ownerField) . '`';
             $from .= ' LEFT JOIN ' . USERS_TABLE . ' u ON u.`' . str_replace('`', '``', $userKey) . '` = i.user_id';
         }
+        $tagCount = '';
+        if (fourcmsTagsAvailable()) {
+            $links = fourcmsTagTables()['images'];
+            $tagCount = "(SELECT COUNT(*) FROM $links tag_link WHERE tag_link.image_id = i.image_id) AS tag_count,";
+        }
         $rows = fourcmsImagesQuery('SELECT i.image_id,i.cat_id,i.user_id,i.image_name,i.image_date,i.image_active,'
             . 'i.image_rating,i.image_votes,i.image_media_file,i.image_thumb_file,i.image_keywords,'
-            . $owner . ' AS owner_name' . $from . $condition
+            . $tagCount . $owner . ' AS owner_name' . $from . $condition
             . ' ORDER BY ' . $filters['orderby'] . ' ' . $filters['direction'] . ',i.image_id DESC LIMIT ? OFFSET ?',
             [...$parameters, $limit, ($page - 1) * $limit])->fetch_all(MYSQLI_ASSOC);
     } catch (RuntimeException) {
@@ -372,9 +408,12 @@ function fourcmsImagesList(array $input): never
             default => 'missing',
         };
         $row['preview'] = fourcmsImagesPreview($category, $row['image_thumb_file']);
-        $tags = preg_split('/[,\r\n]/', $row['image_keywords']);
-        $tags = array_map(static fn (string $tag): string => preg_replace('/(*UCP)\A[[:space:]]+|[[:space:]]+\z/u', '', $tag) ?? trim($tag), $tags);
-        $row['tag_count'] = count(array_unique(array_filter($tags, 'strlen')));
+        if (isset($row['tag_count'])) {
+            $row['tag_count'] = (int) $row['tag_count'];
+        } else {
+            $tags = array_map('fourcmsTagTrim', preg_split('/[,\r\n]/', $row['image_keywords']));
+            $row['tag_count'] = count(array_unique(array_filter($tags, 'strlen')));
+        }
     }
     unset($row);
     $route = fourcmsImagesRoute($filters, $page);

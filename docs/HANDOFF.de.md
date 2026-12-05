@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Zentrale Medien-Tags
+
+Die bestehende Entwicklungsinstanz verwendet das zentrale Tag-Schema. Die ID dient dem exakten Filter und bleibt beim Umbenennen erhalten. Trigger erhalten die Kompatibilität mit den bisherigen Schreibpfaden für Medien. Die Umbenennung aktualisiert den zentralen Namen, die Medienfelder und den betroffenen Suchindex in einer Transaktion. Die Neuinstallation richtet das Schema ein. Die ursprüngliche und die migrierte Datenbanksicherung sowie der Sicherungspunkt der geänderten Dateien liegen im privaten Aktivierungsverzeichnis. Vor Abschluss die drei Bedienabläufe gemeinsam mit dem Eigentümer abnehmen. [Prüfung](PROJECT-STATUS.de.md) · [Aktualisierung](UPDATING.de.md#zentrale-medien-tags)
+
 Oberalben auf Medienkarten
 
 Die gemeinsame Bildausgabe bestimmt den Oberalbenpfad für jede Karte neu. Die separate Ranglistenausgabe verwendet dieselbe Hilfsfunktion. Sie nutzt den auf Leserechte geprüften Galeriepfad und lässt die zweite Zeile weg, wenn der Pfad verborgen ist. Vorschaubilder und Ranglisten verlinken das Album der jeweiligen Karte. Ein eigener Anzeigewert sorgt dafür, dass auch ein Oberalbum mit dem Namen `0` erscheint. Kompakte Ansichten kürzen die zweite Zeile optisch, und der Link enthält den vollständigen Text. Nachweise unter `.local/evidence/card-album-context-*`.

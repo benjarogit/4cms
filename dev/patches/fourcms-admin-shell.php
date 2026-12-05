@@ -51,8 +51,12 @@ function fourcmsAdminMediaPending(): void
 
 function fourcmsAdminKeywordAssets(): string
 {
+    global $site_sess;
+
     $base = fourcmsAdminEscape(ROOT_PATH . 'templates/fourcms-keywords');
-    return '<link rel="stylesheet" href="' . $base . '.css?v=66cb7c4c0fb9"><script defer src="' . $base . '.js?v=06ac8e8896bd"></script>';
+    $suggestionRoute = fourcmsAdminEscape($site_sess->url(ROOT_PATH . 'admin/images.php', '&'));
+    return '<meta name="fourcms-tag-suggestions" content="' . $suggestionRoute . '">'
+        . '<link rel="stylesheet" href="' . $base . '.css?v=85eab8997d7f"><script defer src="' . $base . '.js?v=c87a64413709"></script>';
 }
 
 function fourcmsAdminLabels(): array
@@ -104,6 +108,7 @@ function fourcmsAdminGroups(): array
             [$lang['nav_categories_add'], 'categories.php?action=addcat'],
             [$lang['nav_images_edit'], 'images.php?action=modifyimages'],
             [$lang['nav_images_add'], 'images.php?action=addimages'],
+            [$lang['field_keywords'], 'images.php?action=tags'],
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],

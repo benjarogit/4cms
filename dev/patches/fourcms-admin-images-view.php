@@ -30,6 +30,7 @@ function fourcmsImagesViewCopy(): array
             'unrated' => 'Noch keine Bewertungen', 'rating_outside' => 'Außerhalb der Skala',
             'tag_filter' => ['' => 'Alle Bilder', 'with' => 'Mit Tags', 'without' => 'Ohne Tags'],
             'tag_count' => ['Keine Tags', '1 Tag', '%d Tags'],
+            'exact_tag' => 'Genauer Tag', 'back_tags' => 'Zurück zu Tags',
         ],
         'spanish' => [
             'children' => 'Incluir subcategorías',
@@ -52,6 +53,7 @@ function fourcmsImagesViewCopy(): array
             'unrated' => 'Sin valoraciones', 'rating_outside' => 'Fuera de la escala',
             'tag_filter' => ['' => 'Todas las imágenes', 'with' => 'Con etiquetas', 'without' => 'Sin etiquetas'],
             'tag_count' => ['Sin etiquetas', '1 etiqueta', '%d etiquetas'],
+            'exact_tag' => 'Etiqueta exacta', 'back_tags' => 'Volver a las etiquetas',
         ],
         default => [
             'children' => 'Include subcategories',
@@ -74,6 +76,7 @@ function fourcmsImagesViewCopy(): array
             'unrated' => 'Not yet rated', 'rating_outside' => 'Outside the rating scale',
             'tag_filter' => ['' => 'All images', 'with' => 'With tags', 'without' => 'Without tags'],
             'tag_count' => ['No tags', '1 tag', '%d tags'],
+            'exact_tag' => 'Exact tag', 'back_tags' => 'Back to tags',
         ],
     };
 }
@@ -119,7 +122,7 @@ function fourcmsImagesFilterField(
 
 function fourcmsImagesActiveFilters(array $filters, array $fields, array $categories, array $copy): void
 {
-    $skip = ['orderby' => true, 'direction' => true, 'limitnumber' => true];
+    $skip = array_fill_keys(['orderby', 'direction', 'limitnumber', 'tag_query', 'tag_sort', 'tag_direction', 'tag_page'], true);
     if ($filters['cat_id'] === '0') {
         $skip += ['cat_id' => true, 'include_children' => true];
     }
@@ -134,6 +137,7 @@ function fourcmsImagesActiveFilters(array $filters, array $fields, array $catego
             'cat_id' => $fields['cat_id'] . ' · ' . $categories[$value],
             'include_children' => $copy['children'],
             'tag_status' => $copy['tag_filter'][$value],
+            'exact_tag_id' => $copy['exact_tag'] . ' · ' . $copy['exact_tag_name'],
             default => $fields[$name] . ' · ' . $value,
         };
         $remaining = $filters;
@@ -270,6 +274,9 @@ function fourcmsImagesRender(
     global $lang, $site_sess, $l;
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImagesViewCopy();
+    $copy['exact_tag_name'] = $labels['tag_name'] ?? '';
+    $tagOverview = array_intersect_key($filters, array_fill_keys(['tag_query', 'tag_sort', 'tag_direction', 'tag_page'], true));
+    $tagRoute = 'images.php?' . http_build_query(['action' => 'tags'] + $tagOverview, '', '&', PHP_QUERY_RFC3986);
     $resultsFragment = '#image-search-results';
     $list = fourcmsImagesHref('images.php?action=modifyimages') . $resultsFragment;
     $limit = max(1, (int) ($filters['limitnumber'] !== '' ? $filters['limitnumber'] : '50'));
@@ -295,6 +302,9 @@ function fourcmsImagesRender(
     ?>
     <div class="fourcms-images">
         <div class="fourcms-images-heading">
+            <?php if ($filters['exact_tag_id'] !== ''): ?>
+                <a class="btn" href="<?= fourcmsImagesHref($tagRoute) ?>"><?= $escape($copy['back_tags']) ?></a>
+            <?php endif; ?>
             <a class="btn btn-primary" href="<?= fourcmsImagesHref('images.php?action=addimages') ?>"><?= $escape($lang['nav_images_add']) ?></a>
         </div>
         <?php if ($errors !== []): ?>
@@ -307,6 +317,12 @@ function fourcmsImagesRender(
         <?php endif; ?>
         <form class="card card-body fourcms-images-search" method="get" action="<?= fourcmsImagesHref('images.php') . $resultsFragment ?>">
             <input type="hidden" name="action" value="findimages">
+            <?php if ($filters['exact_tag_id'] !== ''): ?>
+                <input type="hidden" name="exact_tag_id" value="<?= $escape($filters['exact_tag_id']) ?>">
+                <?php foreach ($tagOverview as $name => $value): ?>
+                    <input type="hidden" name="<?= $escape($name) ?>" value="<?= $escape($value) ?>">
+                <?php endforeach; ?>
+            <?php endif; ?>
             <?php if ($site_sess->mode === 'get'): ?>
                 <input type="hidden" name="<?= $escape(SESSION_NAME) ?>" value="<?= $escape($site_sess->session_id) ?>">
             <?php endif; ?>
