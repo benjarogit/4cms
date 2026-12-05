@@ -535,6 +535,12 @@ Revision `7822b70` wurde live unter PHP 8.5.13 geprüft. Enter merkte „Signal 
 
 Eine unabhängige Quellcodeprüfung erfasste Größenlimits, Berechtigungen, externe Pfade und die eingespielten Änderungen. Unter `.local/evidence/merkliste-*` liegen ZIP-Prüfsumme und Dateinamen aus der Demo, Browserprüfungen und Paketprüfung. Die lokale Dateiverfügbarkeit kann sich zwischen Seitenaufruf und Download ändern. Externe Dateien werden beim Download geprüft.
 
+### Einzel-ZIP-Downloads entfernt
+
+Revision `2ab1d27` wurde live unter PHP 8.5.13 geprüft. Das direkt geladene JPEG entsprach dem gespeicherten Original. Der alte Link zeigte einen Hinweis und einen Rückweg zum Bild. Bei 320 Pixeln sah ein Gast ohne Downloadrecht keine Download-Aktion. Original- und alter ZIP-Link lieferten für diesen Gast HTTP 403. Das ZIP der Merkliste enthielt weiterhin die erwartete Datei. Paketintegration und Updateprobe bestanden. Nachweise liegen unter `.local/evidence/single-zip-remove-*`.
+
+Separate HTTP-Tests bestanden unter PHP 8.4.28, PHP 8.5.13 und PHP 8.6.0. Geprüft wurden alte GET- und HEAD-Aufrufe ohne Änderung des Downloadzählers, ZIP-Originaldateien, fehlende Dateien, unveröffentlichte Medien und das ZIP der Merkliste. Die Galerienavigation in Chromium bestand ebenfalls.
+
 ## Nachweise und Grenzen
 
 - Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.

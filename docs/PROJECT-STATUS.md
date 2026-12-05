@@ -535,6 +535,12 @@ Revision `7822b70` was verified in the PHP 8.5.13 demo. Enter saved “Signal in
 
 An independent source review checked the entry limits, authorization, remote paths and deployment changes. Evidence under `.local/evidence/merkliste-*` includes the live ZIP checksum and filenames, browser checks and package verification. Local availability can change between rendering and downloading. External files are evaluated at download time.
 
+### Removal of single-file ZIP downloads
+
+Revision `2ab1d27` was verified in the PHP 8.5.13 demo. The direct JPEG matched the stored original. The retired link showed a notice and a return to the image. A guest without download rights saw no download control at 320 pixels. Both the original and retired URLs returned HTTP 403 for that guest. The saved-list ZIP still delivered the expected file. The packaged integration and upgrade rehearsal passed. Evidence is under `.local/evidence/single-zip-remove-*`.
+
+Separate HTTP fixtures passed on PHP 8.4.28, PHP 8.5.13 and PHP 8.6.0. They checked the retired GET and HEAD without a download counter change, original ZIP files, missing files, unpublished media and the saved-list ZIP. Chromium gallery navigation also passed.
+
 ## Evidence and limits
 
 - Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The complete accessibility and legacy-workflow matrix is open.

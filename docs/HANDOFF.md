@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Remove single-file ZIP downloads
+
+Deploy the media renderer, gallery templates and download route together. The original-file action and the saved-list archive remain available. Retired links on visible downloadable media return HTTP 410 with a link back to the detail. [Verification](PROJECT-STATUS.md#removal-of-single-file-zip-downloads)
+
 Saved gallery images and ZIP count
 
 Live verification is linked from [project status](PROJECT-STATUS.md#saved-images-and-zip-count). The collection page and ZIP endpoint share file selection and permissions. Deploy the changed routes and gallery assets together. Existing saved IDs stay in place. Named lists remain a separate idea under I-35.
