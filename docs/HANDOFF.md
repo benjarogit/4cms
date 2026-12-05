@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Lightbox card return
+
+The legacy route continues to render the existing table. The modern collection shares the album card renderer and attaches the fragment target only to a currently visible card on the requested page. The current account, active records and current viewing grants define the result. A missing card gets a neutral message, including on the empty collection screen. Guests see the normal login state. Detail and contributor links use the same return path. The existing Lightbox operation receipts keep their own focus and scope. Evidence under `.local/evidence/lightbox-card-return-*`.
+
 Album card return
 
 The gallery validates the original album’s current viewing grants and page size before retaining a card context. At the destination, the current page searches only its rendered rows. Return requests bypass the album page cache and regular modern requests use a new cache key. The native fragment focuses the matching list item or a short notice. The detail breadcrumb represents the item's current album when its hierarchy is visible. Contributor removal and save receipts resolve the same validated origin. Evidence under `.local/evidence/album-card-return-*`.

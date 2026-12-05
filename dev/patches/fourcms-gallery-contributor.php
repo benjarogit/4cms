@@ -100,8 +100,7 @@ function fourcmsContributorImageReturn(array $image, array $input): string
         return fourcmsGalleryRankingReturnPath($ranking, $origin['rankingOriginImage']);
     }
     if ($origin['lightboxPage'] > 0) {
-        return 'lightbox.php?from_lightbox_size=' . $origin['lightboxOriginSize']
-            . ($origin['lightboxPage'] > 1 ? '&' . URL_PAGE . '=' . $origin['lightboxPage'] : '');
+        return fourcmsLightboxPagePath($origin['lightboxPage'], $origin['lightboxOriginSize'], $origin['lightboxOriginImage']);
     }
     if ($origin['searchPage'] > 0) {
         return 'search.php?show_result=1'

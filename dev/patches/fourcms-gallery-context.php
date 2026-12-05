@@ -289,6 +289,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     $lightboxQuery = '';
     $lightboxPage = 0;
     $lightboxOriginSize = null;
+    $lightboxOriginImage = null;
     if ($mode === 'search' && (isset($input['from_search_ref']) || isset($input['from_search_page']) || isset($input['from_search_size']))) {
         require_once ROOT_PATH . 'includes/fourcms-public-search.php';
         $reference = $input['from_search_ref'] ?? null;
@@ -317,7 +318,8 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
             if ($originPage !== false && $originSize !== null) {
                 $lightboxPage = $originPage;
                 $lightboxOriginSize = $originSize;
-                $lightboxQuery = fourcmsLightboxDetailQuery($originPage, $originSize);
+                $lightboxOriginImage = fourcmsGalleryMediaId($input['from_lightbox_image'] ?? null);
+                $lightboxQuery = fourcmsLightboxDetailQuery($originPage, $originSize, $lightboxOriginImage);
             } else {
                 $mode = '';
             }
@@ -357,7 +359,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     $query = ($page > 1 ? '&' . URL_PAGE . '=' . $page : '') . $albumQuery . $modeQuery . $rankingQuery . $homeQuery;
 
     return compact('mode', 'ranking', 'rankingQuery', 'rankingOriginImage', 'homeShelf', 'homeQuery', 'spotlightOrigin', 'albumOriginSize', 'albumOrigin', 'albumQuery', 'searchQuery',
-        'searchPage', 'searchOriginSize', 'searchOriginImage', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
+        'searchPage', 'searchOriginSize', 'searchOriginImage', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'lightboxOriginImage', 'query');
 }
 
 function fourcmsGalleryReturnOrigin(array $input): array
@@ -426,6 +428,7 @@ if (($main_template ?? '') === 'details') {
         'lightboxQuery' => $fourcmsLightboxQuery,
         'lightboxPage' => $fourcmsLightboxPage,
         'lightboxOriginSize' => $fourcmsLightboxOriginSize,
+        'lightboxOriginImage' => $fourcmsLightboxOriginImage,
         'query' => $fourcmsDetailOriginQuery,
     ] = fourcmsGalleryDetailOrigin($_GET, $mode, (int)$page);
     $detailQuery = '?' . URL_IMAGE_ID . '=' . (int)$image_id . $fourcmsDetailOriginQuery;
@@ -797,17 +800,23 @@ unset($galleryKey, $galleryLabel);
 
 function fourcmsGalleryAlbumCards(mysqli_result $result, int $category, string $detailPage, ?int $returnImage): string
 {
+    return fourcmsGalleryCollectionCards($result, '', $detailPage . '&amp;from_album_category=' . $category, $returnImage);
+}
+
+function fourcmsGalleryCollectionCards(mysqli_result $result, string $mode, string $detailArgs, ?int $returnImage): string
+{
     global $site_db, $site_template;
 
+    $collection = $mode === 'lightbox' ? 'lightbox' : 'album';
     $cards = '<ul class="fourcms-gallery-grid" role="list">';
     while ($image = $site_db->fetch_array($result)) {
         $id = (int) $image['image_id'];
-        show_image($image, '', 1, 0, $detailPage . '&amp;from_album_category=' . $category . '&amp;from_album_image=' . $id);
+        show_image($image, $mode, 1, 0, $detailArgs . '&amp;from_' . $collection . '_image=' . $id);
         $attributes = '';
         if ($id === $returnImage) {
             $name = strtr(format_text($image['image_name'], 2), ['{' => '&#123;', '}' => '&#125;']);
-            $attributes = ' id="fourcms-album-return" tabindex="-1" aria-label="' . $name . '"';
-            $site_template->register_vars('fourcms_gallery_album_return_missing', '');
+            $attributes = ' id="fourcms-' . $collection . '-return" tabindex="-1" aria-label="' . $name . '"';
+            $site_template->register_vars('fourcms_gallery_' . $collection . '_return_missing', '');
         }
         $cards .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';
     }

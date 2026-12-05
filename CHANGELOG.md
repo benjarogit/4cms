@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Return to the original Lightbox card
+
+Details opened from the Lightbox remember the original saved card and page size through neighbouring media and detail actions. The return focuses that card when it still appears on the current page. When the collection has changed, it focuses an explanation and keeps the remaining items available. Removing a saved item from its detail or deleting one’s own media keeps this return. Update the detail and Lightbox routes, gallery context, contributor and Lightbox helpers, Lightbox template, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the original album card
 
 The album return preserves the starting album, page, page size and card through detail navigation. If an item moves to another album, the return still leads to the original album when it remains visible. The current page focuses the item or explains why it is absent. Contributor receipts use the same return after a deletion. Update the album route, gallery context, contributor helper, album template, ranking renderer, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)

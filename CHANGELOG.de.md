@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zur ursprünglichen Karte im Leuchtkasten zurückkehren
+
+Eine aus dem Leuchtkasten geöffnete Detailansicht merkt sich die Ausgangskarte und die Bildanzahl pro Seite, auch beim Blättern oder bei Detailaktionen. Steht die Ausgangskarte weiterhin auf der aktuellen Seite, erhält sie beim Rücksprung den Fokus. Hat sich die Sammlung geändert, erhält ein Hinweis den Fokus. Die übrigen Einträge bleiben erreichbar. Das gilt auch beim Entfernen eines gespeicherten Eintrags aus seiner Detailansicht oder beim Löschen eines eigenen Bildes. Detail- und Leuchtkastenroute, Galeriekontext, Hilfsdateien für Beiträge und Leuchtkasten, Leuchtkastenvorlage, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Zur ursprünglichen Karte im Album zurückkehren
 
 Der Rückweg bewahrt Album, Seite, Bildanzahl pro Seite und Ausgangskarte beim Blättern. Wird ein Bild in ein anderes Album verschoben, bleibt der Rückweg zum ursprünglichen Album verfügbar, solange es sichtbar ist. Auf der aktuellen Seite erhält die Karte oder ein Hinweis auf ihr Fehlen den Fokus. Beitragsbestätigungen nutzen denselben Rückweg nach einer Löschung. Albumroute, Galeriekontext, Beitragshilfe, Albumvorlage, Ranglisten-Renderer, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

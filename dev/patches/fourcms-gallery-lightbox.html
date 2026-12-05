@@ -39,6 +39,9 @@
     <div class="fourcms-gallery-message fourcms-lightbox-feedback" id="fourcms-lightbox-feedback"
          tabindex="-1" role="{fourcms_lightbox_collection_role}">{fourcms_lightbox_collection_message}</div>
     {endif fourcms_lightbox_collection_message}
+    {if fourcms_gallery_lightbox_return_missing}
+    <p class="fourcms-gallery-message" id="fourcms-lightbox-return" tabindex="-1">{fourcms_gallery_lightbox_return_missing}</p>
+    {endif fourcms_gallery_lightbox_return_missing}
     {if thumbnails}
     {if msg}<div class="fourcms-gallery-message" role="status">{msg}</div>{endif msg}
     <div class="fourcms-lightbox-images">{thumbnails}</div>

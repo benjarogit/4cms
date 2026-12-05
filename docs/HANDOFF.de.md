@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Zur Karte im Leuchtkasten zurückkehren
+
+Die klassische Route verwendet ihre bisherige Tabelle. Der moderne Leuchtkasten verwendet dieselbe Kartenausgabe wie Alben und setzt das Sprungziel nur an eine aktuell sichtbare Karte auf der gewählten Seite. Das angemeldete Konto, aktive Einträge und aktuelle Leserechte bestimmen das Ergebnis. Fehlt die Karte, erscheint ein neutraler Hinweis, auch in der leeren Sammlung. Gäste sehen die reguläre Anmeldung. Detail- und Beitragslinks verwenden denselben Rückweg. Die Änderungsbestätigungen des Leuchtkastens behalten ihren eigenen Fokus und Geltungsbereich. Nachweise unter `.local/evidence/lightbox-card-return-*`.
+
 Zur Albumkarte zurückkehren
 
 Die Galerie prüft die aktuellen Leserechte für das Ausgangsalbum und die Seitengröße, bevor sie den Kartenkontext übernimmt. Auf der Zielseite zählen ausschließlich die aktuell gerenderten Einträge. Rücksprünge umgehen den Album-Seitencache. Normale Aufrufe der modernen Seite verwenden einen neuen Cache-Schlüssel. Der native Sprung fokussiert die Karte oder einen kurzen Hinweis. Der Navigationspfad der Detailseite zeigt das aktuelle Album des Bildes, wenn seine Hierarchie sichtbar ist. Beitragsbestätigungen nach Änderungen oder Löschungen verwenden denselben geprüften Ursprung. Nachweise unter `.local/evidence/album-card-return-*`.

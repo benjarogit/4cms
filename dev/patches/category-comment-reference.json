@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "148d3097b454e4174f0f67004028f46fb0453f52fff826aba458a0750564f0a2",
+  "after": "3b85a60d6f1d596f842a5ef8b79fb9188ec5d6938153b61aeead1011674b6666",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -16,7 +16,7 @@
       {
         "offset": 26867,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 26691,
@@ -238,7 +238,7 @@
       {
         "offset": 26990,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 26814,
@@ -470,7 +470,7 @@
       {
         "offset": 27580,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 27404,
@@ -692,7 +692,7 @@
       {
         "offset": 28305,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 28129,
@@ -874,7 +874,7 @@
       {
         "offset": 28510,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 28334,
@@ -1061,7 +1061,7 @@
       {
         "offset": 29366,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 29190,
@@ -1258,7 +1258,7 @@
       {
         "offset": 29608,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 29432,
@@ -1455,7 +1455,7 @@
       {
         "offset": 30122,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 29946,
@@ -1647,7 +1647,7 @@
       {
         "offset": 30240,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 30064,
@@ -1839,7 +1839,7 @@
       {
         "offset": 30269,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 30093,
@@ -2031,7 +2031,7 @@
       {
         "offset": 30509,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 30333,
@@ -2248,7 +2248,7 @@
       {
         "offset": 30646,
         "length": 38,
-        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . \"lightbox.php?from_lightbox_size=\" . ($fourcmsLightboxOriginSize ?? (int)$perpage);\n  if ($fourcmsLightboxPage > 1) {\n    $return_path .= \"&\" . URL_PAGE . \"=\" . $fourcmsLightboxPage;\n  }\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
+        "text": "if ($fourcms_detail && $mode === \"lightbox\" && ($fourcmsLightboxPage > 0 || ($in_mode && $act_key !== false))) {\n  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);\n  $return_url = htmlspecialchars($site_sess->url($return_path, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');\n  $site_template->register_vars([\n    'fourcms_gallery_list_return' => $return_url,\n    'fourcms_gallery_list_return_class' => 'fourcms-detail-lightbox-return',\n    'fourcms_gallery_list_return_label' => fourcmsLightboxReturnLabel($config['language_dir']),\n  ]);\n  $trailParents[] = [$lang['lightbox'], $return_url];\n}\nelseif (!$fourcms_detail && $mode == \"lightbox\" && $in_mode) {"
       },
       {
         "offset": 30470,
@@ -2448,6 +2448,11 @@
         "text": "  $trailParents[] = [$lang['lightbox'], $return_url];"
       },
       {
+        "offset": 30844,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 30555,
         "length": 174,
         "text": "$trailParents = [];\n$clickstream = $fourcms_detail ? '' : \"<span class=\\\"clickstream\\\"><a href=\\\"\".$site_sess->url(ROOT_PATH.\"index.php\").\"\\\" class=\\\"clickstream\\\">\".$lang['home'].\"</a>\".$config['category_separator'];"
@@ -2630,6 +2635,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 30976,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 30179,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
@@ -2805,6 +2815,11 @@
         "offset": 32134,
         "length": 110,
         "text": "  $new_gallery"
+      },
+      {
+        "offset": 30999,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
         "offset": 30202,
@@ -2984,6 +2999,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 31281,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 30484,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
@@ -3146,6 +3166,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 33212,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 32415,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
@@ -3231,6 +3256,11 @@
         "offset": 34395,
         "length": 110,
         "text": "  $new_gallery"
+      },
+      {
+        "offset": 33260,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       },
       {
         "offset": 32463,
@@ -3320,6 +3350,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 33416,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 26544,
         "length": 0,
         "text": ".($fourcms_detail ? str_replace('&', '&amp;', $fourcmsDetailOriginQuery) : '')"
@@ -3397,6 +3432,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 33572,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 18004,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
@@ -3464,6 +3504,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 34322,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 18754,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
@@ -3516,6 +3561,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 34505,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 18937,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
@@ -3563,6 +3613,11 @@
         "text": "  $new_gallery"
       },
       {
+        "offset": 34764,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 19196,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
@@ -3605,6 +3660,11 @@
         "text": "    $return_path .= fourcmsPublicSearchCardTarget($fourcmsSearchOriginImage);\n"
       },
       {
+        "offset": 34870,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 19302,
         "length": 54,
         "text": "($fourcmsAlbumQuery ?? \"\").($fourcmsHomeQuery ?? \"\")\n          .($savedCommentId"
@@ -3632,6 +3692,11 @@
         "text": "    $return_path .= fourcmsPublicSearchCardTarget($fourcmsSearchOriginImage);\n"
       },
       {
+        "offset": 35446,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 14160,
         "length": 242,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
@@ -3639,9 +3704,21 @@
     ],
     "b18019e525f4e5abff8bc89b9543f38e7c8483475bcfbe3e237fa43f85a413ff": [
       {
+        "offset": 35446,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
+      },
+      {
         "offset": 14160,
         "length": 242,
         "text": "  \"fourcms_prev_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$prev_image_id] ?? null) : \"\",\n  \"fourcms_next_preview\" => $fourcms_detail ? fourcmsGalleryNeighborPreview($next_prev_cache[$next_image_id] ?? null) : \"\",\n"
+      }
+    ],
+    "148d3097b454e4174f0f67004028f46fb0453f52fff826aba458a0750564f0a2": [
+      {
+        "offset": 35452,
+        "length": 215,
+        "text": "  $return_path = ROOT_PATH . fourcmsLightboxPagePath($fourcmsLightboxPage,\n      $fourcmsLightboxOriginSize ?? (int)$perpage, $fourcmsLightboxOriginImage);"
       }
     ]
   }

@@ -1319,6 +1319,8 @@ def check_public_contributor(request, query, site, password, read_only):
                 label = "Back to featured media"
             elif expected.startswith("/top.php?"):
                 label = "Back to rankings"
+            elif expected.startswith("/lightbox.php?"):
+                label = "Back to lightbox"
             elif expected == "/index.php":
                 label = "Back to Gallery"
             else:
@@ -1645,6 +1647,21 @@ def check_public_contributor(request, query, site, password, read_only):
                 require('id="fourcms-ranking-return-message"' in remaining and "Shared photo" in remaining
                         and 'image_id=1843' not in remaining,
                         "The removal receipt did not return to a truthful missing-card notice in the filtered ranking.")
+        query("UPDATE fixture_categories SET auth_viewcat=0 WHERE cat_id=1841;"
+              "INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,"
+              "image_active,image_media_file) "
+              "VALUES (1843,1841,1841,'Saved removal fixture','','',1,'shared.png');"
+              "UPDATE fixture_lightboxes SET lightbox_image_ids='1843' WHERE user_id=1841;")
+        saved_submit = route + "?mode=lightbox&from_lightbox_page=1&from_lightbox_size=1&from_lightbox_image=1843"
+        _, confirmation, _ = request(saved_submit + "&action=removeimage&image_id=1843", jar=owner)
+        deletion = {name: FormValue(name, confirmation).value for name in ("image_id", "revision", "__csrf")}
+        require(all(deletion.values()), "A saved card did not lead to an owner removal form.")
+        saved_return = "/lightbox.php?from_lightbox_size=1&return_image=1843#fourcms-lightbox-return"
+        receipt(deletion | {"action": "deleteimage"}, "Image deleted", submit=saved_submit, expected=saved_return)
+        _, saved_after_removal, _ = request(saved_return.split("#")[0], jar=owner)
+        require('id="fourcms-lightbox-return" tabindex="-1">This image is no longer on this page' in saved_after_removal
+                and 'image_id=1843' not in saved_after_removal,
+                "The deletion receipt did not return to a truthful missing-card notice in the Lightbox.")
     finally:
         query("DELETE FROM fixture_lightboxes WHERE user_id=1841;"
               "DELETE FROM fixture_wordmatch WHERE image_id=1841;"
@@ -1963,6 +1980,10 @@ def check_public_lightbox(request, query, site, password):
                 and 'fourcms-lightbox-mark' not in guest and 'fourcms-lightbox-toolbar' not in guest
                 and guest.count('name="user_name"') == 1 and 'fourcms-lightbox-sidebar' not in guest
                 and "In order to use the lightbox" in guest, "The Lightbox did not explain how guests can sign in.")
+        status, guest_return, _ = request("/lightbox.php?from_lightbox_size=1&return_image=1811", jar=jar)
+        require(status == 200 and 'class="fourcms-lightbox-empty"' in guest_return
+                and 'id="fourcms-lightbox-return"' not in guest_return,
+                "A guest received a private collection return state.")
         status, guest_detail, _ = request("/details.php?image_id=1811&mode=lightbox&from_lightbox_page=2&from_lightbox_size=1", jar=jar)
         require(status == 200 and 'fourcms-detail-lightbox-return' not in guest_detail,
                 "A guest detail URL offered a return into a signed-in Lightbox.")
@@ -2308,7 +2329,8 @@ def check_public_lightbox(request, query, site, password):
         detail_url = urlsplit(html.unescape(result[1]))
         detail_params = parse_qs(detail_url.query)
         require(detail_params.get("mode") == ["lightbox"] and detail_params.get("from_lightbox_page") == ["3"]
-                and detail_params.get("from_lightbox_size") == ["1"], "The Lightbox link lost its page or size.")
+                and detail_params.get("from_lightbox_size") == ["1"] and detail_params.get("from_lightbox_image") == ["1813"],
+                "The Lightbox link lost its page, size or originating card.")
         resize_path = "/lightbox.php?from_lightbox_size=1&page=3&l=deutsch"
         status, _, location = request(resize_path, {"setperpage": "2", "__csrf": token},
                                       jar=jar, header="location")
@@ -2356,6 +2378,21 @@ def check_public_lightbox(request, query, site, password):
                 and 'from_lightbox_page=3' in previous[1] and 'from_lightbox_size=1' in previous[1]
                 and 'mode=lightbox' in vote[1] and 'from_lightbox_page=3' in vote[1],
                 "The detail did not preserve the Lightbox origin for navigation or voting.")
+        original = urlsplit(html.unescape(back[1]))
+        back_params = parse_qs(original.query)
+        require(original.fragment == "fourcms-lightbox-return" and back_params.get("return_image") == ["1813"],
+                "The detail did not provide a native link to the original Lightbox card.")
+        status, with_card, _ = request("/lightbox.php?" + original.query, jar=jar)
+        require(status == 200 and with_card.count('id="fourcms-lightbox-return"') == 1
+                and 'id="fourcms-lightbox-return" tabindex="-1" aria-label="Tidal flats"' in with_card,
+                "The original Lightbox card did not receive focus.")
+        status, another_collection, _ = request("/lightbox.php?" + original.query)
+        require(status == 200 and 'id="fourcms-lightbox-return" tabindex="-1">This image is no longer on this page' in another_collection
+                and 'aria-label="Tidal flats"' not in another_collection,
+                "A card return exposed the original account's collection in another session.")
+        status, adjacent_detail, _ = request(html.unescape(previous[1]).removeprefix("."), jar=jar)
+        require(status == 200 and f'class="fourcms-detail-lightbox-return" href="{back[1]}"' in adjacent_detail,
+                "Opening the previous saved image changed the return destination.")
         trail_links, trail_current = gallery_trail(from_lightbox)
         require(trail_current == "Tidal flats" and trail_links[-1] == ("Lightbox", html.unescape(back[1])),
                 "The detail breadcrumb did not preserve the original Lightbox page.")
@@ -2379,7 +2416,7 @@ def check_public_lightbox(request, query, site, password):
             "action": "removefromlightbox", "id": "1813", "mode": "lightbox", "__csrf": FormValue("__csrf", remove[0]).value,
         }, jar=jar, header="location")
         destination = urlsplit(location)
-        require(status in (302, 303) and 'from_lightbox_page=3' in destination.query and query(stored) == "1811 1812 1819",
+        require(status in (302, 303) and 'from_lightbox_page=3' in destination.query and 'from_lightbox_image=1813' in destination.query and query(stored) == "1811 1812 1819",
                 "Removing an item from its detail lost the return context or changed another saved item.")
         status, removed_detail, _ = request("/details.php?" + destination.query, jar=jar)
         result = re.search(r'class="fourcms-detail-lightbox-return" href="([^"]+)"', removed_detail)
@@ -2389,10 +2426,12 @@ def check_public_lightbox(request, query, site, password):
         status, clamped, _ = request("/lightbox.php?" + back_url.query, jar=jar)
         saved_cards = re.search(r'<ul class="fourcms-gallery-grid"[^>]*>.*?</ul>', clamped, re.S)
         require(status == 200 and 'aria-current="page">2' in clamped and saved_cards
-                and "Lower dock" in saved_cards[0] and "Tidal flats" not in saved_cards[0],
+                and "Lower dock" in saved_cards[0] and "Tidal flats" not in saved_cards[0]
+                and clamped.count('id="fourcms-lightbox-return"') == 1
+                and 'id="fourcms-lightbox-return" tabindex="-1">This image is no longer on this page' in clamped,
                 "Returning after a removal did not use the last valid Lightbox page.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811' WHERE user_id=1816;")
-        last_detail = "/details.php?image_id=1811&mode=lightbox&from_lightbox_page=1&from_lightbox_size=1"
+        last_detail = "/details.php?image_id=1811&mode=lightbox&from_lightbox_page=1&from_lightbox_size=1&from_lightbox_image=1811"
         status, last, _ = request(last_detail, jar=jar)
         last_remove = re.search(r'<form class="fourcms-gallery-lightbox-action"[^>]*>.*?</form>', last, re.S)
         require(status == 200 and last_remove, "The last saved media detail did not provide its Remove form.")
@@ -2403,6 +2442,13 @@ def check_public_lightbox(request, query, site, password):
         status, after_last, _ = request("/details.php?" + urlsplit(location).query, jar=jar)
         require(status == 200 and 'fourcms-detail-lightbox-return' in after_last
                 and 'fourcms-detail-adjacent' not in after_last, "An empty Lightbox claimed media neighbours from the album.")
+        empty_back = re.search(r'class="fourcms-detail-lightbox-return" href="([^"]+)"', after_last)
+        target = urlsplit(html.unescape(empty_back[1]))
+        status, empty_return, _ = request("/lightbox.php?" + target.query, jar=jar)
+        require(status == 200 and target.fragment == "fourcms-lightbox-return"
+                and 'id="fourcms-lightbox-return" tabindex="-1">This image is no longer on this page' in empty_return
+                and "Your lightbox is empty." in empty_return,
+                "The last removal did not provide a focus destination in the empty collection.")
         query("UPDATE fixture_lightboxes SET lightbox_image_ids='1811 1812' WHERE user_id=1816;")
         status, _, _ = request("/lightbox.php", {
             "action": "removefromlightbox", "id": "1811", "__csrf": token,

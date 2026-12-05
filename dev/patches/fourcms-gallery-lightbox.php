@@ -37,14 +37,25 @@ function fourcmsLightboxReturnLabel(string $language): string
     };
 }
 
-function fourcmsLightboxDetailQuery(int $page, int $size): string
+function fourcmsLightboxDetailQuery(int $page, int $size, ?int $imageId = null): string
 {
-    return '&from_lightbox_page=' . $page . '&from_lightbox_size=' . $size;
+    return '&from_lightbox_page=' . $page . '&from_lightbox_size=' . $size
+        . ($imageId === null ? '' : '&from_lightbox_image=' . $imageId);
 }
 
-function fourcmsLightboxPagePath(int $page, int $size): string
+function fourcmsLightboxPagePath(int $page, int $size, ?int $imageId = null): string
 {
-    return 'lightbox.php?from_lightbox_size=' . $size . ($page > 1 ? '&' . URL_PAGE . '=' . $page : '');
+    return 'lightbox.php?from_lightbox_size=' . $size . ($page > 1 ? '&' . URL_PAGE . '=' . $page : '')
+        . ($imageId === null ? '' : '&return_image=' . $imageId . '#fourcms-lightbox-return');
+}
+
+function fourcmsLightboxReturnMissingLabel(string $language): string
+{
+    return match ($language) {
+        'deutsch' => 'Dieses Bild steht nicht mehr auf dieser Seite des Leuchtkastens.',
+        'spanish' => 'Esta imagen ya no está en esta página de favoritos.',
+        default => 'This image is no longer on this page of your lightbox.',
+    };
 }
 
 function fourcmsLightboxVisibleCount(array $ids, string $categories): ?int

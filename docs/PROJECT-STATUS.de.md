@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zur Leuchtkastenkarte · Chromium bei 1200 Pixeln und Firefox bei 320 Pixeln prüfen ohne Skripte die Ausgangskarte nach dem Blättern und den Fokus auf dem Hinweis nach dem Entfernen in einem zweiten Tab. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt Gast- und Kontogrenzen, die erhaltene Bildanzahl pro Seite, die leere Sammlung, Bewertungs- und Kartenversandwege sowie die Bestätigung nach einer Löschung durch den Eigentümer. Sieben Ausgangsversionen der Leuchtkastenroute und 27 Ausgangsversionen der Detailroute ergeben je Route eine identische Zieldatei. Nachweise unter `.local/evidence/lightbox-card-return-*`.
+
 - Rückweg zur Albumkarte · Chromium bei 1200 Pixeln und Firefox bei 320 Pixeln prüfen ohne Skripte dieselbe Karte auf Seite zwei eines Unteralbums, die gewählte Bildanzahl pro Seite und den Fokus auf dem Hinweis. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt den Rückweg nach Nachbarbildern und Detailaktionen, verschobene und gelöschte Bilder, direkte Albumfreigaben und entzogene Bildrechte. Der Cache-Test unter PHP 8.5.13 prüft getrennte Antworten für Rücksprünge und normale Albumaufrufe. Sieben unterstützte Ausgangsversionen der Albumroute erzeugen dasselbe Ergebnis. Nachweise unter `.local/evidence/album-card-return-*`.
 
 - Rückweg zur Ranglistenkarte · Chromium bei 1200 Pixeln und Firefox bei 320 Pixeln prüfen ohne Skripte die ursprüngliche Karte und den Fokus auf dem Hinweis nach dem Blättern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt alle vier Sortierkriterien, einen Eintrag außerhalb der Ergebnisse, geänderte Leserechte und den Rückweg nach einer Löschung durch den Eigentümer. Nachweise unter `.local/evidence/ranking-card-return-*`.
