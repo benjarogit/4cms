@@ -289,7 +289,7 @@ function fourcmsImagesList(array $input): never
         }
     }
     $overview = [];
-    foreach (['tag_query', 'tag_sort', 'tag_direction', 'tag_page'] as $name) {
+    foreach (['tag_query', 'tag_sort', 'tag_direction', 'tag_page', 'tag_exact', 'tag_usage'] as $name) {
         $value = $input[$name] ?? null;
         if (is_string($value) && preg_match('/\A[^\x00]{0,255}\z/su', $value)) {
             $overview[$name] = $value;

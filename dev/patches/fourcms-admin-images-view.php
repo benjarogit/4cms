@@ -122,7 +122,7 @@ function fourcmsImagesFilterField(
 
 function fourcmsImagesActiveFilters(array $filters, array $fields, array $categories, array $copy): void
 {
-    $skip = array_fill_keys(['orderby', 'direction', 'limitnumber', 'tag_query', 'tag_sort', 'tag_direction', 'tag_page'], true);
+    $skip = array_fill_keys(['orderby', 'direction', 'limitnumber', 'tag_query', 'tag_sort', 'tag_direction', 'tag_page', 'tag_exact', 'tag_usage'], true);
     if ($filters['cat_id'] === '0') {
         $skip += ['cat_id' => true, 'include_children' => true];
     }
@@ -275,7 +275,7 @@ function fourcmsImagesRender(
     $escape = 'fourcmsAdminEscape';
     $copy = fourcmsImagesViewCopy();
     $copy['exact_tag_name'] = $labels['tag_name'] ?? '';
-    $tagOverview = array_intersect_key($filters, array_fill_keys(['tag_query', 'tag_sort', 'tag_direction', 'tag_page'], true));
+    $tagOverview = array_intersect_key($filters, array_fill_keys(['tag_query', 'tag_sort', 'tag_direction', 'tag_page', 'tag_exact', 'tag_usage'], true));
     $tagRoute = 'images.php?' . http_build_query(['action' => 'tags'] + $tagOverview, '', '&', PHP_QUERY_RFC3986);
     $resultsFragment = '#image-search-results';
     $list = fourcmsImagesHref('images.php?action=modifyimages') . $resultsFragment;
@@ -298,7 +298,7 @@ function fourcmsImagesRender(
     ]);
     $pageHref = static fn (int $number): string => fourcmsImagesHref(fourcmsImagesRoute($filters, $number)) . $resultsFragment;
     $showReturnHint = $returnImage !== null && !in_array($returnImage, array_map('intval', array_column($rows, 'image_id')), true);
-    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=25ff1f2f359b') . '">');
+    show_admin_header('<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-images.css?v=6a56efec8bdf') . '">');
     ?>
     <div class="fourcms-images">
         <div class="fourcms-images-heading">

@@ -23,7 +23,7 @@ function fourcmsTagsQuery(string $sql, array $parameters = []): mysqli_result|bo
     global $site_db;
     $result = $site_db->connection->execute_query($sql, $parameters);
     if ($result === false) {
-        throw new RuntimeException('4cms tag query failed.');
+        throw new RuntimeException('4cms tag query failed.', $site_db->connection->errno);
     }
     return $result;
 }
@@ -95,12 +95,23 @@ function fourcmsTagsAdminName(int $id): string
     return fourcmsTagNameById($id) ?? throw new DomainException('missing');
 }
 
-function fourcmsTagsAdminList(string $query, string $sort, string $direction, int $page): array
+function fourcmsTagsAdminList(string $query, string $sort, string $direction, int $page, bool $exact = false, string $usage = ''): array
 {
     fourcmsTagRequireAdmin();
     ['tags' => $tags, 'images' => $links] = fourcmsTagTables();
     $condition = $query === '' ? '1 = 1' : 'INSTR(LOWER(t.name), LOWER(?)) > 0';
-    $parameters = $query === '' ? [] : [$query];
+    if ($exact && $query !== '') {
+        $condition = 'name_hash = UNHEX(?) AND BINARY t.name = BINARY ?';
+    }
+    $parameters = match (true) {
+        $query === '' => [],
+        $exact => [hash('sha256', $query), $query],
+        default => [$query],
+    };
+    if ($usage !== '') {
+        $condition .= ($usage === 'unused' ? ' AND NOT EXISTS' : ' AND EXISTS')
+            . " (SELECT 1 FROM $links l WHERE l.tag_id = t.id)";
+    }
     $total = (int) fourcmsTagsQuery("SELECT COUNT(*) FROM $tags t WHERE $condition", $parameters)->fetch_row()[0];
     $page = max(1, min($page, intdiv(max(0, $total - 1), 50) + 1));
     $direction = $direction === 'desc' ? 'DESC' : 'ASC';
@@ -113,12 +124,39 @@ function fourcmsTagsAdminList(string $query, string $sort, string $direction, in
     return ['rows' => $rows, 'total' => $total, 'page' => $page];
 }
 
-function fourcmsTagsRenameState(int $id, string $name, bool $lock): array
+function fourcmsTagValidatedName(string $name): string
 {
     $name = fourcmsTagTrim($name);
     if ($name === '' || strlen($name) > 65535 || !preg_match('/\A[^,\r\n\x00]+\z/u', $name)) {
         throw new DomainException('invalid');
     }
+    return $name;
+}
+
+function fourcmsTagsAdminCreate(string $name): array
+{
+    fourcmsTagRequireAdmin();
+    $name = fourcmsTagValidatedName($name);
+    if (!preg_match('/\A[^\p{Cc}]{1,255}\z/u', $name)) {
+        throw new DomainException('invalid_create');
+    }
+
+    global $site_db;
+    $table = fourcmsTagTables()['tags'];
+    try {
+        fourcmsTagsQuery("INSERT INTO $table (name, name_hash) VALUES (?, UNHEX(?))", [$name, hash('sha256', $name)]);
+    } catch (RuntimeException $exception) {
+        if ($exception->getCode() === 1062) {
+            throw new DomainException('conflict', 0, $exception);
+        }
+        throw $exception;
+    }
+    return ['id' => (int) $site_db->connection->insert_id, 'new' => $name];
+}
+
+function fourcmsTagsRenameState(int $id, string $name, bool $lock): array
+{
+    $name = fourcmsTagValidatedName($name);
     ['tags' => $tags, 'images' => $images, 'pending' => $pending] = fourcmsTagTables();
     $suffix = $lock ? ' FOR UPDATE' : '';
     $old = fourcmsTagsQuery("SELECT name FROM $tags WHERE id = ?" . $suffix, [$id])->fetch_row()[0] ?? null;

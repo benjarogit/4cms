@@ -44,7 +44,7 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
             echo '[]';
             exit;
         }
-        ['tags' => $tags, 'images' => $assignments, 'pending' => $pending] = fourcmsTagTables();
+        ['tags' => $tags, 'images' => $assignments] = fourcmsTagTables();
     } catch (RuntimeException) {
         http_response_code(503);
         echo '[]';
@@ -62,10 +62,7 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
         $arguments[] = $tag;
     }
 
-    if ($admin) {
-        $sql .= " AND (EXISTS (SELECT 1 FROM $assignments a WHERE a.tag_id = t.id)"
-            . " OR EXISTS (SELECT 1 FROM $pending p WHERE p.tag_id = t.id))";
-    } else {
+    if (!$admin) {
         $categories = array_intersect(
             explode(',', (string) get_auth_cat_sql('auth_viewcat', 'IN')),
             explode(',', (string) get_auth_cat_sql('auth_viewimage', 'IN')),

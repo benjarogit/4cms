@@ -197,7 +197,7 @@
                 continue;
             }
             const group = item.closest("details.fourcms-acp-group")?.querySelector("summary");
-            const path = [group?.textContent.trim(), section].filter(Boolean).join(" › ");
+            const path = group ? [group.textContent.trim(), section].filter(Boolean).join(" › ") : "";
             entries.push({ item, name, path, key: fold(name), context: fold(path) });
         }
         if (!entries.length) return;

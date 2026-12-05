@@ -1,6 +1,6 @@
 {
   "path": "global.php",
-  "after": "35106fcad842458d461f731400f51fe36fe7c4746791b3049e3cb74073705910",
+  "after": "db988962c7b71639b11720bb4d1f3c5fb3d349eaee737f029aa3a023cbe599d2",
   "inputs": {
     "d8ca7395d1ec07e6faceea8dadf2656164ab9626d206b0fe2629f51391169474": [
       {
@@ -18,6 +18,17 @@
         "offset": 14226,
         "length": 48,
         "text": "if (defined('FOURCMS_GALLERY_URL') && FOURCMS_GALLERY_URL !== '') {\n    $script_url = FOURCMS_GALLERY_URL;\n    // Keep the configured gallery base while preserving the entry point's relative directory.\n    $entry = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');\n    $root = __DIR__ . DIRECTORY_SEPARATOR;\n    if ($entry !== false && str_starts_with($entry, $root)) {\n        $routeDirectory = dirname(substr($entry, strlen($root)));\n        if ($routeDirectory !== '.') {\n            $script_url .= '/' . str_replace(DIRECTORY_SEPARATOR, '/', $routeDirectory);\n        }\n    }\n} elseif (defined(\"SCRIPT_URL\") && SCRIPT_URL != \"\") {"
+      }
+    ],
+    "35106fcad842458d461f731400f51fe36fe7c4746791b3049e3cb74073705910": []
+  },
+  "finalStage": {
+    "input": "35106fcad842458d461f731400f51fe36fe7c4746791b3049e3cb74073705910",
+    "edits": [
+      {
+        "offset": 21506,
+        "length": 70,
+        "text": "        if (isset($cat_cache[$row['cat_id']])) {\n            $cat_cache[$row['cat_id']]['num_images'] = $row['num_images'];\n        }"
       }
     ]
   }

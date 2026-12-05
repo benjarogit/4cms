@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- ACP tag workflow follow-up · PHP 8.4.28, 8.5.13 and 8.6.0 independently verify protected creation, duplicate and invalid names, a new entry among 50 partial matches, assignment filters, exact links, suggestions and rename rollback. Chromium and Firefox check the catalogue at 320 and 1180 pixels in System, Light and Dark. Both verify the add form and duplicate feedback at 320 pixels in Dark and 1180 pixels in Light, the sort and filter return, the rename preview and the script-free catalogue. Owner acceptance remains open. Evidence under `.local/evidence/tags-acp-workspace-*`.
+
 - Central image tags · PHP 8.4.28, 8.5.13 and 8.6.0 independently verify setup, exact counts, gallery and ACP suggestion permissions, the rename preview and its confirmation, stable tag links, and rollback of assignments and the keyword index. Chromium and Firefox verify the running ACP at 320 and 1180 pixels in System, Light and Dark, including return to the filtered catalogue. The restored development database retained 25 images, one pending upload and eight tags, with two matches for “Geometrie”. Evidence under `.local/evidence/tags-*` and `.local/evidence/tag-schema-suite-*`. Owner acceptance is pending.
 
 - Album context on media cards · Chromium at 1200 pixels and Firefox at 320 pixels check the search card, all three ranking views, keyboard focus, the two distinct links for same-named albums and the script-free card. PHP 8.4.28, 8.5.13 and 8.6.0 independently check root and nested cards together, a parent named `0`, the current album of a saved item and a direct grant below a hidden ancestor. All 24 recognized inputs of the image rendering patch produce the same result. Evidence under `.local/evidence/card-album-context-*`.

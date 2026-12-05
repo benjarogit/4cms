@@ -617,3 +617,111 @@
         opacity: 1;
     }
 }
+
+.fourcms-tags {
+    max-width: 72rem;
+    container-type: inline-size;
+}
+
+.fourcms-images .fourcms-tag-toolbar {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.fourcms-tag-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .75rem clamp(.875rem, 3vw, 1.25rem);
+    border-block-end: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-tag-search .form-control {
+    flex: 1 1 9rem;
+    max-width: 24rem;
+    min-width: 0;
+}
+
+.fourcms-tag-search .form-select {
+    width: auto;
+    max-width: 100%;
+}
+
+.fourcms-tag-table {
+    table-layout: fixed;
+}
+
+.fourcms-tag-table :is(th, td) {
+    padding-block: .375rem;
+}
+
+.fourcms-tag-table thead th {
+    white-space: normal;
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: .8125rem;
+}
+
+.fourcms-tag-table thead th:nth-child(2) {
+    width: clamp(5rem, 26%, 11rem);
+}
+
+.fourcms-tag-table thead th:last-child {
+    width: 3.75rem;
+}
+
+.fourcms-tag-table tbody tr:is(:hover, :focus-within) {
+    background-color: var(--tblr-bg-surface-secondary);
+}
+
+.fourcms-tag-table tbody th {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+.fourcms-tag-table .fourcms-tag-action {
+    text-align: end;
+}
+
+.fourcms-tag-action .btn {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+}
+
+.fourcms-tag-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 1.625rem;
+    padding-inline: .375rem;
+    border-radius: .375rem;
+    background-color: var(--tblr-bg-surface-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+a.fourcms-tag-count {
+    color: var(--tblr-link-color);
+    font-weight: 650;
+}
+
+.fourcms-tag-form {
+    max-width: 38rem;
+}
+
+@container (max-width: 28rem) {
+    .fourcms-tag-table thead th:nth-child(2) {
+        width: 4.5rem;
+    }
+
+    .fourcms-tag-table thead th:last-child {
+        width: 3.125rem;
+    }
+
+    .fourcms-tag-table.card-table :is(td, th) {
+        padding-inline: .625rem;
+    }
+}

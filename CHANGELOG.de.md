@@ -8,6 +8,12 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Tags direkt im ACP anlegen und verwalten
+
+Das Menü „Tags“ öffnet die Übersicht oder direkt das Formular zum Anlegen. Die Tabelle zeigt Namen, verlinkte Bildanzahlen aus der Bibliothek und die Umbenennung in festen Spalten. Administratoren können suchen, nach beiden Datenspalten sortieren und nach Bildzuordnung in der Bibliothek filtern. Das Formular legt Tags bereits vor der ersten Bildzuordnung an, meldet doppelte Namen am Feld und führt gezielt zum neuen Eintrag. Auch unzugeordnete Tags sind in den ACP-Vorschlägen verfügbar. Die Galerie schlägt weiterhin nur Tags sichtbarer veröffentlichter Bilder vor.
+
+Der Ablauf verwendet das zentrale Tag-Schema. Eine zusätzliche Datenbankmigration entfällt. Außerdem entfallen PHP-Warnungen beim Zählen von Bildern ohne vorhandene Kategorie sowie beim Schließen der Datenbankverbindung nach fehlgeschlagenen Abfragen. Prüfnachweise und offene Abnahme stehen im Projektstatus. [Projektstatus](docs/PROJECT-STATUS.de.md)
+
 ### Medien-Tags zentral verwalten
 
 Die ACP-Bibliothek zeigt Tags mit ihrer Bildanzahl und öffnet die Bilderliste mit einem exakten Filter. Das Tag-Feld schlägt vorhandene Namen vor. Freie Eingaben bleiben möglich. In der Galerie stammen Vorschläge nur aus Medien, die die aktuelle Person sehen darf. Administratoren sehen vor dem globalen Umbenennen die Auswirkungen auf die Bibliothek und die Freigabewarteschlange. Verweise mit Tag-ID funktionieren auch nach einer Umbenennung.

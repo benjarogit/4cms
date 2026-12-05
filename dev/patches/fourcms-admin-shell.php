@@ -102,17 +102,25 @@ function fourcmsAdminGroups(): array
     }
 
     $labels = fourcmsAdminLabels();
+    [$listTags, $addTag] = match ($labels[0]) {
+        'de' => ['Tags auflisten', 'Tag hinzufügen'],
+        'es' => ['Listar etiquetas', 'Añadir etiqueta'],
+        default => ['List tags', 'Add tag'],
+    };
     $groups = [
         [$labels[12], [
             [$lang['nav_categories_edit'], 'categories.php?action=modifycats'],
             [$lang['nav_categories_add'], 'categories.php?action=addcat'],
             [$lang['nav_images_edit'], 'images.php?action=modifyimages'],
             [$lang['nav_images_add'], 'images.php?action=addimages'],
-            [$lang['field_keywords'], 'images.php?action=tags'],
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],
         ], 'images', [0 => $lang['nav_categories_main'], 2 => $lang['nav_images_main']]],
+        [$lang['field_keywords'], [
+            [$listTags, 'images.php?action=tags'],
+            [$addTag, 'images.php?action=tags&tag_add=1'],
+        ], 'tags'],
         [$labels[13], [
             [$lang['nav_images_validate'], 'validateimages.php?action=validateimages'],
             [$lang['nav_comments_edit'], 'comments.php?action=modifycomments'],
@@ -183,6 +191,9 @@ function fourcmsAdminRoute(string $link, bool $allowIndex = true): string
     if ($path === 'settings.php' && is_string($query['section'] ?? null) && isset(fourcmsSettingsNavigation()[$query['section']])) {
         $safe['section'] = $query['section'];
     }
+    if ($path === 'images.php' && $action === 'tags' && ($query['tag_add'] ?? null) === '1') {
+        $safe['tag_add'] = '1';
+    }
     return $path . ($action === '' ? '' : '?' . http_build_query($safe, '', '&', PHP_QUERY_RFC3986));
 }
 
@@ -198,6 +209,7 @@ function fourcmsAdminIcon(string $name): void
     $paths = match ($name) {
         'overview' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M11 9v11"/>',
         'images' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.25"/><path d="m4 17 5-4 3 2 4-5 5 5"/>',
+        'tags' => '<path d="M20 13 13 20 4 11V4h7z"/><circle cx="8.5" cy="8.5" r="1"/>',
         'comments' => '<path d="M21 5v11H10l-5 4v-4H3V5zM7 9h10M7 12h7"/>',
         'users' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>',
         'settings' => '<path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h3m4 0h9M10 4v4m4 2v4m-7 2v4"/>',
@@ -208,7 +220,7 @@ function fourcmsAdminIcon(string $name): void
     echo '<svg class="fourcms-acp-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">', $paths, '</svg>';
 }
 
-/** @param array{title: string, parents?: list<array{string, string}>, parentLabel?: string, parentRoute?: string}|null $page */
+/** @param array{title: string, parents?: list<array{string, string}>, parentLabel?: string, parentRoute?: string, sectionView?: string}|null $page */
 function fourcmsAdminOpen(?array $page = null): void
 {
     global $action, $lang, $site_sess, $user_info, $fourcmsSettingsPost, $csrf_protection_enable, $csrf_protection_backend;
@@ -242,6 +254,9 @@ function fourcmsAdminOpen(?array $page = null): void
                 }
                 parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $parameters);
                 $exactRoute = $section === 'settings' || ($parameters['action'] ?? '') === ($action ?? '');
+                if ($exactRoute && $section === 'tags') {
+                    $exactRoute = isset($parameters['tag_add']) === (($page['sectionView'] ?? null) === 'tag-add');
+                }
                 if ($currentRoute !== '' && !$exactRoute) {
                     continue;
                 }
@@ -253,9 +268,6 @@ function fourcmsAdminOpen(?array $page = null): void
                     break 2;
                 }
             }
-        }
-        if ($currentGroup !== '') {
-            break;
         }
     }
     $home = $escape($site_sess->url(ROOT_PATH . 'admin/home.php', '&'));
@@ -332,7 +344,7 @@ function fourcmsAdminOpen(?array $page = null): void
                     <nav class="fourcms-acp-trail" aria-label="<?= $escape($breadcrumb) ?>">
                         <ol role="list">
                             <li><a href="<?= $home ?>"><?= $escape($overview) ?></a></li>
-                            <?php if ($page !== null || $currentGroup !== $title): ?>
+                            <?php if ($currentSection !== 'tags' && ($page !== null || $currentGroup !== $title)): ?>
                                 <li><span><?= $escape($currentGroup) ?></span></li>
                             <?php endif; ?>
                             <?php foreach ($parents as [$label, $route]): ?>

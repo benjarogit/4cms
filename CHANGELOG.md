@@ -8,6 +8,12 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Add and manage tags from the ACP
+
+The Tags menu now opens the catalogue or the add form directly. The table puts names, clickable library image counts and rename actions in fixed columns. Administrators can search, sort either data column and filter by library image assignment. The new form creates catalogue tags before any image uses them, gives field feedback for duplicates and returns to the exact new entry. Unassigned tags can be suggested in the ACP. Gallery suggestions still depend on visible published images.
+
+The workflow uses the existing central tag schema. There is no additional database migration. It also removes PHP warnings caused by image counts for missing categories and when closing the database connection after a failed query. Validation and open acceptance are tracked in the project status. [Project status](docs/PROJECT-STATUS.md)
+
 ### Manage image tags centrally
 
 The ACP library lists tags with their image counts and opens the image list with an exact filter. The tag field suggests existing names alongside free entry. Gallery suggestions draw only from media visible to the current user. Administrators can preview a global rename, including its effect on pending uploads, and confirm the change. Links generated with the tag ID continue to work after renaming.

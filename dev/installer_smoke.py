@@ -168,6 +168,11 @@ def check_tag_integration(request, query):
                 and f'exact_tag_id={tag}' in tags and 'View images tagged “Azureglow” (4)' in tags
                 and f'tag_id={tag}' in tags and all(name in tags for name in names),
                 "The ACP overview lost its tags, counts or contextual links.")
+        status, used, _ = request(admin + "?" + selection + "&tag_usage=used")
+        status_unused, unused, _ = request(admin + "?" + selection + "&tag_usage=unused")
+        require(status == 200 and status_unused == 200 and "Tags (5)" in used and "Tags (1)" in unused
+                and "Azurepending" in unused and "Azurepending" not in used,
+                "The usage control counted pending uploads as library images or lost its filter state.")
         exact = re.search(r'href="([^"]*exact_tag_id=' + tag + r'\b[^"]*)"', tags)
         require(exact, "The exact library link was not present.")
         exact_route = urlsplit(urljoin(admin, html.unescape(exact[1])))
@@ -275,6 +280,36 @@ def check_tag_integration(request, query):
         require(suggestions("/search.php", "Azurev", jar=visitor) == [renamed]
                 and suggestions("/search.php", "Azureglow", jar=visitor) == ["Azureglow extended"],
                 "Suggestions did not reflect the committed rename.")
+
+        status, form, _ = request(admin + "?" + selection + "&tag_add=1")
+        require(status == 200 and 'Add tag' in form and 'aria-current="page">Add tag' in form,
+                "The dedicated add flow did not render inside the tag administration.")
+        create = form_fields(form, "__csrf", "tag_step", "tag_query") | {"action": "tags"}
+        require(create["tag_step"] == "create" and create["tag_query"] == "Azure",
+                "The tag creation form lost its action or return filter.")
+        require(request(admin, create | {"tag_name": "Azure,invalid"})[0] == 422
+                and request(admin, create | {"tag_name": renamed})[0] == 409
+                and request(admin, create | {"tag_name": "Azure planned", "__csrf": "invalid"})[0] == 403,
+                "Tag creation accepted an invalid name, a duplicate or an unprotected request.")
+        new_tag = "Azure planned & ready"
+        partial_matches = [f"Azure {index:02} {new_tag}" for index in range(50)]
+        query("INSERT INTO fixture_fourcms_tags (name,name_hash) VALUES " + ",".join(
+            f"('{name}',UNHEX(SHA2('{name}',256)))" for name in partial_matches
+        ) + ";")
+        status, _, location = request(admin, create | {"tag_name": "  " + new_tag + "  "}, header="location")
+        require(status == 303 and 'tag_receipt=' in location, "The created tag did not redirect to the list.")
+        receipt = urlsplit(urljoin(admin, location))
+        receipt_route = receipt.path + "?" + receipt.query
+        status, created_page, _ = request(receipt_route)
+        created_id = query("SELECT id FROM fixture_fourcms_tags "
+                           "WHERE name_hash=UNHEX(SHA2('Azure planned & ready',256));")
+        require(status == 200 and created_id.isdigit() and f'id="tag-{created_id}"' in created_page
+                and 'Tags (1)' in created_page and partial_matches[0] not in created_page
+                and 'Added “Azure planned &amp; ready”.' in created_page
+                and 'Added “Azure planned &amp; ready”.' not in request(receipt_route)[1]
+                and suggestions(admin, "Azure planned") == [new_tag]
+                and suggestions("/search.php", "Azure planned", jar=visitor) == [],
+                "The zero-use tag, receipt or suggestion visibility did not match the created record.")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 52601 AND 52605;"
               "DELETE FROM fixture_wordlist WHERE word_id=52673;"
@@ -282,7 +317,7 @@ def check_tag_integration(request, query):
               "DELETE FROM fixture_images WHERE image_id BETWEEN 52601 AND 52605;"
               "DELETE FROM fixture_categories WHERE cat_id BETWEEN 52601 AND 52603;"
               "DELETE FROM fixture_fourcms_tags WHERE name LIKE 'Azure%' OR name IN ('Flare','Water');")
-    print("Tag catalogue, exact filters, hidden suggestions, rename rollback, stable IDs and keyword search passed.")
+    print("Tag catalogue, creation, exact filters, hidden suggestions, rename rollback, stable IDs and keyword search passed.")
 
 
 def check_public_rankings(request, query):
@@ -10101,9 +10136,9 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         expected = rf"PHP Warning:\s+PHP Request Startup: POST Content-Length of {upload_limit + 1} bytes exceeds the limit of {upload_limit} bytes in Unknown on line 0"
         logs, removed = re.subn(expected, "", logs, count=5)
         print(f"Expected oversized POST diagnostics matched: {removed}")
-        diagnostics = ("PHP Fatal error", "PHP Warning", "PHP Notice", "PHP Deprecated")
-        observed = sorted(kind for kind in diagnostics if kind in logs)
-        require(not observed, "Unexpected PHP diagnostics: " + ", ".join(observed))
+        diagnostic_pattern = re.compile(r"PHP (?:Fatal error|Warning|Notice|Deprecated):[^\r\n]*")
+        observed = sorted({match.group().partition(", referer:")[0] for match in diagnostic_pattern.finditer(logs)})
+        require(not observed, "Unexpected PHP diagnostics:\n" + "\n".join(observed))
         version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
         mode = "read-only" if read_only else "writable"
         print(f"PHP {version}: prefix and lock checks, HTTP setup ({mode}), ACP login, legacy upgrades and profile password change passed.")
