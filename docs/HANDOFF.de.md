@@ -16,6 +16,10 @@ Suchindex-Fortschritt
 
 Der Browser sendet die vorhandenen geschützten POST-Formulare. Nach jeder bestätigten Antwort aktualisiert er Statuskarte und Zähler auf derselben Seite. Die Fortschritts-Snackbar erscheint nur außerhalb des sichtbaren Zählers. Beim Anhalten während einer Anfrage darf der laufende Stapel fertig werden. Die Pause wird mit dem danach gültigen Cursor gespeichert. Fehlt die Antwort, liest das ACP den gespeicherten Stand und wartet auf eine manuelle Fortsetzung. Die serverseitig gerenderten Formulare bleiben verfügbar. Nachweise und geprüfte Revision liegen unter `.local/evidence/search-index-progress-*`. [Prüfung](PROJECT-STATUS.de.md)
 
+Merkliste und ZIP-Anzahl
+
+Der [Projektstatus](PROJECT-STATUS.de.md#merkliste-und-zip-anzahl) enthält die Live-Prüfung. Merkliste und ZIP-Endpunkt verwenden dieselbe Auswahl nach Dateien und Rechten. Geänderte Routen und Galeriedateien gemeinsam einspielen. Bestehende Einträge bleiben erhalten. Benannte Listen sind weiterhin als Idee I-35 erfasst.
+
 Bild am Titel bewerten
 
 Sternauswahl, Durchschnitt, Stimmenzahl und Rückmeldung stehen im Titelbereich. Das native Formular behält Tastaturbedienung, Pflichtauswahl und ausdrückliches Absenden. Die Demo prüfte gespeichertes Ergebnis, Neuladen, Vorschaubadge, Stimmenzahl in der Rangliste und die Gastansicht ohne Stimmrecht. Vorlagenänderungen und Stylesheet-Version werden gemeinsam eingespielt. Nachweise und Laufzeitprüfungen stehen im [Projektstatus](PROJECT-STATUS.de.md#bildbewertung-am-titel).

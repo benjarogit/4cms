@@ -525,6 +525,16 @@ Revision `64555ef` ran on the existing PHP 8.5.13 demo. Chromium and Firefox use
 
 Evidence under `.local/evidence/rating-title-*` includes the checksums, browser captures, distribution rehearsal and runtime logs. Physical touch and screen-reader testing are open.
 
+### Saved images and ZIP count
+
+Revision `7822b70` was verified in the PHP 8.5.13 demo. Enter saved “Signal in Senfgelb”. The receipt and menu opened the list. Grid and compact list placed the 44-pixel remove control consistently. The two-image link produced an archive with `mountain-switchbacks.jpg` and `signal.jpg`. Removing the test image with Enter restored the one-image selection and label. Chromium exercised all three views at 320 and 1440 pixels.
+
+- PHP 8.4.28 passed the HTTP fixture including count, missing files and revoked download rights.
+- PHP 8.5.13 passed the HTTP fixture separately, as well as the live demo.
+- PHP 8.6.0 passed the HTTP fixture including count, missing files and revoked download rights.
+
+An independent source review checked the entry limits, authorization, remote paths and deployment changes. Evidence under `.local/evidence/merkliste-*` includes the live ZIP checksum and filenames, browser checks and package verification. Local availability can change between rendering and downloading. External files are evaluated at download time.
+
 ## Evidence and limits
 
 - Evidence for the shared frame and dashboard is in `.local/evidence/acp-shell-design-*`. The storage and migration checks are in `.local/evidence/acp-shell-theme-unit.txt`. The complete accessibility and legacy-workflow matrix is open.

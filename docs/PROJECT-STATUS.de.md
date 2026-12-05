@@ -525,6 +525,16 @@ Revision `64555ef` lief in der bestehenden Demo unter PHP 8.5.13. In Chromium un
 
 Unter `.local/evidence/rating-title-*` liegen Prüfsummen, Browseraufnahmen, die Paketprüfung und Laufzeitprotokolle. Tests auf einem physischen Touchgerät und mit Screenreader sind offen.
 
+### Merkliste und ZIP-Anzahl
+
+Revision `7822b70` wurde live unter PHP 8.5.13 geprüft. Enter merkte „Signal in Senfgelb“. Über Bestätigung und Menü ließ sich die Merkliste öffnen. Raster und kompakte Liste platzierten die 44 Pixel große Entfernen-Aktion einheitlich. Das ZIP mit zwei Bildern enthielt `mountain-switchbacks.jpg` und `signal.jpg`. Das Entfernen per Enter stellte die Ein-Bild-Auswahl und die dazugehörige Beschriftung wieder her. Chromium prüfte alle drei Ansichten bei 320 und 1440 Pixeln.
+
+- PHP 8.4.28 bestand den HTTP-Test einschließlich Anzahl, fehlender Dateien und entzogener Downloadrechte.
+- PHP 8.5.13 bestand den HTTP-Test separat sowie die Prüfung in der Live-Demo.
+- PHP 8.6.0 bestand den HTTP-Test einschließlich Anzahl, fehlender Dateien und entzogener Downloadrechte.
+
+Eine unabhängige Quellcodeprüfung erfasste Größenlimits, Berechtigungen, externe Pfade und die eingespielten Änderungen. Unter `.local/evidence/merkliste-*` liegen ZIP-Prüfsumme und Dateinamen aus der Demo, Browserprüfungen und Paketprüfung. Die lokale Dateiverfügbarkeit kann sich zwischen Seitenaufruf und Download ändern. Externe Dateien werden beim Download geprüft.
+
 ## Nachweise und Grenzen
 
 - Die Nachweise für Rahmen und Übersicht liegen unter `.local/evidence/acp-shell-design-*`. Speicher- und Migrationsprüfungen stehen in `.local/evidence/acp-shell-theme-unit.txt`. Die vollständige Prüfung der Barrierefreiheit und der bisherigen Abläufe bleibt offen.
