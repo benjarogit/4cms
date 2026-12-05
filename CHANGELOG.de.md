@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### RSS-Feeds auf den angeforderten Inhalt begrenzen
+
+Bei einer ungültigen oder nicht verfügbaren Album- oder Bild-ID liefert die Galerie einen gültigen leeren RSS-Feed. Ein Albumabonnement wechselt dadurch nicht unbemerkt zur gesamten Galerie. Fehlerhafte Bild-IDs öffnen keine andere Diskussion. Der Galerie-Feed bleibt ohne Album-ID oder mit dem ausdrücklichen Wert `0` verfügbar. Die Änderung betrifft die RSS-Route und benötigt keine Datenbankänderung. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Zur ursprünglichen Karte im Leuchtkasten zurückkehren
 
 Eine aus dem Leuchtkasten geöffnete Detailansicht merkt sich die Ausgangskarte und die Bildanzahl pro Seite, auch beim Blättern oder bei Detailaktionen. Steht die Ausgangskarte weiterhin auf der aktuellen Seite, erhält sie beim Rücksprung den Fokus. Hat sich die Sammlung geändert, erhält ein Hinweis den Fokus. Die übrigen Einträge bleiben erreichbar. Das gilt auch beim Entfernen eines gespeicherten Eintrags aus seiner Detailansicht oder beim Löschen eines eigenen Bildes. Detail- und Leuchtkastenroute, Galeriekontext, Hilfsdateien für Beiträge und Leuchtkasten, Leuchtkastenvorlage, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

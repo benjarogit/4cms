@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+RSS feed scope
+
+The modern RSS route preserves the incoming album and image arguments before the legacy bootstrap rewrites them. The gallery ID validator resolves those arguments for the feed queries. An absent album argument or explicit zero selects the global image feed. Malformed, missing-record and denied scopes return the established empty RSS response. The original, earlier suite and previous localized RSS controllers converge to the same output. Evidence under `.local/evidence/rss-scope-*`.
+
 Lightbox card return
 
 The legacy route continues to render the existing table. The modern collection shares the album card renderer and attaches the fragment target only to a currently visible card on the requested page. The current account, active records and current viewing grants define the result. A missing card gets a neutral message, including on the empty collection screen. Guests see the normal login state. Detail and contributor links use the same return path. The existing Lightbox operation receipts keep their own focus and scope. Evidence under `.local/evidence/lightbox-card-return-*`.

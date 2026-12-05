@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- RSS feed scope · PHP 8.4.28, 8.5.13 and 8.6.0 independently verify valid album, gallery and comment feeds alongside denied access and malformed or unavailable IDs. The new cases include arrays and control bytes that the old initialization removes. The deployed development instance also verifies POST precedence with a valid form token. Independent review replayed three controller inputs to one checksum. Evidence under `.local/evidence/rss-scope-*`.
+
 - Lightbox card return · Chromium at 1200 pixels and Firefox at 320 pixels verify the original card after adjacent navigation and the focused notice after removal in a second tab without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify guest and account boundaries, page-size retention, an empty collection, voting and postcard paths, and an owner’s deletion receipt. Seven Lightbox controller inputs and 27 detail controller inputs produce identical results within each route. Evidence under `.local/evidence/lightbox-card-return-*`.
 
 - Album card return · Chromium at 1200 pixels and Firefox at 320 pixels verify the same card on page two in a nested album, the chosen page size and the fallback focus without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify origin across adjacent media and detail actions, moved and deleted items, direct album grants and revoked image access. The PHP 8.5.13 cache-enabled fixture verifies that focused and ordinary views stay separate. Seven accepted album controller inputs produce the same result. Evidence under `.local/evidence/album-card-return-*`.

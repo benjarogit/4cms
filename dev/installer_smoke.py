@@ -3550,6 +3550,16 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and "Harbour" in feed and "no-store" in cache_control
             and "fixture@example.invalid" not in feed,
             "The visible category feed did not render its visible images with private cache handling.")
+    for query_string in ("", "&cat_id=0"):
+        status, gallery_feed, _ = request("/rss.php?action=images" + query_string, jar=category_jar)
+        require(status == 200 and ElementTree.fromstring(gallery_feed).find("./channel/item") is not None,
+                "The unscoped image feed stopped returning gallery items.")
+    for bad_category in ("cat_id=", "cat_id=removed", "cat_id=1811old", "cat_id%5B%5D=1811",
+                         "cat_id=-1811", "cat_id=4294967296", "cat_id=999999",
+                         "cat_id=0%01", "cat_id=18%0111"):
+        status, scoped_feed, _ = request("/rss.php?action=images&" + bad_category, jar=category_jar)
+        require(status == 200 and ElementTree.fromstring(scoped_feed).find("./channel/item") is None,
+                f"The image feed returned items for the invalid album scope {bad_category}.")
     status, original_feed, feed_type = request(feed_route + "&items=1", jar=category_jar, header="content-type")
     original_item = ElementTree.fromstring(original_feed).find("./channel/item")
     require(status == 200 and feed_type.lower() == "application/rss+xml; charset=utf-8"
@@ -3602,9 +3612,10 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and category_link.query == "cat_id=1811&l=deutsch" and localized_item.findtext("category") == "Coastal studies"
             and localized.findtext("./channel/image/title") == localized.findtext("./channel/title"),
             "The localized feed lost the direct comment link, category or channel image title.")
-    status, missing_feed, _ = request("/rss.php?action=comments&image_id=999999", jar=category_jar)
-    require(status == 200 and ElementTree.fromstring(missing_feed).find("./channel/item") is None,
-            "A comment feed for an unavailable image returned a malformed response.")
+    for bad_image in ("image_id=999999", "image_id=1811old", "image_id%5B%5D=1811", "image_id=18%0111"):
+        status, missing_feed, _ = request("/rss.php?action=comments&" + bad_image, jar=category_jar)
+        require(status == 200 and ElementTree.fromstring(missing_feed).find("./channel/item") is None,
+                f"The comment feed returned entries for the invalid image scope {bad_image}.")
     query("UPDATE fixture_categories SET auth_readcomment=9 WHERE cat_id=1811;")
     status, blocked_comments, _ = request("/rss.php?action=comments&image_id=1811", jar=category_jar)
     require(status == 200 and ElementTree.fromstring(blocked_comments).find(".//item") is None

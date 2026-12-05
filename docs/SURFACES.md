@@ -148,6 +148,8 @@ The gallery menu gives signed-in users an explicit entry. Its account panel expl
 
 The footer and feed discovery advertise the same language-aware URL on the home, album and media detail pages. The feed keeps the current category scope and links back to the matching album, media item or comment. This work covers the existing RSS responses and their entry points. A dedicated subscription view would need comparison with public references.
 
+AnkerGames shows the discussion within the open Subnautica detail. PortWatch advertises a site news feed through browser discovery. The inspected AnkerGames detail has no equivalent feed link. 4cms validates the requested album or discussion before listing entries, including when a reader follows a malformed or outdated address. A dedicated subscription screen remains open. [AnkerGames detail](https://ankergames.net/game/subnautica) · [PortWatch News](https://portwatch-vi.xyz/#news)
+
 **File audit and affected images**
 
 Use category selection for scope, independent checkboxes for optional checks, and numeric inputs for precise limits. A result groups the original, thumbnail and relevant actions by image, with plain-language labels for each status. The linked public detail and ACP editor let staff verify the same record in both contexts. The removal selection uses the existing confirmation. Comparison with CrozzTube ACP and WoltLab ACP in equivalent file maintenance states is pending. The broad layout review remains open.

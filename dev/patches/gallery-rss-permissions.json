@@ -1,6 +1,6 @@
 {
   "path": "rss.php",
-  "after": "7bfd7a827e23206419b90147a7aa0a8e1e305a236bb0a03247552945f831fbec",
+  "after": "463c46f118d7c92c0b4065384acb729b65f5452c5a0e58e1cddd3634bbe48d08",
   "inputs": {
     "598e158e8c2ea976ba43f7d301e8cc193077e1f270896f7dd4f0c54491ceb84f": [
       {
@@ -61,7 +61,7 @@
       {
         "offset": 8230,
         "length": 0,
-        "text": "    if ($fourcms_gallery_rss && $cat_id && !check_permission('auth_viewcat', $cat_id)) {\n      break;\n    }\n"
+        "text": "    if ($fourcms_gallery_rss) {\n      $requested_category = $fourcms_rss_input[URL_CAT_ID] ?? '0';\n      $cat_id = $requested_category === '0' ? 0 : fourcmsGalleryMediaId($requested_category);\n      if ($cat_id === null || ($cat_id && !check_permission('auth_viewcat', $cat_id))) {\n        break;\n      }\n    }\n"
       },
       {
         "offset": 7949,
@@ -119,6 +119,11 @@
         "text": "      if ($fourcms_gallery_rss) {\n        break;\n      }\n"
       },
       {
+        "offset": 4434,
+        "length": 0,
+        "text": "    if ($fourcms_gallery_rss) {\n      $image_id = fourcmsGalleryMediaId($fourcms_rss_input[URL_IMAGE_ID] ?? null);\n    }\n"
+      },
+      {
         "offset": 4165,
         "length": 43,
         "text": "$rss_link  = $site_sess->url($script_url, $rss_separator);\n"
@@ -144,9 +149,14 @@
         "text": "  $num_items = RSS_DEFAULT_ITEMS;\n}\n\nif ($fourcms_gallery_rss && $num_items < 1) {\n"
       },
       {
-        "offset": 1777,
+        "offset": 1776,
         "length": 0,
-        "text": "$fourcms_gallery_rss = $config['template_dir'] === 'default_960px';\nif ($fourcms_gallery_rss) {\n  $cache_page_rss = false;\n  require ROOT_PATH . 'includes/fourcms-gallery-rss.php';\n}\n\n"
+        "text": "\n$fourcms_gallery_rss = $config['template_dir'] === 'default_960px';\nif ($fourcms_gallery_rss) {\n  $cache_page_rss = false;\n  require ROOT_PATH . 'includes/fourcms-gallery-rss.php';\n}\n"
+      },
+      {
+        "offset": 1619,
+        "length": 0,
+        "text": "// Keep the incoming scope before global.php rewrites request values.\n$fourcms_rss_input = $_POST + $_GET;\n"
       }
     ],
     "03c5af9e481de9484ef5ca5f700a4ebd00a5edbe61b9cf7faff7fd94ff5654a2": [
@@ -189,6 +199,11 @@
         "offset": 8936,
         "length": 91,
         "text": "      $rss_link  = $site_sess->url($script_url.\"/categories.php?\".URL_CAT_ID.\"=\".$cat_id, $rss_separator);\n"
+      },
+      {
+        "offset": 8701,
+        "length": 102,
+        "text": "    if ($fourcms_gallery_rss) {\n      $requested_category = $fourcms_rss_input[URL_CAT_ID] ?? '0';\n      $cat_id = $requested_category === '0' ? 0 : fourcmsGalleryMediaId($requested_category);\n      if ($cat_id === null || ($cat_id && !check_permission('auth_viewcat', $cat_id))) {\n        break;\n      }\n"
       },
       {
         "offset": 8420,
@@ -236,6 +251,11 @@
         "text": "      if ($fourcms_gallery_rss) {\n        break;\n      }\n"
       },
       {
+        "offset": 4643,
+        "length": 0,
+        "text": "    if ($fourcms_gallery_rss) {\n      $image_id = fourcmsGalleryMediaId($fourcms_rss_input[URL_IMAGE_ID] ?? null);\n    }\n"
+      },
+      {
         "offset": 4374,
         "length": 43,
         "text": "$rss_link  = $site_sess->url($script_url, $rss_separator);\n"
@@ -259,6 +279,28 @@
         "offset": 1900,
         "length": 0,
         "text": "  require ROOT_PATH . 'includes/fourcms-gallery-rss.php';\n"
+      },
+      {
+        "offset": 1619,
+        "length": 0,
+        "text": "// Keep the incoming scope before global.php rewrites request values.\n$fourcms_rss_input = $_POST + $_GET;\n"
+      }
+    ],
+    "7bfd7a827e23206419b90147a7aa0a8e1e305a236bb0a03247552945f831fbec": [
+      {
+        "offset": 9507,
+        "length": 102,
+        "text": "    if ($fourcms_gallery_rss) {\n      $requested_category = $fourcms_rss_input[URL_CAT_ID] ?? '0';\n      $cat_id = $requested_category === '0' ? 0 : fourcmsGalleryMediaId($requested_category);\n      if ($cat_id === null || ($cat_id && !check_permission('auth_viewcat', $cat_id))) {\n        break;\n      }\n"
+      },
+      {
+        "offset": 4944,
+        "length": 0,
+        "text": "    if ($fourcms_gallery_rss) {\n      $image_id = fourcmsGalleryMediaId($fourcms_rss_input[URL_IMAGE_ID] ?? null);\n    }\n"
+      },
+      {
+        "offset": 1619,
+        "length": 0,
+        "text": "// Keep the incoming scope before global.php rewrites request values.\n$fourcms_rss_input = $_POST + $_GET;\n"
       }
     ]
   }

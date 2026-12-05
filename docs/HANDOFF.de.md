@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Geltungsbereich der RSS-Feeds
+
+Die moderne RSS-Route erfasst die eingehende Album- und Bild-ID, bevor die gemeinsame Initialisierung die Anfrageparameter bereinigt. Die ID-Prüfung der Galerie ermittelt daraus die Werte für den Feed. Ohne Album-ID oder mit dem ausdrücklichen Wert `0` wird der Galerie-Feed ausgewählt. Fehlerhafte IDs, fehlende Einträge und verweigerter Zugriff führen zu einem gültigen leeren RSS-Feed. Die Originaldatei sowie die frühere und die zuletzt lokalisierte RSS-Route ergeben dieselbe Zieldatei. Nachweise unter `.local/evidence/rss-scope-*`.
+
 Zur Karte im Leuchtkasten zurückkehren
 
 Die klassische Route verwendet ihre bisherige Tabelle. Der moderne Leuchtkasten verwendet dieselbe Kartenausgabe wie Alben und setzt das Sprungziel nur an eine aktuell sichtbare Karte auf der gewählten Seite. Das angemeldete Konto, aktive Einträge und aktuelle Leserechte bestimmen das Ergebnis. Fehlt die Karte, erscheint ein neutraler Hinweis, auch in der leeren Sammlung. Gäste sehen die reguläre Anmeldung. Detail- und Beitragslinks verwenden denselben Rückweg. Die Änderungsbestätigungen des Leuchtkastens behalten ihren eigenen Fokus und Geltungsbereich. Nachweise unter `.local/evidence/lightbox-card-return-*`.

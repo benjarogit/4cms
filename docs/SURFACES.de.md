@@ -148,6 +148,8 @@ Das Galeriemenü bietet angemeldeten Besuchern einen sichtbaren Einstieg. Die Ko
 
 Fußzeile und automatische Feed-Erkennung führen auf Startseite, Album und Mediendetail dieselbe sprachabhängige Adresse. Der Feed behält den Kategorieumfang bei und verlinkt auf das jeweilige Album, Medium oder den Kommentar. Dieser Stand deckt die bestehenden RSS-Antworten und ihre Einstiege ab. Eine eigene Abonnementansicht braucht den Vergleich mit öffentlichen Referenzen.
 
+AnkerGames zeigt die Diskussion auf der geöffneten Subnautica-Detailseite. PortWatch bietet seinen Nachrichten-Feed über die automatische Feed-Erkennung an. Die geprüfte AnkerGames-Detailseite hat keinen vergleichbaren Feed-Link. 4cms prüft vor der Ausgabe das angeforderte Album oder die Diskussion, auch wenn ein RSS-Reader eine fehlerhafte oder veraltete Adresse aufruft. Eine eigene Abonnementansicht bleibt offen. [AnkerGames-Detail](https://ankergames.net/game/subnautica) · [PortWatch-Nachrichten](https://portwatch-vi.xyz/#news)
+
 **Dateiprüfung und betroffene Bilder**
 
 Eine Kategorieauswahl grenzt den Umfang ein, Checkboxen steuern unabhängige Prüfoptionen, Zahlenfelder nehmen genaue Werte auf. Das Ergebnis gruppiert Original, Vorschau und passende Aktionen pro Bild. Jeder Status ist ausgeschrieben. Öffentliche Detailseite und Bildeditor erlauben denselben Datensatz in beiden Ansichten zu prüfen. Die Löschauswahl führt zur vorhandenen Bestätigung. Der Vergleich mit den entsprechenden Wartungsabläufen im CrozzTube-ACP und WoltLab-ACP steht aus. Die übergreifende Layoutprüfung bleibt offen.

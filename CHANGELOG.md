@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep RSS feeds scoped to the requested content
+
+An invalid or unavailable album or image ID produces a valid empty RSS feed. An album subscription cannot silently switch to the full gallery, and malformed image IDs cannot select another discussion. The full gallery feed remains available without an album ID or with the explicit value `0`. The update applies to the RSS controller and needs no database change. [Validation](docs/PROJECT-STATUS.md)
+
 ### Return to the original Lightbox card
 
 Details opened from the Lightbox remember the original saved card and page size through neighbouring media and detail actions. The return focuses that card when it still appears on the current page. When the collection has changed, it focuses an explanation and keeps the remaining items available. Removing a saved item from its detail or deleting one’s own media keeps this return. Update the detail and Lightbox routes, gallery context, contributor and Lightbox helpers, Lightbox template, header and stylesheet together. [Validation](docs/PROJECT-STATUS.md)
