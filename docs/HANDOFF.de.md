@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Leuchtkasten-Rückmeldung im Album
+
+Der vorhandene Sitzungsbeleg enthält die ID des betroffenen Bildes und gleicht Konto und genaue Albumroute ab. Bei einem eingelösten Beleg umgeht das Album den Seitencache. Das gilt auch für ältere Belege. Die aktuell sichtbare Zeile im Album liefert den für HTML und die Vorlage maskierten Namen und das Sprungziel zur Karte. Fehlt die passende sichtbare Zeile, zeigt derselbe Beleg ein allgemeines Ergebnis im Bildbereich. Sprungziel und Links nutzen den nativen Fokus. Nachweise unter `.local/evidence/album-lightbox-*`.
+
 Rückweg aus verschachtelten Galeriealben
 
 Jedes Oberalbum im Navigationspfad erhält den direkten Zweig zum derzeit geöffneten Album. Die Kategorieroute prüft die aktuelle Elternbeziehung und die Leseberechtigung. Der sichtbare Zweig erhält das native Fokusziel. Im anderen Fall zeigt die Albumseite einen allgemeinen Hinweis. Albumnamen bleiben sowohl für HTML als auch bei der Template-Verarbeitung maskiert. Aufrufe mit Rücksprungziel umgehen den Seitencache. Normale Albumseiten verwenden eine neue Cache-Version. Die Galerieanmeldung erhält ein gültiges Unteralbum-Ziel auch bei einem erneuten Versuch und setzt beim Rücksprung das fest vorgegebene Sprungziel. Die Albumroute entscheidet nach der Anmeldung über den Zugriff. Nachweise unter `.local/evidence/subalbum-return-*` und `.local/evidence/postcard-ranking-login-*`.

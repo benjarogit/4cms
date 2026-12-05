@@ -51,6 +51,16 @@
       {if thumbnails}{setperpage_dropdown_form}{endif thumbnails}
       {endifnot fourcms_gallery_category_restricted}
     </div>
+    {if fourcms_lightbox_album_message}
+    <div class="fourcms-gallery-message fourcms-lightbox-feedback" id="fourcms-lightbox-feedback" tabindex="-1">
+      <span role="{fourcms_lightbox_album_role}">
+        {fourcms_lightbox_album_message}
+        {if fourcms_lightbox_album_card_found}<strong>{fourcms_lightbox_album_title}</strong>{endif fourcms_lightbox_album_card_found}
+      </span>
+      {if fourcms_lightbox_album_card_found}<a href="#fourcms-album-return">{fourcms_lightbox_album_jump}</a>{endif fourcms_lightbox_album_card_found}
+      {if fourcms_lightbox_album_open}<a href="{url_lightbox}">{fourcms_lightbox_album_open}</a>{endif fourcms_lightbox_album_open}
+    </div>
+    {endif fourcms_lightbox_album_message}
     {if fourcms_gallery_album_return_missing}
     <p class="fourcms-gallery-message" id="fourcms-album-return" tabindex="-1">{fourcms_gallery_album_return_missing}</p>
     {endif fourcms_gallery_album_return_missing}

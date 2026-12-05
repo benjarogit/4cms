@@ -2181,6 +2181,48 @@ def check_public_lightbox(request, query, site, password):
         status, album_actions, _ = request("/categories.php?cat_id=1811", jar=jar)
         require(status == 200 and 'aria-label="Add to lightbox · Harbour &amp; light"' in album_actions,
                 "The album's Lightbox action did not name its media item.")
+        album_path = "/categories.php?cat_id=1811&from_album_size=6"
+        require('id="fourcms-lightbox-feedback"' not in request(album_path, jar=jar)[1],
+                "An ordinary album visit showed an empty receipt.")
+        for action, message, marker, saved_ids in (
+            ("addtolightbox", "Added to your lightbox.", "Remove from lightbox", "1811"),
+            ("removefromlightbox", "Removed from your lightbox.", "Add to lightbox", ""),
+        ):
+            status, _, location = request(album_path, {"action": action, "id": "1811", "__csrf": token},
+                                          jar=jar, header="location")
+            receipt = urlsplit(location)
+            require(status in (302, 303) and receipt.path == '/categories.php'
+                    and parse_qs(receipt.query).get('from_album_size') == ['6']
+                    and receipt.fragment == 'fourcms-lightbox-feedback' and query(stored) == saved_ids,
+                    "An album Lightbox action lost the album's page size or stored the wrong result.")
+            route = receipt.path + '?' + receipt.query
+            status, feedback, _ = request(route, jar=jar)
+            gallery = feedback.split('class="fourcms-category-image-heading"', 1)[-1]
+            require(status == 200 and '<strong>Harbour &amp; light</strong>' in gallery and message in gallery
+                    and gallery.count('id="fourcms-lightbox-feedback"') == 1
+                    and 'href="#fourcms-album-return">Go to image in album</a>' in gallery
+                    and 'id="fourcms-album-return" tabindex="-1" aria-label="Harbour &amp; light"' in gallery
+                    and f'aria-label="{marker} · Harbour &amp; light"' in gallery
+                    and 'id="fourcms-lightbox-feedback"' not in request(route, jar=jar)[1],
+                    "The album did not show a one-time receipt and link back to its matching card.")
+        query("UPDATE fixture_images SET image_name='0' WHERE image_id=1811;")
+        try:
+            _, _, location = request(album_path, {"action": "addtolightbox", "id": "1811", "__csrf": token},
+                                     jar=jar, header="location")
+            receipt = urlsplit(location)
+            feedback = request(receipt.path + '?' + receipt.query, jar=jar)[1]
+            require('<strong>0</strong>' in feedback and 'href="#fourcms-album-return"' in feedback,
+                    "A numeric album title lost the receipt and jump link.")
+            _, _, location = request(album_path, {"action": "removefromlightbox", "id": "1811", "__csrf": token},
+                                     jar=jar, header="location")
+            query("UPDATE fixture_images SET image_active=0 WHERE image_id=1811;")
+            receipt = urlsplit(location)
+            feedback = request(receipt.path + '?' + receipt.query, jar=jar)[1]
+            require('Removed from your lightbox.' in feedback and 'href="#fourcms-album-return"' not in feedback
+                    and '<strong>0</strong>' not in feedback,
+                    "An album receipt linked to or named an image that was unpublished before the return.")
+        finally:
+            query("UPDATE fixture_images SET image_name='Harbour & light', image_active=1 WHERE image_id=1811;")
         request(image_route + "&action=addtolightbox&id=1811", jar=jar)
         require(query(stored) == "", "Opening a Lightbox action by GET changed the saved list.")
         request(image_route, {"action": "addtolightbox", "id": "1811", "__csrf": "invalid"}, jar=jar)

@@ -239,7 +239,7 @@ function fourcmsLightboxFeedbackScope(string $script, array $query): array
     return [$script, $query];
 }
 
-function fourcmsLightboxRedirectWithFeedback(string $route, string $action, bool $success): never
+function fourcmsLightboxRedirectWithFeedback(string $route, string $action, bool $success, ?int $albumImage = null): never
 {
     global $site_sess, $user_info;
 
@@ -253,6 +253,7 @@ function fourcmsLightboxRedirectWithFeedback(string $route, string $action, bool
         'user' => (int) $user_info['user_id'],
         'action' => $action,
         'success' => $success,
+        'album_image' => $albumImage,
     ];
     $site_sess->set_session_var('fourcms_lightbox_receipts', array_slice($receipts, -6, null, true));
     header('Cache-Control: no-store');
@@ -272,6 +273,16 @@ function fourcmsLightboxFeedback(string $script): array
         $site_template->register_vars([
             'fourcms_lightbox_collection_message' => '',
             'fourcms_lightbox_collection_role' => 'status',
+        ]);
+    }
+    if ($script === 'categories.php') {
+        $site_template->register_vars([
+            'fourcms_lightbox_album_message' => '',
+            'fourcms_lightbox_album_role' => 'status',
+            'fourcms_lightbox_album_open' => '',
+            'fourcms_lightbox_album_jump' => '',
+            'fourcms_lightbox_album_card_found' => false,
+            'fourcms_lightbox_album_title' => '',
         ]);
     }
 
@@ -306,6 +317,20 @@ function fourcmsLightboxFeedback(string $script): array
         'clearlightbox' => $cleared,
     };
     $open = $success && $action === 'addtolightbox' && $script !== 'lightbox.php' ? $open : '';
+    if ($script === 'categories.php' && $config['template_dir'] === 'default_960px') {
+        $site_template->register_vars([
+            'fourcms_lightbox_album_image' => $receipt['album_image'] ?? 0,
+            'fourcms_lightbox_album_message' => $message,
+            'fourcms_lightbox_album_open' => $open,
+            'fourcms_lightbox_album_role' => $success ? 'status' : 'alert',
+            'fourcms_lightbox_album_jump' => match ($config['language_dir']) {
+                'deutsch' => 'Zum Bild im Album',
+                'spanish' => 'Ir a la imagen del álbum',
+                default => 'Go to image in album',
+            },
+        ]);
+        return ['', ''];
+    }
     if ($script === 'lightbox.php') {
         $site_template->register_vars([
             'fourcms_lightbox_collection_message' => $message,
@@ -373,6 +398,7 @@ function fourcmsLightboxHandleAction(): void
     if (!preg_match('/\A(?:index|categories|search|top|lightbox|details|member)\.php(?:\?[a-zA-Z0-9_=&]*)?\z/', $returnUrl)) {
         $returnUrl = 'lightbox.php';
     }
+    $albumImage = null;
     if (str_starts_with($returnUrl, 'categories.php?')) {
         if (!$cat_id || !isset($cat_cache[$cat_id]) || !check_permission('auth_viewcat', $cat_id)) {
             redirect('index.php');
@@ -381,10 +407,13 @@ function fourcmsLightboxHandleAction(): void
         $count = check_permission('auth_viewimage', $cat_id) ? ($cat_cache[$cat_id]['num_images'] ?? 0) : 0;
         $album = new Paging($page, $perpage, $count);
         $returnUrl = fourcmsGalleryAlbumPagePath((int)$cat_id, $album->page);
+        if ($action !== 'clearlightbox') {
+            $albumImage = $imageId;
+        }
     }
     $context = fourcmsLightboxActionQuery($returnUrl);
     if ($context !== '') {
         $returnUrl .= (str_contains($returnUrl, '?') ? '&' : '?') . $context;
     }
-    fourcmsLightboxRedirectWithFeedback($returnUrl, $action, $saved !== null);
+    fourcmsLightboxRedirectWithFeedback($returnUrl, $action, $saved !== null, $albumImage);
 }

@@ -326,3 +326,12 @@
     padding-block: .375rem;
     font-weight: 650;
 }
+
+.fourcms-lightbox-feedback > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-lightbox-feedback:has(> [role="alert"]) {
+    border-inline-start-color: var(--gallery-alert);
+}

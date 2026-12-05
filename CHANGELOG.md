@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Confirm Lightbox changes on the album page
+
+The album places the one-time add or remove message above its images and keeps the selected page and page size. When the image is still on that page, the message includes its title and a link that focuses its card. If the image is unavailable, the message reports the result without naming it. Long titles wrap within the notice. Update the album controller, its template, the gallery helpers, stylesheet and gallery header together. No database changes are required. [Validation](docs/PROJECT-STATUS.md)
+
 ### Keep the compact gallery list in a single column on phones
 
 The grid sizing for short albums now applies to the grid view. In the compact list, each album item gets a full row, and on narrow screens its title uses the space above the Lightbox action. In album lists, the author and comment count can wrap when space is tight. The existing thumbnail link shows a visible focus outline. Update the gallery stylesheet and header together. This update requires no database changes. [Validation](docs/PROJECT-STATUS.md)

@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Lightbox feedback in an album
+
+The existing session receipt carries the affected image ID and matches the account and exact album route. The album bypasses the page cache for a consumed receipt, including older receipts. The currently visible album row supplies the HTML- and template-escaped name and card anchor. When there is no matching visible row, the same receipt gives a general result in the image section. The fragment and links use native focus. Evidence under `.local/evidence/album-lightbox-*`.
+
 Return from nested gallery albums
 
 Each breadcrumb ancestor carries the immediate child leading to the album currently open. The category route checks the current parent relationship and view permission. The visible branch receives the native focus target or the category page displays a generic fallback. Names remain escaped for both HTML and the template pass. Contextual responses bypass the page cache and the regular album cache uses a new version. The gallery login carries a valid subalbum target through the form, including a retry, and reconstructs its fixed fragment on return. The album route decides access after login. Evidence under `.local/evidence/subalbum-return-*` and `.local/evidence/postcard-ranking-login-*`.

@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Album Lightbox feedback · PHP 8.4.28, 8.5.13 and 8.6.0 independently check add and remove, one-time confirmation, the title `0` and an unpublished image. The PHP 8.5.13 run with album caching also checks the broader gallery and eCard flows. Chromium at 918 pixels in light English and Firefox at 320 pixels in dark German check page two, the original page size, a long unbroken title, focus on the notice, the keyboard return to the card and the cleared receipt on reload. Firefox runs without scripts. Evidence under `.local/evidence/album-lightbox-*`.
+
 - Compact gallery rows · Chromium at 360 and 960 pixels and Firefox at 320 pixels with 150% base font check the single-column album list, equal grid-card heights, preview focus, saving to the Lightbox and the last page with one item. The narrow desktop-engine run also checks the home, search and Lightbox lists, the unpaginated single-image presentation and empty and restricted albums. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify public gallery workflows and the installed stylesheet. Evidence under `.local/evidence/compact-gallery-media-*`.
 
 - Move from filtered categories · Chromium at 1440 pixels checks the name filter. Firefox at 320 pixels checks the visibility filter and touch entry. Both verify hidden destinations and siblings, the position hint, inactive dragging, focus and filter retention on cancellation, the focused receipt and return to the moved category. The guest fixture still cannot view the moved restricted category. PHP 8.4.28, 8.5.13 and 8.6.0 independently check the deployed category assets, progressive controls and saved order. Evidence under `.local/evidence/category-move-filter-*`.

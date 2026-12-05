@@ -829,6 +829,12 @@ function fourcmsGalleryCollectionCards(mysqli_result $result, string $mode, stri
             $name = strtr(format_text($image['image_name'], 2), ['{' => '&#123;', '}' => '&#125;']);
             $attributes = ' id="fourcms-' . $collection . '-return" tabindex="-1" aria-label="' . $name . '"';
             $site_template->register_vars('fourcms_gallery_' . $collection . '_return_missing', '');
+            if ($collection === 'album' && $id === ($site_template->val_cache['fourcms_lightbox_album_image'] ?? null)) {
+                $site_template->register_vars([
+                    'fourcms_lightbox_album_card_found' => true,
+                    'fourcms_lightbox_album_title' => $name,
+                ]);
+            }
         }
         $cards .= '<li' . $attributes . '>' . $site_template->parse_template('thumbnail_bit') . '</li>';
     }
