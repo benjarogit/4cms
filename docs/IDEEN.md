@@ -81,6 +81,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 ### Später · Betrieb und Erweiterungen
 
+- **I-63** · **Elasticsearch als optionales Such-Plugin prüfen.** Hosting, Betrieb und einen konkreten Zusatznutzen gegenüber der Galeriesuche klären. Der Eintrag ist ein Erweiterungsvorschlag zu I-18 und I-60.
 - **I-36** · Quiz-Plugin prüfen.
 - **I-39** · Adventskalender-Plugin prüfen.
 - **I-40** · Progressive Web App prüfen.
@@ -98,7 +99,9 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 ## Entscheidungen und Gesprächsvorschläge
 
 - **Bisher besprochen · ACP-Kategorien (I-22).** Den Ablauf von der Suche im Baum über Anlegen, Bearbeiten und Verschieben bis zum Rückweg und zur Auswirkung in der Galerie gemeinsam prüfen. Unterkategorie-Aktion, Ziehen, manuelle Zielwahl und Sichtbarkeitsvorschau sind bereits vorhanden. An einer tiefen Demo-Hierarchie prüfen, wie schnell die Aktionen erreichbar sind und wie eindeutig sie Ziel und Rechte erklären. Für kurzes Erfolgsfeedback prüfen, ob die Snackbar-Idee aus dem Eingang passt. Konflikte und Feldfehler brauchen eine erreichbare Korrekturmöglichkeit. Eine Änderung am Speicherablauf lohnt sich zur Diskussion, wenn wiederholtes Sortieren tatsächlich Schritte spart. Der [Live-Vergleich](SURFACES.de.md#gestaltungsprüfung-je-funktion) ist dokumentiert.
-- **Nächster Gesprächsvorschlag · Galeriesuche (I-18).** Die bestehende Suche ist ein direkter Zugang zum Medienbestand und lässt sich mit vorhandenen Demodaten prüfen. In der Demo ein bekanntes Bild finden, Treffer nach Album oder Tag eingrenzen und einen Suchlauf ohne Treffer korrigieren. An diesen drei Abläufen klären, wo ein zusätzlicher Filter oder Vorschlag tatsächlich einen Schritt spart. Vorhandene Funktionen und offene Reibungspunkte gemeinsam prüfen.
+- **Abgenommen im besprochenen Umfang · Galeriesuche (I-18).** Die kompakte Schnellsuche, direkte Bildtreffer und das einzelne Entfernen von Album und Tag wurden in der Demo abgenommen.
+- **Nächster Gesprächsvorschlag · Bilder bewerten.** Die bestehende Standardfunktion aus Sicht der Bewertenden und beim späteren Wiederfinden des Bildes ansehen. In der Demo ein Bild ohne Bewertungen öffnen, eine Stimme abgeben, dasselbe Bild erneut öffnen und Durchschnitt sowie Stimmenzahl mit den Galerieansichten abgleichen. Auch den Zustand ohne Stimmrecht ansehen. Der Ablauf ist mit vorhandenen Demodaten prüfbar und zeigt, ob die Stimmabgabe und ihre Rückmeldung verständlich sind. I-47 und I-61 liefern zusätzliche Ideen für Bewertungssystem und Vorschauen.
+- **Zusätzliche Ideen zur Galerie.** Lazyload gehört zur Ladeleistung der bestehenden Medienansichten. Masonry ist eine mögliche weitere Ansicht. Die vorgeschlagenen Slider-Beispiele gehören zu I-32 und I-59.
 - **Separat entscheiden · Statistik.** Zuerst bestimmen, welche Aufgaben ein Dashboard beantworten soll. Erst daraus ergeben sich Kennzahlen, Zeiträume und Gruppierungen.
 - **Separat entscheiden · Migration.** Der neue Vorschlag und die bisherige Neuinstallationsentscheidung stehen bei I-55. Das Dateiformat und die Kosten einer Migration hängen davon ab, welche Installationen und Daten überhaupt unterstützt werden sollen.
 
