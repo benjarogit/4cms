@@ -6,6 +6,8 @@
 
 ## Delivered locally
 
+- Ranked card return · Chromium at 1200 pixels and Firefox at 320 pixels verify the exact original card and the fallback focus after following a neighbouring detail without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify all four metrics, an entry falling out of the results, changed viewing permissions and the contributor removal receipt. Evidence under `.local/evidence/ranking-card-return-*`.
+
 - Pending image editor validation · Chromium at 1200 pixels and Firefox at 360 pixels verify focus on the summary, three keyboard links, retained text and a corrected save without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify concurrent field errors on one response, the account correction path, retention of a previously assigned missing account and rejection of an invalid replacement thumbnail. A PHP 8.5.13 fixture also verifies a custom date label with an independent error link and saved value. Evidence under `.local/evidence/pending-editor-feedback-*`.
 
 - Pending image return · Chromium at 1200 pixels and Firefox at 360 pixels verify keyboard return from the editor and save receipt to the exact row on page two without scripts. PHP 8.4.28, 8.5.13 and 8.6.0 independently verify filter preservation, HEAD followed by GET, and the fallback after an album move. Evidence under `.local/evidence/review-row-return-*`.

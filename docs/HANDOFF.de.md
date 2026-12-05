@@ -2,6 +2,10 @@
 
 [English](HANDOFF.md)
 
+Zur Ranglistenkarte zurückkehren
+
+Der Detailaufruf aus der Rangliste führt die ID der Ausgangskarte über die vorhandenen Navigationsparameter mit. Die aktuell sichtbaren Ergebnisse bestimmen das Ziel. Bei einem Treffer erhält der Detaillink den Fokus. Fehlt die Karte, erhält der Ergebniskopf den Fokus und nennt den Grund. Die Prüfung verwendet ausschließlich die bereits gefilterte Rangliste. Beitragsbestätigungen prüfen den Zugriff erneut und wählen ein anderes sichtbares Ziel, wenn das gewählte Album inzwischen nicht erreichbar ist. Nachweise unter `.local/evidence/ranking-card-return-*`.
+
 Feldeingaben für offene Medien korrigieren
 
 Titel, Album, Konto, Datum und URLs werden vor dem Dateiaustausch und dem Schreiben in die Datenbank geprüft. Das Kontoverzeichnis wird nur bei einer neuen Zuordnung abgefragt. „Gast“ und die vorhandene Voreinstellung für das Administratorkonto bleiben möglich. Der Editor kennzeichnet ein entfallenes Konto und erhält seine gespeicherte Zuordnung. Zusatzfelder verwenden im Editor und beim Speichern dieselbe Liste zulässiger Tabellenspalten. Nach einer abgelehnten Ersatzdatei wird der Austausch zurückgenommen und das betroffene Dateifeld markiert. Ist das Ergebnis des Speicherns oder der Rücknahme unklar, zeigt die Übersicht den vorhandenen Prüfhinweis. Der Formularsprung setzt den Fokus auf die Übersicht. Ihre Links führen zu den jeweiligen Eingaben. Nachweise unter `.local/evidence/pending-editor-feedback-*`.

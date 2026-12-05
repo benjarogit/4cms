@@ -10,16 +10,16 @@ function fourcmsRankingLabels(string $language): array
     $labels = match ($language) {
         'deutsch' => ['Alle Kategorien', 'Anzeigen', 'Rangfolge', 'Aufrufe', 'Bewertung', 'Stimmen', 'Downloads',
             'Kategorie nicht verfügbar', 'Für diese Auswahl sind keine Bilder verfügbar.', 'Keine vergleichbaren Bewertungen für diese Auswahl.',
-            'Rang', 'Eintrag', 'Einträge'],
+            'Rang', 'Eintrag', 'Einträge', 'Dieses Bild steht nicht mehr in dieser Rangliste.'],
         'spanish' => ['Todas las categorías', 'Mostrar', 'Clasificación', 'Visitas', 'Puntuación', 'Votos', 'Descargas',
             'Categoría no disponible', 'No hay imágenes disponibles para esta selección.', 'No hay valoraciones comparables para esta selección.',
-            'Puesto', 'resultado', 'resultados'],
+            'Puesto', 'resultado', 'resultados', 'Esta imagen ya no está en esta clasificación.'],
         default => ['All categories', 'Show', 'Rank by', 'Views', 'Rating', 'Votes', 'Downloads',
             'Category unavailable', 'No images are available for this selection.', 'No comparable ratings are available for this selection.',
-            'Rank', 'entry', 'entries'],
+            'Rank', 'entry', 'entries', 'This image is no longer in these rankings.'],
     };
     return array_combine(['all', 'apply', 'order', 'hits', 'rating', 'votes', 'downloads', 'unavailable', 'empty', 'rating_empty',
-        'position', 'entry', 'entries'], $labels);
+        'position', 'entry', 'entries', 'return_missing'], $labels);
 }
 
 function fourcmsRankingAuthor(array $image): string
@@ -47,23 +47,27 @@ function fourcmsRankingPreview(array $image): string
     return get_file_path($image['image_thumb_file'], 'thumb', (int)$image['cat_id'], 0, 0, false) ?: '';
 }
 
-/** @return array{string, int} */
-function fourcmsRankingCards(array $allowed, string $metric, int $category, array $labels): array
+/** @return array{string, int, bool} */
+function fourcmsRankingCards(array $allowed, string $metric, int $category, array $labels, ?int $returnImage): array
 {
     global $config, $lang, $site_db, $site_template, $site_sess, $user_info;
 
     if (!$allowed) {
-        return ['', 0];
+        return ['', 0, false];
     }
     $result = $site_db->query(fourcmsGalleryRankingQuery($allowed, $metric));
 
     $cards = '';
     $rank = 0;
+    $returnFound = false;
     $origin = '&from_rank=' . $metric . ($category > 0 ? '&from_rank_category=' . $category : '');
     $lightboxLabels = $user_info['user_level'] >= USER ? fourcmsGalleryDetailLabels($config['language_dir']) : [];
     $actionUrl = $site_sess->url(ROOT_PATH . fourcmsGalleryRankingPath($metric, $category), '&');
     $cutoff = time() - 86400 * $config['new_cutoff'];
     while ($image = $site_db->fetch_array($result)) {
+        $imageId = (int) $image['image_id'];
+        $isReturn = $imageId === $returnImage;
+        $returnFound = $returnFound || $isReturn;
         $votes = (int) $image['image_votes'];
         $validRating = fourcmsGalleryValidRating($votes, (float) $image['image_rating']);
         $metrics = match (true) {
@@ -92,6 +96,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
         $preview = fourcmsRankingPreview($image);
         $site_template->register_vars([
             'ranking_position' => ++$rank,
+            'ranking_return_target' => $isReturn,
             'ranking_position_label' => $labels['position'],
             'ranking_image' => fourcmsRankingEscape($image['image_name']),
             'ranking_media_kind' => fourcmsGalleryMediaPresentation((string)$image['image_media_file'])['fourcms_gallery_media_kind'],
@@ -99,7 +104,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
             'ranking_placeholder' => $preview === '' ? fourcmsGalleryMediaPlaceholder(get_file_extension($image['image_media_file'])) : '',
             'ranking_new' => (int) $image['image_date'] >= $cutoff,
             'ranking_new_label' => fourcmsRankingEscape($lang['new']),
-            'ranking_detail' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . (int)$image['image_id'] . $origin, '&')),
+            'ranking_detail' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'details.php?' . URL_IMAGE_ID . '=' . $imageId . $origin . '&from_rank_image=' . $imageId, '&')),
             'ranking_category' => fourcmsRankingEscape($image['cat_name']),
             'ranking_album' => fourcmsRankingEscape($site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . (int)$image['cat_id'])),
             'ranking_author' => fourcmsRankingAuthor($image),
@@ -109,7 +114,7 @@ function fourcmsRankingCards(array $allowed, string $metric, int $category, arra
         $cards .= $site_template->parse_template('fourcms_ranking_card');
     }
     $site_db->free_result($result);
-    return [$cards, $rank];
+    return [$cards, $rank, $returnFound];
 }
 
 function fourcmsRenderRankings(): void
@@ -129,7 +134,8 @@ function fourcmsRenderRankings(): void
     }
 
     [$options, $allowed, $visible] = fourcmsRankingScope($category, $labels['unavailable']);
-    [$cards, $count] = fourcmsRankingCards($allowed, $metric, $category, $labels);
+    $returnImage = fourcmsRankingReturnId($_GET['return_image'] ?? null);
+    [$cards, $count, $returnFound] = fourcmsRankingCards($allowed, $metric, $category, $labels, $returnImage);
     $site_template->register_vars([
         'ranking_global' => !$category,
         'ranking_scope' => !$category ? $labels['all']
@@ -149,6 +155,7 @@ function fourcmsRenderRankings(): void
         'ranking_options' => $options,
         'ranking_empty' => $labels[$metric === 'rating' && $allowed ? 'rating_empty' : 'empty'],
         'ranking_cards' => $cards,
+        'ranking_return_missing' => $returnImage !== null && !$returnFound ? $labels['return_missing'] : '',
         'ranking_count' => $count ? $count . ' ' . $labels[$count === 1 ? 'entry' : 'entries'] : '',
     ]);
     $site_template->print_template($site_template->parse_template('top'));

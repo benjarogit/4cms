@@ -95,7 +95,7 @@ function fourcmsContributorImageReturn(array $image, array $input): string
 
     $ranking = $origin['ranking'];
     if ($ranking !== null) {
-        return fourcmsGalleryRankingPath($ranking['rank'], $ranking['category']);
+        return fourcmsGalleryRankingReturnPath($ranking, $origin['rankingOriginImage']);
     }
     if ($origin['lightboxPage'] > 0) {
         return 'lightbox.php?from_lightbox_size=' . $origin['lightboxOriginSize']

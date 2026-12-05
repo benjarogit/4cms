@@ -27,10 +27,12 @@
   </div>
   {if msg}<p class="fourcms-gallery-message" role="status">{msg}</p>{endif msg}
   <section class="fourcms-ranking-results" aria-labelledby="fourcms-ranking-results">
-    <div class="fourcms-ranking-results-heading">
+    <div class="fourcms-ranking-results-heading"{if ranking_return_missing} id="fourcms-ranking-return" tabindex="-1"
+      aria-labelledby="fourcms-ranking-results" aria-describedby="fourcms-ranking-return-message"{endif ranking_return_missing}>
       <h2 id="fourcms-ranking-results" tabindex="-1" aria-describedby="fourcms-ranking-result-context{ifnot ranking_cards} fourcms-ranking-empty{endifnot ranking_cards}">{ranking_metric_label}</h2>
       <p id="fourcms-ranking-result-context">{ranking_scope}{if ranking_count} <span aria-hidden="true">·</span> {ranking_count}{endif ranking_count}</p>
     </div>
+    {if ranking_return_missing}<p class="fourcms-gallery-message" id="fourcms-ranking-return-message">{ranking_return_missing}</p>{endif ranking_return_missing}
     {if ranking_cards}<ol class="fourcms-ranking-grid" role="list">{ranking_cards}</ol>{endif ranking_cards}
     {ifnot ranking_cards}<p class="fourcms-gallery-message" id="fourcms-ranking-empty">{ranking_empty}</p>{endifnot ranking_cards}
   </section>

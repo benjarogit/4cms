@@ -96,6 +96,12 @@ def check_public_rankings(request, query):
         require(link, "A ranking result lost its detail URL.")
         return "/details.php?" + urlsplit(html.unescape(link[1])).query
 
+    def ranking_origin(path, source):
+        url = urlsplit(path)
+        fields = dict(parse_qsl(url.query))
+        fields["from_rank_image"] = str(source)
+        return url.path + "?" + urlencode(fields)
+
     def neighbor_paths(page):
         return {direction: "/details.php?" + urlsplit(html.unescape(href)).query
                 for direction, href in re.findall(r'<a class="fourcms-detail-(previous|next)" href="([^"]+)"', page)}
@@ -163,16 +169,22 @@ def check_public_rankings(request, query):
             destination = urlsplit(html.unescape(back[1]))
             params = parse_qs(destination.query)
             require(destination.path.endswith('/top.php') and params.get('rank') == [metric]
-                    and params.get('cat_id') == ['1814'] and params.get('l') == ['spanish'],
-                    "The ranking return link lost its metric, album or locale.")
-            require(neighbor_paths(detail) == {"next": paths[1]},
+                    and params.get('cat_id') == ['1814'] and params.get('l') == ['spanish']
+                    and params.get('return_image') == [str(first)] and destination.fragment == 'fourcms-ranking-return',
+                    "The ranking return link lost its metric, album, locale or card.")
+            returned = rankings("?" + destination.query)
+            require(returned.count('id="fourcms-ranking-return"') == 1
+                    and f'id="fourcms-ranking-return"' in cards(returned)[0],
+                    "The ranking return did not target the card with the original ID.")
+            require(neighbor_paths(detail) == {"next": ranking_origin(paths[1], first)},
                     f"The first ranked detail did not open the next {metric} result.")
-            status, neighbor, _ = request(paths[1], jar=jar)
-            require(status == 200 and neighbor_paths(neighbor) == {"previous": paths[0], "next": paths[2]}
+            status, neighbor, _ = request(ranking_origin(paths[1], first), jar=jar)
+            require(status == 200 and neighbor_paths(neighbor) == {"previous": paths[0], "next": ranking_origin(paths[2], first)}
                     and re.search(r'class="fourcms-detail-ranking-return" href="' + re.escape(back[1]) + '"', neighbor),
                     f"Navigation did not follow both {metric} neighbors or keep the ranking return.")
+            last_image = parse_qs(urlsplit(paths[-1]).query)["image_id"][0]
             status, last_detail, _ = request(paths[-1], jar=jar)
-            require(status == 200 and neighbor_paths(last_detail) == {"previous": paths[-2]},
+            require(status == 200 and neighbor_paths(last_detail) == {"previous": ranking_origin(paths[-2], last_image)},
                     f"The last {metric} result continued beyond the ranking window.")
         original_downloads = int(query("SELECT image_downloads FROM fixture_images WHERE image_id=1811;"))
         query("UPDATE fixture_images SET image_downloads=25 WHERE image_id=1811;")
@@ -181,7 +193,7 @@ def check_public_rankings(request, query):
             require("image_id=1913&" in global_paths[0] and "image_id=1811&" in global_paths[1],
                     "The global ranking fixture did not put neighbors in different albums.")
             status, global_start, _ = request(global_paths[0], jar=jar)
-            require(status == 200 and neighbor_paths(global_start) == {"next": global_paths[1]},
+            require(status == 200 and neighbor_paths(global_start) == {"next": ranking_origin(global_paths[1], 1913)},
                     "Global ranking navigation stopped at the album boundary.")
         finally:
             query(f"UPDATE fixture_images SET image_downloads={original_downloads} WHERE image_id=1811;")
@@ -193,6 +205,14 @@ def check_public_rankings(request, query):
                 and all(not any(f"image_id={image_id}" in card for image_id in (1910, 1911, 1912))
                         for card in comparable),
                 "The rating ranking included a score outside the scale or without votes.")
+        missing = rankings("?rank=rating&cat_id=1814&l=spanish&return_image=1911")
+        require(missing.count('id="fourcms-ranking-return"') == 1
+                and 'aria-describedby="fourcms-ranking-return-message"' in missing
+                and 'Esta imagen ya no está en esta clasificación.' in missing,
+                "The ranking return did not explain a previously ranked item dropping out.")
+        invalid_return = rankings("?rank=rating&cat_id=1814&return_image%5B%5D=1911")
+        require('id="fourcms-ranking-return"' not in invalid_return,
+                "The ranking return accepted an array as an image ID.")
         vote_rows = cards(rankings("?rank=votes&cat_id=1814&l=spanish"))
         require('image_id=1912' in vote_rows[0] and 'Valoración no disponible' in vote_rows[0]
                 and '<dd>20</dd>' in vote_rows[0],
@@ -226,6 +246,10 @@ def check_public_rankings(request, query):
         require(not cards(rankings("?rank=downloads&cat_id=1814&l=spanish"))
                 and 'Rank fixture' not in rankings(""),
                 "Rankings reused stale image permissions after access changed.")
+        restricted = rankings("?rank=downloads&return_image=1911")
+        require(restricted.count('id="fourcms-ranking-return"') == 1
+                and 'This image is no longer in these rankings.' in restricted and 'Rank fixture' not in restricted,
+                "A ranked-image return disclosed an entry after its viewing permission changed.")
         status, other_detail, _ = request("/details.php?image_id=1811&from_rank=hits&from_rank_category=1814", jar=jar)
         require(status == 200 and 'class="fourcms-detail-ranking-return"' not in other_detail,
                 "The detail page offered a return to a ranking the reader could no longer browse.")
@@ -1293,6 +1317,10 @@ def check_public_contributor(request, query, site, password, read_only):
                 label = "Back to new images"
             elif expected.endswith("#fourcms-spotlight-return"):
                 label = "Back to featured media"
+            elif expected.startswith("/top.php?"):
+                label = "Back to rankings"
+            elif expected == "/index.php":
+                label = "Back to Gallery"
             else:
                 label = "Back to image" if expected.startswith("/details.php") else "Back to album"
             back = re.search(r'class="fourcms-account-button" href="([^"]+)">([^<]+)</a>', body)
@@ -1315,7 +1343,7 @@ def check_public_contributor(request, query, site, password, read_only):
                               ("editcomment", "comment_id"), ("removecomment", "comment_id")):
             require(request(f"{route}?action={action}&{field}=1841", jar=visitor)[0] == 404,
                     f"The other member reached {action} for the owner's image.")
-        detail_origin = "&from_rank=downloads&from_rank_category=1841"
+        detail_origin = "&from_rank=downloads&from_rank_category=1841&from_rank_image=1841"
         ranked_detail = "/details.php?image_id=1841" + detail_origin
         status, ranked, _ = request(ranked_detail, jar=owner)
         edit = action_path(ranked, "editimage")
@@ -1596,12 +1624,30 @@ def check_public_contributor(request, query, site, password, read_only):
                 and query("SELECT COUNT(*) FROM fixture_wordlist WHERE word_text='membertestingterm';") == "0"
                 and (read_only or (shared.exists() and not unique.exists())),
                 "Image deletion lost a shared file, retained a unique file, or left stale counters or words.")
+        ranked_return = "/top.php?rank=downloads&cat_id=1841&return_image=1843#fourcms-ranking-return"
+        ranked_submit = route + "?from_rank=downloads&from_rank_category=1841&from_rank_image=1843"
+        for revoke in (False, True):
+            query("INSERT INTO fixture_images (image_id,cat_id,user_id,image_name,image_description,image_keywords,"
+                  "image_active,image_media_file) "
+                  "VALUES (1843,1841,1841,'Ranked removal fixture','','',1,'shared.png');")
+            _, confirmation, _ = request(ranked_submit + "&action=removeimage&image_id=1843", jar=owner)
+            deletion = {name: FormValue(name, confirmation).value for name in ("image_id", "revision", "__csrf")}
+            require(all(deletion.values()), "A ranked card did not lead to an owner removal form.")
+            receipt(deletion | {"action": "deleteimage"}, "Image deleted", submit=ranked_submit,
+                    expected="/index.php" if revoke else ranked_return,
+                    before_open=(lambda: query("UPDATE fixture_categories SET auth_viewcat=9 WHERE cat_id=1841;"))
+                    if revoke else None)
+            if not revoke:
+                _, remaining, _ = request(ranked_return.split("#")[0], jar=owner)
+                require('id="fourcms-ranking-return-message"' in remaining and "Shared photo" in remaining
+                        and 'image_id=1843' not in remaining,
+                        "The removal receipt did not return to a truthful missing-card notice in the filtered ranking.")
     finally:
         query("DELETE FROM fixture_lightboxes WHERE user_id=1841;"
               "DELETE FROM fixture_wordmatch WHERE image_id=1841;"
               "DELETE FROM fixture_postcards WHERE image_id=1841;"
               "DELETE FROM fixture_comments WHERE image_id=1841;"
-              "DELETE FROM fixture_images WHERE image_id IN (1841,1842);"
+              "DELETE FROM fixture_images WHERE image_id IN (1841,1842,1843);"
               "DELETE FROM fixture_categories WHERE cat_id=1841;"
               "DELETE FROM fixture_users WHERE user_id IN (1841,1842);"
               "UPDATE fixture_settings SET setting_value='1' WHERE setting_name IN ('user_edit_image','user_delete_comments');")

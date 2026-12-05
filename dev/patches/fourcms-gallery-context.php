@@ -138,6 +138,19 @@ function fourcmsGalleryRankingPath(string $metric, int $category): string
     return 'top.php?rank=' . $metric . ($category > 0 ? '&' . URL_CAT_ID . '=' . $category : '');
 }
 
+function fourcmsRankingReturnId(mixed $value): ?int
+{
+    return filter_var($value, FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 4294967295],
+    ]) ?: null;
+}
+
+function fourcmsGalleryRankingReturnPath(array $ranking, ?int $imageId): string
+{
+    return fourcmsGalleryRankingPath($ranking['rank'], $ranking['category'])
+        . ($imageId === null ? '' : '&return_image=' . $imageId . '#fourcms-ranking-return');
+}
+
 function fourcmsRankingEscape(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
@@ -290,6 +303,11 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
             default => null,
         };
     }
+    $rankingOriginImage = $ranking !== null && $mode === '' && ($input['mode'] ?? '') === '' && $homeShelf === null
+        ? fourcmsRankingReturnId($input['from_rank_image'] ?? null) : null;
+    if ($rankingOriginImage !== null) {
+        $rankingQuery .= '&from_rank_image=' . $rankingOriginImage;
+    }
     $spotlightOrigin = $mode === '' && ($input['mode'] ?? '') === '' && $ranking === null && $homeShelf === null
         ? fourcmsGallerySpotlightId($input['from_spotlight'] ?? null) : null;
     $homeQuery = $spotlightOrigin !== null ? '&from_spotlight=' . $spotlightOrigin
@@ -305,7 +323,7 @@ function fourcmsGalleryDetailOrigin(array $input, string $mode, int $page): arra
     };
     $query = ($page > 1 ? '&' . URL_PAGE . '=' . $page : '') . $albumQuery . $modeQuery . $rankingQuery . $homeQuery;
 
-    return compact('mode', 'ranking', 'rankingQuery', 'homeShelf', 'homeQuery', 'spotlightOrigin', 'albumOriginSize', 'albumQuery', 'searchQuery',
+    return compact('mode', 'ranking', 'rankingQuery', 'rankingOriginImage', 'homeShelf', 'homeQuery', 'spotlightOrigin', 'albumOriginSize', 'albumQuery', 'searchQuery',
         'searchPage', 'searchOriginSize', 'searchOriginImage', 'lightboxQuery', 'lightboxPage', 'lightboxOriginSize', 'query');
 }
 
@@ -363,6 +381,7 @@ if (($main_template ?? '') === 'details') {
         'mode' => $mode,
         'ranking' => $ranking,
         'rankingQuery' => $fourcmsRankingQuery,
+        'rankingOriginImage' => $fourcmsRankingOriginImage,
         'homeShelf' => $fourcmsHomeShelf,
         'homeQuery' => $fourcmsHomeQuery,
         'spotlightOrigin' => $fourcmsSpotlightOrigin,
@@ -389,7 +408,7 @@ if (($main_template ?? '') === 'details') {
     $rankingReturn = '';
     $fourcmsRankingTrail = null;
     if ($ranking !== null) {
-        $rankingPath = ROOT_PATH . fourcmsGalleryRankingPath($ranking['rank'], $ranking['category']);
+        $rankingPath = ROOT_PATH . fourcmsGalleryRankingReturnPath($ranking, $fourcmsRankingOriginImage);
         $rankingReturn = $fourcmsHomeReturn ?: htmlspecialchars($site_sess->url($rankingPath, '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $fourcmsRankingTrail = $ranking + ['url' => $rankingReturn];
     }

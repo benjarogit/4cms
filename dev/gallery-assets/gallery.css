@@ -2737,6 +2737,15 @@ html:has(.fourcms-search-dialog[open]) {
     gap: .875rem;
 }
 
+#fourcms-ranking-return {
+    scroll-margin-block-start: 1rem;
+}
+
+#fourcms-ranking-return:target {
+    outline: 2px solid var(--gallery-focus);
+    outline-offset: 3px;
+}
+
 .fourcms-ranking-results-heading {
     display: flex;
     flex-wrap: wrap;

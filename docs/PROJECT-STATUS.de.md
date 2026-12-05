@@ -6,6 +6,8 @@
 
 ## Lokal umgesetzt
 
+- Rückweg zur Ranglistenkarte · Chromium bei 1200 Pixeln und Firefox bei 320 Pixeln prüfen ohne Skripte die ursprüngliche Karte und den Fokus auf dem Hinweis nach dem Blättern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt alle vier Sortierkriterien, einen Eintrag außerhalb der Ergebnisse, geänderte Leserechte und den Rückweg nach einer Löschung durch den Eigentümer. Nachweise unter `.local/evidence/ranking-card-return-*`.
+
 - Eingabeprüfung für offene Bilder · Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen ohne Skripte den Fokus auf der Übersicht, drei Tastatur-Sprunglinks, den erhaltenen Text und das korrigierte Speichern. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt mehrere Feldfehler in einer Antwort, die Korrektur der Kontoauswahl, die erhaltene Zuordnung eines früher gespeicherten entfallenen Kontos und eine abgelehnte Ersatzvorschau. Ein Test unter PHP 8.5.13 prüft zusätzlich ein eigenes Datums-Zusatzfeld mit getrenntem Fehlerlink und gespeichertem Wert. Nachweise unter `.local/evidence/pending-editor-feedback-*`.
 
 - Rückweg zum offenen Bild · Chromium bei 1200 Pixeln und Firefox bei 360 Pixeln prüfen ohne Skripte die Tastaturrückkehr aus Editor und Speicherbestätigung zum richtigen Eintrag auf Seite zwei. PHP 8.4.28, 8.5.13 und 8.6.0 prüfen getrennt die erhaltenen Filter, HEAD vor GET und den Hinweis nach einem Albumwechsel. Nachweise unter `.local/evidence/review-row-return-*`.

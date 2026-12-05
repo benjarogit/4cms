@@ -2,6 +2,10 @@
 
 [Deutsch](HANDOFF.de.md)
 
+Ranked card return
+
+The ranked detail link carries the starting card ID through the existing navigation parameters. The current ranking rows determine the target. A matching card focuses its detail link. A missing card focuses the results heading with a localized explanation. The lookup never widens the filter or inspects an unavailable card. Contributor receipts revalidate the ranking scope and fall back to another visible destination if the scoped album becomes inaccessible. Evidence under `.local/evidence/ranking-card-return-*`.
+
 Pending media correction
 
 Field checks for title, album, account, date and URLs run before file replacement and the database update. Only a new assignment is checked against the account directory. The explicit Guest and existing administrative default are retained. The form names saved accounts that disappeared without silently changing their assignment. Additional fields use the same schema-backed allowlist in the editor and writer. File validation reports the affected input after compensating any staged replacement. If compensation or persistence is uncertain, the summary retains the existing attention message. The native form fragment focuses the summary and each link targets its input. Evidence under `.local/evidence/pending-editor-feedback-*`.

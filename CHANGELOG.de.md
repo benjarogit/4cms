@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zur ursprünglichen Karte in der Rangliste zurückkehren
+
+Eine aus „Top-Bilder“ geöffnete Detailansicht merkt sich die ursprüngliche Karte, die Rangfolge und das Album. Der Rücksprung fokussiert die Karte auch nach dem Blättern zwischen Nachbarbildern. Ist sie aus der sichtbaren Liste gefallen, erklärt ein Hinweis den Wechsel und nennt dabei keinen Titel. Beitragsbestätigungen verwenden denselben Rückweg, solange die Rangliste erreichbar ist. Galeriekontext, Beitragshilfe, Ranglistenvorlagen, Kopfvorlage und Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)
+
 ### Abgelehnte Änderungen an offenen Bildern direkt korrigieren
 
 Nach einem fehlgeschlagenen Speicherversuch führt der Fokus zur Übersicht mit Links zu den betroffenen Eingaben. Die Feldmeldungen ergänzen die vorhandenen Datums- und Dateihinweise. Texte und gültige Auswahlen bleiben im Editor. Ein bereits zugeordnetes, nicht mehr verfügbares Konto wird ausdrücklich angezeigt. Eine neue Zuordnung erfordert ein vorhandenes Konto oder die Auswahl „Gast“. Bei einer abgelehnten Ersatzdatei steht die Meldung direkt am Dateifeld. Ein Hinweis erinnert daran, lokale Dateien erneut auszuwählen. Fehlerhafte Anfragestrukturen behalten ihre bisherige Antwort. Prüfdienst, Warteschlangeneditor und versioniertes Stylesheet gemeinsam aktualisieren. [Prüfung](docs/PROJECT-STATUS.de.md)

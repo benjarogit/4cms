@@ -1,5 +1,5 @@
 <li class="fourcms-ranking-card">
-  <a class="fourcms-ranking-detail" href="{ranking_detail}">
+  <a class="fourcms-ranking-detail" href="{ranking_detail}"{if ranking_return_target} id="fourcms-ranking-return"{endif ranking_return_target}>
     <span class="fourcms-gallery-image-frame">
       {if ranking_preview}<img src="{ranking_preview}" alt="" loading="lazy">{endif ranking_preview}
       {ifnot ranking_preview}{ranking_placeholder}{endifnot ranking_preview}
