@@ -8,6 +8,8 @@ Kommentarformular in der Galerie
 
 Auf Demo-Revision `847dae4` (PHP 8.5.13) wurden das bestehende Kommentarformular und der Editor von AnkerGames ohne Absenden geprüft. Revision `bae0e98` setzt direkte Formatierung und Vorschau um. Browser- und PHP-Prüfungen stehen im Prüfnachweis. Zitate und Spoiler sind eigene Ideenlisteneinträge. [Beobachtungen](SURFACES.de.md#kommentarformular-in-der-galerie) · [Lokaler Prüfnachweis](../.local/evidence/comment-composer-next.log) · [Prüfung](../.local/evidence/comment-composer-verification.log)
 
+Revision `4a6ca60` rendert die Vorschau direkt in der Seite, nachdem der integrierte Browser einen leeren Rahmen zeigte. Der Entwurf blieb unveröffentlicht. [Nachweis zur Korrektur](../.local/evidence/comment-preview-fix-verification.log)
+
 Sichtbarkeit bei der Bildfreigabe
 
 Revision `95f1ddb` bestimmt die Zielgruppe der Prüfliste mit denselben geerbten Albumrechten und dem aktuellen Bildrecht wie die Galerie. Die Liste liest die IPTC-Bestätigung und gleicht sie mit der aktuellen lokalen Datei ab. Sie zeigt den Status, ohne eingebettete Nachweiswerte auszugeben. Separate HTTP-Prüfungen bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. Die Orqen-Prüfung verglich die Galerierechte und den reinen Leseablauf. [Demo-Beobachtungen](SURFACES.de.md#bildfreigabe-nach-nutzer-uploads) · [Laufzeiten und Nachweise](../.local/evidence/moderation-approval-verification.log)

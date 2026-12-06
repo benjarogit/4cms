@@ -168,6 +168,8 @@ The walkthrough led to a proposal for a compact toolbar that formats the current
 
 Approved and implemented on revision `bae0e98`. The composer opens on demand. The primary formatting actions work on the selection, with the remaining BBCode controls under More. Preview keeps the composer open and shows the draft body in a sandbox using the published formatter. The live demo covered keyboard operation and the native script-free form. [Live verification](PROJECT-STATUS.md#gallery-comment-composer)
 
+The integrated browser displayed a blank frame while the preview text was present inside it. Revision `4a6ca60` renders sanitized formatting in the gallery page. The same browser showed the existing draft in Dark and Light. [Follow-up verification](PROJECT-STATUS.md#gallery-comment-composer)
+
 ### Image approval after user uploads
 
 On demo revision `f545c42`, the ACP queue at `admin/validateimages.php` showed “Schatten im Innenhof” in “Interne Auswahl”, with “Zurückstellen” selected. The queue names the destination album without summarizing its effective visibility after approval. Its Edit link opens the pending image editor. A separate synthetic pending JPEG with IPTC showed no credit status in either view. Approval was selected in the form without submitting. The temporary file and row were removed. The existing approval code carries a previously confirmed credit into the published entry. [Queue](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Run](../.local/evidence/moderation-next-acp.log)

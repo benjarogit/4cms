@@ -12,7 +12,9 @@ The existing PHP 8.5.13 demo at image 13 exercised keyboard opening, bold, itali
 
 Separate HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked the existing request token and permissions, disabled BBCode, empty draft feedback, literal draft retention and the same formatted body and stored text after publishing.
 
-The preview frame blocks external resources. Physical-device and release-wide verification remain open. [Evidence](../.local/evidence/comment-composer-verification.log)
+The initial preview frame blocked external resources. Physical-device and release-wide verification remain open. [Evidence](../.local/evidence/comment-composer-verification.log)
+
+Revision `4a6ca60` fixes a preview that was present in the embedded document but appeared empty in the integrated browser. The browser check on demo image 26 confirmed visible bold text in Dark, matching gallery colors in Light and hiding the preview after an edit. [Follow-up verification](../.local/evidence/comment-preview-fix-verification.log)
 
 ### Earlier work
 

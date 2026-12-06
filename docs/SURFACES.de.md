@@ -172,6 +172,8 @@ Aus dem Durchlauf entstand der Vorschlag für eine kompakte Leiste zur direkten 
 
 Freigegeben und auf Revision `bae0e98` umgesetzt. Der Editor öffnet auf Wunsch. Die wichtigsten Formatierungen wirken auf die Markierung, die übrigen BBCode-Werkzeuge stehen unter „Mehr“. Die Vorschau hält den Editor offen und zeigt den Entwurfstext isoliert mit demselben Formatter wie bei veröffentlichten Kommentaren. Die Live-Demo prüfte Tastaturbedienung und das native Formular ohne JavaScript. [Live-Prüfung](PROJECT-STATUS.de.md#kommentar-editor-in-der-galerie)
 
+Der integrierte Browser zeigte einen leeren Rahmen, obwohl der Vorschautext darin vorhanden war. Revision `4a6ca60` rendert die bereinigte Formatierung direkt in der Galerieseite. Derselbe Browser zeigte den Entwurf in Dunkel und Hell. [Nachprüfung](PROJECT-STATUS.de.md#kommentar-editor-in-der-galerie)
+
 ### Bildfreigabe nach Nutzer-Uploads
 
 Auf Demo-Revision `f545c42` zeigte die ACP-Prüfliste unter `admin/validateimages.php` „Schatten im Innenhof“ in „Interne Auswahl“. „Zurückstellen“ war vorausgewählt. Die Liste nennt das Zielalbum. Wer das Bild dort nach der Freigabe tatsächlich sehen kann, steht bei der Entscheidung nicht dabei. „Bearbeiten“ öffnet den Editor für den wartenden Eintrag. Ein separates synthetisches JPEG mit IPTC zeigte in beiden Ansichten keinen Nachweisstatus. „Freigeben“ wurde im Formular ausgewählt, aber nicht abgesendet. Testdatei und Testeintrag wurden entfernt. Die vorhandene Freigabelogik übernimmt einen zuvor bestätigten Nachweis in den veröffentlichten Eintrag. [Prüfliste](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Durchlauf](../.local/evidence/moderation-next-acp.log)

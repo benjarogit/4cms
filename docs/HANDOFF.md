@@ -8,6 +8,8 @@ Gallery comment form
 
 On demo revision `847dae4` (PHP 8.5.13), the existing comment form and the AnkerGames composer were exercised without posting. Revision `bae0e98` implements direct formatting and preview. Browser and PHP runtime evidence is recorded in the verification log. Quotes and spoilers are separate roadmap items. [Surface observations](SURFACES.md#gallery-comment-form) · [Local walkthrough log](../.local/evidence/comment-composer-next.log) · [Verification](../.local/evidence/comment-composer-verification.log)
 
+Revision `4a6ca60` renders the preview inline after the integrated browser painted a blank frame. The draft stays unpublished. [Follow-up evidence](../.local/evidence/comment-preview-fix-verification.log)
+
 Image approval context
 
 Revision `95f1ddb` derives the queue’s audience from the same inherited album policy and current image-view rule as the gallery. The queue reads the IPTC confirmation and compares it with the current local file. It displays the state without exposing embedded credit values. Separate HTTP runs passed on PHP 8.4.28, 8.5.13 and 8.6.0. Orqen review checked the gallery permission combinations and the read-only path. [Demo observations](SURFACES.md#image-approval-after-user-uploads) · [Runtime and evidence index](../.local/evidence/moderation-approval-verification.log)

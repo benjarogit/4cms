@@ -12,7 +12,9 @@ Die bestehende Demo unter PHP 8.5.13 prüfte an Bild 13 das Öffnen per Tastatur
 
 Separate HTTP-Prüfungen bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüften das vorhandene Formulartoken und die Rechte, deaktiviertes BBCode, die Fehlermeldung bei leerem Entwurf, den Erhalt wörtlicher Eingaben und denselben formatierten Inhalt und gespeicherten Text nach Veröffentlichung.
 
-Die Vorschau lädt keine externen Ressourcen. Prüfungen auf physischen Geräten und für das gesamte Release stehen aus. [Nachweise](../.local/evidence/comment-composer-verification.log)
+Der ursprüngliche Vorschau-Rahmen blockierte externe Ressourcen. Prüfungen auf physischen Geräten und für das gesamte Release stehen aus. [Nachweise](../.local/evidence/comment-composer-verification.log)
+
+Revision `4a6ca60` behebt eine Vorschau, deren Text im eingebetteten Dokument vorhanden war, im integrierten Browser aber unsichtbar blieb. An Demo-Bild 26 wurden sichtbarer Fettdruck in Dunkel, passende Galeriefarben in Hell und das Ausblenden nach einer Änderung geprüft. [Nachprüfung](../.local/evidence/comment-preview-fix-verification.log)
 
 ### Frühere Arbeiten
 

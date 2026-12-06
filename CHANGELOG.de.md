@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Leere Kommentarvorschau im integrierten Browser korrigieren
+
+Der formatierte Entwurf erscheint direkt in der Galerie und übernimmt deren Hell- und Dunkelfarben. Die Vorschau zeigt Grundformatierungen und Weblinks und lässt externe Medien und HTML-Attribute aus dem Entwurf weg. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#kommentar-editor-in-der-galerie)
+
 ### Galerie-Kommentare schreiben und als Vorschau ansehen
 
 „Kommentar schreiben“ öffnet auf der Bilddetailseite einen kompakten Editor. Fett und Kursiv formatieren die Markierung direkt. Link übernimmt markierte Wörter als Linktext. Unter „Mehr“ stehen die übrigen BBCode-Werkzeuge. Die Vorschau erhält den Entwurf und verwendet denselben Textformatter wie der veröffentlichte Kommentar in einem isolierten Rahmen. Die Vorschau funktioniert auch ohne JavaScript. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#kommentar-editor-in-der-galerie)
