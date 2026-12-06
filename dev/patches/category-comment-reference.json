@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "3b4f12d395f19c4f01eeebd1ccc564815b0c0febe5e69ceb2b701f62d3729a0e",
+  "after": "293483b59cc2a8ed61707436f7410288dce7ebb67066246402bdcee0e8e4513f",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -5264,6 +5264,43 @@
         "length": 299,
         "text": ""
       }
+    ],
+    "3b4f12d395f19c4f01eeebd1ccc564815b0c0febe5e69ceb2b701f62d3729a0e": [
+      {
+        "offset": 34612,
+        "length": 143,
+        "text": ""
+      },
+      {
+        "offset": 34075,
+        "length": 312,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));"
+      },
+      {
+        "offset": 32329,
+        "length": 74,
+        "text": "  if ($config['bb_comments'] == 1 && $allow_posting) {"
+      },
+      {
+        "offset": 16250,
+        "length": 445,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  else {\n    $user_name"
+      },
+      {
+        "offset": 15593,
+        "length": 180,
+        "text": "$commentFeedback = [];\nif ($action == \"postcomment\""
+      },
+      {
+        "offset": 4876,
+        "length": 94,
+        "text": "fourcmsPublicSearchTagLinks((string)$image_row['image_keywords'])"
+      },
+      {
+        "offset": 4527,
+        "length": 299,
+        "text": ""
+      }
     ]
   },
   "finalStage": {
@@ -5282,7 +5319,7 @@
       {
         "offset": 33579,
         "length": 0,
-        "text": "    if ($fourcms_detail && $fourcmsPreviewRequested) {\n      $site_template->register_vars(fourcmsGalleryCommentDraft($HTTP_POST_VARS));\n    }\n"
+        "text": "    if ($fourcms_detail && ($fourcmsPreviewRequested || ($fourcmsGuestCheck && $error))) {\n      $site_template->register_vars(fourcmsGalleryCommentDraft($HTTP_POST_VARS));\n    }\n    if ($fourcmsGuestCheck) {\n      $site_template->register_vars(fourcmsGuestCommentCheck((int) $image_id));\n    }\n"
       },
       {
         "offset": 33265,
@@ -5290,9 +5327,19 @@
         "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(fourcmsGalleryCommentComposer(\n        $config['language_dir'], $config['bb_comments'] == 1,\n        $fourcmsPreviewRequested || $commentFeedback !== [], $fourcmsCommentPreview\n      ));"
       },
       {
+        "offset": 33177,
+        "length": 52,
+        "text": "\"captcha_comments\" => $captcha_enable_comments && !$fourcmsGuestCheck"
+      },
+      {
         "offset": 31539,
         "length": 54,
         "text": "  if (!$fourcms_detail && $config['bb_comments'] == 1 && $allow_posting) {"
+      },
+      {
+        "offset": 17778,
+        "length": 66,
+        "text": "    if ($fourcmsGuestCheck) {\n      $checkError = fourcmsVerifyGuestCommentCheck(\n        (int) $image_id, $HTTP_POST_VARS['guest_comment_check'] ?? null, $HTTP_POST_VARS['guest_comment_answer'] ?? null\n      );\n      if ($checkError !== '') {\n        $commentFeedback['guest_comment_answer'] = $checkError;\n        $error = 1;\n      }\n    }\n    elseif ($captcha_enable_comments && !captcha_validate($captcha)) {"
       },
       {
         "offset": 15822,
@@ -5302,7 +5349,7 @@
       {
         "offset": 15294,
         "length": 51,
-        "text": "$commentFeedback = [];\n$fourcmsPreviewRequested = $fourcms_detail && ($HTTP_POST_VARS['preview_comment'] ?? null) === '1';\n$fourcmsCommentPreview = '';\nif ($action == \"postcomment\""
+        "text": "$commentFeedback = [];\n$fourcmsGuestCheck = $fourcms_detail && $captcha_enable_comments && (int) $user_info['user_id'] === GUEST;\n$fourcmsPreviewRequested = $fourcms_detail && ($HTTP_POST_VARS['preview_comment'] ?? null) === '1';\n$fourcmsCommentPreview = '';\nif ($action == \"postcomment\""
       },
       {
         "offset": 4527,

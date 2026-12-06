@@ -4526,7 +4526,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
             and re.search(r'class="fourcms-detail-title">(?:(?!class="fourcms-detail-viewer").)*'
                           r'class="fourcms-detail-average"(?:(?!class="fourcms-detail-viewer").)*'
                           r'id="fourcms-gallery-rating"', detail, re.DOTALL)
-            and 'for="fourcms-gallery-comment-text"' in comment[0] and 'data-gallery-captcha-refresh' in comment[0],
+            and 'for="fourcms-gallery-comment-text"' in comment[0] and 'name="guest_comment_check"' in comment[0],
             "The detail page did not render its labeled vote and CAPTCHA-enabled comment forms.")
     token = FormValue("__csrf", voting[0]).value
     require(token, "The detail rating form did not have a CSRF token.")
@@ -4623,9 +4623,9 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
     }, jar=jar)
     rejected_form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', rejected, re.S)
     require(comment_status == 200 and rejected_form
-            and 'href="#captcha_input">Please enter the verification code.</a>' in rejected_form[0]
-            and 'aria-invalid="true" aria-describedby="fourcms-gallery-captcha-help captcha_input-error"' in rejected_form[0]
-            and 'id="captcha_input-error">Please enter the verification code.' in rejected_form[0]
+            and 'href="#fourcms-guest-comment-answer">The verification question expired.</a>' in rejected_form[0]
+            and 'aria-invalid="true" aria-describedby="fourcms-guest-comment-answer-error"' in rejected_form[0]
+            and 'id="fourcms-guest-comment-answer-error">The verification question expired.' in rejected_form[0]
             and 'value="Draft detail comment &#123;image_id&#125;"' in rejected_form[0]
             and re.search(r'class="fourcms-detail-ranking-return" href="[^"]*top\.php\?rank=rating', rejected)
             and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=1811;") == "1",
@@ -5980,14 +5980,15 @@ def check_admin_stats(request, query):
     print("ACP statistics preview, exact and global scopes, stale confirmation, InnoDB and MyISAM recovery passed.")
 
 
-def check_comment_composer(request, query, admin_password):
+def check_comment_composer(request, query, admin_password, web):
     query("""
         UPDATE fixture_settings SET setting_value='1' WHERE setting_name='bb_comments';
         INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage,
             auth_readcomment,auth_postcomment) VALUES (42611,'Preview fixture','',0,0,0,0);
         INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,
             image_media_file,image_active,image_allow_comments)
-            VALUES (42612,42611,'Composer fixture','','','fixture.jpg',1,1);
+            VALUES (42612,42611,'Composer fixture','','','fixture.jpg',1,1),
+                   (42613,42611,'Guest challenge fixture','','','fixture.jpg',1,1);
     """)
     route = "/details.php?image_id=42612&from_rank=rating"
     jar = "/tmp/gallery-comment-composer.cookies"
@@ -6053,7 +6054,9 @@ def check_comment_composer(request, query, admin_password):
     }, jar=jar)[0] == 302, "Gallery sign-in failed.")
     status, composer, _ = request(route, jar=jar)
     form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', composer, re.S)
-    require(status == 200 and form, "The signed-in author did not receive a composer.")
+    require(status == 200 and form and 'name="guest_comment_check"' not in form[0]
+            and 'data-gallery-captcha-refresh' in form[0],
+            "The guest-only change altered the signed-in composer.")
     posted = {key: value for key, value in values.items() if key != "preview_comment"}
     posted.update(user_name="fixtureadmin", __csrf=FormValue("__csrf", form[0]).value)
     status, posted_page, _ = request(route, posted, jar=jar)
@@ -6066,6 +6069,64 @@ def check_comment_composer(request, query, admin_password):
     require(status == 200 and formatted in page and 'id="fourcms-comment-preview"' not in page and group + '>' in page,
             "The published comment differs from its preview or left the composer open.")
     print("Comment disclosure, inline preview, retained draft, permissions, and published rendering passed.")
+
+    route = "/details.php?image_id=42613"
+    jar = "/tmp/gallery-guest-comment-check.cookies"
+
+    def challenge(page):
+        prompt = re.search(r'<label for="fourcms-guest-comment-answer">What is (\d+) plus (\d+)\?</label>', page)
+        nonce = FormValue("guest_comment_check", page).value
+        require(prompt and re.fullmatch(r"[a-f0-9]{32}", nonce or "") and 'id="captcha_image"' not in page,
+                "The guest composer did not show a readable, session-bound question.")
+        return nonce, str(int(prompt[1]) + int(prompt[2]))
+
+    status, page, _ = request(route, jar=jar)
+    nonce, answer = challenge(page)
+    guest = {"action": "postcomment", "id": "42613", "user_name": "Guest challenge fixture",
+             "comment_headline": "Guest draft", "comment_text": "  A guest &copy; draft.  ",
+             "__csrf": FormValue("__csrf", page).value, "guest_comment_check": nonce}
+    status, preview_page, _ = request(route, guest | {"preview_comment": "1"}, jar=jar)
+    require(status == 200 and 'id="fourcms-comment-preview"' in preview_page and challenge(preview_page)[0] == nonce,
+            "Preview required an answer or consumed the question.")
+
+    # Advance only the disposable fixture challenge's deadline. No application test switch or delay.
+    cookies = execute(["docker", "exec", web, "cat", jar]).splitlines()
+    session_ids = [line.split("\t")[-1] for line in cookies if "\tsessionid\t" in line]
+    require(len(session_ids) == 1 and re.fullmatch(r"[a-zA-Z0-9,-]+", session_ids[0]),
+            "The disposable guest session was unavailable.")
+    execute(["docker", "exec", "-u", "www-data", web, "php", "-r",
+             'session_id($argv[1]); session_start();'
+             'foreach ($_SESSION as &$namespace) {'
+             'if (is_array($namespace) && isset($namespace["fourcms_guest_comment_checks"][42613])) {'
+             '$namespace["fourcms_guest_comment_checks"][42613]["expires"] = time() - 1;'
+             'session_write_close(); exit; }} exit(1);', session_ids[0]])
+    status, expired, _ = request(route, guest | {"guest_comment_answer": answer}, jar=jar)
+    renewed, answer = challenge(expired)
+    retained = re.search(r'<textarea[^>]+name="comment_text"[^>]*>(.*?)</textarea>', expired, re.S)
+    require(status == 200 and renewed != nonce and 'The verification question expired.' in expired and retained
+            and html.unescape(retained[1]) == guest["comment_text"]
+            and 'href="#fourcms-guest-comment-answer"' in expired,
+            "Expiry did not offer a fresh question with the exact draft and an accessible error.")
+    status, incorrect, _ = request(route, guest | {
+        "guest_comment_check": renewed, "guest_comment_answer": "0",
+    }, jar=jar)
+    retry, correct = challenge(incorrect)
+    require(status == 200 and retry != renewed and 'The answer was incorrect.' in incorrect
+            and query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=42613;") == "0",
+            "A wrong answer did not renew the question or unexpectedly saved a comment.")
+    status, replay, _ = request(route, guest | {
+        "guest_comment_check": renewed, "guest_comment_answer": answer,
+    }, jar=jar)
+    require(status == 200 and 'The verification question expired.' in replay and challenge(replay)[0] == retry,
+            "Replay of the old question was accepted or invalidated the active question.")
+    status, _, receipt = request(route, guest | {
+        "guest_comment_check": retry, "guest_comment_answer": correct,
+    }, jar=jar, header="location")
+    require(status == 302 and "posted_comment=" in receipt and
+            query("SELECT comment_text FROM fixture_comments WHERE image_id=42613;") == guest["comment_text"].strip(),
+            "A correct retry did not publish the guest draft.")
+    print("Guest text question, unchecked preview, expiry, retry and replay checks passed.")
+
 
 
 def check_image_approval_context(request, query, site):
@@ -10496,7 +10557,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
         if comment_composer_only:
-            check_comment_composer(request, query, admin_password)
+            check_comment_composer(request, query, admin_password, web)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
             print(f"PHP {version}: gallery comment composer passed.")
             return

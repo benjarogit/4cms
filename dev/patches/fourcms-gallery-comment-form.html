@@ -49,6 +49,14 @@
     <div class="fourcms-comment-body fourcms-comment-preview-text">{fourcms_comment_preview_document}</div>
   </div>
   {endif fourcms_comment_preview_document}
+  {if fourcms_guest_comment_check_id}
+  <div class="fourcms-comment-field fourcms-guest-comment-check">
+    <label for="fourcms-guest-comment-answer">{fourcms_guest_comment_question}</label>
+    <input id="fourcms-guest-comment-answer" type="text" name="guest_comment_answer" inputmode="numeric" autocomplete="off" maxlength="2" required{fourcms_comment_attributes_guest_comment_answer}>
+    <input type="hidden" name="guest_comment_check" value="{fourcms_guest_comment_check_id}">
+    {fourcms_comment_error_guest_comment_answer}
+  </div>
+  {endif fourcms_guest_comment_check_id}
   {if captcha_comments}
   <div class="fourcms-gallery-comment-captcha">
     <img id="captcha_image" src="{url_captcha_image}" alt="{lang_captcha}">

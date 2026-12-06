@@ -1,6 +1,6 @@
 {
   "path": "templates/default_960px/comment_form.html",
-  "after": "ffe954a8a79861f44b56217dcfe3147a81cb57fa9135dbe719c850c53f6d0829",
+  "after": "f22e8356bb850a935066bd52e1ba5e718cdbb81175ff03af2a87397d7b18febb",
   "source": "fourcms-gallery-comment-form.html",
   "replaceInputs": [
     "2fdb50025e346cfa70172b2a1a173beace28cacb896fa2f38d3c03e6757df5ec",
@@ -9,6 +9,7 @@
     "99ac37805f61816046da68b722e2c7b6e635c9984c362115568a222d6eb038bb",
     "3a38e9e41806e7d316cd0c752ed7813f5ee3574e47d3a49daf70d7636e5b106b",
     "60a57c4fa80e5113b22c08512123fff52fc7494ca2d4c17e9ab387bcac58f3ef",
-    "622c0117ef2fffd96ca1b7c8686af8cff696293f8f6d33fc0492bde88a53d19c"
+    "622c0117ef2fffd96ca1b7c8686af8cff696293f8f6d33fc0492bde88a53d19c",
+    "ffe954a8a79861f44b56217dcfe3147a81cb57fa9135dbe719c850c53f6d0829"
   ]
 }

@@ -1279,6 +1279,7 @@ function fourcmsGalleryCommentFormFeedback(array $errors): array
         'comment_headline' => 'fourcms-gallery-comment-headline',
         'comment_text' => 'fourcms-gallery-comment-text',
         'captcha' => 'captcha_input',
+        'guest_comment_answer' => 'fourcms-guest-comment-answer',
     ];
     $vars = [];
     foreach ($fields as $field => $id) {
@@ -1341,6 +1342,8 @@ function fourcmsGalleryCommentComposer(string $language, bool $bbcode, bool $ope
         default => 0,
     };
     $vars = [
+        'fourcms_guest_comment_check_id' => '',
+        'fourcms_guest_comment_question' => '',
         'fourcms_comment_formatting' => $bbcode,
         'fourcms_comment_open' => $open ? ' open' : '',
         'fourcms_comment_preview_document' => $preview,
@@ -1423,4 +1426,64 @@ function fourcmsGalleryCommentDraft(array $values): array
         $draft[$name] = fourcmsGalleryFormEscape(is_string($value) ? stripslashes($value) : '');
     }
     return $draft;
+}
+
+function fourcmsGuestCommentCheck(int $imageId): array
+{
+    global $site_sess, $config;
+
+    $checks = $site_sess->get_session_var('fourcms_guest_comment_checks');
+    $checks = is_array($checks) ? $checks : [];
+    $now = time();
+    $checks = array_filter($checks, static fn(array $check): bool => $check['expires'] > $now);
+    if (!isset($checks[$imageId])) {
+        $checks[$imageId] = [
+            'id' => bin2hex(random_bytes(16)),
+            'left' => random_int(2, 9),
+            'right' => random_int(2, 9),
+            'expires' => $now + 600,
+        ];
+        $site_sess->set_session_var('fourcms_guest_comment_checks', array_slice($checks, -12, null, true));
+    }
+    $check = $checks[$imageId];
+    $question = match ($config['language_dir']) {
+        'deutsch' => 'Wie viel ist %d plus %d?',
+        'spanish' => '¿Cuánto es %d más %d?',
+        default => 'What is %d plus %d?',
+    };
+    return [
+        'fourcms_guest_comment_check_id' => $check['id'],
+        'fourcms_guest_comment_question' => sprintf($question, $check['left'], $check['right']),
+    ];
+}
+
+function fourcmsVerifyGuestCommentCheck(int $imageId, mixed $id, mixed $answer): string
+{
+    global $site_sess, $config;
+
+    $checks = $site_sess->get_session_var('fourcms_guest_comment_checks');
+    $checks = is_array($checks) ? $checks : [];
+    $check = $checks[$imageId] ?? null;
+    if (!$check || !is_string($id) || !hash_equals($check['id'], $id)) {
+        $expired = true;
+    } else {
+        unset($checks[$imageId]);
+        $site_sess->set_session_var('fourcms_guest_comment_checks', $checks);
+        $expired = $check['expires'] <= time();
+        if (!$expired && is_string($answer) && trim($answer) === (string) ($check['left'] + $check['right'])) {
+            return '';
+        }
+    }
+
+    return match ($config['language_dir']) {
+        'deutsch' => $expired
+            ? 'Die Prüffrage ist abgelaufen. Beantworte die jetzt angezeigte Frage.'
+            : 'Die Antwort war nicht richtig. Beantworte die neue Prüffrage.',
+        'spanish' => $expired
+            ? 'La pregunta ha caducado. Responde la que se muestra ahora.'
+            : 'La respuesta no era correcta. Responde la nueva pregunta.',
+        default => $expired
+            ? 'The verification question expired. Answer the question now shown.'
+            : 'The answer was incorrect. Answer the new verification question.',
+    };
 }

@@ -1121,6 +1121,17 @@
     color: var(--gallery-link);
 }
 
+.fourcms-guest-comment-check {
+    padding: .75rem;
+    border: 1px solid var(--gallery-rule);
+    border-radius: .375rem;
+    background: var(--gallery-mat);
+}
+
+.fourcms-gallery-comment-form .fourcms-guest-comment-check input[type="text"] {
+    width: 7ch;
+}
+
 .fourcms-comment-form-actions {
     gap: .5rem;
 }
