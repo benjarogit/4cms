@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Lesbare Prüffrage für Gastkommentare einsetzen
+
+Bei aktiver Kommentarprüfung beantworten Gäste in der modernen Galerie eine einfache Additionsfrage per Tastatur. Die Vorschau braucht keine Antwort. Eine falsche Antwort oder eine abgelaufene Frage führt zu einer neuen Frage bei erhaltenem Entwurf. Die Frage ist sitzungsgebunden, einmalig und zehn Minuten gültig. Die bestehenden Schreibrechte und die Begrenzung aufeinanderfolgender Kommentare gelten weiter. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#prüffrage-für-gastkommentare)
+
 ### Leere Kommentarvorschau im integrierten Browser korrigieren
 
 Der formatierte Entwurf erscheint direkt in der Galerie und übernimmt deren Hell- und Dunkelfarben. Die Vorschau zeigt Grundformatierungen und Weblinks und lässt externe Medien und HTML-Attribute aus dem Entwurf weg. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#kommentar-editor-in-der-galerie)

@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Use a readable question for guest comments
+
+Where comment verification is enabled, guests in the modern gallery answer a simple addition question using the keyboard. The preview needs no answer. A wrong answer or an expired question returns a fresh question and preserves the draft. The question is session-bound, single-use and valid for ten minutes. Existing posting rights and flood checks apply. No migration is needed. [Verification](docs/PROJECT-STATUS.md#guest-comment-verification)
+
 ### Fix a blank comment preview in the integrated browser
 
 The formatted draft now renders directly in the gallery with its light and dark colors. The preview keeps basic formatting and web links and excludes external media and draft HTML attributes. No migration is needed. [Verification](docs/PROJECT-STATUS.md#gallery-comment-composer)

@@ -16,6 +16,10 @@ The initial preview frame blocked external resources. Physical-device and releas
 
 Revision `4a6ca60` fixes a preview that was present in the embedded document but appeared empty in the integrated browser. The browser check on demo image 26 confirmed visible bold text in Dark, matching gallery colors in Light and hiding the preview after an edit. [Follow-up verification](../.local/evidence/comment-preview-fix-verification.log)
 
+### Guest comment verification
+
+Revision `33dd66a` uses a plain-text addition question on the modern guest comment form when comment verification is enabled. The integrated browser on the existing PHP 8.5.13 demo verified keyboard access, preview without an answer, and a wrong answer returning a new question and the original draft. No comment was published in that demo. Disposable HTTP runs check expiration, a stale attempt, a correct retry and the signed-in path. An arithmetic question is a lightweight check. Its resistance to automated spam was not measured. [Evidence](../.local/evidence/guest-comment-check-verification.log)
+
 ### Earlier work
 
 - Confirmed image credits · The existing PHP 8.5.13 demo verified the gallery upload with a keyboard and JavaScript disabled, the ACP batch and editor with publish and hide, and both server import views. [Details](#confirmed-image-credits)

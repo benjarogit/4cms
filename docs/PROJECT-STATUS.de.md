@@ -16,6 +16,10 @@ Der ursprüngliche Vorschau-Rahmen blockierte externe Ressourcen. Prüfungen auf
 
 Revision `4a6ca60` behebt eine Vorschau, deren Text im eingebetteten Dokument vorhanden war, im integrierten Browser aber unsichtbar blieb. An Demo-Bild 26 wurden sichtbarer Fettdruck in Dunkel, passende Galeriefarben in Hell und das Ausblenden nach einer Änderung geprüft. [Nachprüfung](../.local/evidence/comment-preview-fix-verification.log)
 
+### Prüffrage für Gastkommentare
+
+Revision `33dd66a` verwendet im modernen Gastformular bei aktiver Kommentarprüfung eine als Text lesbare Additionsfrage. Im integrierten Browser der bestehenden Demo unter PHP 8.5.13 wurden Tastaturzugang, Vorschau ohne Antwort sowie eine falsche Antwort mit neuer Frage und erhaltenem Entwurf geprüft. In der Demo wurde kein Kommentar veröffentlicht. Isolierte HTTP-Prüfungen decken den Ablauf der Frist, den erneuten Einsatz einer alten Frage, eine korrekte Wiederholung und den angemeldeten Ablauf ab. Die Rechenfrage ist eine einfache Prüfung. Ihre Wirksamkeit gegen automatisierten Spam wurde nicht gemessen. [Nachweise](../.local/evidence/guest-comment-check-verification.log)
+
 ### Frühere Arbeiten
 
 - Bestätigte Bildnachweise · Die bestehende Demo unter PHP 8.5.13 prüfte den Galerie-Upload per Tastatur ohne JavaScript, ACP-Stapel und Editor mit Veröffentlichung und Ausblenden sowie beide Serverimport-Ansichten. [Details](#bestätigte-bildnachweise)

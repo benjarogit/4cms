@@ -8,6 +8,8 @@ Guest comment spam protection
 
 The discussion priority after comment form acceptance is the existing guest challenge. Demo revision `20a4562` exercised image refresh and retained preview before submission. [Surface observations](SURFACES.md#spam-protection-for-guest-comments) · [Local walkthrough log](../.local/evidence/comment-captcha-next-live.log)
 
+The approved guest-only change is implemented on revision `33dd66a`. It uses the existing comment verification setting, preserves draft values and checks the answer only on submission. [Verification](../.local/evidence/guest-comment-check-verification.log)
+
 Gallery comment form
 
 On demo revision `847dae4` (PHP 8.5.13), the existing comment form and the AnkerGames composer were exercised without posting. Revision `bae0e98` implements direct formatting and preview. Browser and PHP runtime evidence is recorded in the verification log. Quotes and spoilers are separate roadmap items. [Surface observations](SURFACES.md#gallery-comment-form) · [Local walkthrough log](../.local/evidence/comment-composer-next.log) · [Verification](../.local/evidence/comment-composer-verification.log)
