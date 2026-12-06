@@ -757,6 +757,41 @@
         toolbar.hidden = false;
     }
 
+    function enableFeedCopy() {
+        const feed = document.querySelector("[data-gallery-feed]");
+        if (!feed) return;
+
+        const link = feed.querySelector("a");
+        const button = feed.querySelector("[data-gallery-feed-copy]");
+        const manual = feed.querySelector("[data-gallery-feed-manual]");
+        const address = manual.querySelector("input");
+        const status = feed.querySelector("[data-gallery-feed-copied]");
+        let timer;
+
+        button.addEventListener("click", async () => {
+            if (button.hasAttribute("aria-disabled")) return;
+            button.setAttribute("aria-disabled", "true");
+            clearTimeout(timer);
+            status.textContent = "";
+            try {
+                await navigator.clipboard.writeText(link.href);
+                manual.hidden = true;
+                status.textContent = status.dataset.galleryFeedCopied;
+                timer = setTimeout(() => { status.textContent = ""; }, 3000);
+            } catch {
+                address.value = link.href;
+                manual.hidden = false;
+                if (document.activeElement === button) {
+                    address.focus();
+                    address.select();
+                }
+            } finally {
+                button.removeAttribute("aria-disabled");
+            }
+        });
+        button.hidden = false;
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         selector = document.querySelector("select[data-gallery-theme]");
         const control = selector?.closest("[data-gallery-theme-control]");
@@ -840,6 +875,7 @@
             refresh.addEventListener("click", () => window.new_captcha_image());
         }
         enableCommentComposer();
+        enableFeedCopy();
         enablePlayback();
         enablePreview();
         enableImageViews();

@@ -2038,6 +2038,72 @@ html.dark .fourcms-gallery {
     text-decoration: underline;
 }
 
+.fourcms-footer-feed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .75rem;
+    min-inline-size: 0;
+}
+
+.fourcms-footer-feed-copy {
+    min-block-size: 2.75rem;
+    padding-inline: .5rem;
+    border: 0;
+    border-radius: .25rem;
+    background: transparent;
+    color: var(--gallery-link);
+    font: inherit;
+    cursor: pointer;
+}
+
+.fourcms-footer-feed-copy:hover {
+    background: var(--gallery-mat);
+    text-decoration: underline;
+}
+
+.fourcms-footer-feed-manual {
+    flex-basis: 100%;
+}
+
+.fourcms-footer-feed-manual input {
+    display: block;
+    inline-size: 100%;
+    margin-block-start: .25rem;
+    padding: .5rem;
+    border: 1px solid var(--gallery-input-rule);
+    border-radius: .25rem;
+    background: var(--gallery-surface);
+    color: var(--gallery-ink);
+    font: inherit;
+}
+
+.fourcms-gallery .fourcms-gallery-snackbar {
+    position: fixed;
+    z-index: 40;
+    inset-inline-start: 1.25rem;
+    inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+    max-inline-size: calc(100% - 2.5rem);
+    margin: 0;
+    padding: .625rem .875rem;
+    border: 1px solid var(--gallery-rule);
+    border-inline-start: .1875rem solid var(--gallery-focus);
+    border-radius: .375rem;
+    background: var(--gallery-surface);
+    color: var(--gallery-ink);
+    font-weight: 650;
+    pointer-events: none;
+}
+
+.fourcms-gallery .fourcms-gallery-snackbar:empty {
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
 .fourcms-footer-directory {
     display: grid;
     gap: 1rem;

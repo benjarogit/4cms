@@ -5980,6 +5980,46 @@ def check_admin_stats(request, query):
     print("ACP statistics preview, exact and global scopes, stale confirmation, InnoDB and MyISAM recovery passed.")
 
 
+def check_rss_subscription(request, query):
+    query("""
+        INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage,
+            auth_readcomment,auth_postcomment) VALUES (42711,'RSS fixture','',0,0,0,0);
+        INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,
+            image_media_file,image_active,image_allow_comments)
+            VALUES (42712,42711,'RSS media fixture','','','fixture.jpg',1,1);
+        INSERT INTO fixture_comments (image_id,user_id,user_name,comment_headline,comment_text,comment_date)
+            VALUES (42712,-1,'Feed guest','RSS comment fixture','Synthetic comment',1700000000);
+    """)
+    cases = (
+        ("/index.php?l=deutsch", "/rss.php?action=images&l=deutsch",
+         "Neue Bilder abonnieren", "Feed-Adresse kopieren", "RSS media fixture"),
+        ("/categories.php?cat_id=42711&l=english", "/rss.php?action=images&cat_id=42711",
+         "Subscribe to new images in this album", "Copy feed address", "RSS media fixture"),
+        ("/details.php?image_id=42712&l=spanish", "/rss.php?action=comments&image_id=42712&l=spanish",
+         "Suscribirse a los comentarios de esta imagen", "Copiar dirección del feed", "RSS comment fixture"),
+    )
+    for route, feed, label, copy_label, entry in cases:
+        status, page, _ = request(route, jar="/tmp/rss-subscription-guest.cookies")
+        group = re.search(r'data-gallery-feed>.*?</button>', page, re.S)
+        require(status == 200 and group and f'>{label}</a>' in group[0]
+                and f'data-gallery-feed-copy hidden>{copy_label}</button>' in group[0]
+                and 'role="status" aria-atomic="true" data-gallery-feed-copied=' in page,
+                f"The caption or progressively enhanced copy action is missing on {route}.")
+        linked = re.search(r'<a href="([^"]*)"[^>]*type="application/rss\+xml"', group[0])
+        advertised = re.search(r'<link rel="alternate" type="application/rss\+xml"[^>]*href="([^"]*)"', page)
+        expected = "http://4cms.localhost:8411" + feed
+        require(linked and advertised and html.unescape(linked[1]) == html.unescape(advertised[1]) == expected,
+                f"RSS URLs changed or no longer match on {route}.")
+        status, xml, content_type = request(feed, jar="/tmp/rss-subscription-guest.cookies", header="content-type")
+        require(status == 200 and content_type.lower().startswith("application/rss+xml")
+                and entry in [item.findtext("title") for item in ElementTree.fromstring(xml).findall("./channel/item")],
+                f"Legacy RSS address missed its expected entry for {route}.")
+    status, page, _ = request("/search.php?l=english", jar="/tmp/rss-subscription-guest.cookies")
+    require(status == 200 and "data-gallery-feed-copy" not in page,
+            "The footer offered to copy a feed on a page without RSS.")
+    print("Localized RSS captions, legacy URLs, auto-discovery and feed contents passed.")
+
+
 def check_comment_composer(request, query, admin_password, web):
     query("""
         UPDATE fixture_settings SET setting_value='1' WHERE setting_name='bb_comments';
@@ -10241,7 +10281,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
-                comment_composer_only=False):
+                comment_composer_only=False, rss_subscription_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10556,6 +10596,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if rss_subscription_only:
+            check_rss_subscription(request, query)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: gallery RSS subscription passed.")
+            return
         if comment_composer_only:
             check_comment_composer(request, query, admin_password, web)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -11003,6 +11048,7 @@ if __name__ == "__main__":
     targeted.add_argument("--image-credit-only", action="store_true")
     targeted.add_argument("--image-approval-context-only", action="store_true")
     targeted.add_argument("--comment-composer-only", action="store_true")
+    targeted.add_argument("--rss-subscription-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11010,4 +11056,4 @@ if __name__ == "__main__":
                 tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
                 image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
-                comment_composer_only=args.comment_composer_only)
+                comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only)

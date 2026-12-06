@@ -548,7 +548,34 @@ if (($main_template ?? '') === 'details') {
     unset($detailOrigin, $ranking, $returnPath, $returnLabel, $returnUrl, $detailQuery);
 }
 
-$site_template->register_vars(['fourcms_gallery_rss_locale' => empty($l) ? '' : '&amp;l=' . rawurlencode($l)]);
+$galleryFeedCopy = match ($config['language_dir'] ?? '') {
+    'deutsch' => [
+        'Neue Bilder abonnieren', 'Neue Bilder dieses Albums abonnieren', 'Kommentare zu diesem Bild abonnieren',
+        'Feed-Adresse kopieren', 'Feed-Adresse kopiert.', 'Kopiere diese Feed-Adresse manuell.',
+    ],
+    'spanish' => [
+        'Suscribirse a las imágenes nuevas', 'Suscribirse a las imágenes nuevas de este álbum',
+        'Suscribirse a los comentarios de esta imagen', 'Copiar dirección del feed',
+        'Dirección del feed copiada.', 'Copia esta dirección del feed manualmente.',
+    ],
+    default => [
+        'Subscribe to new images', 'Subscribe to new images in this album', 'Subscribe to comments on this image',
+        'Copy feed address', 'Feed address copied.', 'Copy this feed address manually.',
+    ],
+};
+$galleryFeedScope = match ($main_template ?? '') {
+    'details' => 2,
+    'categories' => 1,
+    default => 0,
+};
+$site_template->register_vars([
+    'fourcms_gallery_rss_locale' => empty($l) ? '' : '&amp;l=' . rawurlencode($l),
+    'fourcms_gallery_rss_label' => $galleryFeedCopy[$galleryFeedScope],
+    'fourcms_gallery_rss_copy' => $galleryFeedCopy[3],
+    'fourcms_gallery_rss_copied' => $galleryFeedCopy[4],
+    'fourcms_gallery_rss_manual' => $galleryFeedCopy[5],
+]);
+unset($galleryFeedCopy, $galleryFeedScope);
 $fourcmsHomePageSize = defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'index.php' && ($main_template ?? '') === 'home';
 $fourcmsPageSizeCopy = match ($config['language_dir'] ?? '') {
     'deutsch' => ['Medien pro Seite in Listen', 'Für Listen übernehmen', 'Seitengröße für Listen übernommen: %d.',
