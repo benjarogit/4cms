@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Label and copy gallery RSS subscriptions
+
+Gallery, album and image pages identify which updates their existing RSS link carries. The copy button places the same feed address on the clipboard and confirms success in a brief snackbar. Where the clipboard is unavailable, the address can be copied manually. The native feed link works without JavaScript. Feed URLs and automatic discovery are preserved. No migration is needed. [Verification](docs/PROJECT-STATUS.md#rss-subscription-links)
+
 ### Use a readable question for guest comments
 
 Where comment verification is enabled, guests in the modern gallery answer a simple addition question using the keyboard. The preview needs no answer. A wrong answer or an expired question returns a fresh question and preserves the draft. The question is session-bound, single-use and valid for ten minutes. Existing posting rights and flood checks apply. No migration is needed. [Verification](docs/PROJECT-STATUS.md#guest-comment-verification)

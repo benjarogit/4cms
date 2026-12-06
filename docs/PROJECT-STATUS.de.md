@@ -20,6 +20,10 @@ Revision `4a6ca60` behebt eine Vorschau, deren Text im eingebetteten Dokument vo
 
 Revision `33dd66a` verwendet im modernen Gastformular bei aktiver Kommentarprüfung eine als Text lesbare Additionsfrage. Im integrierten Browser der bestehenden Demo unter PHP 8.5.13 wurden Tastaturzugang, Vorschau ohne Antwort sowie eine falsche Antwort mit neuer Frage und erhaltenem Entwurf geprüft. In der Demo wurde kein Kommentar veröffentlicht. Isolierte HTTP-Prüfungen decken den Ablauf der Frist, den erneuten Einsatz einer alten Frage, eine korrekte Wiederholung und den angemeldeten Ablauf ab. Die Rechenfrage ist eine einfache Prüfung. Ihre Wirksamkeit gegen automatisierten Spam wurde nicht gemessen. [Nachweise](../.local/evidence/guest-comment-check-verification.log)
 
+### RSS-Links zum Abonnieren
+
+Auf Revision `6311ffb` prüfte die bestehende Demo unter PHP 8.5.13 den exakten Inhalt der Zwischenablage und die kurze Bestätigung für Galerie, Album und Bilddetail per Enter. Die Kopieraktion des Albums wurde auch bei 390 Pixeln geprüft. Ohne JavaScript blieb der native Feed-Link sichtbar. Für eine fehlende oder abgelehnte Clipboard-API wurden die markierte Adresse zum manuellen Kopieren und das Ausbleiben einer falschen Erfolgsmeldung mit einer Simulation geprüft. Separate HTTP-Prüfungen decken lokalisierte Beschriftungen, bestehende RSS-Adressen, automatische Erkennung und Feed-Inhalte ab. [Nachweise](../.local/evidence/rss-subscription-verification.log)
+
 ### Frühere Arbeiten
 
 - Bestätigte Bildnachweise · Die bestehende Demo unter PHP 8.5.13 prüfte den Galerie-Upload per Tastatur ohne JavaScript, ACP-Stapel und Editor mit Veröffentlichung und Ausblenden sowie beide Serverimport-Ansichten. [Details](#bestätigte-bildnachweise)

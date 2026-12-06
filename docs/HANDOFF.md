@@ -8,6 +8,8 @@ Subscribe to RSS feeds
 
 After acceptance of the guest check, the next discussion candidate is the existing RSS entry point. On demo revision `c75897e`, the gallery, album and image footer links all led to RSS 2.0 with their own scopes. A contextual label and address copying are proposed. [Surface observations](SURFACES.md#subscribe-to-rss-feeds) · [Local walkthrough log](../.local/evidence/rss-subscribe-next-live.log)
 
+Revision `6311ffb` adds the contextual link and copy button. The action copies the existing anchor URL, and the snackbar reports a successful clipboard write. [Verification](../.local/evidence/rss-subscription-verification.log)
+
 Guest comment spam protection
 
 The discussion priority after comment form acceptance is the existing guest challenge. Demo revision `20a4562` exercised image refresh and retained preview before submission. [Surface observations](SURFACES.md#spam-protection-for-guest-comments) · [Local walkthrough log](../.local/evidence/comment-captcha-next-live.log)

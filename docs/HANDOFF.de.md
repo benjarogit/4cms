@@ -8,6 +8,8 @@ RSS-Feeds abonnieren
 
 Nach der Abnahme der Gastprüfung steht der bestehende RSS-Einstieg zur Besprechung. Auf Demo-Revision `c75897e` lieferten die Fußlinks der Galerie, des Albums und des Bilds RSS 2.0 mit ihrem jeweiligen Umfang. Vorgeschlagen sind eine kontextbezogene Beschriftung und eine Kopieraktion für die Adresse. [Beobachtungen](SURFACES.de.md#rss-feeds-abonnieren) · [Lokaler Prüfnachweis](../.local/evidence/rss-subscribe-next-live.log)
 
+Revision `6311ffb` ergänzt die kontextbezogene Beschriftung und die Kopieraktion. Sie kopiert die vorhandene Link-Adresse und bestätigt das erfolgreiche Schreiben in die Zwischenablage per Snackbar. [Prüfung](../.local/evidence/rss-subscription-verification.log)
+
 Spamprüfung beim Gastkommentar
 
 Nach der Abnahme des Kommentarformulars steht die bestehende Gastprüfung zur Besprechung. Auf Demo-Revision `20a4562` wurden das Erneuern des Bildes und die erhaltene Vorschau vor dem Absenden geprüft. [Beobachtungen](SURFACES.de.md#spamprüfung-beim-gastkommentar) · [Lokaler Prüfnachweis](../.local/evidence/comment-captcha-next-live.log)

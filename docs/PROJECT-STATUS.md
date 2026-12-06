@@ -20,6 +20,10 @@ Revision `4a6ca60` fixes a preview that was present in the embedded document but
 
 Revision `33dd66a` uses a plain-text addition question on the modern guest comment form when comment verification is enabled. The integrated browser on the existing PHP 8.5.13 demo verified keyboard access, preview without an answer, and a wrong answer returning a new question and the original draft. No comment was published in that demo. Disposable HTTP runs check expiration, a stale attempt, a correct retry and the signed-in path. An arithmetic question is a lightweight check. Its resistance to automated spam was not measured. [Evidence](../.local/evidence/guest-comment-check-verification.log)
 
+### RSS subscription links
+
+On revision `6311ffb`, the live PHP 8.5.13 demo verified exact clipboard text and the short success notice for gallery, album and image using Enter. The album copy action was also tested at 390 pixels. The native link remained visible with JavaScript disabled. The missing or rejected Clipboard API was simulated to check the selected manual address and the absence of a false success notice. Separate HTTP fixtures check the localized captions, existing RSS addresses, automatic discovery and feed contents. [Evidence](../.local/evidence/rss-subscription-verification.log)
+
 ### Earlier work
 
 - Confirmed image credits · The existing PHP 8.5.13 demo verified the gallery upload with a keyboard and JavaScript disabled, the ACP batch and editor with publish and hide, and both server import views. [Details](#confirmed-image-credits)

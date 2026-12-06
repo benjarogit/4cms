@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### RSS-Abos beschriften und Feed-Adressen kopieren
+
+Galerie, Album und Bilddetail zeigen, welche Aktualisierungen der jeweilige RSS-Link liefert. Die Kopieraktion legt dieselbe Feed-Adresse in die Zwischenablage und bestätigt das kurz per Snackbar. Wenn die Zwischenablage nicht verfügbar ist, lässt sich die Adresse manuell kopieren. Der Feed-Link funktioniert auch ohne JavaScript. Feed-Adressen und automatische Erkennung bleiben erhalten. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#rss-links-zum-abonnieren)
+
 ### Lesbare Prüffrage für Gastkommentare einsetzen
 
 Bei aktiver Kommentarprüfung beantworten Gäste in der modernen Galerie eine einfache Additionsfrage per Tastatur. Die Vorschau braucht keine Antwort. Eine falsche Antwort oder eine abgelaufene Frage führt zu einer neuen Frage bei erhaltenem Entwurf. Die Frage ist sitzungsgebunden, einmalig und zehn Minuten gültig. Die bestehenden Schreibrechte und die Begrenzung aufeinanderfolgender Kommentare gelten weiter. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#prüffrage-für-gastkommentare)
