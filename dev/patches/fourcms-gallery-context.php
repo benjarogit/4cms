@@ -1355,16 +1355,64 @@ function fourcmsGalleryCommentPreview(string $text): string
 {
     global $config;
 
-    // Share the published formatter. The preview document keeps legacy HTML
-    // isolated and does not fetch remote resources from an unpublished draft.
-    $body = format_text($text, $config['html_comments'], $config['wordwrap_comments'],
+    $formatted = format_text($text, $config['html_comments'], $config['wordwrap_comments'],
         $config['bb_comments'], $config['bb_img_comments']);
-    return fourcmsGalleryFormEscape('<!doctype html><meta charset="utf-8">'
-        . '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'">'
-        . '<meta name="color-scheme" content="light dark">'
-        . '<style>html{background:Canvas;color:CanvasText}a{color:LinkText}'
-        . 'body{margin:.75rem;font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}'
-        . 'pre{white-space:pre-wrap}img{max-width:100%;height:auto}</style><body>' . $body . '</body>');
+    if (!class_exists(DOMDocument::class)) {
+        return nl2br(fourcmsGalleryFormEscape($text));
+    }
+
+    $document = new DOMDocument('1.0', 'UTF-8');
+    if (!$document->loadHTML('<!doctype html><meta charset="utf-8"><body>' . $formatted,
+        LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) {
+        return nl2br(fourcmsGalleryFormEscape($text));
+    }
+    $body = $document->getElementsByTagName('body')->item(0);
+    $preview = $body ? fourcmsGalleryCommentPreviewMarkup($body) : '';
+    if (trim(strip_tags($preview)) !== '') {
+        return $preview;
+    }
+    return match ($config['language_dir']) {
+        'deutsch' => 'Der Entwurf enthält keinen Text für die Vorschau.',
+        'spanish' => 'El borrador no contiene texto para la vista previa.',
+        default => 'The draft has no text to preview.',
+    };
+}
+
+/** Rebuild the preview from inert formatting. The legacy formatter can permit arbitrary HTML. */
+function fourcmsGalleryCommentPreviewMarkup(DOMNode $parent): string
+{
+    $markup = '';
+    foreach ($parent->childNodes as $node) {
+        if ($node instanceof DOMText) {
+            $markup .= fourcmsGalleryFormEscape($node->data);
+            continue;
+        }
+        if (!$node instanceof DOMElement) {
+            continue;
+        }
+        $tag = strtolower($node->tagName);
+        if (in_array($tag, ['script', 'style', 'iframe', 'object', 'template', 'svg', 'math'], true)) {
+            continue;
+        }
+        $content = fourcmsGalleryCommentPreviewMarkup($node);
+        if ($tag === 'br' || $tag === 'hr') {
+            $markup .= '<' . $tag . '>';
+        } elseif ($tag === 'a') {
+            $url = trim($node->getAttribute('href'));
+            $markup .= preg_match('~^https?://~i', $url) && filter_var($url, FILTER_VALIDATE_URL)
+                ? '<a href="' . fourcmsGalleryFormEscape($url) . '" target="_blank" rel="noopener noreferrer nofollow">'
+                    . $content . '</a>'
+                : $content;
+        } elseif (in_array($tag, ['b', 'strong', 'i', 'em', 'u', 's', 'p', 'div', 'ul', 'ol', 'li',
+            'pre', 'code', 'blockquote', 'sub', 'sup', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'], true)) {
+            $type = $tag === 'ol' ? $node->getAttribute('type') : '';
+            $attributes = in_array($type, ['1', 'a', 'A', 'i', 'I'], true) ? ' type="' . $type . '"' : '';
+            $markup .= '<' . $tag . $attributes . '>' . $content . '</' . $tag . '>';
+        } else {
+            $markup .= $content;
+        }
+    }
+    return $markup;
 }
 
 function fourcmsGalleryCommentDraft(array $values): array

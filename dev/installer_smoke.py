@@ -6004,14 +6004,14 @@ def check_comment_composer(request, query, admin_password):
     require(request(route, values | {"__csrf": "invalid"}, jar=jar)[0] == 403,
             "The preview action did not require the existing comment token.")
     status, page, _ = request(route, values, jar=jar)
-    frame = re.search(r'<iframe title="Preview" sandbox="" srcdoc="([^"]*)"', page)
-    preview_text = html.unescape(frame[1]) if frame else ""
+    preview = re.search(r'<div class="fourcms-comment-body fourcms-comment-preview-text">(.*?)</div>', page, re.S)
     formatted = '<b>Nord</b>, <i>Licht</i> und <a href="https://example.invalid/" target="_blank" rel="nofollow">Wasser</a>.'
+    preview_formatted = formatted.replace('rel="nofollow"', 'rel="noopener noreferrer nofollow"')
     retained = re.search(r'<textarea[^>]+name="comment_text"[^>]*>(.*?)</textarea>', page, re.S)
-    require(status == 200 and group + ' open>' in page and formatted in preview_text
-            and "default-src 'none'" in preview_text and retained and html.unescape(retained[1]) == draft
+    require(status == 200 and group + ' open>' in page and preview and preview_formatted in preview[1]
+            and 'srcdoc=' not in page and retained and html.unescape(retained[1]) == draft
             and 'value="Studio &#123;image_id&#125;"' in page,
-            "Preview rendering, isolation, inherited formatting or draft retention failed.")
+            "Preview rendering, inline markup, inherited formatting or draft retention failed.")
     literal_draft = "  &copy; und &#169; {image_id}  "
     status, page, _ = request(route, values | {"comment_text": literal_draft}, jar=jar)
     retained = re.search(r'<textarea[^>]+name="comment_text"[^>]*>(.*?)</textarea>', page, re.S)
@@ -6019,17 +6019,29 @@ def check_comment_composer(request, query, admin_password):
             "The preview normalized whitespace or decoded literal entities in the editable draft.")
     status, page, _ = request(route, values | {"comment_text[]": "invalid", "comment_text": ""}, jar=jar)
     require(status == 200 and group + ' open>' in page and 'id="fourcms-gallery-comment-text-error"' in page
-            and 'srcdoc=' not in page, "The empty preview lost its field error or opened a preview frame.")
+            and 'id="fourcms-comment-preview"' not in page, "The empty preview lost its field error or displayed a preview.")
     query("UPDATE fixture_categories SET auth_postcomment=9 WHERE cat_id=42611;")
     status, page, _ = request(route, values, jar=jar)
-    require(status == 200 and "Comment deactivated!" in page and group not in page and 'srcdoc=' not in page,
+    require(status == 200 and "Comment deactivated!" in page and group not in page and 'id="fourcms-comment-preview"' not in page,
             "The preview ignored a change to the posting permission.")
     query("UPDATE fixture_categories SET auth_postcomment=0 WHERE cat_id=42611;")
     query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='bb_comments';")
     status, page, _ = request(route, values, jar=jar)
-    frame = re.search(r'<iframe title="Preview" sandbox="" srcdoc="([^"]*)"', page)
-    require(status == 200 and "data-comment-toolbar" not in page and frame and "[b]Nord[/b]" in html.unescape(frame[1]),
+    preview = re.search(r'<div class="fourcms-comment-body fourcms-comment-preview-text">(.*?)</div>', page, re.S)
+    require(status == 200 and "data-comment-toolbar" not in page and preview and "[b]Nord[/b]" in preview[1],
             "Preview or toolbar ignored the gallery BBCode setting.")
+    query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='html_comments';")
+    media_draft = '<strong class="draft-marker">Preview formatting</strong><img src="https://example.invalid/photo.png">'
+    status, page, _ = request(route, values | {"comment_text": media_draft}, jar=jar)
+    preview = re.search(r'<div class="fourcms-comment-body fourcms-comment-preview-text">(.*?)</div>', page, re.S)
+    require(status == 200 and preview and preview[1] == '<strong>Preview formatting</strong>',
+            "The inline preview did not keep basic formatting while dropping media and draft attributes.")
+    status, page, _ = request(route, values | {
+        "comment_text": '<p><img src="https://example.invalid/photo.png"></p>',
+    }, jar=jar)
+    require(status == 200 and 'fourcms-comment-preview-text">The draft has no text to preview.</div>' in page,
+            "An image-only draft produced an empty preview.")
+    query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='html_comments';")
     query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='bb_comments';")
     require(query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=42612;") == "0",
             "Preview requests inserted a comment.")
@@ -6051,9 +6063,9 @@ def check_comment_composer(request, query, admin_password):
     require(query("SELECT HEX(comment_text) FROM fixture_comments WHERE image_id=42612;")
             == draft.encode().hex().upper(), "Publishing stored a different draft.")
     status, page, _ = request(route, jar=jar)
-    require(status == 200 and formatted in page and 'srcdoc=' not in page and group + '>' in page,
+    require(status == 200 and formatted in page and 'id="fourcms-comment-preview"' not in page and group + '>' in page,
             "The published comment differs from its preview or left the composer open.")
-    print("Comment disclosure, isolated preview, retained draft, permissions, and published rendering passed.")
+    print("Comment disclosure, inline preview, retained draft, permissions, and published rendering passed.")
 
 
 def check_image_approval_context(request, query, site):

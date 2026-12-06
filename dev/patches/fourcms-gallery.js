@@ -301,13 +301,6 @@
         root.classList.toggle("dark", dark);
         root.dataset.galleryTheme = dark ? "dark" : "light";
         root.dataset.fourcmsGalleryMode = mode;
-        const preview = document.querySelector("#fourcms-comment-preview iframe");
-        if (preview) {
-            const colorScheme = dark ? "dark" : "light";
-            const previewDocument = preview.srcdoc.replace(/name="color-scheme" content="(?:light dark|light|dark)"/,
-                `name="color-scheme" content="${colorScheme}"`);
-            if (previewDocument !== preview.srcdoc) preview.srcdoc = previewDocument;
-        }
         if (selector) {
             selector.value = mode;
         }
