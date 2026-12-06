@@ -10,6 +10,15 @@ function fourcmsTagsAdminCopy(): array
     global $config;
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
+            'synonym_add' => 'Synonym hinzufügen',
+            'synonym_name' => 'Synonymname',
+            'synonyms' => 'Synonyme',
+            'synonym_review' => 'Verknüpfung prüfen',
+            'synonym_confirm' => 'Synonym bestätigen',
+            'synonym_merge' => 'Zusammenführung bestätigen',
+            'main_tag' => 'Haupttag',
+            'synonym_saved' => '„%s“ verweist jetzt auf „%s“.',
+            'synonym_help' => 'Bestehende Zuordnungen gehen auf den Haupttag über. Doppelte Zuordnungen werden zusammengeführt.',
             'add' => 'Tag hinzufügen', 'created' => '„%s“ wurde hinzugefügt.', 'actions' => 'Aktionen',
             'any_usage' => 'Alle Tags', 'used' => 'Mit Bildern', 'unused' => 'Ohne Bilder', 'usage_filter' => 'Bildzuordnung',
             'invalid_create' => 'Gib einen Namen mit höchstens 255 Zeichen ein. Kommas und Steuerzeichen sind unzulässig.',
@@ -30,6 +39,15 @@ function fourcmsTagsAdminCopy(): array
             'edit_again' => 'Namen bearbeiten', 'page' => 'Seite %d von %d', 'prev' => 'Zurück', 'next' => 'Weiter',
         ],
         'spanish' => [
+            'synonym_add' => 'Añadir sinónimo',
+            'synonym_name' => 'Nombre del sinónimo',
+            'synonyms' => 'Sinónimos',
+            'synonym_review' => 'Revisar vinculación',
+            'synonym_confirm' => 'Confirmar sinónimo',
+            'synonym_merge' => 'Confirmar fusión',
+            'main_tag' => 'Etiqueta principal',
+            'synonym_saved' => '«%s» ahora apunta a «%s».',
+            'synonym_help' => 'Las asignaciones existentes pasan a la etiqueta principal y se combinan las duplicadas.',
             'add' => 'Añadir etiqueta', 'created' => 'Se ha añadido «%s».', 'actions' => 'Acciones',
             'any_usage' => 'Todas las etiquetas', 'used' => 'Con imágenes', 'unused' => 'Sin imágenes', 'usage_filter' => 'Asignación de imágenes',
             'invalid_create' => 'Introduce hasta 255 caracteres, sin comas ni caracteres de control.',
@@ -50,6 +68,15 @@ function fourcmsTagsAdminCopy(): array
             'edit_again' => 'Editar nombre', 'page' => 'Página %d de %d', 'prev' => 'Anterior', 'next' => 'Siguiente',
         ],
         default => [
+            'synonym_add' => 'Add synonym',
+            'synonym_name' => 'Synonym name',
+            'synonyms' => 'Synonyms',
+            'synonym_review' => 'Review link',
+            'synonym_confirm' => 'Confirm synonym',
+            'synonym_merge' => 'Confirm merge',
+            'main_tag' => 'Main tag',
+            'synonym_saved' => '“%s” now points to “%s”.',
+            'synonym_help' => 'Existing assignments move to the main tag. Duplicate assignments are combined.',
             'add' => 'Add tag', 'created' => 'Added “%s”.', 'actions' => 'Actions',
             'any_usage' => 'All tags', 'used' => 'With images', 'unused' => 'Without images', 'usage_filter' => 'Image assignment',
             'invalid_create' => 'Enter up to 255 characters, without commas or control characters.',
@@ -187,7 +214,7 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy, ?int $
     <?php endif;
 }
 
-function fourcmsTagsAdminEditor(array $state, string $name, array $copy, ?string $error, ?int $id, ?string $current, ?array $preview): void
+function fourcmsTagsAdminEditor(array $state, string $name, array $copy, ?string $error, ?int $id, ?string $current, ?array $preview, bool $synonym): void
 {
     $e = 'fourcmsAdminEscape';
     $creating = $current === null;
@@ -196,9 +223,18 @@ function fourcmsTagsAdminEditor(array $state, string $name, array $copy, ?string
     $fields = $state + ['action' => 'tags', 'tag_step' => $step];
     if (!$creating) {
         $fields['tag_id'] = $id;
+        if ($synonym) {
+            $fields['tag_synonym'] = '1';
+        }
     }
     $fieldError = in_array($error, ['invalid', 'invalid_create', 'conflict'], true);
-    $title = $creating ? $copy['add'] : ($preview ? $copy['review'] : sprintf($copy['edit'], $current));
+    $title = match (true) {
+        $creating => $copy['add'],
+        $synonym => ($preview ? $copy['synonym_review'] : $copy['synonym_add']) . ' · ' . $current,
+        default => $preview ? $copy['review'] : sprintf($copy['edit'], $current),
+    };
+    $existingSynonyms = $id === null ? [] : fourcmsTagSynonyms($id);
+    $usedSynonym = $synonym && $preview !== null && $preview['published'] + $preview['pending'] > 0;
     ?>
     <form class="card fourcms-tag-editor" id="tag-editor" tabindex="-1" aria-labelledby="tag-editor-title"
         method="post" action="<?= fourcmsImagesHref('images.php') ?>">
@@ -209,30 +245,40 @@ function fourcmsTagsAdminEditor(array $state, string $name, array $copy, ?string
                 <p id="tag-error" role="alert" class="alert alert-danger"><?= $e($copy[$error]) ?></p>
             <?php endif; ?>
             <h2 class="card-title" id="tag-editor-title" tabindex="-1"><?= $e($title) ?></h2>
+            <?php if ($existingSynonyms !== []): ?>
+                <p><?= $e($copy['synonyms']) ?> · <?= $e(implode(', ', $existingSynonyms)) ?></p>
+            <?php endif; ?>
             <?php if ($preview): ?>
+                <?php if ($usedSynonym): ?>
+                    <p><?= $e($copy['synonym_help']) ?></p>
+                <?php endif; ?>
                 <?php fourcmsTagsAdminHidden(['tag_name' => $preview['new'], 'tag_revision' => $preview['revision']]); ?>
                 <dl class="fourcms-images-fields">
                     <?php foreach (['old', 'new', 'published', 'pending'] as $key): ?>
-                        <div><dt><?= $e($copy[$key]) ?></dt><dd><?= $e((string) $preview[$key]) ?></dd></div>
+                        <div><dt><?= $e($copy[$synonym && $key === 'old' ? 'main_tag' : ($synonym && $key === 'new' ? 'synonym_name' : $key)]) ?></dt><dd><?= $e((string) $preview[$key]) ?></dd></div>
                     <?php endforeach; ?>
                 </dl>
             <?php endif; ?>
             <div class="fourcms-tag-editor-controls">
                 <?php if (!$preview): ?>
                     <div class="fourcms-tag-field">
-                        <label class="form-label" for="tag-name"><?= $e($copy[$creating ? 'name' : 'new']) ?></label>
+                        <label class="form-label" for="tag-name"><?= $e($copy[$creating ? 'name' : ($synonym ? 'synonym_name' : 'new')]) ?></label>
                         <input class="form-control" id="tag-name" name="tag_name" value="<?= $e($name) ?>"
                             autocomplete="off" required<?= $creating ? ' maxlength="255"' : '' ?><?= $fieldError ? ' aria-invalid="true" aria-describedby="tag-error"' : '' ?>>
                     </div>
                 <?php endif; ?>
                 <?php if (!$creating): ?>
+                    <?php if (!$synonym && !$preview && fourcmsTagSynonymsAvailable()): ?>
+                        <a class="btn btn-ghost-secondary" href="<?= fourcmsImagesHref($back . '&tag_id=' . $id . '&tag_synonym=1#tag-editor') ?>"><?= $e($copy['synonym_add']) ?></a>
+                    <?php endif; ?>
                     <a class="btn btn-ghost-secondary" href="<?= fourcmsImagesHref($back . '#tag-' . $id) ?>"><?= $e($copy['back']) ?></a>
                 <?php endif; ?>
                 <?php if ($preview): ?>
                     <button class="btn" type="submit" name="tag_revise" value="1"><?= $e($copy['edit_again']) ?></button>
                 <?php endif; ?>
                 <button type="submit" class="btn btn-primary"><?= $e($copy[match ($step) {
-                    'create' => 'add', 'preview' => 'preview', 'confirm' => 'confirm',
+                    'create' => 'add', 'preview' => $synonym ? 'synonym_review' : 'preview',
+                    'confirm' => $synonym ? ($usedSynonym ? 'synonym_merge' : 'synonym_confirm') : 'confirm',
                 }]) ?></button>
             </div>
         </div>
@@ -267,10 +313,19 @@ function fourcmsTagsAdminReceipt(mixed $key): ?array
     return $receipt;
 }
 
-function fourcmsTagsAdminSubmit(string $step, array $state, ?int $id, string $name, mixed $revision): ?array
+function fourcmsTagsAdminSubmit(string $step, array $state, ?int $id, string $name, mixed $revision, bool $synonym): ?array
 {
+    global $site_sess;
     if ($step === 'preview' && $id !== null) {
-        return fourcmsTagsAdminRenamePreview($id, $name);
+        $preview = fourcmsTagsAdminRenamePreview($id, $name, $synonym);
+        if ($synonym) {
+            $ticket = bin2hex(random_bytes(16));
+            $reviews = (array) $site_sess->get_session_var('fourcms_synonym_reviews');
+            $reviews[$ticket] = ['revision' => $preview['revision'], 'expires' => time() + 900];
+            $site_sess->set_session_var('fourcms_synonym_reviews', array_slice($reviews, -12, null, true));
+            $preview['revision'] = $ticket;
+        }
+        return $preview;
     }
     if ($step === 'create') {
         $receiptKey = bin2hex(random_bytes(16));
@@ -283,8 +338,22 @@ function fourcmsTagsAdminSubmit(string $step, array $state, ?int $id, string $na
     if (!is_string($revision) || $revision === '') {
         throw new DomainException('stale');
     }
+    if ($synonym) {
+        $reviews = (array) $site_sess->get_session_var('fourcms_synonym_reviews');
+        $review = $reviews[$revision] ?? null;
+        if ($review === null || $review['expires'] < time()) {
+            throw new DomainException('stale');
+        }
+        unset($reviews[$revision]);
+        $site_sess->set_session_var('fourcms_synonym_reviews', $reviews);
+        $revision = $review['revision'];
+    }
     $receiptKey = bin2hex(random_bytes(16));
-    $result = fourcmsTagsAdminRename($id, $name, $revision);
+    $result = fourcmsTagsAdminRename($id, $name, $revision, $synonym);
+    if ($synonym) {
+        $tagQuery = preg_match('/\A[^\p{Cc}]{1,255}\z/u', $result['old']) ? ['tag_query' => $result['old'], 'tag_exact' => '1'] : [];
+        fourcmsTagsAdminRedirect($tagQuery, $result + ['synonym' => true], $receiptKey);
+    }
     if ($state['tag_exact'] === '1' && $state['tag_query'] === $result['old']) {
         $searchable = preg_match('/\A[^\p{Cc}]{1,255}\z/u', $result['new']);
         $state['tag_query'] = $searchable ? $result['new'] : '';
@@ -302,6 +371,7 @@ function fourcmsTagsAdminPage(array $input): never
     $name = '';
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
     $step = $input['tag_step'] ?? null;
+    $synonym = ($input['tag_synonym'] ?? null) === '1' && $step !== 'create';
 
     try {
         $state = fourcmsTagsOverviewState($input);
@@ -317,13 +387,13 @@ function fourcmsTagsAdminPage(array $input): never
         if ($step !== 'create' && (isset($input['tag_id']) || $method === 'POST')) {
             $id = fourcmsTagId($input['tag_id'] ?? null) ?? throw new DomainException('missing');
             $current = fourcmsTagsAdminName($id);
-            $name = $current;
+            $name = $synonym ? '' : $current;
         }
         if ($method === 'POST') {
             $name = is_string($input['tag_name'] ?? null) ? $input['tag_name'] : '';
             $revising = $step === 'confirm' && ($input['tag_revise'] ?? null) === '1';
             if (!$revising) {
-                $preview = fourcmsTagsAdminSubmit($step, $state, $id, $name, $input['tag_revision'] ?? null);
+                $preview = fourcmsTagsAdminSubmit($step, $state, $id, $name, $input['tag_revision'] ?? null, $synonym);
             }
         } elseif ($current === null) {
             $receipt = fourcmsTagsAdminReceipt($input['tag_receipt'] ?? null);
@@ -361,9 +431,11 @@ function fourcmsTagsAdminPage(array $input): never
     ?>
     <div class="fourcms-images fourcms-tags">
         <?php if ($receipt):
-            $message = isset($receipt['old'])
-                ? sprintf($copy['saved'], $receipt['old'], $receipt['new'])
-                : sprintf($copy['created'], $receipt['new']);
+            $message = match (true) {
+                isset($receipt['synonym']) => sprintf($copy['synonym_saved'], $receipt['new'], $receipt['old']),
+                isset($receipt['old']) => sprintf($copy['saved'], $receipt['old'], $receipt['new']),
+                default => sprintf($copy['created'], $receipt['new']),
+            };
             ?>
             <p role="status" class="alert alert-success"><?= $e($message) ?></p>
         <?php endif; ?>
@@ -372,7 +444,7 @@ function fourcmsTagsAdminPage(array $input): never
         <?php endif; ?>
         <?php if ($list !== null): ?>
             <?php if ($current !== null || in_array($error, [null, 'invalid_create', 'conflict'], true)): ?>
-                <?php fourcmsTagsAdminEditor($state, $name, $copy, $error, $id, $current, $preview); ?>
+                <?php fourcmsTagsAdminEditor($state, $name, $copy, $error, $id, $current, $preview, $synonym); ?>
             <?php endif; ?>
             <?php fourcmsTagsAdminListView($state, $list, $copy, $current === null ? null : $id); ?>
         <?php endif; ?>

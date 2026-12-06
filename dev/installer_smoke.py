@@ -340,13 +340,69 @@ def check_tag_integration(request, query):
         require(status == 303 and revised_status == 200 and f'id="tag-{created_id}"' in revised_page
                 and 'Tags (1)' in revised_page and 'Azure planned revised' in revised_page,
                 "The exact catalogue selection was lost after renaming its tag.")
+        # Existing tags, including published and pending assignments, require a separate preview ticket.
+        source = query("SELECT id FROM fixture_fourcms_tags WHERE name='Azureglow extended';")
+        query("UPDATE fixture_images_temp SET image_keywords='Azureglow extended,Azurepending' WHERE image_id=52601;")
+        merge_route = admin + "?" + selection + f"&tag_id={tag}&tag_synonym=1"
+        status, editor, _ = request(merge_route)
+        merge = form_fields(editor, "__csrf", "tag_id", "tag_step", "tag_synonym") | {
+            "action": "tags", "tag_name": "Azureglow extended",
+        }
+        require(status == 200 and 'Add synonym · Azureveil &amp; Mist' in editor and
+                request(admin, merge | {"tag_step": "confirm", "tag_revision": "unissued"})[0] == 409,
+                "The synonym editor did not require a separate preview.")
+
+        def preview_synonym(fields, published, pending):
+            status, body, _ = request(admin, fields)
+            require(status == 200 and f'Images in the library</dt><dd>{published}</dd>' in body
+                    and f'Images awaiting approval</dt><dd>{pending}</dd>' in body,
+                    "The synonym preview did not show the correct separate assignment counts.")
+            return fields | form_fields(body, "__csrf", "tag_step", "tag_revision")
+
+        stale = preview_synonym(merge, 1, 1)
+        require(not query(f"SELECT main_tag_id FROM fixture_fourcms_tags WHERE id={source};").isdigit(),
+                "The preview itself changed the synonym relationship.")
+        query("UPDATE fixture_images_temp SET image_keywords='Azurepending' WHERE image_id=52601;")
+        require(request(admin, stale)[0] == 409, "A stale synonym merge overrode a newer pending edit.")
+        query("UPDATE fixture_images_temp SET image_keywords='Azureglow extended,Azurepending' WHERE image_id=52601;")
+        confirmed = preview_synonym(merge, 1, 1)
+        require(request(admin, confirmed)[0] == 303 and request(admin, confirmed)[0] == 409
+                and query(f"SELECT main_tag_id FROM fixture_fourcms_tags WHERE id={source}; "
+                          "SELECT image_keywords FROM fixture_images_temp WHERE image_id=52601;")
+                == f"{tag}\n{renamed},Azurepending",
+                "The confirmed merge failed, skipped pending media, or allowed replay.")
+        fresh_alias = merge | {"tag_name": "Evening haze"}
+        require(request(admin, preview_synonym(fresh_alias, 0, 0))[0] == 303,
+                "Adding an unused synonym failed.")
+        require(suggestions(admin, "Evening") == [renamed]
+                and suggestions("/search.php", "Evening", jar=visitor) == [renamed],
+                "Suggestions failed to return the main name for a synonym.")
+        for route in (f"/search.php?search_tag=id-{source}",
+                      "/search.php?search_tag=" + b"Evening haze".hex(),
+                      "/search.php?show_result=1&search_keywords=evening+haze"):
+            status, results, _ = request(route, jar=visitor)
+            require(status == 200 and public_ids(results) == {"52601", "52602"}
+                    and "Azureveil &amp; Mist" in results,
+                    "Synonym lookup missed the canonical results or exposed inaccessible media.")
+        status, detail, _ = request("/details.php?image_id=52602", jar=visitor)
+        require(status == 200 and f'search_tag=id-{tag}' in detail and '>Azureglow extended</a>' not in detail,
+                "The merged image did not link to the main tag.")
+        query("UPDATE fixture_images SET image_keywords='Evening haze,Azureveil & Mist' WHERE image_id=52602;")
+        status, detail, _ = request("/details.php?image_id=52602", jar=visitor)
+        require(status == 200 and detail.count(">Azureveil &amp; Mist</a>") == 1
+                and ">Evening haze</a>" not in detail,
+                "A later literal alias assignment displayed duplicates or exposed the alias as a tag.")
+        query("UPDATE fixture_images SET image_keywords='Evening haze' WHERE image_id=52602;")
+        status, preview, _ = request(admin, fields | {"tag_name": "Azure evening revised"})
+        require(status == 200 and 'Images in the library</dt><dd>5</dd>' in preview,
+                "A main-tag rename preview missed alias-only media.")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 52601 AND 52605;"
               "DELETE FROM fixture_wordlist WHERE word_id=52673;"
               "DELETE FROM fixture_images_temp WHERE image_id=52601;"
               "DELETE FROM fixture_images WHERE image_id BETWEEN 52601 AND 52605;"
               "DELETE FROM fixture_categories WHERE cat_id BETWEEN 52601 AND 52603;"
-              "DELETE FROM fixture_fourcms_tags WHERE name LIKE 'Azure%' OR name IN ('Flare','Water');")
+              "DELETE FROM fixture_fourcms_tags WHERE name LIKE 'Azure%' OR name IN ('Flare','Water','Evening haze');")
     print("Tag catalogue, creation, exact filters, hidden suggestions, rename rollback, stable IDs and keyword search passed.")
 
 
@@ -5601,6 +5657,8 @@ def check_admin_backup(request, query, web):
             f"SELECT tag_id,position FROM fixture_fourcms_image_tags WHERE image_id={image_id} ORDER BY position; "
             f"SELECT tag_id,position FROM fixture_fourcms_pending_image_tags WHERE image_id={image_id} ORDER BY position;"
         )
+        query("INSERT INTO fixture_fourcms_tags (name,name_hash,main_tag_id) "
+              "SELECT 'alias snapshot',UNHEX(SHA2('alias snapshot',256)),id FROM fixture_fourcms_tags WHERE name='tagsnapshot';")
         expected_tags = query(tag_snapshot)
         require(len(expected_tags.splitlines()) == 5,
                 "The full restore fixture did not seed published and pending tag relationships.")
@@ -5609,6 +5667,8 @@ def check_admin_backup(request, query, web):
     ))
     require(complete is not None, "A database-wide archive was not published.")
     if tag_schema:
+        _, current_archive, _ = request(link("downloadbackup", complete[0]), binary=True)
+        query("UPDATE fixture_fourcms_tags SET main_tag_id=NULL WHERE name='alias snapshot';")
         query(f"UPDATE fixture_images SET image_keywords='later' WHERE image_id={image_id}; "
               f"UPDATE fixture_images_temp SET image_keywords='pendinglater' WHERE image_id={image_id};")
     query(f"UPDATE fixture_categories SET cat_name='After full archive' WHERE cat_id={fixture};")
@@ -5626,9 +5686,29 @@ def check_admin_backup(request, query, web):
                       f"JOIN fixture_fourcms_tags tag ON tag.id=mapping.tag_id WHERE mapping.image_id={image_id};")
                 == "afterrestore",
                 "Writes on the restored published table no longer maintain the tag mappings.")
+        require(query("SELECT main.name FROM fixture_fourcms_tags a JOIN fixture_fourcms_tags main ON main.id=a.main_tag_id "
+                      "WHERE a.name='alias snapshot';") == "tagsnapshot",
+                "The full backup did not restore the synonym relationship.")
+
+        legacy = current_archive[:current_archive.index(b"# 4cms end sha256 ")]
+        legacy, converted = re.subn(
+            rb"(INSERT INTO `fixture_fourcms_tags` `?[^\n]*?),`main_tag_id`\) VALUES \((.*),(?:NULL|'[0-9]+')\);",
+            rb"\1) VALUES (\2);", legacy,
+        )
+        require(converted > 0, "The legacy fixture did not remove the synonym column from archive rows.")
+        legacy = re.sub(rb"^  `main_tag_id`[^\n]*\n", b"", legacy, flags=re.M)
+        legacy = re.sub(rb",\n  KEY `main_tag_id`[^\n]*", b"", legacy)
+        legacy += b"# 4cms end sha256 " + hashlib.sha256(legacy).hexdigest().encode() + b"\n"
+        execute(["docker", "exec", "-i", "-u", "33", web, "sh", "-c",
+                 "umask 077; cat > /var/www/fourcms-database-backups/legacy-tags.sql"], legacy.decode())
+        restore_legacy = review("reviewrestore", "legacy-tags.sql") | {"action": "restorebackup", "maintenance": "1"}
+        require("The selected tables were restored." in redirect(route, restore_legacy)
+                and query(tag_snapshot) == expected_tags
+                and query("SELECT COUNT(*) FROM fixture_fourcms_tags WHERE main_tag_id IS NOT NULL;") == "0",
+                "A pre-synonym backup failed to restore with the nullable column default.")
         query(f"DELETE FROM fixture_images WHERE image_id={image_id}; "
               f"DELETE FROM fixture_images_temp WHERE image_id={image_id}; "
-              "DELETE FROM fixture_fourcms_tags WHERE name IN ('tagsnapshot','pendingtagsnapshot','afterrestore');")
+              "DELETE FROM fixture_fourcms_tags WHERE name IN ('tagsnapshot','pendingtagsnapshot','afterrestore','alias snapshot');")
 
     query(f"DELETE FROM fixture_categories WHERE cat_id={fixture};"
           f"DELETE FROM fixture_groups WHERE group_id={fixture};")
@@ -10650,6 +10730,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         if has_tag_schema:
             check_tag_integration(request, query)
         if tag_integration_only:
+            if not read_only:
+                check_admin_backup(request, query, web)
             require(has_tag_schema, "The targeted tag fixture was installed without the tag integration.")
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
             print(f"PHP {version}: tag fixture passed.")

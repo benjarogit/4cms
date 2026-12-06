@@ -80,9 +80,13 @@ function fourcmsPublicSearchFilter(array $criteria, string $tablePrefix = ''): ?
         if ($tagId === null || !fourcmsTagsAvailable()) {
             return null;
         }
-        $links = fourcmsTagTables()['images'];
+        ['tags' => $tags, 'images' => $links] = fourcmsTagTables();
+        $mainId = fourcmsTagEffectiveId('entry');
+        $requestedId = fourcmsTagEffectiveId('requested');
         $outer = $tablePrefix !== '' ? $tablePrefix : IMAGES_TABLE . '.';
-        $clauses[] = "EXISTS (SELECT 1 FROM $links tag_link WHERE tag_link.image_id = {$outer}image_id AND tag_link.tag_id = $tagId)";
+        $clauses[] = "EXISTS (SELECT 1 FROM $links tag_link JOIN $tags entry ON entry.id = tag_link.tag_id
+            JOIN $tags requested ON requested.id = $tagId AND $requestedId = $mainId
+            WHERE tag_link.image_id = {$outer}image_id)";
     } elseif (array_key_exists('tag', $criteria)) {
         $tag = fourcmsPublicSearchTag($criteria['tag']);
         if ($tag === null) {
@@ -171,11 +175,13 @@ function fourcmsPublicSearchVisibleTagName(int $id): ?string
     ['tags' => $tags, 'images' => $links] = fourcmsTagTables();
     $categories = get_auth_cat_sql('auth_viewcat', 'NOTIN');
     $images = get_auth_cat_sql('auth_viewimage', 'NOTIN');
+    $mainId = fourcmsTagEffectiveId('entry');
+    $requestedId = fourcmsTagEffectiveId('requested');
     return fourcmsTagsQuery(
-        "SELECT t.name FROM $tags t WHERE t.id = ? AND EXISTS (
-           SELECT 1 FROM $links l JOIN " . IMAGES_TABLE . " i ON i.image_id = l.image_id
+        "SELECT t.name FROM $tags requested JOIN $tags t ON t.id = $requestedId WHERE requested.id = ? AND EXISTS (
+           SELECT 1 FROM $links l JOIN $tags entry ON entry.id = l.tag_id JOIN " . IMAGES_TABLE . " i ON i.image_id = l.image_id
            JOIN " . CATEGORIES_TABLE . " c ON c.cat_id = i.cat_id
-           WHERE l.tag_id = t.id AND i.image_active = 1 AND i.cat_id NOT IN ($categories) AND i.cat_id NOT IN ($images)
+           WHERE $mainId = t.id AND i.image_active = 1 AND i.cat_id NOT IN ($categories) AND i.cat_id NOT IN ($images)
          )",
         [$id],
     )->fetch_row()[0] ?? null;
@@ -184,7 +190,11 @@ function fourcmsPublicSearchVisibleTagName(int $id): ?string
 function fourcmsPublicSearchTagLabel(array $values): ?string
 {
     $id = fourcmsTagId($values['tag_id'] ?? null);
-    return $id === null ? ($values['tag'] ?? null) : fourcmsPublicSearchVisibleTagName($id);
+    $tag = $values['tag'] ?? null;
+    if ($id === null && $tag !== null && fourcmsTagsAvailable()) {
+        $id = fourcmsTagIdByName($tag);
+    }
+    return $id === null ? $tag : fourcmsPublicSearchVisibleTagName($id);
 }
 
 function fourcmsPublicSearchTagLinks(string $stored, int $imageId = 0): string

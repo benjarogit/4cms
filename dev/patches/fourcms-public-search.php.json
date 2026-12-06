@@ -1,6 +1,6 @@
 {
   "path": "includes/fourcms-public-search.php",
-  "after": "5ceb602dfab7eb36fa951355336678abcd99c2ad21cbccc608aacfefacd60955",
+  "after": "3cad5f9cdaf281698ddd1bb299015b47391f99abfe08668616a05361828a4936",
   "source": "fourcms-public-search.php",
   "createIfMissing": true,
   "replaceInputs": [
@@ -20,6 +20,7 @@
     "7cfc541348df8ef32f168f2a79d70fbf37f6a59a726c9fc2ff058d7f238c7f95",
     "be6d2938e4663b88fce73a7ac335c9ce7b3ef932e1e02662bc43e9e4fde82323",
     "d6e01acc0b65a7371fad4da234ddfeee575f09acdae1ff1ea0d906e930abcae8",
-    "ab9490855ff5f1c46ec6bbb1be614d404bc1c9bfcd05992c40d5834a0d0d0a59"
+    "ab9490855ff5f1c46ec6bbb1be614d404bc1c9bfcd05992c40d5834a0d0d0a59",
+    "5ceb602dfab7eb36fa951355336678abcd99c2ad21cbccc608aacfefacd60955"
   ]
 }

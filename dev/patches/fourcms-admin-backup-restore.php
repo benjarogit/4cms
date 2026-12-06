@@ -240,9 +240,15 @@ function fourcmsBackupRestore(array $file, string $digest, string $directory, ar
             $exchange[] = $current . ' TO ' . fourcmsBackupTableName($previous);
             $exchange[] = fourcmsBackupTableName($stage) . ' TO ' . $current;
         }
+        $tagCatalogue = ($plan['complete'] ?? false) ? $plan['derived'][0] : null;
         $loaded = fourcmsBackupParse($file, $allowed, $digest, static function (string $table, array $columns, array $values)
-            use ($prepared, $expectedColumns, $site_db): void {
-            if (count($columns) !== count($expectedColumns[$table]) || array_diff($columns, $expectedColumns[$table]) !== []) {
+            use ($prepared, $expectedColumns, $site_db, $tagCatalogue): void {
+            $expected = $expectedColumns[$table];
+            // Older complete tag backups have no synonym column. Let its nullable default apply.
+            if ($table === $tagCatalogue && !in_array('main_tag_id', $columns, true)) {
+                $expected = array_diff($expected, ['main_tag_id']);
+            }
+            if (count($columns) !== count($expected) || array_diff($columns, $expected) !== []) {
                 throw new InvalidArgumentException('format');
             }
             $fields = implode(',', array_map('fourcmsBackupTableName', $columns));

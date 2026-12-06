@@ -262,8 +262,11 @@ function fourcmsImagesList(array $input): never
             $errors['exact_tag_id'] = $lang['lostfield_error'];
         } else {
             $filters['exact_tag_id'] = (string) $tagId;
-            $links = fourcmsTagTables()['images'];
-            $where[] = "EXISTS (SELECT 1 FROM $links tag_link WHERE tag_link.image_id = i.image_id AND tag_link.tag_id = ?)";
+            ['tags' => $tags, 'images' => $links] = fourcmsTagTables();
+            $entry = fourcmsTagEffectiveId('entry');
+            $requested = fourcmsTagEffectiveId('requested');
+            $where[] = "EXISTS (SELECT 1 FROM $links tag_link JOIN $tags entry ON entry.id = tag_link.tag_id
+                JOIN $tags requested ON requested.id = ? AND $requested = $entry WHERE tag_link.image_id = i.image_id)";
             $parameters[] = $tagId;
         }
     }
@@ -357,8 +360,10 @@ function fourcmsImagesList(array $input): never
         }
         $tagCount = '';
         if (fourcmsTagsAvailable()) {
-            $links = fourcmsTagTables()['images'];
-            $tagCount = "(SELECT COUNT(*) FROM $links tag_link WHERE tag_link.image_id = i.image_id) AS tag_count,";
+            ['tags' => $tags, 'images' => $links] = fourcmsTagTables();
+            $entry = fourcmsTagEffectiveId('entry');
+            $tagCount = "(SELECT COUNT(DISTINCT $entry) FROM $links tag_link JOIN $tags entry ON entry.id = tag_link.tag_id
+                WHERE tag_link.image_id = i.image_id) AS tag_count,";
         }
         $rows = fourcmsImagesQuery('SELECT i.image_id,i.cat_id,i.user_id,i.image_name,i.image_date,i.image_active,'
             . 'i.image_rating,i.image_votes,i.image_media_file,i.image_thumb_file,i.image_keywords,'

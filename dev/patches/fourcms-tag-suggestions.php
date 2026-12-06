@@ -51,8 +51,11 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
         exit;
     }
     $name = 'CAST(LOWER(t.name) AS BINARY)';
-    $sql = "SELECT t.name FROM $tags t WHERE $name LIKE CAST(LOWER(?) AS BINARY) ESCAPE '='";
-    $arguments = [strtr($prefix, ['=' => '==', '%' => '=%', '_' => '=_']) . '%'];
+    $pattern = strtr($prefix, ['=' => '==', '%' => '=%', '_' => '=_']) . '%';
+    $mainId = fourcmsTagEffectiveId('entry');
+    $sql = "SELECT t.name FROM $tags t WHERE EXISTS (SELECT 1 FROM $tags entry WHERE $mainId = t.id
+        AND CAST(LOWER(entry.name) AS BINARY) LIKE CAST(LOWER(?) AS BINARY) ESCAPE '=')";
+    $arguments = [$pattern];
 
     $exclude = $input['exclude'] ?? [];
     $exclude = is_array($exclude) ? array_filter(array_slice($exclude, 0, 64), static fn (mixed $tag): bool =>
@@ -70,7 +73,8 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
         $visible = implode(',', array_map('intval', $categories)) ?: '0';
         $sql .= ' AND EXISTS (SELECT 1 FROM ' . $assignments . ' a JOIN ' . IMAGES_TABLE . ' i ON i.image_id = a.image_id'
             . ' JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
-            . ' WHERE a.tag_id = t.id AND i.image_active = 1 AND i.cat_id IN (' . $visible . '))';
+            . " JOIN $tags entry ON entry.id = a.tag_id WHERE $mainId = t.id"
+            . ' AND i.image_active = 1 AND i.cat_id IN (' . $visible . '))';
     }
 
     try {

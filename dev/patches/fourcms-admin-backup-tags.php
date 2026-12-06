@@ -128,6 +128,11 @@ function fourcmsBackupStageTagFamily(array $prepared, array $plan, string $suffi
         OR name_hash <> UNHEX(SHA2(BINARY name, 256)) LIMIT 1")->num_rows) {
         throw new InvalidArgumentException('format');
     }
+    if (\Fourcms\TagSchema\hasSynonyms($GLOBALS['site_db']->connection, $prepared[$tags])
+        && fourcmsBackupQuery("SELECT 1 FROM $catalogue entry LEFT JOIN $catalogue main ON main.id = entry.main_tag_id
+            WHERE entry.main_tag_id IS NOT NULL AND (main.id IS NULL OR main.main_tag_id IS NOT NULL) LIMIT 1")->num_rows) {
+        throw new InvalidArgumentException('format');
+    }
     foreach ([$published, $pending] as $index => $logicalLinks) {
         $links = fourcmsBackupTableName($prepared[$logicalLinks]);
         $media = fourcmsBackupTableName($prepared[$plan['media'][$index]]);

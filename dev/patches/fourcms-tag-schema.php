@@ -25,7 +25,8 @@ function definitions(string $prefix): array
     $tags = table($prefix, 'fourcms_tags');
     $definitions = [$tags => 'id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
         name TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-        name_hash BINARY(32) NOT NULL, PRIMARY KEY (id), UNIQUE KEY name_hash (name_hash)'];
+        name_hash BINARY(32) NOT NULL, main_tag_id BIGINT UNSIGNED DEFAULT NULL,
+        PRIMARY KEY (id), UNIQUE KEY name_hash (name_hash), KEY main_tag_id (main_tag_id)'];
     foreach (LINK_TABLES as $source => $suffix) {
         $media = table($prefix, $source);
         $mediaConstraint = table($prefix, 'fc002_' . $source . '_media');
@@ -101,6 +102,13 @@ function sourceEngines(mysqli $db, string $prefix): array
 }
 
 /** Validate each association key before trusting an interrupted or completed migration. */
+function hasSynonyms(mysqli $db, string $tags): bool
+{
+    return (bool) $db->execute_query("SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND BINARY TABLE_NAME = BINARY ? AND COLUMN_NAME = 'main_tag_id'",
+        [$tags])->fetch_column();
+}
+
 function verifyStorage(mysqli $db, string $prefix): void
 {
     $tags = table($prefix, 'fourcms_tags');
@@ -125,6 +133,10 @@ function verifyStorage(mysqli $db, string $prefix): void
             GROUP BY INDEX_NAME ORDER BY BINARY INDEX_NAME', [$name])->fetch_all(MYSQLI_NUM);
         $expectedKeys = $source === null ? [['PRIMARY','id',0], ['name_hash','name_hash',0]] :
             [['PRIMARY','image_id,tag_id',0], ['image_position','image_id,position',0], ['tag_image','tag_id,image_id',1]];
+        if ($source === null && hasSynonyms($db, $tags)) {
+            $expected[] = ['main_tag_id','bigint unsigned',null,'YES',''];
+            array_splice($expectedKeys, 1, 0, [['main_tag_id','main_tag_id',1]]);
+        }
         $refs = $db->execute_query('SELECT k.COLUMN_NAME,k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,r.UPDATE_RULE,r.DELETE_RULE
             FROM information_schema.KEY_COLUMN_USAGE k JOIN information_schema.REFERENTIAL_CONSTRAINTS r
             ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME AND r.TABLE_NAME=k.TABLE_NAME
@@ -257,6 +269,12 @@ function install(mysqli $db, string $prefix, bool $checkOnly = false): void
             }
         }
         if (!$checkOnly || !in_array(false, $existing, true)) {
+            verifyStorage($db, $prefix);
+        }
+        $catalogue = table($prefix, 'fourcms_tags');
+        if (!$checkOnly && !hasSynonyms($db, $catalogue)) {
+            $db->query("ALTER TABLE `$catalogue` ADD COLUMN main_tag_id BIGINT UNSIGNED DEFAULT NULL,
+                ADD KEY main_tag_id (main_tag_id)");
             verifyStorage($db, $prefix);
         }
         foreach ($triggers as $name => [$media, $event, $body]) {

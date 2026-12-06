@@ -2,10 +2,11 @@
   "path": "includes/fourcms-tags.php",
   "source": "fourcms-tags.php",
   "createIfMissing": true,
-  "after": "5a3665394bca2f9ad38b1999764da63f8a6800b0e23e4fb86ff35ccdc308ee83",
+  "after": "6080609e06ce19e5655017ee30feab2f8db26cc192f20efd1b6acd19469e9bae",
   "replaceInputs": [
     "6433859fd8a5423a00dd8c19071d244b5e2a870f62f618cd3e417a0ea71c1fa0",
     "aadbba39a51f2f2968df96a5c06b8dda2beeb7803bbb80ce9828c04f51d495bd",
-    "bb4e2d8b0559f4464ad9c6c951aa15e7fc9d0e10acea20af110737968d5d9c3b"
+    "bb4e2d8b0559f4464ad9c6c951aa15e7fc9d0e10acea20af110737968d5d9c3b",
+    "5a3665394bca2f9ad38b1999764da63f8a6800b0e23e4fb86ff35ccdc308ee83"
   ]
 }
