@@ -170,6 +170,12 @@ Approved and implemented on revision `bae0e98`. The composer opens on demand. Th
 
 The integrated browser displayed a blank frame while the preview text was present inside it. Revision `4a6ca60` renders sanitized formatting in the gallery page. The same browser showed the existing draft in Dark and Light. [Follow-up verification](PROJECT-STATUS.md#gallery-comment-composer)
 
+### Spam protection for guest comments
+
+On demo revision `20a4562`, the guest composer on image 26 displayed distorted characters as an image, a code field and a refresh button. Activating the refresh button loaded a new image and kept the existing draft preview visible. No alternate challenge was visible on this form. The walkthrough entered no answer and submitted no comment.
+
+In the signed-out discussion on AnkerGames `/game/subnautica`, the comment entry opened sign-in. PortWatch's “Report a test” under `/#watchlist` opened `/lab/#report/larp-amd` with Fluxer sign-in and disabled report fields. These visits establish the guest entry points. Verification after sign-in and a comparable guest challenge remain unobserved. Discuss an accessible check at submission for albums that permit guest comments, together with the recovery path if the check needs repeating. [AnkerGames](https://ankergames.net/game/subnautica) · [PortWatch](https://portwatch-vi.xyz/#watchlist)
+
 ### Image approval after user uploads
 
 On demo revision `f545c42`, the ACP queue at `admin/validateimages.php` showed “Schatten im Innenhof” in “Interne Auswahl”, with “Zurückstellen” selected. The queue names the destination album without summarizing its effective visibility after approval. Its Edit link opens the pending image editor. A separate synthetic pending JPEG with IPTC showed no credit status in either view. Approval was selected in the form without submitting. The temporary file and row were removed. The existing approval code carries a previously confirmed credit into the published entry. [Queue](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Run](../.local/evidence/moderation-next-acp.log)

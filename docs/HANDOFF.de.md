@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Spamprüfung beim Gastkommentar
+
+Nach der Abnahme des Kommentarformulars steht die bestehende Gastprüfung zur Besprechung. Auf Demo-Revision `20a4562` wurden das Erneuern des Bildes und die erhaltene Vorschau vor dem Absenden geprüft. [Beobachtungen](SURFACES.de.md#spamprüfung-beim-gastkommentar) · [Lokaler Prüfnachweis](../.local/evidence/comment-captcha-next-live.log)
+
 Kommentarformular in der Galerie
 
 Auf Demo-Revision `847dae4` (PHP 8.5.13) wurden das bestehende Kommentarformular und der Editor von AnkerGames ohne Absenden geprüft. Revision `bae0e98` setzt direkte Formatierung und Vorschau um. Browser- und PHP-Prüfungen stehen im Prüfnachweis. Zitate und Spoiler sind eigene Ideenlisteneinträge. [Beobachtungen](SURFACES.de.md#kommentarformular-in-der-galerie) · [Lokaler Prüfnachweis](../.local/evidence/comment-composer-next.log) · [Prüfung](../.local/evidence/comment-composer-verification.log)
