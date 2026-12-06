@@ -164,7 +164,9 @@ In the existing demo at revision `847dae4`, the German detail page `details.php?
 
 On AnkerGames `/game/subnautica`, “Kommentar hinzufügen…” opened a compact toolbar and an editable message area on demand. The submit button was disabled for an empty draft. Cancel closed the editor. On PortWatch `/#watchlist`, individual build cards offered a “Report a test” link. A comparable comment editor was not observed on that route.
 
-Discuss a compact toolbar that formats the current selection and a preview using the same rendering rules as a posted comment. Keep the existing posting permissions. Quotes and spoilers are separate decisions. [AnkerGames](https://ankergames.net/game/subnautica) · [PortWatch](https://portwatch-vi.xyz/#watchlist)
+The walkthrough led to a proposal for a compact toolbar that formats the current selection and a preview using the published rendering rules and existing posting permissions. [AnkerGames](https://ankergames.net/game/subnautica) · [PortWatch](https://portwatch-vi.xyz/#watchlist)
+
+Approved and implemented on revision `bae0e98`. The composer opens on demand. The primary formatting actions work on the selection, with the remaining BBCode controls under More. Preview keeps the composer open and shows the draft body in a sandbox using the published formatter. The live demo covered keyboard operation and the native script-free form. [Live verification](PROJECT-STATUS.md#gallery-comment-composer)
 
 ### Image approval after user uploads
 

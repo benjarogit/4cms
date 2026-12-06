@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Open and preview gallery comments
+
+“Write a comment” opens a compact editor on the image detail page. Bold and italic format the selection directly, and Link keeps selected words as the label. More holds the other BBCode controls. Preview retains the draft and uses the published text formatter in an isolated frame. Clicking Preview works without JavaScript. No database migration is needed. [Verification](docs/PROJECT-STATUS.md#gallery-comment-composer)
+
 ### Show visibility and IPTC status in the image approval queue
 
 The ACP shows who can see each image after approval, using inherited album visibility and the destination album’s image access rule. The read-only IPTC status distinguishes an available suggestion, a confirmation that still matches the file, changed file details and sources that cannot be checked. These details sit beside the decision and are available as its accessible description. This update requires no additional migration. [Live verification](docs/PROJECT-STATUS.md#image-approval-context)

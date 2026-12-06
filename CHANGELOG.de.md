@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Galerie-Kommentare schreiben und als Vorschau ansehen
+
+„Kommentar schreiben“ öffnet auf der Bilddetailseite einen kompakten Editor. Fett und Kursiv formatieren die Markierung direkt. Link übernimmt markierte Wörter als Linktext. Unter „Mehr“ stehen die übrigen BBCode-Werkzeuge. Die Vorschau erhält den Entwurf und verwendet denselben Textformatter wie der veröffentlichte Kommentar in einem isolierten Rahmen. Die Vorschau funktioniert auch ohne JavaScript. Eine Datenbankmigration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#kommentar-editor-in-der-galerie)
+
 ### Sichtbarkeit und IPTC-Status in der Bildfreigabe anzeigen
 
 Das ACP zeigt je Bild, wer es nach der Freigabe sehen kann. Dafür gelten die geerbte Sichtbarkeit des Albums und das Bildrecht des Zielalbums. Der IPTC-Status dient nur zur Anzeige und unterscheidet einen vorhandenen Vorschlag, eine weiterhin passende Bestätigung, geänderte Dateiangaben und nicht prüfbare Quellen. Die Angaben sind direkt an der Entscheidung sichtbar und als zugängliche Beschreibung mit ihr verknüpft. Dieses Update braucht keine weitere Migration. [Live-Prüfung](docs/PROJECT-STATUS.de.md#sichtbarkeit-bei-der-bildfreigabe)

@@ -2,9 +2,19 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-05 · Local branch `suite` · [Handoff](HANDOFF.md)
+2026-12-06 · Local branch `suite` · [Handoff](HANDOFF.md)
 
 ## Delivered locally
+
+### Gallery comment composer
+
+The existing PHP 8.5.13 demo at image 13 exercised keyboard opening, bold, italic and linking, URL correction, retained draft, stale preview hiding and the native preview without JavaScript. The Dark layout was checked at 390 pixels. The two existing comments were the only comments after the walkthrough.
+
+Separate HTTP fixtures passed on PHP 8.4.28, 8.5.13 and 8.6.0. They checked the existing request token and permissions, disabled BBCode, empty draft feedback, literal draft retention and the same formatted body and stored text after publishing.
+
+The preview frame blocks external resources. Physical-device and release-wide verification remain open. [Evidence](../.local/evidence/comment-composer-verification.log)
+
+### Earlier work
 
 - Confirmed image credits · The existing PHP 8.5.13 demo verified the gallery upload with a keyboard and JavaScript disabled, the ACP batch and editor with publish and hide, and both server import views. [Details](#confirmed-image-credits)
 

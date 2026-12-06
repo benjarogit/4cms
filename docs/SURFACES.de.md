@@ -168,7 +168,9 @@ In der bestehenden Demo mit Revision `847dae4` zeigte die deutsche Detailseite `
 
 Bei AnkerGames öffnete „Kommentar hinzufügen…“ unter `/game/subnautica` bei Bedarf das Textfeld mit einer kompakten Leiste. Bei leerem Entwurf war das Absenden deaktiviert. „Stornieren“ schloss den Editor. Bei PortWatch boten einzelne Build-Karten unter `/#watchlist` einen Link „Report a test“. Ein vergleichbarer Kommentar-Editor war auf der geprüften Seite nicht zu sehen.
 
-Zur Besprechung stehen eine kompakte Leiste, die den markierten Text direkt formatiert, und eine Vorschau nach denselben Darstellungsregeln wie beim veröffentlichten Kommentar. Die bestehenden Schreibrechte gelten weiter. Zitate und Spoiler werden separat entschieden. [AnkerGames](https://ankergames.net/game/subnautica) · [PortWatch](https://portwatch-vi.xyz/#watchlist)
+Aus dem Durchlauf entstand der Vorschlag für eine kompakte Leiste zur direkten Formatierung der Markierung und eine Vorschau mit den Darstellungsregeln veröffentlichter Kommentare und den bestehenden Schreibrechten. [AnkerGames](https://ankergames.net/game/subnautica) · [PortWatch](https://portwatch-vi.xyz/#watchlist)
+
+Freigegeben und auf Revision `bae0e98` umgesetzt. Der Editor öffnet auf Wunsch. Die wichtigsten Formatierungen wirken auf die Markierung, die übrigen BBCode-Werkzeuge stehen unter „Mehr“. Die Vorschau hält den Editor offen und zeigt den Entwurfstext isoliert mit demselben Formatter wie bei veröffentlichten Kommentaren. Die Live-Demo prüfte Tastaturbedienung und das native Formular ohne JavaScript. [Live-Prüfung](PROJECT-STATUS.de.md#kommentar-editor-in-der-galerie)
 
 ### Bildfreigabe nach Nutzer-Uploads
 

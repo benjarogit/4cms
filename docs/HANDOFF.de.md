@@ -6,7 +6,7 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 
 Kommentarformular in der Galerie
 
-Auf Demo-Revision `847dae4` (PHP 8.5.13) wurden das bestehende Kommentarformular und der Editor von AnkerGames ohne Absenden geprüft. Direkte Formatierung und Vorschau stehen zur Besprechung. [Beobachtungen](SURFACES.de.md#kommentarformular-in-der-galerie) · [Lokaler Prüfnachweis](../.local/evidence/comment-composer-next.log)
+Auf Demo-Revision `847dae4` (PHP 8.5.13) wurden das bestehende Kommentarformular und der Editor von AnkerGames ohne Absenden geprüft. Revision `bae0e98` setzt direkte Formatierung und Vorschau um. Browser- und PHP-Prüfungen stehen im Prüfnachweis. Zitate und Spoiler sind eigene Ideenlisteneinträge. [Beobachtungen](SURFACES.de.md#kommentarformular-in-der-galerie) · [Lokaler Prüfnachweis](../.local/evidence/comment-composer-next.log) · [Prüfung](../.local/evidence/comment-composer-verification.log)
 
 Sichtbarkeit bei der Bildfreigabe
 

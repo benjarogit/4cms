@@ -6,7 +6,7 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 Gallery comment form
 
-On demo revision `847dae4` (PHP 8.5.13), the existing comment form and the AnkerGames composer were exercised without posting. Direct formatting and preview are proposed for discussion. [Surface observations](SURFACES.md#gallery-comment-form) · [Local walkthrough log](../.local/evidence/comment-composer-next.log)
+On demo revision `847dae4` (PHP 8.5.13), the existing comment form and the AnkerGames composer were exercised without posting. Revision `bae0e98` implements direct formatting and preview. Browser and PHP runtime evidence is recorded in the verification log. Quotes and spoilers are separate roadmap items. [Surface observations](SURFACES.md#gallery-comment-form) · [Local walkthrough log](../.local/evidence/comment-composer-next.log) · [Verification](../.local/evidence/comment-composer-verification.log)
 
 Image approval context
 

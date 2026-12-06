@@ -2,9 +2,19 @@
 
 [English](PROJECT-STATUS.md)
 
-05.12.2026 · Lokaler Branch `suite` · [Übergabe](HANDOFF.de.md)
+06.12.2026 · Lokaler Branch `suite` · [Übergabe](HANDOFF.de.md)
 
 ## Lokal umgesetzt
+
+### Kommentar-Editor in der Galerie
+
+Die bestehende Demo unter PHP 8.5.13 prüfte an Bild 13 das Öffnen per Tastatur, Fett, Kursiv und Links, die Korrektur der Webadresse, den erhaltenen Entwurf, das Ausblenden der veralteten Vorschau und die native Vorschau ohne JavaScript. Die dunkle Ansicht wurde bei 390 Pixeln geprüft. Die beiden vorhandenen Kommentare blieben die einzigen Kommentare.
+
+Separate HTTP-Prüfungen bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. Sie prüften das vorhandene Formulartoken und die Rechte, deaktiviertes BBCode, die Fehlermeldung bei leerem Entwurf, den Erhalt wörtlicher Eingaben und denselben formatierten Inhalt und gespeicherten Text nach Veröffentlichung.
+
+Die Vorschau lädt keine externen Ressourcen. Prüfungen auf physischen Geräten und für das gesamte Release stehen aus. [Nachweise](../.local/evidence/comment-composer-verification.log)
+
+### Frühere Arbeiten
 
 - Bestätigte Bildnachweise · Die bestehende Demo unter PHP 8.5.13 prüfte den Galerie-Upload per Tastatur ohne JavaScript, ACP-Stapel und Editor mit Veröffentlichung und Ausblenden sowie beide Serverimport-Ansichten. [Details](#bestätigte-bildnachweise)
 
