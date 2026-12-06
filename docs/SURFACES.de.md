@@ -182,6 +182,12 @@ Bei AnkerGames öffnete der Einstieg zur Diskussion auf `/game/subnautica` als G
 
 Revision `33dd66a` ersetzt das Bild im modernen Gastformular durch eine Textfrage. In der Demo erreichte Tab das Antwortfeld, die Vorschau funktionierte bei leerem Feld und eine falsche Antwort brachte eine neue Frage bei gleichem Entwurf. Die übrigen Formulare verwenden ihre bisherigen Abläufe. [Prüfung](PROJECT-STATUS.de.md#prüffrage-für-gastkommentare)
 
+### Tag-Synonyme
+
+Am 6. Dezember 2026 lehnte das WoltLab-ACP beim Aufruf der Tag-Liste die Verbindung ab. Beim früheren angemeldeten Vergleich waren die Felder für Name und Synonyme sichtbar. Der Quellcode für 6.3 hängt alternative Namen an einen Haupttag. Ein Pfad des WoltLab-Tag-Editors überträgt vorhandene Zuordnungen und entfernt Doppelzuordnungen. Der frühere CrozzTube-Medieneditor war die Referenz für die Platzierung des Tag-Feldes. Ein entsprechender Zusammenführungsdialog in CrozzTube und das gespeicherte Ergebnis einer WoltLab-Zusammenführung wurden live noch nicht beobachtet. [WoltLab-Tag-Formular](https://github.com/WoltLab/WCF/blob/6.3/wcfsetup/install/files/lib/acp/form/TagAddForm.class.php) · [WoltLab-Tag-Editor](https://github.com/WoltLab/WCF/blob/6.3/wcfsetup/install/files/lib/data/tag/TagEditor.class.php)
+
+4cms bietet die Aktion im bestehenden Tag-Editor. Die Vorschau nennt Haupttag und alternativen Namen und zählt betroffene Bilder in Mediathek und Freigabe. Die Zuordnung wird erst nach Bestätigung gespeichert. Vorschläge, Bildlinks und Galeriefilter zeigen den Hauptnamen. In der Demo mit Revision `571e1df` wurde eine bestehende Bildzuordnung zusammengeführt. Die frühere Tag-ID blieb erhalten und die Suche mit dem exakten Synonym fand das Bild. [Prüfung](PROJECT-STATUS.de.md#tag-synonyme-und-zusammenführung)
+
 ### RSS-Feeds abonnieren
 
 Auf Demo-Revision `c75897e` öffnete der Fußlink „RSS“ je nach Seite eines von drei RSS-2.0-Dokumenten direkt im Browser. Die Startseite verlinkte auf neue Medien der Galerie, Album 16 auf Bilder dieses Albums und Bild 26 auf seine Kommentare. Die Feed-Adresse des Albums entsprach der automatischen Erkennung. Der Kommentarfeed enthielt passend zur Anzeige in der Galerie keinen Eintrag. Der sichtbare Linktext verriet nicht, welche Aktualisierungen er umfasst.

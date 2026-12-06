@@ -20,6 +20,12 @@ Revision `4a6ca60` fixes a preview that was present in the embedded document but
 
 Revision `33dd66a` uses a plain-text addition question on the modern guest comment form when comment verification is enabled. The integrated browser on the existing PHP 8.5.13 demo verified keyboard access, preview without an answer, and a wrong answer returning a new question and the original draft. No comment was published in that demo. Disposable HTTP runs check expiration, a stale attempt, a correct retry and the signed-in path. An arithmetic question is a lightweight check. Its resistance to automated spam was not measured. [Evidence](../.local/evidence/guest-comment-check-verification.log)
 
+### Tag synonyms and merges
+
+Revision `571e1df` passed the tag HTTP fixture independently on PHP 8.4.28, 8.5.13 and 8.6.0. The fixture checks permission-filtered suggestions, whole-name searches, old tag links, unissued and stale confirmations, pending assignments and the count in a main-tag rename preview. The writable PHP 8.5.13 run also checked complete restores of a current backup and a fixture in the pre-synonym backup format.
+
+The existing PHP 8.5.13 demo ran migration 002 after a private backup. The ACP workflow on the live instance showed one library image and zero pending images before confirmation. Confirmation left one main-tag assignment. In the integrated browser, an exact synonym search found the image and displayed the main tag in the active filter. The image detail displayed the main tag once. The original keywords and exact index rows were restored afterward. [Evidence](../.local/evidence/tag-synonyms-verification.log)
+
 ### RSS subscription links
 
 On revision `6311ffb`, the live PHP 8.5.13 demo verified exact clipboard text and the short success notice for gallery, album and image using Enter. The album copy action was also tested at 390 pixels. The native link remained visible with JavaScript disabled. The missing or rejected Clipboard API was simulated to check the selected manual address and the absence of a false success notice. Separate HTTP fixtures check the localized captions, existing RSS addresses, automatic discovery and feed contents. [Evidence](../.local/evidence/rss-subscription-verification.log)

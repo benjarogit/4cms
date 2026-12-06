@@ -178,6 +178,12 @@ In the signed-out discussion on AnkerGames `/game/subnautica`, the comment entry
 
 Revision `33dd66a` replaces the image in the modern guest composer with a plain-text question. In the demo, Tab reached the answer, Preview worked with it empty, and a wrong answer returned a new question and the same draft. The remaining forms use their existing paths. [Verification](PROJECT-STATUS.md#guest-comment-verification)
 
+### Tag synonyms
+
+On 6 December 2026, the WoltLab ACP tag-list route declined the connection. The previous authenticated check showed the Name and Synonyms fields. The 6.3 code attaches alternatives to a main tag. A WoltLab tag-editor path transfers existing assignments and removes duplicate assignments. The earlier CrozzTube media editor was used for tag field placement. A corresponding CrozzTube merge control and a live WoltLab merge result have not been verified. [WoltLab tag form](https://github.com/WoltLab/WCF/blob/6.3/wcfsetup/install/files/lib/acp/form/TagAddForm.class.php) · [WoltLab tag editor](https://github.com/WoltLab/WCF/blob/6.3/wcfsetup/install/files/lib/data/tag/TagEditor.class.php)
+
+4cms adds the action inside the existing editor. The preview names the main tag and alternate name and counts affected library and pending images. Only confirmation writes the relationship. Suggestions, image links and the gallery filter display the main name. On `571e1df` the demo merged one existing image assignment, retained the old tag ID, and returned the image for an exact alias search. [Verification](PROJECT-STATUS.md#tag-synonyms-and-merges)
+
 ### Subscribe to RSS feeds
 
 On demo revision `c75897e`, the footer link labeled “RSS” opened three different RSS 2.0 documents directly in the browser. The gallery index linked to newly added media, album 16 to that album's images, and image 26 to its comments. The album feed matched the address advertised for automatic discovery. The comment feed had no items, consistent with the gallery showing zero comments. The visible link label did not identify which updates it covered.

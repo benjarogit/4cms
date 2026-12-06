@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Tag synonyms
+
+Revision `571e1df` implements alternate names and explicit merging in the existing tag editor. The demo at PHP 8.5.13 exercised the ACP workflow by authenticated HTTP and the gallery route in the integrated browser. The temporary tags and image assignments were removed. The reference ACP could not be opened again, so the synonym UI comparison uses the previous observation and the WoltLab source. The 4cms owner walkthrough remains available on the demo. [Surface observations](SURFACES.md#tag-synonyms) · [Verification](PROJECT-STATUS.md#tag-synonyms-and-merges)
+
 Subscribe to RSS feeds
 
 After acceptance of the guest check, the next discussion candidate is the existing RSS entry point. On demo revision `c75897e`, the gallery, album and image footer links all led to RSS 2.0 with their own scopes. A contextual label and address copying are proposed. [Surface observations](SURFACES.md#subscribe-to-rss-feeds) · [Local walkthrough log](../.local/evidence/rss-subscribe-next-live.log)

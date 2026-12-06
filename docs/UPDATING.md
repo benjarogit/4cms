@@ -74,6 +74,8 @@ The migration creates association tables, foreign keys and triggers and converts
 
 A full ACP archive includes the tag catalogue and both association tables. A complete restore preserves tag IDs, assignment order and archived sequence counters. For a media-only partial restore, 4cms rebuilds that table's assignments. If the partial archive cannot preserve an archived sequence or also contains other nontransactional tables, restore the complete media and tag family together.
 
+Existing installations with central tags can rerun the updated migration 002 to enable synonyms. It adds a nullable main-tag reference to the existing catalogue and leaves existing tag IDs and assignments intact. A complete ACP restore accepts pre-synonym backups and gives their tags no synonym relationship. Keep the paired file and database checkpoint for rollback.
+
 ## Enable image credits
 
 Fresh setup already includes the two image credit columns. For an existing installation, back up the database, stop application writes and run the [migration](../dev/migrations/003-image-credit.php) with `--check` and then `--apply`. Use the private current configuration path as the second argument. Run the command from the extracted suite, outside the web root, with PHP CLI and MySQLi. The migration can safely resume after it adds only one of the two columns. Existing rows start without approval and can be reviewed in the ACP image editor. Apply the changed files with the normal update plan and verify the detail view. Rollback uses the paired pre-update file and database backups.

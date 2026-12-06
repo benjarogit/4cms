@@ -4,6 +4,10 @@
 
 Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGENTS.de.md) und das bestehende [Seitenverzeichnis](SURFACES.de.md). Für Datumsangaben im ACP nennt das Verzeichnis die live beobachteten Listenfilter. Halte Beobachtungen im Editor sowie 4cms-Prüfungen mit Speichern und erneutem Öffnen gesondert für das betroffene Feld und die getestete Revision fest.
 
+Tag-Synonyme
+
+Revision `571e1df` ergänzt alternative Namen und die ausdrückliche Zusammenführung im bestehenden Tag-Editor. Auf der Demo mit PHP 8.5.13 wurde der ACP-Ablauf per authentifiziertem HTTP und die Galeriesuche im integrierten Browser geprüft. Temporäre Tags und Bildzuordnungen wurden entfernt. Das Referenz-ACP war beim erneuten Aufruf nicht erreichbar. Der Synonymvergleich stützt sich auf die frühere Beobachtung und den WoltLab-Quellcode. Die gemeinsame Vorführung in 4cms ist auf der Demo möglich. [Oberflächenvergleich](SURFACES.de.md#tag-synonyme) · [Prüfung](PROJECT-STATUS.de.md#tag-synonyme-und-zusammenführung)
+
 RSS-Feeds abonnieren
 
 Nach der Abnahme der Gastprüfung steht der bestehende RSS-Einstieg zur Besprechung. Auf Demo-Revision `c75897e` lieferten die Fußlinks der Galerie, des Albums und des Bilds RSS 2.0 mit ihrem jeweiligen Umfang. Vorgeschlagen sind eine kontextbezogene Beschriftung und eine Kopieraktion für die Adresse. [Beobachtungen](SURFACES.de.md#rss-feeds-abonnieren) · [Lokaler Prüfnachweis](../.local/evidence/rss-subscribe-next-live.log)

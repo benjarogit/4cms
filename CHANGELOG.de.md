@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Tag-Synonyme finden und Zusammenführungen bestätigen
+
+Im Tag-Editor lassen sich alternative Namen einem Haupttag zuordnen. Tag-Vorschläge und die Suche nach einem vollständigen Synonym führen zum Haupttag. Am Bild und im Ergebnisfilter steht der Hauptname. Hat der alternative Name bereits eigene Zuordnungen, zeigt die Vorschau die Anzahl der betroffenen Bilder in Mediathek und Freigabe. Erst die Bestätigung überträgt die Zuordnungen auf den Haupttag und entfernt Doppelzuordnungen. Der bisherige Tag-Link bleibt gültig. Eine verbrauchte Bestätigung oder geänderte Zuordnungen erfordern eine neue Vorschau. Bestehende Installationen führen die aktualisierte [Tag-Migration](docs/UPDATING.de.md#zentrale-medien-tags) erneut aus. Geprüft auf PHP 8.4.28, 8.5.13 und 8.6.0. Unter PHP 8.5.13 wurden eine aktuelle Sicherung und ein Testarchiv im Format vor der Synonym-Erweiterung wiederhergestellt. [Prüfung](docs/PROJECT-STATUS.de.md#tag-synonyme-und-zusammenführung)
+
 ### RSS-Abos beschriften und Feed-Adressen kopieren
 
 Galerie, Album und Bilddetail zeigen, welche Aktualisierungen der jeweilige RSS-Link liefert. Die Kopieraktion legt dieselbe Feed-Adresse in die Zwischenablage und bestätigt das kurz per Snackbar. Wenn die Zwischenablage nicht verfügbar ist, lässt sich die Adresse manuell kopieren. Der Feed-Link funktioniert auch ohne JavaScript. Feed-Adressen und automatische Erkennung bleiben erhalten. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#rss-links-zum-abonnieren)

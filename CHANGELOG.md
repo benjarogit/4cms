@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Resolve tag synonyms and confirm merges
+
+The tag editor can add alternate names to a main tag. Tag suggestions and whole-name synonym searches in the gallery resolve to the main tag. Image labels and result filters use the main name. If an alternate name already has its own assignments, the ACP previews the library and pending counts separately. Confirmation moves the assignments to the main tag, removes duplicates and preserves the old tag link. Replaying a confirmation or changing the reviewed assignments requires a fresh preview. Existing installations rerun the updated [tag migration](docs/UPDATING.md#central-image-tags). Tested on PHP 8.4.28, 8.5.13 and 8.6.0. The PHP 8.5 fixture restored a current backup and a fixture in the pre-synonym backup format. [Verification](docs/PROJECT-STATUS.md#tag-synonyms-and-merges)
+
 ### Label and copy gallery RSS subscriptions
 
 Gallery, album and image pages identify which updates their existing RSS link carries. The copy button places the same feed address on the clipboard and confirms success in a brief snackbar. Where the clipboard is unavailable, the address can be copied manually. The native feed link works without JavaScript. Feed URLs and automatic discovery are preserved. No migration is needed. [Verification](docs/PROJECT-STATUS.md#rss-subscription-links)
