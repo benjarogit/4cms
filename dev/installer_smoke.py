@@ -4464,7 +4464,7 @@ def check_public_gallery(request, query, site, cache_enabled, admin_password):
 
     guest = discussion(detail)
     require('href="#comment1811"' in guest and '<time datetime="' in guest and 'Gallery guest' in guest
-            and 'href="#fourcms-write-comment">Post comment</a>' in guest and 'id="fourcms-write-comment"' in guest
+            and 'href="#fourcms-write-comment" data-comment-open>Write a comment</a>' in guest and 'id="fourcms-write-comment"' in guest
             and 'class="fourcms-discussion-return" href="#fourcms-detail-title"' in guest
             and 'editcomment' not in guest and 'fourcms-comment-ip' not in guest
             and 'fourcms-comment-author' not in guest and '{fourcms_' not in guest,
@@ -5978,6 +5978,82 @@ def check_admin_stats(request, query):
         query("DROP TABLE IF EXISTS fixture_categories,fixture_images; "
               "RENAME TABLE stats_prior_categories TO fixture_categories, stats_prior_images TO fixture_images;")
     print("ACP statistics preview, exact and global scopes, stale confirmation, InnoDB and MyISAM recovery passed.")
+
+
+def check_comment_composer(request, query, admin_password):
+    query("""
+        UPDATE fixture_settings SET setting_value='1' WHERE setting_name='bb_comments';
+        INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage,
+            auth_readcomment,auth_postcomment) VALUES (42611,'Preview fixture','',0,0,0,0);
+        INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,
+            image_media_file,image_active,image_allow_comments)
+            VALUES (42612,42611,'Composer fixture','','','fixture.jpg',1,1);
+    """)
+    route = "/details.php?image_id=42612&from_rank=rating"
+    jar = "/tmp/gallery-comment-composer.cookies"
+    status, page, _ = request(route, jar=jar)
+    group = '<details class="fourcms-detail-comment-form" id="fourcms-write-comment"'
+    form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', page, re.S)
+    require(status == 200 and group + '>' in page and form and "data-comment-toolbar hidden" in form[0]
+            and 'name="preview_comment" value="1" formnovalidate' in form[0] and 'from_rank=rating' in form[0],
+            "The composer did not start collapsed or lost its formatting, preview or return route.")
+    draft = 'Grüße [b]Nord[/b], [i]Licht[/i] und [url=https://example.invalid/]Wasser[/url].'
+    values = {"action": "postcomment", "id": "42612", "preview_comment": "1",
+              "user_name": "Composer fixture", "comment_headline": "Studio {image_id}",
+              "comment_text": draft, "__csrf": FormValue("__csrf", form[0]).value}
+    require(request(route, values | {"__csrf": "invalid"}, jar=jar)[0] == 403,
+            "The preview action did not require the existing comment token.")
+    status, page, _ = request(route, values, jar=jar)
+    frame = re.search(r'<iframe title="Preview" sandbox="" srcdoc="([^"]*)"', page)
+    preview_text = html.unescape(frame[1]) if frame else ""
+    formatted = '<b>Nord</b>, <i>Licht</i> und <a href="https://example.invalid/" target="_blank" rel="nofollow">Wasser</a>.'
+    retained = re.search(r'<textarea[^>]+name="comment_text"[^>]*>(.*?)</textarea>', page, re.S)
+    require(status == 200 and group + ' open>' in page and formatted in preview_text
+            and "default-src 'none'" in preview_text and retained and html.unescape(retained[1]) == draft
+            and 'value="Studio &#123;image_id&#125;"' in page,
+            "Preview rendering, isolation, inherited formatting or draft retention failed.")
+    literal_draft = "  &copy; und &#169; {image_id}  "
+    status, page, _ = request(route, values | {"comment_text": literal_draft}, jar=jar)
+    retained = re.search(r'<textarea[^>]+name="comment_text"[^>]*>(.*?)</textarea>', page, re.S)
+    require(status == 200 and retained and html.unescape(retained[1]) == literal_draft,
+            "The preview normalized whitespace or decoded literal entities in the editable draft.")
+    status, page, _ = request(route, values | {"comment_text[]": "invalid", "comment_text": ""}, jar=jar)
+    require(status == 200 and group + ' open>' in page and 'id="fourcms-gallery-comment-text-error"' in page
+            and 'srcdoc=' not in page, "The empty preview lost its field error or opened a preview frame.")
+    query("UPDATE fixture_categories SET auth_postcomment=9 WHERE cat_id=42611;")
+    status, page, _ = request(route, values, jar=jar)
+    require(status == 200 and "Comment deactivated!" in page and group not in page and 'srcdoc=' not in page,
+            "The preview ignored a change to the posting permission.")
+    query("UPDATE fixture_categories SET auth_postcomment=0 WHERE cat_id=42611;")
+    query("UPDATE fixture_settings SET setting_value='0' WHERE setting_name='bb_comments';")
+    status, page, _ = request(route, values, jar=jar)
+    frame = re.search(r'<iframe title="Preview" sandbox="" srcdoc="([^"]*)"', page)
+    require(status == 200 and "data-comment-toolbar" not in page and frame and "[b]Nord[/b]" in html.unescape(frame[1]),
+            "Preview or toolbar ignored the gallery BBCode setting.")
+    query("UPDATE fixture_settings SET setting_value='1' WHERE setting_name='bb_comments';")
+    require(query("SELECT COUNT(*) FROM fixture_comments WHERE image_id=42612;") == "0",
+            "Preview requests inserted a comment.")
+    jar = "/tmp/gallery-comment-composer-author.cookies"
+    status, login, _ = request("/login.php", jar=jar)
+    require(status == 200 and FormValue("__csrf", login).value, "Gallery sign-in was unavailable.")
+    require(request("/login.php", {
+        "user_name": "fixtureadmin", "user_password": admin_password, "__csrf": FormValue("__csrf", login).value,
+    }, jar=jar)[0] == 302, "Gallery sign-in failed.")
+    status, composer, _ = request(route, jar=jar)
+    form = re.search(r'<form class="fourcms-gallery-comment-form"[^>]*>.*?</form>', composer, re.S)
+    require(status == 200 and form, "The signed-in author did not receive a composer.")
+    posted = {key: value for key, value in values.items() if key != "preview_comment"}
+    posted.update(user_name="fixtureadmin", __csrf=FormValue("__csrf", form[0]).value)
+    status, posted_page, _ = request(route, posted, jar=jar)
+    messages = re.findall(r'role="alert">(.*?)</div>', posted_page, re.S)
+    diagnostics = re.findall(r'(?:Warning|Fatal error|Notice)</b>:[^<]*', posted_page)
+    require(status == 302, f"The published comment returned {status}. {messages!r} {diagnostics!r}")
+    require(query("SELECT HEX(comment_text) FROM fixture_comments WHERE image_id=42612;")
+            == draft.encode().hex().upper(), "Publishing stored a different draft.")
+    status, page, _ = request(route, jar=jar)
+    require(status == 200 and formatted in page and 'srcdoc=' not in page and group + '>' in page,
+            "The published comment differs from its preview or left the composer open.")
+    print("Comment disclosure, isolated preview, retained draft, permissions, and published rendering passed.")
 
 
 def check_image_approval_context(request, query, site):
@@ -10091,7 +10167,8 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
-                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False):
+                tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
+                comment_composer_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10406,6 +10483,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if comment_composer_only:
+            check_comment_composer(request, query, admin_password)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: gallery comment composer passed.")
+            return
         if image_approval_context_only:
             check_image_approval_context(request, query, site)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -10847,10 +10929,12 @@ if __name__ == "__main__":
     targeted.add_argument("--server-import-only", action="store_true")
     targeted.add_argument("--image-credit-only", action="store_true")
     targeted.add_argument("--image-approval-context-only", action="store_true")
+    targeted.add_argument("--comment-composer-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
                 tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
-                image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only)
+                image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
+                comment_composer_only=args.comment_composer_only)

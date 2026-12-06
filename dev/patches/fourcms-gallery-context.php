@@ -1311,3 +1311,68 @@ function fourcmsGalleryDiscussion(int $count, bool $canPost): array
         'fourcms_jump_to_form' => $count > 0 && $canPost,
     ];
 }
+
+function fourcmsGalleryCommentComposer(string $language, bool $bbcode, bool $open, string $preview): array
+{
+    $labels = [
+        'write' => ['Write a comment', 'Kommentar schreiben', 'Escribir un comentario'],
+        'formatting_label' => ['Comment formatting', 'Kommentar formatieren', 'Formato del comentario'],
+        'bold' => ['Bold', 'Fett', 'Negrita'],
+        'italic' => ['Italic', 'Kursiv', 'Cursiva'],
+        'link' => ['Link', 'Link', 'Enlace'],
+        'more' => ['More', 'Mehr', 'Más'],
+        'underline' => ['Underline', 'Unterstreichen', 'Subrayado'],
+        'code' => ['Code', 'Code', 'Código'],
+        'list' => ['List', 'Liste', 'Lista'],
+        'image' => ['Image', 'Bild', 'Imagen'],
+        'address' => ['Web address', 'Webadresse', 'Dirección web'],
+        'insert' => ['Insert', 'Einfügen', 'Insertar'],
+        'cancel' => ['Cancel', 'Abbrechen', 'Cancelar'],
+        'address_error' => [
+            'Enter a complete web address starting with https:// or http://.',
+            'Gib eine vollständige Webadresse ein, die mit https:// oder http:// beginnt.',
+            'Introduce una dirección completa que empiece por https:// o http://.',
+        ],
+        'preview' => ['Preview', 'Vorschau', 'Vista previa'],
+    ];
+    $locale = match ($language) {
+        'deutsch' => 1,
+        'spanish' => 2,
+        default => 0,
+    };
+    $vars = [
+        'fourcms_comment_formatting' => $bbcode,
+        'fourcms_comment_open' => $open ? ' open' : '',
+        'fourcms_comment_preview_document' => $preview,
+    ];
+    foreach ($labels as $key => $translations) {
+        $vars['fourcms_comment_' . $key] = $translations[$locale];
+    }
+    return $vars;
+}
+
+function fourcmsGalleryCommentPreview(string $text): string
+{
+    global $config;
+
+    // Share the published formatter. The preview document keeps legacy HTML
+    // isolated and does not fetch remote resources from an unpublished draft.
+    $body = format_text($text, $config['html_comments'], $config['wordwrap_comments'],
+        $config['bb_comments'], $config['bb_img_comments']);
+    return fourcmsGalleryFormEscape('<!doctype html><meta charset="utf-8">'
+        . '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'">'
+        . '<meta name="color-scheme" content="light dark">'
+        . '<style>html{background:Canvas;color:CanvasText}a{color:LinkText}'
+        . 'body{margin:.75rem;font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}'
+        . 'pre{white-space:pre-wrap}img{max-width:100%;height:auto}</style><body>' . $body . '</body>');
+}
+
+function fourcmsGalleryCommentDraft(array $values): array
+{
+    $draft = [];
+    foreach (['user_name', 'comment_headline', 'comment_text'] as $name) {
+        $value = $values[$name] ?? '';
+        $draft[$name] = fourcmsGalleryFormEscape(is_string($value) ? stripslashes($value) : '');
+    }
+    return $draft;
+}

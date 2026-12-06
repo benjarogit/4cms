@@ -1,6 +1,6 @@
 {
   "path": "details.php",
-  "after": "2e4b221df1fd9395c8253bc6ea1272a07ab2c4f362e4f739085132339e1fd6fe",
+  "after": "3b4f12d395f19c4f01eeebd1ccc564815b0c0febe5e69ceb2b701f62d3729a0e",
   "inputs": {
     "813d5d485c85d1f91dea2352f06cb59058c888c66eccbdaebe446392f795f8df": [
       {
@@ -5252,7 +5252,19 @@
         "text": "[$rankedCategories] = fourcmsRankingScope($fourcmsRankingTrail['category']);"
       }
     ],
-    "656c9e8fb7fd9dc827b739ec7fea47492623d6d4fb526bf7185a2185ab4044cd": []
+    "656c9e8fb7fd9dc827b739ec7fea47492623d6d4fb526bf7185a2185ab4044cd": [],
+    "2e4b221df1fd9395c8253bc6ea1272a07ab2c4f362e4f739085132339e1fd6fe": [
+      {
+        "offset": 4876,
+        "length": 94,
+        "text": "fourcmsPublicSearchTagLinks((string)$image_row['image_keywords'])"
+      },
+      {
+        "offset": 4527,
+        "length": 299,
+        "text": ""
+      }
+    ]
   },
   "finalStage": {
     "input": "656c9e8fb7fd9dc827b739ec7fea47492623d6d4fb526bf7185a2185ab4044cd",
@@ -5267,6 +5279,31 @@
   "postStage": {
     "input": "fec664fc2b9cf4a674d961dfcff3ceb2f31ab9a9ade99e4840c4907db08e0d2d",
     "edits": [
+      {
+        "offset": 33579,
+        "length": 0,
+        "text": "    if ($fourcms_detail && $fourcmsPreviewRequested) {\n      $site_template->register_vars(fourcmsGalleryCommentDraft($HTTP_POST_VARS));\n    }\n"
+      },
+      {
+        "offset": 33265,
+        "length": 89,
+        "text": "      $site_template->register_vars(fourcmsGalleryCommentFormFeedback($commentFeedback));\n      $site_template->register_vars(fourcmsGalleryCommentComposer(\n        $config['language_dir'], $config['bb_comments'] == 1,\n        $fourcmsPreviewRequested || $commentFeedback !== [], $fourcmsCommentPreview\n      ));"
+      },
+      {
+        "offset": 31539,
+        "length": 54,
+        "text": "  if (!$fourcms_detail && $config['bb_comments'] == 1 && $allow_posting) {"
+      },
+      {
+        "offset": 15822,
+        "length": 83,
+        "text": "    $commentFeedback[] = $lang['comments_deactivated'];\n  }\n  elseif ($fourcmsPreviewRequested) {\n    $draft = $HTTP_POST_VARS['comment_text'] ?? '';\n    $draft = is_string($draft) ? stripslashes(un_htmlspecialchars(trim($draft))) : '';\n    if ($draft === '') {\n      $commentFeedback['comment_text'] = $lang['comment_required'];\n    } else {\n      $fourcmsCommentPreview = fourcmsGalleryCommentPreview($draft);\n    }\n  }\n  else {\n    $user_name"
+      },
+      {
+        "offset": 15294,
+        "length": 51,
+        "text": "$commentFeedback = [];\n$fourcmsPreviewRequested = $fourcms_detail && ($HTTP_POST_VARS['preview_comment'] ?? null) === '1';\n$fourcmsCommentPreview = '';\nif ($action == \"postcomment\""
+      },
       {
         "offset": 4527,
         "length": 0,

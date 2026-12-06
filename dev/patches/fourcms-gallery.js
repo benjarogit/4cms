@@ -301,6 +301,13 @@
         root.classList.toggle("dark", dark);
         root.dataset.galleryTheme = dark ? "dark" : "light";
         root.dataset.fourcmsGalleryMode = mode;
+        const preview = document.querySelector("#fourcms-comment-preview iframe");
+        if (preview) {
+            const colorScheme = dark ? "dark" : "light";
+            const previewDocument = preview.srcdoc.replace(/name="color-scheme" content="(?:light dark|light|dark)"/,
+                `name="color-scheme" content="${colorScheme}"`);
+            if (previewDocument !== preview.srcdoc) preview.srcdoc = previewDocument;
+        }
         if (selector) {
             selector.value = mode;
         }
@@ -646,6 +653,117 @@
         }
     }
 
+    function enableCommentComposer() {
+        const composer = document.getElementById("fourcms-write-comment");
+        if (!composer) return;
+        const summary = composer.querySelector("summary");
+        document.querySelector("[data-comment-open]")?.addEventListener("click", () => {
+            composer.open = true;
+            summary.focus({ preventScroll: true });
+        });
+        const preview = document.getElementById("fourcms-comment-preview");
+        if (preview) {
+            // Let the browser reach the form fragment before moving focus to the result.
+            window.addEventListener("load", () => requestAnimationFrame(() => preview.focus()), { once: true });
+        }
+        const text = composer.querySelector("textarea");
+        const clearPreview = () => {
+            if (preview) preview.hidden = true;
+        };
+        text.addEventListener("input", clearPreview);
+
+        const toolbar = composer.querySelector("[data-comment-toolbar]");
+        if (!toolbar) return;
+        const address = composer.querySelector(".fourcms-comment-address");
+        const url = address.querySelector("input");
+        const urlError = address.querySelector("small");
+        let addressButton;
+        let addressSelection;
+
+        const selection = () => [text.selectionStart, text.selectionEnd];
+        const replace = (range, start, content, end) => {
+            text.focus();
+            text.setRangeText(start + content + end, ...range);
+            clearPreview();
+            const first = range[0] + start.length;
+            text.setSelectionRange(first, first + content.length);
+        };
+        const closeAddress = () => {
+            addressButton?.setAttribute("aria-expanded", "false");
+            addressButton = undefined;
+            address.hidden = true;
+            url.disabled = true;
+            url.value = "";
+            url.removeAttribute("aria-invalid");
+            url.removeAttribute("aria-describedby");
+            urlError.hidden = true;
+        };
+        const insertAddress = () => {
+            let parsed;
+            try {
+                parsed = new URL(url.value.trim());
+            } catch {
+                // Report malformed addresses alongside unsupported protocols.
+            }
+            if (!parsed || !["https:", "http:"].includes(parsed.protocol)) {
+                url.setAttribute("aria-invalid", "true");
+                url.setAttribute("aria-describedby", urlError.id);
+                urlError.hidden = false;
+                url.focus();
+                return;
+            }
+            const href = parsed.href.replace(/['"]/g, character => character === "'" ? "%27" : "%22");
+            const label = text.value.slice(...addressSelection);
+            if (addressButton.dataset.commentAddress === "image") {
+                replace(addressSelection, "[img]", href, "[/img]");
+            } else {
+                replace(addressSelection, `[url=${href}]`, label || href, "[/url]");
+            }
+            closeAddress();
+        };
+        toolbar.addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (!button) return;
+            const range = selection();
+            const tag = button.dataset.commentTag;
+            if (tag) {
+                closeAddress();
+                const selected = text.value.slice(...range);
+                const content = tag === "list"
+                    ? selected.split(/\r?\n/).map(line => `[*]${line}[/*]`).join("\n")
+                    : selected;
+                replace(range, `[${tag}]`, content, `[/${tag}]`);
+            } else if (button === addressButton) {
+                closeAddress();
+            } else {
+                closeAddress();
+                addressButton = button;
+                addressSelection = range;
+                button.setAttribute("aria-expanded", "true");
+                address.hidden = false;
+                url.disabled = false;
+                url.focus();
+            }
+        });
+        const cancelAddress = () => {
+            addressButton.focus();
+            closeAddress();
+        };
+        address.querySelector("[data-comment-insert]").addEventListener("click", insertAddress);
+        address.querySelector("[data-comment-cancel]").addEventListener("click", cancelAddress);
+        address.addEventListener("keydown", event => {
+            if (event.isComposing) return;
+            if (event.key === "Enter" && event.target === url) {
+                event.preventDefault();
+                insertAddress();
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                cancelAddress();
+            }
+        });
+        toolbar.hidden = false;
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         selector = document.querySelector("select[data-gallery-theme]");
         const control = selector?.closest("[data-gallery-theme-control]");
@@ -728,6 +846,7 @@
             refresh.hidden = false;
             refresh.addEventListener("click", () => window.new_captcha_image());
         }
+        enableCommentComposer();
         enablePlayback();
         enablePreview();
         enableImageViews();

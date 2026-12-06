@@ -1,5 +1,4 @@
 <form class="fourcms-gallery-comment-form" name="commentform" action="{fourcms_gallery_detail_action}#fourcms-write-comment" method="post">
-  <h3>{lang_post_comment}</h3>
   {if fourcms_comment_feedback_links}<div class="fourcms-gallery-message fourcms-comment-corrections" role="alert">{fourcms_comment_feedback_links}</div>{endif fourcms_comment_feedback_links}
   {if fourcms_comment_feedback}<div class="fourcms-gallery-message" role="alert">{fourcms_comment_feedback}</div>{endif fourcms_comment_feedback}
   <div class="fourcms-gallery-comment-fields">
@@ -16,10 +15,40 @@
   </div>
   <div class="fourcms-comment-field">
     <label for="fourcms-gallery-comment-text">{lang_comment}</label>
+    {if fourcms_comment_formatting}
+    <div class="fourcms-comment-toolbar" data-comment-toolbar hidden role="group" aria-label="{fourcms_comment_formatting_label}">
+      <button type="button" data-comment-tag="b" aria-label="{fourcms_comment_bold}" title="{fourcms_comment_bold}"><b aria-hidden="true">B</b></button>
+      <button type="button" data-comment-tag="i" aria-label="{fourcms_comment_italic}" title="{fourcms_comment_italic}"><i aria-hidden="true">I</i></button>
+      <button type="button" data-comment-address="link" aria-controls="fourcms-comment-address" aria-expanded="false">{fourcms_comment_link}</button>
+      <details class="fourcms-comment-more">
+        <summary>{fourcms_comment_more}</summary>
+        <div class="fourcms-comment-more-tools">
+          <button type="button" data-comment-tag="u">{fourcms_comment_underline}</button>
+          <button type="button" data-comment-tag="code">{fourcms_comment_code}</button>
+          <button type="button" data-comment-tag="list">{fourcms_comment_list}</button>
+          <button type="button" data-comment-address="image" aria-controls="fourcms-comment-address" aria-expanded="false">{fourcms_comment_image}</button>
+        </div>
+      </details>
+    </div>
+    <div class="fourcms-comment-address" id="fourcms-comment-address" hidden>
+      <label for="fourcms-comment-url">{fourcms_comment_address}</label>
+      <div>
+        <input id="fourcms-comment-url" type="url" inputmode="url" dir="ltr" disabled>
+        <button type="button" data-comment-insert>{fourcms_comment_insert}</button>
+        <button type="button" data-comment-cancel>{fourcms_comment_cancel}</button>
+      </div>
+      <small id="fourcms-comment-url-error" role="status" hidden>{fourcms_comment_address_error}</small>
+    </div>
+    {endif fourcms_comment_formatting}
     <textarea id="fourcms-gallery-comment-text" name="comment_text" rows="5" required{fourcms_comment_attributes_comment_text}>{comment_text}</textarea>
     {fourcms_comment_error_comment_text}
   </div>
-  {bbcode}
+  {if fourcms_comment_preview_document}
+  <div class="fourcms-comment-preview" id="fourcms-comment-preview" tabindex="-1">
+    <h3>{fourcms_comment_preview}</h3>
+    <iframe title="{fourcms_comment_preview}" sandbox="" srcdoc="{fourcms_comment_preview_document}"></iframe>
+  </div>
+  {endif fourcms_comment_preview_document}
   {if captcha_comments}
   <div class="fourcms-gallery-comment-captcha">
     <img id="captcha_image" src="{url_captcha_image}" alt="{lang_captcha}">
@@ -34,5 +63,8 @@
   {endif captcha_comments}
   <input type="hidden" name="action" value="postcomment">
   <input type="hidden" name="id" value="{image_id}">
-  <button class="fourcms-gallery-detail-action" type="submit" name="postbutton" value="{lang_post_comment}">{lang_post_comment}</button>
+  <div class="fourcms-comment-form-actions">
+    <button class="fourcms-gallery-detail-action" type="submit" name="postbutton" value="{lang_post_comment}">{lang_post_comment}</button>
+    <button class="fourcms-gallery-detail-action fourcms-comment-preview-button" type="submit" name="preview_comment" value="1" formnovalidate>{fourcms_comment_preview}</button>
+  </div>
 </form>
