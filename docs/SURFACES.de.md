@@ -182,6 +182,12 @@ Bei AnkerGames öffnete der Einstieg zur Diskussion auf `/game/subnautica` als G
 
 Revision `33dd66a` ersetzt das Bild im modernen Gastformular durch eine Textfrage. In der Demo erreichte Tab das Antwortfeld, die Vorschau funktionierte bei leerem Feld und eine falsche Antwort brachte eine neue Frage bei gleichem Entwurf. Die übrigen Formulare verwenden ihre bisherigen Abläufe. [Prüfung](PROJECT-STATUS.de.md#prüffrage-für-gastkommentare)
 
+### RSS-Feeds abonnieren
+
+Auf Demo-Revision `c75897e` öffnete der Fußlink „RSS“ je nach Seite eines von drei RSS-2.0-Dokumenten direkt im Browser. Die Startseite verlinkte auf neue Medien der Galerie, Album 16 auf Bilder dieses Albums und Bild 26 auf seine Kommentare. Die Feed-Adresse des Albums entsprach der automatischen Erkennung. Der Kommentarfeed enthielt passend zur Anzeige in der Galerie keinen Eintrag. Der sichtbare Linktext verriet nicht, welche Aktualisierungen er umfasst.
+
+PortWatch kündigte unter `/#watchlist` seinen Nachrichtenfeed über die automatische Erkennung an. Im geprüften öffentlichen WoltLab Plugin-Store war kein vergleichbarer Link oder Eintrag für die automatische Erkennung sichtbar. Die zuvor geprüfte AnkerGames-Detailseite zeigte keinen vergleichbaren Link. Zur Besprechung stehen eine Beschriftung je nach Seite und eine Aktion zum Kopieren der Adresse in einen Feedreader mit kurzer Rückmeldung. Die bisherigen RSS-Adressen liefern bereits die nötigen Daten. [PortWatch](https://portwatch-vi.xyz/#watchlist) · [WoltLab Plugin-Store](https://www.woltlab.com/pluginstore/)
+
 ### Bildfreigabe nach Nutzer-Uploads
 
 Auf Demo-Revision `f545c42` zeigte die ACP-Prüfliste unter `admin/validateimages.php` „Schatten im Innenhof“ in „Interne Auswahl“. „Zurückstellen“ war vorausgewählt. Die Liste nennt das Zielalbum. Wer das Bild dort nach der Freigabe tatsächlich sehen kann, steht bei der Entscheidung nicht dabei. „Bearbeiten“ öffnet den Editor für den wartenden Eintrag. Ein separates synthetisches JPEG mit IPTC zeigte in beiden Ansichten keinen Nachweisstatus. „Freigeben“ wurde im Formular ausgewählt, aber nicht abgesendet. Testdatei und Testeintrag wurden entfernt. Die vorhandene Freigabelogik übernimmt einen zuvor bestätigten Nachweis in den veröffentlichten Eintrag. [Prüfliste](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Durchlauf](../.local/evidence/moderation-next-acp.log)

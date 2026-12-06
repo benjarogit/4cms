@@ -4,6 +4,10 @@
 
 When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and the existing [surface register](SURFACES.md). For ACP dates, the register identifies live list-filter observations. Track editor observations and 4cms save-and-reopen checks separately for the affected field and revision.
 
+Subscribe to RSS feeds
+
+After acceptance of the guest check, the next discussion candidate is the existing RSS entry point. On demo revision `c75897e`, the gallery, album and image footer links all led to RSS 2.0 with their own scopes. A contextual label and address copying are proposed. [Surface observations](SURFACES.md#subscribe-to-rss-feeds) · [Local walkthrough log](../.local/evidence/rss-subscribe-next-live.log)
+
 Guest comment spam protection
 
 The discussion priority after comment form acceptance is the existing guest challenge. Demo revision `20a4562` exercised image refresh and retained preview before submission. [Surface observations](SURFACES.md#spam-protection-for-guest-comments) · [Local walkthrough log](../.local/evidence/comment-captcha-next-live.log)

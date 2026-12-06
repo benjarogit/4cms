@@ -178,6 +178,12 @@ In the signed-out discussion on AnkerGames `/game/subnautica`, the comment entry
 
 Revision `33dd66a` replaces the image in the modern guest composer with a plain-text question. In the demo, Tab reached the answer, Preview worked with it empty, and a wrong answer returned a new question and the same draft. The remaining forms use their existing paths. [Verification](PROJECT-STATUS.md#guest-comment-verification)
 
+### Subscribe to RSS feeds
+
+On demo revision `c75897e`, the footer link labeled “RSS” opened three different RSS 2.0 documents directly in the browser. The gallery index linked to newly added media, album 16 to that album's images, and image 26 to its comments. The album feed matched the address advertised for automatic discovery. The comment feed had no items, consistent with the gallery showing zero comments. The visible link label did not identify which updates it covered.
+
+PortWatch announced its news feed through automatic discovery under `/#watchlist`. No comparable link or discovery entry was visible in the reviewed public WoltLab Plugin Store. The earlier AnkerGames detail reference did not show a comparable link. Discuss a contextual label and an action to copy the address into a feed reader, with brief feedback. Existing RSS URLs already provide the required data. [PortWatch](https://portwatch-vi.xyz/#watchlist) · [WoltLab Plugin Store](https://www.woltlab.com/pluginstore/)
+
 ### Image approval after user uploads
 
 On demo revision `f545c42`, the ACP queue at `admin/validateimages.php` showed “Schatten im Innenhof” in “Interne Auswahl”, with “Zurückstellen” selected. The queue names the destination album without summarizing its effective visibility after approval. Its Edit link opens the pending image editor. A separate synthetic pending JPEG with IPTC showed no credit status in either view. Approval was selected in the form without submitting. The temporary file and row were removed. The existing approval code carries a previously confirmed credit into the published entry. [Queue](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Run](../.local/evidence/moderation-next-acp.log)
