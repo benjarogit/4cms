@@ -789,7 +789,20 @@ Fehlende Entsprechungen: Eine flexible Slider-/Boxenkonfiguration ist nicht umge
 
 Fehlende Entsprechungen: Eine Live-Ansicht der Referenz-Sammlungen mit Anmeldung fehlt; die Referenzen zeigen öffentliche Merklisten ohne Kontoaktionen im Detail.
 
-Nächste Funktionszeile: **Galerie-Upload und eigenes Profil** (Formular, Fehler, Beleg, Konto, Rückwege) als eigenes Paket.
+### Galerie-Upload und eigenes Profil · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Upload-Formular | ja | AnkerGames-Meldedialog | Felder, Kategorie, Chips, Grenzen am Formular | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1280, ohne Skripte | nein | `.local/evidence/upload-field-feedback-*`, `keyword-input-*` | Abnahme |
+| Eingabefehler | ja | AnkerGames-Formular | Fokus auf der Übersicht, Sprunglinks, Entwurf bleibt | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/upload-field-feedback-*` | Abnahme |
+| Beleg und Ziel | ja | AnkerGames-Bestätigung | Titel, Zielpfad, Rückweg zur Albumauswahl | ja | 3 Laufzeiten; Original und elf Ausgangsstände identisch | nein | `.local/evidence/upload-receipt-context-*` | Abnahme |
+| Eigene Medien | ja | PortWatch-Eintrag | Bearbeiten/Löschen mit Rückweg zur richtigen Zeile | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `.local/evidence/contributor-origin-*` | Abnahme |
+| Konto und Anmeldung | ja | AnkerGames-Konto | Rücksprung zur Karte, Hinweis bei fehlendem Bild | ja | 3 Laufzeiten, Chromium 1200, Firefox 320 ohne Skripte | nein | `.local/evidence/media-sign-in-*`, `account-recovery-*` | Abnahme |
+| Profil und Seitengröße | ja | PortWatch-Einstellungen | Profilangaben und Seitengröße speichern | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/gallery-page-size-*`, `gallery-account-*` | Abnahme |
+
+Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeinstiege; angemeldete Upload- und Profilzustände wurden dort nicht durchlaufen. Ein direkter Vergleich der Belegansichten bleibt offen.
+
+Nächste Funktionszeile: **ACP-Kategorien mit Detail-Editor** (Baum, Verschieben, Rechte, Löschen) als eigenes Paket.
 
 ### Öffentliche Galerie
 

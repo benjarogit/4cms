@@ -788,7 +788,20 @@ Missing equivalents: a flexible slider/box configuration is not implemented; the
 
 Missing equivalents: a live view of the reference collections with a signed-in account is missing; the references show public watchlists without detailed account actions.
 
-Next function row: **gallery upload and own profile** (form, errors, receipt, account, return paths) as its own package.
+### Gallery upload and own profile · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Upload form | yes | AnkerGames report dialog | fields, category, chips, limits in the form | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1280, without scripts | no | `.local/evidence/upload-field-feedback-*`, `keyword-input-*` | acceptance |
+| Validation errors | yes | AnkerGames form | focus on the summary, jump links, draft kept | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/upload-field-feedback-*` | acceptance |
+| Receipt and target | yes | AnkerGames confirmation | title, target path, return to album choice | yes | 3 runtimes; original and eleven pre-images identical | no | `.local/evidence/upload-receipt-context-*` | acceptance |
+| Own media | yes | PortWatch entry | edit/delete with return to the right row | yes | 3 runtimes, both browsers, 320 without scripts | no | `.local/evidence/contributor-origin-*` | acceptance |
+| Account and sign-in | yes | AnkerGames account | return to the card, notice for a missing image | yes | 3 runtimes, Chromium 1200, Firefox 320 without scripts | no | `.local/evidence/media-sign-in-*`, `account-recovery-*` | acceptance |
+| Profile and page size | yes | PortWatch settings | save profile data and page size | yes | 3 runtimes, both browsers | no | `.local/evidence/gallery-page-size-*`, `gallery-account-*` | acceptance |
+
+Missing equivalents: the references show public report and account entries; signed-in upload and profile states were not walked there. A direct comparison of the receipt views remains open.
+
+Next function row: **ACP categories with detail editor** (tree, move, permissions, delete) as its own package.
 
 ### Public gallery
 
