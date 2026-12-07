@@ -109,7 +109,7 @@ On the PHP 8.5.13 demo a wrong token returned HTTP 403 and the correct one start
 
 The shared thumbnail helper marks the first four images `loading="eager"`, the first one also with `fetchpriority="high"`; every further image gets `loading="lazy"` and `decoding="async"`. Width and height still come from the image, and placeholders without an `<img>` are untouched. No JavaScript is needed; older browsers ignore the attributes.
 
-On the existing PHP 8.5.13 demo the home page showed two eager and 39 deferred thumbnails in the HTML, the first with high priority. Six thumbnail requests were made before scrolling and ten after scrolling 6000 pixels. The tag fixture passed on a fresh installation because the previous byte-edit manifest was replaced by a full source-file patch. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
+On the existing PHP 8.5.13 demo the home page showed two eager and 39 deferred thumbnails in the HTML, the first with high priority. Six thumbnail requests were made before scrolling and ten after scrolling 6000 pixels. A re-check on 7 December 2026 found 48 thumbnails: the two spotlight images eager (the first with high priority), 46 deferred, 39 of them decoded asynchronously; the other seven come from the small context list. The helper rule applies per generated grid, so on the home page the two spotlight images are available immediately and the grid images are deferred. The tag fixture passed on a fresh installation because the previous byte-edit manifest was replaced by a full source-file patch. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
 
 ### Earlier work
 
