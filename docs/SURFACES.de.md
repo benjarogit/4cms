@@ -835,7 +835,7 @@ Fehlende Entsprechungen: Für Dateiprüfung und Serverimport wurde kein direkter
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Vorlagen finden und anzeigen | ja | WoltLab-Template-Editor (frühere Ansicht) | Suche, Liste, Schreibschutz erkennen | ja | PHP 8.4/8.5/8.6, rw und ro getrennt | nein | `.local/evidence/templates-*` | Live-Vergleich, Abnahme |
 | Bearbeiten und prüfen | ja | WoltLab-Editor | Änderung vor dem Speichern prüfen | ja | 3 Laufzeiten, Chromium/Firefox, GTK-Rückfall | nein | `templates-browser.txt`, `templates-gtk.txt` | Abnahme |
-| Plugin-Liste | ja | WoltLab-Plugin-Verwaltung | vorhandene Wartungswerkzeuge an einem Ort | ja | 3 Laufzeiten (Cache, Dateiprüfung, Suchindex, Schlagwörter) | nein | `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | eigener Plugin-Listentest |
+| Plugin-Liste | ja | WoltLab-Plugin-Verwaltung | vorhandene Wartungswerkzeuge an einem Ort | ja | 3 Laufzeiten (Cache, Dateiprüfung, Suchindex, Schlagwörter); eigener Listentest: vier mitgelieferte Einträge, Titel aus der Dateikopfzeile, Dateiname als Rückfall, unsichere Namen und symbolische Links ignoriert, Seiten nur mit ACP-Sitzung | nein | `.local/evidence/acp-plugins-verification.log`, `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | Abnahme |
 | Ausführung und Rückweg | ja | WoltLab-ACP | Beleg, Fokus, Rückweg je Werkzeug | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `acp-cache-browser*`, `acp-index-*` | Abnahme |
 | Rechte und Fehler | ja | – | Admin-Recht, Fehlerhinweise | ja | 3 Laufzeiten | nein | `acp-cache-*`, `acp-file-audit-*` | Abnahme |
 

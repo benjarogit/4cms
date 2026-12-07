@@ -834,7 +834,7 @@ Missing equivalents: no direct live comparison with WoltLab or CrozzTube was mad
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Find and show templates | yes | WoltLab template editor (earlier view) | search, list, recognise write protection | yes | PHP 8.4/8.5/8.6, rw and ro separately | no | `.local/evidence/templates-*` | live comparison, acceptance |
 | Edit and review | yes | WoltLab editor | review the change before saving | yes | 3 runtimes, Chromium/Firefox, GTK fallback | no | `templates-browser.txt`, `templates-gtk.txt` | acceptance |
-| Plugin list | yes | WoltLab plugin management | existing maintenance tools in one place | yes | 3 runtimes (cache, file audit, search index, keywords) | no | `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | dedicated plugin-list test |
+| Plugin list | yes | WoltLab plugin management | existing maintenance tools in one place | yes | 3 runtimes (cache, file audit, search index, keywords); dedicated list test: four built-in entries, title from the file header, filename fallback, unsafe names and symlinks ignored, pages only with an ACP session | no | `.local/evidence/acp-plugins-verification.log`, `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | acceptance |
 | Run and return | yes | WoltLab ACP | receipt, focus, return per tool | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `acp-cache-browser*`, `acp-index-*` | acceptance |
 | Rights and errors | yes | – | admin right, error notices | yes | 3 runtimes | no | `acp-cache-*`, `acp-file-audit-*` | acceptance |
 

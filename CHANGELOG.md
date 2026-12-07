@@ -12,6 +12,10 @@ The current development baseline and test results are recorded below. A public p
 
 The project rules now direct agents to make routine decisions within approved scope, finish feasible checks and present outstanding acceptance items together with evidence. The handoff applies this to the next joint review. [Project rules](AGENTS.md#starting-resuming-and-closing-a-work-package)
 
+### Check the ACP plugin list
+
+The list is built from the files under `admin/plugins` and shows the title from the file header or the filename as a fallback. A dedicated check confirms the four built-in entries, that unsafe file names and symbolic links are ignored, and that access requires an ACP session. Temporary check files are removed. Product behaviour is unchanged. [Verification](docs/SURFACES.md#acp-templates-and-plugins--complete-function-row)
+
 ### Verify the contact form in the test harness
 
 The existing installer check now drives two synthetic members through the regular profile entry into the contact form. It asserts the rights of guest, locked account, member and administrator, the exact notice for empty fields without delivery, the refusal of injected headers in the subject, the success notice with the return to the recipient profile, exactly one mail captured in the local test mailbox with recipient and body, and an unknown and a locked recipient (`user_showemail=0`) rejected with the exact notice and no mail. The earlier failure was in the test, which reopened the profile after locking the recipient instead of reusing the form token it already had. Test accounts and mails are removed in `finally`; the demo keeps the separately documented error path because it has no mail transport. Passed on PHP 8.4.28, 8.5.13 and 8.6.0. In the browser, Chromium and Firefox passed labels, tab order, native validation, the notice with the retained draft and the layout without overflow at 390 px in German dark and 1440 px in English light and dark. [Verification](docs/SURFACES.md#contact-form-and-member-mail--function-row)

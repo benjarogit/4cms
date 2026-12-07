@@ -6,6 +6,10 @@
 
 ## Delivered locally
 
+### Check the ACP plugin list
+
+The ACP plugin list is built from the files under `admin/plugins`. A dedicated check confirms the four built-in entries (cache, file audit, legacy tag conversion, search index), the title from the file header and the filename fallback when the header is missing. Unsafe file names and symbolic links do not appear. Each plugin page is reachable only with an ACP session; a guest request shows the login. The temporary check files are removed and the list returns to the four entries. No product code changed. [Evidence](../.local/evidence/acp-plugins-verification.log)
+
 ### Account editing in the ACP
 
 On the existing PHP 8.5.13 demo a synthetic account was edited through the regular directory entry. Saving a changed address reported “User edited” and returned through the preserved directory origin (`findusers&page=1&return_user=<id>#user-directory-return`); the database held the new address afterwards. Resubmitting the old draft was refused with 409 and “This account has changed.” without overwriting the record. An invalid address produced 422 with “Please recheck the marked fields.”, the typed value kept and the record unchanged. The test account was removed afterwards. [Evidence](../.local/evidence/acp-account-return-live.log)

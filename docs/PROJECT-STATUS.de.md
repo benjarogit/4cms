@@ -6,6 +6,10 @@
 
 ## Lokal umgesetzt
 
+### ACP-Plugin-Liste prüfen
+
+Die Plugin-Liste im ACP entsteht aus den Dateien unter `admin/plugins`. Ein eigener Test bestätigt die vier mitgelieferten Einträge (Cache, Dateiprüfung, Schlagwort-Umwandlung, Suchindex), den Titel aus der Dateikopfzeile und den Dateinamen als Rückfall, wenn die Kopfzeile fehlt. Unsichere Dateinamen und symbolische Links erscheinen nicht. Jede Plugin-Seite ist nur mit ACP-Sitzung erreichbar; ein Gastaufruf zeigt die Anmeldung. Die temporären Prüfdateien werden entfernt, die Liste kehrt zu den vier Einträgen zurück. Keine Änderung am Produktcode. [Nachweise](../.local/evidence/acp-plugins-verification.log)
+
 ### Konto bearbeiten im ACP
 
 Auf der bestehenden Demo unter PHP 8.5.13 wurde ein synthetisches Konto über den regulären Verzeichniseinstieg bearbeitet. Speichern einer geänderten Adresse ergab die Meldung „User edited“ und einen Rückweg über den erhaltenen Verzeichnis-Ursprung (`findusers&page=1&return_user=<id>#user-directory-return`); die Datenbank enthielt danach die neue Adresse. Ein erneutes Absenden mit dem alten Entwurfsstand wurde mit 409 und „This account has changed.“ abgewiesen, ohne den Datensatz zu überschreiben. Eine ungültige Adresse ergab 422 mit „Please recheck the marked fields.“, erhaltener Eingabe und unverändertem Datensatz. Das Testkonto wurde anschließend entfernt. [Nachweise](../.local/evidence/acp-account-return-live.log)
