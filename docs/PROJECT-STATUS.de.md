@@ -57,7 +57,7 @@ Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln in Deutsch, Englisch 
 
 Der ACP-Bereich „Wartung“ listet Kommentarzähler und Cache-Leeren mit Zustand, letzter und nächster Ausführung, Intervall und letztem Ergebnis. „Jetzt ausführen“ arbeitet sofort, Aktivieren/Deaktivieren schaltet den Auftrag. Der token-geschützte Aufruf `cron.php?token=…` führt fällige Aufträge ohne Sitzung aus, die Kommandozeile ohne Token; eine Datenbanksperre verhindert Doppelläufe. Der Token liegt in den Einstellungen und lässt sich neu erzeugen.
 
-In der Demo unter PHP 8.5.13 lieferte ein falscher Token HTTP 403, der richtige startete beide Aufträge. Während einer gehaltenen Sperre meldete der Lauf „busy“, danach „ok“. Der Kommentarzähler korrigierte einen künstlich gesetzten Wert 99 auf 0, der Cache-Auftrag entfernte eine Probedatei. Die Seite zeigte nach „Jetzt ausführen“ die Rückmeldung „Auftrag ausgeführt.“. PHP 8.4.28/8.6.0 und die Browser-Matrix für diese Seite stehen noch aus. [Nachweise](../.local/evidence/maintenance-jobs-verification.log)
+In der Demo unter PHP 8.5.13 lieferte ein falscher Token HTTP 403, der richtige startete beide Aufträge. Während einer gehaltenen Sperre meldete der Lauf „busy“, danach „ok“. Der Kommentarzähler korrigierte einen künstlich gesetzten Wert 99 auf 0, der Cache-Auftrag entfernte eine Probedatei. Die Seite zeigte nach „Jetzt ausführen“ die Rückmeldung „Auftrag ausgeführt.“ Die Fixture bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. Chromium und Firefox prüften die Seite bei 320 und 1440 Pixeln in System, Hell und Dunkel, den Tastaturfokus auf „Jetzt ausführen“ und die Erfolgsmeldung. [Nachweise](../.local/evidence/maintenance-jobs-verification.log)
 
 ### Lazy-Vorschaubilder
 

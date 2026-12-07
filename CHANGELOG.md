@@ -14,7 +14,7 @@ Each keyword chip now carries a visible × with an accessible name, next to the 
 
 ### Schedule maintenance jobs
 
-A maintenance page in the ACP lists the planned jobs with state, last and next run, interval and the last result. “Run now”, enable/disable and a token-protected `cron.php` entry or CLI call run them without a daemon; a database lock prevents double runs. Shipped are the comment-counter refresh and the cache clear; the search-index batch keeps its own page for now. The token lives in the settings and can be regenerated. Fresh installations create the job table on first use, so no migration is needed. [Verification](docs/PROJECT-STATUS.md#maintenance-jobs)
+A maintenance page in the ACP lists the planned jobs with state, last and next run, interval and the last result. “Run now”, enable/disable and a token-protected `cron.php` entry or CLI call run them without a daemon; a database lock prevents double runs. Shipped are the comment-counter refresh and the cache clear. The token lives in the settings and can be regenerated. Fresh installations create the job table on first use, so no migration is needed. [Verification](docs/PROJECT-STATUS.md#maintenance-jobs)
 
 ### Load gallery thumbnails only when they are needed
 

@@ -52,7 +52,6 @@ $done = is_string($_GET['done'] ?? null) ? $_GET['done'] : '';
 show_admin_header('', ['title' => $copy['title']]);
 ?>
 <div class="card">
-    <div class="card-header"><h1 class="card-title mb-0"><?= $escape($copy['title']) ?></h1></div>
     <div class="card-body">
         <p class="text-secondary"><?= $escape($copy['intro']) ?></p>
         <?php if ($done !== ''): ?>

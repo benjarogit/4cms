@@ -436,6 +436,73 @@ def check_tag_integration(request, query):
     print("Tag catalogue, creation, exact filters, hidden suggestions, rename rollback, stable IDs and keyword search passed.")
 
 
+
+def check_maintenance(request, query, database, web):
+    jar = "/tmp/setup-test.cookies"
+    status, page, _ = request("/admin/fourcms-admin-maintenance.php?l=english", jar=jar)
+    require(status == 200 and "Maintenance" in page and "Refresh comment counters" in page
+            and "Clear cache" in page and "fourcms_cron_token" not in page,
+            "The maintenance page did not list its jobs or exposed the raw settings key.")
+    token = query("SELECT setting_value FROM fixture_settings WHERE setting_name='fourcms_cron_token';")
+    require(len(token) == 48, "The maintenance page did not store a cron token.")
+    require(request("/cron.php?token=" + "0" * 48)[0] == 403,
+            "The cron entry accepted a wrong token.")
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,"
+          "image_media_file,image_active,image_allow_comments,image_comments) "
+          "VALUES (52801,52601,'Maintenance fixture','','','fixture.jpg',1,1,99);"
+          "INSERT INTO fixture_comments (image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
+          "VALUES (52801,-1,'Feed guest','One','Text',1700000000),(52801,-1,'Feed guest','Two','Text',1700000000);")
+    status, body, _ = request("/cron.php?token=" + token)
+    require(status == 200 and "comments: ok" in body and "cache: ok" in body,
+            "The due jobs did not run through the token entry.")
+    require(query("SELECT image_comments FROM fixture_images WHERE image_id=52801;") == "2",
+            "The comment counter job did not correct the stored count.")
+    require(query("SELECT last_status FROM fixture_fourcms_jobs WHERE name='comments';") == "ok"
+            and query("SELECT last_duration FROM fixture_fourcms_jobs WHERE name='comments';").isdigit()
+            and '"changed":' in query("SELECT last_message FROM fixture_fourcms_jobs WHERE name='comments';"),
+            "The job result was not recorded.")
+    execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+             "echo probe > /var/www/html/cache/maintenance-fixture.html"])
+    query("UPDATE fixture_fourcms_jobs SET next_run=NULL WHERE name='cache';")
+    status, body, _ = request("/cron.php?token=" + token)
+    require(status == 200 and "cache: ok" in body
+            and execute(["docker", "exec", web, "sh", "-ec",
+                         "test -e /var/www/html/cache/maintenance-fixture.html && echo present || echo gone"]).strip() == "gone",
+            "The cache job did not remove a cache file.")
+    query("UPDATE fixture_fourcms_jobs SET enabled=0, next_run=NULL WHERE name='comments';")
+    status, body, _ = request("/cron.php?token=" + token)
+    require(status == 200 and body.strip() == "", "A disabled job still ran.")
+    query("UPDATE fixture_fourcms_jobs SET enabled=1, next_run=NULL WHERE name='comments';")
+    holder = subprocess.Popen(
+        ["docker", "exec", "-i", database, "sh", "-ec",
+         'exec mariadb --skip-column-names -u "$MARIADB_USER" --password="$MARIADB_PASSWORD" "$MARIADB_DATABASE"'],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    holder.stdin.write(b"SELECT GET_LOCK('4cms:jobs',0); SELECT SLEEP(6);\n")
+    holder.stdin.flush()
+    try:
+        for _ in range(10):
+            if query("SELECT IS_USED_LOCK('4cms:jobs') IS NOT NULL;") == "1":
+                break
+            time.sleep(1)
+        else:
+            detail = holder.communicate(timeout=20)
+            raise AssertionError(f"The fixture could not hold the job lock: {holder.returncode} {detail}")
+        status, body, _ = request("/cron.php?token=" + token)
+        require(status == 200 and "comments: busy" in body, "The job lock did not reject a second run.")
+    finally:
+        try:
+            holder.stdin.close()
+        except OSError:
+            pass
+        holder.wait(timeout=20)
+    status, body, _ = request("/cron.php?token=" + token)
+    require(status == 200 and "comments: ok" in body, "The job did not resume after the lock was released.")
+    status, page, _ = request("/admin/fourcms-admin-maintenance.php?done=run&l=english", jar=jar)
+    require(status == 200 and "Job finished." in page, "The ACP page did not confirm a finished job.")
+    query("DELETE FROM fixture_comments WHERE image_id=52801;"
+          "DELETE FROM fixture_images WHERE image_id=52801;")
+    print("Maintenance token, due jobs, counter fix, cache clear, disable, result and lock passed.")
+
 def check_public_rankings(request, query):
     jar = "/tmp/gallery-rankings.cookies"
 
@@ -10427,7 +10494,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
-                comment_composer_only=False, rss_subscription_only=False):
+                comment_composer_only=False, rss_subscription_only=False, maintenance_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10742,6 +10809,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if maintenance_only:
+            check_maintenance(request, query, database, web)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: maintenance jobs passed.")
+            return
         if rss_subscription_only:
             check_rss_subscription(request, query)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -11197,6 +11269,7 @@ if __name__ == "__main__":
     targeted.add_argument("--image-approval-context-only", action="store_true")
     targeted.add_argument("--comment-composer-only", action="store_true")
     targeted.add_argument("--rss-subscription-only", action="store_true")
+    targeted.add_argument("--maintenance-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11204,4 +11277,5 @@ if __name__ == "__main__":
                 tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
                 image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
-                comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only)
+                comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
+                maintenance_only=args.maintenance_only)

@@ -14,7 +14,7 @@ Jeder Stichwort-Chip trägt jetzt ein sichtbares × mit zugänglichem Namen nebe
 
 ### Wartungsaufträge planen
 
-Eine Wartungsseite im ACP listet die geplanten Aufträge mit Zustand, letzter und nächster Ausführung, Intervall und letztem Ergebnis. „Jetzt ausführen“, Aktivieren/Deaktivieren und ein token-geschützter `cron.php`-Aufruf oder die Kommandozeile führen sie ohne Dauerprozess aus; eine Datenbanksperre verhindert Doppelläufe. Mitgeliefert sind Kommentarzähler und Cache-Leeren; der Suchindex behält vorerst seine eigene Batch-Seite. Der Token liegt in den Einstellungen und lässt sich neu erzeugen. Frische Installationen legen die Auftragstabelle beim ersten Zugriff an, eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#wartungsaufträge)
+Eine Wartungsseite im ACP listet die geplanten Aufträge mit Zustand, letzter und nächster Ausführung, Intervall und letztem Ergebnis. „Jetzt ausführen“, Aktivieren/Deaktivieren und ein token-geschützter `cron.php`-Aufruf oder die Kommandozeile führen sie ohne Dauerprozess aus; eine Datenbanksperre verhindert Doppelläufe. Mitgeliefert sind Kommentarzähler und Cache-Leeren. Der Token liegt in den Einstellungen und lässt sich neu erzeugen. Frische Installationen legen die Auftragstabelle beim ersten Zugriff an, eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#wartungsaufträge)
 
 ### Galerie-Vorschaubilder erst bei Bedarf laden
 
