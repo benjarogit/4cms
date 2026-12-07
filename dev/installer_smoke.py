@@ -441,7 +441,9 @@ def check_maintenance(request, query, database, web):
     jar = "/tmp/setup-test.cookies"
     status, page, _ = request("/admin/fourcms-admin-maintenance.php?l=english", jar=jar)
     require(status == 200 and "Maintenance" in page and "Refresh comment counters" in page
-            and "Clear cache" in page and "fourcms_cron_token" not in page,
+            and "Clear cache" in page and "Rebuild search index" in page
+            and "Refresh displays" in page and "Run all due jobs" in page
+            and "fourcms_cron_token" not in page,
             "The maintenance page did not list its jobs or exposed the raw settings key.")
     token = query("SELECT setting_value FROM fixture_settings WHERE setting_name='fourcms_cron_token';")
     require(len(token) == 48, "The maintenance page did not store a cron token.")
@@ -449,12 +451,16 @@ def check_maintenance(request, query, database, web):
             "The cron entry accepted a wrong token.")
     query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,"
           "image_media_file,image_active,image_allow_comments,image_comments) "
-          "VALUES (52801,52601,'Maintenance fixture','','','fixture.jpg',1,1,99);"
+          "VALUES (52801,52601,'Maintenance fixture','','Maintenance fixture tag','fixture.jpg',1,1,99);"
           "INSERT INTO fixture_comments (image_id,user_id,user_name,comment_headline,comment_text,comment_date) "
           "VALUES (52801,-1,'Feed guest','One','Text',1700000000),(52801,-1,'Feed guest','Two','Text',1700000000);")
     status, body, _ = request("/cron.php?token=" + token)
-    require(status == 200 and "comments: ok" in body and "cache: ok" in body,
+    require(status == 200 and "comments: ok" in body and "cache: ok" in body
+            and "searchindex: ok" in body,
             "The due jobs did not run through the token entry.")
+    require(query("SELECT state IS NULL FROM fixture_fourcms_jobs WHERE name='searchindex';") == "1"
+            and int(query("SELECT COUNT(*) FROM fixture_wordmatch WHERE image_id = 52801;")) > 0,
+            "The search index job did not rebuild the keyword index or left a cursor behind.")
     require(query("SELECT image_comments FROM fixture_images WHERE image_id=52801;") == "2",
             "The comment counter job did not correct the stored count.")
     require(query("SELECT last_status FROM fixture_fourcms_jobs WHERE name='comments';") == "ok"
@@ -497,6 +503,14 @@ def check_maintenance(request, query, database, web):
         holder.wait(timeout=20)
     status, body, _ = request("/cron.php?token=" + token)
     require(status == 200 and "comments: ok" in body, "The job did not resume after the lock was released.")
+    query("UPDATE fixture_fourcms_jobs SET next_run=NULL WHERE name='comments';")
+    status, page, _ = request("/admin/fourcms-admin-maintenance.php?l=english", jar=jar)
+    token_field = FormValue("__csrf", page).value
+    status, _, location = request("/admin/fourcms-admin-maintenance.php?l=english",
+        {"job_action": "run_due", "__csrf": token_field}, jar=jar, header="location")
+    require(status == 303 and "done=run_due" in location
+            and query("SELECT next_run > UNIX_TIMESTAMP() FROM fixture_fourcms_jobs WHERE name='comments';") == "1",
+            "The run-all action did not execute the due job.")
     status, page, _ = request("/admin/fourcms-admin-maintenance.php?done=run&l=english", jar=jar)
     require(status == 200 and "Job finished." in page, "The ACP page did not confirm a finished job.")
     query("DELETE FROM fixture_comments WHERE image_id=52801;"

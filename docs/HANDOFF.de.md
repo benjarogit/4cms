@@ -14,6 +14,11 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 
 **Geprüfter Umfang.** Die Tag-HTTP-Prüfungen bestanden einzeln auf PHP 8.4.28, 8.5.13 und 8.6.0. Unter PHP 8.5.13 wurden auch eine aktuelle Sicherung und ein Testarchiv im Format vor der Synonym-Erweiterung zurückgespielt. Migration 002 wurde nach privater Sicherung in der Demo angewandt. Die technische Prüfung ist von der gemeinsamen Abnahme getrennt dokumentiert. [Aktualisierung](UPDATING.de.md#zentrale-medien-tags)
 
+
+### Wartung · Stand 7. Dezember 2026
+
+Das Wartungscenter ist gruppiert („Anzeigen aktualisieren", „Suchindex", „System") und bietet „Alle fälligen ausführen". Der Suchindex ist ein resumierbarer Auftrag mit Fortschritt im Auftragsstatus. Die Fixture deckt Token, Sperre, fällige und deaktivierte Aufträge, Zähler, Cache, Suchindex, Ergebnis und „Alle fälligen" ab; Chromium und Firefox prüfen 320/1440 px in System, Hell und Dunkel mit Tastaturbedienung. Offen bleiben die Worttabelle gegen die `LIMIT 5`-Verdrängung und die Referenzvergleiche mit angemeldeter WoltLab-/CrozzTube-Sitzung.
+
 ### Scope-Entscheidung · 7. Dezember 2026
 
 4cms ist ein Dev-Build auf dem Weg zum ersten Release und richtet sich ausschließlich an **Neuinstallationen**. Bestandsdaten werden nicht übernommen, es gibt keine Abwärtskompatibilität und keinen Datenbank-Migrationspfad für vorhandene Galerien. Neue Tabellen und Spalten gehören direkt in das frische Schema; Wiederherstellungs- und Umstiegsproben für Altdaten entfallen. Die bisherigen Upgrade-Hinweise in [UPDATING](UPDATING.de.md) bleiben als historischer Stand markiert, bis sie in einem eigenen Aufräumschritt entfernt werden. Diese Entscheidung hat der Eigentümer am 7. Dezember 2026 getroffen.

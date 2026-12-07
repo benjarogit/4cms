@@ -56,9 +56,9 @@ Chromium and Firefox checked the image editor, batch creation, approval queue, g
 
 ### Maintenance jobs
 
-The ACP “Maintenance” area lists the comment counter and cache clear with state, last and next run, interval and last result. “Run now” executes immediately; enable/disable toggles the job. The token-protected `cron.php?token=…` call runs due jobs without a session, the command line without a token; a database lock prevents double runs. The token lives in the settings and can be regenerated.
+The ACP “Maintenance” area groups the jobs (“Refresh displays”, “Search index”, “System”) and offers “Run all due jobs”. It lists the comment counter, the resumable search-index rebuild and the cache clear with state, last and next run, interval and last result. “Run now” executes immediately; enable/disable toggles the job. The token-protected `cron.php?token=…` call runs due jobs without a session, the command line without a token; a database lock prevents double runs. The token lives in the settings and can be regenerated.
 
-On the PHP 8.5.13 demo a wrong token returned HTTP 403 and the correct one started both jobs. While the lock was held the run reported “busy”, afterwards “ok”. The comment counter corrected an artificial value of 99 to 0, and the cache job removed a probe file. After “Run now” the page showed “Auftrag ausgeführt.”. The fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox checked the page at 320 and 1440 pixels in system, light and dark, the keyboard focus on “Run now” and the success message. [Evidence](../.local/evidence/maintenance-jobs-verification.log)
+On the PHP 8.5.13 demo a wrong token returned HTTP 403 and the correct one started both jobs. While the lock was held the run reported “busy”, afterwards “ok”. The comment counter corrected an artificial value of 99 to 0, and the cache job removed a probe file. After “Run now” the page showed “Auftrag ausgeführt.”. The fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0 and additionally covers the search-index job (index rows rebuilt, no cursor left) and “Run all due jobs”. Chromium and Firefox checked the page at 320 and 1440 pixels in system, light and dark, the keyboard focus on “Run now” and the success message. [Evidence](../.local/evidence/maintenance-jobs-verification.log)
 
 ### Lazy thumbnails
 

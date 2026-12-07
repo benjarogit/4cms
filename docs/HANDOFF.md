@@ -14,6 +14,11 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 **Verified scope.** Tag HTTP checks passed separately on PHP 8.4.28, 8.5.13 and 8.6.0. PHP 8.5.13 also restored a current archive and a test archive in the pre-synonym format. Migration 002 was applied to the demo after a private backup. Technical verification and joint acceptance are documented separately. [Update procedure](UPDATING.md#central-image-tags)
 
+
+### Maintenance · state 7 December 2026
+
+The maintenance center is grouped (“Refresh displays”, “Search index”, “System”) and offers “Run all due jobs”. The search index is a resumable job with progress in the job record. The fixture covers the token, lock, due and disabled jobs, counters, cache, search index, result and run-all; Chromium and Firefox check 320/1440 px in system, light and dark with keyboard use. Open remain the word table against the `LIMIT 5` crowding and the reference comparisons with a signed-in WoltLab/CrozzTube session.
+
 ### Scope decision · 7 December 2026
 
 4cms is a dev build on the way to a first release and targets **fresh installations only**. It does not take over existing data and provides no backward compatibility or database migration path for installed galleries. New tables and columns belong directly in the fresh schema; restore and switch-over rehearsals for legacy data are dropped. The existing upgrade notes in [UPDATING](UPDATING.md) stay marked as historical until a separate cleanup removes them. The owner made this decision on 7 December 2026.

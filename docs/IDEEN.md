@@ -4,7 +4,25 @@
 
 Schreib hier jederzeit frei weiter. Ein Stichpunkt genügt. Du kannst einen Eintrag direkt unter dieser Zeile ergänzen.
 
-<!-- Neue Ideen hier als Stichpunkte ergänzen. -->
+- Snackbar wie woltlab das macht
+- Lazyload
+- Masonry-Layout
+- Verschiedene Slidermöglichkeiten anbieten wie unter anderem: von https://aniworld.to/, https://www.viecode.com/, https://gload.to/, und auch via acp konfigurierbar wie in einer idee schon beschrieben hier in der liste. So kann der admin auswählen wo eine slideshow angezeigt wird, welche variante angezeigt wird und kann diese mit sinnvollen konfigurationen anpassen
+- https://www.elastic.co/elasticsearch selbst hosten(webspace geht das) wenn ja, dann https://www.elastic.co/elasticsearch auch umsetzen aber als Plugin
+- Medien also bilder Copywight/Wasserzeichen System einsetzen
+- Das https://github.com/Intervention/image komplett integrieren das man es vollständig für Bilder auch einsetzen kann, sehr wichtig!
+- Javascript in Typescript portieren
+- IPTC + EXIT System wie woltlab das handhabt
+- Gutes Log/Debug System auch wie bei woltlab 
+- Zeitzonen und sowas alles erneuern auch bei woltlab abschauen
+- Keywords als einzeln entfernbare Chips eingeben. Enter oder Komma schließt ein Stichwort ab. Leerzeichen als alternativen Trenner prüfen, dabei mehrteilige Stichwörter wie „Blaue Stunde“ erhalten. Beim Speichern weiterhin die bestehende kommaseparierte Form verwenden.
+- SEO URls als das System von woltlab übernehmen also Linkumschreibung etc
+- Font https://vercel.com/font, https://fonts.google.com/specimen/Geist nutzen, aber local wegen datenschutz etc
+- Komplett auf modernes mysql umstellen so wie wolrlab das auch macht, damit wir moderner werden
+
+- Datumsauswahl nach dem Vorbild von WoltLab prüfen. Kalender und direkte Eingabe per Tastatur im jeweiligen Ablauf, etwa bei Filtern und Datumsfeldern, gemeinsam betrachten.
+
+- Wartung und geplante Aufgaben im ACP. Eine Wartungsseite listet Aufträge wie „Suchindex neu aufbauen“, „Zähler aktualisieren“ (Kommentare, Bewertungen, Downloads soweit aus Tabellen ableitbar), „Cache leeren“ und später „Vorschauen neu erzeugen“ mit Zustand, letzter und nächster Ausführung, Dauer und Ergebnis. „Jetzt ausführen“ startet sofort; ein token-geschützter Aufruf erlaubt System-Cron oder CLI, ohne Dauerprozess. Eine Sperre verhindert Doppelläufe, Ergebnisse stehen im Protokoll. WoltLab dient als Vorbild für Liste, Intervalle und „Anzeigen aktualisieren“. Gehört zu I-12, I-02, I-24 und I-67.
 
 Bei der nächsten gemeinsamen Durchsicht lese ich diesen Abschnitt zuerst. Ich ordne neue Einträge ein, vergebe ihre Kennungen und berücksichtige sie beim Sortieren der übrigen Liste. Wenn ähnliche Ideen zusammengehören, vermerke ich den Zusammenhang. Die Sortierung erfolgt bei der Bearbeitung im Projekt.
 
@@ -14,6 +32,10 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 ### Nahe an der laufenden Modernisierung · offene Besprechung
 
+- **I-56** · **Automatische Breadcrumbs.** Galerie und ACP bauen den Navigationspfad aus Seite und erreichbarer Hierarchie auf. Oberalben sind direkt verlinkt, die aktuelle Seite ist erkennbar, und der Trenner gehört ins Design. Auf schmalen Bildschirmen soll auch ein tiefer Pfad mit langen Namen bedienbar bleiben. Prüfen, wie die bisherigen Einstellungen umgestellt werden und wie Suche, Rangliste und Lightbox ihren jeweiligen Rückweg behalten.
+- **I-57** · **Vorschaunavigation und Aktionen auf der Mediendetailseite.** Wenn ein vorheriges und ein nächstes Medium angezeigt werden, sollen die beiden Vorschauen einen dezenten Trenner bekommen. Je nach Medium und Rolle prüfen, welche Aktionen direkt auf der Vorschau Platz haben. Maus, Tastatur und Touch berücksichtigen. Texte und Zahlen in Klammern prüfen und je Aktion zwischen Icon, Beschriftung und einem Badge für den Status entscheiden. Der Trenner, das Kommentar-Badge und die Anordnung der Bearbeitungsaktionen sind auf der Mediendetailseite lokal umgesetzt. Die Kriterien anschließend auf verwandte Ansichten anwenden.
+- **I-58** · **Zufallsbild kompakter darstellen.** Titel und Status stehen in der Demo auf einer Textfläche im Motiv. Die Darstellung ist für eigenständige Zufallskarten und die schmale Startseite umgesetzt.
+- **I-61** · **Bewertungen auf Vorschauen sichtbar machen.** In der Galerie ist der Durchschnitt auf bewerteten Thumbnails und in der Zufallsvorschau umgesetzt. Die Detailseite zeigt auch die Stimmenzahl. Die Bewertung in Verwaltungslisten und Statistiken getrennt prüfen.
 - **I-22** · **Kategorie-Sortierung im ACP.** Drag-and-drop ist im lokalen Stand vorhanden und öffnet eine Positionsbestätigung. Eine direktere Speicherung per Ajax oder ähnlichem sowie weitere manuell sortierbare Listen bleiben Gesprächspunkte.
 - **I-18** · **Erweiterte Suche.** Die Galeriesuche ist bereits überarbeitet. Offen sind zusätzliche Filter, flexiblere Suche, Performance und optional ein Dropdown mit Vorschlägen oder Autovervollständigung.
 - **I-24** · **Statistik umfassend überarbeiten.** CrozzTube-ACP und WoltLab-ACP als Referenzen für Datenauswahl und Darstellung. Vorab festlegen, welche Entscheidungen die Kennzahlen unterstützen sollen.
@@ -60,6 +82,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 - **I-32** · Slideshow grundlegend überarbeiten und im ACP flexibel konfigurieren.
 - **I-33** · Ein an WoltLab angelehntes Boxensystem mit vorkonfigurierten Boxen liefern.
+- **I-59** · **Startseite im ACP-Bereich „Optik“ konfigurieren.** Administratoren sollen Slider und Boxen ein- und ausblenden, platzieren und sortieren können. Als Inhalte kommen etwa Top-Bilder, neue Bilder und Medien aus ausgewählten Kategorien infrage. Sichtbare Abschnitte sollen klare Trenner bekommen, die bei ausgeblendeten oder leeren Boxen automatisch entfallen. Zusammen mit I-32 und I-33 ausarbeiten.
 - **I-34** · Artikelsystem oder Blog nach WoltLab-Inspiration.
 - **I-35** · Favoriten so erweitern, dass sie auch als flexible Playlisten nutzbar sind.
 - **I-47** · Bewertungssystem grundlegend überarbeiten.
@@ -89,6 +112,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 - **I-63** · **Elasticsearch als optionales Such-Plugin prüfen.** Hosting, Betrieb und einen konkreten Zusatznutzen gegenüber der Galeriesuche klären. Der Eintrag ist ein Erweiterungsvorschlag zu I-18 und I-60.
 - **I-67** · **Protokolle und Debugging.** Vorhandene Fehlerdiagnose und Protokolle prüfen und mit WoltLab vergleichen. Klären, welche Informationen die Administration benötigt und wie sensible Daten geschützt bleiben.
+- **I-60** · **Plugin-System mit eigener Verwaltung im ACP.** Plugins installieren, konfigurieren, aktivieren, vorübergehend deaktivieren, aktualisieren und deinstallieren können. Prüfen, wann Einstellungen und Plugin-Daten erhalten bleiben und wie ein fehlgeschlagenes Update zurückgenommen werden kann. Für Entwickler sind ein verständliches Paketformat, eine dokumentierte Schnittstelle und Beispiele wichtig. Template- und Event-Listener aus I-05 gehören dazu. Die Template-Bearbeitung aus I-13 bleibt ein eigener Ablauf. WordPress und das WoltLab-ACP dienen als Referenzen für Entwickler-Einstieg und Verwaltung.
 - **I-36** · Quiz-Plugin prüfen.
 - **I-39** · Adventskalender-Plugin prüfen.
 - **I-40** · Progressive Web App prüfen.
@@ -125,3 +149,19 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 - **Separat entscheiden · Migration.** Der neue Vorschlag und die bisherige Neuinstallationsentscheidung stehen bei I-55. Das Dateiformat und die Kosten einer Migration hängen davon ab, welche Installationen und Daten überhaupt unterstützt werden sollen.
 
 Hier kommen nach unseren Gesprächen die Entscheidung, der Grund und bei Bedarf der vereinbarte nächste Schritt hinzu. Eine neue Idee wird erst nach Rücksprache Teil der Umsetzung.
+
+## Status der freien Notizen · 7. Dezember 2026
+
+Zuordnung der freien Stichpunkte zu Umsetzung und Nachweisen. Kennungen vergibt der Eigentümer beim Einsortieren; Doppelungen verweisen auf den bestehenden Eintrag.
+
+| Notiz | Stand | Beleg |
+| --- | --- | --- |
+| Snackbar wie WoltLab | umgesetzt, getestet; Abnahme offen | `94d493a`, `abbe31a`; `.local/evidence/keyword-chips-feedback-verification.log` |
+| Lazyload | umgesetzt, getestet; Abnahme offen | `99ca67a`; Demo-Netzwerknachweis im selben Log |
+| Keywords als entfernbare Chips | umgesetzt, vom Eigentümer am 4. Dezember bestätigt; Erweiterung getestet | `062036a`, `8f8bf31`, `cf01fbe`; `keyword-chips-feedback-verification.log` |
+| Wartung und geplante Aufgaben (neu) | Stufe 1 umgesetzt und getestet; Gruppierung und Suchindex-Auftrag in Arbeit; Abnahme offen | `245fe72`, `62c0cee`; `.local/evidence/maintenance-jobs-verification.log` |
+| I-16 RSS | umgesetzt, getestet, gemeinsam abgenommen | `96ec4e5`, `41680cc`; `rss-feed-integrity-verification.log`, `rss-feed-acceptance-run1.log` |
+| Wortvorschläge / `LIMIT 5` | offen: Worttabelle als Stufe 2 | zuletzt `cf01fbe` |
+| Referenzvergleiche WoltLab/CrozzTube | offen: angemeldete Sitzung nötig | – |
+
+Neue Funktionen werden vor der Umsetzung besprochen; offene Teile bleiben hier und im Handoff ausdrücklich benannt.

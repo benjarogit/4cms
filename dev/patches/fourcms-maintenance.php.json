@@ -1,7 +1,10 @@
 {
   "path": "includes/fourcms-maintenance.php",
-  "after": "fbd7aa8b2de23f893313c3d22706924f7c8c2b5495c99da6c04a0d8ec128dbc2",
+  "after": "76f2463f76f09c4589f89893cca99490550679d072190a0031c97c660db0ed90",
   "source": "fourcms-maintenance.php",
   "createIfMissing": true,
-  "replaceInputs": []
+  "replaceInputs": [
+    "fbd7aa8b2de23f893313c3d22706924f7c8c2b5495c99da6c04a0d8ec128dbc2",
+    "ee69aa59602fd4941d2d0bd696b19e4f6549cd68851a8e78a525c4611cf2c14a"
+  ]
 }

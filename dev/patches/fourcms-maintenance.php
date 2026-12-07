@@ -36,8 +36,14 @@ function fourcmsMaintenanceSchema(): void
         last_status VARCHAR(16) NULL,
         last_duration INT UNSIGNED NULL,
         last_message VARCHAR(255) NULL,
+        state TEXT NULL,
         PRIMARY KEY (name)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT='4cms maintenance jobs'");
+    try {
+        fourcmsMaintenanceQuery("ALTER TABLE $table ADD COLUMN IF NOT EXISTS state TEXT NULL");
+    } catch (Throwable) {
+        // Older development tables may predate the cursor column.
+    }
     foreach (fourcmsMaintenanceJobs() as $name => $job) {
         fourcmsMaintenanceQuery("INSERT IGNORE INTO $table (name, interval_seconds, enabled) VALUES (?, ?, 1)",
             [$name, $job['interval']]);
@@ -48,14 +54,23 @@ function fourcmsMaintenanceSchema(): void
 function fourcmsMaintenanceJobs(): array
 {
     return [
+        'searchindex' => [
+            'group' => 'search',
+            'label' => ['deutsch' => 'Suchindex neu aufbauen', 'spanish' => 'Recrear el índice de búsqueda',
+                'default' => 'Rebuild search index'],
+            'interval' => 604800,
+            'run' => 'fourcmsMaintenanceSearchIndex',
+        ],
         'comments' => [
             'label' => ['deutsch' => 'Kommentarzähler aktualisieren', 'spanish' => 'Actualizar contadores de comentarios',
                 'default' => 'Refresh comment counters'],
+            'group' => 'content',
             'interval' => 86400,
             'run' => 'fourcmsMaintenanceComments',
         ],
         'cache' => [
             'label' => ['deutsch' => 'Cache leeren', 'spanish' => 'Vaciar la caché', 'default' => 'Clear cache'],
+            'group' => 'system',
             'interval' => 604800,
             'run' => 'fourcmsMaintenanceCache',
         ],
@@ -103,6 +118,45 @@ function fourcmsMaintenanceCache(): array
     return ['removed' => $removed];
 }
 
+function fourcmsMaintenanceSearchIndex(): array
+{
+    require_once ROOT_PATH . 'includes/search_utils.php';
+    global $search_match_fields, $search_index_types;
+    if (!is_array($search_match_fields)) {
+        $search_match_fields = ['image_name' => 'name_match', 'image_description' => 'desc_match',
+            'image_keywords' => 'keys_match'];
+        $GLOBALS['search_match_fields'] = $search_match_fields;
+    }
+    if (!is_array($search_index_types)) {
+        $search_index_types = ['image_name' => 'fulltext', 'image_description' => 'fulltext',
+            'image_keywords' => 'keywords'];
+        $GLOBALS['search_index_types'] = $search_index_types;
+    }
+
+    $table = fourcmsMaintenanceTable();
+    $row = fourcmsMaintenanceQuery("SELECT state FROM $table WHERE name = 'searchindex'")->fetch_assoc();
+    $state = is_array($row) && is_string($row['state'] ?? null) ? json_decode($row['state'], true) : null;
+    $after = 0;
+    if (!is_array($state)) {
+        // A fresh run rebuilds the whole keyword index from scratch.
+        fourcmsMaintenanceQuery('DELETE FROM ' . WORDMATCH_TABLE);
+    } else {
+        $after = (int) ($state['after'] ?? 0);
+    }
+    $images = fourcmsMaintenanceQuery('SELECT * FROM ' . IMAGES_TABLE . ' WHERE image_id > ? ORDER BY image_id LIMIT 200',
+        [$after])->fetch_all(MYSQLI_ASSOC);
+    foreach ($images as $image) {
+        $id = (int) $image['image_id'];
+        fourcmsMaintenanceQuery('DELETE FROM ' . WORDMATCH_TABLE . ' WHERE image_id = ?', [$id]);
+        add_searchwords($id, array_intersect_key($image, $search_match_fields));
+        $after = $id;
+    }
+    $more = fourcmsMaintenanceQuery('SELECT 1 FROM ' . IMAGES_TABLE . ' WHERE image_id > ? LIMIT 1', [$after])->fetch_row() !== null;
+    fourcmsMaintenanceQuery("UPDATE $table SET state = ? WHERE name = 'searchindex'",
+        [$more ? json_encode(['after' => $after]) : null]);
+    return ['indexed' => count($images), 'continue' => $more];
+}
+
 function fourcmsMaintenanceRun(string $name, bool $force = false): array
 {
     fourcmsMaintenanceSchema();
@@ -127,10 +181,11 @@ function fourcmsMaintenanceRun(string $name, bool $force = false): array
     try {
         $result = ($jobs[$name]['run'])();
         $duration = (int) round((microtime(true) - $started) * 1000);
+        $continue = !empty($result['continue']);
         $message = json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         fourcmsMaintenanceQuery("UPDATE $table SET last_run = ?, next_run = ?, last_status = 'ok',"
             . ' last_duration = ?, last_message = ? WHERE name = ?',
-            [$now, $now + (int) $row['interval_seconds'], $duration, $message, $name]);
+            [$now, $continue ? $now : $now + (int) $row['interval_seconds'], $duration, $message, $name]);
         return ['ok' => true, 'message' => $message, 'duration' => $duration];
     } catch (Throwable $error) {
         $duration = (int) round((microtime(true) - $started) * 1000);

@@ -13,6 +13,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $jobs = fourcmsMaintenanceJobs();
     if ($action === 'token') {
         fourcmsMaintenanceToken(true);
+    } elseif ($action === 'run_due') {
+        foreach (fourcmsMaintenanceDue(5) as $due) {
+            fourcmsMaintenanceRun($due);
+        }
     } elseif (isset($jobs[$name]) && in_array($action, ['run', 'toggle'], true)) {
         if ($action === 'run') {
             fourcmsMaintenanceRun($name, true);
@@ -29,21 +33,30 @@ $copy = match ($config['language_dir'] ?? '') {
         'run' => 'Jetzt ausführen', 'enable' => 'Aktivieren', 'disable' => 'Deaktivieren',
         'last' => 'Zuletzt', 'next' => 'Nächste Ausführung', 'never' => 'noch nie', 'token' => 'Cron-Token',
         'token_new' => 'Neuen Token erzeugen', 'none' => 'Keine Aufträge vorhanden.',
-        'hint' => 'Aufruf ohne Sitzung: /cron.php?token=… oder über die Kommandozeile.', 'done' => 'Auftrag ausgeführt.'],
+        'hint' => 'Aufruf ohne Sitzung: /cron.php?token=… oder über die Kommandozeile.', 'done' => 'Auftrag ausgeführt.',
+        'run_due' => 'Alle fälligen ausführen', 'groups' => ['content' => 'Anzeigen aktualisieren', 'search' => 'Suchindex', 'system' => 'System']],
     'spanish' => ['title' => 'Mantenimiento', 'intro' => 'Tareas programadas y la llamada para cron del sistema.',
         'run' => 'Ejecutar ahora', 'enable' => 'Activar', 'disable' => 'Desactivar',
         'last' => 'Última', 'next' => 'Próxima ejecución', 'never' => 'nunca', 'token' => 'Token de cron',
         'token_new' => 'Generar token nuevo', 'none' => 'No hay tareas.',
-        'hint' => 'Llamada sin sesión: /cron.php?token=… o desde la línea de comandos.', 'done' => 'Tarea ejecutada.'],
+        'hint' => 'Llamada sin sesión: /cron.php?token=… o desde la línea de comandos.', 'done' => 'Tarea ejecutada.',
+        'run_due' => 'Ejecutar todas las pendientes', 'groups' => ['content' => 'Actualizar vistas', 'search' => 'Índice de búsqueda', 'system' => 'Sistema']],
     default => ['title' => 'Maintenance', 'intro' => 'Scheduled jobs and the entry for system cron.',
         'run' => 'Run now', 'enable' => 'Enable', 'disable' => 'Disable',
         'last' => 'Last run', 'next' => 'Next run', 'never' => 'never', 'token' => 'Cron token',
         'token_new' => 'Generate new token', 'none' => 'No jobs are registered.',
-        'hint' => 'Sessionless call: /cron.php?token=… or use the command line.', 'done' => 'Job finished.'],
+        'hint' => 'Sessionless call: /cron.php?token=… or use the command line.', 'done' => 'Job finished.',
+        'run_due' => 'Run all due jobs', 'groups' => ['content' => 'Refresh displays', 'search' => 'Search index', 'system' => 'System']],
 };
 $escape = 'fourcmsAdminEscape';
 $rows = fourcmsMaintenanceQuery('SELECT * FROM ' . fourcmsMaintenanceTable() . ' ORDER BY name')->fetch_all(MYSQLI_ASSOC);
 $jobs = fourcmsMaintenanceJobs();
+$grouped = [];
+foreach ($rows as $row) {
+    $group = $jobs[$row['name']]['group'] ?? 'system';
+    $grouped[$group][] = $row;
+}
+$sections = array_intersect_key($copy['groups'], $grouped);
 $token = fourcmsMaintenanceToken();
 $format = static fn (?int $stamp): string => $stamp === null ? '—'
     : date('d.m.Y H:i', $stamp);
@@ -57,9 +70,14 @@ show_admin_header('', ['title' => $copy['title']]);
         <?php if ($done !== ''): ?>
             <p class="alert alert-success" role="status"><?= $escape($copy['done']) ?></p>
         <?php endif; ?>
+        <form method="post" class="mb-3">
+            <button class="btn btn-primary" name="job_action" value="run_due"><?= $escape($copy['run_due']) ?></button>
+        </form>
         <?php if (!$rows): ?>
             <p><?= $escape($copy['none']) ?></p>
         <?php else: ?>
+            <?php foreach ($sections as $group => $label): ?>
+            <h2 class="h4 mt-4"><?= $escape($label) ?></h2>
             <div class="table-responsive">
                 <table class="table table-vcenter">
                     <thead><tr>
@@ -67,7 +85,7 @@ show_admin_header('', ['title' => $copy['title']]);
                         <th><?= $escape($copy['next']) ?></th><th>Intervall</th><th></th>
                     </tr></thead>
                     <tbody>
-                    <?php foreach ($rows as $row):
+                    <?php foreach ($grouped[$group] as $row):
                         $job = $jobs[$row['name']] ?? null; ?>
                         <tr>
                             <th scope="row"><?= $escape($job ? fourcmsMaintenanceLabel($job) : $row['name']) ?></th>
@@ -95,6 +113,7 @@ show_admin_header('', ['title' => $copy['title']]);
                     </tbody>
                 </table>
             </div>
+            <?php endforeach; ?>
         <?php endif; ?>
         <dl class="row mt-4">
             <dt class="col-sm-3"><?= $escape($copy['token']) ?></dt>
