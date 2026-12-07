@@ -768,6 +768,18 @@
         const status = feed.querySelector("[data-gallery-feed-copied]");
         let timer;
 
+        // One transient message in the suite snackbar; the footer region stays as a
+        // fallback when the shared helper did not load.
+        const announce = message => {
+            if (typeof window.fourcmsSnackbar === "function") {
+                status.textContent = "";
+                window.fourcmsSnackbar(message, "info");
+                return;
+            }
+            status.textContent = message;
+            timer = setTimeout(() => { status.textContent = ""; }, 3000);
+        };
+
         button.addEventListener("click", async () => {
             if (button.hasAttribute("aria-disabled")) return;
             button.setAttribute("aria-disabled", "true");
@@ -776,8 +788,7 @@
             try {
                 await navigator.clipboard.writeText(link.href);
                 manual.hidden = true;
-                status.textContent = status.dataset.galleryFeedCopied;
-                timer = setTimeout(() => { status.textContent = ""; }, 3000);
+                announce(status.dataset.galleryFeedCopied);
             } catch {
                 address.value = link.href;
                 manual.hidden = false;

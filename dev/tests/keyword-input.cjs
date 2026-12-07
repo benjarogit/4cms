@@ -21,7 +21,7 @@ async function exercise({ source, editor, entry }) {
     const tags = editor.locator(".fourcms-keywords-tag");
     const before = await tags.count();
     const removes = editor.locator(".fourcms-keywords-remove");
-    const status = entry.page().locator(".fourcms-keywords-snackbar");
+    const status = entry.page().locator(".fourcms-snackbar");
     assert.equal(await removes.count(), before);
     assert.equal(await editor.getByRole("button").count(), before * 2);
     assert(await entry.evaluate(input => input.parentElement.classList.contains("fourcms-keywords-field")));

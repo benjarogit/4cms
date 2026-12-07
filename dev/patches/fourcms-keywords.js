@@ -17,7 +17,6 @@
             duplicate: list => list.length === 1 ? `„${list[0]}“ ist bereits in der Liste.`
                 : `${list.join("“, „")} sind bereits in der Liste.`,
             suggestions: "Tag-Vorschläge",
-            dismiss: "Meldung schließen",
         },
         es: {
             help: "Confirma con Intro o coma. El espacio permanece en la etiqueta. Toca para editar y usa × para quitar.",
@@ -32,7 +31,6 @@
             duplicate: list => list.length === 1 ? `«${list[0]}» ya está en la lista.`
                 : `${list.join("», «")} ya están en la lista.`,
             suggestions: "Sugerencias de etiquetas",
-            dismiss: "Cerrar aviso",
         },
     }[language] ?? {
         help: "Add tags with Enter or a comma. A space stays inside the tag. Tap to edit and use × to remove.",
@@ -47,69 +45,12 @@
         duplicate: list => list.length === 1 ? `“${list[0]}” is already in the list.`
             : `${list.join("”, “")} are already in the list.`,
         suggestions: "Tag suggestions",
-        dismiss: "Dismiss message",
     };
 
-    let snackbarRegion = null;
-    let snackbarTimer = 0;
-    let snackbarClose = null;
-
-    function dismissSnackbar() {
-        clearTimeout(snackbarTimer);
-        snackbarTimer = 0;
-        snackbarClose?.remove();
-        snackbarClose = null;
-        if (snackbarRegion) {
-            snackbarRegion.textContent = "";
-            snackbarRegion.hidden = true;
-        }
-    }
-
-    function notify(message, tone = "success") {
-        if (typeof message !== "string" || message === "") return;
-        if (!snackbarRegion) {
-            snackbarRegion = document.createElement("div");
-            snackbarRegion.className = "fourcms-keywords-snackbar";
-            snackbarRegion.setAttribute("role", "status");
-            snackbarRegion.setAttribute("aria-live", "polite");
-            snackbarRegion.setAttribute("aria-atomic", "true");
-            snackbarRegion.hidden = true;
-            document.body.append(snackbarRegion);
-        }
-        clearTimeout(snackbarTimer);
-        snackbarClose?.remove();
-        snackbarRegion.textContent = message;
-        snackbarRegion.dataset.tone = tone;
-        snackbarRegion.hidden = false;
-        const close = document.createElement("button");
-        close.type = "button";
-        close.className = "fourcms-keywords-snackbar-close";
-        close.setAttribute("aria-label", copy.dismiss);
-        close.textContent = "×";
-        close.addEventListener("click", dismissSnackbar);
-        snackbarRegion.append(close);
-        snackbarClose = close;
-        const pause = () => clearTimeout(snackbarTimer);
-        const resume = () => {
-            clearTimeout(snackbarTimer);
-            snackbarTimer = setTimeout(dismissSnackbar, 6000);
-        };
-        snackbarRegion.onmouseenter = pause;
-        snackbarRegion.onmouseleave = resume;
-        snackbarRegion.onfocusin = pause;
-        snackbarRegion.onfocusout = resume;
-        snackbarRegion.onkeydown = event => {
-            if (event.key === "Escape") {
-                event.preventDefault();
-                dismissSnackbar();
-            }
-        };
-        snackbarTimer = setTimeout(dismissSnackbar, 6000);
-    }
-
-    // Other suite scripts can reuse the same transient feedback.
-    window.fourcmsSnackbar = window.fourcmsSnackbar || notify;
-
+    // The shared snackbar module owns the region; keep a no-op fallback so the
+    // chip editor still works if the asset is missing.
+    const notify = (message, tone = "success") => window.fourcmsSnackbar?.(message, tone);
+    const dismissSnackbar = () => window.fourcmsSnackbarDismiss?.();
 
     function enhanceSuggestions(entry, selectedTags, choose) {
         if (!suggestionRoute) return null;

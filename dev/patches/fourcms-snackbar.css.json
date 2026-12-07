@@ -1,0 +1,7 @@
+{
+  "path": "templates/fourcms-snackbar.css",
+  "after": "17cb1b5100ed2d229c617cb39612e3912da6495a3b2ae6c78b693e3f80615246",
+  "source": "fourcms-snackbar.css",
+  "createIfMissing": true,
+  "replaceInputs": []
+}

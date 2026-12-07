@@ -1,0 +1,60 @@
+.fourcms-snackbar {
+    position: fixed;
+    z-index: 60;
+    inset-inline-start: 1.25rem;
+    inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    max-inline-size: min(28rem, calc(100% - 2.5rem));
+    padding: .625rem .75rem;
+    border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+    border-inline-start: .1875rem solid var(--gallery-action, var(--tblr-success, currentColor));
+    border-radius: .375rem;
+    background: var(--gallery-surface, var(--tblr-bg-surface, #fff));
+    color: var(--gallery-ink, var(--tblr-body-color, inherit));
+    box-shadow: 0 6px 24px rgb(0 0 0 / .18);
+    font: 600 .9375rem/1.35 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.fourcms-snackbar[data-tone="info"] {
+    border-inline-start-color: var(--gallery-link, var(--tblr-primary, currentColor));
+}
+
+.fourcms-snackbar[hidden] {
+    display: none;
+}
+
+.fourcms-snackbar-close {
+    flex: none;
+    margin-inline-start: auto;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    border: 0;
+    border-radius: .25rem;
+    background: transparent;
+    color: inherit;
+    font: 700 1.125rem/1 system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.fourcms-snackbar-close:hover {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.fourcms-snackbar-close:focus-visible {
+    outline: 2px solid var(--gallery-focus, var(--tblr-primary, currentColor));
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fourcms-snackbar:not([hidden]) {
+        animation: fourcms-keywords-snackbar-in 140ms ease-out;
+    }
+
+    @keyframes fourcms-keywords-snackbar-in {
+        from { opacity: 0; transform: translateY(.25rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}

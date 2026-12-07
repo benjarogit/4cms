@@ -54,9 +54,11 @@ function fourcmsAdminKeywordAssets(): string
     global $site_sess;
 
     $base = fourcmsAdminEscape(ROOT_PATH . 'templates/fourcms-keywords');
+    $shared = fourcmsAdminEscape(ROOT_PATH . 'templates/fourcms-snackbar');
     $suggestionRoute = fourcmsAdminEscape($site_sess->url(ROOT_PATH . 'admin/images.php', '&'));
     return '<meta name="fourcms-tag-suggestions" content="' . $suggestionRoute . '">'
-        . '<link rel="stylesheet" href="' . $base . '.css?v=85eab8997d7f"><script defer src="' . $base . '.js?v=c87a64413709"></script>';
+        . '<link rel="stylesheet" href="' . $base . '.css?v=9d5a9ff7d951"><script defer src="' . $base . '.js?v=8c5b0a628d31"></script>'
+        . '<link rel="stylesheet" href="' . $shared . '.css?v=17cb1b5100ed"><script defer src="' . $shared . '.js?v=075fe8f707aa"></script>';
 }
 
 function fourcmsAdminLabels(): array
