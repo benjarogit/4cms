@@ -852,7 +852,20 @@ Missing equivalents: the signed-in WoltLab template editor and a plugin manageme
 
 Missing equivalents: a direct comparison of the mail and statistics views with CrozzTube and WoltLab is outstanding; external mail delivery stays installation-specific.
 
-Next function row: **gallery search and album page** (filters, results, pagination, return paths) as its own package.
+### Gallery search and album page · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Quick search in the header | yes | AnkerGames search | suggestions, local choice, native search | yes | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 without scripts | no | `.local/evidence/header-image-search-*`, `album-result-keys-*` | acceptance |
+| Advanced search and filters | yes | AnkerGames filter bar, PortWatch sorting | removable filters, keep album/tag criteria | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/search-remove-filters-*`, `search-album-scope-*` | acceptance |
+| Tag refinement | yes | WoltLab Plugin Store filter | keep/drop tag, album stays | yes | 3 runtimes, 1200 light, 320 dark without scripts | no | `.local/evidence/search-tag-refinement-*` | acceptance |
+| Results, empty state, focus | yes | – | focus on results, correction without loss | yes | 3 runtimes, both browsers | no | `.local/evidence/search-response-focus-*` | acceptance |
+| Pagination and size | yes | AnkerGames pagination | page size, return from detail | yes | 3 runtimes, Chromium 1200, Firefox 360 | no | `.local/evidence/search-size-*`, `gallery-pagination-focus-*` | acceptance |
+| Album page and subalbums | yes | WoltLab Plugin Store categories | catalogue, subalbums, last page, return | yes | 3 runtimes, 320/768/1440, without scripts | no | `.local/evidence/album-page-view-*`, `album-sections-*` | acceptance |
+
+Missing equivalents: the references show public catalogues; a comparison of advanced filter semantics and empty states with the WoltLab/CrozzTube ACPs is outstanding.
+
+Next function row: **E-cards, postcards and profile media** (draft, preview, delivery, recipient, profile link) as its own package.
 
 ### Public gallery
 

@@ -853,7 +853,20 @@ Fehlende Entsprechungen: Der angemeldete WoltLab-Template-Editor und eine Plugin
 
 Fehlende Entsprechungen: Ein direkter Vergleich der Mail- und Statistikansichten mit CrozzTube und WoltLab steht aus; die externe Mailzustellung bleibt installationsabhängig.
 
-Nächste Funktionszeile: **Galerie-Suche und Albumseite** (Filter, Treffer, Seitennavigation, Rückwege) als eigenes Paket.
+### Galerie-Suche und Albumseite · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Schnellsuche in der Kopfzeile | ja | AnkerGames-Suche | Vorschläge, lokale Auswahl, native Suche | ja | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 ohne Skripte | nein | `.local/evidence/header-image-search-*`, `album-result-keys-*` | Abnahme |
+| Erweiterte Suche und Filter | ja | AnkerGames-Filterleiste, PortWatch-Sortierung | entfernbare Filter, Album-/Tag-Kriterien erhalten | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/search-remove-filters-*`, `search-album-scope-*` | Abnahme |
+| Tag-Verfeinerung | ja | WoltLab-Plugin-Store-Filter | Tag beibehalten/abwählen, Album bleibt | ja | 3 Laufzeiten, 1200 hell, 320 dunkel ohne Skripte | nein | `.local/evidence/search-tag-refinement-*` | Abnahme |
+| Treffer, Leerzustand, Fokus | ja | – | Fokus auf Treffer, Korrektur ohne Verlust | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/search-response-focus-*` | Abnahme |
+| Seitennavigation und Größe | ja | AnkerGames-Pagination | Seitengröße, Rückweg aus dem Detail | ja | 3 Laufzeiten, Chromium 1200, Firefox 360 | nein | `.local/evidence/search-size-*`, `gallery-pagination-focus-*` | Abnahme |
+| Albumseite und Unteralben | ja | WoltLab-Plugin-Store-Kategorien | Katalog, Unteralben, letzte Seite, Rückweg | ja | 3 Laufzeiten, 320/768/1440, ohne Skripte | nein | `.local/evidence/album-page-view-*`, `album-sections-*` | Abnahme |
+
+Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Kataloge; ein Vergleich der erweiterten Filtersemantik und der leeren Zustände mit WoltLab/CrozzTube-ACPs steht aus.
+
+Nächste Funktionszeile: **E-Cards, Postkarten und Profilmedien** (Entwurf, Vorschau, Versand, Empfänger, Profilbezug) als eigenes Paket.
 
 ### Öffentliche Galerie
 
