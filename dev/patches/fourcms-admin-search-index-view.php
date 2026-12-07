@@ -7,7 +7,7 @@ if (!defined('IN_CP') || !isset($copy, $route)) {
 
 $escape = 'fourcmsAdminEscape';
 $auto = $error === null && $job !== null && !$job['done'] && $job['auto'];
-$header = '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-search-index.js?v=23754f636bf9') . '"></script>'
+$header = '<script defer src="' . $escape(ROOT_PATH . 'admin/fourcms-admin-search-index.js?v=e1145b85bdd0') . '"></script>'
     . '<link rel="stylesheet" href="' . $escape(ROOT_PATH . 'admin/fourcms-admin-snackbar.css?v=a6af5c0c097f') . '">';
 show_admin_header($header, ['title' => $copy['title']]);
 ?>

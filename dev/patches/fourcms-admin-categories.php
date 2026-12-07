@@ -103,7 +103,7 @@ function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $
     ];
     show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=a27997409a46">'
         . '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-snackbar.css?v=a6af5c0c097f">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=358219532698"></script>', $page);
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=bf30ff780be2"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void

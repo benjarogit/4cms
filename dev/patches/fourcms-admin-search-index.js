@@ -63,6 +63,11 @@ function enableSearchIndex(workspace) {
     function showCompletion(text) {
         if (!text || !pageActive) return;
         clearTimeout(dismissCompletion);
+        if (typeof window.fourcmsSnackbar === "function") {
+            announcement.textContent = "";
+            window.fourcmsSnackbar(text, "success");
+            return;
+        }
         announcement.textContent = text;
         dismissCompletion = window.setTimeout(() => { announcement.textContent = ""; }, 3000);
     }

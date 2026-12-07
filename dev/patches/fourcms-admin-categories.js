@@ -440,6 +440,15 @@ function enableCategoryGalleryCopy(container) {
     if (!status) return;
     const buttons = container.querySelectorAll("[data-copy-category-gallery]");
     let timer;
+    const announce = message => {
+        if (typeof window.fourcmsSnackbar === "function") {
+            status.textContent = "";
+            window.fourcmsSnackbar(message, "info");
+            return;
+        }
+        status.textContent = message;
+        timer = setTimeout(() => { status.textContent = ""; }, 3000);
+    };
     for (const button of buttons) {
         button.hidden = false;
         button.addEventListener("click", async () => {
@@ -458,8 +467,7 @@ function enableCategoryGalleryCopy(container) {
             try {
                 await navigator.clipboard.writeText(link.href);
                 fallback.hidden = true;
-                status.textContent = status.dataset.galleryCopied;
-                timer = setTimeout(() => { status.textContent = ""; }, 3000);
+                announce(status.dataset.galleryCopied);
             } catch {
                 const field = fallback.querySelector("input");
                 field.value = link.href;

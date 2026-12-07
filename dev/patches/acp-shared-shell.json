@@ -1,6 +1,6 @@
 {
   "path": "admin/admin_functions.php",
-  "after": "1df4bbca9358cf8fd9e50ccab3bce10892c5d21beff0d7cc84a8015d4dca0dd3",
+  "after": "a852c5c838c5949a7e09e7d9dddb1bcad9aa30537735ea38467218a7ff52ed45",
   "inputs": {
     "0f00d64932795a50a81e093caf393e21ba34550261c326f81fea75b9304f5048": [
       {
@@ -83,6 +83,16 @@
         "offset": 8896,
         "length": 24,
         "text": "admin/fourcms-admin.css?v=0a7b001bdd74\""
+      }
+    ]
+  },
+  "postStage": {
+    "input": "1df4bbca9358cf8fd9e50ccab3bce10892c5d21beff0d7cc84a8015d4dca0dd3",
+    "edits": [
+      {
+        "offset": 8937,
+        "length": 0,
+        "text": "    <link rel=\"stylesheet\" href=\"<?= ROOT_PATH ?>templates/fourcms-snackbar.css?v=17cb1b5100ed\">\n    <script defer src=\"<?= ROOT_PATH ?>templates/fourcms-snackbar.js?v=075fe8f707aa\"></script>\n"
       }
     ]
   }
