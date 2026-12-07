@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Track ideas and evidence across work packages
+
+The project rules now require an idea and architecture check when a work package starts or resumes, plus a recorded outcome, verification status, handoff and cleanup before closing. This keeps completed and still-open parts visible across OpenCode sessions. The rules for the product runtime and updates are unaffected. [Project rules](AGENTS.md#starting-resuming-and-closing-a-work-package)
+
 ### Remove and confirm keyword chips directly
 
 Each keyword chip now carries a visible × with an accessible name, next to the existing tap-to-edit action. Removing drops only that term, keeps the remaining order and updates the submitted value. Starting an edit keeps the chip in the list and marks it, so the field no longer appears to lose an entry. Committed, changed, removed and duplicate terms are announced in one transient snackbar with a close button, pause on hover or focus, Escape and reduced-motion support; duplicates name the tag. The snackbar is a separate shared asset (`fourcms-snackbar.js`/`.css`) loaded by the gallery header and by every ACP page. Copying the gallery feed address, copying an album link in the category list and the search-index completion report now use it; the previous status regions stay as fallbacks. The search-index progress bar keeps its own element. The suggestion list now offers words from the media title, the selected category, the description and existing tags instead of whole tag titles, including a word from the middle of an existing tag name; a typed phrase with a space still completes existing tag names. Chromium and Firefox passed at 320, 918 and 1440 pixels in German, English and Spanish across the published editor, batch creation, approval queue, gallery upload and own-media edit; the comma-separated fallback still works. [Verification](docs/PROJECT-STATUS.md#keyword-chips-feedback)
