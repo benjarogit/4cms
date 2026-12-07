@@ -6,7 +6,7 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 ## Start here · 7 December 2026
 
-## Current owner direction · category backend first, then gallery verification
+## Current owner direction · category backend first, then gallery verification · tested revision `1fa8f31`
 
 The owner rejected the recent “unified ACP”/box UI as insufficient and directed the next work to start with category management in the ACP, then follow the saved hierarchy into the public gallery. Do not treat the prior box or list pilot as accepted. WoltLab Core 6.3 was checked live and in source. One concrete mismatch was fixed: the category row said to drag the handle but the whole row had `draggable=true`; now only the visible handle starts a drag. Text/name drag does nothing, a handle drop opens the destination preview, and Escape leaves the tree unchanged. The rest of the move workflow still has overlapping controls (row-menu move, handle click-to-position, direct up/down); simplify these in the next category design review before extending to more ACP lists.
 

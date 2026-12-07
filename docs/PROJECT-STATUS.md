@@ -2,7 +2,7 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-07 · Local branch `suite` · [Handoff](HANDOFF.md)
+2026-12-07 · Local branch `suite` · tested revision `1fa8f31` · [Handoff](HANDOFF.md)
 
 ## Delivered locally
 

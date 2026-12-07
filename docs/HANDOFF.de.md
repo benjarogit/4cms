@@ -6,7 +6,7 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 
 ## Einstieg für die Fortsetzung · 7. Dezember 2026
 
-## Aktuelle Eigentümer-Richtung · zuerst ACP-Kategorien, dann Galerie
+## Aktuelle Eigentümer-Richtung · zuerst ACP-Kategorien, dann Galerie · geprüfte Revision `1fa8f31`
 
 Der Eigentümer hat die jüngste „einheitliche ACP“-/Boxenoberfläche als unzureichend bewertet und bestimmt als nächsten Schwerpunkt zuerst die Kategorienverwaltung im ACP, danach die gleiche gespeicherte Hierarchie in der öffentlichen Galerie. Den bisherigen Boxen- oder Listenpilot nicht als abgenommen behandeln. WoltLab Core 6.3 wurde live und in der Quelle geprüft. Ein konkreter Widerspruch ist behoben: Der Hinweis sagte „am Griff ziehen“, obwohl die ganze Zeile `draggable=true` war; jetzt startet nur der sichtbare Griff das Ziehen. Ziehen am Namen macht nichts, ein Griff-Drop öffnet die Zielvorschau und Escape lässt den Baum unverändert. Im übrigen Ablauf überschneiden sich noch Zeilenmenü „Kategorie verschieben“, Griffklick zur Zielwahl und direkte Auf-/Abwärtsaktionen; vor weiteren ACP-Listen zuerst die Kategorien-Aktionshierarchie vereinheitlichen.
 

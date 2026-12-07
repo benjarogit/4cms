@@ -2,7 +2,7 @@
 
 [English](PROJECT-STATUS.md)
 
-07.12.2026 · Lokaler Branch `suite` · [Übergabe](HANDOFF.de.md)
+07.12.2026 · Lokaler Branch `suite` · geprüfte Revision `1fa8f31` · [Übergabe](HANDOFF.de.md)
 
 ## Lokal umgesetzt
 
