@@ -903,7 +903,19 @@ Fehlende Entsprechungen: Das WoltLab-Dashboard liegt nur als Referenzscreenshot 
 
 Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; die Prüfung konzentriert sich auf die eigene Neuinstallation.
 
-Nächste Funktionszeile: **Anmeldung, Registrierung und Kontowiederherstellung** (Formulare, Fehler, Mail, Rückwege) als eigenes Paket.
+### Anmeldung, Registrierung und Kontowiederherstellung · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Anmeldung im Galeriekontext | ja | AnkerGames-Anmeldung | Rücksprung zur Karte/Suche, Hinweis bei abgelaufenen Ergebnissen | ja | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 ohne Skripte | nein | `.local/evidence/media-sign-in-*`, `gallery-login-origin-*` | Abnahme |
+| Registrierung | ja | AnkerGames-Registrierung | Formular, Bedingungen, Fehler | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `.local/evidence/gallery-account-*` | Live-Vergleich, Abnahme |
+| Passwort vergessen | ja | – | Rücksetzlink, Ablauf, Wiederholsperre | ja | 3 Laufzeiten, isolierte Mail- und HTTP-Prüfung | nein | `.local/evidence/account-recovery-*` | Abnahme |
+| Kontowiederherstellung | ja | – | 30-Minuten-Link, Bindung an Hash und Adresse, einmalige Einlösung | ja | 3 Laufzeiten, lokale Testumgebung | nein | `account-recovery-http.txt` | produktive Zustellung |
+| Fehlerzustände | ja | – | falsche Zugangsdaten, erhaltene Eingaben, Fokus | ja | 3 Laufzeiten, Chromium/Firefox 320/1440 | nein | `.local/evidence/error-login-*` | Abnahme |
+
+Fehlende Entsprechungen: WoltLab- und CrozzTube-Anmeldeabläufe wurden nicht live verglichen; die Referenzen zeigen öffentliche Formulare ohne Kontodetails.
+
+Nächste Funktionszeile: **Vervollständigung der Einzelaktionsmatrix** (alle verbleibenden Aktionen mit Statusspalten) als eigenes Paket.
 
 ### Öffentliche Galerie
 

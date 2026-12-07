@@ -902,7 +902,19 @@ Missing equivalents: the WoltLab dashboard exists only as a reference screenshot
 
 Missing equivalents: the WoltLab installer was not live-compared; the check focuses on the own fresh install.
 
-Next function row: **sign-in, registration and account recovery** (forms, errors, mail, return paths) as its own package.
+### Sign-in, registration and account recovery · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sign-in in the gallery context | yes | AnkerGames sign-in | return to card/search, notice for expired results | yes | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 without scripts | no | `.local/evidence/media-sign-in-*`, `gallery-login-origin-*` | acceptance |
+| Registration | yes | AnkerGames registration | form, terms, errors | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `.local/evidence/gallery-account-*` | live comparison, acceptance |
+| Forgot password | yes | – | reset link, expiry, repeat lock | yes | 3 runtimes, isolated mail and HTTP check | no | `.local/evidence/account-recovery-*` | acceptance |
+| Account recovery | yes | – | 30-minute link, bound to hash and address, single use | yes | 3 runtimes, local test environment | no | `account-recovery-http.txt` | production delivery |
+| Error states | yes | – | wrong credentials, kept input, focus | yes | 3 runtimes, Chromium/Firefox 320/1440 | no | `.local/evidence/error-login-*` | acceptance |
+
+Missing equivalents: WoltLab and CrozzTube sign-in flows were not live-compared; the references show public forms without account details.
+
+Next function row: **completing the per-action matrix** (all remaining actions with status columns) as its own package.
 
 ### Public gallery
 
