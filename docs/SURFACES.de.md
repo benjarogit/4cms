@@ -688,7 +688,7 @@ Statusstufen getrennt: erfasst, verglichen, entschieden, umgesetzt, getestet, ab
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Einstieg und Liste | ja | WoltLab-Medienliste, CrozzTube-Inhalt | Tabler-Liste mit Raster/Liste behalten | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-media-layout-*` | Abnahme |
+| Einstieg und Liste | ja | WoltLab-Medienliste live 7.12. (Filter, Leerzustand), CrozzTube-Inhalt | Tabler-Liste mit Raster/Liste behalten | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-media-layout-*` | Abnahme |
 | Suche und Filter | ja | WoltLab-Filterleiste | entfernbare Filter, Rückweg behalten | ja | PHP 8.4/8.5/8.6, Chromium/Firefox, ohne Skripte | nein | `.local/evidence/acp-image-filter-chips-*` | Abnahme |
 | Bildeditor | ja | WoltLab-Editor, CrozzTube-Datensatzaktionen | Felder, Datum, Sichtbarkeit, Chips behalten | ja | PHP 8.4/8.5/8.6, beide Browser, fünf Formulare | Chips am 4. Dezember bestätigt | `keyword-chips-feedback-verification.log` | Abnahme der übrigen Felder |
 | Stapelanlage | ja | WoltLab-Mehrfachupload | ein Formular je Medium, Chips je Eintrag | ja | PHP 8.4/8.5/8.6, beide Browser | nein | `keyword-input-*` | Abnahme |
@@ -701,7 +701,7 @@ Fehlende Entsprechungen: eine Live-Sicht auf die WoltLab-Medienliste war zuletzt
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Benutzerliste und Suche | ja | WoltLab-Benutzerverwaltung | zwei unabhängige Suchen, Rückweg je Tab | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/directory-origin-*` | Abnahme |
+| Benutzerliste und Suche | ja | WoltLab-Benutzerliste live 7.12. (Schnellsuche, Spalten, Filter) | zwei unabhängige Suchen, Rückweg je Tab | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/directory-origin-*` | Abnahme |
 | Konto bearbeiten | ja | WoltLab-Handbuch, CrozzTube-Datensatzaktionen | Aktionen am Eintrag, Herkunft der Rückwege erhalten | ja | PHP 8.4/8.5/8.6, beide Browser, schmal ohne Skripte | nein | `.local/evidence/acp-user-delete-*`, `directory-origin-*` | Live-Rückweg nach dem Speichern |
 | Konto löschen | ja | WoltLab-Sammellöschung | Einzel- und Sammellöschung mit Beleg | ja | PHP 8.4/8.5/8.6, beide Browser | nein | `.local/evidence/acp-user-delete-*` | Abnahme |
 | Gruppen und Rechte | ja | WoltLab-Gruppenrechte | Mitgliedschaften und Kategorienrechte im Formular | ja | PHP 8.4/8.5/8.6, Chromium 1440/390/320, System/Hell/Dunkel | nein | `.local/evidence/acp-groups-http-php8*.txt`, `acp-groups-browser.txt` | Abnahme |
@@ -713,7 +713,7 @@ Fehlende Entsprechungen: Die geöffneten ACP-Referenztabs waren nicht erreichbar
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Übersicht und Einstellungssuche | ja | CrozzTube-Website-Konfiguration, WoltLab-ACP nicht angemeldet | Feldsuche über alle 62 Einstellungen, Treffer öffnet den Abschnitt | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | nein | `.local/evidence/finder-*` | Abnahme, Live-Vergleich |
+| Übersicht und Einstellungssuche | ja | WoltLab-Konfiguration live 7.12. (Tabs, keine Feldsuche), CrozzTube-Konfiguration | Feldsuche über alle 62 Einstellungen, Treffer öffnet den Abschnitt | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | nein | `.local/evidence/finder-*` | Abnahme, Live-Vergleich |
 | Speichern und Rückmeldung | ja | CrozzTube gruppierte Felder | Fokus unter der Kopfzeile, neutraler Hinweis beim Neuladen, Beleg je Änderung | ja | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, beide Browser, ohne Skripte | nein | `.local/evidence/settings-receipts-*` | Abnahme |
 | Sprache und Darstellung | ja | WoltLab-Sprachwahl, CrozzTube-Branding | Sprachwahl im ACP, System/Hell/Dunkel | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*`, `acp-structure-*-settings.png` | Abnahme |
 | Speicher- und Uploadgrenzen | ja | WoltLab-Systemvoraussetzungen | Grenzen im Formular mit Hinweis und Prüfung | ja | `.local/evidence/acp-upload-limit-apply.txt`, Preflight-Läufe PHP 8.4/8.5/8.6 | nein | `preflight-*` | Abnahme |
@@ -806,7 +806,7 @@ Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeins
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baum und Zweigzustand | ja | WoltLab-Kategorieeditor, CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-browser-*` | Abnahme |
+| Baum und Zweigzustand | ja | WoltLab-Kategorieeditor (Galerie in der QA-Instanz nicht installiert), CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-browser-*` | Abnahme |
 | Anlegen und Bearbeiten | ja | WoltLab-Editor (Eintrag oberhalb des Formulars) | aktueller Pfad, wirksame Berechtigung, Beleg | ja | 3 Laufzeiten, Chromium 1200, Firefox 360 dunkel ohne Skripte | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
 | Verschieben | ja | WoltLab-Drag-and-drop | Tastaturauswahl, Zielsuche, Ausschluss eigener Unterkategorien | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440, hell/dunkel | nein | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | Abnahme |
 | Sortieren und Position | ja | WoltLab-Reihenfolge | Zeilenfokus, Galerielink, Meldung einmalig | ja | 3 Laufzeiten, Chromium 320 hell, 1100 dunkel | nein | `.local/evidence/category-order-feedback-*` | Abnahme |
@@ -944,7 +944,7 @@ Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen w
 
 | Aktion | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ACP-Tag-Verwaltung | ja | WoltLab-Tagliste, CrozzTube-Tagfeld | Liste, Suche, Nutzung, Umbenennen, Synonyme | ja | 3 Laufzeiten, Chromium/Firefox 320/1180 | Live-Abnahme der Synonyme ja | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | übrige Tag-Aktionen |
+| ACP-Tag-Verwaltung | ja | WoltLab-Tagliste live 7.12. (Spalte „Synonym für“), CrozzTube-Tagfeld | Liste, Suche, Nutzung, Umbenennen, Synonyme | ja | 3 Laufzeiten, Chromium/Firefox 320/1180 | Live-Abnahme der Synonyme ja | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | übrige Tag-Aktionen |
 | Gastprüfung (CAPTCHA) | ja | – | Textfrage erst beim Absenden | ja | 3 Laufzeiten, beide Browser | nein | `guest-comment-check-verification.log` | Wirksamkeit gegen Spam |
 | Einzel- und ZIP-Download | ja | AnkerGames-Download | Rechte, Zähler, Fehlerrückweg | ja | 3 Laufzeiten, beide Browser | nein | `download-origin-*` | Abnahme |
 | Suchindex-Wartung | ja | I-12 | Umfang, Rollback, Sperre, Rückmeldung | ja | 3 Laufzeiten, beide Browser | nein | `acp-index-*` | Abnahme |

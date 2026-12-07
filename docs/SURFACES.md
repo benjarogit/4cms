@@ -687,7 +687,7 @@ Status levels kept separate: recorded, compared, decided, implemented, tested, a
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entry and list | yes | WoltLab media list, CrozzTube content | keep the Tabler list with grid/list | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-media-layout-*` | acceptance |
+| Entry and list | yes | WoltLab media list live 7 Dec (filters, empty state), CrozzTube content | keep the Tabler list with grid/list | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-media-layout-*` | acceptance |
 | Search and filters | yes | WoltLab filter bar | keep removable filters and the return path | yes | PHP 8.4/8.5/8.6, Chromium/Firefox, without scripts | no | `.local/evidence/acp-image-filter-chips-*` | acceptance |
 | Image editor | yes | WoltLab editor, CrozzTube record actions | keep fields, date, visibility, chips | yes | PHP 8.4/8.5/8.6, both browsers, five forms | chips confirmed on 4 December | `keyword-chips-feedback-verification.log` | acceptance of the other fields |
 | Batch creation | yes | WoltLab multi-upload | one form per media, chips per entry | yes | PHP 8.4/8.5/8.6, both browsers | no | `keyword-input-*` | acceptance |
@@ -700,7 +700,7 @@ Missing equivalents: a live view of the WoltLab media list was not reachable sig
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| User list and search | yes | WoltLab user management | two independent searches, per-tab return | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/directory-origin-*` | acceptance |
+| User list and search | yes | WoltLab user list live 7 Dec (quick search, columns, filter) | two independent searches, per-tab return | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/directory-origin-*` | acceptance |
 | Edit account | yes | WoltLab manual, CrozzTube record actions | actions at the row, keep return origins | yes | PHP 8.4/8.5/8.6, both browsers, narrow without scripts | no | `.local/evidence/acp-user-delete-*`, `directory-origin-*` | live return after saving |
 | Delete account | yes | WoltLab bulk delete | single and bulk delete with a receipt | yes | PHP 8.4/8.5/8.6, both browsers | no | `.local/evidence/acp-user-delete-*` | acceptance |
 | Groups and permissions | yes | WoltLab group rights | memberships and category rights in the form | yes | PHP 8.4/8.5.13/8.6, Chromium 1440/390/320, system/light/dark | no | `.local/evidence/acp-groups-http-php8*.txt`, `acp-groups-browser.txt` | acceptance |
@@ -712,7 +712,7 @@ Missing equivalents: the opened ACP reference tabs were unreachable; the referen
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Overview and settings search | yes | CrozzTube website configuration, WoltLab ACP not signed in | field search across all 62 settings, hit opens its section | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | no | `.local/evidence/finder-*` | acceptance, live comparison |
+| Overview and settings search | yes | WoltLab configuration live 7 Dec (tabs, no field search), CrozzTube configuration | field search across all 62 settings, hit opens its section | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | no | `.local/evidence/finder-*` | acceptance, live comparison |
 | Save and feedback | yes | CrozzTube grouped fields | focus below the header, neutral notice on reload, receipt per change | yes | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, both browsers, without scripts | no | `.local/evidence/settings-receipts-*` | acceptance |
 | Language and appearance | yes | WoltLab language choice, CrozzTube branding | language in the ACP, system/light/dark | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*` | acceptance |
 | Storage and upload limits | yes | WoltLab system requirements | limits in the form with notice and check | yes | `acp-upload-limit-apply.txt`, preflight runs on 8.4/8.5/8.6 | no | `preflight-*` | acceptance |
@@ -805,7 +805,7 @@ Missing equivalents: the references show public report and account entries; sign
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tree and branch state | yes | WoltLab category editor, CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-browser-*` | acceptance |
+| Tree and branch state | yes | WoltLab category editor (gallery not installed in the QA instance), CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-browser-*` | acceptance |
 | Create and edit | yes | WoltLab editor (record above the form) | current path, effective permission, receipt | yes | 3 runtimes, Chromium 1200, Firefox 360 dark without scripts | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
 | Move | yes | WoltLab drag and drop | keyboard choice, target search, exclude own subcategories | yes | 3 runtimes, Chromium/Firefox 320/918/1440, light/dark | no | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | acceptance |
 | Sort and position | yes | WoltLab order | row focus, gallery link, single notice | yes | 3 runtimes, Chromium 320 light, 1100 dark | no | `.local/evidence/category-order-feedback-*` | acceptance |
@@ -943,7 +943,7 @@ Additional actions without their own function row yet. Status levels as above; �
 
 | Action | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ACP tag management | yes | WoltLab tag list, CrozzTube tag field | list, search, usage, rename, synonyms | yes | 3 runtimes, Chromium/Firefox 320/1180 | live synonym acceptance yes | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | other tag actions |
+| ACP tag management | yes | WoltLab tag list live 7 Dec (“Synonym für” column), CrozzTube tag field | list, search, usage, rename, synonyms | yes | 3 runtimes, Chromium/Firefox 320/1180 | live synonym acceptance yes | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | other tag actions |
 | Guest check (CAPTCHA) | yes | – | text question only on submit | yes | 3 runtimes, both browsers | no | `guest-comment-check-verification.log` | effectiveness against spam |
 | Single and ZIP download | yes | AnkerGames download | rights, counter, error return | yes | 3 runtimes, both browsers | no | `download-origin-*` | acceptance |
 | Search index maintenance | yes | I-12 | scope, rollback, lock, feedback | yes | 3 runtimes, both browsers | no | `acp-index-*` | acceptance |
