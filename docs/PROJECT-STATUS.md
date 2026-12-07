@@ -44,6 +44,8 @@ On the existing PHP 8.5.13 demo, the gallery, album 16 and the comment feed of i
 
 The fixture additionally covers two requests per scope, the language, the self link and the newest entry date, and passed on PHP 8.4.28, 8.5.13 and 8.6.0. [Evidence](../.local/evidence/rss-feed-integrity-verification.log)
 
+The joint acceptance in the demo's visible browser confirmed all three scopes on 7 December 2026: the gallery with ten entries, album 16 with two and the comment feed of image 26 with none. Language, self link and the stable channel date were correct; the empty feed carried no date before or after a reload. The gallery footer with “Neue Bilder abonnieren” and “Feed-Adresse kopieren” was the entry point. [Acceptance](../.local/evidence/rss-feed-acceptance-run1.log)
+
 ### Earlier work
 
 - Confirmed image credits · The existing PHP 8.5.13 demo verified the gallery upload with a keyboard and JavaScript disabled, the ACP batch and editor with publish and hide, and both server import views. [Details](#confirmed-image-credits)

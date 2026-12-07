@@ -198,7 +198,7 @@ Revision `6311ffb` beschriftet die drei Geltungsbereiche und ergänzt das Kopier
 
 Am 7. Dezember 2026 wurden Galerie, Album 16 und der Kommentarfeed von Bild 26 zweimal lesend abgefragt. Alle drei antworteten mit HTTP 200 und `private, no-store`, die Eintragszahlen blieben gleich (10, 2 und 0). Das `pubDate` des Kanals änderte sich jedoch bei jedem Abruf, auch im leeren Kommentarfeed. Keiner der Feeds lieferte `channel/language` oder ein `atom:link` mit `rel="self"`. Die Beobachtung war der Ausgangstest für I-16.
 
-Umgesetzt ist das Kanaldatum als Datum des neuesten Eintrags, ohne Datum bei leerem Umfang, dazu `language` und `atom:link rel="self"`. Zwei Abrufe je Umfang sind in der Demo byte-identisch; die Eintragszahlen und die Rechtefilter blieben gleich. [Prüfung](PROJECT-STATUS.de.md#stabile-rss-kanaldaten)
+Umgesetzt ist das Kanaldatum als Datum des neuesten Eintrags, ohne Datum bei leerem Umfang, dazu `language` und `atom:link rel="self"`. Zwei Abrufe je Umfang sind in der Demo byte-identisch; die Eintragszahlen und die Rechtefilter blieben gleich. Die gemeinsame Abnahme im sichtbaren Browser prüfte Galerie, Album 16 und den leeren Kommentarfeed über den Fußbereich der Galerie. [Prüfung](PROJECT-STATUS.de.md#stabile-rss-kanaldaten) · [Abnahme](../.local/evidence/rss-feed-acceptance-run1.log)
 
 ### Bildfreigabe nach Nutzer-Uploads
 

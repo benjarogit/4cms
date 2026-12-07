@@ -43,6 +43,8 @@ Auf der bestehenden Demo unter PHP 8.5.13 lieferten Galerie, Album 16 und der Ko
 
 Die Prüfung deckt zusätzlich zwei Abrufe je Umfang, Sprache, Selbstverweis und das Kanaldatum des neuesten Eintrags ab und bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. [Nachweise](../.local/evidence/rss-feed-integrity-verification.log)
 
+Die gemeinsame Abnahme im sichtbaren Browser der Demo bestätigte am 7. Dezember 2026 alle drei Umfänge: Galerie mit zehn Einträgen, Album 16 mit zwei und der Kommentarfeed von Bild 26 mit keinem Eintrag. Sprache, Selbstverweis und das stabile Kanaldatum stimmten; der leere Feed trug vor und nach dem Neuladen kein Datum. Einstieg war der Fußbereich der Galerie mit „Neue Bilder abonnieren“ und „Feed-Adresse kopieren“. [Abnahme](../.local/evidence/rss-feed-acceptance-run1.log)
+
 ### Frühere Arbeiten
 
 - Bestätigte Bildnachweise · Die bestehende Demo unter PHP 8.5.13 prüfte den Galerie-Upload per Tastatur ohne JavaScript, ACP-Stapel und Editor mit Veröffentlichung und Ausblenden sowie beide Serverimport-Ansichten. [Details](#bestätigte-bildnachweise)
