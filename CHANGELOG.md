@@ -40,7 +40,7 @@ Single-word suggestions now run as two independent groups: tag names starting wi
 
 ### Configure the home page in the ACP
 
-Settings → Appearance allows hiding and showing the home page slider plus top images, new images and categories, and ordering them with positions 1–4. 0 hides a section; empty values keep the previous defaults. Hidden and empty sections drop out together with their jump target, so no empty separators remain. No migration is needed; the settings appear on the first save and missing values fall back to the defaults. Checked on the PHP 8.5.13 demo and with an ordering test on PHP 8.4.28, 8.5.13 and 8.6.0. [Verification](docs/SURFACES.md#home-page-configuration-in-the-acp--i-59)
+Settings → Appearance allows hiding and showing the home page slider plus top images, new images and categories, and ordering them with positions 1–4. 0 hides a section; empty values keep the previous defaults. Hidden and empty sections drop out together with their jump target, so no empty separators remain. No migration is needed; the settings appear on the first save and missing values fall back to the defaults. Checked on the PHP 8.5.13 demo and with an ordering test on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox confirmed saving and order at 320 and 1440 pixels. Saved settings clear the page cache so the gallery follows immediately. [Verification](docs/SURFACES.md#home-page-configuration-in-the-acp--i-59)
 
 ### Reach maintenance from the ACP menu
 

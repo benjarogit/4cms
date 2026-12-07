@@ -18,7 +18,7 @@ No equivalent in this QA instance: comment moderation (only notices and failed l
 
 Settings → Appearance offers the home page slider and the positions of top images, new images and categories. 0 hides a section, 1–4 sets its order; ties keep the previous order. Missing or empty values use the previous defaults (slider on, top images 2, new images 3, categories 4). Hidden and empty sections drop out entirely, and the jump navigation only lists existing targets.
 
-On the PHP 8.5.13 demo the settings were saved and checked: slider off, top images 3, new images 1, categories 0 produced “New images” before “Top images” without the slider and categories. The defaults restored the original layout. The ordering test passed on PHP 8.4.28, 8.5.13 and 8.6.0, including empty values, bounds and stable ties. [Evidence](../.local/evidence/home-sections-verification.log) · `dev/tests/home-sections.php`
+On the PHP 8.5.13 demo the settings were saved and checked: slider off, top images 3, new images 1, categories 0 produced “New images” before “Top images” without the slider and categories. The defaults restored the original layout. The ordering test passed on PHP 8.4.28, 8.5.13 and 8.6.0, including empty values, bounds and stable ties. Chromium and Firefox checked the fields, the save, the gallery order and the restore at 320 pixels (German) and 1440 pixels (English). This showed that saved settings did not clear the page cache; a successful save now removes the cache files, so the change takes effect immediately. [Evidence](../.local/evidence/home-sections-verification.log) · `dev/tests/home-sections.php`
 
 ### Tag administration in the ACP
 

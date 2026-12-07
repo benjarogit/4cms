@@ -946,6 +946,7 @@ Fehlende Entsprechungen: Die Rechte-Matrix ist für Gast, gesperrtes Konto, Mitg
 | Sichtbarkeit | ja | WoltLab „Box ist deaktiviert“ | 0 blendet den Abschnitt aus, Slider separat schaltbar | ja | Demo: Slider und Kategorien aus, Galerie ohne diese Bereiche | nein | `.local/evidence/home-sections-verification.log` | Abnahme |
 | Reihenfolge | ja | WoltLab „Reihenfolge“ | 1–4 sortiert die Abschnitte, Gleichstand bleibt stabil | ja | Demo: Neue Bilder vor Top-Bildern; Test auf PHP 8.4.28/8.5.13/8.6.0 | nein | `dev/tests/home-sections.php`, `.local/evidence/home-sections-verification.log` | Abnahme |
 | Leere und verborgene Abschnitte | ja | – | ausgeblendete und leere Bereiche entfallen ohne Trenner; leere Werte nutzen Standards | ja | Test: leere Werte = Standard, 0 = aus, Grenzen 0–4 | nein | `dev/tests/home-sections.php` | Abnahme |
+| Sofortige Wirkung | ja | – | Speichern räumt den Seitencache, damit die Startseite sofort folgt | ja | Chromium/Firefox 320/1440: Speichern, Galerie-Reihenfolge, Wiederherstellen | nein | `.local/evidence/home-sections-verification.log`, `dev/tests/home-sections-browser.cjs` | Abnahme |
 
 Fehlende Entsprechungen: WoltLab bietet ein vollständiges Boxensystem mit Positionen und Gruppenbedingungen (I-33); CrozzTube ordnet Startseitenbereiche nicht frei. I-32 (Slideshow) und I-33 (Boxensystem) bleiben eigene Ausbaustufen.
 

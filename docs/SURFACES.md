@@ -945,6 +945,7 @@ Missing equivalents: the rights matrix is evidenced for guest, locked account, m
 | Visibility | yes | WoltLab “box is disabled” | 0 hides the section, slider switched separately | yes | demo: slider and categories off, gallery without them | no | `.local/evidence/home-sections-verification.log` | acceptance |
 | Order | yes | WoltLab “order” | 1–4 sorts sections, ties stay stable | yes | demo: new images before top images; test on PHP 8.4.28/8.5.13/8.6.0 | no | `dev/tests/home-sections.php`, `.local/evidence/home-sections-verification.log` | acceptance |
 | Empty and hidden sections | yes | – | hidden and empty areas drop out without separators; empty values use defaults | yes | test: empty values = default, 0 = off, bounds 0–4 | no | `dev/tests/home-sections.php` | acceptance |
+| Immediate effect | yes | – | saving clears the page cache so the home page follows at once | yes | Chromium/Firefox 320/1440: save, gallery order, restore | no | `.local/evidence/home-sections-verification.log`, `dev/tests/home-sections-browser.cjs` | acceptance |
 
 Missing equivalents: WoltLab offers a full box system with positions and group conditions (I-33); CrozzTube does not reorder home sections freely. I-32 (slideshow) and I-33 (box system) remain separate stages.
 

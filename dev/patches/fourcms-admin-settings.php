@@ -422,6 +422,12 @@ function fourcmsSettingsSave(mysqli $db, array $input, array $fields, array $opt
             }
             $locked = false;
         }
+        $cacheDirectory = defined('CACHE_PATH') ? CACHE_PATH : ROOT_PATH . 'cache/';
+        foreach (glob(rtrim($cacheDirectory, '/') . '/*') ?: [] as $cacheFile) {
+            if (is_file($cacheFile)) {
+                @unlink($cacheFile);
+            }
+        }
         return ['saved', [], []];
     } catch (RuntimeException) {
         if (!$writeStarted) {

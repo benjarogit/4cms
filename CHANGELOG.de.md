@@ -40,7 +40,7 @@ Vorschläge für ein Wort laufen jetzt in zwei unabhängigen Gruppen: Namen, die
 
 ### Startseite im ACP konfigurieren
 
-Unter Einstellungen → Optik lassen sich der Startseiten-Slider sowie Top-Bilder, neue Bilder und Kategorien ein- und ausblenden und mit Positionen 1–4 sortieren. 0 blendet einen Abschnitt aus; leere Werte behalten die bisherigen Standards. Verborgene und leere Abschnitte entfallen samt Sprungziel, sodass keine leeren Trenner bleiben. Eine Migration ist nicht nötig; die Einstellungen entstehen beim ersten Speichern, fehlende Werte fallen auf die Standards zurück. Geprüft in der Demo unter PHP 8.5.13 sowie mit einem Ordnungstest auf PHP 8.4.28, 8.5.13 und 8.6.0. [Prüfung](docs/SURFACES.de.md#startseite-im-acp-konfigurieren--i-59)
+Unter Einstellungen → Optik lassen sich der Startseiten-Slider sowie Top-Bilder, neue Bilder und Kategorien ein- und ausblenden und mit Positionen 1–4 sortieren. 0 blendet einen Abschnitt aus; leere Werte behalten die bisherigen Standards. Verborgene und leere Abschnitte entfallen samt Sprungziel, sodass keine leeren Trenner bleiben. Eine Migration ist nicht nötig; die Einstellungen entstehen beim ersten Speichern, fehlende Werte fallen auf die Standards zurück. Geprüft in der Demo unter PHP 8.5.13 sowie mit einem Ordnungstest auf PHP 8.4.28, 8.5.13 und 8.6.0. Chromium und Firefox bestätigten Speichern und Reihenfolge bei 320 und 1440 Pixeln. Gespeicherte Einstellungen leeren den Seitencache, damit die Galerie sofort folgt. [Prüfung](docs/SURFACES.de.md#startseite-im-acp-konfigurieren--i-59)
 
 ### Wartung aus dem ACP-Menü erreichen
 
