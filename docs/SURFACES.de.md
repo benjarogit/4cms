@@ -722,7 +722,19 @@ Fehlende Entsprechungen: Die geöffneten ACP-Referenztabs waren nicht erreichbar
 
 Fehlende Entsprechungen: Das WoltLab-ACP öffnete nur die Anmeldung; die geschützten Einstellungen sind nicht live verglichen. CrozzTube zeigt gruppierte Felder, jedoch keine Feldsuche auf der betrachteten Seite.
 
-Nächste Funktionszeile: **Kommentar-Moderation** (ACP-Liste, Freigabe, Löschen, Rückwege) als eigenes Paket.
+### ACP-Kommentarmoderation · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Liste, Suche und Filter | ja | CrozzTube Reports, WoltLab-Benutzerliste (Quellcode) | entfernbare Filter, Rückweg je Suche, Leerzustand | ja | PHP 8.4/8.5/8.6, Chromium 1200 dunkel, Firefox 320 hell ohne Skripte | nein | `.local/evidence/acp-moderation-filters-*` | Live-Vergleich, Abnahme |
+| Galerie-Vorschau | ja | CrozzTube „Review item" am Eintrag | konkreter Kommentar aus Bearbeitung, Fehler und Löschprüfung | ja | PHP 8.4/8.5/8.6, Chromium 1280, Firefox 320 dunkel ohne Skripte | nein | `.local/evidence/acp-comment-preview-*` | Abnahme |
+| Bearbeiten und Rückwege | ja | WoltLab-Kategorieeditor (Eintrag oberhalb des Formulars) | Fokus, Abbruch, Feldlinks nach abgewiesenen Eingaben | ja | PHP 8.4/8.5/8.6, beide Browser, ohne Skripte | nein | `.local/evidence/comment-navigation-*` | Abnahme |
+| Löschen mit Bestätigung | ja | CrozzTube-Aktionen am Eintrag | getrennte Belege je Aktion, einmalige Verwendung, Seitennummer nach Löschen | ja | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 360 ohne Skripte | nein | `.local/evidence/comment-moderation-*` | Abnahme |
+| Datumsfilter | ja | WoltLab-Datumsfilter | Kommentardatum filtern, Uhrzeit-Links erhalten | ja | PHP 8.4/8.5/8.6, beide Browser, 320/1180, ohne Skripte | nein | `.local/evidence/acp-date-range-*` | Abnahme |
+
+Fehlende Entsprechungen: Das WoltLab-ACP zeigte die Anmeldung; die angemeldete Moderationsansicht und ein direkt vergleichbarer Rückweg in den Referenz-ACPs bleiben ungeprüft. CrozzTube Reports diente als Muster für Aktionen am Eintrag.
+
+Nächste Funktionszeile: **Backup und Wiederherstellung** (Export, Integrität, Wiederherstellungsumfang, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 

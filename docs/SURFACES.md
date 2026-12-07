@@ -721,7 +721,19 @@ Missing equivalents: the opened ACP reference tabs were unreachable; the referen
 
 Missing equivalents: the WoltLab ACP only showed its login; protected settings are not live-compared. CrozzTube shows grouped fields but no field search on the inspected page.
 
-Next function row: **comment moderation** (ACP list, approval, delete, return paths) as its own package.
+### ACP comment moderation · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| List, search and filters | yes | CrozzTube Reports, WoltLab user list (source) | removable filters, per-search return, empty state | yes | PHP 8.4/8.5/8.6, Chromium 1200 dark, Firefox 320 light without scripts | no | `.local/evidence/acp-moderation-filters-*` | live comparison, acceptance |
+| Gallery preview | yes | CrozzTube “Review item” at the row | the concrete comment from edit, error and delete check | yes | PHP 8.4/8.5/8.6, Chromium 1280, Firefox 320 dark without scripts | no | `.local/evidence/acp-comment-preview-*` | acceptance |
+| Edit and return paths | yes | WoltLab category editor (record above the form) | focus, cancel, field links after rejected input | yes | PHP 8.4/8.5/8.6, both browsers, without scripts | no | `.local/evidence/comment-navigation-*` | acceptance |
+| Delete with confirmation | yes | CrozzTube row actions | separate receipts per action, single use, page number after delete | yes | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 360 without scripts | no | `.local/evidence/comment-moderation-*` | acceptance |
+| Date filter | yes | WoltLab date filters | filter by comment date, keep time links | yes | PHP 8.4/8.5/8.6, both browsers, 320/1180, without scripts | no | `.local/evidence/acp-date-range-*` | acceptance |
+
+Missing equivalents: the WoltLab ACP showed its login; the signed-in moderation view and a directly comparable return path in the reference ACPs remain unverified. CrozzTube Reports served as the pattern for row actions.
+
+Next function row: **backup and restore** (export, integrity, restore scope, return paths) as its own package.
 
 ### Public gallery
 
