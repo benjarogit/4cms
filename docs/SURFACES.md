@@ -926,11 +926,16 @@ Additional actions without their own function row yet. Status levels as above; �
 | Single and ZIP download | yes | AnkerGames download | rights, counter, error return | yes | 3 runtimes, both browsers | no | `download-origin-*` | acceptance |
 | Search index maintenance | yes | I-12 | scope, rollback, lock, feedback | yes | 3 runtimes, both browsers | no | `acp-index-*` | acceptance |
 | Keyword migration | yes | – | migration, check, return | yes | 3 runtimes, Chromium/Firefox 320/918/1440 | no | `acp-keywords-*` | acceptance |
-| Log out | yes | – | end session, return | yes | not separately checked | no | – | dedicated test |
+| Log out | yes | – | confirmation, end session, return | yes | PHP 8.4/8.5/8.6; Chromium/Firefox 320/1440; pre-logout cookie rejected | no | `session-php8*.log`, `dev/tests/session.cjs` | acceptance |
 
 Missing equivalents: live comparisons of the ACP actions with WoltLab and CrozzTube are missing; the matrix relies on earlier observations and source code.
 
 Every recorded action now has at least one status level. The remaining acceptance needs the owner.
+
+
+### Live reference CrozzTube ACP · 7 December 2026
+
+Checked while signed in: **Content** (Type/Category/Visibility/Status filters, “More Filters”, reset, bulk actions, export/mass import, empty “No records found”), **Reports** (Content/Users/Live/Copyright/Appeals tabs, Report Type/Priority/Status/Moderator filters, reset, resolution rate, review queue) and **Website Configuration** (grouped Branding and Login & Registration sections with preview/edit, no field search seen). Applied to 4cms: filter bar with reset before the entries, actions at the row, grouped settings with preview. WoltLab remains open: the `wsc-shr1nkr-qa` stack is stopped (exited), ports 80/443 unpublished; starting it needs the owner's approval.
 
 ### Public gallery
 

@@ -927,11 +927,16 @@ Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen w
 | Einzel- und ZIP-Download | ja | AnkerGames-Download | Rechte, Zähler, Fehlerrückweg | ja | 3 Laufzeiten, beide Browser | nein | `download-origin-*` | Abnahme |
 | Suchindex-Wartung | ja | I-12 | Umfang, Rollback, Sperre, Rückmeldung | ja | 3 Laufzeiten, beide Browser | nein | `acp-index-*` | Abnahme |
 | Schlagwort-Migration | ja | – | Migration, Prüfung, Rückweg | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440 | nein | `acp-keywords-*` | Abnahme |
-| Abmelden | ja | – | Sitzung beenden, Rückweg | ja | nicht separat geprüft | nein | – | eigener Test |
+| Abmelden | ja | – | Bestätigung, Sitzung beenden, Rückweg | ja | PHP 8.4/8.5/8.6; Chromium/Firefox 320/1440; alter Cookie-Stand abgewiesen | nein | `session-php8*.log`, `dev/tests/session.cjs` | Abnahme |
 
 Fehlende Entsprechungen: Die Live-Vergleiche der ACP-Aktionen mit WoltLab und CrozzTube fehlen; die Matrix stützt sich auf frühere Beobachtungen und Quellcode.
 
 Damit sind alle erfassten Aktionen mindestens einer Stufe zugeordnet. Die verbleibenden Abnahmen brauchen den Eigentümer.
+
+
+### Live-Referenz CrozzTube-ACP · 7. Dezember 2026
+
+Angemeldet geprüft: **Content** (Filter Type/Category/Visibility/Status, „More Filters", Reset, Massenaktionen, Export/Mass Import, leerer Zustand „No records found"), **Reports** (Tabs Content/Users/Live/Copyright/Appeals, Filter Report Type/Priority/Status/Moderator, Reset, Auflösungsquote, Review-Queue) und **Website Configuration** (gruppierte Abschnitte Branding und Login & Registration mit Vorschau/Bearbeiten, Feldsuche nicht gesehen). Übertragen auf 4cms: Filterleiste mit Rücksetzen vor den Einträgen, Aktionen am jeweiligen Eintrag, gruppierte Einstellungen mit Vorschau. WoltLab bleibt offen: der Stack `wsc-shr1nkr-qa` ist gestoppt (Exited), Port 80/443 nicht veröffentlicht; Start braucht die Freigabe des Eigentümers.
 
 ### Öffentliche Galerie
 
