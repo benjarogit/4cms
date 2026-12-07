@@ -58,7 +58,7 @@ Chromium and Firefox checked the image editor, batch creation, approval queue, g
 
 The word table stays a draft and was dropped. Single-word suggestions instead run in two groups: names starting with the input and matches inside a name. Visibility, exclusions and the fixed order apply before each group's limit; synonyms count once through their main tag. At most five results stay visible, three prefix and two inner matches.
 
-Evidence: with 41 name prefixes plus one inner match, the inner match ranked 42nd in both the baseline and the pool-only variant and stayed invisible; the grouped solution shows it. A public test with 205 hidden candidates plus one visible prefix match returns the visible match. The tag fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0; Chromium and Firefox passed the keyword flows. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
+Evidence: with 41 name prefixes plus one inner match, the inner match ranked 42nd in both the baseline and the pool-only variant and stayed invisible; the grouped solution shows it. A public test with 205 hidden candidates plus one visible prefix match returns the visible match. The tag fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0; Chromium and Firefox passed the keyword flows. The **joint demo acceptance** of this suggestion behaviour is still open; a word table remains an optional later expansion on proven need. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
 
 ### Maintenance jobs
 

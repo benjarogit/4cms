@@ -57,7 +57,7 @@ Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln in Deutsch, Englisch 
 
 Die Worttabelle bleibt Entwurf und wurde verworfen. Stattdessen laufen Ein-Wort-Vorschläge in zwei Gruppen (Namensanfang und Treffer innerhalb eines Namens). Sichtbarkeit, Ausschlüsse und die feste Sortierung wirken vor dem Limit der jeweiligen Gruppe; Synonyme werden über den Haupttag einmal gezählt. Sichtbar bleiben höchstens fünf Ergebnisse, drei Präfix- und zwei Innentreffer.
 
-Belegt: Bei 41 Namensanfängen plus einem Innentreffer lag der Innentreffer in der Ausgangs- und der reinen Pool-Variante auf Rang 42 und blieb unsichtbar; die Gruppenlösung zeigt ihn. Ein öffentlicher Test mit 205 verborgenen Kandidaten plus einem sichtbaren Präfixtreffer liefert den sichtbaren Treffer. Die Tag-Prüfung bestand auf PHP 8.4.28, 8.5.13 und 8.6.0; Chromium und Firefox bestanden die Stichwort-Abläufe. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
+Belegt: Bei 41 Namensanfängen plus einem Innentreffer lag der Innentreffer in der Ausgangs- und der reinen Pool-Variante auf Rang 42 und blieb unsichtbar; die Gruppenlösung zeigt ihn. Ein öffentlicher Test mit 205 verborgenen Kandidaten plus einem sichtbaren Präfixtreffer liefert den sichtbaren Treffer. Die Tag-Prüfung bestand auf PHP 8.4.28, 8.5.13 und 8.6.0; Chromium und Firefox bestanden die Stichwort-Abläufe. Für die Tag-Vorschläge ist die **gemeinsame Demo-Abnahme** dieses Verhaltens noch offen; eine Worttabelle bleibt ein optionaler späterer Ausbau bei nachgewiesenem Bedarf. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
 
 ### Wartungsaufträge
 
