@@ -26,14 +26,18 @@ Die Übergabe bündelt drei Stränge. **Funktionsabdeckung:** Die [Funktionsmatr
 
 **Nächster kleiner Prüfblock.** Den ACP-Medienablauf (Liste, Filter, Editor, Freigabe, Löschen) als erste vollständige Funktionszeile mit allen sieben Statusspalten im Register ausarbeiten und mit den vorhandenen Nachweisen verknüpfen. Das ist ohne Anmeldung bei Fremdsystemen möglich und schließt die größte Lücke in der Nachvollziehbarkeit.
 
-**Offene Eigentümer-Entscheidungen.** Worttabelle für I-18: **bestätigt** – bei der Gruppenlösung bleiben, Tabelle erst bei nachgewiesenem Bedarf (über etwa 200 gleich beginnende Tags oder mit Suchranking I-63). Live-Referenzvergleiche: CrozzTube zeigte am 7. Dezember 2026 erneut die Anmeldung, die WoltLab-Hosts waren nicht auflösbar; die Sitzung muss im offenen Tab angemeldet werden. GitHub: Push, Issues, PRs und Einstellungen nur mit Freigabe; eine PR-Beschreibung ist lokal vorbereitet.
+**Offene Punkte · nach Zuständigkeit getrennt.**
+
+- **I-18:** Die Gruppenlösung ist lokal umgesetzt und getestet (`b9c9f7f`, PHP 8.4/8.5/8.6, Chromium/Firefox). Die gemeinsame Demo-Abnahme dieses Vorschlagsverhaltens fehlt. Eine Worttabelle ist ein optionaler späterer Ausbau bei nachgewiesenem Bedarf und derzeit keine Freigabefrage und kein Blocker.
+- **WoltLab:** Nur die noch fehlenden Live-Beobachtungen des gestoppten fremden QA-Stacks `wsc-shr1nkr-qa` warten auf deine Zustimmung zum Start. Offen sind genau: Medienliste und Filter, Tag-Liste und Tag-Editor, Benutzerliste mit Konto- und Gruppenrechten, Einstellungen mit Feldsuche, Kategorien mit Verschieben. Quellbelege (WoltLab-6.3-WCF-Quellen) sind als Quellbelege gekennzeichnet, nicht als Live-Beobachtung. Der CrozzTube-Live-Vergleich ist durchgeführt und belegt (`d3cf133`, `SURFACES`, `reference-comparison-2026-12-07.log`); die frühere Meldung „Anmeldung nötig" ist damit historisch.
+- **GitHub:** Lokale Vorbereitung ist erlaubt und liegt vor (`.local/pr-draft-suite.md`); nur die externe Veröffentlichung und Änderungen am öffentlichen Repository brauchen die vereinbarte Freigabe. Die Push-Sperre bleibt bestehen.
 
 
-### Referenzvergleich · bereit, blockiert · 7. Dezember 2026
+### Referenzvergleich · Stand · 7. Dezember 2026
 
-Der Vergleich ist vorbereitet, aber nicht durchführbar: CrozzTube ist unter `https://crozztube.local:8443/admin/content` erreichbar und zeigt die **Anmeldung** (Tab geöffnet). Die WoltLab-Adressen `shr1nkr-qa.localhost` und `woltlab.localhost` lösen auf `::1` auf, es lauscht jedoch kein Dienst (HTTP/HTTPS 000), und es läuft kein WoltLab-Container. Beides braucht den Eigentümer.
+**CrozzTube ist live verglichen** (angemeldet): Content mit Filterleiste, „More Filters", Reset, Massenaktionen und Leerzustand; Reports mit Tabs, Filtern und Review-Queue; Website-Konfiguration mit gruppierten Abschnitten und Vorschau. Belege: `d3cf133`, `SURFACES`, `.local/evidence/reference-comparison-2026-12-07.log`. Die frühere Meldung „Anmeldung nötig" ist historisch.
 
-Sobald angemeldet bzw. erreichbar, werden in dieser Reihenfolge verglichen und mit Screenshot plus Notiz festgehalten: Medienliste und Filter, Bildeditor, Tag-Liste und Tag-Editor, Benutzerliste mit Konto- und Gruppenrechten, Einstellungen mit Feldsuche, Kategorien mit Verschieben. Je Ablauf: Einstieg, Aktion, Rückmeldung, Rückweg, schmale Ansicht, Tastatur. Ergebnis kommt in die betroffenen Funktionszeilen (Spalte „verglichen") und in `SURFACES`.
+**WoltLab** ist über Quellen und Dokumentation geprüft (als Quellbelege gekennzeichnet). Es fehlen nur die Live-Beobachtungen des gestoppten fremden QA-Stacks `wsc-shr1nkr-qa`: Medienliste/Filter, Tag-Liste/-Editor, Benutzer/Gruppen, Einstellungen mit Feldsuche, Kategorien mit Verschieben. Dafür ist deine Zustimmung zum Start dieses Stacks nötig; die übrige Arbeit läuft ohne ihn weiter.
 
 ### Scope-Entscheidung · 7. Dezember 2026
 

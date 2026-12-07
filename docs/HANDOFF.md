@@ -26,14 +26,18 @@ The handoff bundles three strands. **Function coverage:** the [function matrix](
 
 **Next small check block.** Work out the ACP media flow (list, filters, editor, approval, delete) as the first complete function row with all seven status columns in the register and link the existing evidence. It needs no foreign login and closes the largest traceability gap.
 
-**Open owner decisions.** Word table for I-18: **confirmed** – keep the grouped solution and add the table only on proven need (more than about 200 equally prefixed tags, or with search ranking I-63). Live reference comparisons: CrozzTube again showed its login on 7 December 2026 and the WoltLab hosts did not resolve; the session must be signed in in the open tab. GitHub: push, issues, PRs and settings only with approval; a PR description is prepared locally.
+**Open items · separated by responsibility.**
+
+- **I-18:** the grouped solution is implemented and tested locally (`b9c9f7f`, PHP 8.4/8.5/8.6, Chromium/Firefox). The joint demo acceptance of this suggestion behaviour is missing. A word table is an optional later expansion on proven need and is neither an approval question nor a blocker today.
+- **WoltLab:** only the missing live observations of the stopped foreign QA stack `wsc-shr1nkr-qa` wait for your approval to start. Exactly open: media list and filters, tag list and tag editor, user list with account and group rights, settings with field search, categories with moving. Source evidence (WoltLab 6.3 WCF sources) is marked as source evidence, not as a live observation. The CrozzTube live comparison is done and evidenced (`d3cf133`, `SURFACES`, `reference-comparison-2026-12-07.log`); the earlier “login needed” note is historical.
+- **GitHub:** local preparation is allowed and present (`.local/pr-draft-suite.md`); only external publication and changes to the public repository need the agreed approval. The push lock remains.
 
 
-### Reference comparison · ready, blocked · 7 December 2026
+### Reference comparison · state · 7 December 2026
 
-The comparison is prepared but cannot run: CrozzTube is reachable at `https://crozztube.local:8443/admin/content` and shows the **login** (tab open). The WoltLab addresses `shr1nkr-qa.localhost` and `woltlab.localhost` resolve to `::1`, but no service is listening (HTTP/HTTPS 000) and no WoltLab container is running. Both need the owner.
+**CrozzTube is compared live** (signed in): content with filter bar, “More Filters”, reset, bulk actions and empty state; reports with tabs, filters and review queue; website configuration with grouped sections and preview. Evidence: `d3cf133`, `SURFACES`, `.local/evidence/reference-comparison-2026-12-07.log`. The earlier “login needed” note is historical.
 
-Once signed in or reachable, compare and capture screenshot plus note in this order: media list and filters, image editor, tag list and tag editor, user list with account and group rights, settings with field search, categories with moving. Per flow: entry, action, feedback, return, narrow view, keyboard. Results go into the affected function rows (column “compared”) and into `SURFACES`.
+**WoltLab** is checked through sources and documentation (marked as source evidence). Only the live observations of the stopped foreign QA stack `wsc-shr1nkr-qa` are missing: media list/filters, tag list/editor, users/groups, settings with field search, categories with moving. Starting that stack needs your approval; the remaining work continues without it.
 
 ### Scope decision · 7 December 2026
 
