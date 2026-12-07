@@ -42,16 +42,15 @@
 
   {fourcms_home_sections}
 
+  {if fourcms_gallery_home_size_panel}
   <div class="fourcms-gallery-browse-tools flex flex-wrap items-center">
-    {category_dropdown_form}
-    {if fourcms_gallery_home_size_panel}
     <div class="fourcms-home-page-size" id="fourcms-home-page-size" tabindex="-1">
       {if fourcms_gallery_home_size_status}<p class="fourcms-gallery-message" role="status">{fourcms_gallery_home_size_status}</p>{endif fourcms_gallery_home_size_status}
       {if fourcms_gallery_home_size_error}<p class="fourcms-gallery-message" role="alert">{fourcms_gallery_home_size_error}</p>{endif fourcms_gallery_home_size_error}
       {setperpage_dropdown_form}
     </div>
-    {endif fourcms_gallery_home_size_panel}
   </div>
+  {endif fourcms_gallery_home_size_panel}
 
   <div class="fourcms-gallery-home-account">
     <details class="fourcms-gallery-account-disclosure">

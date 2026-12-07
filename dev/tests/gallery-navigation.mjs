@@ -90,7 +90,7 @@ try {
         const originalRows = [...tree.children];
         const bounds = node => node.getBoundingClientRect();
     `);
-    await expect("document.querySelector('form[name=jumpbox] button')?.textContent === 'Öffnen'");
+    await expect("!document.querySelector('form[name=jumpbox]') && document.querySelector('#fourcms-home-page-size button')?.textContent === 'Für Listen übernehmen'");
     await expect("document.querySelector('#fourcms-home-page-size button')?.textContent === 'Für Listen übernehmen'");
     await evaluate(`
         const feature = document.querySelector('.fourcms-feature-stage');
@@ -450,11 +450,10 @@ try {
         }
         await expect("document.documentElement.scrollWidth <= innerWidth");
         await expect(`(() => {
-            const footer = document.querySelector('.fourcms-footer-directory');
-            const roots = originalRows.map(row => row.querySelector('a').href);
-            const links = [...footer.querySelectorAll('a')];
-            return links.length === roots.length && links.every((link, i) =>
-                link.href === roots[i] && bounds(link).height >= 44 && bounds(link).right <= innerWidth);
+            return !document.querySelector('.fourcms-footer-directory')
+                && document.querySelector('.fourcms-footer-credits')
+                && tree.children.length === originalRows.length
+                && [...tree.querySelectorAll('a')].some(a => a.textContent.trim() === 'Stadt und Wege');
         })()`);
         await evaluate("document.querySelector('.fourcms-footer-top').click()");
         await expect("document.activeElement.id === 'fourcms-gallery-start'");
@@ -472,15 +471,47 @@ try {
     assert.ok(album, "Import the expanded local demo before running this test.");
     const leaf = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Touren in Vorbereitung')?.href");
     assert.ok(leaf);
+    const parent = await evaluate("[...tree.querySelectorAll('a')].find(a => a.textContent.trim() === 'Fernwege')?.href");
+    const shortCategory = await evaluate("parentAlbum.href");
+    assert.ok(parent && shortCategory);
     await page("Page.navigate", { url: leaf });
     await expect(`(() => {
-        const group = document.querySelector('.fourcms-footer-albums');
-        return group?.querySelector('h2 a')?.textContent === 'Fernwege'
-            && [...group.querySelectorAll('li a')].some(a => a.textContent === 'Küstenlicht')
-            && !group.textContent.includes('Interne Auswahl');
+        const empty = document.querySelector('.fourcms-category-images .fourcms-gallery-message');
+        return document.querySelector('main h1')?.textContent.trim() === 'Touren in Vorbereitung'
+            && empty?.textContent.trim() === 'In dieser Kategorie sind keine Bilder vorhanden.'
+            && !document.querySelector('.fourcms-category-spotlight')
+            && !document.querySelector('.fourcms-gallery-browse-form')
+            && !document.querySelector('.fourcms-footer-directory')
+            && document.querySelector('.fourcms-footer-credits');
     })()`);
-    await evaluate("[...document.querySelectorAll('.fourcms-footer-albums li a')].find(a => a.textContent === 'Küstenlicht').click()");
+    await page("Page.navigate", { url: parent });
+    await expect(`(() => {
+        const empty = document.querySelector('.fourcms-category-images .fourcms-gallery-message');
+        const children = [...document.querySelectorAll('.fourcms-category-children .fourcms-gallery-category-heading h3 a')];
+        return document.querySelector('main h1')?.textContent.trim() === 'Fernwege'
+            && empty?.textContent.trim() === 'Diesem Album sind keine Bilder direkt zugeordnet.'
+            && children.some(a => a.textContent.trim() === 'Küstenlicht')
+            && !empty.textContent.includes('Öffne eines davon')
+            && !document.querySelector('.fourcms-category-spotlight')
+            && !document.querySelector('.fourcms-gallery-browse-form')
+            && !document.querySelector('.fourcms-footer-directory');
+    })()`);
+    await evaluate("[...document.querySelectorAll('.fourcms-category-children .fourcms-gallery-category-heading h3 a')].find(a => a.textContent.trim() === 'Küstenlicht').click()");
     await expect("document.querySelector('main h1')?.textContent.trim() === 'Küstenlicht'");
+    await page("Page.navigate", { url: shortCategory });
+    await expect(`(() => {
+        const counts = [...document.querySelectorAll('.fourcms-gallery-category-count')];
+        return document.querySelector('main h1')?.textContent.trim() === 'Stadt und Wege'
+            && !document.querySelector('.fourcms-category-sections')
+            && counts.some(node => node.textContent.includes('inkl. Unteralben'))
+            && !document.querySelector('.fourcms-gallery-browse-form')
+            && !document.querySelector('.fourcms-footer-directory');
+    })()`);
+    await page("Page.navigate", { url: album });
+    await expect(`(() => {
+        const links = document.querySelector('.fourcms-category-sections');
+        return links && links.querySelectorAll('a').length === 2;
+    })()`);
     const catalogue = JSON.parse(await readFile(new URL("../demo-gallery/catalog.json", import.meta.url), "utf8"));
     const expected = catalogue.find(item => item.name === "Form und Farbe").images;
     const cards = ".fourcms-category-images .fourcms-gallery-image-frame";

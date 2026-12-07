@@ -284,7 +284,7 @@
     border-block-start: 1px solid var(--gallery-rule);
 }
 
-/* Short albums should give their own artwork priority over the random suggestion. */
+/* Keep short album grids balanced and compact. */
 .fourcms-gallery .fourcms-category-images .fourcms-gallery-grid:where(:not([data-view]), [data-view="grid"]):has(> li:last-child:nth-child(-n+4)) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(9rem, 22vw, 16rem)), 1fr));
 }

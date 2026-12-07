@@ -1,6 +1,6 @@
 {
   "path": "includes/page_header.php",
-  "after": "e3b9caf0b908dcb3feb3fd32da5f60a344cac0c4526bf6c5fc8c94006696b580",
+  "after": "4cb33854b911decb02f45d620075aaf2e6399c4e4baec97c34d0ec56178a755a",
   "inputs": {
     "fa4496eb3dc079b6e0b1cf40145f28a433ab93ce1d118a070a1fd9fce365ba64": [
       {
@@ -1053,6 +1053,21 @@
         "offset": 12069,
         "length": 95,
         "text": "$default_page_size = fourcmsGalleryDefaultPageSize($config);"
+      }
+    ]
+  },
+  "finalStage": {
+    "input": "e3b9caf0b908dcb3feb3fd32da5f60a344cac0c4526bf6c5fc8c94006696b580",
+    "edits": [
+      {
+        "offset": 11659,
+        "length": 99,
+        "text": "$random_image = (($config['template_dir'] === 'default_960px' && defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'categories.php') || (defined(\"SHOW_RANDOM_IMAGE\") && SHOW_RANDOM_IMAGE == 0)) ? \"\" : get_random_image();"
+      },
+      {
+        "offset": 9593,
+        "length": 45,
+        "text": "if ($config['template_dir'] === 'default_960px') {\n    $category_dropdown_selfjump = '';\n} elseif (!$cache_enable || $fourcmsAclLiveLists) {"
       }
     ]
   }

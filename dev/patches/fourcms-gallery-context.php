@@ -634,7 +634,14 @@ $site_template->register_vars(match ($config['language_dir'] ?? '') {
     ],
 });
 
-function fourcmsGalleryCategoryNavigation(array $categories, array $children, int $current, int $selected, callable $categoryUrl, string $openLabel, string $moreLabel): array
+function fourcmsGalleryCategoryNavigation(
+    array $categories,
+    array $children,
+    int $current,
+    int $selected,
+    callable $categoryUrl,
+    string $openLabel
+): array
 {
     $currentTrail = [];
     for ($id = $current; isset($categories[$id]) && !isset($currentTrail[$id]); $id = (int) $categories[$id]['cat_parent_id']) {
@@ -643,14 +650,11 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
 
     $escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
     $openLabel = $escape($openLabel);
-    // Collect only the two nearby levels and roots during the permission-filtered walk.
-    $parentId = (int) ($categories[$current]['cat_parent_id'] ?? 0);
-    $groups = array_fill_keys([0, $current, $parentId], []);
-    $headings = [];
+    // Build the global tree and full-path utility options in one permission-filtered walk.
     $visited = [];
     $options = [];
     $branch = static function (int $parent, string $parentPath) use (
-        &$branch, &$visited, &$groups, &$headings, &$options, $children, $categories,
+        &$branch, &$visited, &$options, $children, $categories,
         $current, $selected, $currentTrail, $categoryUrl, $openLabel, $escape
     ): string {
         $items = '';
@@ -666,12 +670,6 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
             $link = '<a href="' . $href . '"' . $active . '>' . $name . '</a>';
             $path = $parentPath === '' ? $name : $parentPath . ' › ' . $name;
             $options[] = '<option value="' . $id . '"' . ($id === $selected ? ' selected' : '') . '>' . $path . '</option>';
-            if (isset($groups[$parent])) {
-                $groups[$parent][$id] = '<li>' . $link . '</li>';
-            }
-            if (isset($groups[$id])) {
-                $headings[$id] = $id === $current ? $name : $link;
-            }
             $nested = $branch($id, $path);
             if ($nested === '') {
                 $items .= '<li>' . $link . '</li>';
@@ -688,36 +686,9 @@ function fourcmsGalleryCategoryNavigation(array $categories, array $children, in
     };
 
     $items = $branch(0, '');
-    $list = static function (array $links) use ($moreLabel, $escape, $current): string {
-        if (!$links) {
-            return '';
-        }
-        $html = '<ul>' . implode('', array_slice($links, 0, 8)) . '</ul>';
-        $extra = array_slice($links, 8, null, true);
-        if ($extra) {
-            $open = isset($extra[$current]) ? ' open' : '';
-            $html .= '<details' . $open . '><summary>' . $escape($moreLabel) . ' (' . count($extra) . ')</summary><ul>'
-                . implode('', $extra) . '</ul></details>';
-        }
-        return $html;
-    };
-    $nearby = '';
-    if (isset($headings[$current])) {
-        $group = $groups[$current] ? $current : $parentId;
-        if ($group > 0 && isset($headings[$group])) {
-            $links = $groups[$group];
-            unset($links[$current]);
-            if ($links || !isset($groups[0][$group])) {
-                $nearby = '<div class="fourcms-footer-albums"><h2>' . $headings[$group] . '</h2>'
-                    . $list($links) . '</div>';
-            }
-        }
-    }
     return [
         'fourcms_gallery_category_navigation' => $items === '' ? '' : '<ul class="fourcms-gallery-category-tree">' . $items . '</ul>',
         'fourcms_gallery_category_options' => implode('', $options),
-        'fourcms_footer_roots' => $list($groups[0]),
-        'fourcms_footer_nearby' => $nearby,
     ];
 }
 
@@ -727,7 +698,7 @@ $galleryOpenAlbum = match ($config['language_dir'] ?? '') {
     default => 'Open album',
 };
 $galleryCurrentAlbum = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'categories.php' ? (int) ($cat_id ?? 0) : 0;
-$gallerySelectedAlbum = ($main_template ?? '') === 'search' ? ($form_values['category'] ?? 0) : ($cat_id ?? 0);
+$gallerySelectedAlbum = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'search.php' ? ($form_values['category'] ?? 0) : ($cat_id ?? 0);
 $site_template->register_vars(fourcmsGalleryCategoryNavigation(
     $cat_cache ?? [],
     $cat_parent_cache ?? [],
@@ -735,11 +706,6 @@ $site_template->register_vars(fourcmsGalleryCategoryNavigation(
     (int) $gallerySelectedAlbum,
     static fn (int $id): string => $site_sess->url(ROOT_PATH . 'categories.php?' . URL_CAT_ID . '=' . $id),
     $galleryOpenAlbum,
-    match ($config['language_dir'] ?? '') {
-        'deutsch' => 'Weitere Kategorien',
-        'spanish' => 'Más categorías',
-        default => 'More categories',
-    },
 ));
 unset($galleryOpenAlbum, $galleryCurrentAlbum, $gallerySelectedAlbum);
 
@@ -958,11 +924,11 @@ function fourcmsGalleryCategoryLabels(string $language): array
     $keys = ['images', 'upload', 'pages', 'views', 'restricted_message', 'previous', 'next', 'page', 'summary', 'sections', 'empty_parent', 'return_missing', 'child_return_missing'];
     $labels = match ($language) {
         'deutsch' => ['Bilder', 'Bild hochladen', 'Kategorieseiten', 'Aufrufe', 'Du hast keine Berechtigung, Bilder in dieser Kategorie anzusehen.', 'Vorherige Seite', 'Nächste Seite', 'Seite %d', '%d insgesamt · Seite %d von %d · Angezeigt %s',
-            'In diesem Album', 'Dieses Album enthält Unteralben. Öffne eines davon, um seine Inhalte anzusehen.', 'Dieses Bild steht nicht mehr auf dieser Albumseite.', 'Dieses Unteralbum ist hier nicht mehr verfügbar.'],
+            'In diesem Album', 'Diesem Album sind keine Bilder direkt zugeordnet.', 'Dieses Bild steht nicht mehr auf dieser Albumseite.', 'Dieses Unteralbum ist hier nicht mehr verfügbar.'],
         'spanish' => ['Imágenes', 'Subir imagen', 'Páginas de la categoría', 'Visitas', 'No tienes permiso para ver las imágenes de esta categoría.', 'Página anterior', 'Página siguiente', 'Página %d', '%d en total · Página %d de %d · Mostradas %s',
-            'En este álbum', 'Este álbum contiene subálbumes. Abre uno para ver su contenido.', 'Esta imagen ya no está en esta página del álbum.', 'Este subálbum ya no está disponible aquí.'],
+            'En este álbum', 'Este álbum no tiene imágenes asignadas directamente.', 'Esta imagen ya no está en esta página del álbum.', 'Este subálbum ya no está disponible aquí.'],
         default => ['Images', 'Upload an image', 'Category pages', 'Views', 'You do not have permission to view images in this category.', 'Previous page', 'Next page', 'Page %d', '%d total · Page %d of %d · Showing %s',
-            'In this album', 'This album contains subalbums. Open one to browse its contents.', 'This image is no longer on this album page.', 'This subalbum is no longer available here.'],
+            'In this album', 'No images are assigned directly to this album.', 'This image is no longer on this album page.', 'This subalbum is no longer available here.'],
     };
     return array_combine($keys, $labels);
 }
@@ -1190,18 +1156,21 @@ function fourcmsGalleryRegisterFilePreview(?string $extension, int $category, st
     ]);
 }
 
-function fourcmsGalleryAlbumCardLabel(int $count, bool $canViewMedia): string
+function fourcmsGalleryAlbumCardLabel(int $count, bool $canViewMedia, bool $includesSubalbums): string
 {
     global $config;
-    [$restricted, $single, $multiple] = match ($config['language_dir']) {
-        'deutsch' => ['Medien beschränkt', '%d Medium', '%d Medien'],
-        'spanish' => ['Archivos restringidos', '%d archivo', '%d archivos'],
-        default => ['Restricted media', '%d media item', '%d media items'],
+    [$restricted, $single, $multiple, $singleBranch, $multipleBranch] = match ($config['language_dir']) {
+        'deutsch' => ['Medien beschränkt', '%d Medium', '%d Medien', '%d Medium · inkl. Unteralben', '%d Medien · inkl. Unteralben'],
+        'spanish' => ['Archivos restringidos', '%d archivo', '%d archivos', '%d archivo · incl. subálbumes', '%d archivos · incl. subálbumes'],
+        default => ['Restricted media', '%d media item', '%d media items', '%d media item · including subalbums', '%d media items · including subalbums'],
     };
     if (!$canViewMedia && $count === 0) {
         return $restricted;
     }
-    return sprintf($count === 1 ? $single : $multiple, $count);
+    $format = $includesSubalbums
+        ? ($count === 1 ? $singleBranch : $multipleBranch)
+        : ($count === 1 ? $single : $multiple);
+    return sprintf($format, $count);
 }
 
 function fourcmsGalleryAlbumCardChildren(int $parent, array $children, int $limit): string

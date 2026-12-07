@@ -64,7 +64,7 @@ function fourcmsCategoryViewLabels(): array
             'matches' => 'Treffer',
             'no_matches' => 'Keine passende Kategorie gefunden.',
             'empty' => 'Lege eine Kategorie an, um Bilder in der Galerie zu organisieren.',
-            'up' => 'Nach oben', 'down' => 'Nach unten', 'keep' => 'Position beibehalten',
+            'keep' => 'Position beibehalten',
             'open_all' => 'Alle aufklappen', 'close_all' => 'Alle zuklappen',
             'opened_all' => 'Alle Zweige sind aufgeklappt.', 'closed_all' => 'Alle Zweige sind zugeklappt.',
             'position' => 'Wähle für eine genaue Position eine Kategorie unter demselben übergeordneten Eintrag.',
@@ -137,7 +137,7 @@ function fourcmsCategoryViewLabels(): array
             'matches' => 'Coincidencias',
             'no_matches' => 'No se encontraron categorías.',
             'empty' => 'Crea una categoría para organizar las imágenes de la galería.',
-            'up' => 'Subir', 'down' => 'Bajar', 'keep' => 'Conservar la posición',
+            'keep' => 'Conservar la posición',
             'open_all' => 'Expandir todas', 'close_all' => 'Contraer todas',
             'opened_all' => 'Todas las ramas están desplegadas.', 'closed_all' => 'Todas las ramas están contraídas.',
             'position' => 'Para indicar una posición exacta, elige una categoría del mismo nivel bajo la misma categoría superior.',
@@ -210,7 +210,7 @@ function fourcmsCategoryViewLabels(): array
             'matches' => 'Matches',
             'no_matches' => 'No matching categories.',
             'empty' => 'Create a category to organize images in the gallery.',
-            'up' => 'Move up', 'down' => 'Move down', 'keep' => 'Keep position',
+            'keep' => 'Keep position',
             'open_all' => 'Expand all', 'close_all' => 'Collapse all',
             'opened_all' => 'All branches expanded.', 'closed_all' => 'All branches collapsed.',
             'position' => 'For an exact position, choose a category under the same parent.',
@@ -576,9 +576,6 @@ function fourcmsCategoryRenderTree(
         $row = $rows[$id];
         $name = (string) $row['cat_name'];
         $query = '&cat_id=' . $id;
-        $parent = (int) $row['cat_parent_id'];
-        $siblings = $children[$parent] ?? [];
-        $index = array_search($id, $siblings, true);
         $branch = array_values(array_filter($children[$id] ?? [], static fn (int $child): bool => isset($rows[$child]) && !isset($seen[$child])));
         $total = (int) ($row['num_images'] ?? 0);
         $inactive = (int) ($row['inactive_images'] ?? 0);
@@ -643,20 +640,6 @@ function fourcmsCategoryRenderTree(
                             <input class="form-control" type="url" readonly>
                         </label>
                         <button type="button" data-move-category hidden aria-haspopup="dialog"><?= $escape($labels['move_to']) ?></button>
-                        <?php
-                        $disabledMoves = [
-                            'up' => $index === false || $index === 0,
-                            'down' => $index === false || $index === count($siblings) - 1,
-                        ];
-                        foreach ($disabledMoves as $move => $disabled):
-                        ?>
-                            <form method="post" action="<?= fourcmsCategoryHref('categories.php?action=ordercat') ?>">
-                                <?php fourcmsCategoryToken(); ?>
-                                <input type="hidden" name="cat_id" value="<?= $id ?>">
-                                <input type="hidden" name="move" value="<?= $move ?>">
-                                <button type="submit" aria-label="<?= $escape($labels[$move] . ': ' . $name) ?>"<?= $disabled ? ' disabled' : '' ?>><?= $escape($labels[$move]) ?></button>
-                            </form>
-                        <?php endforeach; ?>
                         <a class="fourcms-category-delete-link" href="<?= fourcmsCategoryHref('categories.php?action=removecat' . $query) ?>"><?= $escape($lang['delete']) ?></a>
                     </div>
                 </details>

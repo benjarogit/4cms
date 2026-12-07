@@ -37,6 +37,12 @@ async function check(engine) {
                 const destination = page.locator('li[data-category-id="2"] > .fourcms-category-row');
                 const initial = await categoryOrder(page);
                 assert(initial.length > 0, "The category tree did not render.");
+                assert.equal(await page.locator(".fourcms-category-actions input[name=move]").count(), 0,
+                    "Redundant direct up/down actions remain in the row menu.");
+                assert.equal(await page.locator(".fourcms-category-actions form[action*='ordercat']").count(), 0,
+                    "The row menu still exposes a separate order form.");
+                assert.equal(await row.locator(".fourcms-category-menu [data-move-category]").count(), 1,
+                    "The explicit destination dialog is missing from the row menu.");
                 assert.equal(await row.evaluate(element => element.draggable), false);
                 assert.equal(await handle.evaluate(element => element.draggable), true);
                 assert.equal(await row.evaluate(element => {

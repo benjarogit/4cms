@@ -1,6 +1,6 @@
 {
   "path": "categories.php",
-  "after": "045ce1ac6370e8eed1cec944a4579ae317fa9d72cd615bf598f47d851e5cba09",
+  "after": "66ac3059cb767df6f546523871af4d0698709732d10fec1412850b91d874cb34",
   "inputs": {
     "82b74120e3cc3ac38eb5bc2bcfb001d0fa1b5651492a7f67a9f981d5e0723e54": [
       {
@@ -595,6 +595,31 @@
         "offset": 4162,
         "length": 33,
         "text": "...($fourcms_category ? [3] : [])"
+      }
+    ]
+  },
+  "finalStage": {
+    "input": "045ce1ac6370e8eed1cec944a4579ae317fa9d72cd615bf598f47d851e5cba09",
+    "edits": [
+      {
+        "offset": 6565,
+        "length": 0,
+        "text": "if ($fourcms_category) {\n  $visibleChildren = array_filter(\n    $cat_parent_cache[$cat_id] ?? [],\n    static fn ($child): bool => check_permission('auth_viewcat', (int) $child)\n  );\n  $site_template->register_vars(\n    'fourcms_gallery_category_show_sections',\n    $visibleChildren !== [] && $num_rows_all > 0\n      && (count($visibleChildren) >= 4 || $num_rows_all > max(1, (int) $perpage))\n  );\n}\n"
+      },
+      {
+        "offset": 5293,
+        "length": 110,
+        "text": "$random_cat_image = ($fourcms_category || (defined(\"SHOW_RANDOM_IMAGE\") && SHOW_RANDOM_IMAGE == 0)) ? \"\" : get_random_image($cat_id);"
+      }
+    ]
+  },
+  "postStage": {
+    "input": "193979ff460c85454aacb33fd1e9827d091b1199f7b79e505706ccb080e961cb",
+    "edits": [
+      {
+        "offset": 4162,
+        "length": 33,
+        "text": "...($fourcms_category ? [4] : [])"
       }
     ]
   }

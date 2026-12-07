@@ -1366,7 +1366,11 @@ function get_categories($cat_id = 0, ?int $returnChild = null) {
     if ($fourcmsFlowbiteCategories && function_exists('fourcmsGalleryCovers')) {
       $fourcmsCovers ??= fourcmsGalleryCovers($visible_cat_cache, $cat_parent_cache);
       $site_template->register_vars('fourcms_category_cover', $fourcmsCovers[$category_id] ?? '');
-      $site_template->register_vars('fourcms_category_card_count', fourcmsGalleryAlbumCardLabel((int) $num_images, $canViewMedia));
+      $site_template->register_vars('fourcms_category_card_count', fourcmsGalleryAlbumCardLabel(
+        (int) $num_images,
+        $canViewMedia,
+        !empty($subcat_ids[$category_id])
+      ));
     }
 
     $site_template->register_vars(array(

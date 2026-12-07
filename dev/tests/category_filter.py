@@ -118,7 +118,8 @@ function drag(element, type, clientY = 0) {
         bubbles:true, cancelable:true, dataTransfer:transfer, clientY
     }));
 }
-check(grip.checkVisibility() && input.checkVisibility(), 'Visible tree lacks search or ordering handles');
+check(Boolean(grip && input) && grip.checkVisibility() && input.checkVisibility(),
+      `Visible tree lacks search or ordering handles (search=${Boolean(input)}, grip=${Boolean(grip)})`);
 const gripRow = grip.closest('.fourcms-category-row');
 check(!gripRow.draggable && grip.draggable
     && grip.getAttribute('aria-label').startsWith('Ziehen oder Ziel wählen'),
@@ -253,7 +254,8 @@ check(document.querySelector('#category-path-hint').hidden, 'Example competes wi
 check(document.querySelectorAll('.fourcms-category-match').length === 1, 'Ancestor counted as match');
 const menu = document.querySelector('.fourcms-category-match details');
 menu.open = true;
-check(!menu.querySelector('form').checkVisibility(), 'Move shown without siblings');
+check(menu.querySelector('[data-move-category]').checkVisibility()
+    && !menu.querySelector('input[name="move"]'), 'Move dialog missing or direct order action remains');
 check(!menu.querySelector('.fourcms-category-delete-link').checkVisibility(), 'Delete shown on filtered tree');
 search('#1', 'Stadt');
 search('#Sommer', 'Stadt|#Sommer');
@@ -292,8 +294,10 @@ search('#2', 'Stadt|Wege');
 document.querySelector('.fourcms-category-match .fourcms-category-locate').click();
 check(branches[1].open && document.activeElement.textContent === 'Wege', 'Selected branch did not expose children');
 menu.open = true;
-check(menu.querySelector('form').checkVisibility() && menu.querySelector('.fourcms-category-delete-link').checkVisibility(),
-      'Full actions did not return after clearing');
+check(menu.querySelector('[data-move-category]').checkVisibility()
+    && !menu.querySelector('input[name="move"]')
+    && menu.querySelector('.fourcms-category-delete-link').checkVisibility(),
+    'Move dialog or other row actions did not return after clearing');
 check(innerWidth === Number(frameElement.width), 'Unexpected test viewport');
 parent.document.body.dataset.result = 'passed';
 """
@@ -429,6 +433,7 @@ def exercise(name, source, checks, enhance=True):
         for width, theme in ((320, "light"), (1100, "dark")):
             document = (f'<!doctype html><html data-bs-theme="{theme}"><meta charset="utf-8"><style>{css}</style>'
                         f'<body class="fourcms-acp"><main class="fourcms-acp-main">{view}</main>'
+                        '<script>addEventListener("error",e=>parent.document.body.dataset.error=e.error?.stack||e.message)</script>'
                         f'<script>{script}</script><script>{checks}</script></body></html>')
             page.write_text(f'<!doctype html><meta charset="utf-8"><body><iframe width="{width}" height="840" '
                             f'srcdoc="{escape(document)}"></iframe></body>')
@@ -437,7 +442,7 @@ def exercise(name, source, checks, enhance=True):
                 "--user-data-dir=" + folder + "/profile", "--virtual-time-budget=500", "--dump-dom", page.as_uri(),
             ], capture_output=True, text=True, timeout=30, check=True)
             if '<body data-result="passed">' not in result.stdout:
-                raise RuntimeError(result.stderr)
+                raise RuntimeError(result.stderr + "\n" + result.stdout[-3000:])
             print(f"ACP category {name} passed at {width}px in {theme} mode.")
 
 

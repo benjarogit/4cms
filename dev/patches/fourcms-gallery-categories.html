@@ -10,6 +10,7 @@
     <div class="fourcms-category-meta">
       {if categories}
       {if thumbnails}
+      {if fourcms_gallery_category_show_sections}
       <nav class="fourcms-category-sections" aria-label="{fourcms_gallery_category_sections}">
         <a href="#fourcms-category-children">{lang_sub_categories}
           <span class="fourcms-category-section-count">{fourcms_gallery_category_children_total}</span>
@@ -18,6 +19,7 @@
           <span class="fourcms-category-section-count">{fourcms_gallery_category_media_total}</span>
         </a>
       </nav>
+      {endif fourcms_gallery_category_show_sections}
       {endif thumbnails}
       {endif categories}
       <dl class="fourcms-category-views">
@@ -79,17 +81,7 @@
     {endifnot fourcms_gallery_category_restricted}
   </section>
 
-  {ifnot fourcms_gallery_category_restricted}
-  {if random_cat_image}
-  <section class="fourcms-gallery-random fourcms-category-spotlight" aria-labelledby="fourcms-category-random">
-    <h2 id="fourcms-category-random">{lang_random_image}</h2>
-    <div class="fourcms-gallery-random-content">{random_cat_image}</div>
-  </section>
-  {endif random_cat_image}
-  {endifnot fourcms_gallery_category_restricted}
-
   <div class="fourcms-category-tools">
-    {category_dropdown_form}
     <details class="fourcms-category-account">
       <summary>{lang_registered_user}</summary>
       {user_box}

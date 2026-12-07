@@ -1,6 +1,6 @@
 {
   "path": "index.php",
-  "after": "3ea16c0b2ad91124224313f0ec94f074ec0da9d30e85a2c5c46f957323a382ec",
+  "after": "bd926176dbd7ce0ebb5f93464b18882df4a5a44c676d9c485e585c1d2142dea9",
   "inputs": {
     "2951048f32312499e1d965a576495d7c269875362c2a9519f47eb8c5691863f6": [
       {
@@ -437,13 +437,23 @@
       }
     ]
   },
-  "postStage": {
+  "finalStage": {
     "input": "64f967b8f9e63544621737663b326281a869e55010d0d0fa0fcdac32a6b16e63",
     "edits": [
       {
         "offset": 8450,
         "length": 0,
         "text": "  fourcmsGalleryHomeSections($site_template, $config, $lang, (string) $new_images, $labels, $site_sess);\n"
+      }
+    ]
+  },
+  "postStage": {
+    "input": "3ea16c0b2ad91124224313f0ec94f074ec0da9d30e85a2c5c46f957323a382ec",
+    "edits": [
+      {
+        "offset": 2978,
+        "length": 0,
+        "text": ",\n    ...($config['template_dir'] === 'default_960px' ? [2] : [])"
       }
     ]
   }

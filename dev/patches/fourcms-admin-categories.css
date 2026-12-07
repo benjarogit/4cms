@@ -364,10 +364,6 @@
     box-shadow: var(--tblr-box-shadow);
 }
 
-.fourcms-categories .fourcms-category-actions form {
-    margin: 0;
-}
-
 .fourcms-categories .fourcms-category-copy-fallback {
     padding: .375rem .625rem;
     font-size: .875rem;
