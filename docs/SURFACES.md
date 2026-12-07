@@ -760,7 +760,22 @@ Missing equivalents: no direct comparison with the backup views in the CrozzTube
 
 Missing equivalents: comparable focus changes and hidden states in the references remain unverified; the references show public views without signing in.
 
-Next function row: **gallery home and catalogue** (spotlight, new/top images, categories, search entry) as its own package.
+### Gallery home and catalogue · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spotlight and return | yes | AnkerGames home | switching, return focus, notice kept | yes | PHP 8.4/8.5/8.6, Chromium 1280, Firefox 360 without scripts | no | `.local/evidence/spotlight-return-*` | acceptance, slider configuration (I-32/I-59) |
+| New images | yes | AnkerGames “New” | preview and full list, visibility | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/home-recency-*` | acceptance |
+| Top images and rankings | yes | PortWatch list | order, per-section links | yes | 3 runtimes, both browsers | no | `.local/evidence/rankings-*` | acceptance |
+| Sections and categories | yes | AnkerGames catalogue, WoltLab Plugin Store | cards and anchors, focus on the target | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/home-card-origin-*`, `tiles-*` | acceptance |
+| Card actions | yes | AnkerGames favourite | lightbox per card, feedback at the section | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/home-card-lightbox-*` | acceptance |
+| Header search entry | yes | AnkerGames search, PortWatch sorting | field with local preview and native search | yes | 3 runtimes, both browsers, 320 without scripts | no | `.local/evidence/header-image-search-*` | acceptance |
+| Page size and feedback | yes | – | notice at the returned section | yes | 3 runtimes, both browsers, 320 without scripts | no | `.local/evidence/home-size-feedback-*` | acceptance |
+| Section order | yes | AnkerGames structure | spotlight, new, top, categories | yes | 3 runtimes, both browsers | no | `.local/evidence/home-order-*` | ACP configuration (I-59) |
+
+Missing equivalents: a flexible slider/box configuration is not implemented; the references show public home pages. A live comparison of catalogue views with the WoltLab Plugin Store remains open.
+
+Next function row: **lightbox** (collection, selection, ZIP, return paths) as its own package.
 
 ### Public gallery
 

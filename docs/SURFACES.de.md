@@ -761,7 +761,22 @@ Fehlende Entsprechungen: Ein direkter Vergleich mit den Sicherungsansichten im C
 
 Fehlende Entsprechungen: Vergleichbare Fokuswechsel und ausgeblendete Zustände in den Referenzen bleiben ungeprüft; die Referenzen zeigen öffentliche Ansichten ohne Anmeldung.
 
-Nächste Funktionszeile: **Galerie-Startseite und Katalog** (Spotlight, neue/top Bilder, Kategorien, Sucheinstieg) als eigenes Paket.
+### Galerie-Startseite und Katalog · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spotlight und Rückweg | ja | AnkerGames-Startseite | Wechsel, Rücksprungfokus, Hinweis erhalten | ja | PHP 8.4/8.5/8.6, Chromium 1280, Firefox 360 ohne Skripte | nein | `.local/evidence/spotlight-return-*` | Abnahme, Slider-Konfiguration (I-32/I-59) |
+| Neue Bilder | ja | AnkerGames „New" | Vorschau und vollständige Liste, Sichtbarkeit | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/home-recency-*` | Abnahme |
+| Top-Bilder und Ranglisten | ja | PortWatch-Liste | Rangfolge, Links je Rubrik | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/rankings-*` | Abnahme |
+| Rubriken und Kategorien | ja | AnkerGames-Katalog, WoltLab Plugin Store | Karten und Sprunganker, Fokus am Ziel | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/home-card-origin-*`, `tiles-*` | Abnahme |
+| Aktionen auf Karten | ja | AnkerGames-Favorit | Leuchtkasten je Karte, Rückmeldung an der Rubrik | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/home-card-lightbox-*` | Abnahme |
+| Sucheinstieg in der Kopfzeile | ja | AnkerGames-Suche, PortWatch-Sortierung | Suchfeld mit lokaler Vorschau und native Suche | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `.local/evidence/header-image-search-*` | Abnahme |
+| Seitengröße und Rückmeldung | ja | – | Hinweis am zurückgegebenen Bereich | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `.local/evidence/home-size-feedback-*` | Abnahme |
+| Reihenfolge der Abschnitte | ja | AnkerGames-Aufbau | Spotlight, Neu, Top, Kategorien | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/home-order-*` | Konfiguration im ACP (I-59) |
+
+Fehlende Entsprechungen: Eine flexible Slider-/Boxenkonfiguration ist nicht umgesetzt; die Referenzen zeigen öffentliche Startseiten. Live-Vergleich der Katalogansichten mit dem WoltLab Plugin Store bleibt offen.
+
+Nächste Funktionszeile: **Leuchtkasten** (Sammlung, Auswahl, ZIP, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 
