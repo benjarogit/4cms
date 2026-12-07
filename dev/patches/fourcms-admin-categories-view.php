@@ -40,6 +40,8 @@ function fourcmsCategoryViewLabels(): array
             'move_filtered_hint' => 'Wähle im Menü Aktionen der Kategorie den Eintrag Kategorie verschieben.',
             'move_filtered_scope' => 'Die Position wird unter allen Kategorien dieser Zielebene berechnet.',
             'move_hint' => 'An den Rand einer Zeile ziehen, um zu sortieren. Auf die Mitte ziehen, um die Kategorie darunter einzuordnen. Über den Griff kannst du das Ziel auch auswählen.',
+            'move_note' => 'Ziehen am Griff sortiert oder ordnet unter; das Zeilenmenü bietet „Kategorie verschieben“.',
+            'move_branch_count' => 'Unterkategorien im Zweig: %d',
             'move_parent' => 'Oberkategorie am Ziel', 'move_root' => 'Hauptebene',
             'move_path' => 'Neuer Pfad und Position',
             'move_current' => 'Aktuelle Oberkategorie', 'move_branch' => 'Vorhandene Unterkategorien ziehen mit.',
@@ -110,6 +112,8 @@ function fourcmsCategoryViewLabels(): array
             'move_filtered_hint' => 'Elige Mover categoría en el menú de acciones de la categoría.',
             'move_filtered_scope' => 'La posición se calcula entre todas las categorías del nivel de destino.',
             'move_hint' => 'Arrastra hacia el borde de una fila para ordenar o hacia el centro para anidar. También puedes pulsar el control para elegir el destino.',
+            'move_note' => 'Arrastra el tirador para ordenar o anidar; el menú de la fila ofrece «Mover categoría».',
+            'move_branch_count' => 'Subcategorías en la rama: %d',
             'move_parent' => 'Categoría superior de destino', 'move_root' => 'Nivel principal',
             'move_path' => 'Ruta y posición nuevas',
             'move_current' => 'Categoría superior actual', 'move_branch' => 'Las subcategorías se moverán con la categoría.',
@@ -180,6 +184,8 @@ function fourcmsCategoryViewLabels(): array
             'move_filtered_hint' => 'Choose Move category from the category’s Actions menu.',
             'move_filtered_scope' => 'The position includes all categories at the destination level.',
             'move_hint' => 'Drag to the edge of a row to reorder or to its center to nest. You can also activate the handle to choose a destination.',
+            'move_note' => 'Drag the handle to reorder or nest; the row menu also offers “Move category”.',
+            'move_branch_count' => 'Subcategories in this branch: %d',
             'move_parent' => 'Destination parent', 'move_root' => 'Top level',
             'move_path' => 'New path and position',
             'move_current' => 'Current parent', 'move_branch' => 'Existing subcategories will move with this category.',
@@ -394,6 +400,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                 data-public-view-level="<?= AUTH_ALL ?>"
                 data-view-levels="<?= $escape(json_encode(array_combine([AUTH_ALL, AUTH_USER, AUTH_ACL, AUTH_ADMIN], $labels['view_levels']), JSON_THROW_ON_ERROR)) ?>"
                 data-unknown-view-level="<?= $escape($labels['view_unknown']) ?>"
+                data-branch-count="<?= $escape($labels['move_branch_count']) ?>"
                 data-root-revision="<?= fourcmsCategoryTargetRevision($rows, $children, 0) ?>">
                 <form method="post" action="<?= fourcmsCategoryHref('categories.php?action=ordercat') ?>">
                     <?php fourcmsCategoryToken(); ?>
@@ -459,6 +466,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
             <p id="category-path-hint" class="fourcms-category-path-hint text-secondary mb-0" hidden><?= $escape($labels['path_hint']) ?></p>
             <p class="fourcms-category-results mb-0" role="status" aria-atomic="true"
                 data-matches="<?= $escape($labels['matches']) ?>" data-empty="<?= $escape($labels['no_matches']) ?>"></p>
+            <p class="fourcms-sort-note" id="fourcms-sort-note" hidden><?= $escape($labels['move_note']) ?></p>
             <?php fourcmsCategoryRenderTree($children[0] ?? [], $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, inlineReceipt: $inlineReceipt); ?>
             <?php if (count($seen) < count($rows)): ?>
                 <h2 class="fourcms-category-unlinked h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>

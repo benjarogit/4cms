@@ -14,6 +14,12 @@ Daraus ergeben sich die Abgrenzungen für 4cms: Die Konfiguration hat dort keine
 
 Keine Entsprechung in dieser QA-Instanz: Kommentarmoderation (nur Hinweise und fehlgeschlagene Anmeldungen), Sicherungsansicht und Galerie-Modul. Die Systemüberprüfung prüft Umgebung und Dateisystemzugriff, nicht die Vollständigkeit der Mediendateien. Der WoltLab-Installer liegt als Quellbeleg vor (Sprache, Lizenz, Systemanforderungen, Datenbank, Konto, Paketinstallation); eine Live-Installation würde eine separate Instanz erfordern und bleibt als offene Referenzprüfung notiert, die QA-Instanz bleibt unangetastet. Die eigene Einrichtung ist lokal auf drei Laufzeiten geprüft. Belege: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Offen bleibt die gemeinsame Abnahme.
 
+### Kategorie-Ziehen eindeutig gemacht
+
+Beim Ziehen einer Kategorie war nicht zuverlässig erkennbar, welche Zeile bewegt wird; eine Textauswahl oder ein Link konnte einen eigenen Ziehvorgang starten. Jetzt ist die Zeile die einzige Ziehquelle, Links sind nicht mehr ziehbar, die Textauswahl im Baum ist beim Sortieren ausgeschaltet, und ein sichtbarer Hinweis nennt Griff und Zeilenmenü. Der Verschiebedialog nennt die Zahl der Unterkategorien im Zweig.
+
+Die isolierte Ansichtsprüfung bestand bei 320 und 1100 Pixeln in Hell und Dunkel. Synthetische Züge aus einer Zeile heraus öffneten den Dialog mit genau dieser Kategorie; keine andere Zeile wurde markiert. Eine echte Mausauswahl über zwei Zeilen blieb in Chromium und Firefox leer. Mit temporären Kategorien bewegte der Server nur die gewählte Kategorie samt Zweig; die übrigen Hauptkategorien behielten Oberkategorie und Reihenfolge. [Nachweise](../.local/evidence/category-drag-hardening.log)
+
 ### Startseiten-Box aus ausgewählten Kategorien (I-33)
 
 Unter Einstellungen → Optik ergänzt eine vorkonfigurierte Box die Startseite: Titel (optional), Kategorien als Mehrfachauswahl und Position 0–5. 0 blendet die Box aus, 1–5 sortiert sie zwischen Slider, Top-Bildern, neuen Bildern und Kategorien. Die Abfrage liefert nur aktive Bilder und beachtet die Kategorie- und Bildrechte der Besucher; Fremdbilder erscheinen nicht. Ohne passende Bilder entfallen Abschnitt, Trenner und Sprungziel.

@@ -14,6 +14,12 @@ This sets the boundaries for 4cms: the WoltLab configuration has no field search
 
 No equivalent in this QA instance: comment moderation (only notices and failed logins), backup view and gallery module. The system check tests the environment and filesystem access, not media file completeness. The WoltLab installer is available as source evidence (language, license, system requirements, database, account, package installation); a live install would need a separate instance and stays noted as an open reference check, with the QA instance untouched. The own setup is verified locally on three runtimes. Evidence: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Joint acceptance remains open.
 
+### Made category dragging unambiguous
+
+When dragging a category it was not reliably clear which row would move; a text selection or a link could start its own drag. Now the row is the only drag source, links are no longer draggable, text selection in the tree is disabled while ordering, and a visible note names the handle and the row menu. The move dialog states how many subcategories the branch contains.
+
+The isolated view test passed at 320 and 1100 pixels in light and dark. Synthetic drags from one row opened the dialog with exactly that category; no other row was marked. A real mouse selection across two rows stayed empty in Chromium and Firefox. With temporary categories the server moved only the chosen category and its branch; the other top-level categories kept their parent and order. [Evidence](../.local/evidence/category-drag-hardening.log)
+
 ### Home page box from selected categories (I-33)
 
 Settings → Appearance adds a predefined box to the home page: optional title, categories as a multiple selection and position 0–5. 0 hides the box, 1–5 places it among the slider, top images, new images and categories. The query returns only active images and respects the visitor's category and image rights; foreign images do not appear. Without matching images the section, separator and jump target disappear.

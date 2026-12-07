@@ -519,6 +519,7 @@ function enableCategoryOrdering(container) {
     const childrenOf = item => item
         ? Array.from(item.querySelector(":scope > details.fourcms-category-branch > ul")?.children ?? [])
         : [...root.children];
+    const branchSize = item => childrenOf(item).reduce((total, child) => total + 1 + branchSize(child), 0);
     let dragged = null;
     let marker = null;
     let active = null;
@@ -581,7 +582,12 @@ function enableCategoryOrdering(container) {
         original = [...list.children].indexOf(item) + 1;
         dialog.querySelector("h2").textContent = dialog.dataset.move + " · " + identity(item);
         dialog.querySelector("[data-current-parent]").textContent = path(current);
-        dialog.querySelector("[data-move-branch]").hidden = !childrenOf(item).length;
+        const branch = dialog.querySelector("[data-move-branch]");
+        const branchCount = branchSize(item);
+        branch.hidden = branchCount === 0;
+        if (branchCount) {
+            branch.textContent = (dialog.dataset.branchCount || "%d").replace("%d", String(branchCount));
+        }
         const filtered = container.classList.contains("fourcms-category-filtering");
         filteredScope.hidden = !filtered;
         if (filtered) {
@@ -629,11 +635,19 @@ function enableCategoryOrdering(container) {
             grip.title = dialog.dataset.move + " · " + identity(item);
             grip.setAttribute("aria-label", grip.title);
             grip.setAttribute("aria-haspopup", "dialog");
+            grip.setAttribute("aria-describedby", "fourcms-sort-note");
             grip.innerHTML = '<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 6h0m6 0h0M7 12h0m6 0h0M7 18h0m6 0h0"/></svg>';
             grip.addEventListener("click", () => choose(item));
             row.draggable = true;
+            // Links stay clickable but must not start their own drag image; the
+            // whole row is the single drag source so a move always names one item.
+            for (const link of row.querySelectorAll("a")) link.draggable = false;
             row.addEventListener("dragstart", event => {
-                if (event.target !== row && event.target !== grip) return;
+                if (event.target.closest("button:not(.fourcms-sort-handle), summary, input, select, textarea")) {
+                    event.preventDefault();
+                    return;
+                }
+                if (dragged) finishDrag();
                 if (container.classList.contains("fourcms-category-filtering")) {
                     event.preventDefault();
                     return;
@@ -691,6 +705,8 @@ function enableCategoryOrdering(container) {
     });
     form.querySelector("[data-cancel-move]").addEventListener("click", () => dialog.close());
     hint.hidden = false;
+    const note = container.querySelector(".fourcms-sort-note");
+    if (note) note.hidden = false;
     const retryItem = parents.get(dialog.dataset.moveRetry);
     if (retryItem) {
         const target = dialog.dataset.moveRetryParent === "0" ? null : parents.get(dialog.dataset.moveRetryParent);

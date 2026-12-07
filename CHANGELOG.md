@@ -38,6 +38,10 @@ Each keyword chip now carries a visible × with an accessible name, next to the 
 
 Single-word suggestions now run as two independent groups: tag names starting with the input and matches inside a name. Visibility, exclusions and the deterministic order apply before each group limit, so hidden or poorly ranked candidates cannot displace visible ones, and aliases count once through their main tag. Three prefix and two inner matches fill the visible five; the word table remains a draft and is not used. [Verification](docs/PROJECT-STATUS.md#tag-suggestion-crowding)
 
+### Make category dragging unambiguous
+
+The category row is now the only drag source, links no longer start their own drag, and text selection in the tree is disabled while ordering. A visible note names the handle and the row menu; the dialog shows how many subcategories move along. The server check moved only the chosen category and its branch; Chromium and Firefox confirmed the selection and the empty text selection. [Verification](docs/SURFACES.md#acp-categories-with-detail-editor--complete-function-row)
+
 ### Home page box from selected categories
 
 Settings → Appearance offers a predefined box with optional title, category multi-select and position 0–5. 0 hides it, 1–5 places it among the existing home page sections. Only active images within the visitor's rights are shown; without images the section, separator and jump target disappear. No migration is needed and missing values use defaults. Checked on the PHP 8.5.13 demo, in Chromium and Firefox at 320/1440 pixels, with an ordering test and the `--box-only` harness fixture on PHP 8.4.28, 8.5.13 and 8.6.0. Tile action areas now sit at the card bottom so heights match per row. The box names the author, uses WebP cards and the “Back to selected categories” return; when hidden it runs no query, and the first save uses visible defaults. [Verification](docs/SURFACES.md#home-page-box-from-selected-categories--i-33-stage-1)

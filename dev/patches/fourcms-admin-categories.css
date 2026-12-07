@@ -964,6 +964,16 @@
     cursor: grab;
 }
 
+.fourcms-categories :is(.fourcms-category-tree, .fourcms-category-row) {
+    user-select: none;
+}
+
+.fourcms-sort-note {
+    margin: 0 0 .5rem;
+    color: var(--tblr-secondary);
+    font-size: .8125rem;
+}
+
 .fourcms-sort-handle svg {
     pointer-events: none;
 }

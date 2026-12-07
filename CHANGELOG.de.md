@@ -38,6 +38,10 @@ Jeder Stichwort-Chip trägt jetzt ein sichtbares × mit zugänglichem Namen nebe
 
 Vorschläge für ein Wort laufen jetzt in zwei unabhängigen Gruppen: Namen, die mit der Eingabe beginnen, und Treffer innerhalb eines Namens. Sichtbarkeit, Ausschlüsse und die feste Sortierung greifen vor dem Limit jeder Gruppe, damit verborgene oder schlechter gereihte Kandidaten sichtbare nicht verdrängen; Synonyme zählen über ihren Haupttag nur einmal. Drei Präfix- und zwei Innentreffer füllen die sichtbaren fünf; die Worttabelle bleibt Entwurf und wird nicht verwendet. [Prüfung](docs/PROJECT-STATUS.de.md#tag-vorschläge-bei-gedränge)
 
+### Kategorie-Ziehen eindeutig machen
+
+Die Kategoriezeile ist jetzt die einzige Ziehquelle, Links starten keinen eigenen Ziehvorgang, und die Textauswahl im Baum ist beim Sortieren ausgeschaltet. Ein sichtbarer Hinweis nennt Griff und Zeilenmenü; der Dialog zeigt die Zahl der mitziehenden Unterkategorien. Die Serverprüfung bewegte nur die gewählte Kategorie samt Zweig; Chromium und Firefox bestätigten die Auswahl und die leere Textauswahl. [Prüfung](docs/SURFACES.de.md#acp-kategorien-mit-detail-editor--vollständige-funktionszeile)
+
 ### Startseiten-Box aus ausgewählten Kategorien
 
 Einstellungen → Optik bietet eine vorkonfigurierte Box mit optionalem Titel, Kategorien-Mehrfachauswahl und Position 0–5. 0 blendet sie aus, 1–5 sortiert sie zwischen den vorhandenen Startseitenabschnitten. Angezeigt werden nur aktive Bilder innerhalb der Rechte des Besuchers; ohne Bilder entfallen Abschnitt, Trenner und Sprungziel. Eine Migration ist nicht nötig, fehlende Werte nutzen Standards. Geprüft in der Demo unter PHP 8.5.13, in Chromium und Firefox bei 320/1440 Pixeln, mit einem Ordnungstest und der Harness-Fixture `--box-only` auf PHP 8.4.28, 8.5.13 und 8.6.0. Die Aktionsflächen der Kacheln sitzen jetzt am Kartenende, damit die Höhen je Zeile übereinstimmen. Die Box nennt den Autor, nutzt WebP-Karten und den Rückweg „Zurück zur ausgewählten Box“; ausgeblendet löst sie keine Abfrage aus, und der erste Speichervorgang nutzt sichtbare Standardwerte. [Prüfung](docs/SURFACES.de.md#startseiten-box-aus-ausgewählten-kategorien--i-33-stufe-1)
