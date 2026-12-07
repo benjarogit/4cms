@@ -192,7 +192,9 @@ PortWatch announced its news feed through automatic discovery under `/#watchlist
 
 Revision `6311ffb` labels each scope and adds copying beside the link. The user-facing action copied the existing address by keyboard on all three pages and showed a short confirmation. The native anchor and discovery address still matched. [Verification](PROJECT-STATUS.md#rss-subscription-links)
 
-On 7 December 2026 the gallery, album 16 and the comment feed of image 26 were requested twice for reading. All three answered HTTP 200 with `private, no-store` and kept their item counts (10, 2 and 0). The channel `pubDate` changed on every request, including the empty comment feed. None of the feeds supplied `channel/language` or an `atom:link` with `rel="self"`. The observation is the starting test for the planned refactoring under I-16; nothing was changed.
+On 7 December 2026 the gallery, album 16 and the comment feed of image 26 were requested twice for reading. All three answered HTTP 200 with `private, no-store` and kept their item counts (10, 2 and 0). The channel `pubDate` changed on every request, including the empty comment feed. None of the feeds supplied `channel/language` or an `atom:link` with `rel="self"`. The observation was the starting point for I-16.
+
+The channel date is now the newest entry's date and is omitted for an empty scope, alongside `language` and `atom:link rel="self"`. Two requests per scope are byte-identical in the demo, and the item counts and permission filters stayed unchanged. [Verification](PROJECT-STATUS.md#stable-rss-channel-data)
 
 ### Image approval after user uploads
 

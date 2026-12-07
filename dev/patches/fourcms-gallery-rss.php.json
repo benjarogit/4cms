@@ -1,6 +1,12 @@
 {
   "path": "includes/fourcms-gallery-rss.php",
-  "after": "1f39f5bb99a721f971621716288a81d4fe9c98f83fef864402caed4fe8faa695",
+  "after": "dad60305c9451b8ef11816164062b1eece8e3d700c96a3f63ee7ff639a3ed027",
   "source": "fourcms-gallery-rss.php",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "1f39f5bb99a721f971621716288a81d4fe9c98f83fef864402caed4fe8faa695",
+    "b90b67386ee0860df0bde76e483ac8a85aee982c0b18751bc8fd40bfd7d7a0b5",
+    "7591a53b5ef7ba312e2d1c7a616fd80a4bb791a87e03877ed74c9a28b2d9af82",
+    "2702334d92c12cc4837789de780ddf4cbb19700113212871ca8d44f6dcba14c6"
+  ]
 }

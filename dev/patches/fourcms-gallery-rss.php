@@ -48,16 +48,58 @@ function fourcmsRssPreview(string $filename, int $category, string $site): array
         'length' => $bytes, 'type' => $type];
 }
 
+function fourcmsRssLanguage(): string
+{
+    $directory = strtolower((string) ($GLOBALS['config']['language_dir'] ?? ''));
+    return match ($directory) {
+        'deutsch' => 'de',
+        'english' => 'en',
+        'spanish' => 'es',
+        default => preg_match('/\A[a-z]{2}/', $directory, $match) === 1 ? $match[0] : 'en',
+    };
+}
+
+function fourcmsRssSelfUrl(string $fallback): string
+{
+    $input = (array) ($GLOBALS['fourcms_rss_input'] ?? []);
+    $text = static fn (mixed $value): ?string => is_string($value) && $value !== '' ? $value : null;
+    $number = static fn (mixed $value): ?string => is_scalar($value) && preg_match('/\A[0-9]{1,9}\z/', (string) $value) === 1
+        ? (string) $value : null;
+    $query = array_filter([
+        'action' => in_array($text($input['action'] ?? null), ['images', 'comments'], true) ? $text($input['action']) : null,
+        'cat_id' => $number($input['cat_id'] ?? null),
+        'image_id' => $number($input['image_id'] ?? null),
+        'items' => $number($input['items'] ?? null),
+        'l' => preg_match('/\A[a-z]{2,16}\z/', (string) ($input['l'] ?? '')) === 1 ? (string) $input['l'] : null,
+    ], static fn (?string $value): bool => $value !== null);
+    $site = rtrim((string) ($GLOBALS['script_url'] ?? ''), '/');
+    if ($query === [] || $site === '') {
+        return $site === '' ? $fallback : $site . '/rss.php';
+    }
+    return $site . '/rss.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+}
+
 function fourcmsRssRender(string $title, string $link, string $description, array $image, array $items): string
 {
     $xml = 'fourcmsRssXml';
     $element = static fn (string $tag, string $value): string => "<$tag>" . fourcmsRssXml($value) . "</$tag>\n";
     // RSS readers can treat description text as HTML. Escape both representations.
     $summary = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    // A moving channel date makes every poll look like new content. Use the newest
+    // entry and leave the element out when the scope has no entries yet.
+    $updated = null;
+    foreach ($items as $item) {
+        $updated = max($updated ?? 0, (int) $item['pubDate']);
+    }
     $output = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        . "<rss version=\"2.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\n<channel>\n"
+        . "<rss version=\"2.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\""
+        . " xmlns:atom=\"http://www.w3.org/2005/Atom\">\n<channel>\n"
         . $element('title', $title) . $element('link', $link) . $element('description', $summary($description))
-        . $element('pubDate', gmdate(DATE_RSS));
+        . $element('language', fourcmsRssLanguage());
+    if ($updated !== null) {
+        $output .= $element('pubDate', gmdate(DATE_RSS, $updated));
+    }
+    $output .= '<atom:link href="' . $xml(fourcmsRssSelfUrl($link)) . '" rel="self" type="application/rss+xml" />' . "\n";
     if ($image !== []) {
         $output .= "<image>\n" . $element('url', $image['url']) . $element('title', $image['title'])
             . $element('link', $image['link']) . "</image>\n";

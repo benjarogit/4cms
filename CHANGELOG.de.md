@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Galerie-Feeds mit stabiler Kanalidentität
+
+Galerie-, Album- und Kommentarfeed leiten das Kanaldatum jetzt vom neuesten Eintrag ab statt von der Anfragezeit. Wiederholtes Abrufen sieht damit nicht mehr wie neuer Inhalt aus. Ein leerer Feed lässt das Datum weg. Jeder Kanal nennt seine Sprache und einen `atom:link` mit `rel="self"`, sodass Lesegeräte Feed und Adresse einordnen können. Bestehende Feed-Adressen, Eintragszahlen, Rechtefilter, Vorschauen und `private, no-store` bleiben unverändert. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#stabile-rss-kanaldaten)
+
 ### Zusammengeführte Stichwörter ohne leere Einträge speichern
 
 Beim Bestätigen eines Tag-Synonyms wird das Stichwortfeld jetzt aus den behaltenen Einträgen und ihren Trennzeichen neu aufgebaut. Bisher blieb nach dem Entfernen des Duplikats sein Trennzeichen stehen, sodass eine Zusammenführung `Haupttag,` oder `Haupttag,,Weiterer` speichern konnte. Die übrigen Stichwörter behalten ihre Reihenfolge, Doppelzuordnungen bleiben zusammengeführt und der Stichwort-Suchindex wird neu aufgebaut. Eine Migration ist nicht nötig; vorhandene Einträge bleiben bis zur nächsten Bearbeitung unverändert. Die Tag-Prüfung deckt ein veröffentlichtes Bild mit dem Synonym hinter einem weiteren Tag, das ausstehende Bild, die Reihenfolge und den Index ab und bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. Die bestehende Demo bestätigte das gespeicherte Ergebnis. [Prüfung](docs/PROJECT-STATUS.de.md#tag-synonyme-und-zusammenführung)

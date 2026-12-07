@@ -6118,6 +6118,42 @@ def check_rss_subscription(request, query):
     status, page, _ = request("/search.php?l=english", jar="/tmp/rss-subscription-guest.cookies")
     require(status == 200 and "data-gallery-feed-copy" not in page,
             "The footer offered to copy a feed on a page without RSS.")
+    # Polling must not look like new content, and readers need the channel identity.
+    query("INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,"
+          "image_media_file,image_active,image_allow_comments) "
+          "VALUES (42713,42711,'RSS empty fixture','','','fixture.jpg',1,1);")
+    expected_languages = {"deutsch": "de", "english": "en", "spanish": "es"}
+    site_language = query("SELECT setting_value FROM fixture_settings WHERE setting_name='language_dir';")
+    require(site_language in expected_languages, "The fixture has no supported default language.")
+    feeds = []
+    for case in cases:
+        feed = case[1]
+        language = expected_languages[feed.split("l=")[1]] if "l=" in feed else expected_languages[site_language]
+        feeds.append((feed, language))
+    feeds.append(("/rss.php", expected_languages[site_language]))
+    feeds.append(("/rss.php?action=comments&image_id=42713&l=deutsch", "de"))
+    channel_ns = "{http://www.w3.org/2005/Atom}link"
+    for feed, language in feeds:
+        status, first, _ = request(feed, jar="/tmp/rss-subscription-guest.cookies")
+        second = request(feed, jar="/tmp/rss-subscription-guest.cookies")[1]
+        channel = ElementTree.fromstring(first).find("channel")
+        self_link = channel.find(channel_ns)
+        pub = channel.findtext("pubDate")
+        require(status == 200 and first == second,
+                f"Repeated polling changed the feed document for {feed}.")
+        require(channel.findtext("language") == language,
+                f"The channel language is missing or wrong for {feed}.")
+        require(self_link is not None and self_link.get("rel") == "self"
+                and self_link.get("type") == "application/rss+xml"
+                and self_link.get("href") == "http://4cms.localhost:8411" + feed,
+                f"The channel self link is missing or wrong for {feed}.")
+        if feed == "/rss.php?action=comments&image_id=42713&l=deutsch":
+            require(channel.findall("item") == [] and pub is None,
+                    "The empty comment feed still published a build timestamp.")
+        else:
+            require(pub is not None and pub == channel.find("item/pubDate").text,
+                    f"The channel date is not the newest entry date for {feed}.")
+    print("Stable channel date, language, self link and repeated polling passed.")
     print("Localized RSS captions, legacy URLs, auto-discovery and feed contents passed.")
 
 

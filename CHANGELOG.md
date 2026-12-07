@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Give gallery feeds a stable channel identity
+
+Gallery, album and image-comment feeds now derive the channel date from their newest entry instead of the request time, so repeated polling no longer looks like new content. An empty feed omits the date. Each channel names its language and an `atom:link` with `rel="self"`, so readers can identify the feed and its address. Existing feed URLs, counts, permission filtering, enclosure previews and `private, no-store` stay unchanged. No migration is needed. [Verification](docs/PROJECT-STATUS.md#stable-rss-channel-data)
+
 ### Keep merged keywords free of empty entries
 
 Confirming a tag synonym now rebuilds the image keyword field from the retained entries and their separators. Previously the duplicate was emptied but its separator stayed, so a merge could store `Main,` or `Main,,Other`. Remaining keywords keep their order, duplicate assignments stay collapsed and the keyword search index is rebuilt. No migration is needed; existing stored entries are untouched until their next edit. The tag fixture covers a published image whose synonym follows another tag, the pending image, the order and the index, and passed on PHP 8.4.28, 8.5.13 and 8.6.0. The existing demo confirmed the stored result. [Verification](docs/PROJECT-STATUS.md#tag-synonyms-and-merges)

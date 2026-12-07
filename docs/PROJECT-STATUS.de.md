@@ -33,8 +33,15 @@ Beobachtet wurde dabei eine Datenhygiene: Die Zusammenführung leerte das zweite
 Die Korrektur baut das Stichwortfeld aus den behaltenen Einträgen und ihren Trennzeichen neu auf. Ein entferntes Duplikat nimmt sein vorangestelltes Trennzeichen mit, die übrige Reihenfolge bleibt erhalten. Die Tag-Prüfung deckt dafür ein veröffentlichtes Bild mit dem Synonym hinter einem weiteren Tag, das ausstehende Bild, die Reihenfolge und den neu aufgebauten Suchindex ab und bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. In der bestehenden Demo unter PHP 8.5.13 speicherte die bestätigte Zusammenführung `Demokontur 1208` ohne abschließendes Komma; Zuordnung, Synonym und Suchindex stimmten. Die Demo-Testdaten wurden wieder entfernt. [Nachweise](../.local/evidence/tag-merge-separator-verification.log)
 
 ### RSS-Links zum Abonnieren
-
 Auf Revision `6311ffb` prüfte die bestehende Demo unter PHP 8.5.13 den exakten Inhalt der Zwischenablage und die kurze Bestätigung für Galerie, Album und Bilddetail per Enter. Die Kopieraktion des Albums wurde auch bei 390 Pixeln geprüft. Ohne JavaScript blieb der native Feed-Link sichtbar. Für eine fehlende oder abgelehnte Clipboard-API wurden die markierte Adresse zum manuellen Kopieren und das Ausbleiben einer falschen Erfolgsmeldung mit einer Simulation geprüft. Separate HTTP-Prüfungen decken lokalisierte Beschriftungen, bestehende RSS-Adressen, automatische Erkennung und Feed-Inhalte ab. [Nachweise](../.local/evidence/rss-subscription-verification.log)
+
+### Stabile RSS-Kanaldaten
+
+Die Kanalprüfung der Demo hatte gezeigt, dass sich das `pubDate` bei jedem Abruf änderte und weder Sprache noch `atom:link` vorhanden waren. Der Kanal übernimmt jetzt das Datum des neuesten Eintrags; ein leerer Feed lässt es weg. Die Sprache folgt der wirksamen Oberflächensprache, und `atom:link` mit `rel="self"` wiederholt die abgerufene Feed-Adresse.
+
+Auf der bestehenden Demo unter PHP 8.5.13 lieferten Galerie, Album 16 und der Kommentarfeed von Bild 26 gültiges XML mit HTTP 200, `application/rss+xml` und `private, no-store`. Zwei aufeinanderfolgende Abrufe waren je Umfang byte-identisch, das Kanaldatum der Galerie entsprach dem neuesten Eintrag, und der leere Kommentarfeed enthielt kein Kanaldatum. Die Sprache wechselte mit `l=deutsch`, `l=english` und `l=spanish`; `/rss.php` ohne Parameter nennt sich selbst. Die Feeds blieben im Umfang unverändert (10, 2 und 0 Einträge).
+
+Die Prüfung deckt zusätzlich zwei Abrufe je Umfang, Sprache, Selbstverweis und das Kanaldatum des neuesten Eintrags ab und bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. [Nachweise](../.local/evidence/rss-feed-integrity-verification.log)
 
 ### Frühere Arbeiten
 

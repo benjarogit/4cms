@@ -196,7 +196,9 @@ PortWatch kündigte unter `/#watchlist` seinen Nachrichtenfeed über die automat
 
 Revision `6311ffb` beschriftet die drei Geltungsbereiche und ergänzt das Kopieren neben dem Link. Per Tastatur wurde auf allen drei Seiten die vorhandene Adresse kopiert und kurz bestätigt. Der native Link und die Adresse für die automatische Erkennung stimmten weiter überein. [Prüfung](PROJECT-STATUS.de.md#rss-links-zum-abonnieren)
 
-Am 7. Dezember 2026 wurden Galerie, Album 16 und der Kommentarfeed von Bild 26 zweimal lesend abgefragt. Alle drei antworteten mit HTTP 200 und `private, no-store`, die Eintragszahlen blieben gleich (10, 2 und 0). Das `pubDate` des Kanals änderte sich jedoch bei jedem Abruf, auch im leeren Kommentarfeed. Keiner der Feeds lieferte `channel/language` oder ein `atom:link` mit `rel="self"`. Die Beobachtung ist der Ausgangstest für das geplante Refactoring unter I-16; dabei wurde nichts geändert.
+Am 7. Dezember 2026 wurden Galerie, Album 16 und der Kommentarfeed von Bild 26 zweimal lesend abgefragt. Alle drei antworteten mit HTTP 200 und `private, no-store`, die Eintragszahlen blieben gleich (10, 2 und 0). Das `pubDate` des Kanals änderte sich jedoch bei jedem Abruf, auch im leeren Kommentarfeed. Keiner der Feeds lieferte `channel/language` oder ein `atom:link` mit `rel="self"`. Die Beobachtung war der Ausgangstest für I-16.
+
+Umgesetzt ist das Kanaldatum als Datum des neuesten Eintrags, ohne Datum bei leerem Umfang, dazu `language` und `atom:link rel="self"`. Zwei Abrufe je Umfang sind in der Demo byte-identisch; die Eintragszahlen und die Rechtefilter blieben gleich. [Prüfung](PROJECT-STATUS.de.md#stabile-rss-kanaldaten)
 
 ### Bildfreigabe nach Nutzer-Uploads
 

@@ -36,6 +36,14 @@ The fix rebuilds the keyword field from the retained entries and their separator
 
 On revision `6311ffb`, the live PHP 8.5.13 demo verified exact clipboard text and the short success notice for gallery, album and image using Enter. The album copy action was also tested at 390 pixels. The native link remained visible with JavaScript disabled. The missing or rejected Clipboard API was simulated to check the selected manual address and the absence of a false success notice. Separate HTTP fixtures check the localized captions, existing RSS addresses, automatic discovery and feed contents. [Evidence](../.local/evidence/rss-subscription-verification.log)
 
+### Stable RSS channel data
+
+The demo's channel check had shown a `pubDate` that changed on every request, with no language and no `atom:link`. The channel now takes the newest entry's date and leaves it out for an empty feed. The language follows the effective interface language, and `atom:link` with `rel="self"` repeats the requested feed address.
+
+On the existing PHP 8.5.13 demo, the gallery, album 16 and the comment feed of image 26 returned valid XML with HTTP 200, `application/rss+xml` and `private, no-store`. Two consecutive requests were byte-identical per scope, the gallery channel date matched the newest entry, and the empty comment feed carried no channel date. The language followed `l=deutsch`, `l=english` and `l=spanish`; `/rss.php` without parameters reported itself. Scope sizes stayed unchanged (10, 2 and 0 entries).
+
+The fixture additionally covers two requests per scope, the language, the self link and the newest entry date, and passed on PHP 8.4.28, 8.5.13 and 8.6.0. [Evidence](../.local/evidence/rss-feed-integrity-verification.log)
+
 ### Earlier work
 
 - Confirmed image credits · The existing PHP 8.5.13 demo verified the gallery upload with a keyboard and JavaScript disabled, the ACP batch and editor with publish and hide, and both server import views. [Details](#confirmed-image-credits)
