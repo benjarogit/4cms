@@ -691,7 +691,7 @@ Status levels kept separate: recorded, compared, decided, implemented, tested, a
 | Search and filters | yes | WoltLab filter bar | keep removable filters and the return path | yes | PHP 8.4/8.5/8.6, Chromium/Firefox, without scripts | no | `.local/evidence/acp-image-filter-chips-*` | acceptance |
 | Image editor | yes | WoltLab editor, CrozzTube record actions | keep fields, date, visibility, chips | yes | PHP 8.4/8.5/8.6, both browsers, five forms | chips confirmed on 4 December | `keyword-chips-feedback-verification.log` | acceptance of the other fields |
 | Batch creation | yes | WoltLab multi-upload | one form per media, chips per entry | yes | PHP 8.4/8.5/8.6, both browsers | no | `keyword-input-*` | acceptance |
-| Approval | yes | WoltLab moderation notice | show visibility and credit at the entry | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/moderation-approval-*` | acceptance, live comparison |
+| Approval | yes | WoltLab media list without an approval queue | show visibility and credit at the entry | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/moderation-approval-*` | acceptance |
 | Delete | yes | WoltLab delete confirmation | confirmation with consequences and return | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-image-delete-*` | acceptance |
 
 Missing equivalents: a live view of the WoltLab media list was not reachable signed in; CrozzTube content was read-only. The flow therefore stays at “compared” based on source and earlier observations, not a new live session.
@@ -712,7 +712,7 @@ Missing equivalents: the opened ACP reference tabs were unreachable; the referen
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Overview and settings search | yes | WoltLab configuration live 7 Dec (tabs, no field search), CrozzTube configuration | field search across all 62 settings, hit opens its section | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | no | `.local/evidence/finder-*` | acceptance, live comparison |
+| Overview and settings search | yes | WoltLab configuration live 7 Dec (tabs, no field search), CrozzTube configuration | field search across all 62 settings, hit opens its section | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | no | `.local/evidence/finder-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | acceptance |
 | Save and feedback | yes | CrozzTube grouped fields | focus below the header, neutral notice on reload, receipt per change | yes | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, both browsers, without scripts | no | `.local/evidence/settings-receipts-*` | acceptance |
 | Language and appearance | yes | WoltLab language choice, CrozzTube branding | language in the ACP, system/light/dark | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*` | acceptance |
 | Storage and upload limits | yes | WoltLab system requirements | limits in the form with notice and check | yes | `acp-upload-limit-apply.txt`, preflight runs on 8.4/8.5/8.6 | no | `preflight-*` | acceptance |
@@ -737,13 +737,13 @@ Missing equivalents: this WoltLab QA instance offers no comment moderation; the 
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Overview and table selection | yes | no equivalent checked | all tables preselected, readable and technical names | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, three languages, 320 without scripts | no | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | live comparison, acceptance |
+| Overview and table selection | yes | WoltLab ACP without a backup feature (no menu entry) | all tables preselected, readable and technical names | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, three languages, 320 without scripts | no | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | production hosting, acceptance |
 | Export and download | yes | no equivalent checked | SQL and Gzip, protected output | yes | PHP 8.4/8.5/8.6; altered, truncated and stale archives rejected | no | `acp-backup-php8*.txt`, `acp-backup-apply.txt` | acceptance |
 | Restore | yes | no equivalent checked | scope, maintenance confirmation, backup of the previous state | yes | PHP 8.4/8.5/8.6; partial and full restore, trigger rejection, restored public category | no | `acp-backup-*` | production hosting, acceptance |
 | Delete a backup | yes | no equivalent checked | check the concrete file, notice for a missing private folder | yes | PHP 8.4/8.5/8.6 | no | `acp-backup-*` | acceptance |
 | Return, focus and errors | yes | – | focus after the action, return to the overview | yes | both browsers, three languages, without scripts at 320 | no | `acp-backup-browser*` | acceptance |
 
-Missing equivalents: no direct comparison with the backup views in the CrozzTube or WoltLab ACP was made; production hosting remains untested. The development instance uses a private persistent volume.
+Missing equivalents: neither the WoltLab ACP nor CrozzTube offers a backup view; production hosting remains untested. The development instance uses a private persistent volume.
 
 ### Gallery detail page · complete function row
 
@@ -819,7 +819,7 @@ Missing equivalents: the signed-in WoltLab category editor and the CrozzTube cat
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Run the file audit | yes | no equivalent checked | running and finished reports, report-bound selection | yes | PHP 8.4/8.5/8.6, Chromium 1200 light, Firefox 320 dark without scripts | no | `.local/evidence/acp-file-audit-*` | live comparison, acceptance |
+| Run the file audit | yes | WoltLab system check live 7 Dec (environment, PHP/MySQL, filesystem, HTTPS; no media completeness) | running and finished reports, report-bound selection | yes | PHP 8.4/8.5/8.6, Chromium 1200 light, Firefox 320 dark without scripts | no | `.local/evidence/acp-file-audit-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | acceptance |
 | Result and return | yes | no equivalent checked | focus on the heading, return to the row, notice for another run | yes | 3 runtimes, both browsers | no | `.local/evidence/acp-file-audit-return-*` | acceptance |
 | Single deletion | yes | no equivalent checked | receipt after deletion on page two, missing record | yes | 3 runtimes | no | `.local/evidence/acp-file-audit-return-*` | acceptance |
 | Import preview | yes | WoltLab multi-upload (earlier view) | scan, selection, limit and counter | yes | PHP 8.4/8.5/8.6, Chromium 918, Firefox 360 without scripts | no | `.local/evidence/import-preview-limit-*` | acceptance |
@@ -844,13 +844,13 @@ Missing equivalents: the WoltLab template list and groups were compared live on 
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Recipients and preview | yes | CrozzTube/WoltLab mail not live-checked | allowed accounts, filter edges, special characters kept | yes | PHP 8.4/8.5/8.6 with local test mailbox; Chromium/Firefox 320/918/1440, 320 without scripts | no | `.local/evidence/acp-mail-*` | live comparison, external delivery, acceptance |
+| Recipients and preview | yes | WoltLab mail form live 7 Dec (subject, message, placeholders, HTML; no recipient selection or preview) | allowed accounts, filter edges, special characters kept | yes | PHP 8.4/8.5/8.6 with local test mailbox; Chromium/Firefox 320/918/1440, 320 without scripts | no | `.local/evidence/acp-mail-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | external delivery, acceptance |
 | Delivery and errors | yes | – | stale recipients, repeat protection, BCC, transport error | yes | 3 runtimes, local mailbox | no | `.local/evidence/acp-mail-*` | acceptance |
 | Metrics in the image editor | yes | WoltLab media view (earlier) | review values, confirm before saving | yes | 3 runtimes, both browsers, 320 without scripts | no | `.local/evidence/acp-image-statistics-*` | acceptance |
 | Review a statistics change | yes | – | preview of the change before saving | yes | 3 runtimes, screenshots 320/1100 | no | `.local/evidence/stats-{form,review}-*`, `stats-release*` | acceptance |
 | Return, rights and errors | yes | – | focus, return to the draft, admin right | yes | 3 runtimes, both browsers | no | `acp-mail-*`, `stats-*` | acceptance |
 
-Missing equivalents: a direct comparison of the mail and statistics views with CrozzTube and WoltLab is outstanding; external mail delivery stays installation-specific.
+Missing equivalents: the WoltLab mail form was compared live (subject, message, placeholders, HTML; no recipient selection or preview), as was the statistics view (period, unit, values). No CrozzTube or WoltLab equivalent for recipient selection and preview exists; external mail delivery stays installation-specific.
 
 ### Gallery search and album page · complete function row
 
@@ -894,7 +894,7 @@ Missing equivalents: the WoltLab dashboard exists only as a reference screenshot
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entry and lock | yes | WoltLab installer not live-checked | release key, locked state | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-setup-*` | live comparison, acceptance |
+| Entry and lock | yes | WoltLab installer not live-checked (requires reinstalling the QA instance) | release key, locked state | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-setup-*` | installer comparison only with a reinstall, acceptance |
 | Checks | yes | – | requirements, database, write access, upload limits | yes | 3 runtimes, installer and preflight runs | no | `acp-setup-installer-*`, `preflight-*` | acceptance |
 | Form and errors | yes | – | field errors, kept input, focus | yes | 3 runtimes, Chromium/Firefox 320 dark | no | `acp-setup-form-mobile-dark.png`, `acp-setup-http-*` | acceptance |
 | Completion and receipt | yes | – | summary, focus, return | yes | 3 runtimes, both browsers | no | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | acceptance |
@@ -970,6 +970,9 @@ Checked read-only while signed in through the WSC Local dashboard (“ACP öffne
 - **Templates** (`?template-list/`, `?template-group-list/`): “Template hinzufügen”, filter, selector “Templategruppe: Standardtemplates”; columns ID, App, Name, last change. The group list shows ID, name, directory, template and style counts. “Template hinzufügen” requires an own template group first; 4cms edits the files of the active set with search and write protection instead.
 - **Dashboard** (`?index/`): version, database name, webserver, MySQL and PHP version plus memory, POST and upload limits, and vendor credits. Content counters, storage usage or an online list are absent.
 - **Comment moderation:** this QA instance has no entry for it; the menu lists only notices and failed logins. CrozzTube reports cover moderation.
+- **System check** (`?system-check/`): tests for webserver, PHP, MySQL, filesystem and HTTPS, each “Test bestanden”. Checks the environment, not media file completeness.
+- **Email all users** (`?user-mail/&action=all`): subject, message, `{$username}`/`{$email}` placeholders and “E-Mail als HTML versenden”; no recipient selection and no preview.
+- **Statistics** (`?stat/`): period and unit (day, week, month, year), values/change/total, sections general data, users, attachments; “Als Tabelle anzeigen” and refresh.
 - **Categories** (`?article-category-list/`, `?media-category-list/`): list with “Kategorie hinzufügen” and filter; the article list holds “Default Category”, the media list is empty (“Es wurden keine Einträge gefunden.”). The add form offers title, description, “HTML in der Beschreibung verwenden”, “Kategorie deaktivieren”, sort field, ascending/descending order, parent category and position. Row actions open the editor, a subcategory and deletion. The 4cms category list adds a path/ID filter, filter presets (no direct images, with inactive images, awaiting review, restricted visibility), expand/collapse all, and the “Current parent → Destination parent” preview with the target path and visibility; WoltLab shows no destination preview before saving. This QA instance has no gallery module, but the core category lists cover the flow.
 
 Access through the intended dashboard action; no credentials were read or logged.

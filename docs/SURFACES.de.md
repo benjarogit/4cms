@@ -692,7 +692,7 @@ Statusstufen getrennt: erfasst, verglichen, entschieden, umgesetzt, getestet, ab
 | Suche und Filter | ja | WoltLab-Filterleiste | entfernbare Filter, Rückweg behalten | ja | PHP 8.4/8.5/8.6, Chromium/Firefox, ohne Skripte | nein | `.local/evidence/acp-image-filter-chips-*` | Abnahme |
 | Bildeditor | ja | WoltLab-Editor, CrozzTube-Datensatzaktionen | Felder, Datum, Sichtbarkeit, Chips behalten | ja | PHP 8.4/8.5/8.6, beide Browser, fünf Formulare | Chips am 4. Dezember bestätigt | `keyword-chips-feedback-verification.log` | Abnahme der übrigen Felder |
 | Stapelanlage | ja | WoltLab-Mehrfachupload | ein Formular je Medium, Chips je Eintrag | ja | PHP 8.4/8.5/8.6, beide Browser | nein | `keyword-input-*` | Abnahme |
-| Freigabe | ja | WoltLab-Moderationshinweis | Sichtbarkeit und Nachweis am Eintrag zeigen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/moderation-approval-*` | Abnahme, Live-Vergleich |
+| Freigabe | ja | WoltLab-Medienliste ohne Freigabewarteschlange | Sichtbarkeit und Nachweis am Eintrag zeigen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/moderation-approval-*` | Abnahme |
 | Löschen | ja | WoltLab-Löschbestätigung | Bestätigung mit Folgen, Rückweg zur Liste | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-image-delete-*` | Abnahme |
 
 Fehlende Entsprechungen: eine Live-Sicht auf die WoltLab-Medienliste war zuletzt nicht angemeldet erreichbar; CrozzTube-Inhalte nur lesend. Der Ablauf bleibt deshalb bei „verglichen" auf Quell- und früheren Beobachtungen, nicht auf einer neuen Live-Sitzung.
@@ -713,7 +713,7 @@ Fehlende Entsprechungen: Die geöffneten ACP-Referenztabs waren nicht erreichbar
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Übersicht und Einstellungssuche | ja | WoltLab-Konfiguration live 7.12. (Tabs, keine Feldsuche), CrozzTube-Konfiguration | Feldsuche über alle 62 Einstellungen, Treffer öffnet den Abschnitt | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | nein | `.local/evidence/finder-*` | Abnahme, Live-Vergleich |
+| Übersicht und Einstellungssuche | ja | WoltLab-Konfiguration live 7.12. (Tabs, keine Feldsuche), CrozzTube-Konfiguration | Feldsuche über alle 62 Einstellungen, Treffer öffnet den Abschnitt | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | nein | `.local/evidence/finder-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | Abnahme |
 | Speichern und Rückmeldung | ja | CrozzTube gruppierte Felder | Fokus unter der Kopfzeile, neutraler Hinweis beim Neuladen, Beleg je Änderung | ja | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, beide Browser, ohne Skripte | nein | `.local/evidence/settings-receipts-*` | Abnahme |
 | Sprache und Darstellung | ja | WoltLab-Sprachwahl, CrozzTube-Branding | Sprachwahl im ACP, System/Hell/Dunkel | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*`, `acp-structure-*-settings.png` | Abnahme |
 | Speicher- und Uploadgrenzen | ja | WoltLab-Systemvoraussetzungen | Grenzen im Formular mit Hinweis und Prüfung | ja | `.local/evidence/acp-upload-limit-apply.txt`, Preflight-Läufe PHP 8.4/8.5/8.6 | nein | `preflight-*` | Abnahme |
@@ -738,13 +738,13 @@ Fehlende Entsprechungen: WoltLab bietet in dieser QA-Instanz keine Kommentarverw
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Übersicht und Tabellenauswahl | ja | keine Entsprechung geprüft | alle Tabellen vorausgewählt, verständliche und technische Namen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, drei Sprachen, 320 ohne Skripte | nein | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | Live-Vergleich, Abnahme |
+| Übersicht und Tabellenauswahl | ja | WoltLab-ACP ohne Sicherungsfunktion (Menü ohne Eintrag) | alle Tabellen vorausgewählt, verständliche und technische Namen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, drei Sprachen, 320 ohne Skripte | nein | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | Produktionshosting, Abnahme |
 | Export und Download | ja | keine Entsprechung geprüft | SQL und Gzip, geschützte Ausgabe | ja | PHP 8.4/8.5/8.6; veränderte, abgeschnittene und veraltete Archive abgelehnt | nein | `acp-backup-php8*.txt`, `acp-backup-apply.txt` | Abnahme |
 | Wiederherstellung | ja | keine Entsprechung geprüft | Umfang, Bestätigung der Wartungsvorbereitung, Sicherung des vorherigen Stands | ja | PHP 8.4/8.5/8.6; teilweise und vollständige Wiederherstellung, Trigger-Ablehnung, öffentliche Kategorie geprüft | nein | `acp-backup-*` | Produktionshosting, Abnahme |
 | Löschen einer Sicherung | ja | keine Entsprechung geprüft | konkrete Datei prüfen, Hinweis bei fehlendem privatem Ordner | ja | PHP 8.4/8.5/8.6 | nein | `acp-backup-*` | Abnahme |
 | Rückwege, Fokus und Fehler | ja | – | Fokus nach Aktion, Rückweg zur Übersicht | ja | beide Browser, drei Sprachen, ohne Skripte bei 320 | nein | `acp-backup-browser*` | Abnahme |
 
-Fehlende Entsprechungen: Ein direkter Vergleich mit den Sicherungsansichten im CrozzTube- und WoltLab-ACP wurde nicht durchgeführt; die Prüfung auf Produktionshosting steht aus. Die Entwicklungsinstanz nutzt ein privates dauerhaftes Volume.
+Fehlende Entsprechungen: Weder das WoltLab-ACP noch CrozzTube bieten eine Sicherungsansicht; die Prüfung auf Produktionshosting steht aus. Die Entwicklungsinstanz nutzt ein privates dauerhaftes Volume.
 
 ### Galerie-Detailseite · vollständige Funktionszeile
 
@@ -820,7 +820,7 @@ Fehlende Entsprechungen: Der angemeldete WoltLab-Kategorieeditor und die CrozzTu
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dateiprüfung ausführen | ja | keine Entsprechung geprüft | laufende und abgeschlossene Berichte, berichtsgebundene Auswahl | ja | PHP 8.4/8.5/8.6, Chromium 1200 hell, Firefox 320 dunkel ohne Skripte | nein | `.local/evidence/acp-file-audit-*` | Live-Vergleich, Abnahme |
+| Dateiprüfung ausführen | ja | WoltLab-Systemüberprüfung live 7.12. (Umgebung, PHP/MySQL, Dateisystem, HTTPS; keine Medienvollständigkeit) | laufende und abgeschlossene Berichte, berichtsgebundene Auswahl | ja | PHP 8.4/8.5/8.6, Chromium 1200 hell, Firefox 320 dunkel ohne Skripte | nein | `.local/evidence/acp-file-audit-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | Abnahme |
 | Ergebnis und Rückweg | ja | keine Entsprechung geprüft | Fokus auf der Überschrift, Rückweg zur Zeile, Hinweis bei anderem Lauf | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/acp-file-audit-return-*` | Abnahme |
 | Einzelne Löschung | ja | keine Entsprechung geprüft | Beleg nach Löschung auf Seite zwei, fehlender Datensatz | ja | 3 Laufzeiten | nein | `.local/evidence/acp-file-audit-return-*` | Abnahme |
 | Import-Vorschau | ja | WoltLab-Mehrfachupload (frühere Ansicht) | Scan, Auswahl, Grenze und Zähler | ja | PHP 8.4/8.5/8.6, Chromium 918, Firefox 360 ohne Skripte | nein | `.local/evidence/import-preview-limit-*` | Abnahme |
@@ -845,13 +845,13 @@ Fehlende Entsprechungen: WoltLab-Templateliste und -gruppen wurden am 7. Dezembe
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Empfänger und Vorschau | ja | CrozzTube-/WoltLab-Mail nicht live geprüft | erlaubte Konten, Filtergrenzen, Sonderzeichen erhalten | ja | PHP 8.4/8.5/8.6 mit lokalem Testpostfach; Chromium/Firefox 320/918/1440, 320 ohne Skripte | nein | `.local/evidence/acp-mail-*` | Live-Vergleich, externe Zustellung, Abnahme |
+| Empfänger und Vorschau | ja | WoltLab-Mailformular live 7.12. (Betreff, Nachricht, Platzhalter, HTML; keine Empfängerauswahl oder Vorschau) | erlaubte Konten, Filtergrenzen, Sonderzeichen erhalten | ja | PHP 8.4/8.5/8.6 mit lokalem Testpostfach; Chromium/Firefox 320/918/1440, 320 ohne Skripte | nein | `.local/evidence/acp-mail-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | externe Zustellung, Abnahme |
 | Versand und Fehler | ja | – | veraltete Empfänger, Wiederholschutz, BCC, Transportfehler | ja | 3 Laufzeiten, lokales Postfach | nein | `.local/evidence/acp-mail-*` | Abnahme |
 | Kennzahlen im Bildeditor | ja | WoltLab-Medienansicht (früher) | Werte prüfen, vor dem Speichern bestätigen | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `.local/evidence/acp-image-statistics-*` | Abnahme |
 | Statistikänderung prüfen | ja | – | Vorschau der Änderung vor dem Speichern | ja | 3 Laufzeiten, Screenshots 320/1100 | nein | `.local/evidence/stats-{form,review}-*`, `stats-release*` | Abnahme |
 | Rückwege, Rechte und Fehler | ja | – | Fokus, Rückweg zum Entwurf, Admin-Recht | ja | 3 Laufzeiten, beide Browser | nein | `acp-mail-*`, `stats-*` | Abnahme |
 
-Fehlende Entsprechungen: Ein direkter Vergleich der Mail- und Statistikansichten mit CrozzTube und WoltLab steht aus; die externe Mailzustellung bleibt installationsabhängig.
+Fehlende Entsprechungen: Das WoltLab-Mailformular wurde live verglichen (Betreff, Nachricht, Platzhalter, HTML; keine Empfängerauswahl oder Vorschau), die Statistikansicht ebenfalls (Zeitraum, Einheit, Werte). Eine CrozzTube- oder WoltLab-Entsprechung für Empfängerauswahl und Vorschau fehlt; die externe Mailzustellung bleibt installationsabhängig.
 
 ### Galerie-Suche und Albumseite · vollständige Funktionszeile
 
@@ -895,7 +895,7 @@ Fehlende Entsprechungen: Das WoltLab-Dashboard liegt nur als Referenzscreenshot 
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Einstieg und Sperre | ja | WoltLab-Installer nicht live geprüft | Freigabeschlüssel, gesperrter Zustand | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-setup-*` | Live-Vergleich, Abnahme |
+| Einstieg und Sperre | ja | WoltLab-Installer nicht live geprüft (setzt eine Neuinstallation der QA-Instanz voraus) | Freigabeschlüssel, gesperrter Zustand | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-setup-*` | Installer-Live-Vergleich nur mit Neuinstallation, Abnahme |
 | Prüfungen | ja | – | Anforderungen, Datenbank, Schreibrechte, Uploadgrenzen | ja | 3 Laufzeiten, Installer- und Preflight-Läufe | nein | `acp-setup-installer-*`, `preflight-*` | Abnahme |
 | Formular und Fehler | ja | – | Feldfehler, erhaltene Eingaben, Fokus | ja | 3 Laufzeiten, Chromium/Firefox 320 dunkel | nein | `acp-setup-form-mobile-dark.png`, `acp-setup-http-*` | Abnahme |
 | Abschluss und Beleg | ja | – | Zusammenfassung, Fokus, Rückweg | ja | 3 Laufzeiten, beide Browser | nein | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | Abnahme |
@@ -971,6 +971,9 @@ Angemeldet geprüft: **Content** (Filter Type/Category/Visibility/Status, „Mor
 - **Templates** (`?template-list/`, `?template-group-list/`): „Template hinzufügen“, Filter, Auswahl „Templategruppe: Standardtemplates“; Spalten ID, App, Name, letzte Änderung. Die Gruppenliste zeigt ID, Name, Verzeichnis, Template- und Stilzahl. „Template hinzufügen“ verlangt zuerst eine eigene Templategruppe; 4cms bearbeitet stattdessen die Dateien des aktiven Satzes mit Suche und Schreibschutz.
 - **Dashboard** (`?index/`): Version, Datenbankname, Webserver, MySQL- und PHP-Version sowie Grenzen für Speicher, POST und Upload; dazu die Herstellerangaben. Inhaltskennzahlen, Speicherbelegung oder eine Online-Liste fehlen.
 - **Kommentarmoderation:** In dieser QA-Instanz gibt es keinen Eintrag dafür; das Menü nennt nur „Hinweise“ und „Fehlgeschlagene Anmeldungen“. CrozzTube Reports deckt die Moderation ab.
+- **Systemüberprüfung** (`?system-check/`): Tests für Webserver, PHP, MySQL, Dateisystem und HTTPS mit Ergebnis „Test bestanden“. Prüft die Umgebung, nicht die Vollständigkeit der Mediendateien.
+- **E-Mail an alle Benutzer** (`?user-mail/&action=all`): Betreff, Nachricht, Platzhalter `{$username}`/`{$email}` und „E-Mail als HTML versenden“; keine Empfängerauswahl, keine Vorschau.
+- **Statistiken** (`?stat/`): Zeitraum und Einheit (Tag, Woche, Monat, Jahr), Werte/Veränderung/Gesamtzahl, Abschnitte Allgemeine Daten, Benutzer, Dateianhänge; „Als Tabelle anzeigen“ und Aktualisieren.
 - **Kategorien** (`?article-category-list/`, `?media-category-list/`): Liste mit „Kategorie hinzufügen“ und Filter; die Artikelliste enthält „Default Category“, die Medienliste ist leer („Es wurden keine Einträge gefunden.“). Das Anlageformular bietet Titel, Beschreibung, „HTML in der Beschreibung verwenden“, „Kategorie deaktivieren“, Sortierung, Reihenfolge auf-/absteigend, „Übergeordnete Kategorie“ und Position. Die Zeilenaktionen öffnen Editor, Unterkategorie und Löschen. Die 4cms-Kategorienliste ergänzt Pfad-/ID-Filter, Filtervoreinstellungen (ohne direkte Bilder, mit inaktiven Bildern, Freigabe, eingeschränkte Sichtbarkeit), „Alles aufklappen/Zuklappen“ und die Vorschau „Current parent → Destination parent“ mit Zielpfad und Sichtbarkeit am Ziel; WoltLab zeigt keine Zielvorschau vor dem Speichern. Ein Galerie-Modul fehlt in dieser QA-Instanz, die Core-Kategorien decken den Ablauf aber ab.
 
 Zugang über die vorgesehene Dashboard-Aktion; keine Zugangsdaten gelesen oder protokolliert.
