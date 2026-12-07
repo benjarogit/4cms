@@ -185,34 +185,38 @@
         function compose(prefix, tags) {
             const folded = prefix.toLocaleLowerCase();
             const phrase = /\s/.test(folded);
-            const existing = new Set(selectedTags());
+            const existing = new Set(selectedTags().map(tag => tag.toLocaleLowerCase()));
             const seen = new Set();
             const matches = [];
+            // Latin words need three characters; CJK terms are meaningful at two.
+            const usable = word => [...word].length >= (/[A-Za-z]/.test(word) ? 3 : 2);
+            const eligible = word => usable(word) && !stopwords.has(word.toLocaleLowerCase());
             const add = word => {
                 const key = word.toLocaleLowerCase();
-                if (seen.has(key) || stopwords.has(key) || existing.has(word) || [...word].length < 3
-                    || !key.startsWith(folded)) return;
+                if (seen.has(key) || existing.has(key) || !eligible(word) || !key.startsWith(folded)) return;
                 seen.add(key);
                 matches.push(word);
             };
             const addWhole = word => {
                 const key = word.toLocaleLowerCase();
-                if (seen.has(key) || existing.has(word)) return;
+                if (seen.has(key) || existing.has(key)) return;
                 seen.add(key);
                 matches.push(word);
             };
             if (phrase) {
-                for (const tag of tags) if (tag.toLocaleLowerCase().startsWith(folded)) add(tag);
+                // The endpoint already matched the phrase at a word boundary.
+                for (const tag of tags) addWhole(tag);
             } else {
-                for (const text of contentTexts()) for (const word of wordsOf(text)) add(word);
+                // Tag words first so the canonical casing wins over media text.
                 for (const tag of tags) {
-                    const words = wordsOf(tag);
-                    const hits = words.filter(word => word.toLocaleLowerCase().startsWith(folded));
+                    const hits = wordsOf(tag).filter(word => word.toLocaleLowerCase().startsWith(folded));
+                    const usableHits = hits.filter(eligible);
                     // A synonym resolves to a main name that shares no word with the typed
                     // alias; offer that name as a whole instead of dropping it.
-                    if (hits.length === 0) addWhole(tag);
-                    for (const word of hits) add(word);
+                    if (usableHits.length === 0) addWhole(tag);
+                    for (const word of usableHits) add(word);
                 }
+                for (const text of contentTexts()) for (const word of wordsOf(text)) add(word);
             }
             return matches.slice(0, 8);
         }

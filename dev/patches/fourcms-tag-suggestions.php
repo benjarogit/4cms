@@ -30,6 +30,16 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
         exit;
     }
 
+    // The public route reaches this endpoint after global.php added legacy SQL
+    // escaping to $_GET, so a typed quote or backslash never matched. Re-read the
+    // raw query string there; the ACP route snapshots its input before bootstrap.
+    if (!$admin && is_string($_SERVER['QUERY_STRING'] ?? null)) {
+        parse_str($_SERVER['QUERY_STRING'], $raw);
+        if (is_array($raw)) {
+            $input = $raw;
+        }
+    }
+
     $prefix = $input['q'] ?? '';
     $prefix = is_string($prefix) && strlen($prefix) <= 1024
         ? preg_replace('/(*UCP)\A[[:space:]]+|[[:space:]]+\z/u', '', $prefix) : null;
@@ -55,11 +65,13 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
     // A word inside a longer tag name must be reachable too: "Komposition" should
     // find "Geometrische Komposition mit ...". The lookbehind keeps "position"
     // from matching inside a word.
-    $wordPattern = '(?i)(^|[^\\p{L}\\p{N}_])' . preg_quote($prefix, '/');
+    $wordPattern = '(?i)(^|[^\\p{L}\\p{M}\\p{N}_])' . preg_quote($prefix, '/');
     $mainId = fourcmsTagEffectiveId('entry');
-    $sql = "SELECT t.name FROM $tags t WHERE EXISTS (SELECT 1 FROM $tags entry WHERE $mainId = t.id
-        AND (CAST(LOWER(entry.name) AS BINARY) LIKE CAST(LOWER(?) AS BINARY) ESCAPE '='
-             OR LOWER(entry.name) REGEXP ?))";
+    // Match once per main tag and join the result. The previous correlated
+    // EXISTS scanned the whole tag table for every row (O(n^2) with synonyms).
+    $sql = "SELECT t.name FROM $tags t JOIN (SELECT DISTINCT $mainId AS id FROM $tags entry"
+        . " WHERE (CAST(LOWER(entry.name) AS BINARY) LIKE CAST(LOWER(?) AS BINARY) ESCAPE '='"
+        . " OR LOWER(entry.name) REGEXP ?)) hit ON hit.id = t.id";
     $arguments = [$pattern, $wordPattern];
 
     $exclude = $input['exclude'] ?? [];
