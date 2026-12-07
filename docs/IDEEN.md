@@ -32,15 +32,18 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 ### Nahe an der laufenden Modernisierung · offene Besprechung
 
+- **I-68** · **Gemeinsame Snackbar für ACP und Galerie.** Umgesetzt als eigenes Asset (`templates/fourcms-snackbar.js`/`.css`), geladen von Galerie-Kopf und jeder ACP-Seite. Meldungen: Schließen, Pause bei Hover/Fokus, Escape, reduzierte Bewegung. Umgestellt sind Stichwort-Chips, Feed-Adresse kopieren, Galerie-Link kopieren und Suchindex-Abschluss. Getestet in Chromium und Firefox bei 320/918/1440 Pixeln in Deutsch, Englisch und Spanisch. Abnahme durch den Eigentümer offen. Commits `94d493a`, `abbe31a`, `062036a`.
+- **I-69** · **Lazyload für Galerie-Medien.** Vorschaubilder laden erst im Sichtbereich: die ersten vier eifrig (erstes mit hoher Priorität), danach `loading="lazy"` und asynchrones Dekodieren, Breite/Höhe bleiben für reservierten Platz. Zentral im Vorschaubild-Helfer, daher Alben, Suche, Lightbox, Startseite und Kategorien gleich. Getestet in der Demo (Netzwerk vor/nach Scrollen) und mit beiden Browsern. Abnahme offen. Commit `99ca67a`.
+- **I-70** · **Stichwörter als einzeln entfernbare Chips.** Jeder Chip hat ein sichtbares ×, Bearbeiten bleibt sichtbar und markiert, Doppelte und Entferntes meldet die Snackbar, Leerzeichen bleibt im Begriff. Umgesetzt in ACP-Editor, Stapel, Freischaltung, Galerie-Upload und eigenen Medien. Vom Eigentümer am 4. Dezember bestätigt; Wortvorschläge getestet, `LIMIT 5`-Verdrängung offen (siehe I-18). Commits `062036a`, `8f8bf31`, `cf01fbe`.
 - **I-56** · **Automatische Breadcrumbs.** Galerie und ACP bauen den Navigationspfad aus Seite und erreichbarer Hierarchie auf. Oberalben sind direkt verlinkt, die aktuelle Seite ist erkennbar, und der Trenner gehört ins Design. Auf schmalen Bildschirmen soll auch ein tiefer Pfad mit langen Namen bedienbar bleiben. Prüfen, wie die bisherigen Einstellungen umgestellt werden und wie Suche, Rangliste und Lightbox ihren jeweiligen Rückweg behalten.
 - **I-57** · **Vorschaunavigation und Aktionen auf der Mediendetailseite.** Wenn ein vorheriges und ein nächstes Medium angezeigt werden, sollen die beiden Vorschauen einen dezenten Trenner bekommen. Je nach Medium und Rolle prüfen, welche Aktionen direkt auf der Vorschau Platz haben. Maus, Tastatur und Touch berücksichtigen. Texte und Zahlen in Klammern prüfen und je Aktion zwischen Icon, Beschriftung und einem Badge für den Status entscheiden. Der Trenner, das Kommentar-Badge und die Anordnung der Bearbeitungsaktionen sind auf der Mediendetailseite lokal umgesetzt. Die Kriterien anschließend auf verwandte Ansichten anwenden.
 - **I-58** · **Zufallsbild kompakter darstellen.** Titel und Status stehen in der Demo auf einer Textfläche im Motiv. Die Darstellung ist für eigenständige Zufallskarten und die schmale Startseite umgesetzt.
 - **I-61** · **Bewertungen auf Vorschauen sichtbar machen.** In der Galerie ist der Durchschnitt auf bewerteten Thumbnails und in der Zufallsvorschau umgesetzt. Die Detailseite zeigt auch die Stimmenzahl. Die Bewertung in Verwaltungslisten und Statistiken getrennt prüfen.
 - **I-22** · **Kategorie-Sortierung im ACP.** Drag-and-drop ist im lokalen Stand vorhanden und öffnet eine Positionsbestätigung. Eine direktere Speicherung per Ajax oder ähnlichem sowie weitere manuell sortierbare Listen bleiben Gesprächspunkte.
-- **I-18** · **Erweiterte Suche.** Die Galeriesuche ist bereits überarbeitet. Offen sind zusätzliche Filter, flexiblere Suche, Performance und optional ein Dropdown mit Vorschlägen oder Autovervollständigung.
+- **I-18** · **Erweiterte Suche.** Die Galeriesuche ist bereits überarbeitet. Offen sind zusätzliche Filter, flexiblere Suche und Performance. **Wortvorschläge umgesetzt und getestet:** Das Stichwortfeld schlägt Wörter aus Titel, Kategorie, Beschreibung und vorhandenen Tags vor (Wortgrenzen, Stoppwörter, CJK). Offen bleibt die Worttabelle gegen die `LIMIT 5`-Verdrängung. Commits `8f8bf31`, `cf01fbe`.
 - **I-24** · **Statistik umfassend überarbeiten.** CrozzTube-ACP und WoltLab-ACP als Referenzen für Datenauswahl und Darstellung. Vorab festlegen, welche Entscheidungen die Kennzahlen unterstützen sollen.
 - **I-01** · **Rechtsklick-Sperren vollständig entfernen.** Zuerst prüfen, auf welchen Ansichten solche Sperren noch vorhanden sind.
-- **I-16** · **RSS modernisieren.** WoltLab als mögliche Referenz für Darstellung und Bedienung prüfen.
+- **I-16** · **RSS modernisieren.** Umgesetzt, getestet und gemeinsam abgenommen: stabile Kanaldaten (Datum des neuesten Eintrags, Sprache, Selbstverweis), kontextbezogene Beschriftung und Kopieraktion. Commits `96ec4e5`, `41680cc`; Nachweise `rss-feed-integrity-verification.log`, `rss-feed-acceptance-run1.log`.
 - **I-23** · **ZIP-Download diskutieren.** Einzelne ZIP-Downloads infrage stellen und den Sammeldownload aus der Lightbox oder künftigen Favoriten berücksichtigen. Eine Entfernung bleibt eine ausdrückliche Entscheidung.
 
 ### Betrieb, Installation und Updates · Konzept klären
@@ -50,7 +53,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 - **I-07** · **MySQL und MariaDB mit InnoDB.** Unterstützte Konfigurationen, Neuinstallation und Betriebsverhalten festlegen.
 - **I-08** · **HTTPS und Proxy.** Ausgehende HTTPS-Verbindungen und Unterstützung von Proxy-Servern bei den Systemvoraussetzungen berücksichtigen. Abhängigkeit einzelner Funktionen klären.
 - **I-06** · **Version und Updates.** Abgleich über GitHub und automatischer Update-Ablauf mit Prüfung und Rollback.
-- **I-12** · **Geplante Aufgaben.** Cronjob-System nach WoltLab-Inspiration für bisher manuelle Arbeiten. Der Suchindex ist ein erster Kandidat für einen Hintergrundlauf nach Änderungen an der Indexlogik oder bei festgestellten Abweichungen. Die laufende Indexpflege bei Änderungen bleibt bestehen. Ein manueller Reparaturstart bleibt verfügbar. Die vorhandene Snackbar bleibt als Rückmeldung für manuell gestartete Läufe erhalten.
+- **I-12** · **Geplante Aufgaben.** Cronjob-System nach WoltLab-Inspiration für bisher manuelle Arbeiten. Der Suchindex ist ein erster Kandidat für einen Hintergrundlauf nach Änderungen an der Indexlogik oder bei festgestellten Abweichungen. Die laufende Indexpflege bei Änderungen bleibt bestehen. Ein manueller Reparaturstart bleibt verfügbar. Die vorhandene Snackbar bleibt als Rückmeldung für manuell gestartete Läufe erhalten. **Umgesetzt (Stufe 1):** ACP „Wartung“ mit Gruppen („Anzeigen aktualisieren“, „Suchindex“, „System“), „Alle fälligen ausführen“, fortsetzbarem Suchindex-Auftrag, Kommentarzählern und Cache-Leeren; token-geschützter `cron.php`-Aufruf oder CLI, Datenbanksperre, Ergebnis mit Dauer. Getestet auf PHP 8.4.28/8.5.13/8.6.0 und in Chromium/Firefox (320/1440, System/Hell/Dunkel, Tastatur). Abnahme offen. Commits `245fe72`, `62c0cee`, `02afde2`.
 - **I-09** · **Bildverarbeitung und WebP.** Lokal umgesetzt für Startseitenraster, Alben und Suche mit GD-WebP, Rückfall auf die vorhandene Vorschau und bytegleichen Originalen. ACP und Galerie nutzen dieselbe automatische Vorschauerzeugung. WebP als Uploadformat, größere Anzeigeversionen und alternative Encoder bleiben einzeln zu prüfen. [WoltLab-Dokumentation 6.3](https://github.com/WoltLab/docs.woltlab.com/tree/6.3)
 
 ### Schutz, Einwilligung und Erweiterbarkeit · Konzept klären
@@ -72,7 +75,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 ### Entwicklung und Projektpflege
 
 - **I-15** · **Funktionen und System modernisieren.** Übergreifende Richtung des 4cms-Ziels.
-- **I-27** · **Funktionen einzeln besprechen.** Vor dem Entwurf festhalten, welches konkrete Problem die Funktion löst, wer sie wie oft braucht, was bereits automatisch läuft und wann ein manueller Eingriff nötig ist. An einem realistischen Ablauf in der Demo prüfen, ob der Vorschlag Schritte spart oder ein Problem löst, und den Nutzen, die betroffenen Abläufe sowie den kleinsten sinnvollen Umfang gemeinsam entscheiden. Ideenliste und den vollständigen Ablauf vom Einstieg bis zur Rückmeldung einbeziehen. ACP-Abläufe live mit WoltLab ACP und CrozzTube ACP vergleichen. Für die Galerie dienen AnkerGames, PortWatch und bei Katalogansichten ergänzend der WoltLab Plugin Store als Referenz. Pro Funktion gemeinsam entscheiden, was erhalten, vereinfacht, erweitert oder entfernt werden soll. Bedienung, PHP-Logik, Browsercode, Performance und die Auswirkungen zwischen ACP und Galerie zusammen prüfen. Entscheidungen und Nachweise im Oberflächenregister und umgesetzte Änderungen im Changelog festhalten.
+- **I-27** · **Funktionen einzeln besprechen.** Vor dem Entwurf festhalten, welches konkrete Problem die Funktion löst, wer sie wie oft braucht, was bereits automatisch läuft und wann ein manueller Eingriff nötig ist. An einem realistischen Ablauf in der Demo prüfen, ob der Vorschlag Schritte spart oder ein Problem löst, und den Nutzen, die betroffenen Abläufe sowie den kleinsten sinnvollen Umfang gemeinsam entscheiden. Ideenliste und den vollständigen Ablauf vom Einstieg bis zur Rückmeldung einbeziehen. ACP-Abläufe live mit WoltLab ACP und CrozzTube ACP vergleichen (derzeit offen: beide nur mit Anmeldung erreichbar). Für die Galerie dienen AnkerGames, PortWatch und bei Katalogansichten ergänzend der WoltLab Plugin Store als Referenz. Pro Funktion gemeinsam entscheiden, was erhalten, vereinfacht, erweitert oder entfernt werden soll. Bedienung, PHP-Logik, Browsercode, Performance und die Auswirkungen zwischen ACP und Galerie zusammen prüfen. Entscheidungen und Nachweise im Oberflächenregister und umgesetzte Änderungen im Changelog festhalten.
 - **I-62** · **JavaScript schrittweise durch TypeScript ersetzen.** Pro besprochener Funktion prüfen, welche Browserlogik, Datentypen und PHP-Schnittstellen vom Refactoring profitieren. WoltLabs Quellstruktur und Build dienen als Referenz. 4cms liefert gebautes JavaScript aus. Node.js und TypeScript gehören ausschließlich zur Entwicklung. Tastatur, Touch, Formular-Fallback, Ladeumfang und Laufzeit am jeweiligen Ablauf prüfen.
 - **I-25** · **Upstream und Korrekturen dokumentieren.** Die Herkunft von Änderungen festhalten, damit Übernahmen und spätere Cherry-picks nachvollziehbar sind.
 - **I-26** · **Credits pflegen.** Eingesetzte Dienste, übernommene Modifikationen und Gestaltungsreferenzen mit ihrer jeweiligen Rolle aufführen.
@@ -152,16 +155,16 @@ Hier kommen nach unseren Gesprächen die Entscheidung, der Grund und bei Bedarf 
 
 ## Status der freien Notizen · 7. Dezember 2026
 
-Zuordnung der freien Stichpunkte zu Umsetzung und Nachweisen. Kennungen vergibt der Eigentümer beim Einsortieren; Doppelungen verweisen auf den bestehenden Eintrag.
+Zuordnung der freien Stichpunkte zu Kennungen, Umsetzung und Nachweisen. Doppelungen verweisen auf den bestehenden Eintrag; neue Kennungen vergibt die Sortierung.
 
-| Notiz | Stand | Beleg |
-| --- | --- | --- |
-| Snackbar wie WoltLab | umgesetzt, getestet; Abnahme offen | `94d493a`, `abbe31a`; `.local/evidence/keyword-chips-feedback-verification.log` |
-| Lazyload | umgesetzt, getestet; Abnahme offen | `99ca67a`; Demo-Netzwerknachweis im selben Log |
-| Keywords als entfernbare Chips | umgesetzt, vom Eigentümer am 4. Dezember bestätigt; Erweiterung getestet | `062036a`, `8f8bf31`, `cf01fbe`; `keyword-chips-feedback-verification.log` |
-| Wartung und geplante Aufgaben (neu) | Stufe 1 umgesetzt und getestet; Gruppierung und Suchindex-Auftrag in Arbeit; Abnahme offen | `245fe72`, `62c0cee`; `.local/evidence/maintenance-jobs-verification.log` |
-| I-16 RSS | umgesetzt, getestet, gemeinsam abgenommen | `96ec4e5`, `41680cc`; `rss-feed-integrity-verification.log`, `rss-feed-acceptance-run1.log` |
-| Wortvorschläge / `LIMIT 5` | offen: Worttabelle als Stufe 2 | zuletzt `cf01fbe` |
-| Referenzvergleiche WoltLab/CrozzTube | offen: angemeldete Sitzung nötig | – |
+| Notiz | Kennung | Stand | Beleg |
+| --- | --- | --- | --- |
+| Snackbar wie WoltLab | I-68 | umgesetzt, getestet; Abnahme offen | `94d493a`, `abbe31a`, `062036a` |
+| Lazyload | I-69 | umgesetzt, getestet; Abnahme offen | `99ca67a` |
+| Keywords als entfernbare Chips | I-70 | umgesetzt; am 4. Dezember bestätigt; Erweiterung getestet | `062036a`, `8f8bf31`, `cf01fbe` |
+| Wortvorschläge / `LIMIT 5` | I-18 | Vorschläge umgesetzt und getestet; Worttabelle offen | `8f8bf31`, `cf01fbe` |
+| Wartung und geplante Aufgaben | I-12 | Stufe 1 umgesetzt und getestet; Abnahme offen | `245fe72`, `62c0cee`, `02afde2` |
+| RSS | I-16 | umgesetzt, getestet, abgenommen | `96ec4e5`, `41680cc` |
+| Referenzvergleiche WoltLab/CrozzTube | I-27 | offen: angemeldete Sitzung nötig | – |
 
-Neue Funktionen werden vor der Umsetzung besprochen; offene Teile bleiben hier und im Handoff ausdrücklich benannt.
+Neue Funktionen werden vor der Umsetzung besprochen. Offene Teile bleiben hier und im Handoff benannt.
