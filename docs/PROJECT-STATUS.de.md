@@ -49,6 +49,8 @@ Die gemeinsame Abnahme im sichtbaren Browser der Demo bestätigte am 7. Dezember
 
 Auf Rückmeldung des Eigentümers wurde die Bedienung der Chips überarbeitet. Jeder Chip zeigt ein × zum Entfernen; das Antippen des Chips startet weiterhin die Bearbeitung, lässt den Chip aber sichtbar und markiert ihn. Doppelte, entfernte, geänderte und übernommene Begriffe erscheinen in einer kurzen Snackbar.
 
+Die Vorschlagsliste bietet Wörter statt ganzer Tag-Titel. Sie stammen aus Bildtitel, ausgewählter Kategorie, Beschreibung und den Wörtern vorhandener Tags; `Intl.Segmenter` mit Regex-Rückfall, Stoppwörter je Sprache, Mindestlänge drei und höchstens acht Treffer. Eine eingetippte Wortgruppe mit Leerzeichen vervollständigt weiterhin vorhandene Tag-Namen. In der Demo bot „Ge“ die Wörter „Geometrie“ und „Geometrische“ statt des langen Katalogtitels, „Web“ bot „WebP“ aus dem Titel und „Blau u“ den vorhandenen Tag. Wörter innerhalb eines Katalogtags, das der Präfix nicht zurückliefert, folgen erst mit einem serverseitigen Wortindex.
+
 Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln in Deutsch, Englisch und Spanisch den Bild-Editor, die Stapelanlage, die Freischaltung, den Galerie-Upload und die Bearbeitung eigener Medien. Geprüft wurden die Anzahl der Entfernen-Schaltflächen, ihre zugänglichen Namen, der sichtbare Chip beim Bearbeiten, Escape, das Entfernen über × und der Text der Snackbar. Das kommaseparierte Textfeld ohne Skripte blieb erhalten. In der Demo wurden zwei Begriffe eingegeben und ein Duplikat abgelehnt; ohne Speichern blieben Stichwortfeld, neun Tags und neun Zuordnungen unverändert. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
 
 ### Frühere Arbeiten

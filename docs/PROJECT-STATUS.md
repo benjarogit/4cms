@@ -50,6 +50,8 @@ The joint acceptance in the demo's visible browser confirmed all three scopes on
 
 Following the owner's report, the chip interaction was reworked. Every chip shows a × for removal; tapping the chip still starts editing but keeps the chip visible and marked. Duplicate, removed, changed and committed terms appear in a short snackbar.
 
+The suggestion list now offers words instead of whole tag titles. They come from the media title, the selected category, the description and the words of existing tags; `Intl.Segmenter` with a regex fallback, per-language stopwords, minimum length three and at most eight entries. A typed phrase with a space still completes existing tag names. In the demo “Ge” offered “Geometrie” and “Geometrische” instead of the long catalogue title, “Web” offered “WebP” from the title and “Blau u” the existing tag. Words inside a catalogue tag that the prefix does not return follow with a server-side word index.
+
 Chromium and Firefox checked the image editor, batch creation, approval queue, gallery upload and own-media edit at 320, 918 and 1440 pixels in German, English and Spanish. Covered: the number of remove controls, their accessible names, the chip staying visible while editing, Escape, removal through × and the snackbar text. The comma-separated text field without scripts still works. In the demo two terms were entered and a duplicate rejected; without saving, the keyword field, nine tags and nine assignments stayed unchanged. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
 
 ### Earlier work

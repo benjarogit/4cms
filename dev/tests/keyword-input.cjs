@@ -110,6 +110,20 @@ async function exercise({ source, editor, entry }) {
     assert(!(await source.inputValue()).includes("Zum Entfernen QA"),
         "The remove control did not drop the tag from the submitted value.");
     assert((await status.textContent()).includes("Zum Entfernen QA"));
+    const categoryWord = await entry.evaluate(input => {
+        const select = input.form.querySelector('select[name="cat_id"]');
+        const text = select?.selectedOptions?.[0]?.textContent ?? "";
+        return (text.match(/[\p{L}]{4,}/u) || [null])[0];
+    });
+    if (categoryWord) {
+        await entry.fill(categoryWord.slice(0, 2));
+        const options = entry.page().locator(".fourcms-keywords-suggestions [role=option]");
+        await entry.page().waitForTimeout(700);
+        const words = await options.allTextContents();
+        assert(words.some(word => word.toLowerCase() === categoryWord.toLowerCase()),
+            `A word from the category was not suggested: ${categoryWord} in ${words.join(", ")}`);
+        await entry.fill("");
+    }
     await entry.fill("L".repeat(220));
     await entry.press("Enter");
     assert(await editor.evaluate(el => el.scrollWidth <= el.clientWidth));

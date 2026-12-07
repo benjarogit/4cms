@@ -145,6 +145,65 @@
             entry.focus();
         }
 
+        const stopwords = new Set(({
+            de: "der die das und oder aber mit ohne fuer für von vom zum zur im in am an auf aus bei nach vor ueber über unter zwischen durch gegen ist sind war wird werden ein eine einer eines einem einen dem den des als auch nicht nur noch schon sehr mehr wie wenn dann dort hier diese dieser dieses alle allen allem",
+            en: "the and or but with without for from of to in on at by as is are was were be been being this that these those an a it its into over under between through against not only still very more most such when then there here which who whom whose",
+            es: "el la los las un una unos unas y o pero con sin para por de del al en a sobre entre hasta desde como es son era fue ser esta estan están este esta estos estas ese esa esos esas que quien cuando entonces alli allí aqui aquí tambien también muy mas más",
+        }[language] ?? "").split(/\s+/).filter(Boolean));
+
+        const splitter = (() => {
+            try {
+                return new Intl.Segmenter(language, { granularity: "word" });
+            } catch {
+                return null;
+            }
+        })();
+
+        function wordsOf(text) {
+            if (typeof text !== "string" || text.trim() === "") return [];
+            return splitter
+                ? [...splitter.segment(text)].filter(part => part.isWordLike).map(part => part.segment)
+                : (text.match(/[\p{L}\p{N}]+/gu) ?? []);
+        }
+
+        function contentTexts() {
+            const form = entry.form;
+            const texts = [];
+            for (const selector of ['[name="image_name"]', '[name="cat_id"]', '[name="image_description"]']) {
+                const field = form?.querySelector(selector);
+                if (!field) continue;
+                if (field.selectedOptions) {
+                    const selected = field.selectedOptions[0]?.textContent;
+                    if (selected) texts.push(selected);
+                } else if (field.value) {
+                    texts.push(field.value);
+                }
+            }
+            return texts;
+        }
+
+        function compose(prefix, tags) {
+            const folded = prefix.toLocaleLowerCase();
+            const phrase = /\s/.test(folded);
+            const existing = new Set(selectedTags());
+            const seen = new Set();
+            const matches = [];
+            const add = word => {
+                const key = word.toLocaleLowerCase();
+                if (seen.has(key) || stopwords.has(key) || existing.has(word) || [...word].length < 3
+                    || !key.startsWith(folded)) return;
+                seen.add(key);
+                matches.push(word);
+            };
+            if (phrase) {
+                for (const tag of tags) if (tag.toLocaleLowerCase().startsWith(folded)) add(tag);
+            } else {
+                for (const text of contentTexts()) for (const word of wordsOf(text)) add(word);
+                for (const tag of tags) for (const word of wordsOf(tag)) add(word);
+            }
+            return matches.slice(0, 8);
+        }
+
         function render(matches) {
             for (const [index, tag] of matches.entries()) {
                 const option = document.createElement("li");
@@ -184,8 +243,8 @@
                 const matches = await response.json();
                 if (request !== controller || entry !== document.activeElement || prefix !== entry.value.trim()) return;
                 if (Array.isArray(matches)) {
-                    render(matches.filter(tag => typeof tag === "string" && tag !== ""
-                        && !existing.has(tag)).slice(0, 5));
+                    render(compose(prefix, matches.filter(tag => typeof tag === "string" && tag !== ""
+                        && !existing.has(tag))));
                 }
             } catch {
                 // Suggestions can fail without blocking typed tags or form submission.
