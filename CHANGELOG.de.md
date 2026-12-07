@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Zusammengeführte Stichwörter ohne leere Einträge speichern
+
+Beim Bestätigen eines Tag-Synonyms wird das Stichwortfeld jetzt aus den behaltenen Einträgen und ihren Trennzeichen neu aufgebaut. Bisher blieb nach dem Entfernen des Duplikats sein Trennzeichen stehen, sodass eine Zusammenführung `Haupttag,` oder `Haupttag,,Weiterer` speichern konnte. Die übrigen Stichwörter behalten ihre Reihenfolge, Doppelzuordnungen bleiben zusammengeführt und der Stichwort-Suchindex wird neu aufgebaut. Eine Migration ist nicht nötig; vorhandene Einträge bleiben bis zur nächsten Bearbeitung unverändert. Die Tag-Prüfung deckt ein veröffentlichtes Bild mit dem Synonym hinter einem weiteren Tag, das ausstehende Bild, die Reihenfolge und den Index ab und bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. Die bestehende Demo bestätigte das gespeicherte Ergebnis. [Prüfung](docs/PROJECT-STATUS.de.md#tag-synonyme-und-zusammenführung)
+
 ### Tag-Synonyme finden und Zusammenführungen bestätigen
 
 Im Tag-Editor lassen sich alternative Namen einem Haupttag zuordnen. Tag-Vorschläge und die Suche nach einem vollständigen Synonym führen zum Haupttag. Am Bild und im Ergebnisfilter steht der Hauptname. Hat der alternative Name bereits eigene Zuordnungen, zeigt die Vorschau die Anzahl der betroffenen Bilder in Mediathek und Freigabe. Erst die Bestätigung überträgt die Zuordnungen auf den Haupttag und entfernt Doppelzuordnungen. Der bisherige Tag-Link bleibt gültig. Eine verbrauchte Bestätigung oder geänderte Zuordnungen erfordern eine neue Vorschau. Bestehende Installationen führen die aktualisierte [Tag-Migration](docs/UPDATING.de.md#zentrale-medien-tags) erneut aus. Geprüft auf PHP 8.4.28, 8.5.13 und 8.6.0. Unter PHP 8.5.13 wurden eine aktuelle Sicherung und ein Testarchiv im Format vor der Synonym-Erweiterung wiederhergestellt. [Prüfung](docs/PROJECT-STATUS.de.md#tag-synonyme-und-zusammenführung)

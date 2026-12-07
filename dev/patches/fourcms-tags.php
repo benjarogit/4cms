@@ -326,19 +326,25 @@ function fourcmsTagsAdminRename(int $id, string $name, string $revision, bool $s
                 } else {
                     $canonical = $synonym ? $state['old'] : $name;
                     $tokens = preg_split('/([,\r\n])/', $rewritten, flags: PREG_SPLIT_DELIM_CAPTURE);
+                    $count = count($tokens);
+                    $parts = [];
+                    $separator = '';
                     $seenMain = false;
-                    foreach ($tokens as $index => &$token) {
-                        if ($index % 2 !== 0) {
-                            continue;
-                        }
-                        $label = fourcmsTagTrim($token);
+                    // A duplicate is dropped together with the separator before it, so merged
+                    // keywords never keep an empty entry such as "Main," or "Main,,Other".
+                    for ($position = 0; $position < $count; $position += 2) {
+                        $label = fourcmsTagTrim($tokens[$position]);
                         if ($label === $state['old'] || in_array($label, $names, true)) {
-                            $token = $seenMain ? '' : $canonical;
+                            if ($seenMain) {
+                                continue;
+                            }
+                            $label = $canonical;
                             $seenMain = true;
                         }
+                        $parts[] = ($parts === [] ? '' : $separator) . $label;
+                        $separator = $tokens[$position + 1] ?? '';
                     }
-                    unset($token);
-                    $rewritten = implode('', $tokens);
+                    $rewritten = implode('', $parts);
                 }
                 if ($rewritten === $row['image_keywords']) {
                     throw new DomainException('stale');

@@ -343,6 +343,8 @@ def check_tag_integration(request, query):
         # Existing tags, including published and pending assignments, require a separate preview ticket.
         source = query("SELECT id FROM fixture_fourcms_tags WHERE name='Azureglow extended';")
         query("UPDATE fixture_images_temp SET image_keywords='Azureglow extended,Azurepending' WHERE image_id=52601;")
+        # The published assignment follows another keyword, so a duplicate must not leave a separator.
+        query("UPDATE fixture_images SET image_keywords='Water,Azureglow extended' WHERE image_id=52602;")
         merge_route = admin + "?" + selection + f"&tag_id={tag}&tag_synonym=1"
         status, editor, _ = request(merge_route)
         merge = form_fields(editor, "__csrf", "tag_id", "tag_step", "tag_synonym") | {
@@ -365,12 +367,29 @@ def check_tag_integration(request, query):
         query("UPDATE fixture_images_temp SET image_keywords='Azurepending' WHERE image_id=52601;")
         require(request(admin, stale)[0] == 409, "A stale synonym merge overrode a newer pending edit.")
         query("UPDATE fixture_images_temp SET image_keywords='Azureglow extended,Azurepending' WHERE image_id=52601;")
+        def confirm_synonym(fields):
+            # A just-finished write may still hold the review lock; the editor asks the
+            # administrator to review again, so the fixture follows that documented path.
+            for _ in range(3):
+                status, body, _ = request(admin, fields)
+                if status != 409 or 'Medien werden gerade bearbeitet' not in body:
+                    return status, body
+                fields = preview_synonym(merge, 1, 1)
+            return status, body
+
         confirmed = preview_synonym(merge, 1, 1)
-        require(request(admin, confirmed)[0] == 303 and request(admin, confirmed)[0] == 409
-                and query(f"SELECT main_tag_id FROM fixture_fourcms_tags WHERE id={source}; "
-                          "SELECT image_keywords FROM fixture_images_temp WHERE image_id=52601;")
-                == f"{tag}\n{renamed},Azurepending",
-                "The confirmed merge failed, skipped pending media, or allowed replay.")
+        merge_status, _ = confirm_synonym(confirmed)
+        merged = query(f"SELECT main_tag_id FROM fixture_fourcms_tags WHERE id={source}; "
+                       "SELECT image_keywords FROM fixture_images_temp WHERE image_id=52601; "
+                       "SELECT image_keywords FROM fixture_images WHERE image_id=52602;")
+        require(merge_status == 303 and request(admin, confirmed)[0] == 409
+                and merged == f"{tag}\n{renamed},Azurepending\nWater,{renamed}",
+                "The confirmed merge failed, skipped pending media, kept an empty keyword entry "
+                f"or reordered the remaining assignments, or allowed replay: {merged!r}")
+        indexed = query("SELECT LOWER(w.word_text) FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "
+                        "WHERE m.image_id=52602 AND m.keys_match=1 AND LOWER(w.word_text) LIKE 'azure%';")
+        require(indexed == renamed.lower(),
+                f"The merge did not rebuild the keyword-only search for the published image: {indexed!r}")
         fresh_alias = merge | {"tag_name": "Evening haze"}
         require(request(admin, preview_synonym(fresh_alias, 0, 0))[0] == 303,
                 "Adding an unused synonym failed.")

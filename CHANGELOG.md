@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Keep merged keywords free of empty entries
+
+Confirming a tag synonym now rebuilds the image keyword field from the retained entries and their separators. Previously the duplicate was emptied but its separator stayed, so a merge could store `Main,` or `Main,,Other`. Remaining keywords keep their order, duplicate assignments stay collapsed and the keyword search index is rebuilt. No migration is needed; existing stored entries are untouched until their next edit. The tag fixture covers a published image whose synonym follows another tag, the pending image, the order and the index, and passed on PHP 8.4.28, 8.5.13 and 8.6.0. The existing demo confirmed the stored result. [Verification](docs/PROJECT-STATUS.md#tag-synonyms-and-merges)
+
 ### Resolve tag synonyms and confirm merges
 
 The tag editor can add alternate names to a main tag. Tag suggestions and whole-name synonym searches in the gallery resolve to the main tag. Image labels and result filters use the main name. If an alternate name already has its own assignments, the ACP previews the library and pending counts separately. Confirmation moves the assignments to the main tag, removes duplicates and preserves the old tag link. Replaying a confirmation or changing the reviewed assignments requires a fresh preview. Existing installations rerun the updated [tag migration](docs/UPDATING.md#central-image-tags). Tested on PHP 8.4.28, 8.5.13 and 8.6.0. The PHP 8.5 fixture restored a current backup and a fixture in the pre-synonym backup format. [Verification](docs/PROJECT-STATUS.md#tag-synonyms-and-merges)
