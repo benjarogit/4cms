@@ -28,6 +28,13 @@ Die Übergabe bündelt drei Stränge. **Funktionsabdeckung:** Die [Funktionsmatr
 
 **Offene Eigentümer-Entscheidungen.** Worttabelle für I-18: Empfehlung ist, bei der Gruppenlösung zu bleiben und die Tabelle erst bei nachgewiesenem Bedarf (über etwa 200 gleich beginnende Tags oder mit Suchranking I-63) einzuführen. Live-Referenzvergleiche: CrozzTube zeigte am 7. Dezember 2026 erneut die Anmeldung, die WoltLab-Hosts waren nicht auflösbar; die Sitzung muss im offenen Tab angemeldet werden. GitHub: Push, Issues, PRs und Einstellungen nur mit Freigabe; eine PR-Beschreibung ist lokal vorbereitet.
 
+
+### Referenzvergleich · bereit, blockiert · 7. Dezember 2026
+
+Der Vergleich ist vorbereitet, aber nicht durchführbar: CrozzTube ist unter `https://crozztube.local:8443/admin/content` erreichbar und zeigt die **Anmeldung** (Tab geöffnet). Die WoltLab-Adressen `shr1nkr-qa.localhost` und `woltlab.localhost` lösen auf `::1` auf, es lauscht jedoch kein Dienst (HTTP/HTTPS 000), und es läuft kein WoltLab-Container. Beides braucht den Eigentümer.
+
+Sobald angemeldet bzw. erreichbar, werden in dieser Reihenfolge verglichen und mit Screenshot plus Notiz festgehalten: Medienliste und Filter, Bildeditor, Tag-Liste und Tag-Editor, Benutzerliste mit Konto- und Gruppenrechten, Einstellungen mit Feldsuche, Kategorien mit Verschieben. Je Ablauf: Einstieg, Aktion, Rückmeldung, Rückweg, schmale Ansicht, Tastatur. Ergebnis kommt in die betroffenen Funktionszeilen (Spalte „verglichen") und in `SURFACES`.
+
 ### Scope-Entscheidung · 7. Dezember 2026
 
 4cms ist ein Dev-Build auf dem Weg zum ersten Release und richtet sich ausschließlich an **Neuinstallationen**. Bestandsdaten werden nicht übernommen, es gibt keine Abwärtskompatibilität und keinen Datenbank-Migrationspfad für vorhandene Galerien. Neue Tabellen und Spalten gehören direkt in das frische Schema; Wiederherstellungs- und Umstiegsproben für Altdaten entfallen. Die bisherigen Upgrade-Hinweise in [UPDATING](UPDATING.de.md) bleiben als historischer Stand markiert, bis sie in einem eigenen Aufräumschritt entfernt werden. Diese Entscheidung hat der Eigentümer am 7. Dezember 2026 getroffen.

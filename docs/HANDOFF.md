@@ -28,6 +28,13 @@ The handoff bundles three strands. **Function coverage:** the [function matrix](
 
 **Open owner decisions.** Word table for I-18: the recommendation is to keep the grouped solution and add the table only on proven need (more than about 200 equally prefixed tags, or with search ranking I-63). Live reference comparisons: CrozzTube again showed its login on 7 December 2026 and the WoltLab hosts did not resolve; the session must be signed in in the open tab. GitHub: push, issues, PRs and settings only with approval; a PR description is prepared locally.
 
+
+### Reference comparison · ready, blocked · 7 December 2026
+
+The comparison is prepared but cannot run: CrozzTube is reachable at `https://crozztube.local:8443/admin/content` and shows the **login** (tab open). The WoltLab addresses `shr1nkr-qa.localhost` and `woltlab.localhost` resolve to `::1`, but no service is listening (HTTP/HTTPS 000) and no WoltLab container is running. Both need the owner.
+
+Once signed in or reachable, compare and capture screenshot plus note in this order: media list and filters, image editor, tag list and tag editor, user list with account and group rights, settings with field search, categories with moving. Per flow: entry, action, feedback, return, narrow view, keyboard. Results go into the affected function rows (column “compared”) and into `SURFACES`.
+
 ### Scope decision · 7 December 2026
 
 4cms is a dev build on the way to a first release and targets **fresh installations only**. It does not take over existing data and provides no backward compatibility or database migration path for installed galleries. New tables and columns belong directly in the fresh schema; restore and switch-over rehearsals for legacy data are dropped. The existing upgrade notes in [UPDATING](UPDATING.md) stay marked as historical until a separate cleanup removes them. The owner made this decision on 7 December 2026.
