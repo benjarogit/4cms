@@ -878,7 +878,19 @@ Missing equivalents: the references show public catalogues; a comparison of adva
 
 Missing equivalents: no direct reference exists for e-cards; profile media were only compared with earlier WoltLab views. A signed-in live pass remains open.
 
-Next function row: **ACP overview and dashboard** (metrics, quick actions, status messages) as its own package.
+### ACP overview and dashboard · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Metrics and status | yes | WoltLab dashboard (reference screenshot) | pending approvals, counters, storage status | yes | PHP 8.4/8.5/8.6 (protected pages, dashboard) | no | `.local/evidence/acp-drawer-position-*`, `acp-backend-reference-dashboard-1440-dark.png` | live comparison, acceptance |
+| Quick actions | yes | CrozzTube ACP | entries to approval, categories, images | yes | 3 runtimes, both browsers | no | `acp-navigation-*` | acceptance |
+| Navigation and shell | yes | WoltLab ACP | desktop navigation, compact menu, scroll position | yes | 3 runtimes, Chromium/Firefox 320×395 and wide | no | `.local/evidence/acp-navigation-*`, `acp-drawer-position-*` | acceptance |
+| System/light/dark and keyboard | yes | – | switch, focus, return | yes | 3 runtimes, both browsers | no | `acp-structure-*`, `acp-navigation-*` | acceptance |
+| Status messages | yes | – | notices on dashboard entries | yes | 3 runtimes | no | `acp-drawer-position-*` | acceptance |
+
+Missing equivalents: the WoltLab dashboard exists only as a reference screenshot; a signed-in live comparison and the CrozzTube dashboard view are missing.
+
+Next function row: **setup and installation** (wizard, checks, error states, completion) as its own package.
 
 ### Public gallery
 

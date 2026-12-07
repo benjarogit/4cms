@@ -879,7 +879,19 @@ Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Kataloge; ein Vergle
 
 Fehlende Entsprechungen: Für E-Cards existiert keine direkte Referenz; Profilmedien wurden nur gegen frühere WoltLab-Ansichten verglichen. Ein Live-Durchlauf mit Anmeldung bleibt offen.
 
-Nächste Funktionszeile: **ACP-Übersicht und Dashboard** (Kennzahlen, Schnellaktionen, Statusmeldungen) als eigenes Paket.
+### ACP-Übersicht und Dashboard · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kennzahlen und Status | ja | WoltLab-Dashboard (Referenzscreenshot) | offene Freigaben, Zähler, Speicherstatus | ja | PHP 8.4/8.5/8.6 (geschützte Seiten, Dashboard) | nein | `.local/evidence/acp-drawer-position-*`, `acp-backend-reference-dashboard-1440-dark.png` | Live-Vergleich, Abnahme |
+| Schnellaktionen | ja | CrozzTube-ACP | Einstiege zu Freigabe, Kategorien, Bildern | ja | 3 Laufzeiten, beide Browser | nein | `acp-navigation-*` | Abnahme |
+| Navigation und Shell | ja | WoltLab-ACP | Desktop-Navigation, kompaktes Menü, Scrollposition | ja | 3 Laufzeiten, Chromium/Firefox 320×395 und breit | nein | `.local/evidence/acp-navigation-*`, `acp-drawer-position-*` | Abnahme |
+| System/Hell/Dunkel und Tastatur | ja | – | Umschalter, Fokus, Rückkehr | ja | 3 Laufzeiten, beide Browser | nein | `acp-structure-*`, `acp-navigation-*` | Abnahme |
+| Statusmeldungen | ja | – | Hinweise an Dashboard-Einträgen | ja | 3 Laufzeiten | nein | `acp-drawer-position-*` | Abnahme |
+
+Fehlende Entsprechungen: Das WoltLab-Dashboard liegt nur als Referenzscreenshot vor; ein angemeldeter Live-Vergleich und die CrozzTube-Dashboard-Ansicht fehlen.
+
+Nächste Funktionszeile: **Setup und Installation** (Assistent, Prüfungen, Fehlerzustände, Abschluss) als eigenes Paket.
 
 ### Öffentliche Galerie
 
