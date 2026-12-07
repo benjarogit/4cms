@@ -775,7 +775,20 @@ Missing equivalents: comparable focus changes and hidden states in the reference
 
 Missing equivalents: a flexible slider/box configuration is not implemented; the references show public home pages. A live comparison of catalogue views with the WoltLab Plugin Store remains open.
 
-Next function row: **lightbox** (collection, selection, ZIP, return paths) as its own package.
+### Gallery lightbox · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Collection and pages | yes | PortWatch watchlist | keep page, page size and context | yes | PHP 8.4/8.5/8.6, Chromium 1280 light, Firefox 360 dark without scripts | no | `.local/evidence/lightbox-collection-feedback-*`, `gallery-pagination-focus-*` | acceptance |
+| Add and remove | yes | AnkerGames favourite, PortWatch status | feedback at the section, single notice | yes | 3 runtimes, Chromium 918, Firefox 320, without scripts | no | `.local/evidence/album-lightbox-*`, `home-card-lightbox-*` | acceptance |
+| Clear | yes | – | focus after clearing, next keyboard action | yes | 3 runtimes, both browsers | no | `.local/evidence/lightbox-collection-feedback-*` | acceptance |
+| ZIP download | yes | AnkerGames download | single ZIP, download counter, error return | yes | 3 runtimes, Chromium 1200, Firefox 320 without scripts | no | `.local/evidence/download-origin-*` | acceptance |
+| Return paths | yes | AnkerGames series links | to the source card, detail, search, after deletion | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/lightbox-card-return-*`, `detail-unavailable-*` | acceptance |
+| Roles and guest limits | yes | – | guest and account limits, kept per-page count | yes | 3 runtimes; seven route pre-images produce the same target | no | `.local/evidence/lightbox-card-return-*` | acceptance |
+
+Missing equivalents: a live view of the reference collections with a signed-in account is missing; the references show public watchlists without detailed account actions.
+
+Next function row: **gallery upload and own profile** (form, errors, receipt, account, return paths) as its own package.
 
 ### Public gallery
 

@@ -776,7 +776,20 @@ Fehlende Entsprechungen: Vergleichbare Fokuswechsel und ausgeblendete Zustände 
 
 Fehlende Entsprechungen: Eine flexible Slider-/Boxenkonfiguration ist nicht umgesetzt; die Referenzen zeigen öffentliche Startseiten. Live-Vergleich der Katalogansichten mit dem WoltLab Plugin Store bleibt offen.
 
-Nächste Funktionszeile: **Leuchtkasten** (Sammlung, Auswahl, ZIP, Rückwege) als eigenes Paket.
+### Galerie-Leuchtkasten · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sammlung und Seiten | ja | PortWatch-Watchlist | Seite, Seitengröße und Kontext erhalten | ja | PHP 8.4/8.5/8.6, Chromium 1280 hell, Firefox 360 dunkel ohne Skripte | nein | `.local/evidence/lightbox-collection-feedback-*`, `gallery-pagination-focus-*` | Abnahme |
+| Hinzufügen und Entfernen | ja | AnkerGames-Favorit, PortWatch-Status | Rückmeldung am Bereich, einmalige Meldung | ja | 3 Laufzeiten, Chromium 918, Firefox 320, ohne Skripte | nein | `.local/evidence/album-lightbox-*`, `home-card-lightbox-*` | Abnahme |
+| Leeren | ja | – | Fokus nach dem Leeren, nächste Tastaturaktion | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/lightbox-collection-feedback-*` | Abnahme |
+| ZIP-Download | ja | AnkerGames-Download | Einzel-ZIP, Downloadzähler, Fehlerrückweg | ja | 3 Laufzeiten, Chromium 1200, Firefox 320 ohne Skripte | nein | `.local/evidence/download-origin-*` | Abnahme |
+| Rückwege | ja | AnkerGames-Serienlinks | zur Ausgangskarte, Detailseite, Suche, nach Löschung | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/lightbox-card-return-*`, `detail-unavailable-*` | Abnahme |
+| Rollen und Gastgrenzen | ja | – | Gast- und Kontogrenzen, erhaltene Anzahl pro Seite | ja | 3 Laufzeiten; sieben Ausgangsversionen der Route ergeben dieselbe Zieldatei | nein | `.local/evidence/lightbox-card-return-*` | Abnahme |
+
+Fehlende Entsprechungen: Eine Live-Ansicht der Referenz-Sammlungen mit Anmeldung fehlt; die Referenzen zeigen öffentliche Merklisten ohne Kontoaktionen im Detail.
+
+Nächste Funktionszeile: **Galerie-Upload und eigenes Profil** (Formular, Fehler, Beleg, Konto, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 
