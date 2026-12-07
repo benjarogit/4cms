@@ -695,7 +695,7 @@ Statusstufen getrennt: erfasst, verglichen, entschieden, umgesetzt, getestet, ab
 | Freigabe | ja | WoltLab-Medienliste ohne Freigabewarteschlange | Sichtbarkeit und Nachweis am Eintrag zeigen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/moderation-approval-*` | Abnahme |
 | Löschen | ja | WoltLab-Löschbestätigung | Bestätigung mit Folgen, Rückweg zur Liste | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-image-delete-*` | Abnahme |
 
-Fehlende Entsprechungen: eine Live-Sicht auf die WoltLab-Medienliste war zuletzt nicht angemeldet erreichbar; CrozzTube-Inhalte nur lesend. Der Ablauf bleibt deshalb bei „verglichen" auf Quell- und früheren Beobachtungen, nicht auf einer neuen Live-Sitzung.
+Fehlende Entsprechungen: Die WoltLab-Medienliste wurde am 7. Dezember 2026 angemeldet verglichen (Aktion „Hochladen“, Filter, Leerzustand); eine Freigabewarteschlange fehlt dort. CrozzTube-Inhalte wurden nur lesend geprüft.
 
 ### ACP-Benutzer und Gruppen · vollständige Funktionszeile
 
@@ -720,7 +720,7 @@ Fehlende Entsprechungen: Die geöffneten ACP-Referenztabs waren nicht erreichbar
 | Bildverarbeitung | ja | WoltLab-Bildverarbeitung | feste und proportionale Maße, Qualität, erhaltene Auswahl | ja | PHP 8.4/8.5/8.6, Chromium 918/1200, Firefox 360 ohne Skripte | nein | `.local/evidence/resizer-settings-*`, `thumbnail-settings-*` | Abnahme |
 | Seitennavigation | ja | WoltLab-Navigation | Pfade und Navigationseinstellungen speichern | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/acp-breadcrumbs-*` | Abnahme |
 
-Fehlende Entsprechungen: Das WoltLab-ACP öffnete nur die Anmeldung; die geschützten Einstellungen sind nicht live verglichen. CrozzTube zeigt gruppierte Felder, jedoch keine Feldsuche auf der betrachteten Seite.
+Fehlende Entsprechungen: Die WoltLab-Konfiguration wurde am 7. Dezember 2026 angemeldet verglichen (Tabs, Felder, keine Feldsuche); CrozzTube zeigt gruppierte Felder, jedoch keine Feldsuche auf der betrachteten Seite.
 
 ### ACP-Kommentarmoderation · vollständige Funktionszeile
 
@@ -814,7 +814,7 @@ Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeins
 | Löschen und Wiederherstellen | ja | WoltLab-Löschprüfung | vorhandene Lösch- und Wiederherstellungsfälle | ja | 3 Laufzeiten | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
 | Galerie-Navigationspfad | ja | WoltLab-Navigation | Pfad nach Verschachteln und Rückkehr | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/category-saved-context-*` | Abnahme |
 
-Fehlende Entsprechungen: Der angemeldete WoltLab-Kategorieeditor und die CrozzTube-Kategorieverwaltung wurden nur in früheren Ansichten verglichen; ein neuer Live-Durchlauf steht aus.
+Fehlende Entsprechungen: WoltLab-Kategorien wurden am 7. Dezember 2026 angemeldet verglichen (Liste, Anlageformular, Zeilenaktionen); der Editor selbst stammt aus der früheren Ansicht vom 5. Dezember, gespeicherte Ergebnisse in den Referenzen bleiben unbeobachtet. Die CrozzTube-Kategorieverwaltung wurde am 5. Dezember geöffnet.
 
 ### ACP-Dateiprüfung und Serverimport · vollständige Funktionszeile
 
@@ -901,7 +901,7 @@ Fehlende Entsprechungen: Das WoltLab-Dashboard liegt nur als Referenzscreenshot 
 | Abschluss und Beleg | ja | – | Zusammenfassung, Fokus, Rückweg | ja | 3 Laufzeiten, beide Browser | nein | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | Abnahme |
 | Schreibgeschützt und Wiederholung | ja | – | Read-only-Installation, erneuter Aufruf | ja | 3 Laufzeiten | nein | `acp-setup-http-php85-readonly.txt`, `acp-setup-installer-php85-readonly.txt` | Abnahme |
 
-Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; die Prüfung konzentriert sich auf die eigene Neuinstallation.
+Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; ein solcher Vergleich setzt eine Neuinstallation der fremden QA-Instanz voraus. Die Prüfung konzentriert sich auf die eigene Neuinstallation.
 
 ### Anmeldung, Registrierung und Kontowiederherstellung · vollständige Funktionszeile
 

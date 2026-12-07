@@ -694,7 +694,7 @@ Status levels kept separate: recorded, compared, decided, implemented, tested, a
 | Approval | yes | WoltLab media list without an approval queue | show visibility and credit at the entry | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/moderation-approval-*` | acceptance |
 | Delete | yes | WoltLab delete confirmation | confirmation with consequences and return | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-image-delete-*` | acceptance |
 
-Missing equivalents: a live view of the WoltLab media list was not reachable signed in; CrozzTube content was read-only. The flow therefore stays at “compared” based on source and earlier observations, not a new live session.
+Missing equivalents: the WoltLab media list was compared signed in on 7 December 2026 (“Hochladen”, filter, empty state); it has no approval queue. CrozzTube content was read-only.
 
 ### ACP users and groups · complete function row
 
@@ -719,7 +719,7 @@ Missing equivalents: the opened ACP reference tabs were unreachable; the referen
 | Image processing | yes | WoltLab image handling | fixed and proportional sizes, quality, kept selection | yes | PHP 8.4/8.5/8.6, Chromium 918/1200, Firefox 360 without scripts | no | `.local/evidence/resizer-settings-*`, `thumbnail-settings-*` | acceptance |
 | Page navigation | yes | WoltLab navigation | save paths and navigation settings | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/acp-breadcrumbs-*` | acceptance |
 
-Missing equivalents: the WoltLab ACP only showed its login; protected settings are not live-compared. CrozzTube shows grouped fields but no field search on the inspected page.
+Missing equivalents: the WoltLab configuration was compared signed in on 7 December 2026 (tabs, fields, no field search); CrozzTube shows grouped fields but no field search on the inspected page.
 
 ### ACP comment moderation · complete function row
 
@@ -813,7 +813,7 @@ Missing equivalents: the references show public report and account entries; sign
 | Delete and restore | yes | WoltLab delete check | existing delete and restore cases | yes | 3 runtimes | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
 | Gallery navigation path | yes | WoltLab navigation | path after nesting and return | yes | 3 runtimes, both browsers | no | `.local/evidence/category-saved-context-*` | acceptance |
 
-Missing equivalents: the signed-in WoltLab category editor and the CrozzTube category management were only compared in earlier views; a new live pass is outstanding.
+Missing equivalents: WoltLab categories were compared signed in on 7 December 2026 (list, add form, row actions); the editor itself comes from the earlier 5 December view, and stored results in the references remain unobserved. The CrozzTube category management was opened on 5 December.
 
 ### ACP file audit and server import · complete function row
 
@@ -900,7 +900,7 @@ Missing equivalents: the WoltLab dashboard exists only as a reference screenshot
 | Completion and receipt | yes | – | summary, focus, return | yes | 3 runtimes, both browsers | no | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | acceptance |
 | Read-only and retry | yes | – | read-only install, repeated visit | yes | 3 runtimes | no | `acp-setup-http-php85-readonly.txt`, `acp-setup-installer-php85-readonly.txt` | acceptance |
 
-Missing equivalents: the WoltLab installer was not live-compared; the check focuses on the own fresh install.
+Missing equivalents: the WoltLab installer was not live-compared; such a comparison requires reinstalling the foreign QA instance. The check focuses on the own fresh install.
 
 ### Sign-in, registration and account recovery · complete function row
 
