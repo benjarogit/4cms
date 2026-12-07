@@ -944,7 +944,7 @@ Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen w
 
 | Aktion | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ACP-Tag-Verwaltung | ja | WoltLab-Tagliste live 7.12. (Spalte „Synonym für“), CrozzTube-Tagfeld | Liste, Suche, Nutzung, Umbenennen, Synonyme | ja | 3 Laufzeiten, Chromium/Firefox 320/1180 | Live-Abnahme der Synonyme ja | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | übrige Tag-Aktionen |
+| ACP-Tag-Verwaltung | ja | WoltLab-Tagliste live 7.12. (Spalte „Synonym für“), CrozzTube-Tagfeld | Liste, Suche, Nutzung, Umbenennen, Synonyme | ja | 3 Laufzeiten, Chromium/Firefox 320/1180; Live-Demo: Suche exakt/teilweise, Nutzungsfilter, Sortierung nach Bildzahl, Methoden- und CSRF-Schutz, 404 für fehlende Tags, 422 bei leerem Namen | Live-Abnahme der Synonyme ja | `.local/evidence/acp-tags-live-verification.log`, `tags-acp-workspace-*`, `tag-synonyms-live-acceptance-run1.log` | Abnahme der übrigen Aktionen |
 | Gastprüfung (CAPTCHA) | ja | – | Textfrage erst beim Absenden | ja | 3 Laufzeiten, beide Browser | nein | `guest-comment-check-verification.log` | Wirksamkeit gegen Spam |
 | Einzel- und ZIP-Download | ja | AnkerGames-Download | Rechte, Zähler, Fehlerrückweg | ja | 3 Laufzeiten, beide Browser | nein | `download-origin-*` | Abnahme |
 | Suchindex-Wartung | ja | I-12 | Umfang, Rollback, Sperre, Rückmeldung | ja | 3 Laufzeiten, beide Browser | nein | `acp-index-*` | Abnahme |

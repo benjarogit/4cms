@@ -6,6 +6,12 @@
 
 ## Delivered locally
 
+### Tag administration in the ACP
+
+On the existing PHP 8.5.13 demo the list controls and safeguards of the tag administration were checked. The list showed nine tags, the exact search for “Geometrie” returned exactly one hit and the partial search “Geo” returned two. The usage filter separated eight used tags from one unused tag, and sorting by image count put the tag with two images first. A request with `tag_step` returned 405, a missing tag id 404, a form without a CSRF token 403, and an empty or blank name with a valid token 422 without creating a record.
+
+The cleanup found 205 unused tags “Verdeckt NNN QA” from the earlier crowding test. They had no image assignment, no words, no pending assignments and no reference in keyword fields, and were removed; the state is back at nine tags and nine assignments. [Evidence](../.local/evidence/acp-tags-live-verification.log)
+
 ### Check the ACP plugin list
 
 The ACP plugin list is built from the files under `admin/plugins`. A dedicated check confirms the four built-in entries (cache, file audit, legacy tag conversion, search index), the title from the file header and the filename fallback when the header is missing. Unsafe file names and symbolic links do not appear. Each plugin page is reachable only with an ACP session; a guest request shows the login. The temporary check files are removed and the list returns to the four entries. No product code changed. [Evidence](../.local/evidence/acp-plugins-verification.log)

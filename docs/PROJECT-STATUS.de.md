@@ -6,6 +6,12 @@
 
 ## Lokal umgesetzt
 
+### Tag-Verwaltung im ACP
+
+Auf der bestehenden Demo unter PHP 8.5.13 wurden die Listenbedienung und die Schutzmaßnahmen der Tag-Verwaltung geprüft. Die Liste zeigte neun Tags, die exakte Suche nach „Geometrie“ genau einen Treffer und die teilweise Suche „Geo“ zwei. Der Nutzungsfilter trennte acht benutzte von einem unbenutzten Tag, die Sortierung nach Bildzahl stellte den Tag mit zwei Bildern voran. Ein Aufruf mit `tag_step` ergab 405, eine fehlende Tag-ID 404, ein Formular ohne CSRF-Token 403 und ein leerer oder nur aus Leerzeichen bestehender Name mit gültigem Token 422 ohne neuen Datensatz.
+
+Beim Aufräumen fielen 205 unbenutzte Tags „Verdeckt NNN QA“ aus dem früheren Gedränge-Test auf. Sie hatten keine Bildzuordnung, keine Wörter, keine ausstehenden Zuordnungen und keinen Bezug in Stichwortfeldern und wurden entfernt; der Bestand steht wieder bei neun Tags und neun Zuordnungen. [Nachweise](../.local/evidence/acp-tags-live-verification.log)
+
 ### ACP-Plugin-Liste prüfen
 
 Die Plugin-Liste im ACP entsteht aus den Dateien unter `admin/plugins`. Ein eigener Test bestätigt die vier mitgelieferten Einträge (Cache, Dateiprüfung, Schlagwort-Umwandlung, Suchindex), den Titel aus der Dateikopfzeile und den Dateinamen als Rückfall, wenn die Kopfzeile fehlt. Unsichere Dateinamen und symbolische Links erscheinen nicht. Jede Plugin-Seite ist nur mit ACP-Sitzung erreichbar; ein Gastaufruf zeigt die Anmeldung. Die temporären Prüfdateien werden entfernt, die Liste kehrt zu den vier Einträgen zurück. Keine Änderung am Produktcode. [Nachweise](../.local/evidence/acp-plugins-verification.log)

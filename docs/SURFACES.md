@@ -943,7 +943,7 @@ Additional actions without their own function row yet. Status levels as above; �
 
 | Action | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ACP tag management | yes | WoltLab tag list live 7 Dec (“Synonym für” column), CrozzTube tag field | list, search, usage, rename, synonyms | yes | 3 runtimes, Chromium/Firefox 320/1180 | live synonym acceptance yes | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | other tag actions |
+| ACP tag management | yes | WoltLab tag list live 7 Dec (“Synonym für” column), CrozzTube tag field | list, search, usage, rename, synonyms | yes | 3 runtimes, Chromium/Firefox 320/1180; live demo: exact/partial search, usage filter, sort by image count, method and CSRF guards, 404 for missing tags, 422 for an empty name | live synonym acceptance yes | `.local/evidence/acp-tags-live-verification.log`, `tags-acp-workspace-*`, `tag-synonyms-live-acceptance-run1.log` | acceptance of the other actions |
 | Guest check (CAPTCHA) | yes | – | text question only on submit | yes | 3 runtimes, both browsers | no | `guest-comment-check-verification.log` | effectiveness against spam |
 | Single and ZIP download | yes | AnkerGames download | rights, counter, error return | yes | 3 runtimes, both browsers | no | `download-origin-*` | acceptance |
 | Search index maintenance | yes | I-12 | scope, rollback, lock, feedback | yes | 3 runtimes, both browsers | no | `acp-index-*` | acceptance |
