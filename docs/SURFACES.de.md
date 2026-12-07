@@ -734,7 +734,19 @@ Fehlende Entsprechungen: Das WoltLab-ACP öffnete nur die Anmeldung; die geschü
 
 Fehlende Entsprechungen: Das WoltLab-ACP zeigte die Anmeldung; die angemeldete Moderationsansicht und ein direkt vergleichbarer Rückweg in den Referenz-ACPs bleiben ungeprüft. CrozzTube Reports diente als Muster für Aktionen am Eintrag.
 
-Nächste Funktionszeile: **Backup und Wiederherstellung** (Export, Integrität, Wiederherstellungsumfang, Rückwege) als eigenes Paket.
+### ACP-Backup und Wiederherstellung · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Übersicht und Tabellenauswahl | ja | keine Entsprechung geprüft | alle Tabellen vorausgewählt, verständliche und technische Namen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, drei Sprachen, 320 ohne Skripte | nein | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | Live-Vergleich, Abnahme |
+| Export und Download | ja | keine Entsprechung geprüft | SQL und Gzip, geschützte Ausgabe | ja | PHP 8.4/8.5/8.6; veränderte, abgeschnittene und veraltete Archive abgelehnt | nein | `acp-backup-php8*.txt`, `acp-backup-apply.txt` | Abnahme |
+| Wiederherstellung | ja | keine Entsprechung geprüft | Umfang, Bestätigung der Wartungsvorbereitung, Sicherung des vorherigen Stands | ja | PHP 8.4/8.5/8.6; teilweise und vollständige Wiederherstellung, Trigger-Ablehnung, öffentliche Kategorie geprüft | nein | `acp-backup-*` | Produktionshosting, Abnahme |
+| Löschen einer Sicherung | ja | keine Entsprechung geprüft | konkrete Datei prüfen, Hinweis bei fehlendem privatem Ordner | ja | PHP 8.4/8.5/8.6 | nein | `acp-backup-*` | Abnahme |
+| Rückwege, Fokus und Fehler | ja | – | Fokus nach Aktion, Rückweg zur Übersicht | ja | beide Browser, drei Sprachen, ohne Skripte bei 320 | nein | `acp-backup-browser*` | Abnahme |
+
+Fehlende Entsprechungen: Ein direkter Vergleich mit den Sicherungsansichten im CrozzTube- und WoltLab-ACP wurde nicht durchgeführt; die Prüfung auf Produktionshosting steht aus. Die Entwicklungsinstanz nutzt ein privates dauerhaftes Volume.
+
+Nächste Funktionszeile: **Galerie-Detailseite** (Medium, Kommentare, Bewertungen, Tags, Nachbarn, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 

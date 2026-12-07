@@ -733,7 +733,19 @@ Missing equivalents: the WoltLab ACP only showed its login; protected settings a
 
 Missing equivalents: the WoltLab ACP showed its login; the signed-in moderation view and a directly comparable return path in the reference ACPs remain unverified. CrozzTube Reports served as the pattern for row actions.
 
-Next function row: **backup and restore** (export, integrity, restore scope, return paths) as its own package.
+### ACP backup and restore · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Overview and table selection | yes | no equivalent checked | all tables preselected, readable and technical names | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, three languages, 320 without scripts | no | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | live comparison, acceptance |
+| Export and download | yes | no equivalent checked | SQL and Gzip, protected output | yes | PHP 8.4/8.5/8.6; altered, truncated and stale archives rejected | no | `acp-backup-php8*.txt`, `acp-backup-apply.txt` | acceptance |
+| Restore | yes | no equivalent checked | scope, maintenance confirmation, backup of the previous state | yes | PHP 8.4/8.5/8.6; partial and full restore, trigger rejection, restored public category | no | `acp-backup-*` | production hosting, acceptance |
+| Delete a backup | yes | no equivalent checked | check the concrete file, notice for a missing private folder | yes | PHP 8.4/8.5/8.6 | no | `acp-backup-*` | acceptance |
+| Return, focus and errors | yes | – | focus after the action, return to the overview | yes | both browsers, three languages, without scripts at 320 | no | `acp-backup-browser*` | acceptance |
+
+Missing equivalents: no direct comparison with the backup views in the CrozzTube or WoltLab ACP was made; production hosting remains untested. The development instance uses a private persistent volume.
+
+Next function row: **gallery detail page** (media, comments, ratings, tags, neighbours, return paths) as its own package.
 
 ### Public gallery
 
