@@ -1,0 +1,9 @@
+{
+  "path": "admin/fourcms-admin-maintenance.php",
+  "after": "45b61bf68e522aae4c2055c3ccb686d68aca94374ff8b2ff0e2c6232f8e47d55",
+  "source": "fourcms-admin-maintenance.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "b1035d69a466b81d6314dcfaf65083b477d44ca37acbf82eb8cd5c083097f39c"
+  ]
+}

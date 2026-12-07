@@ -1,0 +1,7 @@
+{
+  "path": "includes/fourcms-maintenance.php",
+  "after": "fbd7aa8b2de23f893313c3d22706924f7c8c2b5495c99da6c04a0d8ec128dbc2",
+  "source": "fourcms-maintenance.php",
+  "createIfMissing": true,
+  "replaceInputs": []
+}

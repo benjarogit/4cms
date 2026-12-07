@@ -54,6 +54,12 @@ The suggestion list now offers words instead of whole tag titles. They come from
 
 Chromium and Firefox checked the image editor, batch creation, approval queue, gallery upload and own-media edit at 320, 918 and 1440 pixels in German, English and Spanish. Covered: the number of remove controls, their accessible names, the chip staying visible while editing, Escape, removal through × and the snackbar text. The comma-separated text field without scripts still works. The snackbar is now its own asset (`templates/fourcms-snackbar.js`/`.css`), loaded by the gallery header and every ACP page. Copying the feed address, copying an album link in the category list and the search-index completion report use it; the previous status regions stay as fallbacks. In the demo the category list showed “Galerielink kopiert.” in the snackbar while the status stayed empty; the search-index page loads the helper and the announcement region. The progress bar keeps its own element. In the demo two terms were entered and a duplicate rejected; without saving, the keyword field, nine tags and nine assignments stayed unchanged. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
 
+### Maintenance jobs
+
+The ACP “Maintenance” area lists the comment counter and cache clear with state, last and next run, interval and last result. “Run now” executes immediately; enable/disable toggles the job. The token-protected `cron.php?token=…` call runs due jobs without a session, the command line without a token; a database lock prevents double runs. The token lives in the settings and can be regenerated.
+
+On the PHP 8.5.13 demo a wrong token returned HTTP 403 and the correct one started both jobs. While the lock was held the run reported “busy”, afterwards “ok”. The comment counter corrected an artificial value of 99 to 0, and the cache job removed a probe file. After “Run now” the page showed “Auftrag ausgeführt.”. PHP 8.4.28/8.6.0 and the browser matrix for this page are still open. [Evidence](../.local/evidence/maintenance-jobs-verification.log)
+
 ### Lazy thumbnails
 
 The shared thumbnail helper marks the first four images `loading="eager"`, the first one also with `fetchpriority="high"`; every further image gets `loading="lazy"` and `decoding="async"`. Width and height still come from the image, and placeholders without an `<img>` are untouched. No JavaScript is needed; older browsers ignore the attributes.
