@@ -325,7 +325,7 @@ def check_tag_integration(request, query):
                 and 'Tags (1)' in created_page and partial_matches[0] not in created_page
                 and 'Added “Azure planned &amp; ready”.' in created_page
                 and 'Added “Azure planned &amp; ready”.' not in request(receipt_route)[1]
-                and suggestions(admin, "Azure planned") == [new_tag]
+                and suggestions(admin, "Azure planned")[:1] == [new_tag]
                 and suggestions("/search.php", "Azure planned", jar=visitor) == [],
                 "The zero-use tag, receipt or suggestion visibility did not match the created record.")
         status, edit_created, _ = request(receipt_route + "&tag_id=" + created_id)
@@ -395,8 +395,8 @@ def check_tag_integration(request, query):
         fresh_alias = merge | {"tag_name": "Evening haze"}
         require(request(admin, preview_synonym(fresh_alias, 0, 0))[0] == 303,
                 "Adding an unused synonym failed.")
-        require(suggestions(admin, "Evening") == [renamed]
-                and suggestions("/search.php", "Evening", jar=visitor) == [renamed],
+        require(suggestions(admin, "Evening")[:1] == [renamed]
+                and suggestions("/search.php", "Evening", jar=visitor)[:1] == [renamed],
                 "Suggestions failed to return the main name for a synonym.")
         for route in (f"/search.php?search_tag=id-{source}",
                       "/search.php?search_tag=" + b"Evening haze".hex(),
@@ -417,6 +417,15 @@ def check_tag_integration(request, query):
         status, preview, _ = request(admin, fields | {"tag_name": "Azure evening revised"})
         require(status == 200 and 'Images in the library</dt><dd>5</dd>' in preview,
                 "A main-tag rename preview missed alias-only media.")
+        # A word inside a longer tag name must be reachable, but not from inside a word.
+        inner = "Lichtbogen am Hafenbecken QA"
+        query("INSERT INTO fixture_fourcms_tags (name,name_hash) VALUES "
+              f"('{inner}',UNHEX(SHA2('{inner}',256)));")
+        require(suggestions(admin, "Hafenbecken") == [inner]
+                and suggestions(admin, "Lichtbogen") == [inner]
+                and suggestions(admin, "becken") == [],
+                "Word suggestions missed an inner word, broke the prefix order or matched inside a word.")
+        query(f"DELETE FROM fixture_fourcms_tags WHERE name='{inner}';")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 52601 AND 52605;"
               "DELETE FROM fixture_wordlist WHERE word_id=52673;"

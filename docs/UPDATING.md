@@ -1,5 +1,7 @@
 # Rehearse an update to an installed gallery
 
+> **Historical state.** Since 7 December 2026 4cms targets fresh installations only. It does not take over existing data, and backward compatibility or database migration is not part of the scope. This section remains as evidence of earlier checks and will be removed in a separate cleanup. [Scope decision](HANDOFF.md#scope-decision--7-december-2026)
+
 [Deutsch](UPDATING.de.md) · [Integration commands](INTEGRATION.md) · [Changes](../CHANGELOG.md)
 
 **Development status.** Use an isolated test installation. The tools cover managed files. Production upgrades, automatic merging of customizations and database conversion for arbitrary modified galleries remain unsupported.

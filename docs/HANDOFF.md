@@ -14,6 +14,10 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 **Verified scope.** Tag HTTP checks passed separately on PHP 8.4.28, 8.5.13 and 8.6.0. PHP 8.5.13 also restored a current archive and a test archive in the pre-synonym format. Migration 002 was applied to the demo after a private backup. Technical verification and joint acceptance are documented separately. [Update procedure](UPDATING.md#central-image-tags)
 
+### Scope decision · 7 December 2026
+
+4cms is a dev build on the way to a first release and targets **fresh installations only**. It does not take over existing data and provides no backward compatibility or database migration path for installed galleries. New tables and columns belong directly in the fresh schema; restore and switch-over rehearsals for legacy data are dropped. The existing upgrade notes in [UPDATING](UPDATING.md) stay marked as historical until a separate cleanup removes them. The owner made this decision on 7 December 2026.
+
 ### Required project coordination with Orqen
 
 Use Orqen at the start of every work package and when resuming after an interruption. Run `python3 -I -B ~/.agents/skills/orqen/scripts/run.py project-handoff "$PWD" --task "<concrete task>"` from the 4cms checkout. Read the resulting project references alongside the native rules, ideas, status and evidence. Repeat the handoff for changed code and documentation with the affected paths. Use the existing 4cms test tools and independent review for high-risk changes. Orqen intake has no dedicated 4cms adapter at this handoff. Its generic report informs the workflow. Executed tests and live acceptance still need their own evidence.

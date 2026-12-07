@@ -1,5 +1,7 @@
 # Update einer installierten Galerie erproben
 
+> **Historischer Stand.** Seit 7. Dezember 2026 richtet sich 4cms ausschließlich an Neuinstallationen. Bestandsdaten werden nicht übernommen, Abwärtskompatibilität und Datenbank-Migration sind nicht Teil des Auftrags. Dieser Abschnitt bleibt nur als Nachweis früherer Prüfungen stehen und wird in einem eigenen Aufräumschritt entfernt. [Scope-Entscheidung](HANDOFF.de.md#scope-entscheidung--7-dezember-2026)
+
 [English](UPDATING.md) · [Integrationsbefehle](INTEGRATION.de.md) · [Änderungen](../CHANGELOG.de.md)
 
 **Entwicklungsstand.** Verwende eine isolierte Testinstallation. Die Werkzeuge bearbeiten verwaltete Dateien. Produktive Updates, das automatische Zusammenführen eigener Anpassungen und die Datenbankumstellung beliebig modifizierter Galerien sind noch nicht unterstützt.

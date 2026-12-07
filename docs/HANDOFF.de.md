@@ -14,6 +14,10 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 
 **Geprüfter Umfang.** Die Tag-HTTP-Prüfungen bestanden einzeln auf PHP 8.4.28, 8.5.13 und 8.6.0. Unter PHP 8.5.13 wurden auch eine aktuelle Sicherung und ein Testarchiv im Format vor der Synonym-Erweiterung zurückgespielt. Migration 002 wurde nach privater Sicherung in der Demo angewandt. Die technische Prüfung ist von der gemeinsamen Abnahme getrennt dokumentiert. [Aktualisierung](UPDATING.de.md#zentrale-medien-tags)
 
+### Scope-Entscheidung · 7. Dezember 2026
+
+4cms ist ein Dev-Build auf dem Weg zum ersten Release und richtet sich ausschließlich an **Neuinstallationen**. Bestandsdaten werden nicht übernommen, es gibt keine Abwärtskompatibilität und keinen Datenbank-Migrationspfad für vorhandene Galerien. Neue Tabellen und Spalten gehören direkt in das frische Schema; Wiederherstellungs- und Umstiegsproben für Altdaten entfallen. Die bisherigen Upgrade-Hinweise in [UPDATING](UPDATING.de.md) bleiben als historischer Stand markiert, bis sie in einem eigenen Aufräumschritt entfernt werden. Diese Entscheidung hat der Eigentümer am 7. Dezember 2026 getroffen.
+
 ### Verbindliche Projektkoordination mit Orqen
 
 Nutze Orqen beim Start jedes Arbeitspakets und bei der Wiederaufnahme nach einer Unterbrechung. Starte im 4cms-Checkout `python3 -I -B ~/.agents/skills/orqen/scripts/run.py project-handoff "$PWD" --task "<konkreter Auftrag>"`. Gleiche die ausgegebenen Projektreferenzen mit den Projektregeln, der Ideenliste, dem Status und den Nachweisen ab. Führe die Übergabe nach Code- und Dokumentänderungen mit den betroffenen Pfaden erneut aus. Verwende die vorhandenen 4cms-Prüfwerkzeuge und bei riskanten Änderungen eine unabhängige Prüfung. Für 4cms meldet Orqen zum Zeitpunkt dieser Übergabe keinen eigenen Adapter. Der allgemeine Bericht unterstützt die Arbeit. Ausgeführte Tests und die Live-Abnahme brauchen weiterhin eigene Nachweise.

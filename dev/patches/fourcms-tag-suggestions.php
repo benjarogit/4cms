@@ -52,10 +52,15 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
     }
     $name = 'CAST(LOWER(t.name) AS BINARY)';
     $pattern = strtr($prefix, ['=' => '==', '%' => '=%', '_' => '=_']) . '%';
+    // A word inside a longer tag name must be reachable too: "Komposition" should
+    // find "Geometrische Komposition mit ...". The lookbehind keeps "position"
+    // from matching inside a word.
+    $wordPattern = '(?i)(^|[^\\p{L}\\p{N}_])' . preg_quote($prefix, '/');
     $mainId = fourcmsTagEffectiveId('entry');
     $sql = "SELECT t.name FROM $tags t WHERE EXISTS (SELECT 1 FROM $tags entry WHERE $mainId = t.id
-        AND CAST(LOWER(entry.name) AS BINARY) LIKE CAST(LOWER(?) AS BINARY) ESCAPE '=')";
-    $arguments = [$pattern];
+        AND (CAST(LOWER(entry.name) AS BINARY) LIKE CAST(LOWER(?) AS BINARY) ESCAPE '='
+             OR LOWER(entry.name) REGEXP ?))";
+    $arguments = [$pattern, $wordPattern];
 
     $exclude = $input['exclude'] ?? [];
     $exclude = is_array($exclude) ? array_filter(array_slice($exclude, 0, 64), static fn (mixed $tag): bool =>
@@ -78,7 +83,9 @@ function fourcmsTagSuggestionsRespond(bool $admin, array $input): never
     }
 
     try {
-        $result = fourcmsTagsQuery($sql . " ORDER BY $name, t.name, t.id LIMIT 5", $arguments);
+        $result = fourcmsTagsQuery($sql
+            . " ORDER BY CASE WHEN CAST(LOWER(t.name) AS BINARY) LIKE CAST(LOWER(?) AS BINARY) ESCAPE '=' THEN 0 ELSE 1 END,"
+            . " $name, t.name, t.id LIMIT 5", [...$arguments, $pattern]);
         echo json_encode(array_column($result->fetch_all(MYSQLI_NUM), 0), JSON_INVALID_UTF8_SUBSTITUTE);
     } catch (RuntimeException) {
         http_response_code(503);
