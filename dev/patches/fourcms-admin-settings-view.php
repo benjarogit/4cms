@@ -26,27 +26,27 @@ function fourcmsSettingLabel(string $key): array
         return match (fourcmsAdminLabels()[0]) {
             'de' => [
                 'home_spotlight' => ['Startseiten-Slider', 'Blendet die hervorgehobene Vorschau im Kopf der Startseite ein oder aus.'],
-                'home_popular_order' => ['Position „Top-Bilder“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
-                'home_latest_order' => ['Position „Neue Bilder“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
-                'home_categories_order' => ['Position „Kategorien“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
+                'home_popular_order' => ['Position „Top-Bilder“', '0 blendet den Abschnitt aus. 1–5 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
+                'home_latest_order' => ['Position „Neue Bilder“', '0 blendet den Abschnitt aus. 1–5 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
+                'home_categories_order' => ['Position „Kategorien“', '0 blendet den Abschnitt aus. 1–5 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
                 'home_box_title' => ['Titel der Box', 'Optionaler Titel über den Bildern. Leer bleibt der Name „Bilder aus ausgewählten Kategorien“.'],
                 'home_box_categories' => ['Kategorien der Box', 'Mehrfachauswahl mit Strg/Cmd. Die Box zeigt nur sichtbare Bilder dieser Kategorien.'],
                 'home_box_order' => ['Position der Box', '0 blendet die Box aus. 1–5 sortiert sie zwischen den Startseitenabschnitten ein.'],
             ][$key],
             'es' => [
                 'home_spotlight' => ['Portada destacada', 'Muestra u oculta la vista previa destacada en la cabecera de la página de inicio.'],
-                'home_popular_order' => ['Posición de «Más vistos»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
-                'home_latest_order' => ['Posición de «Nuevos archivos»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
-                'home_categories_order' => ['Posición de «Categorías»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
+                'home_popular_order' => ['Posición de «Más vistos»', '0 oculta la sección. 1–5 define su orden entre las secciones de la portada.'],
+                'home_latest_order' => ['Posición de «Nuevos archivos»', '0 oculta la sección. 1–5 define su orden entre las secciones de la portada.'],
+                'home_categories_order' => ['Posición de «Categorías»', '0 oculta la sección. 1–5 define su orden entre las secciones de la portada.'],
                 'home_box_title' => ['Título de la caja', 'Título opcional sobre las imágenes. Vacío mantiene «Imágenes de categorías seleccionadas».'],
                 'home_box_categories' => ['Categorías de la caja', 'Selección múltiple con Ctrl/Cmd. La caja solo muestra imágenes visibles de estas categorías.'],
                 'home_box_order' => ['Posición de la caja', '0 oculta la caja. 1–5 la ordena entre las secciones de la portada.'],
             ][$key],
             default => [
                 'home_spotlight' => ['Home page slider', 'Shows or hides the featured preview in the home page header.'],
-                'home_popular_order' => ['“Top images” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
-                'home_latest_order' => ['“New images” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
-                'home_categories_order' => ['“Categories” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
+                'home_popular_order' => ['“Top images” position', '0 hides the section. 1–5 sets its order among the home page sections.'],
+                'home_latest_order' => ['“New images” position', '0 hides the section. 1–5 sets its order among the home page sections.'],
+                'home_categories_order' => ['“Categories” position', '0 hides the section. 1–5 sets its order among the home page sections.'],
                 'home_box_title' => ['Box title', 'Optional heading above the images. Leave blank for “Images from selected categories”.'],
                 'home_box_categories' => ['Box categories', 'Multiple selection with Ctrl/Cmd. The box only shows visible images from these categories.'],
                 'home_box_order' => ['Box position', '0 hides the box. 1–5 places it among the home page sections.'],
@@ -151,7 +151,10 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     }
     $id = 'settings-' . $key;
     $name = 'setting_item[' . $key . ']';
-    $current = (string) ($stored[$key] ?? (in_array($type, ['radio', 'select'], true) ? '' : ($config[$key] ?? '')));
+    $defaults = ['home_spotlight' => '1', 'home_popular_order' => '2', 'home_latest_order' => '3',
+        'home_categories_order' => '4', 'home_box_order' => '0'];
+    $current = (string) ($stored[$key] ?? ($defaults[$key] ??
+        (in_array($type, ['radio', 'select'], true) ? '' : ($config[$key] ?? ''))));
     $value = $type === 'password' ? '' : (string) ($submitted[$key] ?? $current);
     $choices = $options[$key] ?? ($type === 'radio' ? [1 => $lang['yes'], 0 => $lang['no']] : []);
     $error = $errors[$key] ?? null;

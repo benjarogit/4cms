@@ -229,7 +229,7 @@ function fourcmsLightboxIds(string $ids): array
 function fourcmsLightboxHomeShelf(mixed $value): ?string
 {
     return match ($value) {
-        'popular', 'latest' => $value,
+        'popular', 'latest', 'box' => $value,
         default => null,
     };
 }

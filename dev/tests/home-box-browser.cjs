@@ -19,6 +19,10 @@ async function save(page, lang, {title, categories, order}) {
         if (await field.count()) await field.fill(value).catch(() => page.locator(`input[name="${name}"][value="${value}"]`).check());
     }
     await page.locator('select[name="setting_item[home_box_categories][]"]').selectOption(categories);
+    if (categories.length) {
+        assert.equal(await page.locator(".fourcms-settings-unsaved").isVisible(), true,
+            `${lang}: multi-select change is not marked as unsaved`);
+    }
     await Promise.all([
         page.waitForLoadState("load"),
         page.locator("form.fourcms-settings-form button[type=submit]").first().click(),
@@ -34,6 +38,8 @@ async function galleryState(page, lang) {
             order: [...document.querySelectorAll("section.fourcms-gallery-section h2")].map(h => h.id),
             boxIds: box ? [...new Set([...box.querySelectorAll('a[href*="image_id="]')].map(a => a.href.match(/image_id=(\d+)/)?.[1]))].sort() : [],
             boxTitle: box?.querySelector("h2")?.textContent.trim() ?? "",
+            boxAuthor: box?.querySelector(".fourcms-gallery-image-author")?.textContent.trim() ?? "",
+            boxPicture: !!box?.querySelector("picture source[type='image/webp']"),
             navBox: !!document.querySelector('nav.fourcms-gallery-discovery a[href="#fourcms-gallery-box"]'),
         };
     });
@@ -62,6 +68,8 @@ async function check(engine) {
                 assert.equal(custom.order[0], "fourcms-gallery-box", `${tag}: box is not first`);
                 assert.deepEqual(custom.boxIds, ["18", "19", "20"], `${tag}: box shows the wrong images`);
                 assert.equal(custom.boxTitle, "Ausgewählt", `${tag}: box title missing`);
+                assert.equal(custom.boxAuthor, "baselineqa", `${tag}: box author missing`);
+                assert.equal(custom.boxPicture, true, `${tag}: box cards miss the WebP picture`);
                 assert.equal(custom.navBox, true, `${tag}: box jump target missing`);
 
                 await save(page, lang, {title: "", categories: [], order: 1});

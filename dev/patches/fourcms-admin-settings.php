@@ -436,7 +436,11 @@ function fourcmsSettingsSave(mysqli $db, array $input, array $fields, array $opt
         if ($engine === 'innodb') {
             $locked = $db->begin_transaction();
         } elseif ($engine === 'myisam') {
-            fourcmsSettingsQuery($db, 'LOCK TABLES ' . SETTINGS_TABLE . ' WRITE');
+            $lockTables = SETTINGS_TABLE . ' WRITE';
+            if (in_array('categories', $fields, true)) {
+                $lockTables .= ', ' . CATEGORIES_TABLE . ' READ';
+            }
+            fourcmsSettingsQuery($db, 'LOCK TABLES ' . $lockTables);
             $locked = true;
         }
         if (!$locked) {

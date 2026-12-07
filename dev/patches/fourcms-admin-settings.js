@@ -122,6 +122,12 @@
         if (control.type === "checkbox" || control.type === "radio") {
             return control.checked !== control.defaultChecked;
         }
+        if (control.tagName === "SELECT" && control.multiple) {
+            const selected = [...control.selectedOptions].map(option => option.value).sort().join("\u0000");
+            const initial = [...control.options].filter(option => option.defaultSelected)
+                .map(option => option.value).sort().join("\u0000");
+            return selected !== initial;
+        }
         if (control.tagName === "SELECT") {
             const initial = [...control.options].findIndex(option => option.defaultSelected);
             return control.selectedIndex !== (control.options.length ? Math.max(0, initial) : -1);
