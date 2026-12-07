@@ -959,6 +959,18 @@ Every recorded action now has at least one status level. The remaining acceptanc
 
 Checked while signed in: **Content** (Type/Category/Visibility/Status filters, “More Filters”, reset, bulk actions, export/mass import, empty “No records found”), **Reports** (Content/Users/Live/Copyright/Appeals tabs, Report Type/Priority/Status/Moderator filters, reset, resolution rate, review queue) and **Website Configuration** (grouped Branding and Login & Registration sections with preview/edit, no field search seen). Applied to 4cms: filter bar with reset before the entries, actions at the row, grouped settings with preview. WoltLab remains open: the `wsc-shr1nkr-qa` stack is stopped (exited), ports 80/443 unpublished; starting it needs the owner's approval.
 
+### Live reference WoltLab ACP · 7 December 2026
+
+Checked read-only while signed in through the WSC Local dashboard (“ACP öffnen”, one-time handover):
+
+- **Media** (`?media-list/`): heading “Medien”, action “Hochladen”, “Filter”, empty state “Es wurden keine Einträge gefunden.” – filter bar before the entries, as in 4cms.
+- **Tags** (`?tag-list/`): “Tag hinzufügen”, filter; columns ID, Name, **Synonym für**, language, usages; rows “test” and “xx test” with an empty synonym field. Confirms the 4cms model (main tag + synonyms, usage count).
+- **Users** (`?user-list/`): “Schnellsuche”, “Benutzer hinzufügen”, “Spalten”, “Filter”; columns ID, avatar, username, email, registration, last activity. 4cms keeps search/filter and row actions.
+- **Configuration** (`?option/8/`): tabs page/maintenance/system/emails/payment, fields with “einsprachig” and yes/no choices. No field search was visible in the header; 4cms adds one across all 62 settings.
+- **Gallery categories:** `?gallery/category-list/` returns “Seite nicht gefunden”; this QA instance has no gallery module. The category comparison therefore has no equivalent here.
+
+Access through the intended dashboard action; no credentials were read or logged.
+
 ### Public gallery
 
 - **Navigation and discovery.** Follow the header, footer, search dialog with category paths and its script-free disclosure, album tree, account controls and appearance selector across the entire gallery. Start at `index.php` with no visible media, one item, then a mixed collection. Check the feature area, popular and recent shelves, category previews, browse controls and online list. Follow each link to its destination. Inspect the header and home templates, gallery script and `includes/page_header.php`.

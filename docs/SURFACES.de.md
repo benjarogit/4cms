@@ -960,6 +960,18 @@ Damit sind alle erfassten Aktionen mindestens einer Stufe zugeordnet. Die verble
 
 Angemeldet geprüft: **Content** (Filter Type/Category/Visibility/Status, „More Filters", Reset, Massenaktionen, Export/Mass Import, leerer Zustand „No records found"), **Reports** (Tabs Content/Users/Live/Copyright/Appeals, Filter Report Type/Priority/Status/Moderator, Reset, Auflösungsquote, Review-Queue) und **Website Configuration** (gruppierte Abschnitte Branding und Login & Registration mit Vorschau/Bearbeiten, Feldsuche nicht gesehen). Übertragen auf 4cms: Filterleiste mit Rücksetzen vor den Einträgen, Aktionen am jeweiligen Eintrag, gruppierte Einstellungen mit Vorschau. WoltLab bleibt offen: der Stack `wsc-shr1nkr-qa` ist gestoppt (Exited), Port 80/443 nicht veröffentlicht; Start braucht die Freigabe des Eigentümers.
 
+### Live-Referenz WoltLab-ACP · 7. Dezember 2026
+
+Über das WSC-Lokal-Dashboard („ACP öffnen", Einmal-Übergabe) angemeldet geprüft, nur lesend:
+
+- **Medien** (`?media-list/`): Überschrift „Medien", Aktion „Hochladen", „Filter", Leerzustand „Es wurden keine Einträge gefunden." – Liste mit Filterleiste vor den Einträgen wie in 4cms.
+- **Tags** (`?tag-list/`): „Tag hinzufügen", Filter; Spalten ID, Name, **Synonym für**, Sprache, Verwendungen; vorhandene Zeilen „test" und „xx test" mit leerem Synonymfeld. Bestätigt das 4cms-Modell (Haupttag + Synonyme, Nutzungszahl).
+- **Benutzer** (`?user-list/`): „Schnellsuche", „Benutzer hinzufügen", „Spalten", „Filter"; Spalten ID, Avatar, Benutzername, E-Mail, Registrierung, Letzte Aktivität. 4cms behält Suche/Filter und Zeilenaktionen.
+- **Konfiguration** (`?option/8/`): Tabs Seite/Wartungsmodus/System/E-Mails/Zahlungsoptionen, Felder mit „einsprachig" und Ja/Nein-Auswahl. Eine Feldsuche war im Kopf nicht sichtbar; 4cms ergänzt sie über alle 62 Einstellungen.
+- **Galerie-Kategorien:** `?gallery/category-list/` liefert „Seite nicht gefunden"; in dieser QA-Instanz ist kein Galerie-Modul installiert. Kategorienvergleich bleibt daher ohne Entsprechung.
+
+Zugang über die vorgesehene Dashboard-Aktion; keine Zugangsdaten gelesen oder protokolliert.
+
 ### Öffentliche Galerie
 
 - **Navigation und Entdecken.** Kopf- und Fußbereich, Suchdialog mit Kategoriepfaden und aufklappbarer Suche ohne Skript, Albumbaum, Kontofunktionen und Darstellungswahl durch die gesamte Galerie verfolgen. Auf `index.php` ohne sichtbare Medien beginnen, dann mit einem Eintrag und einer gemischten Sammlung prüfen. Hervorgehobene Inhalte, beliebte und neue Medien, Kategorievorschauen, Anzeigeoptionen und Online-Liste einbeziehen. Die Zielseiten aller Links prüfen. Quellen sind die Vorlagen für Kopfbereich und Startseite, das Galerieskript und `includes/page_header.php`.
