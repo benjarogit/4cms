@@ -38,6 +38,10 @@ Each keyword chip now carries a visible × with an accessible name, next to the 
 
 Single-word suggestions now run as two independent groups: tag names starting with the input and matches inside a name. Visibility, exclusions and the deterministic order apply before each group limit, so hidden or poorly ranked candidates cannot displace visible ones, and aliases count once through their main tag. Three prefix and two inner matches fill the visible five; the word table remains a draft and is not used. [Verification](docs/PROJECT-STATUS.md#tag-suggestion-crowding)
 
+### Reach maintenance from the ACP menu
+
+The maintenance page was only reachable by its address; the ACP menu had no entry. It now sits in the “System tools” group labelled “Wartung”, “Maintenance” and “Mantenimiento” and opens the existing page with “Run now”, enable/disable and the token. The job behaviour is unchanged. Syntax was checked on PHP 8.4.28, 8.5.13 and 8.6.0, the regular entry in the demo in all three languages and the menu test. The patch manifest recognises the previous state as a preimage. [Verification](docs/SURFACES.md#further-actions--per-action-matrix)
+
 ### Schedule maintenance jobs
 
 A maintenance page in the ACP lists the planned jobs with state, last and next run, interval and the last result. “Run now”, enable/disable and a token-protected `cron.php` entry or CLI call run them without a daemon; a database lock prevents double runs. Shipped are the comment-counter refresh, the resumable search-index rebuild and the cache clear. Jobs are grouped, and “Run all due jobs” executes everything that is pending. The token lives in the settings and can be regenerated. Fresh installations create the job table on first use, so no migration is needed. [Verification](docs/PROJECT-STATUS.md#maintenance-jobs)

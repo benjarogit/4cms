@@ -84,6 +84,19 @@ def main():
         status, page = get(guest, "/admin/plugins/clear_cache.php")
         require("loginpassword" in page, "a plugin page was reachable without a session")
 
+        status, home = get(session, "/admin/home.php")
+        require("fourcms-admin-maintenance.php" in home,
+                "the maintenance entry is missing from the ACP menu")
+        for lang, label in (("deutsch", "Wartung"), ("english", "Maintenance"), ("spanish", "Mantenimiento")):
+            suffix = "" if lang == "english" else "?l=" + lang
+            status, page = get(session, "/admin/home.php" + suffix)
+            require(status == 200 and "fourcms-admin-maintenance.php" in page and label in page,
+                    f"the maintenance entry is missing in {lang}")
+        status, page = get(session, "/admin/fourcms-admin-maintenance.php")
+        require(status == 200 and "loginpassword" not in page
+                and ("Run now" in page or "Jetzt ausführen" in page),
+                "the maintenance page was not reachable from its menu entry")
+
         for name, content in fixtures.items():
             (plugins / name).write_text(content)
         os.symlink(plugins / "clear_cache.php", plugins / "linked.php")
@@ -100,7 +113,7 @@ def main():
         (plugins / "linked.php").unlink(missing_ok=True)
     status, page = get(session, "/admin/home.php")
     require(menu_links(page) == built_in, "the plugin list did not return to the built-in entries")
-    print("ACP plugin discovery: titles, unsafe names, symlinks and signed-in access passed")
+    print("ACP plugin discovery and the maintenance menu entry passed")
 
 
 if __name__ == "__main__":

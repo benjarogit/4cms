@@ -65,9 +65,9 @@ function fourcmsAdminLabels(): array
 {
     global $config;
     return match ($config['language_dir'] ?? '') {
-        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel', 'Systemwerkzeuge', 'Mediathek', 'Moderation'],
-        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro', 'Herramientas del sistema', 'Biblioteca', 'Moderación'],
-        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark', 'System tools', 'Library', 'Moderation'],
+        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel', 'Systemwerkzeuge', 'Mediathek', 'Moderation', 'Wartung'],
+        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro', 'Herramientas del sistema', 'Biblioteca', 'Moderación', 'Mantenimiento'],
+        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark', 'System tools', 'Library', 'Moderation', 'Maintenance'],
     };
 }
 
@@ -122,6 +122,7 @@ function fourcmsAdminGroups(): array
         [$lang['nav_users_main'], $users, 'users'],
         [$lang['nav_general_settings'], $settings, 'settings'],
         [$labels[11], [
+            [$labels[14], 'fourcms-admin-maintenance.php'],
             [$lang['nav_general_templates'], 'templates.php?action=modifytemplates'],
             [$lang['nav_general_backup'], 'backup.php?action=modifybackups'],
             [$lang['nav_general_stats'], 'stats.php?action=resetstats'],
