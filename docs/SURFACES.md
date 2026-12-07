@@ -865,7 +865,20 @@ Missing equivalents: a direct comparison of the mail and statistics views with C
 
 Missing equivalents: the references show public catalogues; a comparison of advanced filter semantics and empty states with the WoltLab/CrozzTube ACPs is outstanding.
 
-Next function row: **E-cards, postcards and profile media** (draft, preview, delivery, recipient, profile link) as its own package.
+### E-cards, postcards and profile media · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Entry and draft | yes | AnkerGames report (related) | remember the entry from detail, ranking, album in the draft | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440 | no | `.local/evidence/postcard-origin-*`, `postcard-ranking-*` | acceptance |
+| Preview and correction | yes | – | field links, draft, focus in preview/edit | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/postcard-feedback-*` | acceptance |
+| Delivery and receipt | yes | – | check code, write lock, retry, receipt binding | yes | 3 runtimes, both browsers | no | `.local/evidence/postcard-receipts-*`, `postcard-feedback-*` | acceptance |
+| Recipient view | yes | – | current image rights, expiry, recipient link | yes | 3 runtimes | no | `.local/evidence/postcard-receipts-*` | acceptance |
+| Return paths | yes | – | to detail, album, ranking, “New images” | yes | 3 runtimes, 320/918/1440 | no | `.local/evidence/postcard-origin-*` | acceptance |
+| Profile media | yes | WoltLab profile (earlier) | media per account, filter, return from detail | yes | 3 runtimes, Chromium/Firefox 320/918/1440, 320 without scripts | no | `.local/evidence/gallery-profile-media-*` | acceptance |
+
+Missing equivalents: no direct reference exists for e-cards; profile media were only compared with earlier WoltLab views. A signed-in live pass remains open.
+
+Next function row: **ACP overview and dashboard** (metrics, quick actions, status messages) as its own package.
 
 ### Public gallery
 

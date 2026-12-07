@@ -866,7 +866,20 @@ Fehlende Entsprechungen: Ein direkter Vergleich der Mail- und Statistikansichten
 
 Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Kataloge; ein Vergleich der erweiterten Filtersemantik und der leeren Zustände mit WoltLab/CrozzTube-ACPs steht aus.
 
-Nächste Funktionszeile: **E-Cards, Postkarten und Profilmedien** (Entwurf, Vorschau, Versand, Empfänger, Profilbezug) als eigenes Paket.
+### E-Cards, Postkarten und Profilmedien · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Einstieg und Entwurf | ja | AnkerGames-Meldung (verwandt) | Einstieg aus Detail, Rangliste, Album am Entwurf merken | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440 | nein | `.local/evidence/postcard-origin-*`, `postcard-ranking-*` | Abnahme |
+| Vorschau und Korrektur | ja | – | Fehlerlinks, Entwurf, Fokus in Vorschau/Bearbeitung | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/postcard-feedback-*` | Abnahme |
+| Versand und Beleg | ja | – | Prüfcode, Schreibsperre, Wiederholung, Belegzuordnung | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/postcard-receipts-*`, `postcard-feedback-*` | Abnahme |
+| Empfängeransicht | ja | – | aktuelle Bildrechte, Ablauf, Empfängerlink | ja | 3 Laufzeiten | nein | `.local/evidence/postcard-receipts-*` | Abnahme |
+| Rückwege | ja | – | zur Detailseite, Album, Rangliste, „Neue Bilder" | ja | 3 Laufzeiten, 320/918/1440 | nein | `.local/evidence/postcard-origin-*` | Abnahme |
+| Profilmedien | ja | WoltLab-Profil (früher) | Medien je Konto, Filter, Rückweg aus Detail | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440, 320 ohne Skripte | nein | `.local/evidence/gallery-profile-media-*` | Abnahme |
+
+Fehlende Entsprechungen: Für E-Cards existiert keine direkte Referenz; Profilmedien wurden nur gegen frühere WoltLab-Ansichten verglichen. Ein Live-Durchlauf mit Anmeldung bleibt offen.
+
+Nächste Funktionszeile: **ACP-Übersicht und Dashboard** (Kennzahlen, Schnellaktionen, Statusmeldungen) als eigenes Paket.
 
 ### Öffentliche Galerie
 
