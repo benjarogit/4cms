@@ -464,6 +464,28 @@ def check_tag_integration(request, query):
 
 
 
+
+def check_sessions(request, web):
+    jar = "/tmp/setup-test.cookies"
+    legacy = "/tmp/setup-old.cookies"
+    status, page, _ = request("/admin/home.php", jar=jar)
+    require(status == 200 and 'class="fourcms-acp-sidebar"' in page, "The ACP session was not signed in.")
+    execute(["docker", "exec", web, "cp", jar, legacy])
+    status, page, _ = request("/logout.php?l=english", jar=jar)
+    token = FormValue("__csrf", page).value
+    require(status == 200 and "signs you out" in page.lower(), "The logout confirmation page was missing.")
+    status, _, location = request("/logout.php?l=english", {"logout": "1", "__csrf": token}, jar=jar, header="location")
+    require(status == 303 and "index.php" in location, "The logout did not redirect to the gallery.")
+    status, page, _ = request("/admin/home.php", jar=jar)
+    require(status == 200 and 'class="fourcms-acp-sidebar"' not in page,
+            "The signed-out session still reached the ACP.")
+    status, page, _ = request("/admin/home.php", jar=legacy)
+    require(status == 200 and 'class="fourcms-acp-sidebar"' not in page,
+            "Replaying the pre-logout cookie still reached the ACP.")
+    status, page, _ = request("/admin/home.php")
+    require(status == 200 and 'class="fourcms-acp-sidebar"' not in page, "The ACP was reachable without a session.")
+    print("Session, logout redirect, signed-out access and cookie replay passed.")
+
 def check_maintenance(request, query, database, web):
     jar = "/tmp/setup-test.cookies"
     status, page, _ = request("/admin/fourcms-admin-maintenance.php?l=english", jar=jar)
@@ -10535,7 +10557,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
-                comment_composer_only=False, rss_subscription_only=False, maintenance_only=False):
+                comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10850,6 +10872,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if session_only:
+            check_sessions(request, web)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: session and logout passed.")
+            return
         if maintenance_only:
             check_maintenance(request, query, database, web)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -11311,6 +11338,7 @@ if __name__ == "__main__":
     targeted.add_argument("--comment-composer-only", action="store_true")
     targeted.add_argument("--rss-subscription-only", action="store_true")
     targeted.add_argument("--maintenance-only", action="store_true")
+    targeted.add_argument("--session-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11319,4 +11347,4 @@ if __name__ == "__main__":
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
                 image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
                 comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
-                maintenance_only=args.maintenance_only)
+                maintenance_only=args.maintenance_only, session_only=args.session_only)
