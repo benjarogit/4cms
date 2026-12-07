@@ -108,7 +108,7 @@ In der Demo unter PHP 8.5.13 lieferte ein falscher Token HTTP 403, der richtige 
 
 Der gemeinsame Vorschaubild-Helfer markiert die ersten vier Bilder als `loading="eager"`, das erste zusätzlich mit `fetchpriority="high"`; alle weiteren erhalten `loading="lazy"` und `decoding="async"`. Breite und Höhe bleiben aus dem vorhandenen Bild, Platzhalter ohne `<img>` werden nicht verändert. Kein JavaScript nötig; ältere Browser ignorieren die Attribute.
 
-In der bestehenden Demo unter PHP 8.5.13 zeigte die Startseite zwei eifrige und 39 verzögerte Vorschaubilder im HTML, das erste mit hoher Priorität. Vor dem Scrollen wurden sechs Vorschaubilder angefordert, nach 6000 Pixeln Scrollen zehn. Die Tag-Prüfung bestand auf einer frischen Installation, weil der bisherige Byte-Edit durch einen vollständigen Quelldatei-Patch ersetzt wurde. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
+In der bestehenden Demo unter PHP 8.5.13 zeigte die Startseite zwei eifrige und 39 verzögerte Vorschaubilder im HTML, das erste mit hoher Priorität. Vor dem Scrollen wurden sechs Vorschaubilder angefordert, nach 6000 Pixeln Scrollen zehn. Eine Nachprüfung am 7. Dezember 2026 ergab 48 Vorschaubilder: die beiden Spotlight-Bilder eifrig (das erste mit hoher Priorität), 46 verzögert, davon 39 asynchron dekodiert; die übrigen sieben stammen aus der kleinen Kontextliste. Die Regel des Helfers gilt je erzeugtem Raster, deshalb sind auf der Startseite die beiden Spotlight-Bilder sofort verfügbar und die Rasterbilder verzögert. Die Tag-Prüfung bestand auf einer frischen Installation, weil der bisherige Byte-Edit durch einen vollständigen Quelldatei-Patch ersetzt wurde. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
 
 ### Frühere Arbeiten
 
