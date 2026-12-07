@@ -726,13 +726,13 @@ Fehlende Entsprechungen: Das WoltLab-ACP öffnete nur die Anmeldung; die geschü
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Liste, Suche und Filter | ja | CrozzTube Reports, WoltLab-Benutzerliste (Quellcode) | entfernbare Filter, Rückweg je Suche, Leerzustand | ja | PHP 8.4/8.5/8.6, Chromium 1200 dunkel, Firefox 320 hell ohne Skripte | nein | `.local/evidence/acp-moderation-filters-*` | Live-Vergleich, Abnahme |
+| Liste, Suche und Filter | ja | CrozzTube Reports live 7.12.; WoltLab-Instanz ohne Kommentarverwaltung (nur Hinweise und fehlgeschlagene Anmeldungen) | entfernbare Filter, Rückweg je Suche, Leerzustand | ja | PHP 8.4/8.5/8.6, Chromium 1200 dunkel, Firefox 320 hell ohne Skripte | nein | `.local/evidence/acp-moderation-filters-*` | Abnahme |
 | Galerie-Vorschau | ja | CrozzTube „Review item" am Eintrag | konkreter Kommentar aus Bearbeitung, Fehler und Löschprüfung | ja | PHP 8.4/8.5/8.6, Chromium 1280, Firefox 320 dunkel ohne Skripte | nein | `.local/evidence/acp-comment-preview-*` | Abnahme |
 | Bearbeiten und Rückwege | ja | WoltLab-Kategorieeditor (Eintrag oberhalb des Formulars) | Fokus, Abbruch, Feldlinks nach abgewiesenen Eingaben | ja | PHP 8.4/8.5/8.6, beide Browser, ohne Skripte | nein | `.local/evidence/comment-navigation-*` | Abnahme |
 | Löschen mit Bestätigung | ja | CrozzTube-Aktionen am Eintrag | getrennte Belege je Aktion, einmalige Verwendung, Seitennummer nach Löschen | ja | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 360 ohne Skripte | nein | `.local/evidence/comment-moderation-*` | Abnahme |
 | Datumsfilter | ja | WoltLab-Datumsfilter | Kommentardatum filtern, Uhrzeit-Links erhalten | ja | PHP 8.4/8.5/8.6, beide Browser, 320/1180, ohne Skripte | nein | `.local/evidence/acp-date-range-*` | Abnahme |
 
-Fehlende Entsprechungen: Das WoltLab-ACP zeigte die Anmeldung; die angemeldete Moderationsansicht und ein direkt vergleichbarer Rückweg in den Referenz-ACPs bleiben ungeprüft. CrozzTube Reports diente als Muster für Aktionen am Eintrag.
+Fehlende Entsprechungen: WoltLab bietet in dieser QA-Instanz keine Kommentarverwaltung; das Menü nennt nur Hinweise und fehlgeschlagene Anmeldungen. CrozzTube Reports diente als Muster für Aktionen am Eintrag.
 
 ### ACP-Backup und Wiederherstellung · vollständige Funktionszeile
 
@@ -883,7 +883,7 @@ Fehlende Entsprechungen: Für E-Cards existiert keine direkte Referenz; Profilme
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kennzahlen und Status | ja | WoltLab-Dashboard (Referenzscreenshot) | offene Freigaben, Zähler, Speicherstatus | ja | PHP 8.4/8.5/8.6 (geschützte Seiten, Dashboard) | nein | `.local/evidence/acp-drawer-position-*`, `acp-backend-reference-dashboard-1440-dark.png` | Live-Vergleich, Abnahme |
+| Kennzahlen und Status | ja | WoltLab-Dashboard live 7.12. (Version, Datenbank, Webserver, PHP, Grenzen; keine Inhaltskennzahlen) | offene Freigaben, Zähler, Speicherstatus | ja | PHP 8.4/8.5/8.6 (geschützte Seiten, Dashboard); Live-Demo: Kategorien-/Bild-/Nutzerzähler, Speicher, Online-Liste, Top-Kategorien | nein | `.local/evidence/acp-drawer-position-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | Abnahme |
 | Schnellaktionen | ja | CrozzTube-ACP | Einstiege zu Freigabe, Kategorien, Bildern | ja | 3 Laufzeiten, beide Browser | nein | `acp-navigation-*` | Abnahme |
 | Navigation und Shell | ja | WoltLab-ACP | Desktop-Navigation, kompaktes Menü, Scrollposition | ja | 3 Laufzeiten, Chromium/Firefox 320×395 und breit | nein | `.local/evidence/acp-navigation-*`, `acp-drawer-position-*` | Abnahme |
 | System/Hell/Dunkel und Tastatur | ja | – | Umschalter, Fokus, Rückkehr | ja | 3 Laufzeiten, beide Browser | nein | `acp-structure-*`, `acp-navigation-*` | Abnahme |
@@ -969,6 +969,8 @@ Angemeldet geprüft: **Content** (Filter Type/Category/Visibility/Status, „Mor
 - **Benutzer** (`?user-list/`): „Schnellsuche", „Benutzer hinzufügen", „Spalten", „Filter"; Spalten ID, Avatar, Benutzername, E-Mail, Registrierung, Letzte Aktivität. 4cms behält Suche/Filter und Zeilenaktionen.
 - **Konfiguration** (`?option/8/`): Tabs Seite/Wartungsmodus/System/E-Mails/Zahlungsoptionen, Felder mit „einsprachig" und Ja/Nein-Auswahl. Eine Feldsuche war im Kopf nicht sichtbar; 4cms ergänzt sie über alle 62 Einstellungen.
 - **Templates** (`?template-list/`, `?template-group-list/`): „Template hinzufügen“, Filter, Auswahl „Templategruppe: Standardtemplates“; Spalten ID, App, Name, letzte Änderung. Die Gruppenliste zeigt ID, Name, Verzeichnis, Template- und Stilzahl. „Template hinzufügen“ verlangt zuerst eine eigene Templategruppe; 4cms bearbeitet stattdessen die Dateien des aktiven Satzes mit Suche und Schreibschutz.
+- **Dashboard** (`?index/`): Version, Datenbankname, Webserver, MySQL- und PHP-Version sowie Grenzen für Speicher, POST und Upload; dazu die Herstellerangaben. Inhaltskennzahlen, Speicherbelegung oder eine Online-Liste fehlen.
+- **Kommentarmoderation:** In dieser QA-Instanz gibt es keinen Eintrag dafür; das Menü nennt nur „Hinweise“ und „Fehlgeschlagene Anmeldungen“. CrozzTube Reports deckt die Moderation ab.
 - **Kategorien** (`?article-category-list/`, `?media-category-list/`): Liste mit „Kategorie hinzufügen“ und Filter; die Artikelliste enthält „Default Category“, die Medienliste ist leer („Es wurden keine Einträge gefunden.“). Das Anlageformular bietet Titel, Beschreibung, „HTML in der Beschreibung verwenden“, „Kategorie deaktivieren“, Sortierung, Reihenfolge auf-/absteigend, „Übergeordnete Kategorie“ und Position. Die Zeilenaktionen öffnen Editor, Unterkategorie und Löschen. Die 4cms-Kategorienliste ergänzt Pfad-/ID-Filter, Filtervoreinstellungen (ohne direkte Bilder, mit inaktiven Bildern, Freigabe, eingeschränkte Sichtbarkeit), „Alles aufklappen/Zuklappen“ und die Vorschau „Current parent → Destination parent“ mit Zielpfad und Sichtbarkeit am Ziel; WoltLab zeigt keine Zielvorschau vor dem Speichern. Ein Galerie-Modul fehlt in dieser QA-Instanz, die Core-Kategorien decken den Ablauf aber ab.
 
 Zugang über die vorgesehene Dashboard-Aktion; keine Zugangsdaten gelesen oder protokolliert.

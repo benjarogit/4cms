@@ -725,13 +725,13 @@ Missing equivalents: the WoltLab ACP only showed its login; protected settings a
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| List, search and filters | yes | CrozzTube Reports, WoltLab user list (source) | removable filters, per-search return, empty state | yes | PHP 8.4/8.5/8.6, Chromium 1200 dark, Firefox 320 light without scripts | no | `.local/evidence/acp-moderation-filters-*` | live comparison, acceptance |
+| List, search and filters | yes | CrozzTube reports live 7 Dec; the WoltLab instance has no comment moderation (only notices and failed logins) | removable filters, per-search return, empty state | yes | PHP 8.4/8.5/8.6, Chromium 1200 dark, Firefox 320 light without scripts | no | `.local/evidence/acp-moderation-filters-*` | acceptance |
 | Gallery preview | yes | CrozzTube “Review item” at the row | the concrete comment from edit, error and delete check | yes | PHP 8.4/8.5/8.6, Chromium 1280, Firefox 320 dark without scripts | no | `.local/evidence/acp-comment-preview-*` | acceptance |
 | Edit and return paths | yes | WoltLab category editor (record above the form) | focus, cancel, field links after rejected input | yes | PHP 8.4/8.5/8.6, both browsers, without scripts | no | `.local/evidence/comment-navigation-*` | acceptance |
 | Delete with confirmation | yes | CrozzTube row actions | separate receipts per action, single use, page number after delete | yes | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 360 without scripts | no | `.local/evidence/comment-moderation-*` | acceptance |
 | Date filter | yes | WoltLab date filters | filter by comment date, keep time links | yes | PHP 8.4/8.5/8.6, both browsers, 320/1180, without scripts | no | `.local/evidence/acp-date-range-*` | acceptance |
 
-Missing equivalents: the WoltLab ACP showed its login; the signed-in moderation view and a directly comparable return path in the reference ACPs remain unverified. CrozzTube Reports served as the pattern for row actions.
+Missing equivalents: this WoltLab QA instance offers no comment moderation; the menu lists only notices and failed logins. CrozzTube reports served as the pattern for row actions.
 
 ### ACP backup and restore · complete function row
 
@@ -882,7 +882,7 @@ Missing equivalents: no direct reference exists for e-cards; profile media were 
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Metrics and status | yes | WoltLab dashboard (reference screenshot) | pending approvals, counters, storage status | yes | PHP 8.4/8.5/8.6 (protected pages, dashboard) | no | `.local/evidence/acp-drawer-position-*`, `acp-backend-reference-dashboard-1440-dark.png` | live comparison, acceptance |
+| Metrics and status | yes | WoltLab dashboard live 7 Dec (version, database, webserver, PHP, limits; no content counters) | pending approvals, counters, storage status | yes | PHP 8.4/8.5/8.6 (protected pages, dashboard); live demo: category/image/user counters, storage, online list, top categories | no | `.local/evidence/acp-drawer-position-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | acceptance |
 | Quick actions | yes | CrozzTube ACP | entries to approval, categories, images | yes | 3 runtimes, both browsers | no | `acp-navigation-*` | acceptance |
 | Navigation and shell | yes | WoltLab ACP | desktop navigation, compact menu, scroll position | yes | 3 runtimes, Chromium/Firefox 320×395 and wide | no | `.local/evidence/acp-navigation-*`, `acp-drawer-position-*` | acceptance |
 | System/light/dark and keyboard | yes | – | switch, focus, return | yes | 3 runtimes, both browsers | no | `acp-structure-*`, `acp-navigation-*` | acceptance |
@@ -968,6 +968,8 @@ Checked read-only while signed in through the WSC Local dashboard (“ACP öffne
 - **Users** (`?user-list/`): “Schnellsuche”, “Benutzer hinzufügen”, “Spalten”, “Filter”; columns ID, avatar, username, email, registration, last activity. 4cms keeps search/filter and row actions.
 - **Configuration** (`?option/8/`): tabs page/maintenance/system/emails/payment, fields with “einsprachig” and yes/no choices. No field search was visible in the header; 4cms adds one across all 62 settings.
 - **Templates** (`?template-list/`, `?template-group-list/`): “Template hinzufügen”, filter, selector “Templategruppe: Standardtemplates”; columns ID, App, Name, last change. The group list shows ID, name, directory, template and style counts. “Template hinzufügen” requires an own template group first; 4cms edits the files of the active set with search and write protection instead.
+- **Dashboard** (`?index/`): version, database name, webserver, MySQL and PHP version plus memory, POST and upload limits, and vendor credits. Content counters, storage usage or an online list are absent.
+- **Comment moderation:** this QA instance has no entry for it; the menu lists only notices and failed logins. CrozzTube reports cover moderation.
 - **Categories** (`?article-category-list/`, `?media-category-list/`): list with “Kategorie hinzufügen” and filter; the article list holds “Default Category”, the media list is empty (“Es wurden keine Einträge gefunden.”). The add form offers title, description, “HTML in der Beschreibung verwenden”, “Kategorie deaktivieren”, sort field, ascending/descending order, parent category and position. Row actions open the editor, a subcategory and deletion. The 4cms category list adds a path/ID filter, filter presets (no direct images, with inactive images, awaiting review, restricted visibility), expand/collapse all, and the “Current parent → Destination parent” preview with the target path and visibility; WoltLab shows no destination preview before saving. This QA instance has no gallery module, but the core category lists cover the flow.
 
 Access through the intended dashboard action; no credentials were read or logged.
