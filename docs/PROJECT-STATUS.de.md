@@ -2,7 +2,7 @@
 
 [English](PROJECT-STATUS.md)
 
-07.12.2026 · Lokaler Branch `suite` · Kategorienpaket auf Basis `bd64920` plus aktuellem Arbeitsbaum geprüft (lokaler Commit ausstehend) · Entdeckungsstand `9be9c73` · frühere Griff-only-Prüfung `1fa8f31` · [Übergabe](HANDOFF.de.md)
+07.12.2026 · Lokaler Branch `suite` · geprüfter Code-Stand `f4c61752c6df294559b174b2e140752e637154ea` · Entdeckungsstand `9be9c73` · frühere Griff-only-Prüfung `1fa8f31` · [Übergabe](HANDOFF.de.md)
 
 ## Lokal umgesetzt
 

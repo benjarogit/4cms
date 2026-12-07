@@ -185,7 +185,7 @@ Zuordnung der freien Stichpunkte zu Kennungen, Umsetzung und Nachweisen. Doppelu
 | RSS | I-16 | umgesetzt, getestet, abgenommen | `96ec4e5`, `41680cc` |
 | Startseiten-Boxen | I-33 | technische Stufe 1 getestet; Eigentümer fordert UX-/Architektur-Überarbeitung, keine Abnahme | `.local/evidence/home-box-manager.log` |
 | Kategorie-Drag/Drop verschiebt zu viel | I-22 | technisch behoben und geprüft; Abnahme offen | `.local/evidence/category-drag-hardening.log` |
-| Kategorien-Galerie und ACP-Aktionshierarchie | I-22/I-32/I-33/I-72/I-85 | freigegebener Umfang umgesetzt und technisch geprüft; Eigentümerabnahme offen; allgemeine Box-/Menü-/Seitenarchitektur bleibt offen | `category-gallery-browser-{chromium,firefox}.log`, `category-gallery-release-php*.log`, `category-gallery-filter-final.log`, `category-gallery-navigation-broad-final.log` |
+| Kategorien-Galerie und ACP-Aktionshierarchie | I-22/I-32/I-33/I-72/I-85 | freigegebener Umfang umgesetzt und technisch geprüft auf `f4c61752c6df294559b174b2e140752e637154ea`; Eigentümerabnahme offen; allgemeine Box-/Menü-/Seitenarchitektur bleibt offen | `category-gallery-evidence-manifest.txt`, `category-gallery-browser-{chromium,firefox}.log`, `category-gallery-release-php*.log`, `category-gallery-filter-final.log`, `category-gallery-navigation-broad-final.log` |
 | Kompakte Statusdarstellung | I-71 | Idee; Besprechung offen | – |
 | Kompressionseinstellungen veraltet | I-73 | Idee; Prüfung und Entscheidung offen | – |
 | NetPBM/ Bildverarbeitung | I-74 | Idee; Auto-Erkennung wie WoltLab prüfen | – |

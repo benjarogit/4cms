@@ -2,7 +2,7 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-07 · Local branch `suite` · category package tested on base `bd64920` plus the current worktree (local commit pending) · discovery baseline `9be9c73` · earlier handle-only check `1fa8f31` · [Handoff](HANDOFF.md)
+2026-12-07 · Local branch `suite` · tested code revision `f4c61752c6df294559b174b2e140752e637154ea` · discovery baseline `9be9c73` · earlier handle-only check `1fa8f31` · [Handoff](HANDOFF.md)
 
 ## Delivered locally
 
