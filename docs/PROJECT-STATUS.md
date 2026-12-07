@@ -12,7 +12,7 @@ The signed-in WoltLab ACP was compared read-only on 7 December 2026 through the 
 
 This sets the boundaries for 4cms: the WoltLab configuration has no field search (4cms searches all 62 settings), categories show no destination preview (4cms shows path and visibility before saving), the mail form offers no recipient selection or preview, and the dashboard shows system data without content counters, storage usage or an online list. The tag editor confirms the shared model of a main tag with synonyms; 4cms adds the preview and confirmation before a merge.
 
-No equivalent in this QA instance: comment moderation (only notices and failed logins), backup view and gallery module. The system check tests the environment and filesystem access, not media file completeness. The installer comparison requires reinstalling the foreign QA instance and stays open. Evidence: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Joint acceptance remains open.
+No equivalent in this QA instance: comment moderation (only notices and failed logins), backup view and gallery module. The system check tests the environment and filesystem access, not media file completeness. The WoltLab installer is available as source evidence (language, license, system requirements, database, account, package installation); a live install would need a separate instance and stays noted as an open reference check, with the QA instance untouched. The own setup is verified locally on three runtimes. Evidence: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Joint acceptance remains open.
 
 ### Tag administration in the ACP
 

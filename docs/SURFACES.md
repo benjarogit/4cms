@@ -714,7 +714,7 @@ Missing equivalents: the opened ACP reference tabs were unreachable; the referen
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Overview and settings search | yes | WoltLab configuration live 7 Dec (tabs, no field search), CrozzTube configuration | field search across all 62 settings, hit opens its section | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | no | `.local/evidence/finder-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | acceptance |
 | Save and feedback | yes | CrozzTube grouped fields | focus below the header, neutral notice on reload, receipt per change | yes | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, both browsers, without scripts | no | `.local/evidence/settings-receipts-*` | acceptance |
-| Language and appearance | yes | WoltLab language choice, CrozzTube branding | language in the ACP, system/light/dark | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*` | acceptance |
+| Language and appearance | yes | WoltLab language choice, CrozzTube branding | language choice in the ACP, system/light/dark | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440; browser: light and dark applied, kept after reload, no overflow | no | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*`, `.local/evidence/acp-palette-browser-verification.log`, `dev/tests/acp-palette.cjs` | acceptance |
 | Storage and upload limits | yes | WoltLab system requirements | limits in the form with notice and check | yes | `acp-upload-limit-apply.txt`, preflight runs on 8.4/8.5/8.6 | no | `preflight-*` | acceptance |
 | Image processing | yes | WoltLab image handling | fixed and proportional sizes, quality, kept selection | yes | PHP 8.4/8.5/8.6, Chromium 918/1200, Firefox 360 without scripts | no | `.local/evidence/resizer-settings-*`, `thumbnail-settings-*` | acceptance |
 | Page navigation | yes | WoltLab navigation | save paths and navigation settings | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/acp-breadcrumbs-*` | acceptance |
@@ -894,13 +894,13 @@ Missing equivalents: the WoltLab dashboard exists only as a reference screenshot
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entry and lock | yes | WoltLab installer not live-checked (requires reinstalling the QA instance) | release key, locked state | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-setup-*` | installer comparison only with a reinstall, acceptance |
+| Entry and lock | yes | WoltLab installer through source evidence (language, license, system requirements, database, account, package installation); no live install | release key, locked state | yes | PHP 8.4/8.5/8.6, Chromium/Firefox (own setup local) | no | `.local/evidence/acp-setup-*`, `.local/evidence/reference-comparison-woltlab-installer-source.log` | live install as an open reference check (needs a separate instance), acceptance |
 | Checks | yes | – | requirements, database, write access, upload limits | yes | 3 runtimes, installer and preflight runs | no | `acp-setup-installer-*`, `preflight-*` | acceptance |
 | Form and errors | yes | – | field errors, kept input, focus | yes | 3 runtimes, Chromium/Firefox 320 dark | no | `acp-setup-form-mobile-dark.png`, `acp-setup-http-*` | acceptance |
 | Completion and receipt | yes | – | summary, focus, return | yes | 3 runtimes, both browsers | no | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | acceptance |
 | Read-only and retry | yes | – | read-only install, repeated visit | yes | 3 runtimes | no | `acp-setup-http-php85-readonly.txt`, `acp-setup-installer-php85-readonly.txt` | acceptance |
 
-Missing equivalents: the WoltLab installer was not live-compared; such a comparison requires reinstalling the foreign QA instance. The check focuses on the own fresh install.
+Missing equivalents: the own setup is verified locally on PHP 8.4.28, 8.5.13 and 8.6.0, including the read-only run and a repeated run. The WoltLab installer is available as source evidence (steps and fields, `.local/evidence/reference-comparison-woltlab-installer-source.log`); a live install would need a separate instance, and the existing QA instance stays untouched. It remains noted as an open reference check.
 
 ### Sign-in, registration and account recovery · complete function row
 
@@ -968,6 +968,7 @@ Checked read-only while signed in through the WSC Local dashboard (“ACP öffne
 - **Users** (`?user-list/`): “Schnellsuche”, “Benutzer hinzufügen”, “Spalten”, “Filter”; columns ID, avatar, username, email, registration, last activity. 4cms keeps search/filter and row actions.
 - **Configuration** (`?option/8/`): tabs page/maintenance/system/emails/payment, fields with “einsprachig” and yes/no choices. No field search was visible in the header; 4cms adds one across all 62 settings.
 - **Templates** (`?template-list/`, `?template-group-list/`): “Template hinzufügen”, filter, selector “Templategruppe: Standardtemplates”; columns ID, App, Name, last change. The group list shows ID, name, directory, template and style counts. “Template hinzufügen” requires an own template group first; 4cms edits the files of the active set with search and write protection instead.
+- **Installer** (source evidence from the suite archive, SHA-256 `6368e40d…`): steps for language, license, system requirements, database (host, user, password, name; conflicting tables), admin account (name, password + confirmation, email + confirmation) and package installation. No live install; the 4cms setup is checked locally on three runtimes.
 - **Dashboard** (`?index/`): version, database name, webserver, MySQL and PHP version plus memory, POST and upload limits, and vendor credits. Content counters, storage usage or an online list are absent.
 - **Comment moderation:** this QA instance has no entry for it; the menu lists only notices and failed logins. CrozzTube reports cover moderation.
 - **System check** (`?system-check/`): tests for webserver, PHP, MySQL, filesystem and HTTPS, each “Test bestanden”. Checks the environment, not media file completeness.

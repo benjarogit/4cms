@@ -715,7 +715,7 @@ Fehlende Entsprechungen: Die geöffneten ACP-Referenztabs waren nicht erreichbar
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Übersicht und Einstellungssuche | ja | WoltLab-Konfiguration live 7.12. (Tabs, keine Feldsuche), CrozzTube-Konfiguration | Feldsuche über alle 62 Einstellungen, Treffer öffnet den Abschnitt | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | nein | `.local/evidence/finder-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | Abnahme |
 | Speichern und Rückmeldung | ja | CrozzTube gruppierte Felder | Fokus unter der Kopfzeile, neutraler Hinweis beim Neuladen, Beleg je Änderung | ja | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, beide Browser, ohne Skripte | nein | `.local/evidence/settings-receipts-*` | Abnahme |
-| Sprache und Darstellung | ja | WoltLab-Sprachwahl, CrozzTube-Branding | Sprachwahl im ACP, System/Hell/Dunkel | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*`, `acp-structure-*-settings.png` | Abnahme |
+| Sprache und Darstellung | ja | WoltLab-Sprachwahl, CrozzTube-Branding | Sprachwahl im ACP, System/Hell/Dunkel | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440; Browser: Hell/Dunkel angewendet, nach Neuladen erhalten, ohne Überlauf | nein | `acp-palette-php8*`, `.local/evidence/acp-palette-browser-verification.log`, `dev/tests/acp-palette.cjs` | Abnahme |
 | Speicher- und Uploadgrenzen | ja | WoltLab-Systemvoraussetzungen | Grenzen im Formular mit Hinweis und Prüfung | ja | `.local/evidence/acp-upload-limit-apply.txt`, Preflight-Läufe PHP 8.4/8.5/8.6 | nein | `preflight-*` | Abnahme |
 | Bildverarbeitung | ja | WoltLab-Bildverarbeitung | feste und proportionale Maße, Qualität, erhaltene Auswahl | ja | PHP 8.4/8.5/8.6, Chromium 918/1200, Firefox 360 ohne Skripte | nein | `.local/evidence/resizer-settings-*`, `thumbnail-settings-*` | Abnahme |
 | Seitennavigation | ja | WoltLab-Navigation | Pfade und Navigationseinstellungen speichern | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/acp-breadcrumbs-*` | Abnahme |
@@ -738,7 +738,7 @@ Fehlende Entsprechungen: WoltLab bietet in dieser QA-Instanz keine Kommentarverw
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Übersicht und Tabellenauswahl | ja | WoltLab-ACP ohne Sicherungsfunktion (Menü ohne Eintrag) | alle Tabellen vorausgewählt, verständliche und technische Namen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, drei Sprachen, 320 ohne Skripte | nein | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | Produktionshosting, Abnahme |
+| Übersicht und Tabellenauswahl | ja | WoltLab-ACP ohne Sicherungsfunktion (Menü ohne Eintrag) | alle Tabellen vorausgewählt, verständliche und technische Namen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, drei Sprachen, 320 ohne Skripte | nein | `acp-backup-php8*`, `acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | Produktionshosting, Abnahme |
 | Export und Download | ja | keine Entsprechung geprüft | SQL und Gzip, geschützte Ausgabe | ja | PHP 8.4/8.5/8.6; veränderte, abgeschnittene und veraltete Archive abgelehnt | nein | `acp-backup-php8*.txt`, `acp-backup-apply.txt` | Abnahme |
 | Wiederherstellung | ja | keine Entsprechung geprüft | Umfang, Bestätigung der Wartungsvorbereitung, Sicherung des vorherigen Stands | ja | PHP 8.4/8.5/8.6; teilweise und vollständige Wiederherstellung, Trigger-Ablehnung, öffentliche Kategorie geprüft | nein | `acp-backup-*` | Produktionshosting, Abnahme |
 | Löschen einer Sicherung | ja | keine Entsprechung geprüft | konkrete Datei prüfen, Hinweis bei fehlendem privatem Ordner | ja | PHP 8.4/8.5/8.6 | nein | `acp-backup-*` | Abnahme |
@@ -755,8 +755,8 @@ Fehlende Entsprechungen: Weder das WoltLab-ACP noch CrozzTube bieten eine Sicher
 | Kommentare | ja | AnkerGames-Editor | direkte Formatierung, native Vorschau, Entwurf erhalten | ja | 3 Laufzeiten, beide Browser, dunkel bei 390 | ja (Vorschau am 4. Dez.) | `comment-composer-verification.log` | Abnahme der übrigen Zustände |
 | Gastprüfung | ja | – | Textfrage erst beim Absenden, Entwurf bleibt | ja | 3 Laufzeiten, beide Browser | nein | `guest-comment-check-verification.log` | Abnahme |
 | Bewertung | ja | AnkerGames-Favorit, PortWatch-Status | beschriftete Aktion, Reihenfolge, Fokus | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `detail-rating-position-*` | Abnahme |
-| Tags | ja | WoltLab-Tag-Links | Hauptname am Bild, Filter im Ergebnis | ja | 3 Laufzeiten, beide Browser | ja (Tag-Abnahme) | `tag-synonyms-live-acceptance-run1.log` | – |
-| Eingebettete Daten | ja | AnkerGames-Systemanforderungen, PortWatch-Messwerte | IPTC/EXIF einzeln aufklappbar | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `metadata-next-live-*` | Abnahme |
+| Tags | ja | WoltLab-Tag-Links | Hauptname am Bild, Filter im Ergebnis | ja | 3 Laufzeiten, beide Browser | ja (Tag-Abnahme) | `.local/evidence/tags-unified-php8*-run1.log`, `tags-unified-chromium-run1.log`, `tags-unified-firefox-run1.log`, `tag-synonyms-live-acceptance-run1.log` | – |
+| Eingebettete Daten | ja | AnkerGames-Systemanforderungen, PortWatch-Messwerte | IPTC/EXIF einzeln aufklappbar | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/detail-metadata-php8*`, `detail-metadata-browser.log`, `metadata-next-live-*` | Abnahme |
 | Rückwege und nicht verfügbare Seite | ja | AnkerGames-Katalogpfad, PortWatch-Statuslink | Rückweg zu Album, Suche, Rangliste, Leuchtkasten | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `detail-unavailable-*`, `album-card-return-*`, `contributor-origin-*` | Abnahme |
 
 Fehlende Entsprechungen: Vergleichbare Fokuswechsel und ausgeblendete Zustände in den Referenzen bleiben ungeprüft; die Referenzen zeigen öffentliche Ansichten ohne Anmeldung.
@@ -834,7 +834,7 @@ Fehlende Entsprechungen: Für Dateiprüfung und Serverimport wurde kein direkter
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Vorlagen finden und anzeigen | ja | WoltLab-Templates live 7.12. (Liste mit App, Name, letzter Änderung; Templategruppen-Auswahl; Gruppen mit Verzeichnis und Zählern) | Suche, Liste, Schreibschutz erkennen | ja | PHP 8.4/8.5/8.6, rw und ro getrennt; Live-Demo: Satz-Auswahl, Suche, Dateiliste | nein | `.local/evidence/templates-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | Abnahme |
-| Bearbeiten und prüfen | ja | WoltLab-Editor | Änderung vor dem Speichern prüfen | ja | 3 Laufzeiten, Chromium/Firefox, GTK-Rückfall | nein | `templates-browser.txt`, `templates-gtk.txt` | Abnahme |
+| Bearbeiten und prüfen | ja | WoltLab-Editor | Änderung vor dem Speichern prüfen | ja | 3 Laufzeiten, Chromium/Firefox, GTK-Rückfall | nein | `templates-rw8*`, `templates-ro8*`, `templates-browser.txt`, `templates-gtk.txt` | Abnahme |
 | Plugin-Liste | ja | WoltLab-Plugin-Verwaltung | vorhandene Wartungswerkzeuge an einem Ort | ja | 3 Laufzeiten (Cache, Dateiprüfung, Suchindex, Schlagwörter); eigener Listentest: vier mitgelieferte Einträge, Titel aus der Dateikopfzeile, Dateiname als Rückfall, unsichere Namen und symbolische Links ignoriert, Seiten nur mit ACP-Sitzung | nein | `.local/evidence/acp-plugins-verification.log`, `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | Abnahme |
 | Ausführung und Rückweg | ja | WoltLab-ACP | Beleg, Fokus, Rückweg je Werkzeug | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `acp-cache-browser*`, `acp-index-*` | Abnahme |
 | Rechte und Fehler | ja | – | Admin-Recht, Fehlerhinweise | ja | 3 Laufzeiten | nein | `acp-cache-*`, `acp-file-audit-*` | Abnahme |
@@ -895,23 +895,23 @@ Fehlende Entsprechungen: Das WoltLab-Dashboard liegt nur als Referenzscreenshot 
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Einstieg und Sperre | ja | WoltLab-Installer nicht live geprüft (setzt eine Neuinstallation der QA-Instanz voraus) | Freigabeschlüssel, gesperrter Zustand | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-setup-*` | Installer-Live-Vergleich nur mit Neuinstallation, Abnahme |
+| Einstieg und Sperre | ja | WoltLab-Installer über Quellbelege (Sprache, Lizenz, Systemanforderungen, Datenbank, Benutzerkonto, Paketinstallation); Live-Installation nicht durchgeführt | Freigabeschlüssel, gesperrter Zustand | ja | PHP 8.4/8.5/8.6, Chromium/Firefox (eigene Einrichtung lokal) | nein | `.local/evidence/acp-setup-*`, `.local/evidence/reference-comparison-woltlab-installer-source.log` | Live-Installation als offene Referenzprüfung (setzt separate Instanz voraus), Abnahme |
 | Prüfungen | ja | – | Anforderungen, Datenbank, Schreibrechte, Uploadgrenzen | ja | 3 Laufzeiten, Installer- und Preflight-Läufe | nein | `acp-setup-installer-*`, `preflight-*` | Abnahme |
 | Formular und Fehler | ja | – | Feldfehler, erhaltene Eingaben, Fokus | ja | 3 Laufzeiten, Chromium/Firefox 320 dunkel | nein | `acp-setup-form-mobile-dark.png`, `acp-setup-http-*` | Abnahme |
 | Abschluss und Beleg | ja | – | Zusammenfassung, Fokus, Rückweg | ja | 3 Laufzeiten, beide Browser | nein | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | Abnahme |
 | Schreibgeschützt und Wiederholung | ja | – | Read-only-Installation, erneuter Aufruf | ja | 3 Laufzeiten | nein | `acp-setup-http-php85-readonly.txt`, `acp-setup-installer-php85-readonly.txt` | Abnahme |
 
-Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; ein solcher Vergleich setzt eine Neuinstallation der fremden QA-Instanz voraus. Die Prüfung konzentriert sich auf die eigene Neuinstallation.
+Fehlende Entsprechungen: Die eigene Einrichtung ist lokal auf PHP 8.4.28, 8.5.13 und 8.6.0 einschließlich schreibgeschütztem Lauf und Wiederholung geprüft. Der WoltLab-Installer liegt als Quellbeleg vor (Schritte und Felder, `.local/evidence/reference-comparison-woltlab-installer-source.log`); eine Live-Installation würde eine separate Instanz erfordern, die bestehende QA-Instanz bleibt unangetastet. Sie bleibt als offene Referenzprüfung notiert.
 
 ### Anmeldung, Registrierung und Kontowiederherstellung · vollständige Funktionszeile
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Anmeldung im Galeriekontext | ja | AnkerGames-Anmeldung | Rücksprung zur Karte/Suche, Hinweis bei abgelaufenen Ergebnissen | ja | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 ohne Skripte | nein | `.local/evidence/media-sign-in-*`, `gallery-login-origin-*` | Abnahme |
-| Registrierung | ja | AnkerGames ohne eigenes Registrierungsformular (nur Chat-Registrierung bei Fluxer) | Formular, Bedingungen, Fehler | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `.local/evidence/gallery-account-*`, `.local/evidence/reference-comparison-2026-12-07.log` | Abnahme |
+| Registrierung | ja | AnkerGames ohne eigenes Registrierungsformular (nur Chat-Registrierung bei Fluxer) | Formular, Bedingungen, Fehler | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `public-gallery-account-php8*`, `.local/evidence/gallery-account-*`, `.local/evidence/reference-comparison-2026-12-07.log` | Abnahme |
 | Passwort vergessen | ja | – | Rücksetzlink, Ablauf, Wiederholsperre | ja | 3 Laufzeiten, isolierte Mail- und HTTP-Prüfung | nein | `.local/evidence/account-recovery-*` | Abnahme |
 | Kontowiederherstellung | ja | – | 30-Minuten-Link, Bindung an Hash und Adresse, einmalige Einlösung | ja | 3 Laufzeiten, lokale Testumgebung | nein | `account-recovery-http.txt` | produktive Zustellung |
-| Fehlerzustände | ja | – | falsche Zugangsdaten, erhaltene Eingaben, Fokus | ja | 3 Laufzeiten, Chromium/Firefox 320/1440 | nein | `.local/evidence/error-login-*` | Abnahme |
+| Fehlerzustände | ja | – | falsche Zugangsdaten, erhaltene Eingaben, Fokus | ja | PHP 8.5.13: Installer-Fixture mit falschen Zugangsdaten (exakte Meldung, Benutzername erhalten, kein Passwort-Echo); Chromium/Firefox 320/1440: Meldung, erhaltene Eingabe, Feldbeschriftung, kein Überlauf | nein | `.local/evidence/acp-accounts-installer-php85*.txt`, `.local/evidence/login-error-browser-verification.log`, `dev/tests/login-error.cjs`, `error-login-*.png` | Abnahme |
 
 Fehlende Entsprechungen: AnkerGames bietet kein eigenes Registrierungsformular; die dort verlinkte Registrierung gehört zum externen Chat (Fluxer) und zeigt keine Kontodetails der Galerie. WoltLab- und CrozzTube-Anmeldeabläufe wurden nicht live verglichen.
 
@@ -949,7 +949,7 @@ Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen w
 | Einzel- und ZIP-Download | ja | AnkerGames-Download | Rechte, Zähler, Fehlerrückweg | ja | 3 Laufzeiten, beide Browser | nein | `download-origin-*` | Abnahme |
 | Suchindex-Wartung | ja | I-12 | Umfang, Rollback, Sperre, Rückmeldung | ja | 3 Laufzeiten, beide Browser | nein | `acp-index-*` | Abnahme |
 | Schlagwort-Migration | ja | – | Migration, Prüfung, Rückweg | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440 | nein | `acp-keywords-*` | Abnahme |
-| Abmelden | ja | – | Bestätigung, Sitzung beenden, Rückweg | ja | PHP 8.4/8.5/8.6; Chromium/Firefox 320/1440; alter Cookie-Stand abgewiesen | nein | `session-php8*.log`, `dev/tests/session.cjs` | Abnahme |
+| Abmelden | ja | – | Bestätigung, Sitzung beenden, Rückweg | ja | PHP 8.4/8.5/8.6; Chromium/Firefox 320/1440; alter Cookie-Stand abgewiesen | nein | `session-php8*.log`, `session-verification.log`, `dev/tests/session.cjs` | Abnahme |
 
 Fehlende Entsprechungen: Die Live-Vergleiche der ACP-Aktionen mit WoltLab und CrozzTube fehlen; die Matrix stützt sich auf frühere Beobachtungen und Quellcode.
 
@@ -969,6 +969,7 @@ Angemeldet geprüft: **Content** (Filter Type/Category/Visibility/Status, „Mor
 - **Benutzer** (`?user-list/`): „Schnellsuche", „Benutzer hinzufügen", „Spalten", „Filter"; Spalten ID, Avatar, Benutzername, E-Mail, Registrierung, Letzte Aktivität. 4cms behält Suche/Filter und Zeilenaktionen.
 - **Konfiguration** (`?option/8/`): Tabs Seite/Wartungsmodus/System/E-Mails/Zahlungsoptionen, Felder mit „einsprachig" und Ja/Nein-Auswahl. Eine Feldsuche war im Kopf nicht sichtbar; 4cms ergänzt sie über alle 62 Einstellungen.
 - **Templates** (`?template-list/`, `?template-group-list/`): „Template hinzufügen“, Filter, Auswahl „Templategruppe: Standardtemplates“; Spalten ID, App, Name, letzte Änderung. Die Gruppenliste zeigt ID, Name, Verzeichnis, Template- und Stilzahl. „Template hinzufügen“ verlangt zuerst eine eigene Templategruppe; 4cms bearbeitet stattdessen die Dateien des aktiven Satzes mit Suche und Schreibschutz.
+- **Installer** (Quellbelege aus dem Suite-Archiv, SHA-256 `6368e40d…`): Schritte Sprache, Lizenz, Systemanforderungen, Datenbank (Host, Benutzer, Passwort, Name; Konflikttabellen), Administratorkonto (Name, Passwort + Bestätigung, E-Mail + Bestätigung) und Paketinstallation. Keine Live-Installation; die 4cms-Einrichtung ist lokal auf drei Laufzeiten geprüft.
 - **Dashboard** (`?index/`): Version, Datenbankname, Webserver, MySQL- und PHP-Version sowie Grenzen für Speicher, POST und Upload; dazu die Herstellerangaben. Inhaltskennzahlen, Speicherbelegung oder eine Online-Liste fehlen.
 - **Kommentarmoderation:** In dieser QA-Instanz gibt es keinen Eintrag dafür; das Menü nennt nur „Hinweise“ und „Fehlgeschlagene Anmeldungen“. CrozzTube Reports deckt die Moderation ab.
 - **Systemüberprüfung** (`?system-check/`): Tests für Webserver, PHP, MySQL, Dateisystem und HTTPS mit Ergebnis „Test bestanden“. Prüft die Umgebung, nicht die Vollständigkeit der Mediendateien.
