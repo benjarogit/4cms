@@ -6,6 +6,10 @@
 
 ## Delivered locally
 
+### Account editing in the ACP
+
+On the existing PHP 8.5.13 demo a synthetic account was edited through the regular directory entry. Saving a changed address reported “User edited” and returned through the preserved directory origin (`findusers&page=1&return_user=<id>#user-directory-return`); the database held the new address afterwards. Resubmitting the old draft was refused with 409 and “This account has changed.” without overwriting the record. An invalid address produced 422 with “Please recheck the marked fields.”, the typed value kept and the record unchanged. The test account was removed afterwards. [Evidence](../.local/evidence/acp-account-return-live.log)
+
 ### Contact form in the test harness
 
 The `--contact-only` installer check creates two synthetic members (`user_level=2`), signs the sender in through `login.php` and follows the contact link in the recipient profile. The earlier failure was in the test: after locking the recipient it reopened the profile, whose contact link is then correctly absent; it now reuses the form token it already holds.

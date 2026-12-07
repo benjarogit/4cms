@@ -6,6 +6,10 @@
 
 ## Lokal umgesetzt
 
+### Konto bearbeiten im ACP
+
+Auf der bestehenden Demo unter PHP 8.5.13 wurde ein synthetisches Konto über den regulären Verzeichniseinstieg bearbeitet. Speichern einer geänderten Adresse ergab die Meldung „User edited“ und einen Rückweg über den erhaltenen Verzeichnis-Ursprung (`findusers&page=1&return_user=<id>#user-directory-return`); die Datenbank enthielt danach die neue Adresse. Ein erneutes Absenden mit dem alten Entwurfsstand wurde mit 409 und „This account has changed.“ abgewiesen, ohne den Datensatz zu überschreiben. Eine ungültige Adresse ergab 422 mit „Please recheck the marked fields.“, erhaltener Eingabe und unverändertem Datensatz. Das Testkonto wurde anschließend entfernt. [Nachweise](../.local/evidence/acp-account-return-live.log)
+
 ### Kontaktformular im Testharness
 
 Die Installer-Prüfung `--contact-only` legt zwei synthetische Mitglieder (`user_level=2`) an, meldet den Absender über `login.php` an und folgt dem Kontakt-Link im Empfängerprofil. Der frühere Fehlschlag lag im Test: Nach dem Sperren des Empfängers öffnete er das Profil erneut, dessen Kontakt-Link dann korrekt fehlt; jetzt verwendet er das zuvor geholte Formular-Token.
