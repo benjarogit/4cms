@@ -165,6 +165,6 @@ Zuordnung der freien Stichpunkte zu Kennungen, Umsetzung und Nachweisen. Doppelu
 | Wortvorschläge / `LIMIT 5` | I-18 | Vorschläge umgesetzt und getestet; Worttabelle offen | `8f8bf31`, `cf01fbe` |
 | Wartung und geplante Aufgaben | I-12 | Stufe 1 umgesetzt und getestet; Abnahme offen | `245fe72`, `62c0cee`, `02afde2` |
 | RSS | I-16 | umgesetzt, getestet, abgenommen | `96ec4e5`, `41680cc` |
-| Referenzvergleiche WoltLab/CrozzTube | I-27 | offen: angemeldete Sitzung nötig | – |
+| Referenzvergleiche WoltLab/CrozzTube | I-27 | ACP-Bereiche live verglichen (Medien, Tags, Benutzer, Kategorien, Einstellungen, Templates, Dashboard, Systemüberprüfung, Mail, Statistiken); offen: Installer-Live-Installation nur mit separater Instanz, gespeicherte Ergebnisse in den Referenzen, kein Galerie-Modul in der QA-Instanz | `.local/evidence/reference-comparison-woltlab-2026-12-07.log` |
 
 Neue Funktionen werden vor der Umsetzung besprochen. Offene Teile bleiben hier und im Handoff benannt.
