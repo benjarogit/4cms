@@ -23,6 +23,8 @@ Im Browser bestanden Chromium und Firefox bei 390 px (Deutsch, dunkel) und 1440 
 
 ### Gebündelte Abnahme · Vorschlag für den nächsten gemeinsamen Durchgang
 
+Geprüfter Stand: `3fb9301` (7. Dezember 2026); die Belege je Bereich stehen im Oberflächenregister. Produktionsnachweise (Mail, Hosting, im Betrieb gemessene Spam-Wirkung) und eine optionale Live-Installation des WoltLab-Installers bleiben offen und blockieren die Abnahme der lokalen Funktionen nicht.
+
 Beginne standardmäßig mit Tags und Stichwörtern und passe die Reihenfolge an, wenn die Prüfergebnisse dafür sprechen. Schließe zuerst die machbaren Prüfungen ab und lege in diesem Durchgang nur die offenen Abnahmepunkte vor. Erhalte bereits erteilte Bestätigungen und aktualisiere jede offene Zeile nach der Abnahme durch den Eigentümer. [Projektregeln](../AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)
 
 1. **Tags und Stichwörter** – Synonyme und Zusammenführung (live gezeigt, `afbb35a`), Chips und Snackbar, Vorschläge bei Gedränge (I-18, `b9c9f7f`). Nachvollziehen: zwei Testtags am Demo-Bild speichern, im ACP-Tag-Editor das Synonym am Haupttag prüfen, Vorschau ansehen und bestätigen; danach in der Galerie nach dem Synonym suchen. Erwartet: Haupttag im Filter und am Bild, alter Tag-Link bleibt gültig, Testdaten wieder entfernt.

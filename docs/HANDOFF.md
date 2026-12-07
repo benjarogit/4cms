@@ -23,6 +23,8 @@ Chromium and Firefox passed in the browser at 390 px (German, dark) and 1440 px 
 
 ### Bundled acceptance · proposal for the next joint pass
 
+Tested state: `3fb9301` (7 December 2026); evidence per area is in the surface register. Production proofs (mail, hosting, spam effectiveness measured in operation) and an optional live install of the WoltLab installer stay open and do not block acceptance of the local functions.
+
 Start with tags and keywords by default and adjust the order when the checks support it. Finish the feasible checks first and present only the open acceptance items in this pass. Preserve granted confirmations and update each open row after the owner accepts it. [Project rules](../AGENTS.md#starting-resuming-and-closing-a-work-package)
 
 1. **Tags and keywords** – synonyms and merge (demonstrated live, `afbb35a`), chips and snackbar, suggestions under crowding (I-18, `b9c9f7f`). To reproduce: store two test tags on a demo image, open the synonym at the main tag in the ACP tag editor, view the preview and confirm; then search the gallery for the synonym. Expected: the main tag in the filter and on the image, the old tag link stays valid, test data removed again.
