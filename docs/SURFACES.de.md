@@ -915,6 +915,17 @@ Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; die 
 
 Fehlende Entsprechungen: WoltLab- und CrozzTube-Anmeldeabläufe wurden nicht live verglichen; die Referenzen zeigen öffentliche Formulare ohne Kontodetails.
 
+### Ranglisten und Top-Bilder · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kennzahlen und Einstieg | ja | PortWatch-Liste | Hits, Bewertungen, Kommentare, Downloads | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/rankings-*` | Abnahme |
+| Albenpfade und Auswahl | ja | PortWatch-Status am Eintrag | unterscheidbare Pfade, gewählter Bereich, Reset | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/ranking-album-scope-*` | Abnahme |
+| Karten und Aktionen | ja | AnkerGames-Karten | Raster/Liste, Leuchtkasten je Karte | ja | 3 Laufzeiten, 320/918/1440 | nein | `.local/evidence/ranking-actions-*` | Abnahme |
+| Rückwege und Fokus | ja | – | Fokus auf der Karte, Rückweg aus Detail | ja | 3 Laufzeiten, beide Browser | nein | `ranking-album-scope-*`, `rankings-*` | Abnahme |
+
+Fehlende Entsprechungen: Ein direkter Vergleich der Ranglistenlogik mit WoltLab/CrozzTube fehlt; PortWatch diente als Muster für Status am Eintrag.
+
 ### Weitere Aktionen · Einzelaktionsmatrix
 
 Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen wie oben; „abgenommen" bleibt überall offen.
@@ -923,7 +934,6 @@ Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen w
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ACP-Tag-Verwaltung | ja | WoltLab-Tagliste, CrozzTube-Tagfeld | Liste, Suche, Nutzung, Umbenennen, Synonyme | ja | 3 Laufzeiten, Chromium/Firefox 320/1180 | Live-Abnahme der Synonyme ja | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | übrige Tag-Aktionen |
 | Gastprüfung (CAPTCHA) | ja | – | Textfrage erst beim Absenden | ja | 3 Laufzeiten, beide Browser | nein | `guest-comment-check-verification.log` | Wirksamkeit gegen Spam |
-| Ranglisten und Top-Bilder | ja | PortWatch-Liste | Kennzahlen, Albenpfade, Rückweg | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `ranking-album-scope-*`, `rankings-*` | Abnahme |
 | Einzel- und ZIP-Download | ja | AnkerGames-Download | Rechte, Zähler, Fehlerrückweg | ja | 3 Laufzeiten, beide Browser | nein | `download-origin-*` | Abnahme |
 | Suchindex-Wartung | ja | I-12 | Umfang, Rollback, Sperre, Rückmeldung | ja | 3 Laufzeiten, beide Browser | nein | `acp-index-*` | Abnahme |
 | Schlagwort-Migration | ja | – | Migration, Prüfung, Rückweg | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440 | nein | `acp-keywords-*` | Abnahme |

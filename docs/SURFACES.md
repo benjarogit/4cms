@@ -914,6 +914,17 @@ Missing equivalents: the WoltLab installer was not live-compared; the check focu
 
 Missing equivalents: WoltLab and CrozzTube sign-in flows were not live-compared; the references show public forms without account details.
 
+### Rankings and top images · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Metrics and entry | yes | PortWatch list | hits, ratings, comments, downloads | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/rankings-*` | acceptance |
+| Album paths and choice | yes | PortWatch status at the row | distinguishable paths, chosen scope, reset | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/ranking-album-scope-*` | acceptance |
+| Cards and actions | yes | AnkerGames cards | grid/list, lightbox per card | yes | 3 runtimes, 320/918/1440 | no | `.local/evidence/ranking-actions-*` | acceptance |
+| Returns and focus | yes | – | focus on the card, return from detail | yes | 3 runtimes, both browsers | no | `ranking-album-scope-*`, `rankings-*` | acceptance |
+
+Missing equivalents: a direct comparison of the ranking logic with WoltLab/CrozzTube is missing; PortWatch served as the pattern for status at the row.
+
 ### Further actions · per-action matrix
 
 Additional actions without their own function row yet. Status levels as above; “accepted” remains open everywhere.
@@ -922,7 +933,6 @@ Additional actions without their own function row yet. Status levels as above; �
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ACP tag management | yes | WoltLab tag list, CrozzTube tag field | list, search, usage, rename, synonyms | yes | 3 runtimes, Chromium/Firefox 320/1180 | live synonym acceptance yes | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | other tag actions |
 | Guest check (CAPTCHA) | yes | – | text question only on submit | yes | 3 runtimes, both browsers | no | `guest-comment-check-verification.log` | effectiveness against spam |
-| Rankings and top images | yes | PortWatch list | metrics, album paths, return | yes | 3 runtimes, both browsers, without scripts | no | `ranking-album-scope-*`, `rankings-*` | acceptance |
 | Single and ZIP download | yes | AnkerGames download | rights, counter, error return | yes | 3 runtimes, both browsers | no | `download-origin-*` | acceptance |
 | Search index maintenance | yes | I-12 | scope, rollback, lock, feedback | yes | 3 runtimes, both browsers | no | `acp-index-*` | acceptance |
 | Keyword migration | yes | – | migration, check, return | yes | 3 runtimes, Chromium/Firefox 320/918/1440 | no | `acp-keywords-*` | acceptance |
