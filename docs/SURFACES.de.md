@@ -802,7 +802,21 @@ Fehlende Entsprechungen: Eine Live-Ansicht der Referenz-Sammlungen mit Anmeldung
 
 Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeinstiege; angemeldete Upload- und Profilzustände wurden dort nicht durchlaufen. Ein direkter Vergleich der Belegansichten bleibt offen.
 
-Nächste Funktionszeile: **ACP-Kategorien mit Detail-Editor** (Baum, Verschieben, Rechte, Löschen) als eigenes Paket.
+### ACP-Kategorien mit Detail-Editor · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baum und Zweigzustand | ja | WoltLab-Kategorieeditor, CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-browser-*` | Abnahme |
+| Anlegen und Bearbeiten | ja | WoltLab-Editor (Eintrag oberhalb des Formulars) | aktueller Pfad, wirksame Berechtigung, Beleg | ja | 3 Laufzeiten, Chromium 1200, Firefox 360 dunkel ohne Skripte | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
+| Verschieben | ja | WoltLab-Drag-and-drop | Tastaturauswahl, Zielsuche, Ausschluss eigener Unterkategorien | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440, hell/dunkel | nein | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | Abnahme |
+| Sortieren und Position | ja | WoltLab-Reihenfolge | Zeilenfokus, Galerielink, Meldung einmalig | ja | 3 Laufzeiten, Chromium 320 hell, 1100 dunkel | nein | `.local/evidence/category-order-feedback-*` | Abnahme |
+| Sichtbarkeit und Rechte | ja | WoltLab-Berechtigungen | geerbte Rechte, Gastgrenzen | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/category-scoped-receipt-*`, `category-move-filter-*` | Abnahme |
+| Löschen und Wiederherstellen | ja | WoltLab-Löschprüfung | vorhandene Lösch- und Wiederherstellungsfälle | ja | 3 Laufzeiten | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
+| Galerie-Navigationspfad | ja | WoltLab-Navigation | Pfad nach Verschachteln und Rückkehr | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/category-saved-context-*` | Abnahme |
+
+Fehlende Entsprechungen: Der angemeldete WoltLab-Kategorieeditor und die CrozzTube-Kategorieverwaltung wurden nur in früheren Ansichten verglichen; ein neuer Live-Durchlauf steht aus.
+
+Nächste Funktionszeile: **ACP-Dateiprüfung und Serverimport** (Prüfung, Vorschau, Import, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 

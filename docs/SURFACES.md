@@ -801,7 +801,21 @@ Missing equivalents: a live view of the reference collections with a signed-in a
 
 Missing equivalents: the references show public report and account entries; signed-in upload and profile states were not walked there. A direct comparison of the receipt views remains open.
 
-Next function row: **ACP categories with detail editor** (tree, move, permissions, delete) as its own package.
+### ACP categories with detail editor · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tree and branch state | yes | WoltLab category editor, CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-browser-*` | acceptance |
+| Create and edit | yes | WoltLab editor (record above the form) | current path, effective permission, receipt | yes | 3 runtimes, Chromium 1200, Firefox 360 dark without scripts | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
+| Move | yes | WoltLab drag and drop | keyboard choice, target search, exclude own subcategories | yes | 3 runtimes, Chromium/Firefox 320/918/1440, light/dark | no | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | acceptance |
+| Sort and position | yes | WoltLab order | row focus, gallery link, single notice | yes | 3 runtimes, Chromium 320 light, 1100 dark | no | `.local/evidence/category-order-feedback-*` | acceptance |
+| Visibility and rights | yes | WoltLab permissions | inherited rights, guest limits | yes | 3 runtimes, both browsers | no | `.local/evidence/category-scoped-receipt-*`, `category-move-filter-*` | acceptance |
+| Delete and restore | yes | WoltLab delete check | existing delete and restore cases | yes | 3 runtimes | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
+| Gallery navigation path | yes | WoltLab navigation | path after nesting and return | yes | 3 runtimes, both browsers | no | `.local/evidence/category-saved-context-*` | acceptance |
+
+Missing equivalents: the signed-in WoltLab category editor and the CrozzTube category management were only compared in earlier views; a new live pass is outstanding.
+
+Next function row: **ACP file audit and server import** (audit, preview, import, return paths) as its own package.
 
 ### Public gallery
 
