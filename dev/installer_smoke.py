@@ -425,6 +425,33 @@ def check_tag_integration(request, query):
                 and suggestions(admin, "Lichtbogen") == [inner]
                 and suggestions(admin, "becken") == [],
                 "Word suggestions missed an inner word, broke the prefix order or matched inside a word.")
+        # Above the candidate limit: 41 name prefixes plus one inner-word match.
+        numbers = " UNION ".join(f"SELECT {n} n" for n in range(1, 42))
+        query("INSERT INTO fixture_fourcms_tags (name,name_hash) SELECT CONCAT('Grenzfall ', LPAD(n,2,'0'), ' QA'),"
+              " UNHEX(SHA2(CONCAT('Grenzfall ', LPAD(n,2,'0'), ' QA'),256)) FROM (" + numbers + ") nums;"
+              "INSERT INTO fixture_fourcms_tags (name,name_hash) VALUES "
+              "('Struktur mit Grenzfallwort QA',UNHEX(SHA2('Struktur mit Grenzfallwort QA',256)));")
+        require("Struktur mit Grenzfallwort QA" in suggestions(admin, "Grenzfall"),
+                "41 name prefixes crowded out the inner-word suggestion above the candidate limit.")
+        query("DELETE FROM fixture_fourcms_tags WHERE name LIKE 'Grenzfall % QA'"
+              " OR name='Struktur mit Grenzfallwort QA';")
+        # More hidden candidates than the group limit: visibility must apply
+        # before the limit, otherwise the visible prefix match is never reached.
+        for number in range(1, 206):
+            hidden = f"Verdeckt {number:03d} QA"
+            query(f"INSERT INTO fixture_fourcms_tags (name,name_hash) VALUES "
+                  f"('{hidden}',UNHEX(SHA2('{hidden}',256)));")
+        query("INSERT INTO fixture_fourcms_tags (name,name_hash) VALUES "
+              "('Verdeckt Aaa Sichtbar QA',UNHEX(SHA2('Verdeckt Aaa Sichtbar QA',256)));"
+              "INSERT INTO fixture_fourcms_image_tags (image_id,tag_id,position) "
+              "SELECT 52603, id, id FROM fixture_fourcms_tags WHERE name LIKE 'Verdeckt 0% QA';"
+              "INSERT INTO fixture_fourcms_image_tags (image_id,tag_id,position) "
+              "SELECT 52601, id, id FROM fixture_fourcms_tags WHERE name='Verdeckt Aaa Sichtbar QA';")
+        require("Verdeckt Aaa Sichtbar QA" in suggestions("/search.php", "Verdeckt", jar=visitor),
+                "Hidden candidates crowded out a visible prefix match before the limit.")
+        query("DELETE FROM fixture_fourcms_image_tags WHERE tag_id IN (SELECT id FROM fixture_fourcms_tags"
+              " WHERE name LIKE 'Verdeckt % QA');"
+              "DELETE FROM fixture_fourcms_tags WHERE name LIKE 'Verdeckt % QA';")
         query(f"DELETE FROM fixture_fourcms_tags WHERE name='{inner}';")
     finally:
         query("DELETE FROM fixture_wordmatch WHERE image_id BETWEEN 52601 AND 52605;"

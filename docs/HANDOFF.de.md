@@ -17,7 +17,7 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 
 ### Wartung · Stand 7. Dezember 2026
 
-Das Wartungscenter ist gruppiert („Anzeigen aktualisieren", „Suchindex", „System") und bietet „Alle fälligen ausführen". Der Suchindex ist ein resumierbarer Auftrag mit Fortschritt im Auftragsstatus. Die Fixture deckt Token, Sperre, fällige und deaktivierte Aufträge, Zähler, Cache, Suchindex, Ergebnis und „Alle fälligen" ab; Chromium und Firefox prüfen 320/1440 px in System, Hell und Dunkel mit Tastaturbedienung. Offen bleiben die Worttabelle gegen die `LIMIT 5`-Verdrängung und die Referenzvergleiche mit angemeldeter WoltLab-/CrozzTube-Sitzung.
+Das Wartungscenter ist gruppiert („Anzeigen aktualisieren", „Suchindex", „System") und bietet „Alle fälligen ausführen". Der Suchindex ist ein resumierbarer Auftrag mit Fortschritt im Auftragsstatus. Die Fixture deckt Token, Sperre, fällige und deaktivierte Aufträge, Zähler, Cache, Suchindex, Ergebnis und „Alle fälligen" ab; Chromium und Firefox prüfen 320/1440 px in System, Hell und Dunkel mit Tastaturbedienung. Die `LIMIT 5`-Verdrängung ist ohne Schema gelöst (zwei Gruppen, Filter vor dem Limit, höchstens fünf sichtbar); die Worttabelle bleibt Entwurf. Offen bleiben die Referenzvergleiche mit angemeldeter WoltLab-/CrozzTube-Sitzung.
 
 ### Scope-Entscheidung · 7. Dezember 2026
 

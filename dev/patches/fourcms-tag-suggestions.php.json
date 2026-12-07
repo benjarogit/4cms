@@ -1,6 +1,6 @@
 {
   "path": "includes/fourcms-tag-suggestions.php",
-  "after": "e537a929f34e5cac51db5fa8d174ab10eba9ebc505710b16b7fcf598e1fb2d86",
+  "after": "ac577c90bd57d1ea5a97a5c2aad864ec6b66080b25b0e536bf7fb2b1e491c253",
   "source": "fourcms-tag-suggestions.php",
   "createIfMissing": true,
   "replaceInputs": [
@@ -10,6 +10,10 @@
     "236497bab5eb6bed96a27776b3deb035dcfcada6c4db1e503df7772176252fec",
     "0e9eecb277b1463580bcd44d2bb76f5cdf90ddcf182e832c12a5dbc6ae0307dc",
     "b961c240a4fdfcbc699a6804ca60360cae4c0239697addfddc2da60256923805",
-    "e3fc3734bc42f2d0f0e27f42cd1473de0fd88fea7a428e88c4118ca50d743ca9"
+    "e3fc3734bc42f2d0f0e27f42cd1473de0fd88fea7a428e88c4118ca50d743ca9",
+    "e537a929f34e5cac51db5fa8d174ab10eba9ebc505710b16b7fcf598e1fb2d86",
+    "e9477abfd59a9c9939363c1e8b3657ca686c5817a51d99df72fdab88792536e6",
+    "24f19678d2664279fe235f88b2af5409e3f22b59ed352ea2a3cadf33c9bd200e",
+    "045fdebdefa5b4990237455ff7ebe79c931e87263b7b5834ef1f34e9760fa2d5"
   ]
 }

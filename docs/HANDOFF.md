@@ -17,7 +17,7 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 ### Maintenance · state 7 December 2026
 
-The maintenance center is grouped (“Refresh displays”, “Search index”, “System”) and offers “Run all due jobs”. The search index is a resumable job with progress in the job record. The fixture covers the token, lock, due and disabled jobs, counters, cache, search index, result and run-all; Chromium and Firefox check 320/1440 px in system, light and dark with keyboard use. Open remain the word table against the `LIMIT 5` crowding and the reference comparisons with a signed-in WoltLab/CrozzTube session.
+The maintenance center is grouped (“Refresh displays”, “Search index”, “System”) and offers “Run all due jobs”. The search index is a resumable job with progress in the job record. The fixture covers the token, lock, due and disabled jobs, counters, cache, search index, result and run-all; Chromium and Firefox check 320/1440 px in system, light and dark with keyboard use. The `LIMIT 5` crowding is solved without a schema change (two groups, filters before the limit, five visible at most); the word table stays a draft. Open remain the reference comparisons with a signed-in WoltLab/CrozzTube session.
 
 ### Scope decision · 7 December 2026
 
