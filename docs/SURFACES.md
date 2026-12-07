@@ -737,7 +737,7 @@ Missing equivalents: this WoltLab QA instance offers no comment moderation; the 
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Overview and table selection | yes | WoltLab ACP without a backup feature (no menu entry) | all tables preselected, readable and technical names | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, three languages, 320 without scripts | no | `.local/evidence/acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | production hosting, acceptance |
+| Overview and table selection | yes | WoltLab ACP without a backup feature (no menu entry) | all tables preselected, readable and technical names | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/918/1440, three languages, 320 without scripts | no | `acp-backup-php8*`, `acp-backup-{320,918,1440}.png`, `acp-backup-browser*` | production hosting, acceptance |
 | Export and download | yes | no equivalent checked | SQL and Gzip, protected output | yes | PHP 8.4/8.5/8.6; altered, truncated and stale archives rejected | no | `acp-backup-php8*.txt`, `acp-backup-apply.txt` | acceptance |
 | Restore | yes | no equivalent checked | scope, maintenance confirmation, backup of the previous state | yes | PHP 8.4/8.5/8.6; partial and full restore, trigger rejection, restored public category | no | `acp-backup-*` | production hosting, acceptance |
 | Delete a backup | yes | no equivalent checked | check the concrete file, notice for a missing private folder | yes | PHP 8.4/8.5/8.6 | no | `acp-backup-*` | acceptance |
@@ -754,8 +754,8 @@ Missing equivalents: neither the WoltLab ACP nor CrozzTube offers a backup view;
 | Comments | yes | AnkerGames editor | direct formatting, native preview, draft kept | yes | 3 runtimes, both browsers, dark at 390 | yes (preview on 4 December) | `comment-composer-verification.log` | acceptance of the other states |
 | Guest check | yes | – | text question only on submit, draft kept | yes | 3 runtimes, both browsers | no | `guest-comment-check-verification.log` | acceptance |
 | Rating | yes | AnkerGames favourite, PortWatch status | labelled action, order, focus | yes | 3 runtimes, both browsers, without scripts | no | `detail-rating-position-*` | acceptance |
-| Tags | yes | WoltLab tag links | main name on the media, filter in results | yes | 3 runtimes, both browsers | yes (tag acceptance) | `tag-synonyms-live-acceptance-run1.log` | – |
-| Embedded data | yes | AnkerGames requirements, PortWatch metrics | IPTC/EXIF separately expandable | yes | 3 runtimes, both browsers, without scripts | no | `metadata-next-live-*` | acceptance |
+| Tags | yes | WoltLab tag links | main name on the media, filter in results | yes | 3 runtimes, both browsers | yes (tag acceptance) | `.local/evidence/tags-unified-php8*-run1.log`, `tags-unified-chromium-run1.log`, `tags-unified-firefox-run1.log`, `tag-synonyms-live-acceptance-run1.log` | – |
+| Embedded data | yes | AnkerGames requirements, PortWatch metrics | IPTC/EXIF separately expandable | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/detail-metadata-php8*`, `detail-metadata-browser.log`, `metadata-next-live-*` | acceptance |
 | Return paths and unavailable page | yes | AnkerGames catalogue path, PortWatch status link | return to album, search, ranking, lightbox | yes | 3 runtimes, both browsers, 320 without scripts | no | `detail-unavailable-*`, `album-card-return-*`, `contributor-origin-*` | acceptance |
 
 Missing equivalents: comparable focus changes and hidden states in the references remain unverified; the references show public views without signing in.
@@ -833,7 +833,7 @@ Missing equivalents: no direct live comparison with WoltLab or CrozzTube was mad
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Find and show templates | yes | WoltLab templates live 7 Dec (list with app, name, last change; template group selector; groups with directory and counts) | search, list, recognise write protection | yes | 3 runtimes, read-write and read-only paths separate; live demo: set selector, search, file list | no | `.local/evidence/templates-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | acceptance |
-| Edit and review | yes | WoltLab editor | review the change before saving | yes | 3 runtimes, Chromium/Firefox, GTK fallback | no | `templates-browser.txt`, `templates-gtk.txt` | acceptance |
+| Edit and review | yes | WoltLab editor | review the change before saving | yes | 3 runtimes, Chromium/Firefox, GTK fallback | no | `templates-rw8*`, `templates-ro8*`, `templates-browser.txt`, `templates-gtk.txt` | acceptance |
 | Plugin list | yes | WoltLab plugin management | existing maintenance tools in one place | yes | 3 runtimes (cache, file audit, search index, keywords); dedicated list test: four built-in entries, title from the file header, filename fallback, unsafe names and symlinks ignored, pages only with an ACP session | no | `.local/evidence/acp-plugins-verification.log`, `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | acceptance |
 | Run and return | yes | WoltLab ACP | receipt, focus, return per tool | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `acp-cache-browser*`, `acp-index-*` | acceptance |
 | Rights and errors | yes | – | admin right, error notices | yes | 3 runtimes | no | `acp-cache-*`, `acp-file-audit-*` | acceptance |
@@ -907,10 +907,10 @@ Missing equivalents: the own setup is verified locally on PHP 8.4.28, 8.5.13 and
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sign-in in the gallery context | yes | AnkerGames sign-in | return to card/search, notice for expired results | yes | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 without scripts | no | `.local/evidence/media-sign-in-*`, `gallery-login-origin-*` | acceptance |
-| Registration | yes | AnkerGames has no own registration form (only Fluxer chat registration) | form, terms, errors | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `.local/evidence/gallery-account-*`, `.local/evidence/reference-comparison-2026-12-07.log` | acceptance |
+| Registration | yes | AnkerGames has no own registration form (only Fluxer chat registration) | form, terms, errors | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `public-gallery-account-php8*`, `.local/evidence/gallery-account-*`, `.local/evidence/reference-comparison-2026-12-07.log` | acceptance |
 | Forgot password | yes | – | reset link, expiry, repeat lock | yes | 3 runtimes, isolated mail and HTTP check | no | `.local/evidence/account-recovery-*` | acceptance |
 | Account recovery | yes | – | 30-minute link, bound to hash and address, single use | yes | 3 runtimes, local test environment | no | `account-recovery-http.txt` | production delivery |
-| Error states | yes | – | wrong credentials, kept input, focus | yes | 3 runtimes, Chromium/Firefox 320/1440 | no | `.local/evidence/error-login-*` | acceptance |
+| Error states | yes | – | wrong credentials, kept input, focus | yes | PHP 8.5.13: installer fixture with wrong credentials (exact notice, username kept, no password echo); Chromium/Firefox 320/1440: notice, kept input, field label, no overflow | no | `.local/evidence/acp-accounts-installer-php85*.txt`, `.local/evidence/login-error-browser-verification.log`, `dev/tests/login-error.cjs`, `error-login-*.png` | acceptance |
 
 Missing equivalents: AnkerGames has no own registration form; the registration linked there belongs to the external chat (Fluxer) and shows no gallery account details. WoltLab and CrozzTube sign-in flows were not live-compared.
 
