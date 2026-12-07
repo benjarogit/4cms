@@ -343,8 +343,10 @@ def check_tag_integration(request, query):
         # Existing tags, including published and pending assignments, require a separate preview ticket.
         source = query("SELECT id FROM fixture_fourcms_tags WHERE name='Azureglow extended';")
         query("UPDATE fixture_images_temp SET image_keywords='Azureglow extended,Azurepending' WHERE image_id=52601;")
-        # The published assignment follows another keyword, so a duplicate must not leave a separator.
-        query("UPDATE fixture_images SET image_keywords='Water,Azureglow extended' WHERE image_id=52602;")
+        # The alias sits between other keywords, so the duplicate must not leave an empty
+        # entry while "Links" and "Rechts" keep their order around the canonical name.
+        query("UPDATE fixture_images SET image_keywords='Links,Azureglow extended,Azureveil & Mist,Rechts' "
+              "WHERE image_id=52602;")
         merge_route = admin + "?" + selection + f"&tag_id={tag}&tag_synonym=1"
         status, editor, _ = request(merge_route)
         merge = form_fields(editor, "__csrf", "tag_id", "tag_step", "tag_synonym") | {
@@ -383,7 +385,7 @@ def check_tag_integration(request, query):
                        "SELECT image_keywords FROM fixture_images_temp WHERE image_id=52601; "
                        "SELECT image_keywords FROM fixture_images WHERE image_id=52602;")
         require(merge_status == 303 and request(admin, confirmed)[0] == 409
-                and merged == f"{tag}\n{renamed},Azurepending\nWater,{renamed}",
+                and merged == f"{tag}\n{renamed},Azurepending\nLinks,{renamed},Rechts",
                 "The confirmed merge failed, skipped pending media, kept an empty keyword entry "
                 f"or reordered the remaining assignments, or allowed replay: {merged!r}")
         indexed = query("SELECT LOWER(w.word_text) FROM fixture_wordmatch m JOIN fixture_wordlist w USING(word_id) "

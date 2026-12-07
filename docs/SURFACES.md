@@ -192,6 +192,8 @@ PortWatch announced its news feed through automatic discovery under `/#watchlist
 
 Revision `6311ffb` labels each scope and adds copying beside the link. The user-facing action copied the existing address by keyboard on all three pages and showed a short confirmation. The native anchor and discovery address still matched. [Verification](PROJECT-STATUS.md#rss-subscription-links)
 
+On 7 December 2026 the gallery, album 16 and the comment feed of image 26 were requested twice for reading. All three answered HTTP 200 with `private, no-store` and kept their item counts (10, 2 and 0). The channel `pubDate` changed on every request, including the empty comment feed. None of the feeds supplied `channel/language` or an `atom:link` with `rel="self"`. The observation is the starting test for the planned refactoring under I-16; nothing was changed.
+
 ### Image approval after user uploads
 
 On demo revision `f545c42`, the ACP queue at `admin/validateimages.php` showed “Schatten im Innenhof” in “Interne Auswahl”, with “Zurückstellen” selected. The queue names the destination album without summarizing its effective visibility after approval. Its Edit link opens the pending image editor. A separate synthetic pending JPEG with IPTC showed no credit status in either view. Approval was selected in the form without submitting. The temporary file and row were removed. The existing approval code carries a previously confirmed credit into the published entry. [Queue](../.local/evidence/moderation-next-acp.png) · [Editor](../.local/evidence/moderation-next-editor.png) · [Run](../.local/evidence/moderation-next-acp.log)
