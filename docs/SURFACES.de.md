@@ -915,7 +915,23 @@ Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; die 
 
 Fehlende Entsprechungen: WoltLab- und CrozzTube-Anmeldeabläufe wurden nicht live verglichen; die Referenzen zeigen öffentliche Formulare ohne Kontodetails.
 
-Nächste Funktionszeile: **Vervollständigung der Einzelaktionsmatrix** (alle verbleibenden Aktionen mit Statusspalten) als eigenes Paket.
+### Weitere Aktionen · Einzelaktionsmatrix
+
+Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen wie oben; „abgenommen" bleibt überall offen.
+
+| Aktion | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ACP-Tag-Verwaltung | ja | WoltLab-Tagliste, CrozzTube-Tagfeld | Liste, Suche, Nutzung, Umbenennen, Synonyme | ja | 3 Laufzeiten, Chromium/Firefox 320/1180 | Live-Abnahme der Synonyme ja | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | übrige Tag-Aktionen |
+| Gastprüfung (CAPTCHA) | ja | – | Textfrage erst beim Absenden | ja | 3 Laufzeiten, beide Browser | nein | `guest-comment-check-verification.log` | Wirksamkeit gegen Spam |
+| Ranglisten und Top-Bilder | ja | PortWatch-Liste | Kennzahlen, Albenpfade, Rückweg | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `ranking-album-scope-*`, `rankings-*` | Abnahme |
+| Einzel- und ZIP-Download | ja | AnkerGames-Download | Rechte, Zähler, Fehlerrückweg | ja | 3 Laufzeiten, beide Browser | nein | `download-origin-*` | Abnahme |
+| Suchindex-Wartung | ja | I-12 | Umfang, Rollback, Sperre, Rückmeldung | ja | 3 Laufzeiten, beide Browser | nein | `acp-index-*` | Abnahme |
+| Schlagwort-Migration | ja | – | Migration, Prüfung, Rückweg | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440 | nein | `acp-keywords-*` | Abnahme |
+| Abmelden | ja | – | Sitzung beenden, Rückweg | ja | nicht separat geprüft | nein | – | eigener Test |
+
+Fehlende Entsprechungen: Die Live-Vergleiche der ACP-Aktionen mit WoltLab und CrozzTube fehlen; die Matrix stützt sich auf frühere Beobachtungen und Quellcode.
+
+Damit sind alle erfassten Aktionen mindestens einer Stufe zugeordnet. Die verbleibenden Abnahmen brauchen den Eigentümer.
 
 ### Öffentliche Galerie
 

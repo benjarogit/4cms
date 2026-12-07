@@ -914,7 +914,23 @@ Missing equivalents: the WoltLab installer was not live-compared; the check focu
 
 Missing equivalents: WoltLab and CrozzTube sign-in flows were not live-compared; the references show public forms without account details.
 
-Next function row: **completing the per-action matrix** (all remaining actions with status columns) as its own package.
+### Further actions · per-action matrix
+
+Additional actions without their own function row yet. Status levels as above; “accepted” remains open everywhere.
+
+| Action | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ACP tag management | yes | WoltLab tag list, CrozzTube tag field | list, search, usage, rename, synonyms | yes | 3 runtimes, Chromium/Firefox 320/1180 | live synonym acceptance yes | `tags-acp-workspace-*`, `tags-unified-*`, `tag-synonyms-live-acceptance-run1.log` | other tag actions |
+| Guest check (CAPTCHA) | yes | – | text question only on submit | yes | 3 runtimes, both browsers | no | `guest-comment-check-verification.log` | effectiveness against spam |
+| Rankings and top images | yes | PortWatch list | metrics, album paths, return | yes | 3 runtimes, both browsers, without scripts | no | `ranking-album-scope-*`, `rankings-*` | acceptance |
+| Single and ZIP download | yes | AnkerGames download | rights, counter, error return | yes | 3 runtimes, both browsers | no | `download-origin-*` | acceptance |
+| Search index maintenance | yes | I-12 | scope, rollback, lock, feedback | yes | 3 runtimes, both browsers | no | `acp-index-*` | acceptance |
+| Keyword migration | yes | – | migration, check, return | yes | 3 runtimes, Chromium/Firefox 320/918/1440 | no | `acp-keywords-*` | acceptance |
+| Log out | yes | – | end session, return | yes | not separately checked | no | – | dedicated test |
+
+Missing equivalents: live comparisons of the ACP actions with WoltLab and CrozzTube are missing; the matrix relies on earlier observations and source code.
+
+Every recorded action now has at least one status level. The remaining acceptance needs the owner.
 
 ### Public gallery
 
