@@ -19,7 +19,9 @@ Belegt auf PHP 8.4.28, 8.5.13 und 8.6.0:
 - Unbekannter Empfänger (`user_id=999999`) und gesperrter Empfänger (`user_showemail=0`): jeweils exakte Meldung „No user found!“, keine zusätzliche Mail.
 - Die Live-Demo ohne Mailtransport zeigt weiterhin „Es ist ein Fehler aufgetreten“; dieser Fehlerpfad bleibt getrennt dokumentiert.
 
-Testkonten und aufgefangene Mails werden im `finally` entfernt. Offen bleiben die visuelle Fokusprüfung und die gemeinsame Abnahme. [Nachweise](../.local/evidence/contact-php84-run4.log) · [Oberflächenregister](SURFACES.de.md#kontaktformular-und-mitglieder-mail--funktionszeile) · Revision `2e15c8c`
+Im Browser bestanden Chromium und Firefox den Ablauf bei 390 Pixeln (Deutsch, dunkel) sowie 1440 Pixeln (Englisch, hell und dunkel): Formularüberschrift und Feldbeschriftungen sind verknüpft, der Tabulator führt vom Betreff zur Nachricht, die native Prüfung blockt eine leere Nachricht ohne Navigation, die serverseitige Meldung erscheint mit erhaltenem Entwurf, und es gibt keinen waagerechten Überlauf. Der Rückweg zum Profil ist als Link vorhanden. Der Browserlauf nutzt playwright-core 1.64.1 aus dem ignorierten Entwicklungswerkzeug; Chromium ist `/usr/bin/chromium`, Firefox der zwischengespeicherte Build. [Browser-Nachweis](../.local/evidence/contact-form-browser.log)
+
+Testkonten und aufgefangene Mails werden im `finally` entfernt. Offen bleibt nur die gemeinsame Abnahme. [Nachweise](../.local/evidence/contact-php84-run4.log) · [Oberflächenregister](SURFACES.de.md#kontaktformular-und-mitglieder-mail--funktionszeile) · Revision `2e15c8c`
 
 ### Kommentar-Editor in der Galerie
 

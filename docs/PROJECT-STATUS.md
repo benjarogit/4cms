@@ -19,7 +19,9 @@ Proven on PHP 8.4.28, 8.5.13 and 8.6.0:
 - Unknown recipient (`user_id=999999`) and locked recipient (`user_showemail=0`): each gets the exact “No user found!” notice and no additional mail.
 - The demo without mail transport still reports “Es ist ein Fehler aufgetreten”; that error path stays separately documented.
 
-Test accounts and captured mails are removed in `finally`. Open: a visual focus check and joint acceptance. [Evidence](../.local/evidence/contact-php84-run4.log) · [Surface register](SURFACES.md#contact-form-and-member-mail--function-row) · revision `2e15c8c`
+Chromium and Firefox passed in the browser at 390 pixels (German, dark) and 1440 pixels (English, light and dark): the form heading and field labels are linked, Tab moves from subject to message, native validation blocks an empty message without navigation, the server notice appears with the retained draft, and there is no horizontal overflow. The link back to the profile is present. The browser run uses playwright-core 1.64.1 from the ignored development toolchain; Chromium is `/usr/bin/chromium`, Firefox the cached build. [Browser evidence](../.local/evidence/contact-form-browser.log)
+
+Test accounts and captured mails are removed in `finally`. Only joint acceptance remains open. [Evidence](../.local/evidence/contact-php84-run4.log) · [Surface register](SURFACES.md#contact-form-and-member-mail--function-row) · revision `2e15c8c`
 
 ### Gallery comment composer
 
