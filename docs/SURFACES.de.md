@@ -772,9 +772,10 @@ Fehlende Entsprechungen: Vergleichbare Fokuswechsel und ausgeblendete Zustände 
 | Aktionen auf Karten | ja | AnkerGames-Favorit | Leuchtkasten je Karte, Rückmeldung an der Rubrik | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `.local/evidence/home-card-lightbox-*` | Abnahme |
 | Sucheinstieg in der Kopfzeile | ja | AnkerGames-Suche, PortWatch-Sortierung | Suchfeld mit lokaler Vorschau und native Suche | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `.local/evidence/header-image-search-*` | Abnahme |
 | Seitengröße und Rückmeldung | ja | – | Hinweis am zurückgegebenen Bereich | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `.local/evidence/home-size-feedback-*` | Abnahme |
-| Reihenfolge der Abschnitte | ja | AnkerGames-Aufbau | Spotlight, Neu, Top, Kategorien | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/home-order-*` | Konfiguration im ACP (I-59) |
+| Reihenfolge der Abschnitte | ja | AnkerGames-Aufbau | Spotlight, Neu, Top, Kategorien, Kategorie-Box | ja | 3 Laufzeiten, beide Browser; konfigurierbar über Einstellungen → Optik (I-59/I-33) | nein | `.local/evidence/home-order-*`, `.local/evidence/home-box-verification.log` | Abnahme |
+| Kachelhöhen je Zeile | ja | AnkerGames-Karten | Bild, Titel, Metadaten und Aktion am Kartenende ausgerichtet | ja | Chromium 390/768/1440: Aktionsflächen je Zeile auf gleicher Höhe, kein Überlauf | nein | `.local/evidence/home-box-verification.log`, `dev/gallery-assets/gallery.css` | Abnahme |
 
-Fehlende Entsprechungen: Eine flexible Slider-/Boxenkonfiguration ist nicht umgesetzt; die Referenzen zeigen öffentliche Startseiten. Live-Vergleich der Katalogansichten mit dem WoltLab Plugin Store bleibt offen.
+Fehlende Entsprechungen: Startseitenbereiche und die vorkonfigurierte Kategorie-Box sind im ACP steuerbar (I-59/I-33); ein freies Boxensystem mit weiteren Controllern und die Slideshow-Konfiguration (I-32) bleiben offen. Live-Vergleich der Katalogansichten mit dem WoltLab Plugin Store bleibt offen.
 
 ### Galerie-Leuchtkasten · vollständige Funktionszeile
 
@@ -949,6 +950,17 @@ Fehlende Entsprechungen: Die Rechte-Matrix ist für Gast, gesperrtes Konto, Mitg
 | Sofortige Wirkung | ja | – | Speichern räumt den Seitencache, damit die Startseite sofort folgt | ja | Chromium/Firefox 320/1440: Speichern, Galerie-Reihenfolge, Wiederherstellen | nein | `.local/evidence/home-sections-verification.log`, `dev/tests/home-sections-browser.cjs` | Abnahme |
 
 Fehlende Entsprechungen: WoltLab bietet ein vollständiges Boxensystem mit Positionen und Gruppenbedingungen (I-33); CrozzTube ordnet Startseitenbereiche nicht frei. I-32 (Slideshow) und I-33 (Boxensystem) bleiben eigene Ausbaustufen.
+
+### Startseiten-Box aus ausgewählten Kategorien · I-33 Stufe 1
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Einstieg und Auswahl | ja | WoltLab-Boxeditor (Position, Reihenfolge, „Box ist deaktiviert“, Inhalts-Controller), CrozzTube-Website-Konfiguration (gruppierte Schalter) | Titel, Kategorien-Mehrfachauswahl und Position in „Optik“ | ja | Demo: Auswahl 12+13, Speichern, Wiederherstellen; Chromium/Firefox 320/1440 | nein | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | Abnahme |
+| Sichtbarkeit und Sortierung | ja | WoltLab-Position/Reihenfolge | 0 blendet die Box aus, 1–5 sortiert sie zwischen den Abschnitten | ja | Demo: Position 1 vor Top-Bildern, Position 0 ohne Box | nein | `.local/evidence/home-box-verification.log` | Abnahme |
+| Sichtbare Bilder und Rechte | ja | WoltLab-Box mit Kategorie-Filter | nur aktive Bilder, Kategorie-/Bildrechte der Besucher | ja | Demo: drei Bilder aus 12/13, keine Fremdbilder; Rechtefilter in der Abfrage | nein | `.local/evidence/home-box-verification.log` | Abnahme |
+| Leere Box | ja | – | ohne Bilder entfallen Abschnitt, Trenner und Sprungziel | ja | Demo und Browser: leere Auswahl und Position 0 ohne Box/Sprungziel | nein | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | Abnahme |
+
+Fehlende Entsprechungen: WoltLab erlaubt beliebige Box-Controller und Gruppenbedingungen; 4cms liefert in dieser Stufe nur die vorkonfigurierte Kategorie-Box. CrozzTube ordnet Startseitenbereiche nicht frei. I-32 (Slideshow) bleibt offen.
 
 ### Weitere Aktionen · Einzelaktionsmatrix
 

@@ -38,6 +38,10 @@ Each keyword chip now carries a visible × with an accessible name, next to the 
 
 Single-word suggestions now run as two independent groups: tag names starting with the input and matches inside a name. Visibility, exclusions and the deterministic order apply before each group limit, so hidden or poorly ranked candidates cannot displace visible ones, and aliases count once through their main tag. Three prefix and two inner matches fill the visible five; the word table remains a draft and is not used. [Verification](docs/PROJECT-STATUS.md#tag-suggestion-crowding)
 
+### Home page box from selected categories
+
+Settings → Appearance offers a predefined box with optional title, category multi-select and position 0–5. 0 hides it, 1–5 places it among the existing home page sections. Only active images within the visitor's rights are shown; without images the section, separator and jump target disappear. No migration is needed and missing values use defaults. Checked on the PHP 8.5.13 demo, in Chromium and Firefox at 320/1440 pixels and with an ordering test on PHP 8.4.28, 8.5.13 and 8.6.0. Tile action areas now sit at the card bottom so heights match per row. [Verification](docs/SURFACES.md#home-page-box-from-selected-categories--i-33-stage-1)
+
 ### Configure the home page in the ACP
 
 Settings → Appearance allows hiding and showing the home page slider plus top images, new images and categories, and ordering them with positions 1–4. 0 hides a section; empty values keep the previous defaults. Hidden and empty sections drop out together with their jump target, so no empty separators remain. No migration is needed; the settings appear on the first save and missing values fall back to the defaults. Checked on the PHP 8.5.13 demo and with an ordering test on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox confirmed saving and order at 320 and 1440 pixels. Saved settings clear the page cache so the gallery follows immediately. [Verification](docs/SURFACES.md#home-page-configuration-in-the-acp--i-59)

@@ -1049,6 +1049,11 @@ html.dark .fourcms-gallery {
     height: 100%;
 }
 
+.fourcms-gallery-grid[data-view="grid"] .fourcms-gallery-image-caption > .fourcms-gallery-image-actions {
+    margin-block-start: auto;
+    padding-block-start: .25rem;
+}
+
 .fourcms-gallery-grid[data-view="grid"] .fourcms-gallery-image-caption h3 {
     display: -webkit-box;
     -webkit-box-orient: vertical;

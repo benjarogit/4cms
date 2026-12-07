@@ -14,6 +14,12 @@ This sets the boundaries for 4cms: the WoltLab configuration has no field search
 
 No equivalent in this QA instance: comment moderation (only notices and failed logins), backup view and gallery module. The system check tests the environment and filesystem access, not media file completeness. The WoltLab installer is available as source evidence (language, license, system requirements, database, account, package installation); a live install would need a separate instance and stays noted as an open reference check, with the QA instance untouched. The own setup is verified locally on three runtimes. Evidence: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Joint acceptance remains open.
 
+### Home page box from selected categories (I-33)
+
+Settings → Appearance adds a predefined box to the home page: optional title, categories as a multiple selection and position 0–5. 0 hides the box, 1–5 places it among the slider, top images, new images and categories. The query returns only active images and respects the visitor's category and image rights; foreign images do not appear. Without matching images the section, separator and jump target disappear.
+
+On the PHP 8.5.13 demo, selecting categories 12 and 13 at position 1 produced a first box with exactly three images and a jump target; an empty selection and position 0 removed both. Chromium and Firefox checked selection, saving, order, title, removal and restore at 320 and 1440 pixels. The ordering test passed on PHP 8.4.28, 8.5.13 and 8.6.0. The tile action areas now align at the card bottom, so heights stay consistent per row. [Evidence](../.local/evidence/home-box-verification.log) · `dev/tests/home-sections.php`, `dev/tests/home-box-browser.cjs`
+
 ### Home page configuration in the ACP (I-59)
 
 Settings → Appearance offers the home page slider and the positions of top images, new images and categories. 0 hides a section, 1–4 sets its order; ties keep the previous order. Missing or empty values use the previous defaults (slider on, top images 2, new images 3, categories 4). Hidden and empty sections drop out entirely, and the jump navigation only lists existing targets.

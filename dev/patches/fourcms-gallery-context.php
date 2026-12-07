@@ -1515,17 +1515,70 @@ function fourcmsVerifyGuestCommentCheck(int $imageId, mixed $id, mixed $answer):
     };
 }
 
+function fourcmsGalleryHomeRanks(array $config): array
+{
+    $rank = static function (string $key, int $default) use ($config): int {
+        $value = $config[$key] ?? '';
+        return is_numeric($value) ? max(0, min(5, (int) $value)) : $default;
+    };
+    return [
+        'popular' => $rank('home_popular_order', 2),
+        'latest' => $rank('home_latest_order', 3),
+        'categories' => $rank('home_categories_order', 4),
+        'box' => $rank('home_box_order', 0),
+    ];
+}
+
+function fourcmsGalleryHomeBox(array $config, array $lang): array
+{
+    global $site_db;
+    $ids = [];
+    foreach (explode(',', (string) ($config['home_box_categories'] ?? '')) as $id) {
+        if (preg_match('/\A[1-9][0-9]{0,9}\z/', trim($id)) === 1) {
+            $ids[] = (int) $id;
+        }
+    }
+    $ids = array_values(array_unique($ids));
+    $title = trim((string) ($config['home_box_title'] ?? ''));
+    if ($title === '') {
+        $title = match ($config['language_dir'] ?? '') {
+            'deutsch' => 'Bilder aus ausgewählten Kategorien',
+            'spanish' => 'Imágenes de categorías seleccionadas',
+            default => 'Images from selected categories',
+        };
+    }
+    if ($ids === [] || !isset($site_db) || !is_object($site_db)) {
+        return ['', $title];
+    }
+    $list = implode(',', $ids);
+    $sql = 'SELECT i.*, c.cat_name, c.cat_parent_id FROM ' . IMAGES_TABLE . ' i, ' . CATEGORIES_TABLE . ' c'
+        . ' WHERE i.cat_id = c.cat_id AND i.image_active = 1 AND i.cat_id IN (' . $list . ')'
+        . ' AND i.cat_id NOT IN (' . get_auth_cat_sql('auth_viewcat', 'NOTIN') . ')'
+        . ' AND i.cat_id NOT IN (' . get_auth_cat_sql('auth_viewimage', 'NOTIN') . ')'
+        . ' ORDER BY ' . (function_exists('fourcmsGalleryNewestOrder') ? fourcmsGalleryNewestOrder('i.') : 'i.image_date DESC')
+        . ' LIMIT 8';
+    $items = '';
+    try {
+        $result = $site_db->query($sql);
+    } catch (Throwable) {
+        return ['', $title];
+    }
+    while ($image = $site_db->fetch_array($result)) {
+        show_image($image, '', 1, 0, '&amp;from_home=box');
+        $items .= '<li>' . $GLOBALS['site_template']->parse_template('thumbnail_bit') . '</li>';
+    }
+    if ($items === '') {
+        return ['', $title];
+    }
+    return ['<section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-box">'
+        . '<div class="fourcms-gallery-section-heading"><h2 id="fourcms-gallery-box" tabindex="-1">'
+        . htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h2></div>'
+        . '<ul class="fourcms-gallery-grid" role="list">' . $items . '</ul></section>', $title];
+}
+
 function fourcmsGalleryHomeSections($site_template, array $config, array $lang, string $newImages, array $labels, $site_sess): void
 {
-    $order = static function (string $key, int $default) use ($config): int {
-        $value = $config[$key] ?? '';
-        return is_numeric($value) ? max(0, min(4, (int) $value)) : $default;
-    };
-    $ranks = [
-        'popular' => $order('home_popular_order', 2),
-        'latest' => $order('home_latest_order', 3),
-        'categories' => $order('home_categories_order', 4),
-    ];
+    $ranks = fourcmsGalleryHomeRanks($config);
     $popular = (string) ($site_template->val_cache['fourcms_gallery_popular_images'] ?? '');
     $categories = (string) ($site_template->val_cache['categories'] ?? '');
     $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -1533,6 +1586,7 @@ function fourcmsGalleryHomeSections($site_template, array $config, array $lang, 
     $latestUrl = $escape((string) $site_sess->url(ROOT_PATH . 'search.php?search_new_images=1'));
     $popularLink = $escape((string) ($labels[1] ?? ''));
     $latestLink = $escape((string) ($labels[2] ?? ''));
+    [$boxHtml, $boxTitle] = fourcmsGalleryHomeBox($config, $lang);
     $blocks = [
         'popular' => [$ranks['popular'], $popular === '' ? '' :
             '<section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-popular">'
@@ -1550,6 +1604,7 @@ function fourcmsGalleryHomeSections($site_template, array $config, array $lang, 
             '<section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-categories">'
             . '<h2 id="fourcms-gallery-categories">' . $escape((string) ($lang['categories'] ?? '')) . '</h2>'
             . $categories . '</section>'],
+        'box' => [$ranks['box'], $boxHtml],
     ];
     $keys = array_keys($blocks);
     $base = array_flip($keys);
@@ -1565,6 +1620,8 @@ function fourcmsGalleryHomeSections($site_template, array $config, array $lang, 
         'fourcms_home_show_popular' => $ranks['popular'] > 0 && $popular !== '',
         'fourcms_home_show_latest' => $ranks['latest'] > 0,
         'fourcms_home_show_categories' => $ranks['categories'] > 0 && $categories !== '',
+        'fourcms_home_show_box' => $ranks['box'] > 0 && $boxHtml !== '',
+        'fourcms_home_box_label' => htmlspecialchars($boxTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
     ]);
     $site_template->register_vars('fourcms_home_show_spotlight', (string) ($config['home_spotlight'] ?? '1') !== '0');
 }

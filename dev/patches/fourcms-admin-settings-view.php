@@ -29,18 +29,27 @@ function fourcmsSettingLabel(string $key): array
                 'home_popular_order' => ['Position „Top-Bilder“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
                 'home_latest_order' => ['Position „Neue Bilder“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
                 'home_categories_order' => ['Position „Kategorien“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
+                'home_box_title' => ['Titel der Box', 'Optionaler Titel über den Bildern. Leer bleibt der Name „Bilder aus ausgewählten Kategorien“.'],
+                'home_box_categories' => ['Kategorien der Box', 'Mehrfachauswahl mit Strg/Cmd. Die Box zeigt nur sichtbare Bilder dieser Kategorien.'],
+                'home_box_order' => ['Position der Box', '0 blendet die Box aus. 1–5 sortiert sie zwischen den Startseitenabschnitten ein.'],
             ][$key],
             'es' => [
                 'home_spotlight' => ['Portada destacada', 'Muestra u oculta la vista previa destacada en la cabecera de la página de inicio.'],
                 'home_popular_order' => ['Posición de «Más vistos»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
                 'home_latest_order' => ['Posición de «Nuevos archivos»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
                 'home_categories_order' => ['Posición de «Categorías»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
+                'home_box_title' => ['Título de la caja', 'Título opcional sobre las imágenes. Vacío mantiene «Imágenes de categorías seleccionadas».'],
+                'home_box_categories' => ['Categorías de la caja', 'Selección múltiple con Ctrl/Cmd. La caja solo muestra imágenes visibles de estas categorías.'],
+                'home_box_order' => ['Posición de la caja', '0 oculta la caja. 1–5 la ordena entre las secciones de la portada.'],
             ][$key],
             default => [
                 'home_spotlight' => ['Home page slider', 'Shows or hides the featured preview in the home page header.'],
                 'home_popular_order' => ['“Top images” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
                 'home_latest_order' => ['“New images” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
                 'home_categories_order' => ['“Categories” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
+                'home_box_title' => ['Box title', 'Optional heading above the images. Leave blank for “Images from selected categories”.'],
+                'home_box_categories' => ['Box categories', 'Multiple selection with Ctrl/Cmd. The box only shows visible images from these categories.'],
+                'home_box_order' => ['Box position', '0 hides the box. 1–5 places it among the home page sections.'],
             ][$key],
         };
     }
@@ -187,6 +196,13 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
                 <select class="form-select<?= $classes ?>" id="<?= $id ?>" name="<?= $name ?>"<?= $attributes ?>>
                     <?php foreach ($choices as $option => $label): ?>
                         <option value="<?= $escape((string) $option) ?>" <?= $value === (string) $option ? 'selected' : '' ?>><?= $escape($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            <?php elseif ($type === 'categories'):
+                $selectedCategories = array_filter(array_map('trim', explode(',', $value))); ?>
+                <select class="form-select<?= $classes ?>" id="<?= $id ?>" name="<?= $name ?>[]" multiple size="8"<?= $attributes ?>>
+                    <?php foreach ($choices as $option => $label): ?>
+                        <option value="<?= $escape((string) $option) ?>" <?= in_array((string) $option, $selectedCategories, true) ? 'selected' : '' ?>><?= $escape($label) ?></option>
                     <?php endforeach; ?>
                 </select>
             <?php elseif ($type === 'textarea'): ?>

@@ -1,6 +1,6 @@
 {
   "path": "admin/fourcms-admin-settings.php",
-  "after": "63079fdda898c3f63127f0e095008fad6caa2ded6060cc092a4c15888e2403c8",
+  "after": "6f08eb5cd7856f165c4bf5cf5e68150babab7670bca28c9cf8a84638cceea596",
   "source": "fourcms-admin-settings.php",
   "replaceInputs": [
     "d41ae29fa191cd956127991937b5880a000326ea027a36a1c0d9db3e7a39a0b7",
@@ -8,7 +8,9 @@
     "d218f29beeac870a1579ff49c1b35dc00ba214012426334cae7b41b9121d22b1",
     "ed9dfa0159113b26ecac450e543c9655daf99a6b7d727a01a8a58a8d28584800",
     "57313a59c46c79acf2b89226463b433c88c6a13750ca86198348e08cb1d85166",
-    "4c30fedbd8b69a91d7c62c22b96d5ccd17956abf0ba56f7462f4bd19ed0f4277"
+    "4c30fedbd8b69a91d7c62c22b96d5ccd17956abf0ba56f7462f4bd19ed0f4277",
+    "63079fdda898c3f63127f0e095008fad6caa2ded6060cc092a4c15888e2403c8",
+    "73e485814c06c77b5a89bdb3e0e39b4c27a1c51657d4095b515f522afa384eeb"
   ],
   "createIfMissing": true
 }

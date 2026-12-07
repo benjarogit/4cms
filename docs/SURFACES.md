@@ -771,9 +771,10 @@ Missing equivalents: comparable focus changes and hidden states in the reference
 | Card actions | yes | AnkerGames favourite | lightbox per card, feedback at the section | yes | 3 runtimes, both browsers, without scripts | no | `.local/evidence/home-card-lightbox-*` | acceptance |
 | Header search entry | yes | AnkerGames search, PortWatch sorting | field with local preview and native search | yes | 3 runtimes, both browsers, 320 without scripts | no | `.local/evidence/header-image-search-*` | acceptance |
 | Page size and feedback | yes | – | notice at the returned section | yes | 3 runtimes, both browsers, 320 without scripts | no | `.local/evidence/home-size-feedback-*` | acceptance |
-| Section order | yes | AnkerGames structure | spotlight, new, top, categories | yes | 3 runtimes, both browsers | no | `.local/evidence/home-order-*` | ACP configuration (I-59) |
+| Section order | yes | AnkerGames structure | spotlight, new, top, categories, category box | yes | 3 runtimes, both browsers; configurable in Settings → Appearance (I-59/I-33) | no | `.local/evidence/home-order-*`, `.local/evidence/home-box-verification.log` | acceptance |
+| Tile heights per row | yes | AnkerGames cards | image, title, metadata and action aligned to the card bottom | yes | Chromium 390/768/1440: action areas share the top within each row, no overflow | no | `.local/evidence/home-box-verification.log`, `dev/gallery-assets/gallery.css` | acceptance |
 
-Missing equivalents: a flexible slider/box configuration is not implemented; the references show public home pages. A live comparison of catalogue views with the WoltLab Plugin Store remains open.
+Missing equivalents: home sections and the predefined category box are configurable in the ACP (I-59/I-33); a free box system with more controllers and the slideshow configuration (I-32) remain open. A live comparison of catalogue views with the WoltLab Plugin Store remains open.
 
 ### Gallery lightbox · complete function row
 
@@ -948,6 +949,17 @@ Missing equivalents: the rights matrix is evidenced for guest, locked account, m
 | Immediate effect | yes | – | saving clears the page cache so the home page follows at once | yes | Chromium/Firefox 320/1440: save, gallery order, restore | no | `.local/evidence/home-sections-verification.log`, `dev/tests/home-sections-browser.cjs` | acceptance |
 
 Missing equivalents: WoltLab offers a full box system with positions and group conditions (I-33); CrozzTube does not reorder home sections freely. I-32 (slideshow) and I-33 (box system) remain separate stages.
+
+### Home page box from selected categories · I-33 stage 1
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Entry and selection | yes | WoltLab box editor (position, order, “box is disabled”, content controller), CrozzTube website configuration (grouped switches) | title, category multi-select and position in “Appearance” | yes | demo: selection 12+13, save, restore; Chromium/Firefox 320/1440 | no | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | acceptance |
+| Visibility and order | yes | WoltLab position/order | 0 hides the box, 1–5 sorts it among the sections | yes | demo: position 1 before top images, position 0 without the box | no | `.local/evidence/home-box-verification.log` | acceptance |
+| Visible images and rights | yes | WoltLab box with category filter | only active images within the visitor's category/image rights | yes | demo: three images from 12/13, no foreign images; permission filters in the query | no | `.local/evidence/home-box-verification.log` | acceptance |
+| Empty box | yes | – | without images the section, separator and jump target disappear | yes | demo and browser: empty selection and position 0 without box/target | no | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | acceptance |
+
+Missing equivalents: WoltLab allows arbitrary box controllers and group conditions; this 4cms stage ships only the predefined category box. CrozzTube does not reorder home sections freely. I-32 (slideshow) remains open.
 
 ### Further actions · per-action matrix
 

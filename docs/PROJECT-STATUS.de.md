@@ -14,6 +14,12 @@ Daraus ergeben sich die Abgrenzungen für 4cms: Die Konfiguration hat dort keine
 
 Keine Entsprechung in dieser QA-Instanz: Kommentarmoderation (nur Hinweise und fehlgeschlagene Anmeldungen), Sicherungsansicht und Galerie-Modul. Die Systemüberprüfung prüft Umgebung und Dateisystemzugriff, nicht die Vollständigkeit der Mediendateien. Der WoltLab-Installer liegt als Quellbeleg vor (Sprache, Lizenz, Systemanforderungen, Datenbank, Konto, Paketinstallation); eine Live-Installation würde eine separate Instanz erfordern und bleibt als offene Referenzprüfung notiert, die QA-Instanz bleibt unangetastet. Die eigene Einrichtung ist lokal auf drei Laufzeiten geprüft. Belege: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Offen bleibt die gemeinsame Abnahme.
 
+### Startseiten-Box aus ausgewählten Kategorien (I-33)
+
+Unter Einstellungen → Optik ergänzt eine vorkonfigurierte Box die Startseite: Titel (optional), Kategorien als Mehrfachauswahl und Position 0–5. 0 blendet die Box aus, 1–5 sortiert sie zwischen Slider, Top-Bildern, neuen Bildern und Kategorien. Die Abfrage liefert nur aktive Bilder und beachtet die Kategorie- und Bildrechte der Besucher; Fremdbilder erscheinen nicht. Ohne passende Bilder entfallen Abschnitt, Trenner und Sprungziel.
+
+In der Demo unter PHP 8.5.13 ergab die Auswahl der Kategorien 12 und 13 mit Position 1 eine erste Box mit genau drei Bildern und Sprungziel; leere Auswahl und Position 0 entfernten Box und Sprungziel. Chromium und Firefox prüften Auswahl, Speichern, Reihenfolge, Titel, Entfernen und Wiederherstellen bei 320 und 1440 Pixeln. Der Ordnungstest bestand auf PHP 8.4.28, 8.5.13 und 8.6.0. Zusätzlich sind die Aktionsflächen der Kacheln jetzt am Kartenende ausgerichtet, sodass die Höhen je Zeile konsistent sind. [Nachweise](../.local/evidence/home-box-verification.log) · `dev/tests/home-sections.php`, `dev/tests/home-box-browser.cjs`
+
 ### Startseite im ACP konfigurieren (I-59)
 
 Unter Einstellungen → Optik stehen der Startseiten-Slider und die Positionen von Top-Bildern, neuen Bildern und Kategorien. 0 blendet einen Abschnitt aus, 1–4 setzt seine Reihenfolge; Gleichstand bleibt in der bisherigen Reihenfolge. Fehlende oder leere Werte verwenden die bisherigen Standards (Slider an, Top-Bilder 2, neue Bilder 3, Kategorien 4). Ausgeblendete und leere Abschnitte entfallen vollständig, die Sprungnavigation zeigt nur noch vorhandene Ziele.
