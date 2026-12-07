@@ -929,10 +929,10 @@ Missing equivalents: a direct comparison of the ranking logic with WoltLab/Crozz
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entry and rights | yes | – | contact only for signed-in members; guest gets the login | yes | HTTP: `member.php?action=mail&user_id=1` returns the login for guests | no | `public-gallery-profile-contact-{1440,390}.png` | rights matrix per account |
-| Recipient check | yes | – | check `user_showemail`/`user_allowemails` and the global setting | yes | not separately checked | no | – | dedicated test |
-| Form and errors | yes | – | fields, kept input, focus | yes | layout only (screenshots) | no | `public-gallery-profile-contact-*` | field/error check |
-| Delivery and receipt | yes | – | local test delivery, feedback | yes | not checked | no | – | test mailbox |
+| Entry and rights | yes | – | contact only for signed-in members; guest gets the login | yes | guest: `member.php?action=mail&user_id=1` returns the login; signed in: form reachable | no | `public-gallery-profile-contact-{1440,390}.png` | rights matrix per account |
+| Recipient check | yes | – | check `user_showemail`/`user_allowemails` and the global setting | yes | `user_showemail=0` on the recipient tested, no crash; exact message not extracted | no | – | exact message |
+| Form and errors | yes | – | fields, kept input, focus | yes | empty submit is stopped server-side and redisplays the form | no | live demo 7 December 2026 | focus/detail message |
+| Delivery and receipt | yes | – | local test delivery, feedback | yes | valid submit reaches the transport and reports “Es ist ein Fehler aufgetreten” (demo has no mail transport) | no | live demo 7 December 2026 | success case with test mailbox |
 | Return paths | yes | – | back to the profile | yes | not checked | no | – | dedicated test |
 
 Missing equivalents: functional checks for the contact form are missing (recipient/sender rights, errors, test delivery); only the layout and the guest lock are evidenced.

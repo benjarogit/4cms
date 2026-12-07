@@ -26,7 +26,7 @@ Die Übergabe bündelt drei Stränge. **Funktionsabdeckung:** Die [Funktionsmatr
 
 **Nächster kleiner Prüfblock.** Den ACP-Medienablauf (Liste, Filter, Editor, Freigabe, Löschen) als erste vollständige Funktionszeile mit allen sieben Statusspalten im Register ausarbeiten und mit den vorhandenen Nachweisen verknüpfen. Das ist ohne Anmeldung bei Fremdsystemen möglich und schließt die größte Lücke in der Nachvollziehbarkeit.
 
-**Offene Eigentümer-Entscheidungen.** Worttabelle für I-18: Empfehlung ist, bei der Gruppenlösung zu bleiben und die Tabelle erst bei nachgewiesenem Bedarf (über etwa 200 gleich beginnende Tags oder mit Suchranking I-63) einzuführen. Live-Referenzvergleiche: CrozzTube zeigte am 7. Dezember 2026 erneut die Anmeldung, die WoltLab-Hosts waren nicht auflösbar; die Sitzung muss im offenen Tab angemeldet werden. GitHub: Push, Issues, PRs und Einstellungen nur mit Freigabe; eine PR-Beschreibung ist lokal vorbereitet.
+**Offene Eigentümer-Entscheidungen.** Worttabelle für I-18: **bestätigt** – bei der Gruppenlösung bleiben, Tabelle erst bei nachgewiesenem Bedarf (über etwa 200 gleich beginnende Tags oder mit Suchranking I-63). Live-Referenzvergleiche: CrozzTube zeigte am 7. Dezember 2026 erneut die Anmeldung, die WoltLab-Hosts waren nicht auflösbar; die Sitzung muss im offenen Tab angemeldet werden. GitHub: Push, Issues, PRs und Einstellungen nur mit Freigabe; eine PR-Beschreibung ist lokal vorbereitet.
 
 
 ### Referenzvergleich · bereit, blockiert · 7. Dezember 2026

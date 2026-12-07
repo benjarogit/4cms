@@ -26,7 +26,7 @@ The handoff bundles three strands. **Function coverage:** the [function matrix](
 
 **Next small check block.** Work out the ACP media flow (list, filters, editor, approval, delete) as the first complete function row with all seven status columns in the register and link the existing evidence. It needs no foreign login and closes the largest traceability gap.
 
-**Open owner decisions.** Word table for I-18: the recommendation is to keep the grouped solution and add the table only on proven need (more than about 200 equally prefixed tags, or with search ranking I-63). Live reference comparisons: CrozzTube again showed its login on 7 December 2026 and the WoltLab hosts did not resolve; the session must be signed in in the open tab. GitHub: push, issues, PRs and settings only with approval; a PR description is prepared locally.
+**Open owner decisions.** Word table for I-18: **confirmed** – keep the grouped solution and add the table only on proven need (more than about 200 equally prefixed tags, or with search ranking I-63). Live reference comparisons: CrozzTube again showed its login on 7 December 2026 and the WoltLab hosts did not resolve; the session must be signed in in the open tab. GitHub: push, issues, PRs and settings only with approval; a PR description is prepared locally.
 
 
 ### Reference comparison · ready, blocked · 7 December 2026

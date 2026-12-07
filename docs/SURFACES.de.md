@@ -930,10 +930,10 @@ Fehlende Entsprechungen: Ein direkter Vergleich der Ranglistenlogik mit WoltLab/
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Einstieg und Rechte | ja | – | Kontakt nur für angemeldete Mitglieder; Gast erhält die Anmeldung | ja | HTTP: `member.php?action=mail&user_id=1` liefert für Gäste die Anmeldung | nein | `public-gallery-profile-contact-{1440,390}.png` | Rechte-Matrix je Konto |
-| Empfängerprüfung | ja | – | `user_showemail`/`user_allowemails` und globale Einstellung prüfen | ja | nicht separat geprüft | nein | – | eigener Test |
-| Formular und Fehler | ja | – | Felder, erhaltene Eingaben, Fokus | ja | nur Layout (Screenshots) | nein | `public-gallery-profile-contact-*` | Feld-/Fehlerprüfung |
-| Versand und Beleg | ja | – | lokale Testzustellung, Rückmeldung | ja | nicht geprüft | nein | – | Testpostfach |
+| Einstieg und Rechte | ja | – | Kontakt nur für angemeldete Mitglieder; Gast erhält die Anmeldung | ja | Gast: `member.php?action=mail&user_id=1` liefert die Anmeldung; angemeldet: Formular erreichbar | nein | `public-gallery-profile-contact-{1440,390}.png` | Rechte-Matrix je Konto |
+| Empfängerprüfung | ja | – | `user_showemail`/`user_allowemails` und globale Einstellung prüfen | ja | `user_showemail=0` am Empfänger getestet, kein Absturz; genaue Meldung nicht extrahiert | nein | – | exakte Meldung |
+| Formular und Fehler | ja | – | Felder, erhaltene Eingaben, Fokus | ja | leeres Absenden wird serverseitig abgefangen und zeigt das Formular erneut | nein | Live-Demo 7. Dez. 2026 | Fokus/Detailmeldung |
+| Versand und Beleg | ja | – | lokale Testzustellung, Rückmeldung | ja | gültiger Versand erreicht den Transport und meldet „Es ist ein Fehler aufgetreten" (Demo ohne Mailtransport) | nein | Live-Demo 7. Dez. 2026 | Erfolgsfall mit Testpostfach |
 | Rückwege | ja | – | zurück zum Profil | ja | nicht geprüft | nein | – | eigener Test |
 
 Fehlende Entsprechungen: Für das Kontaktformular fehlen funktionale Prüfungen (Empfänger-/Absenderrechte, Fehler, Testzustellung); belegt ist bisher nur die Gestaltung und das Gastsperrverhalten.
