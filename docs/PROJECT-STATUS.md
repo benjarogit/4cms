@@ -14,6 +14,12 @@ This sets the boundaries for 4cms: the WoltLab configuration has no field search
 
 No equivalent in this QA instance: comment moderation (only notices and failed logins), backup view and gallery module. The system check tests the environment and filesystem access, not media file completeness. The WoltLab installer is available as source evidence (language, license, system requirements, database, account, package installation); a live install would need a separate instance and stays noted as an open reference check, with the QA instance untouched. The own setup is verified locally on three runtimes. Evidence: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Joint acceptance remains open.
 
+### Home page configuration in the ACP (I-59)
+
+Settings → Appearance offers the home page slider and the positions of top images, new images and categories. 0 hides a section, 1–4 sets its order; ties keep the previous order. Missing or empty values use the previous defaults (slider on, top images 2, new images 3, categories 4). Hidden and empty sections drop out entirely, and the jump navigation only lists existing targets.
+
+On the PHP 8.5.13 demo the settings were saved and checked: slider off, top images 3, new images 1, categories 0 produced “New images” before “Top images” without the slider and categories. The defaults restored the original layout. The ordering test passed on PHP 8.4.28, 8.5.13 and 8.6.0, including empty values, bounds and stable ties. [Evidence](../.local/evidence/home-sections-verification.log) · `dev/tests/home-sections.php`
+
 ### Tag administration in the ACP
 
 On the existing PHP 8.5.13 demo the list controls and safeguards of the tag administration were checked. The list showed nine tags, the exact search for “Geometrie” returned exactly one hit and the partial search “Geo” returned two. The usage filter separated eight used tags from one unused tag, and sorting by image count put the tag with two images first. A request with `tag_step` returned 405, a missing tag id 404, a form without a CSRF token 403, and an empty or blank name with a valid token 422 without creating a record.

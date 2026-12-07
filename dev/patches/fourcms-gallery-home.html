@@ -8,7 +8,7 @@
       <h1>{site_name}</h1>
       <div class="fourcms-gallery-stats">{lang_site_stats}</div>
     </div>
-    {if random_image}
+    {if fourcms_home_show_spotlight}{if random_image}
     <section class="fourcms-gallery-random" id="fourcms-spotlight-return" tabindex="-1" aria-labelledby="fourcms-gallery-random"{if fourcms_feature_return} data-feature-return{endif fourcms_feature_return}{if fourcms_feature_unavailable} aria-describedby="fourcms-feature-unavailable"{endif fourcms_feature_unavailable}>
       <h2 id="fourcms-gallery-random">{lang_random_image}</h2>
       <div class="fourcms-feature-controls" hidden>
@@ -25,13 +25,13 @@
       <div class="fourcms-feature-stage">{random_image}</div>
       <template id="fourcms-feature-options">{fourcms_gallery_previews}</template>
     </section>
-    {endif random_image}
+    {endif random_image}{endif fourcms_home_show_spotlight}
   </div>
 
   <nav class="fourcms-gallery-discovery" aria-label="{fourcms_gallery_discovery_label}"{ifnot fourcms_gallery_popular_images} id="fourcms-gallery-popular" tabindex="-1"{endifnot fourcms_gallery_popular_images}>
-    {if fourcms_gallery_popular_images}<a href="#fourcms-gallery-popular"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H3v2a5 5 0 0 0 5 5m8-7h5v2a5 5 0 0 1-5 5m-4 1v5m-5 3h10m-8 0 1-3h4l1 3"/></svg>{lang_top_images}</a>{endif fourcms_gallery_popular_images}
-    <a href="#fourcms-gallery-latest"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Zm0 4v5l3 2"/></svg>{lang_new_images}</a>
-    {if categories}<a href="#fourcms-gallery-categories"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7l2 3h9v13H3V4Zm0 6h18"/></svg>{lang_categories}</a>{endif categories}
+    {if fourcms_home_show_popular}<a href="#fourcms-gallery-popular"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H3v2a5 5 0 0 0 5 5m8-7h5v2a5 5 0 0 1-5 5m-4 1v5m-5 3h10m-8 0 1-3h4l1 3"/></svg>{lang_top_images}</a>{endif fourcms_home_show_popular}
+    {if fourcms_home_show_latest}<a href="#fourcms-gallery-latest"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Zm0 4v5l3 2"/></svg>{lang_new_images}</a>{endif fourcms_home_show_latest}
+    {if fourcms_home_show_categories}<a href="#fourcms-gallery-categories"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7l2 3h9v13H3V4Zm0 6h18"/></svg>{lang_categories}</a>{endif fourcms_home_show_categories}
     <a href="{url_search}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 6 6M7 10h6m-3-3v6"/></svg>{lang_advanced_search}</a>
   </nav>
 
@@ -42,37 +42,7 @@
   </div>
   {endif fourcms_lightbox_popular_message}
 
-  {if fourcms_gallery_popular_images}
-  <section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-popular">
-    <div class="fourcms-gallery-section-heading">
-      <h2 id="fourcms-gallery-popular" tabindex="-1">{lang_top_images}</h2>
-      <a href="{url_top_images}" title="{fourcms_gallery_popular_link}"><span class="fourcms-shelf-label">{fourcms_gallery_popular_link}</span> <span aria-hidden="true">→</span></a>
-    </div>
-    {fourcms_gallery_popular_images}
-  </section>
-  {endif fourcms_gallery_popular_images}
-
-  {if fourcms_lightbox_latest_message}
-  <div class="fourcms-gallery-message fourcms-lightbox-feedback" id="fourcms-lightbox-feedback" tabindex="-1">
-    <span role="status">{fourcms_lightbox_latest_message}</span>
-    {if fourcms_lightbox_open}<a href="{url_lightbox}">{fourcms_lightbox_open}</a>{endif fourcms_lightbox_open}
-  </div>
-  {endif fourcms_lightbox_latest_message}
-
-  <section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-latest">
-    <div class="fourcms-gallery-section-heading">
-      <h2 id="fourcms-gallery-latest" tabindex="-1">{lang_new_images}</h2>
-      <a href="{url_new_images}" title="{fourcms_gallery_latest_link}"><span class="fourcms-shelf-label">{fourcms_gallery_latest_link}</span> <span aria-hidden="true">→</span></a>
-    </div>
-    {new_images}
-  </section>
-
-  {if categories}
-  <section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-categories">
-    <h2 id="fourcms-gallery-categories">{lang_categories}</h2>
-    {categories}
-  </section>
-  {endif categories}
+  {fourcms_home_sections}
 
   <div class="fourcms-gallery-browse-tools flex flex-wrap items-center">
     {category_dropdown_form}

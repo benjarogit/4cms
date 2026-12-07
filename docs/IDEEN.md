@@ -85,7 +85,7 @@ Import aus `4cms-ideen.txt`. Die Kennungen entsprechen der Reihenfolge der Eintr
 
 - **I-32** · Slideshow grundlegend überarbeiten und im ACP flexibel konfigurieren.
 - **I-33** · Ein an WoltLab angelehntes Boxensystem mit vorkonfigurierten Boxen liefern.
-- **I-59** · **Startseite im ACP-Bereich „Optik“ konfigurieren.** Administratoren sollen Slider und Boxen ein- und ausblenden, platzieren und sortieren können. Als Inhalte kommen etwa Top-Bilder, neue Bilder und Medien aus ausgewählten Kategorien infrage. Sichtbare Abschnitte sollen klare Trenner bekommen, die bei ausgeblendeten oder leeren Boxen automatisch entfallen. Zusammen mit I-32 und I-33 ausarbeiten.
+- **I-59** · **Startseite im ACP-Bereich „Optik“ konfigurieren.** Administratoren sollen Slider und Boxen ein- und ausblenden, platzieren und sortieren können. Als Inhalte kommen etwa Top-Bilder, neue Bilder und Medien aus ausgewählten Kategorien infrage. Sichtbare Abschnitte sollen klare Trenner bekommen, die bei ausgeblendeten oder leeren Boxen automatisch entfallen. Zusammen mit I-32 und I-33 ausarbeiten. **Stufe 1 umgesetzt und getestet (7. Dezember 2026):** Einstellungen → Optik blendet Slider, Top-Bilder, neue Bilder und Kategorien ein/aus und sortiert sie über Positionen 1–4 (0 = aus); verborgene und leere Abschnitte entfallen mit ihrem Sprungziel. I-32 (Slideshow) und I-33 (Boxensystem) bleiben eigene Stufen; Abnahme offen.
 - **I-34** · Artikelsystem oder Blog nach WoltLab-Inspiration.
 - **I-35** · Favoriten so erweitern, dass sie auch als flexible Playlisten nutzbar sind.
 - **I-47** · Bewertungssystem grundlegend überarbeiten.

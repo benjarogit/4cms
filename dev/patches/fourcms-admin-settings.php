@@ -53,6 +53,12 @@ function fourcmsSettingsSections(): array
         'navigation' => [
             '' => ['paging_range' => 'integer'],
         ],
+        'appearance' => [
+            'homepage' => [
+                'home_spotlight' => 'radio', 'home_popular_order' => 'integer',
+                'home_latest_order' => 'integer', 'home_categories_order' => 'integer',
+            ],
+        ],
         'accounts' => [
             'permissions' => [
                 'user_edit_image' => 'radio', 'user_delete_image' => 'radio',
@@ -72,9 +78,9 @@ function fourcmsSettingsUrl(?string $section = null): string
 function fourcmsSettingsNavigation(): array
 {
     $labels = match (fourcmsAdminLabels()[0]) {
-        'de' => ['Allgemein', 'Kategorien', 'Bilder', 'Uploads', 'Kommentare', 'Seitennavigation', 'Konten und Sitzungen'],
-        'es' => ['General', 'Categorías', 'Imágenes', 'Subidas', 'Comentarios', 'Navegación', 'Cuentas y sesiones'],
-        default => ['General', 'Categories', 'Images', 'Uploads', 'Comments', 'Page navigation', 'Accounts and sessions'],
+        'de' => ['Allgemein', 'Kategorien', 'Bilder', 'Uploads', 'Kommentare', 'Seitennavigation', 'Optik', 'Konten und Sitzungen'],
+        'es' => ['General', 'Categorías', 'Imágenes', 'Subidas', 'Comentarios', 'Navegación', 'Apariencia', 'Cuentas y sesiones'],
+        default => ['General', 'Categories', 'Images', 'Uploads', 'Comments', 'Page navigation', 'Appearance', 'Accounts and sessions'],
     };
     return array_combine(array_keys(fourcmsSettingsSections()), $labels);
 }
@@ -87,7 +93,7 @@ function fourcmsSettingsCopy(): array
             'compression' => 'Kompression', 'files' => 'Dateitypen und Ablage', 'limits' => 'Größenlimits',
             'notifications' => 'Benachrichtigungen', 'thumbnails' => 'Vorschaubilder', 'permissions' => 'Benutzerrechte',
             'registration' => 'Registrierung', 'sessions' => 'Sitzungen und Anwesenheit',
-            'gallery_page_size' => 'Medien pro Galerieseite',
+            'gallery_page_size' => 'Medien pro Galerieseite', 'homepage' => 'Startseite',
             'category_order_only' => 'Nur Kategoriereihenfolge',
             'retained' => 'Leer lassen, um das gespeicherte Passwort zu behalten.',
             'clear' => 'Gespeichertes SMTP-Passwort entfernen',
@@ -108,7 +114,7 @@ function fourcmsSettingsCopy(): array
             'compression' => 'Compresión', 'files' => 'Tipos de archivo y almacenamiento', 'limits' => 'Límites de tamaño',
             'notifications' => 'Notificaciones', 'thumbnails' => 'Miniaturas', 'permissions' => 'Permisos de usuario',
             'registration' => 'Registro', 'sessions' => 'Sesiones y actividad',
-            'gallery_page_size' => 'Archivos por página de la galería',
+            'gallery_page_size' => 'Archivos por página de la galería', 'homepage' => 'Página de inicio',
             'category_order_only' => 'Solo orden de categoría',
             'retained' => 'Déjalo vacío para conservar la contraseña guardada.',
             'clear' => 'Eliminar la contraseña SMTP guardada',
@@ -129,7 +135,7 @@ function fourcmsSettingsCopy(): array
             'compression' => 'Compression', 'files' => 'File types and storage', 'limits' => 'Size limits',
             'notifications' => 'Notifications', 'thumbnails' => 'Thumbnails', 'permissions' => 'User permissions',
             'registration' => 'Registration', 'sessions' => 'Sessions and presence',
-            'gallery_page_size' => 'Media per gallery page',
+            'gallery_page_size' => 'Media per gallery page', 'homepage' => 'Home page',
             'category_order_only' => 'Category order only',
             'retained' => 'Leave blank to keep the stored password.',
             'clear' => 'Remove the stored SMTP password',
@@ -206,6 +212,7 @@ function fourcmsSettingsRange(string $name): array
         'auto_thumbnail_quality', 'custom_row_steps' => [0, 100],
         'cat_cells', 'image_cells', 'default_image_rows' => [1, 100],
         'num_subcats', 'paging_range' => [0, 1000],
+        'home_popular_order', 'home_latest_order', 'home_categories_order' => [0, 4],
         'auto_thumbnail_dimension' => [1, 4096],
         'session_timeout' => [1, 2147483647],
         default => [0, 2147483647],

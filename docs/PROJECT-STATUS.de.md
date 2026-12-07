@@ -14,6 +14,12 @@ Daraus ergeben sich die Abgrenzungen für 4cms: Die Konfiguration hat dort keine
 
 Keine Entsprechung in dieser QA-Instanz: Kommentarmoderation (nur Hinweise und fehlgeschlagene Anmeldungen), Sicherungsansicht und Galerie-Modul. Die Systemüberprüfung prüft Umgebung und Dateisystemzugriff, nicht die Vollständigkeit der Mediendateien. Der WoltLab-Installer liegt als Quellbeleg vor (Sprache, Lizenz, Systemanforderungen, Datenbank, Konto, Paketinstallation); eine Live-Installation würde eine separate Instanz erfordern und bleibt als offene Referenzprüfung notiert, die QA-Instanz bleibt unangetastet. Die eigene Einrichtung ist lokal auf drei Laufzeiten geprüft. Belege: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Offen bleibt die gemeinsame Abnahme.
 
+### Startseite im ACP konfigurieren (I-59)
+
+Unter Einstellungen → Optik stehen der Startseiten-Slider und die Positionen von Top-Bildern, neuen Bildern und Kategorien. 0 blendet einen Abschnitt aus, 1–4 setzt seine Reihenfolge; Gleichstand bleibt in der bisherigen Reihenfolge. Fehlende oder leere Werte verwenden die bisherigen Standards (Slider an, Top-Bilder 2, neue Bilder 3, Kategorien 4). Ausgeblendete und leere Abschnitte entfallen vollständig, die Sprungnavigation zeigt nur noch vorhandene Ziele.
+
+In der Demo unter PHP 8.5.13 wurde gespeichert und geprüft: Slider aus, Top-Bilder 3, neue Bilder 1, Kategorien 0 ergab „Neue Bilder“ vor „Top-Bildern“ ohne Slider und Kategorien. Die Standardwerte stellten den ursprünglichen Aufbau wieder her. Der Ordnungstest bestand auf PHP 8.4.28, 8.5.13 und 8.6.0 einschließlich leerer Werte, Grenzen und stabiler Gleichstände. [Nachweise](../.local/evidence/home-sections-verification.log) · `dev/tests/home-sections.php`
+
 ### Tag-Verwaltung im ACP
 
 Auf der bestehenden Demo unter PHP 8.5.13 wurden die Listenbedienung und die Schutzmaßnahmen der Tag-Verwaltung geprüft. Die Liste zeigte neun Tags, die exakte Suche nach „Geometrie“ genau einen Treffer und die teilweise Suche „Geo“ zwei. Der Nutzungsfilter trennte acht benutzte von einem unbenutzten Tag, die Sortierung nach Bildzahl stellte den Tag mit zwei Bildern voran. Ein Aufruf mit `tag_step` ergab 405, eine fehlende Tag-ID 404, ein Formular ohne CSRF-Token 403 und ein leerer oder nur aus Leerzeichen bestehender Name mit gültigem Token 422 ohne neuen Datensatz.

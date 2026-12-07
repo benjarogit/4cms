@@ -937,6 +937,17 @@ Missing equivalents: a direct comparison of the ranking logic with WoltLab/Crozz
 
 Missing equivalents: the rights matrix is evidenced for guest, locked account, member and administrator; no separate group check is needed because contact permission follows the user level. Success, empty fields, header injection, unknown and locked recipient, return path and test delivery have harness evidence on PHP 8.4.28, 8.5.13 and 8.6.0; labels, tab order, native validation and layout are evidenced in Chromium and Firefox at 390/1440 px in light and dark. Only joint acceptance remains open.
 
+### Home page configuration in the ACP · I-59
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| “Appearance” entry | yes | WoltLab boxes (position, order, disabled), CrozzTube website configuration (grouped switches) | own “Appearance” section with slider switch and three position fields | yes | demo: settings → appearance, save and restore | no | `.local/evidence/home-sections-verification.log` | acceptance |
+| Visibility | yes | WoltLab “box is disabled” | 0 hides the section, slider switched separately | yes | demo: slider and categories off, gallery without them | no | `.local/evidence/home-sections-verification.log` | acceptance |
+| Order | yes | WoltLab “order” | 1–4 sorts sections, ties stay stable | yes | demo: new images before top images; test on PHP 8.4.28/8.5.13/8.6.0 | no | `dev/tests/home-sections.php`, `.local/evidence/home-sections-verification.log` | acceptance |
+| Empty and hidden sections | yes | – | hidden and empty areas drop out without separators; empty values use defaults | yes | test: empty values = default, 0 = off, bounds 0–4 | no | `dev/tests/home-sections.php` | acceptance |
+
+Missing equivalents: WoltLab offers a full box system with positions and group conditions (I-33); CrozzTube does not reorder home sections freely. I-32 (slideshow) and I-33 (box system) remain separate stages.
+
 ### Further actions · per-action matrix
 
 Additional actions without their own function row yet. Status levels as above; “accepted” remains open everywhere.

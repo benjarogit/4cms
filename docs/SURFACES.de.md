@@ -938,6 +938,17 @@ Fehlende Entsprechungen: Ein direkter Vergleich der Ranglistenlogik mit WoltLab/
 
 Fehlende Entsprechungen: Die Rechte-Matrix ist für Gast, gesperrtes Konto, Mitglied und Administrator belegt; eine gesonderte Gruppenprüfung entfällt, weil die Kontaktfreigabe in 4images an der Benutzerstufe hängt. Erfolg, leere Felder, Kopfzeilen-Einspeisung, unbekannter und gesperrter Empfänger, Rückweg und Testzustellung besitzen Harness-Nachweise auf PHP 8.4.28, 8.5.13 und 8.6.0; Beschriftungen, Tabulatorreihenfolge, native Prüfung und Layout sind in Chromium und Firefox bei 390/1440 px in Hell und Dunkel belegt. Offen bleibt nur die gemeinsame Abnahme.
 
+### Startseite im ACP konfigurieren · I-59
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Einstieg „Optik“ | ja | WoltLab-Boxen (Position, Reihenfolge, deaktiviert), CrozzTube-Website-Konfiguration (gruppierte Schalter) | eigener Bereich „Optik“ mit Slider-Schalter und drei Positionsfeldern | ja | Demo: Einstellungen → Optik, Speichern und Wiederherstellen | nein | `.local/evidence/home-sections-verification.log` | Abnahme |
+| Sichtbarkeit | ja | WoltLab „Box ist deaktiviert“ | 0 blendet den Abschnitt aus, Slider separat schaltbar | ja | Demo: Slider und Kategorien aus, Galerie ohne diese Bereiche | nein | `.local/evidence/home-sections-verification.log` | Abnahme |
+| Reihenfolge | ja | WoltLab „Reihenfolge“ | 1–4 sortiert die Abschnitte, Gleichstand bleibt stabil | ja | Demo: Neue Bilder vor Top-Bildern; Test auf PHP 8.4.28/8.5.13/8.6.0 | nein | `dev/tests/home-sections.php`, `.local/evidence/home-sections-verification.log` | Abnahme |
+| Leere und verborgene Abschnitte | ja | – | ausgeblendete und leere Bereiche entfallen ohne Trenner; leere Werte nutzen Standards | ja | Test: leere Werte = Standard, 0 = aus, Grenzen 0–4 | nein | `dev/tests/home-sections.php` | Abnahme |
+
+Fehlende Entsprechungen: WoltLab bietet ein vollständiges Boxensystem mit Positionen und Gruppenbedingungen (I-33); CrozzTube ordnet Startseitenbereiche nicht frei. I-32 (Slideshow) und I-33 (Boxensystem) bleiben eigene Ausbaustufen.
+
 ### Weitere Aktionen · Einzelaktionsmatrix
 
 Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen wie oben; „abgenommen" bleibt überall offen.

@@ -1514,3 +1514,57 @@ function fourcmsVerifyGuestCommentCheck(int $imageId, mixed $id, mixed $answer):
             : 'The answer was incorrect. Answer the new verification question.',
     };
 }
+
+function fourcmsGalleryHomeSections($site_template, array $config, array $lang, string $newImages, array $labels, $site_sess): void
+{
+    $order = static function (string $key, int $default) use ($config): int {
+        $value = $config[$key] ?? '';
+        return is_numeric($value) ? max(0, min(4, (int) $value)) : $default;
+    };
+    $ranks = [
+        'popular' => $order('home_popular_order', 2),
+        'latest' => $order('home_latest_order', 3),
+        'categories' => $order('home_categories_order', 4),
+    ];
+    $popular = (string) ($site_template->val_cache['fourcms_gallery_popular_images'] ?? '');
+    $categories = (string) ($site_template->val_cache['categories'] ?? '');
+    $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $topUrl = $escape((string) $site_sess->url(ROOT_PATH . 'top.php'));
+    $latestUrl = $escape((string) $site_sess->url(ROOT_PATH . 'search.php?search_new_images=1'));
+    $popularLink = $escape((string) ($labels[1] ?? ''));
+    $latestLink = $escape((string) ($labels[2] ?? ''));
+    $blocks = [
+        'popular' => [$ranks['popular'], $popular === '' ? '' :
+            '<section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-popular">'
+            . '<div class="fourcms-gallery-section-heading"><h2 id="fourcms-gallery-popular" tabindex="-1">'
+            . $escape((string) ($lang['top_images'] ?? '')) . '</h2><a href="' . $topUrl . '" title="' . $popularLink
+            . '"><span class="fourcms-shelf-label">' . $popularLink . '</span> <span aria-hidden="true">→</span></a></div>'
+            . $popular . '</section>'],
+        'latest' => [$ranks['latest'],
+            '<section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-latest">'
+            . '<div class="fourcms-gallery-section-heading"><h2 id="fourcms-gallery-latest" tabindex="-1">'
+            . $escape((string) ($lang['new_images'] ?? '')) . '</h2><a href="' . $latestUrl . '" title="' . $latestLink
+            . '"><span class="fourcms-shelf-label">' . $latestLink . '</span> <span aria-hidden="true">→</span></a></div>'
+            . $newImages . '</section>'],
+        'categories' => [$ranks['categories'], $categories === '' ? '' :
+            '<section class="fourcms-gallery-section" aria-labelledby="fourcms-gallery-categories">'
+            . '<h2 id="fourcms-gallery-categories">' . $escape((string) ($lang['categories'] ?? '')) . '</h2>'
+            . $categories . '</section>'],
+    ];
+    $keys = array_keys($blocks);
+    $base = array_flip($keys);
+    usort($keys, static fn(string $a, string $b): int => ($blocks[$a][0] <=> $blocks[$b][0]) ?: ($base[$a] <=> $base[$b]));
+    $html = '';
+    foreach ($keys as $key) {
+        if ($blocks[$key][0] > 0) {
+            $html .= $blocks[$key][1];
+        }
+    }
+    $site_template->register_vars([
+        'fourcms_home_sections' => $html,
+        'fourcms_home_show_popular' => $ranks['popular'] > 0 && $popular !== '',
+        'fourcms_home_show_latest' => $ranks['latest'] > 0,
+        'fourcms_home_show_categories' => $ranks['categories'] > 0 && $categories !== '',
+    ]);
+    $site_template->register_vars('fourcms_home_show_spotlight', (string) ($config['home_spotlight'] ?? '1') !== '0');
+}

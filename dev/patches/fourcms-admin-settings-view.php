@@ -22,6 +22,28 @@ function fourcmsSettingsHelp(string $help): void
 function fourcmsSettingLabel(string $key): array
 {
     global $setting;
+    if (str_starts_with($key, 'home_')) {
+        return match (fourcmsAdminLabels()[0]) {
+            'de' => [
+                'home_spotlight' => ['Startseiten-Slider', 'Blendet die hervorgehobene Vorschau im Kopf der Startseite ein oder aus.'],
+                'home_popular_order' => ['Position „Top-Bilder“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
+                'home_latest_order' => ['Position „Neue Bilder“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
+                'home_categories_order' => ['Position „Kategorien“', '0 blendet den Abschnitt aus. 1–4 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
+            ][$key],
+            'es' => [
+                'home_spotlight' => ['Portada destacada', 'Muestra u oculta la vista previa destacada en la cabecera de la página de inicio.'],
+                'home_popular_order' => ['Posición de «Más vistos»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
+                'home_latest_order' => ['Posición de «Nuevos archivos»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
+                'home_categories_order' => ['Posición de «Categorías»', '0 oculta la sección. 1–4 define su orden entre las secciones de la portada.'],
+            ][$key],
+            default => [
+                'home_spotlight' => ['Home page slider', 'Shows or hides the featured preview in the home page header.'],
+                'home_popular_order' => ['“Top images” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
+                'home_latest_order' => ['“New images” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
+                'home_categories_order' => ['“Categories” position', '0 hides the section. 1–4 sets its order among the home page sections.'],
+            ][$key],
+        };
+    }
     if ($key === 'num_subcats') {
         return match (fourcmsAdminLabels()[0]) {
             'de' => ['Unterkategorien pro Vorschau', 'Legt die Zahl der direkten Links auf Kategoriekarten fest. Bei 0 entfallen diese Links. Auf der Kategorieseite sind alle sichtbaren Unterkategorien erreichbar.'],

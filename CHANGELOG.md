@@ -38,6 +38,10 @@ Each keyword chip now carries a visible × with an accessible name, next to the 
 
 Single-word suggestions now run as two independent groups: tag names starting with the input and matches inside a name. Visibility, exclusions and the deterministic order apply before each group limit, so hidden or poorly ranked candidates cannot displace visible ones, and aliases count once through their main tag. Three prefix and two inner matches fill the visible five; the word table remains a draft and is not used. [Verification](docs/PROJECT-STATUS.md#tag-suggestion-crowding)
 
+### Configure the home page in the ACP
+
+Settings → Appearance allows hiding and showing the home page slider plus top images, new images and categories, and ordering them with positions 1–4. 0 hides a section; empty values keep the previous defaults. Hidden and empty sections drop out together with their jump target, so no empty separators remain. No migration is needed; the settings appear on the first save and missing values fall back to the defaults. Checked on the PHP 8.5.13 demo and with an ordering test on PHP 8.4.28, 8.5.13 and 8.6.0. [Verification](docs/SURFACES.md#home-page-configuration-in-the-acp--i-59)
+
 ### Reach maintenance from the ACP menu
 
 The maintenance page was only reachable by its address; the ACP menu had no entry. It now sits in the “System tools” group labelled “Wartung”, “Maintenance” and “Mantenimiento” and opens the existing page with “Run now”, enable/disable and the token. The job behaviour is unchanged. Syntax was checked on PHP 8.4.28, 8.5.13 and 8.6.0, the regular entry in the demo in all three languages and the menu test. The patch manifest recognises the previous state as a preimage. [Verification](docs/SURFACES.md#further-actions--per-action-matrix)

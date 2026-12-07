@@ -38,6 +38,10 @@ Jeder Stichwort-Chip trägt jetzt ein sichtbares × mit zugänglichem Namen nebe
 
 Vorschläge für ein Wort laufen jetzt in zwei unabhängigen Gruppen: Namen, die mit der Eingabe beginnen, und Treffer innerhalb eines Namens. Sichtbarkeit, Ausschlüsse und die feste Sortierung greifen vor dem Limit jeder Gruppe, damit verborgene oder schlechter gereihte Kandidaten sichtbare nicht verdrängen; Synonyme zählen über ihren Haupttag nur einmal. Drei Präfix- und zwei Innentreffer füllen die sichtbaren fünf; die Worttabelle bleibt Entwurf und wird nicht verwendet. [Prüfung](docs/PROJECT-STATUS.de.md#tag-vorschläge-bei-gedränge)
 
+### Startseite im ACP konfigurieren
+
+Unter Einstellungen → Optik lassen sich der Startseiten-Slider sowie Top-Bilder, neue Bilder und Kategorien ein- und ausblenden und mit Positionen 1–4 sortieren. 0 blendet einen Abschnitt aus; leere Werte behalten die bisherigen Standards. Verborgene und leere Abschnitte entfallen samt Sprungziel, sodass keine leeren Trenner bleiben. Eine Migration ist nicht nötig; die Einstellungen entstehen beim ersten Speichern, fehlende Werte fallen auf die Standards zurück. Geprüft in der Demo unter PHP 8.5.13 sowie mit einem Ordnungstest auf PHP 8.4.28, 8.5.13 und 8.6.0. [Prüfung](docs/SURFACES.de.md#startseite-im-acp-konfigurieren--i-59)
+
 ### Wartung aus dem ACP-Menü erreichen
 
 Die Wartungsseite war bisher nur über ihre Adresse erreichbar; im ACP-Menü fehlte der Eintrag. Er steht jetzt in der Gruppe „Systemwerkzeuge“ mit den Beschriftungen „Wartung“, „Maintenance“ und „Mantenimiento“ und führt auf die bestehende Seite mit „Jetzt ausführen“, Aktivierung und Token. Am Ablauf der Aufträge ändert sich nichts. Geprüft wurden die Syntax unter PHP 8.4.28, 8.5.13 und 8.6.0, der reguläre Einstieg in der Demo in allen drei Sprachen und der Menütest. Der Patch-Manifest erkennt den bisherigen Stand als Vorversion. [Prüfung](docs/SURFACES.de.md#weitere-aktionen--einzelaktionsmatrix)
