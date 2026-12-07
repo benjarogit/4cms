@@ -805,7 +805,7 @@ Missing equivalents: the references show public report and account entries; sign
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tree and branch state | yes | WoltLab category editor (gallery not installed in the QA instance), CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-browser-*` | acceptance |
+| Tree and branch state | yes | WoltLab article/media categories live 7 Dec (add form, row actions), CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-browser-*` | acceptance |
 | Create and edit | yes | WoltLab editor (record above the form) | current path, effective permission, receipt | yes | 3 runtimes, Chromium 1200, Firefox 360 dark without scripts | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
 | Move | yes | WoltLab drag and drop | keyboard choice, target search, exclude own subcategories | yes | 3 runtimes, Chromium/Firefox 320/918/1440, light/dark | no | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | acceptance |
 | Sort and position | yes | WoltLab order | row focus, gallery link, single notice | yes | 3 runtimes, Chromium 320 light, 1100 dark | no | `.local/evidence/category-order-feedback-*` | acceptance |
@@ -931,11 +931,11 @@ Missing equivalents: a direct comparison of the ranking logic with WoltLab/Crozz
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Entry and rights | yes | – | contact only for signed-in members; guest gets the login | yes | guest: `member.php?action=mail&user_id=1` returns the login; signed in: form reachable | no | `public-gallery-profile-contact-{1440,390}.png` | rights matrix per account |
 | Recipient check | yes | – | check `user_showemail`/`user_allowemails` and the global setting | yes | locked recipient: exact “No user found!” notice, no extra mail (harness) | no | `.local/evidence/contact-php8*.log` | acceptance |
-| Form and errors | yes | – | fields, kept input, focus | yes | empty submit is stopped server-side and redisplays the form | no | live demo 7 December 2026 | focus/detail message |
-| Delivery and receipt | yes | – | local test delivery, feedback | yes | valid submit reaches the transport and reports “Es ist ein Fehler aufgetreten” (demo has no mail transport) | no | live demo 7 December 2026 | success case with test mailbox |
-| Return paths | yes | – | back to the profile | yes | not checked | no | – | dedicated test |
+| Form and errors | yes | – | fields, kept input, focus | yes | empty submit: exact “Please fill out all fields!” notice, form again, no mail (harness); live demo likewise | no | `.local/evidence/contact-php8*-run3.log` | visual focus check |
+| Delivery and receipt | yes | – | local test delivery, feedback | yes | harness: success notice, exactly one captured mail with recipient and body; live demo: transport error “Es ist ein Fehler aufgetreten” (no mail transport) | no | `.local/evidence/contact-php8*-run3.log` | acceptance |
+| Return paths | yes | – | back to the profile | yes | after sending, the recipient profile appears with the success notice (harness) | no | `.local/evidence/contact-php8*-run3.log` | visual check |
 
-Missing equivalents: functional checks for the contact form are missing (recipient/sender rights, errors, test delivery); only the layout and the guest lock are evidenced.
+Missing equivalents: sender rights are only evidenced through the sender level (guest blocked, member allowed); a matrix across locked member accounts, groups and the global setting stays open. Success, empty fields, locked recipient, return path and test delivery now have harness evidence on PHP 8.4.28, 8.5.13 and 8.6.0; joint acceptance is missing.
 
 ### Further actions · per-action matrix
 
@@ -967,7 +967,7 @@ Checked read-only while signed in through the WSC Local dashboard (“ACP öffne
 - **Tags** (`?tag-list/`): “Tag hinzufügen”, filter; columns ID, Name, **Synonym für**, language, usages; rows “test” and “xx test” with an empty synonym field. Confirms the 4cms model (main tag + synonyms, usage count).
 - **Users** (`?user-list/`): “Schnellsuche”, “Benutzer hinzufügen”, “Spalten”, “Filter”; columns ID, avatar, username, email, registration, last activity. 4cms keeps search/filter and row actions.
 - **Configuration** (`?option/8/`): tabs page/maintenance/system/emails/payment, fields with “einsprachig” and yes/no choices. No field search was visible in the header; 4cms adds one across all 62 settings.
-- **Gallery categories:** `?gallery/category-list/` returns “Seite nicht gefunden”; this QA instance has no gallery module. The category comparison therefore has no equivalent here.
+- **Categories** (`?article-category-list/`, `?media-category-list/`): list with “Kategorie hinzufügen” and filter; the article list holds “Default Category”, the media list is empty (“Es wurden keine Einträge gefunden.”). The add form offers title, description, “HTML in der Beschreibung verwenden”, “Kategorie deaktivieren”, sort field, ascending/descending order, parent category and position. Row actions open the editor, a subcategory and deletion. The 4cms category list adds a path/ID filter, filter presets (no direct images, with inactive images, awaiting review, restricted visibility), expand/collapse all, and the “Current parent → Destination parent” preview with the target path and visibility; WoltLab shows no destination preview before saving. This QA instance has no gallery module, but the core category lists cover the flow.
 
 Access through the intended dashboard action; no credentials were read or logged.
 

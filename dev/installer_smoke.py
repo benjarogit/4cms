@@ -496,12 +496,17 @@ def check_contact_form(request, query, web, password):
                             'if [ -f "$mail" ] && grep -qi "^To: contact-recipient@example[.]invalid" "$mail"; '
                             'then printf "%s\n" "$mail"; fi; done']).splitlines()
 
+        empty_status, empty_page, _ = request("/member.php?action=emailuser&l=english",
+            {"action": "emailuser", "user_id": str(recipient), "subject": "", "message": "", "__csrf": csrf}, jar=jar)
+        require(empty_status == 200 and "Please fill out all fields!" in empty_page and len(mails()) == 0,
+                "The empty contact form did not report the exact field notice or sent mail.")
         before = len(mails())
         status, page, _ = request("/member.php?action=emailuser&l=english",
             {"action": "emailuser", "user_id": str(recipient), "subject": "Contact fixture",
              "message": "Synthetic contact message for the isolated harness.", "__csrf": csrf}, jar=jar)
-        require(status == 200 and "The email has been sent" in page,
-                "A valid contact mail did not report success.")
+        require(status == 200 and "The email has been sent" in page
+                and "Contact Recipient" in page,
+                "A valid contact mail did not report success or lost the profile return.")
         captured = mails()
         require(len(captured) == before + 1, "The contact form did not deliver exactly one mail.")
         body = execute(["docker", "exec", web, "cat", captured[-1]])
@@ -520,7 +525,8 @@ def check_contact_form(request, query, web, password):
                  'for mail in /run/fourcms-recovery/mail-*; do '
                  'grep -qi "^To: contact-recipient@example[.]invalid" "$mail" && rm -f "$mail"; done; true'])
         query("DELETE FROM fixture_users WHERE user_id IN (52901,52902);")
-    print("Contact form: success, one captured mail, locked recipient rejected, no extra mail.")
+    print("Contact form: empty fields rejected, success notice with profile return, "
+          "exactly one captured mail, locked recipient rejected, no extra mail.")
 
 def check_sessions(request, web):
     jar = "/tmp/setup-test.cookies"

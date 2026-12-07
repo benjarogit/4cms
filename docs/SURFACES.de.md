@@ -806,7 +806,7 @@ Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeins
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baum und Zweigzustand | ja | WoltLab-Kategorieeditor (Galerie in der QA-Instanz nicht installiert), CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-browser-*` | Abnahme |
+| Baum und Zweigzustand | ja | WoltLab-Artikel-/Medienkategorien live 7.12. (Anlageformular, Zeilenaktionen), CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-browser-*` | Abnahme |
 | Anlegen und Bearbeiten | ja | WoltLab-Editor (Eintrag oberhalb des Formulars) | aktueller Pfad, wirksame Berechtigung, Beleg | ja | 3 Laufzeiten, Chromium 1200, Firefox 360 dunkel ohne Skripte | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
 | Verschieben | ja | WoltLab-Drag-and-drop | Tastaturauswahl, Zielsuche, Ausschluss eigener Unterkategorien | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440, hell/dunkel | nein | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | Abnahme |
 | Sortieren und Position | ja | WoltLab-Reihenfolge | Zeilenfokus, Galerielink, Meldung einmalig | ja | 3 Laufzeiten, Chromium 320 hell, 1100 dunkel | nein | `.local/evidence/category-order-feedback-*` | Abnahme |
@@ -932,11 +932,11 @@ Fehlende Entsprechungen: Ein direkter Vergleich der Ranglistenlogik mit WoltLab/
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Einstieg und Rechte | ja | – | Kontakt nur für angemeldete Mitglieder; Gast erhält die Anmeldung | ja | Gast: `member.php?action=mail&user_id=1` liefert die Anmeldung; angemeldet: Formular erreichbar | nein | `public-gallery-profile-contact-{1440,390}.png` | Rechte-Matrix je Konto |
 | Empfängerprüfung | ja | – | `user_showemail`/`user_allowemails` und globale Einstellung prüfen | ja | gesperrter Empfänger: exakte Meldung „No user found!“, keine zusätzliche Mail (Harness) | nein | `.local/evidence/contact-php8*.log` | Abnahme |
-| Formular und Fehler | ja | – | Felder, erhaltene Eingaben, Fokus | ja | leeres Absenden wird serverseitig abgefangen und zeigt das Formular erneut | nein | Live-Demo 7. Dez. 2026 | Fokus/Detailmeldung |
-| Versand und Beleg | ja | – | lokale Testzustellung, Rückmeldung | ja | gültiger Versand erreicht den Transport und meldet „Es ist ein Fehler aufgetreten" (Demo ohne Mailtransport) | nein | Live-Demo 7. Dez. 2026 | Erfolgsfall mit Testpostfach |
-| Rückwege | ja | – | zurück zum Profil | ja | nicht geprüft | nein | – | eigener Test |
+| Formular und Fehler | ja | – | Felder, erhaltene Eingaben, Fokus | ja | leeres Absenden: exakte Meldung „Please fill out all fields!“, Formular erneut, keine Mail (Harness); Live-Demo ebenso | nein | `.local/evidence/contact-php8*-run3.log` | Fokusverhalten visuell |
+| Versand und Beleg | ja | – | lokale Testzustellung, Rückmeldung | ja | Harness: Erfolgsmeldung, genau eine aufgefangene Mail mit Empfänger und Inhalt; Live-Demo: Transportfehler „Es ist ein Fehler aufgetreten“ (kein Mailtransport) | nein | `.local/evidence/contact-php8*-run3.log` | Abnahme |
+| Rückwege | ja | – | zurück zum Profil | ja | nach dem Versand erscheint das Empfängerprofil mit der Erfolgsmeldung (Harness) | nein | `.local/evidence/contact-php8*-run3.log` | visuelle Prüfung |
 
-Fehlende Entsprechungen: Für das Kontaktformular fehlen funktionale Prüfungen (Empfänger-/Absenderrechte, Fehler, Testzustellung); belegt ist bisher nur die Gestaltung und das Gastsperrverhalten.
+Fehlende Entsprechungen: Die Absenderrechte sind nur über die Stufe des Absenders belegt (Gast gesperrt, Mitglied erlaubt); eine Matrix über gesperrte Mitgliedskonten, Gruppen und die globale Einstellung bleibt offen. Erfolg, leere Felder, gesperrter Empfänger, Rückweg und Testzustellung besitzen jetzt Harness-Nachweise auf PHP 8.4.28, 8.5.13 und 8.6.0; die gemeinsame Abnahme fehlt.
 
 ### Weitere Aktionen · Einzelaktionsmatrix
 
@@ -968,7 +968,7 @@ Angemeldet geprüft: **Content** (Filter Type/Category/Visibility/Status, „Mor
 - **Tags** (`?tag-list/`): „Tag hinzufügen", Filter; Spalten ID, Name, **Synonym für**, Sprache, Verwendungen; vorhandene Zeilen „test" und „xx test" mit leerem Synonymfeld. Bestätigt das 4cms-Modell (Haupttag + Synonyme, Nutzungszahl).
 - **Benutzer** (`?user-list/`): „Schnellsuche", „Benutzer hinzufügen", „Spalten", „Filter"; Spalten ID, Avatar, Benutzername, E-Mail, Registrierung, Letzte Aktivität. 4cms behält Suche/Filter und Zeilenaktionen.
 - **Konfiguration** (`?option/8/`): Tabs Seite/Wartungsmodus/System/E-Mails/Zahlungsoptionen, Felder mit „einsprachig" und Ja/Nein-Auswahl. Eine Feldsuche war im Kopf nicht sichtbar; 4cms ergänzt sie über alle 62 Einstellungen.
-- **Galerie-Kategorien:** `?gallery/category-list/` liefert „Seite nicht gefunden"; in dieser QA-Instanz ist kein Galerie-Modul installiert. Kategorienvergleich bleibt daher ohne Entsprechung.
+- **Kategorien** (`?article-category-list/`, `?media-category-list/`): Liste mit „Kategorie hinzufügen“ und Filter; die Artikelliste enthält „Default Category“, die Medienliste ist leer („Es wurden keine Einträge gefunden.“). Das Anlageformular bietet Titel, Beschreibung, „HTML in der Beschreibung verwenden“, „Kategorie deaktivieren“, Sortierung, Reihenfolge auf-/absteigend, „Übergeordnete Kategorie“ und Position. Die Zeilenaktionen öffnen Editor, Unterkategorie und Löschen. Die 4cms-Kategorienliste ergänzt Pfad-/ID-Filter, Filtervoreinstellungen (ohne direkte Bilder, mit inaktiven Bildern, Freigabe, eingeschränkte Sichtbarkeit), „Alles aufklappen/Zuklappen“ und die Vorschau „Current parent → Destination parent“ mit Zielpfad und Sichtbarkeit am Ziel; WoltLab zeigt keine Zielvorschau vor dem Speichern. Ein Galerie-Modul fehlt in dieser QA-Instanz, die Core-Kategorien decken den Ablauf aber ab.
 
 Zugang über die vorgesehene Dashboard-Aktion; keine Zugangsdaten gelesen oder protokolliert.
 

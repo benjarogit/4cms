@@ -15,9 +15,26 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 **Geprüfter Umfang.** Die Tag-HTTP-Prüfungen bestanden einzeln auf PHP 8.4.28, 8.5.13 und 8.6.0. Unter PHP 8.5.13 wurden auch eine aktuelle Sicherung und ein Testarchiv im Format vor der Synonym-Erweiterung zurückgespielt. Migration 002 wurde nach privater Sicherung in der Demo angewandt. Die technische Prüfung ist von der gemeinsamen Abnahme getrennt dokumentiert. [Aktualisierung](UPDATING.de.md#zentrale-medien-tags)
 
 
+**Kontaktformular: Versand im Harness belegt.** Zwei synthetische Mitglieder durchlaufen den regulären Einstieg über den Kontakt-Link im Empfängerprofil. Geprüft sind die exakte Meldung bei leeren Feldern ohne Versand, die Erfolgsmeldung mit Rückkehr ins Empfängerprofil, genau eine im lokalen Testpostfach aufgefangene Mail mit Empfänger und Inhalt sowie ein gesperrter Empfänger, der mit der exakten Meldung abgelehnt wird und keine Mail erhält. Bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0; die Live-Demo bleibt ohne Mailtransport beim getrennt dokumentierten Fehlerpfad. Testkonten und Mails werden im `finally` entfernt. [Nachweise](../.local/evidence/contact-php84-run3.log)
+
+### Gebündelte Abnahme · Vorschlag für den nächsten gemeinsamen Durchgang
+
+Alles Folgende ist technisch geprüft, die Spalte „abgenommen“ ist im Oberflächenregister noch überall offen. Vorschlag für einen Durchgang je Bereich, danach werden die betroffenen Zeilen auf „abgenommen“ gesetzt:
+
+1. **Tags und Stichwörter** – Synonyme und Zusammenführung (live gezeigt, `afbb35a`), Chips und Snackbar, Vorschläge bei Gedränge (I-18, `b9c9f7f`).
+2. **Feeds** – I-16 ist gemeinsam abgenommen; keine offene Zeile.
+3. **Medien und Freigabe** – Lazy-Vorschaubilder, Bildfreigabe, Dateiprüfung, Serverimport, Bildeditor.
+4. **Kategorien** – Baum und Zweigzustand, Anlegen/Bearbeiten, Verschieben, Sortieren, Sichtbarkeit, Löschen.
+5. **Benutzer und Rechte** – Liste, Konto bearbeiten/löschen, Gruppen.
+6. **Einstellungen und System** – Einstellungen mit Suche, Wartungsaufträge, Sicherung/Wiederherstellung, Vorlagen, Plugins, Cache.
+7. **Galerie** – Startseite, Detail, Suche, Alben, Lightbox, Upload, Profil, Kontaktformular, E-Cards, Anmeldung/Registrierung/Rücksetzen.
+8. **Einzelaktionsmatrix** – Sammelaktionen, Einzel- und ZIP-Download, Tag-Verfeinerung, Suchindex-Wartung, Abmelden.
+
+Je Punkt nennt das Oberflächenregister Revision, Beleg und die offenen Reste. Offene Reste außerhalb der Abnahme: Rechte-Matrix je Konto beim Kontaktformular, visuelle Fokusprüfung im Kontaktformular, produktive Mailzustellung und Produktionshosting bei Sicherung/Wiederherstellung.
+
 ### Wartung · Stand 7. Dezember 2026
 
-Das Wartungscenter ist gruppiert („Anzeigen aktualisieren", „Suchindex", „System") und bietet „Alle fälligen ausführen". Der Suchindex ist ein resumierbarer Auftrag mit Fortschritt im Auftragsstatus. Die Fixture deckt Token, Sperre, fällige und deaktivierte Aufträge, Zähler, Cache, Suchindex, Ergebnis und „Alle fälligen" ab; Chromium und Firefox prüfen 320/1440 px in System, Hell und Dunkel mit Tastaturbedienung. Die `LIMIT 5`-Verdrängung ist ohne Schema gelöst (zwei Gruppen, Filter vor dem Limit, höchstens fünf sichtbar); die Worttabelle bleibt Entwurf. Offen bleiben die Referenzvergleiche mit angemeldeter WoltLab-/CrozzTube-Sitzung.
+Das Wartungscenter ist gruppiert („Anzeigen aktualisieren", „Suchindex", „System") und bietet „Alle fälligen ausführen". Der Suchindex ist ein resumierbarer Auftrag mit Fortschritt im Auftragsstatus. Die Fixture deckt Token, Sperre, fällige und deaktivierte Aufträge, Zähler, Cache, Suchindex, Ergebnis und „Alle fälligen" ab; Chromium und Firefox prüfen 320/1440 px in System, Hell und Dunkel mit Tastaturbedienung. Die `LIMIT 5`-Verdrängung ist ohne Schema gelöst (zwei Gruppen, Filter vor dem Limit, höchstens fünf sichtbar); die Worttabelle bleibt Entwurf. Die Referenzvergleiche mit angemeldeten WoltLab- und CrozzTube-Sitzungen sind erledigt (siehe Referenzvergleich oben).
 
 
 ### Gemeinsame Arbeitsweise · Stand 7. Dezember 2026
@@ -37,7 +54,7 @@ Die Übergabe bündelt drei Stränge. **Funktionsabdeckung:** Die [Funktionsmatr
 
 **CrozzTube ist live verglichen** (angemeldet): Content mit Filterleiste, „More Filters", Reset, Massenaktionen und Leerzustand; Reports mit Tabs, Filtern und Review-Queue; Website-Konfiguration mit gruppierten Abschnitten und Vorschau. Belege: `d3cf133`, `SURFACES`, `.local/evidence/reference-comparison-2026-12-07.log`. Die frühere Meldung „Anmeldung nötig" ist historisch.
 
-**WoltLab** ist über Quellen und Dokumentation geprüft (als Quellbelege gekennzeichnet). Launcher für die spätere Fortsetzung: `/mnt/intern-1tb/Projekte - Vibe Coding/woltlab/lokal-webserver/wsc start shr1nkr-qa` (Workbench außerhalb HOME, deshalb nicht im PATH). Die Instanz läuft unter https://shr1nkr-qa.localhost, HTTP-Port 8540; rohe Compose-Aufrufe sind ungeeignet. Die gespeicherten QA-Zugangsdaten wurden beim HTTP-Login abgelehnt, daher ist eine angemeldete Sitzung im Browser nötig. Es fehlen nur die Live-Beobachtungen des gestoppten fremden QA-Stacks `wsc-shr1nkr-qa`: Medienliste/Filter, Tag-Liste/-Editor, Benutzer/Gruppen, Einstellungen mit Feldsuche, Kategorien mit Verschieben. Dafür ist deine Zustimmung zum Start dieses Stacks nötig; die übrige Arbeit läuft ohne ihn weiter.
+**WoltLab ist live verglichen** (7. Dezember 2026, nur lesend): Einstieg über das WSC-Lokal-Dashboard `http://127.0.0.1:9099/` → Projekt `shr1nkr-qa` → „ACP öffnen“. Der Tab war angemeldet; keine Zugangsdaten gelesen oder protokolliert. Beobachtet: Medienliste mit „Hochladen“, Filter und Leerzustand; Tag-Liste mit Spalte „Synonym für“ und Nutzungszahl; Benutzerliste mit Schnellsuche, Spalten und Filter; Konfiguration mit Tabs ohne Feldsuche; Artikel-/Medienkategorien mit Anlageformular (Titel, Beschreibung, Deaktivieren, Sortierung, Reihenfolge, Übergeordnete Kategorie, Position) und Zeilenaktionen, aber ohne Zielpfad-Vorschau. Ein Galerie-Modul fehlt in dieser QA-Instanz; die Core-Kategorien decken den Ablauf. Belege: `1f6c246`, `6ef2250`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Launcher für spätere Läufe: `/mnt/intern-1tb/Projekte - Vibe Coding/woltlab/lokal-webserver/wsc start shr1nkr-qa` (Workbench außerhalb HOME, deshalb nicht im PATH); rohe Compose-Aufrufe sind ungeeignet.
 
 ### Scope-Entscheidung · 7. Dezember 2026
 

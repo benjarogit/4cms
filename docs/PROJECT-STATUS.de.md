@@ -2,9 +2,22 @@
 
 [English](PROJECT-STATUS.md)
 
-06.12.2026 · Lokaler Branch `suite` · [Übergabe](HANDOFF.de.md)
+07.12.2026 · Lokaler Branch `suite` · [Übergabe](HANDOFF.de.md)
 
 ## Lokal umgesetzt
+
+### Kontaktformular im Testharness
+
+Die Installer-Prüfung `--contact-only` legt zwei synthetische Mitglieder (`user_level=2`) an, meldet den Absender über `login.php` an und folgt dem Kontakt-Link im Empfängerprofil. Der frühere Fehlschlag lag im Test: Nach dem Sperren des Empfängers öffnete er das Profil erneut, dessen Kontakt-Link dann korrekt fehlt; jetzt verwendet er das zuvor geholte Formular-Token.
+
+Belegt auf PHP 8.4.28, 8.5.13 und 8.6.0:
+
+- Leere Felder: exakte Meldung „Please fill out all fields!“, Formular erneut, keine Mail.
+- Gültiger Versand: Erfolgsmeldung, Rückkehr ins Empfängerprofil, genau eine Mail im lokalen Testpostfach (`/run/fourcms-recovery/mail-*`) mit Empfänger `contact-recipient@example.invalid` und dem Nachrichtentext.
+- Gesperrter Empfänger (`user_showemail=0`): exakte Meldung „No user found!“, keine zusätzliche Mail.
+- Die Live-Demo ohne Mailtransport zeigt weiterhin „Es ist ein Fehler aufgetreten“; dieser Fehlerpfad bleibt getrennt dokumentiert.
+
+Testkonten und aufgefangene Mails werden im `finally` entfernt. Offen bleiben die Rechte-Matrix über gesperrte Konten und Gruppen, die visuelle Fokusprüfung und die gemeinsame Abnahme. [Nachweise](../.local/evidence/contact-php84-run3.log) · [Oberflächenregister](SURFACES.de.md#kontaktformular-und-mitglieder-mail--funktionszeile) · Revision `2e15c8c`
 
 ### Kommentar-Editor in der Galerie
 

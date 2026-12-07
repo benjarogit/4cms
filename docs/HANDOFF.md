@@ -15,9 +15,26 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 **Verified scope.** Tag HTTP checks passed separately on PHP 8.4.28, 8.5.13 and 8.6.0. PHP 8.5.13 also restored a current archive and a test archive in the pre-synonym format. Migration 002 was applied to the demo after a private backup. Technical verification and joint acceptance are documented separately. [Update procedure](UPDATING.md#central-image-tags)
 
 
+**Contact form: delivery proven in the harness.** Two synthetic members go through the regular entry via the contact link in the recipient profile. The check covers the exact notice for empty fields without delivery, the success notice with the return to the recipient profile, exactly one mail captured in the local test mailbox with recipient and body, and a locked recipient rejected with the exact notice and receiving no mail. Passed on PHP 8.4.28, 8.5.13 and 8.6.0; the demo keeps the separately documented error path because it has no mail transport. Test accounts and mails are removed in `finally`. [Evidence](../.local/evidence/contact-php84-run3.log)
+
+### Bundled acceptance · proposal for the next joint pass
+
+Everything below is technically verified; the “accepted” column in the surface register is still open throughout. Proposed: one pass per area, then mark the affected rows as accepted:
+
+1. **Tags and keywords** – synonyms and merge (demonstrated live, `afbb35a`), chips and snackbar, suggestions under crowding (I-18, `b9c9f7f`).
+2. **Feeds** – I-16 is jointly accepted; no open row.
+3. **Media and review** – lazy thumbnails, image review, file audit, server import, image editor.
+4. **Categories** – tree and branch state, create/edit, move, order, visibility, delete.
+5. **Users and rights** – list, edit/delete account, groups.
+6. **Settings and system** – settings with search, maintenance jobs, backup/restore, templates, plugins, cache.
+7. **Gallery** – home, detail, search, albums, Lightbox, upload, profile, contact form, eCards, sign-in/registration/reset.
+8. **Per-action matrix** – bulk actions, single and ZIP download, tag refinement, search index maintenance, sign-out.
+
+Each area's revision, evidence and remaining gaps are listed in the surface register. Gaps outside acceptance: the rights matrix per account for the contact form, a visual focus check in the contact form, and production mail delivery and production hosting for backup/restore.
+
 ### Maintenance · state 7 December 2026
 
-The maintenance center is grouped (“Refresh displays”, “Search index”, “System”) and offers “Run all due jobs”. The search index is a resumable job with progress in the job record. The fixture covers the token, lock, due and disabled jobs, counters, cache, search index, result and run-all; Chromium and Firefox check 320/1440 px in system, light and dark with keyboard use. The `LIMIT 5` crowding is solved without a schema change (two groups, filters before the limit, five visible at most); the word table stays a draft. Open remain the reference comparisons with a signed-in WoltLab/CrozzTube session.
+The maintenance center is grouped (“Refresh displays”, “Search index”, “System”) and offers “Run all due jobs”. The search index is a resumable job with progress in the job record. The fixture covers the token, lock, due and disabled jobs, counters, cache, search index, result and run-all; Chromium and Firefox check 320/1440 px in system, light and dark with keyboard use. The `LIMIT 5` crowding is solved without a schema change (two groups, filters before the limit, five visible at most); the word table stays a draft. The reference comparisons with signed-in WoltLab and CrozzTube sessions are done (see reference comparison above).
 
 
 ### Joint working mode · state 7 December 2026
@@ -37,7 +54,7 @@ The handoff bundles three strands. **Function coverage:** the [function matrix](
 
 **CrozzTube is compared live** (signed in): content with filter bar, “More Filters”, reset, bulk actions and empty state; reports with tabs, filters and review queue; website configuration with grouped sections and preview. Evidence: `d3cf133`, `SURFACES`, `.local/evidence/reference-comparison-2026-12-07.log`. The earlier “login needed” note is historical.
 
-**WoltLab** is checked through sources and documentation (marked as source evidence). Launcher for later continuation: `/mnt/intern-1tb/Projekte - Vibe Coding/woltlab/lokal-webserver/wsc start shr1nkr-qa` (workbench outside HOME, hence not on PATH). The instance runs at https://shr1nkr-qa.localhost, HTTP port 8540; raw compose calls are unsuitable. The stored QA credentials were rejected on HTTP login, so a signed-in browser session is required. Only the live observations of the stopped foreign QA stack `wsc-shr1nkr-qa` are missing: media list/filters, tag list/editor, users/groups, settings with field search, categories with moving. Starting that stack needs your approval; the remaining work continues without it.
+**WoltLab is compared live** (7 December 2026, read-only): entry through the WSC Local dashboard `http://127.0.0.1:9099/` → project `shr1nkr-qa` → “ACP öffnen”. The tab was signed in; no credentials were read or logged. Observed: media list with “Hochladen”, filter and empty state; tag list with a “Synonym für” column and usage count; user list with quick search, columns and filter; configuration tabs without field search; article/media categories with an add form (title, description, deactivate, sort field, order, parent category, position) and row actions, but no destination-path preview. This QA instance has no gallery module; the core categories cover the flow. Evidence: `1f6c246`, `6ef2250`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Launcher for later runs: `/mnt/intern-1tb/Projekte - Vibe Coding/woltlab/lokal-webserver/wsc start shr1nkr-qa` (workbench outside HOME, hence not on PATH); raw compose calls are unsuitable.
 
 ### Scope decision · 7 December 2026
 

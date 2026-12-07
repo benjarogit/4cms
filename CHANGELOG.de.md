@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kontaktformular im Testharness prüfen
+
+Die vorhandene Installer-Prüfung führt jetzt zwei synthetische Mitglieder über den regulären Profileinstieg durch das Kontaktformular. Geprüft werden die exakte Meldung bei leeren Feldern ohne Versand, die Erfolgsmeldung mit Rückkehr zum Empfängerprofil, genau eine im lokalen Testpostfach aufgefangene Mail mit Empfänger und Inhalt sowie ein gesperrter Empfänger (`user_showemail=0`), der mit der exakten Meldung abgelehnt wird und keine Mail erhält. Der frühere Fehlschlag lag im Test, der das Profil nach dem Sperren erneut öffnete, statt das bereits geholte Formular-Token zu verwenden. Testkonten und Mails werden im `finally` entfernt; die Demo bleibt ohne Mailtransport beim getrennt dokumentierten Fehlerpfad. Bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. [Prüfung](docs/SURFACES.de.md#kontaktformular-und-mitglieder-mail--funktionszeile)
+
 ### Ideen und Nachweise über Arbeitspakete hinweg verfolgen
 
 Die Projektregeln verlangen jetzt einen Abgleich von Ideen und Architektur beim Beginn oder bei der Wiederaufnahme eines Arbeitspakets. Vor dem Abschluss halten sie Ergebnis, Prüfstand, Übergabe und Aufräumen fest. So bleiben erledigte und offene Teile über OpenCode-Sitzungen hinweg sichtbar. Für Produktlaufzeit und Updates ergeben sich daraus keine Änderungen. [Projektregeln](AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)

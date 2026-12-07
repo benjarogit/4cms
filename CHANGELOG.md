@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Verify the contact form in the test harness
+
+The existing installer check now drives two synthetic members through the regular profile entry into the contact form. It asserts the exact notice for empty fields without delivery, the success notice with the return to the recipient profile, exactly one mail captured in the local test mailbox with recipient and body, and a locked recipient (`user_showemail=0`) rejected with the exact notice and no mail. The earlier failure was in the test, which reopened the profile after locking the recipient instead of reusing the form token it already had. Test accounts and mails are removed in `finally`; the demo keeps the separately documented error path because it has no mail transport. Passed on PHP 8.4.28, 8.5.13 and 8.6.0. [Verification](docs/SURFACES.md#contact-form-and-member-mail--function-row)
+
 ### Track ideas and evidence across work packages
 
 The project rules now require an idea and architecture check when a work package starts or resumes, plus a recorded outcome, verification status, handoff and cleanup before closing. This keeps completed and still-open parts visible across OpenCode sessions. The rules for the product runtime and updates are unaffected. [Project rules](AGENTS.md#starting-resuming-and-closing-a-work-package)

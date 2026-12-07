@@ -2,9 +2,22 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-06 · Local branch `suite` · [Handoff](HANDOFF.md)
+2026-12-07 · Local branch `suite` · [Handoff](HANDOFF.md)
 
 ## Delivered locally
+
+### Contact form in the test harness
+
+The `--contact-only` installer check creates two synthetic members (`user_level=2`), signs the sender in through `login.php` and follows the contact link in the recipient profile. The earlier failure was in the test: after locking the recipient it reopened the profile, whose contact link is then correctly absent; it now reuses the form token it already holds.
+
+Proven on PHP 8.4.28, 8.5.13 and 8.6.0:
+
+- Empty fields: exact “Please fill out all fields!” notice, form again, no mail.
+- Valid submit: success notice, return to the recipient profile, exactly one mail in the local test mailbox (`/run/fourcms-recovery/mail-*`) with recipient `contact-recipient@example.invalid` and the message text.
+- Locked recipient (`user_showemail=0`): exact “No user found!” notice, no additional mail.
+- The demo without mail transport still reports “Es ist ein Fehler aufgetreten”; that error path stays separately documented.
+
+Test accounts and captured mails are removed in `finally`. Open: the rights matrix across locked accounts and groups, a visual focus check and joint acceptance. [Evidence](../.local/evidence/contact-php84-run3.log) · [Surface register](SURFACES.md#contact-form-and-member-mail--function-row) · revision `2e15c8c`
 
 ### Gallery comment composer
 
