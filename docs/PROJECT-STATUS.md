@@ -12,12 +12,14 @@ The `--contact-only` installer check creates two synthetic members (`user_level=
 
 Proven on PHP 8.4.28, 8.5.13 and 8.6.0:
 
+- Rights: a guest reaches no form; a locked account (`user_level=1`) is refused at sign-in and still cannot reach the form; member and administrator send successfully.
 - Empty fields: exact “Please fill out all fields!” notice, form again, no mail.
+- Header injection: a subject containing an embedded line break and `Bcc` is refused with the general error, no mail.
 - Valid submit: success notice, return to the recipient profile, exactly one mail in the local test mailbox (`/run/fourcms-recovery/mail-*`) with recipient `contact-recipient@example.invalid` and the message text.
-- Locked recipient (`user_showemail=0`): exact “No user found!” notice, no additional mail.
+- Unknown recipient (`user_id=999999`) and locked recipient (`user_showemail=0`): each gets the exact “No user found!” notice and no additional mail.
 - The demo without mail transport still reports “Es ist ein Fehler aufgetreten”; that error path stays separately documented.
 
-Test accounts and captured mails are removed in `finally`. Open: the rights matrix across locked accounts and groups, a visual focus check and joint acceptance. [Evidence](../.local/evidence/contact-php84-run3.log) · [Surface register](SURFACES.md#contact-form-and-member-mail--function-row) · revision `2e15c8c`
+Test accounts and captured mails are removed in `finally`. Open: a visual focus check and joint acceptance. [Evidence](../.local/evidence/contact-php84-run4.log) · [Surface register](SURFACES.md#contact-form-and-member-mail--function-row) · revision `2e15c8c`
 
 ### Gallery comment composer
 

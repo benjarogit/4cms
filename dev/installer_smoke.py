@@ -468,27 +468,27 @@ def check_tag_integration(request, query):
 
 def check_contact_form(request, query, web, password):
     jar = "/tmp/contact-form.cookies"
+    guest = "/tmp/contact-guest.cookies"
+    admin = "/tmp/contact-admin.cookies"
     recipient = 52902
     query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_showemail,"
           "user_allowemails) SELECT 52901,'Contact Sender','contact-sender@example.invalid',user_password,2,1,1 "
           "FROM fixture_users WHERE user_id=1;"
           "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_showemail,"
           "user_allowemails) SELECT 52902,'Contact Recipient','contact-recipient@example.invalid',user_password,2,1,1 "
+          "FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_showemail,"
+          "user_allowemails) SELECT 52903,'Contact Locked','contact-locked@example.invalid',user_password,1,1,1 "
+          "FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_showemail,"
+          "user_allowemails) SELECT 52904,'Contact Admin','contact-admin@example.invalid',user_password,9,1,1 "
           "FROM fixture_users WHERE user_id=1;")
     try:
-        token = FormValue("__csrf", request("/login.php?l=english", jar=jar)[1]).value
-        status, _, _ = request("/login.php?l=english",
-            {"user_name": "Contact Sender", "user_password": password, "__csrf": token, "auto_login": "0",
-             "url": "index.php"}, jar=jar)
-        require(status in (302, 303), "The contact fixture could not sign in as the sender.")
-        status, profile, _ = request(f"/member.php?action=showprofile&user_id={recipient}&l=english", jar=jar)
-        link = re.search(r'href="([^"]*action=mailform[^"]*)"', profile)
-        require(status == 200 and link, "The profile did not offer the contact entry.")
-        route = re.sub(r'^\./', '/', html.unescape(link.group(1)))
-        status, page, _ = request(route, jar=jar)
-        csrf = FormValue("__csrf", page).value
-        require(status == 200 and csrf and 'name="subject"' in page and 'name="message"' in page,
-                "The contact form was not reachable through the profile entry.")
+        def sign_in(jar_path, name):
+            token = FormValue("__csrf", request("/login.php?l=english", jar=jar_path)[1]).value
+            return request("/login.php?l=english",
+                {"user_name": name, "user_password": password, "__csrf": token, "auto_login": "0",
+                 "url": "index.php"}, jar=jar_path)
 
         def mails():
             return execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
@@ -496,37 +496,80 @@ def check_contact_form(request, query, web, password):
                             'if [ -f "$mail" ] && grep -qi "^To: contact-recipient@example[.]invalid" "$mail"; '
                             'then printf "%s\n" "$mail"; fi; done']).splitlines()
 
-        empty_status, empty_page, _ = request("/member.php?action=emailuser&l=english",
-            {"action": "emailuser", "user_id": str(recipient), "subject": "", "message": "", "__csrf": csrf}, jar=jar)
-        require(empty_status == 200 and "Please fill out all fields!" in empty_page and len(mails()) == 0,
+        def form(jar_path):
+            status, profile, _ = request(f"/member.php?action=showprofile&user_id={recipient}&l=english", jar=jar_path)
+            link = re.search(r'href="([^"]*action=mailform[^"]*)"', profile)
+            require(status == 200 and link, "The profile did not offer the contact entry.")
+            route = re.sub(r'^\./', '/', html.unescape(link.group(1)))
+            status, page, _ = request(route, jar=jar_path)
+            csrf = FormValue("__csrf", page).value
+            require(status == 200 and csrf and 'name="subject"' in page and 'name="message"' in page,
+                    "The contact form was not reachable through the profile entry.")
+            return csrf
+
+        def send(csrf, user_id, subject, message, jar_path=jar):
+            return request("/member.php?action=emailuser&l=english",
+                {"action": "emailuser", "user_id": str(user_id), "subject": subject,
+                 "message": message, "__csrf": csrf}, jar=jar_path)
+
+        status, page, _ = request(f"/member.php?action=mailform&user_id={recipient}&l=english", jar=guest)
+        require(status == 200 and "You are not logged in" in page and 'name="subject"' not in page,
+                "A guest reached the contact form.")
+
+        status, _, _ = sign_in(guest, "Contact Locked")
+        require(status == 200, "The locked member account was not refused at sign-in.")
+        status, page, _ = request(f"/member.php?action=mailform&user_id={recipient}&l=english", jar=guest)
+        require(status == 200 and 'name="subject"' not in page,
+                "The locked member account reached the contact form after sign-in.")
+
+        status, _, _ = sign_in(jar, "Contact Sender")
+        require(status in (302, 303), "The contact fixture could not sign in as the sender.")
+        csrf = form(jar)
+        require(len(mails()) == 0, "The contact fixture started with stale mail.")
+
+        status, page, _ = send(csrf, recipient, "", "")
+        require(status == 200 and "Please fill out all fields!" in page and len(mails()) == 0,
                 "The empty contact form did not report the exact field notice or sent mail.")
-        before = len(mails())
-        status, page, _ = request("/member.php?action=emailuser&l=english",
-            {"action": "emailuser", "user_id": str(recipient), "subject": "Contact fixture",
-             "message": "Synthetic contact message for the isolated harness.", "__csrf": csrf}, jar=jar)
-        require(status == 200 and "The email has been sent" in page
-                and "Contact Recipient" in page,
+
+        status, page, _ = send(csrf, recipient, "Fixture\r\nBcc: leak@example.invalid", "Header attempt.")
+        require(status == 200 and "An error has occurred" in page and len(mails()) == 0,
+                "A contact mail with injected headers was not rejected.")
+
+        status, page, _ = send(csrf, recipient, "Contact fixture",
+                               "Synthetic contact message for the isolated harness.")
+        require(status == 200 and "The email has been sent" in page and "Contact Recipient" in page,
                 "A valid contact mail did not report success or lost the profile return.")
         captured = mails()
-        require(len(captured) == before + 1, "The contact form did not deliver exactly one mail.")
+        require(len(captured) == 1, "The contact form did not deliver exactly one mail.")
         body = execute(["docker", "exec", web, "cat", captured[-1]])
         require("Synthetic contact message for the isolated harness." in body
                 and "contact-recipient@example.invalid" in body,
                 "The captured contact mail missed its recipient or body.")
 
+        status, page, _ = send(csrf, 999999, "Contact fixture", "Unknown recipient.")
+        require(status == 200 and "No user found!" in page and len(mails()) == 1,
+                "An unknown recipient was not rejected with the exact notice or received mail.")
+
         query(f"UPDATE fixture_users SET user_showemail=0 WHERE user_id={recipient};")
-        status, page, _ = request("/member.php?action=emailuser&l=english",
-            {"action": "emailuser", "user_id": str(recipient), "subject": "Contact fixture blocked",
-             "message": "Must not be delivered.", "__csrf": csrf}, jar=jar)
-        require(status == 200 and "No user found!" in page and len(mails()) == len(captured),
+        status, page, _ = send(csrf, recipient, "Contact fixture blocked", "Must not be delivered.")
+        require(status == 200 and "No user found!" in page and len(mails()) == 1,
                 "A locked recipient was not rejected with the exact notice or received mail.")
+
+        query(f"UPDATE fixture_users SET user_showemail=1 WHERE user_id={recipient};")
+        status, _, _ = sign_in(admin, "Contact Admin")
+        require(status in (302, 303), "The contact fixture could not sign in as the admin.")
+        status, page, _ = send(form(admin), recipient, "Contact fixture admin", "Admin sender message.",
+                               jar_path=admin)
+        require(status == 200 and "The email has been sent" in page and len(mails()) == 2,
+                "An admin sender was not allowed to send exactly one contact mail.")
     finally:
         execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
                  'for mail in /run/fourcms-recovery/mail-*; do '
                  'grep -qi "^To: contact-recipient@example[.]invalid" "$mail" && rm -f "$mail"; done; true'])
-        query("DELETE FROM fixture_users WHERE user_id IN (52901,52902);")
-    print("Contact form: empty fields rejected, success notice with profile return, "
-          "exactly one captured mail, locked recipient rejected, no extra mail.")
+        query("DELETE FROM fixture_users WHERE user_id IN (52901,52902,52903,52904);")
+    print("Contact form: guest and locked account blocked, empty fields rejected, header injection refused, "
+          "member and admin delivery with one captured mail each, unknown and locked recipient rejected, "
+          "profile return kept.")
 
 def check_sessions(request, web):
     jar = "/tmp/setup-test.cookies"

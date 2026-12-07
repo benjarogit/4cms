@@ -929,13 +929,13 @@ Missing equivalents: a direct comparison of the ranking logic with WoltLab/Crozz
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entry and rights | yes | – | contact only for signed-in members; guest gets the login | yes | guest: `member.php?action=mail&user_id=1` returns the login; signed in: form reachable | no | `public-gallery-profile-contact-{1440,390}.png` | rights matrix per account |
+| Entry and rights | yes | – | contact only for signed-in members; guest gets the login | yes | guest: no form, notice about the missing sign-in; locked account (`user_level=1`) is refused and cannot reach the form; member and administrator can send; injected headers in the subject are refused (harness) | no | `.local/evidence/contact-php8*-run4.log` | acceptance |
 | Recipient check | yes | – | check `user_showemail`/`user_allowemails` and the global setting | yes | locked recipient: exact “No user found!” notice, no extra mail (harness) | no | `.local/evidence/contact-php8*.log` | acceptance |
 | Form and errors | yes | – | fields, kept input, focus | yes | empty submit: exact “Please fill out all fields!” notice, form again, no mail (harness); live demo likewise | no | `.local/evidence/contact-php8*-run3.log` | visual focus check |
 | Delivery and receipt | yes | – | local test delivery, feedback | yes | harness: success notice, exactly one captured mail with recipient and body; live demo: transport error “Es ist ein Fehler aufgetreten” (no mail transport) | no | `.local/evidence/contact-php8*-run3.log` | acceptance |
 | Return paths | yes | – | back to the profile | yes | after sending, the recipient profile appears with the success notice (harness) | no | `.local/evidence/contact-php8*-run3.log` | visual check |
 
-Missing equivalents: sender rights are only evidenced through the sender level (guest blocked, member allowed); a matrix across locked member accounts, groups and the global setting stays open. Success, empty fields, locked recipient, return path and test delivery now have harness evidence on PHP 8.4.28, 8.5.13 and 8.6.0; joint acceptance is missing.
+Missing equivalents: the rights matrix is evidenced for guest, locked account, member and administrator; no separate group check is needed because contact permission follows the user level. Success, empty fields, header injection, unknown and locked recipient, return path and test delivery have harness evidence on PHP 8.4.28, 8.5.13 and 8.6.0; a visual focus check and joint acceptance remain open.
 
 ### Further actions · per-action matrix
 

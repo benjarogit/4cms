@@ -12,12 +12,14 @@ Die Installer-Prüfung `--contact-only` legt zwei synthetische Mitglieder (`user
 
 Belegt auf PHP 8.4.28, 8.5.13 und 8.6.0:
 
+- Rechte: Gast erreicht kein Formular; ein gesperrtes Konto (`user_level=1`) wird bei der Anmeldung abgewiesen und erreicht das Formular auch danach nicht; Mitglied und Administrator senden erfolgreich.
 - Leere Felder: exakte Meldung „Please fill out all fields!“, Formular erneut, keine Mail.
+- Kopfzeilen-Einspeisung: ein Betreff mit eingebettetem Zeilenumbruch und `Bcc` wird mit der allgemeinen Fehlermeldung abgewiesen, keine Mail.
 - Gültiger Versand: Erfolgsmeldung, Rückkehr ins Empfängerprofil, genau eine Mail im lokalen Testpostfach (`/run/fourcms-recovery/mail-*`) mit Empfänger `contact-recipient@example.invalid` und dem Nachrichtentext.
-- Gesperrter Empfänger (`user_showemail=0`): exakte Meldung „No user found!“, keine zusätzliche Mail.
+- Unbekannter Empfänger (`user_id=999999`) und gesperrter Empfänger (`user_showemail=0`): jeweils exakte Meldung „No user found!“, keine zusätzliche Mail.
 - Die Live-Demo ohne Mailtransport zeigt weiterhin „Es ist ein Fehler aufgetreten“; dieser Fehlerpfad bleibt getrennt dokumentiert.
 
-Testkonten und aufgefangene Mails werden im `finally` entfernt. Offen bleiben die Rechte-Matrix über gesperrte Konten und Gruppen, die visuelle Fokusprüfung und die gemeinsame Abnahme. [Nachweise](../.local/evidence/contact-php84-run3.log) · [Oberflächenregister](SURFACES.de.md#kontaktformular-und-mitglieder-mail--funktionszeile) · Revision `2e15c8c`
+Testkonten und aufgefangene Mails werden im `finally` entfernt. Offen bleiben die visuelle Fokusprüfung und die gemeinsame Abnahme. [Nachweise](../.local/evidence/contact-php84-run4.log) · [Oberflächenregister](SURFACES.de.md#kontaktformular-und-mitglieder-mail--funktionszeile) · Revision `2e15c8c`
 
 ### Kommentar-Editor in der Galerie
 

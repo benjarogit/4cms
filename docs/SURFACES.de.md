@@ -930,13 +930,13 @@ Fehlende Entsprechungen: Ein direkter Vergleich der Ranglistenlogik mit WoltLab/
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Einstieg und Rechte | ja | – | Kontakt nur für angemeldete Mitglieder; Gast erhält die Anmeldung | ja | Gast: `member.php?action=mail&user_id=1` liefert die Anmeldung; angemeldet: Formular erreichbar | nein | `public-gallery-profile-contact-{1440,390}.png` | Rechte-Matrix je Konto |
+| Einstieg und Rechte | ja | – | Kontakt nur für angemeldete Mitglieder; Gast erhält die Anmeldung | ja | Gast: kein Formular, Hinweis auf fehlende Anmeldung; gesperrtes Konto (`user_level=1`) wird abgewiesen und erreicht das Formular nicht; Mitglied und Administrator senden; eingespeiste Kopfzeilen im Betreff werden abgewiesen (Harness) | nein | `.local/evidence/contact-php8*-run4.log` | Abnahme |
 | Empfängerprüfung | ja | – | `user_showemail`/`user_allowemails` und globale Einstellung prüfen | ja | gesperrter Empfänger: exakte Meldung „No user found!“, keine zusätzliche Mail (Harness) | nein | `.local/evidence/contact-php8*.log` | Abnahme |
 | Formular und Fehler | ja | – | Felder, erhaltene Eingaben, Fokus | ja | leeres Absenden: exakte Meldung „Please fill out all fields!“, Formular erneut, keine Mail (Harness); Live-Demo ebenso | nein | `.local/evidence/contact-php8*-run3.log` | Fokusverhalten visuell |
 | Versand und Beleg | ja | – | lokale Testzustellung, Rückmeldung | ja | Harness: Erfolgsmeldung, genau eine aufgefangene Mail mit Empfänger und Inhalt; Live-Demo: Transportfehler „Es ist ein Fehler aufgetreten“ (kein Mailtransport) | nein | `.local/evidence/contact-php8*-run3.log` | Abnahme |
 | Rückwege | ja | – | zurück zum Profil | ja | nach dem Versand erscheint das Empfängerprofil mit der Erfolgsmeldung (Harness) | nein | `.local/evidence/contact-php8*-run3.log` | visuelle Prüfung |
 
-Fehlende Entsprechungen: Die Absenderrechte sind nur über die Stufe des Absenders belegt (Gast gesperrt, Mitglied erlaubt); eine Matrix über gesperrte Mitgliedskonten, Gruppen und die globale Einstellung bleibt offen. Erfolg, leere Felder, gesperrter Empfänger, Rückweg und Testzustellung besitzen jetzt Harness-Nachweise auf PHP 8.4.28, 8.5.13 und 8.6.0; die gemeinsame Abnahme fehlt.
+Fehlende Entsprechungen: Die Rechte-Matrix ist für Gast, gesperrtes Konto, Mitglied und Administrator belegt; eine gesonderte Gruppenprüfung entfällt, weil die Kontaktfreigabe in 4images an der Benutzerstufe hängt. Erfolg, leere Felder, Kopfzeilen-Einspeisung, unbekannter und gesperrter Empfänger, Rückweg und Testzustellung besitzen Harness-Nachweise auf PHP 8.4.28, 8.5.13 und 8.6.0; offen bleiben die visuelle Fokusprüfung und die gemeinsame Abnahme.
 
 ### Weitere Aktionen · Einzelaktionsmatrix
 
