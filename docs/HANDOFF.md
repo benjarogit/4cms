@@ -25,7 +25,7 @@ Chromium and Firefox passed in the browser at 390 px (German, dark) and 1440 px 
 
 ### Bundled acceptance · proposal for the next joint pass
 
-Tested state: `5fdf7aa` (7 December 2026); evidence per area is in the surface register. Production proofs (mail, hosting, spam effectiveness measured in operation) and an optional live install of the WoltLab installer stay open and do not block acceptance of the local functions.
+Tested state: `a5f5e5d` (7 December 2026); evidence per area is in the surface register. Production proofs (mail, hosting, spam effectiveness measured in operation) and an optional live install of the WoltLab installer stay open and do not block acceptance of the local functions.
 
 Start with tags and keywords by default and adjust the order when the checks support it. Finish the feasible checks first and present only the open acceptance items in this pass. Preserve granted confirmations and update each open row after the owner accepts it. [Project rules](../AGENTS.md#starting-resuming-and-closing-a-work-package)
 
