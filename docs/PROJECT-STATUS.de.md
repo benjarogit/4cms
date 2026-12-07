@@ -53,6 +53,12 @@ Die Vorschlagsliste bietet Wörter statt ganzer Tag-Titel. Sie stammen aus Bildt
 
 Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln in Deutsch, Englisch und Spanisch den Bild-Editor, die Stapelanlage, die Freischaltung, den Galerie-Upload und die Bearbeitung eigener Medien. Geprüft wurden die Anzahl der Entfernen-Schaltflächen, ihre zugänglichen Namen, der sichtbare Chip beim Bearbeiten, Escape, das Entfernen über × und der Text der Snackbar. Das kommaseparierte Textfeld ohne Skripte blieb erhalten. Die Snackbar liegt jetzt als eigenes Asset `templates/fourcms-snackbar.js`/`.css` vor, geladen vom Galerie-Kopf und jeder ACP-Seite. Das Kopieren der Feed-Adresse, das Kopieren eines Album-Links in der Kategorienliste und die Abschlussmeldung des Suchindex nutzen sie; der bisherige Fußstatus bleibt als Rückfall. In der Demo zeigte die Kategorienliste „Galerielink kopiert.“ in der Snackbar, der Status blieb leer; die Suchindex-Seite lädt Helfer und Ankündigungsfläche. Der Fortschrittsbalken behält sein eigenes Element. In der Demo wurden zwei Begriffe eingegeben und ein Duplikat abgelehnt; ohne Speichern blieben Stichwortfeld, neun Tags und neun Zuordnungen unverändert. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
 
+### Lazy-Vorschaubilder
+
+Der gemeinsame Vorschaubild-Helfer markiert die ersten vier Bilder als `loading="eager"`, das erste zusätzlich mit `fetchpriority="high"`; alle weiteren erhalten `loading="lazy"` und `decoding="async"`. Breite und Höhe bleiben aus dem vorhandenen Bild, Platzhalter ohne `<img>` werden nicht verändert. Kein JavaScript nötig; ältere Browser ignorieren die Attribute.
+
+In der bestehenden Demo unter PHP 8.5.13 zeigte die Startseite zwei eifrige und 39 verzögerte Vorschaubilder im HTML, das erste mit hoher Priorität. Vor dem Scrollen wurden sechs Vorschaubilder angefordert, nach 6000 Pixeln Scrollen zehn. Die Tag-Prüfung bestand auf einer frischen Installation, weil der bisherige Byte-Edit durch einen vollständigen Quelldatei-Patch ersetzt wurde. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
+
 ### Frühere Arbeiten
 
 - Bestätigte Bildnachweise · Die bestehende Demo unter PHP 8.5.13 prüfte den Galerie-Upload per Tastatur ohne JavaScript, ACP-Stapel und Editor mit Veröffentlichung und Ausblenden sowie beide Serverimport-Ansichten. [Details](#bestätigte-bildnachweise)

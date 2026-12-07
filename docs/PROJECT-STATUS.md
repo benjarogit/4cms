@@ -54,6 +54,12 @@ The suggestion list now offers words instead of whole tag titles. They come from
 
 Chromium and Firefox checked the image editor, batch creation, approval queue, gallery upload and own-media edit at 320, 918 and 1440 pixels in German, English and Spanish. Covered: the number of remove controls, their accessible names, the chip staying visible while editing, Escape, removal through × and the snackbar text. The comma-separated text field without scripts still works. The snackbar is now its own asset (`templates/fourcms-snackbar.js`/`.css`), loaded by the gallery header and every ACP page. Copying the feed address, copying an album link in the category list and the search-index completion report use it; the previous status regions stay as fallbacks. In the demo the category list showed “Galerielink kopiert.” in the snackbar while the status stayed empty; the search-index page loads the helper and the announcement region. The progress bar keeps its own element. In the demo two terms were entered and a duplicate rejected; without saving, the keyword field, nine tags and nine assignments stayed unchanged. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
 
+### Lazy thumbnails
+
+The shared thumbnail helper marks the first four images `loading="eager"`, the first one also with `fetchpriority="high"`; every further image gets `loading="lazy"` and `decoding="async"`. Width and height still come from the image, and placeholders without an `<img>` are untouched. No JavaScript is needed; older browsers ignore the attributes.
+
+On the existing PHP 8.5.13 demo the home page showed two eager and 39 deferred thumbnails in the HTML, the first with high priority. Six thumbnail requests were made before scrolling and ten after scrolling 6000 pixels. The tag fixture passed on a fresh installation because the previous byte-edit manifest was replaced by a full source-file patch. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
+
 ### Earlier work
 
 - Confirmed image credits · The existing PHP 8.5.13 demo verified the gallery upload with a keyboard and JavaScript disabled, the ACP batch and editor with publish and hide, and both server import views. [Details](#confirmed-image-credits)
