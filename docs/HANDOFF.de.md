@@ -25,7 +25,7 @@ Im Browser bestanden Chromium und Firefox bei 390 px (Deutsch, dunkel) und 1440 
 
 ### Gebündelte Abnahme · Vorschlag für den nächsten gemeinsamen Durchgang
 
-Geprüfter Stand: `a2272b2` (7. Dezember 2026); die Belege je Bereich stehen im Oberflächenregister. Produktionsnachweise (Mail, Hosting, im Betrieb gemessene Spam-Wirkung) und eine optionale Live-Installation des WoltLab-Installers bleiben offen und blockieren die Abnahme der lokalen Funktionen nicht.
+Geprüfter Stand: `dca10dc` (7. Dezember 2026); die Belege je Bereich stehen im Oberflächenregister. Produktionsnachweise (Mail, Hosting, im Betrieb gemessene Spam-Wirkung) und eine optionale Live-Installation des WoltLab-Installers bleiben offen und blockieren die Abnahme der lokalen Funktionen nicht.
 
 Beginne standardmäßig mit Tags und Stichwörtern und passe die Reihenfolge an, wenn die Prüfergebnisse dafür sprechen. Schließe zuerst die machbaren Prüfungen ab und lege in diesem Durchgang nur die offenen Abnahmepunkte vor. Erhalte bereits erteilte Bestätigungen und aktualisiere jede offene Zeile nach der Abnahme durch den Eigentümer. [Projektregeln](../AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)
 
