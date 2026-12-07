@@ -745,7 +745,22 @@ Missing equivalents: the WoltLab ACP showed its login; the signed-in moderation 
 
 Missing equivalents: no direct comparison with the backup views in the CrozzTube or WoltLab ACP was made; production hosting remains untested. The development instance uses a private persistent volume.
 
-Next function row: **gallery detail page** (media, comments, ratings, tags, neighbours, return paths) as its own package.
+### Gallery detail page · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Media, title, description | yes | AnkerGames detail | details and actions at the media | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `gallery-detail-lint-*`, `detail-*` | acceptance |
+| Neighbouring media | yes | AnkerGames “More from”, PortWatch Race | title and preview/symbol, focus on the target | yes | 3 runtimes, both browsers, 320/1200 | no | `neighbors-*`, `acp-comment-preview-*` | acceptance |
+| Comments | yes | AnkerGames editor | direct formatting, native preview, draft kept | yes | 3 runtimes, both browsers, dark at 390 | yes (preview on 4 December) | `comment-composer-verification.log` | acceptance of the other states |
+| Guest check | yes | – | text question only on submit, draft kept | yes | 3 runtimes, both browsers | no | `guest-comment-check-verification.log` | acceptance |
+| Rating | yes | AnkerGames favourite, PortWatch status | labelled action, order, focus | yes | 3 runtimes, both browsers, without scripts | no | `detail-rating-position-*` | acceptance |
+| Tags | yes | WoltLab tag links | main name on the media, filter in results | yes | 3 runtimes, both browsers | yes (tag acceptance) | `tag-synonyms-live-acceptance-run1.log` | – |
+| Embedded data | yes | AnkerGames requirements, PortWatch metrics | IPTC/EXIF separately expandable | yes | 3 runtimes, both browsers, without scripts | no | `metadata-next-live-*` | acceptance |
+| Return paths and unavailable page | yes | AnkerGames catalogue path, PortWatch status link | return to album, search, ranking, lightbox | yes | 3 runtimes, both browsers, 320 without scripts | no | `detail-unavailable-*`, `album-card-return-*`, `contributor-origin-*` | acceptance |
+
+Missing equivalents: comparable focus changes and hidden states in the references remain unverified; the references show public views without signing in.
+
+Next function row: **gallery home and catalogue** (spotlight, new/top images, categories, search entry) as its own package.
 
 ### Public gallery
 

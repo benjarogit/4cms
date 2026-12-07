@@ -746,7 +746,22 @@ Fehlende Entsprechungen: Das WoltLab-ACP zeigte die Anmeldung; die angemeldete M
 
 Fehlende Entsprechungen: Ein direkter Vergleich mit den Sicherungsansichten im CrozzTube- und WoltLab-ACP wurde nicht durchgeführt; die Prüfung auf Produktionshosting steht aus. Die Entwicklungsinstanz nutzt ein privates dauerhaftes Volume.
 
-Nächste Funktionszeile: **Galerie-Detailseite** (Medium, Kommentare, Bewertungen, Tags, Nachbarn, Rückwege) als eigenes Paket.
+### Galerie-Detailseite · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Medium, Titel, Beschreibung | ja | AnkerGames-Detail | Angaben und Aktionen am Medium | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `gallery-detail-lint-*`, `detail-*` | Abnahme |
+| Nachbarmedien | ja | AnkerGames „More from“, PortWatch Race | Titel und Vorschau/Symbol, Fokus auf dem Ziel | ja | 3 Laufzeiten, beide Browser, 320/1200 | nein | `neighbors-*`, `acp-comment-preview-*` | Abnahme |
+| Kommentare | ja | AnkerGames-Editor | direkte Formatierung, native Vorschau, Entwurf erhalten | ja | 3 Laufzeiten, beide Browser, dunkel bei 390 | ja (Vorschau am 4. Dez.) | `comment-composer-verification.log` | Abnahme der übrigen Zustände |
+| Gastprüfung | ja | – | Textfrage erst beim Absenden, Entwurf bleibt | ja | 3 Laufzeiten, beide Browser | nein | `guest-comment-check-verification.log` | Abnahme |
+| Bewertung | ja | AnkerGames-Favorit, PortWatch-Status | beschriftete Aktion, Reihenfolge, Fokus | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `detail-rating-position-*` | Abnahme |
+| Tags | ja | WoltLab-Tag-Links | Hauptname am Bild, Filter im Ergebnis | ja | 3 Laufzeiten, beide Browser | ja (Tag-Abnahme) | `tag-synonyms-live-acceptance-run1.log` | – |
+| Eingebettete Daten | ja | AnkerGames-Systemanforderungen, PortWatch-Messwerte | IPTC/EXIF einzeln aufklappbar | ja | 3 Laufzeiten, beide Browser, ohne Skripte | nein | `metadata-next-live-*` | Abnahme |
+| Rückwege und nicht verfügbare Seite | ja | AnkerGames-Katalogpfad, PortWatch-Statuslink | Rückweg zu Album, Suche, Rangliste, Leuchtkasten | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `detail-unavailable-*`, `album-card-return-*`, `contributor-origin-*` | Abnahme |
+
+Fehlende Entsprechungen: Vergleichbare Fokuswechsel und ausgeblendete Zustände in den Referenzen bleiben ungeprüft; die Referenzen zeigen öffentliche Ansichten ohne Anmeldung.
+
+Nächste Funktionszeile: **Galerie-Startseite und Katalog** (Spotlight, neue/top Bilder, Kategorien, Sucheinstieg) als eigenes Paket.
 
 ### Öffentliche Galerie
 
