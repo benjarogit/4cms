@@ -841,7 +841,19 @@ Fehlende Entsprechungen: Für Dateiprüfung und Serverimport wurde kein direkter
 
 Fehlende Entsprechungen: Der angemeldete WoltLab-Template-Editor und eine Plugin-Verwaltung mit Installation/Deinstallation wurden nicht live verglichen; 4cms bietet bisher nur die mitgelieferten Wartungswerkzeuge (I-60 offen).
 
-Nächste Funktionszeile: **ACP-Mail und Statistik** (Vorlagen, Testversand, Kennzahlen) als eigenes Paket.
+### ACP-Mail und Statistik · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Empfänger und Vorschau | ja | CrozzTube-/WoltLab-Mail nicht live geprüft | erlaubte Konten, Filtergrenzen, Sonderzeichen erhalten | ja | PHP 8.4/8.5/8.6 mit lokalem Testpostfach; Chromium/Firefox 320/918/1440, 320 ohne Skripte | nein | `.local/evidence/acp-mail-*` | Live-Vergleich, externe Zustellung, Abnahme |
+| Versand und Fehler | ja | – | veraltete Empfänger, Wiederholschutz, BCC, Transportfehler | ja | 3 Laufzeiten, lokales Postfach | nein | `.local/evidence/acp-mail-*` | Abnahme |
+| Kennzahlen im Bildeditor | ja | WoltLab-Medienansicht (früher) | Werte prüfen, vor dem Speichern bestätigen | ja | 3 Laufzeiten, beide Browser, 320 ohne Skripte | nein | `.local/evidence/acp-image-statistics-*` | Abnahme |
+| Statistikänderung prüfen | ja | – | Vorschau der Änderung vor dem Speichern | ja | 3 Laufzeiten, Screenshots 320/1100 | nein | `.local/evidence/stats-{form,review}-*`, `stats-release*` | Abnahme |
+| Rückwege, Rechte und Fehler | ja | – | Fokus, Rückweg zum Entwurf, Admin-Recht | ja | 3 Laufzeiten, beide Browser | nein | `acp-mail-*`, `stats-*` | Abnahme |
+
+Fehlende Entsprechungen: Ein direkter Vergleich der Mail- und Statistikansichten mit CrozzTube und WoltLab steht aus; die externe Mailzustellung bleibt installationsabhängig.
+
+Nächste Funktionszeile: **Galerie-Suche und Albumseite** (Filter, Treffer, Seitennavigation, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 

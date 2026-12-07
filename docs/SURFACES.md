@@ -840,7 +840,19 @@ Missing equivalents: no direct live comparison with WoltLab or CrozzTube was mad
 
 Missing equivalents: the signed-in WoltLab template editor and a plugin management with install/uninstall were not live-compared; 4cms only offers the bundled maintenance tools (I-60 open).
 
-Next function row: **ACP mail and statistics** (templates, test delivery, metrics) as its own package.
+### ACP mail and statistics · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Recipients and preview | yes | CrozzTube/WoltLab mail not live-checked | allowed accounts, filter edges, special characters kept | yes | PHP 8.4/8.5/8.6 with local test mailbox; Chromium/Firefox 320/918/1440, 320 without scripts | no | `.local/evidence/acp-mail-*` | live comparison, external delivery, acceptance |
+| Delivery and errors | yes | – | stale recipients, repeat protection, BCC, transport error | yes | 3 runtimes, local mailbox | no | `.local/evidence/acp-mail-*` | acceptance |
+| Metrics in the image editor | yes | WoltLab media view (earlier) | review values, confirm before saving | yes | 3 runtimes, both browsers, 320 without scripts | no | `.local/evidence/acp-image-statistics-*` | acceptance |
+| Review a statistics change | yes | – | preview of the change before saving | yes | 3 runtimes, screenshots 320/1100 | no | `.local/evidence/stats-{form,review}-*`, `stats-release*` | acceptance |
+| Return, rights and errors | yes | – | focus, return to the draft, admin right | yes | 3 runtimes, both browsers | no | `acp-mail-*`, `stats-*` | acceptance |
+
+Missing equivalents: a direct comparison of the mail and statistics views with CrozzTube and WoltLab is outstanding; external mail delivery stays installation-specific.
+
+Next function row: **gallery search and album page** (filters, results, pagination, return paths) as its own package.
 
 ### Public gallery
 
