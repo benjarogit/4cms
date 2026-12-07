@@ -18,6 +18,12 @@ Validation: `dev/tests/category_filter.py`; `dev/installer_smoke.py --categories
 
 The handoff now starts with the owner’s category-backend → public-gallery review order. Owner notes extend I-32/I-33/I-72/I-83 and add I-84/I-85: consolidate the duplicate Spotlight/box sliders, consider account/online/footer widgets as boxes, rebuild the public header/footer around distinct menus and a protected credits row, and remove the per-box jump strip after confirmation. No box schema or public header/footer behavior changed in this package. The previous ACP list-pattern pilot is explicitly not treated as an accepted suite-wide design. [Ideas](docs/IDEEN.md) · [WoltLab comparison](docs/SURFACES.md)
 
+### Review public category browsing before redesign
+
+The read-only category walkthrough recorded issues that request handling alone cannot reveal: card totals include descendant albums while the image list counts direct assignments, an empty parent repeats an instruction to open children already shown above, and an empty leaf displays a global random image from another category. The category page also combines child navigation, site-wide category links, a chooser and section jumps; which paths remain should be decided with the shared menu/box/page layout rather than hidden in a local CSS pass. AnkerGames and the public WoltLab Plugin Store supplied catalogue patterns; PortWatch’s visible race list has no nested album equivalent. The WoltLab ACP category route required re-authentication on revisit, so its earlier one-category live observation remains the limit.
+
+Validation: `/categories.php` with categories 3, 6 and 8 on the existing PHP 8.5.13 demo; System/Light/Dark at 1000×700 without horizontal overflow; live AnkerGames Filter and WoltLab Plugin Store category interactions. Existing guest/admin visibility and PHP 8.4/8.5/8.6 category fixture results remain tied to `1fa8f31`. No product code, schema, ACP/database setting, category data or permissions changed; the browser appearance selector was temporarily cycled and restored to System. No upgrade impact. Owner acceptance and the design decisions in [SURFACES](docs/SURFACES.md) remain open. Local captures are in `.local/evidence/category-gallery-redesign-discovery-2026-12-07.log`.
+
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
 ### Make routine decisions and bundle owner acceptance

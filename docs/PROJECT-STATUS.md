@@ -2,7 +2,7 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-07 · Local branch `suite` · tested revision `1fa8f31` · [Handoff](HANDOFF.md)
+2026-12-07 · Local branch `suite` · product code `1fa8f31` · read-only category review `9be9c73` · [Handoff](HANDOFF.md)
 
 ## Delivered locally
 
@@ -31,6 +31,8 @@ The box manager, maintenance and tag catalogue now share a few list styles: a pa
 The category review starts at the regular ACP list and follows a synthetic test category through filter/tree, row actions, destination selection, saved path and the public category route. The WoltLab 6.3 source’s category node tree uses a handle-only drag source, a row title link, quick activation, a context menu and a save-sorting action. The 4cms demo’s first implementation contradicted its own handle instruction; this is fixed. Other overlaps remain: a row menu move, a handle that opens the chooser, direct up/down POST actions, and a drag preview/save flow. Do not mark the category UX complete from the passing fixture alone.
 
 The public read-only route `categories.php?cat_id=3&l=deutsch` was checked in Chromium and Firefox at 320/1440: guests see the two public children and two images; an administrator also sees the restricted child. The synthetic PHP fixture checks the same saved move and breadcrumb at all three runtimes. No demo category was moved during this review. [Surface register](SURFACES.md#acp-categories-with-detail-editor--complete-function-row) · [Evidence index](../.local/evidence/category-move-handle-live.log)
+
+The public category interface received a separate read-only review at `9be9c73` on the existing PHP 8.5.13 demo. Routes 3, 6 and 8 exposed overlapping navigation, unclear descendant-vs-direct-media counts, an empty-parent message repeating visible child albums, and global random images from outside the current branch. Source review traced the aggregate count and global-random fallback. AnkerGames and the public WoltLab Plugin Store were operated as catalogue references; PortWatch Race has no equivalent nested category hierarchy. A design proposal is recorded in [SURFACES](SURFACES.md); no product code, ACP/database setting, category data or permissions changed. The browser appearance selector was temporarily cycled through Light and Dark and restored to System. No horizontal overflow appeared at 1000x700; earlier mobile guest/admin tests remain attached to `1fa8f31`. The category presentation is not accepted.
 
 ### Home page boxes in the ACP (I-33)
 

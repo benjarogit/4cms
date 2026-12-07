@@ -2,7 +2,7 @@
 
 [English](PROJECT-STATUS.md)
 
-07.12.2026 · Lokaler Branch `suite` · geprüfte Revision `1fa8f31` · [Übergabe](HANDOFF.de.md)
+07.12.2026 · Lokaler Branch `suite` · Produktcode `1fa8f31` · lesende Kategorienprüfung `9be9c73` · [Übergabe](HANDOFF.de.md)
 
 ## Lokal umgesetzt
 
@@ -31,6 +31,8 @@ Boxenverwaltung, Wartung und Tag-Katalog teilen einige Listenstile: Seiteneinsti
 Die Kategorienprüfung beginnt am regulären ACP-Einstieg und folgt einer synthetischen Testkategorie durch Filter/Baum, Zeilenaktionen, Zielauswahl, gespeicherten Pfad und öffentliche Kategorieansicht. WoltLabs Core-6.3-Quelle nutzt einen Griff als einzige Ziehquelle, Titellink, Aktivierungsschalter, Kontextmenü und eine Speicheraktion für die Reihenfolge. Die erste 4cms-Umsetzung widersprach dem eigenen Griff-Hinweis; das ist behoben. Weitere Überschneidungen bleiben: Zeilenmenü-Verschieben, Griff mit Zieldialog und direkte Auf-/Abwärtsaktionen. Die Kategorien-UX ist nicht allein durch den bestandenen Harness abgenommen.
 
 Die öffentliche Demo-Route `categories.php?cat_id=3&l=deutsch` wurde in Chromium und Firefox bei 320/1440 Pixeln geprüft: Gäste sehen zwei öffentliche Unterkategorien und zwei Bilder; Administratoren zusätzlich die eingeschränkte Unterkategorie. Die synthetische PHP-Fixture prüft denselben gespeicherten Umzug samt Breadcrumb auf drei Laufzeiten. Im Live-Demo wurde keine Kategorie verschoben. [Seitenübersicht](SURFACES.de.md#acp-kategorien-mit-detail-editor--vollständige-funktionszeile) · [Nachweis](../.local/evidence/category-move-handle-live.log)
+
+Die öffentliche Kategorieoberfläche wurde auf der bestehenden PHP-8.5.13-Demo bei `9be9c73` gesondert lesend geprüft. Routen 3, 6 und 8 zeigten überlappende Navigation, unklare Anzahlbereiche (Unteralben gegenüber direkten Medien), einen redundanten Leerhinweis trotz sichtbarer Unteralben und Zufallsbilder außerhalb des aktuellen Kategoriezweigs. Die Quellprüfung verfolgte Summen der Unterkategorien und den globalen Zufallspfad. AnkerGames und der öffentliche WoltLab Plugin Store wurden als Katalogreferenzen bedient; PortWatch Race hat keine entsprechende verschachtelte Kategorienhierarchie. Ein Gestaltungsvorschlag steht in [SURFACES](SURFACES.de.md); Produktcode, ACP-/Datenbankeinstellungen, Kategorien und Rechte wurden nicht geändert. Der Browserdarstellungsschalter wurde vorübergehend durch Hell/Dunkel geschaltet und auf System zurückgesetzt. Bei 1000x700 erschien kein horizontaler Überlauf; die früheren mobilen Gast/Admin-Prüfungen bleiben an `1fa8f31` gebunden. Die Kategorienoberfläche ist nicht abgenommen.
 
 ### Startseiten-Boxen im ACP (I-33)
 

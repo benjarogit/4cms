@@ -20,6 +20,12 @@ Prüfungen: `dev/tests/category_filter.py`; `dev/installer_smoke.py --categories
 
 Der Handoff folgt jetzt der Eigentümer-Reihenfolge ACP-Kategorien → öffentliche Galerie. Die Hinweise erweitern I-32/I-33/I-72/I-83 und ergänzen I-84/I-85: doppelte Spotlight-/Box-Slider zusammenführen, Konto-/Online-/Footer-Widgets als Boxen prüfen, öffentlichen Kopf/Fuß mit getrennten Menüs und geschützter Credits-Zeile neu ordnen und den Sprungstreifen je Box erst nach Bestätigung entfernen. In diesem Paket wurden weder Box-Schema noch öffentlicher Kopf/Fuß geändert. Der frühere ACP-Listenpilot gilt ausdrücklich nicht als abgenommener Suite-Standard. [Ideen](docs/IDEEN.md) · [WoltLab-Vergleich](docs/SURFACES.de.md)
 
+### Öffentliche Kategorienavigation vor dem Redesign prüfen
+
+Die lesende Kategorienprüfung hielt Probleme fest, die ein reiner Requesttest nicht zeigt: Kartenanzahlen umfassen Unteralben, während die Bildliste nur direkte Zuordnungen zählt; ein leeres übergeordnetes Album wiederholt den Hinweis auf Unteralben, die direkt darüber bereits sichtbar sind; ein leeres Blatt zeigt ein globales Zufallsbild aus einer anderen Kategorie. Die Kategorienseite verbindet außerdem Unteralbenavigation, globale Kategorienlinks, Pfadwähler und Abschnittssprünge. Welche Wege bleiben, soll gemeinsam mit dem Menü-/Box-/Seitenlayout entschieden werden, nicht in einem isolierten CSS-Pass. AnkerGames und der öffentliche WoltLab Plugin Store lieferten Katalogmuster; PortWatch Race hat in der sichtbaren Liste kein entsprechendes verschachteltes Album. Der WoltLab-ACP-Kategorienpfad erforderte bei der Wiederholung eine erneute Anmeldung; die frühere Live-Beobachtung mit einer Kategorie bleibt die Grenze.
+
+Prüfung: `/categories.php` mit Kategorien 3, 6 und 8 auf der bestehenden PHP-8.5.13-Demo; System/Hell/Dunkel bei 1000×700 ohne horizontalen Überlauf; Live-Interaktionen mit AnkerGames-Filter und WoltLab-Plugin-Store-Kategorie. Die früheren Gast-/Admin-Sichtbarkeitsprüfungen und PHP-Fixtures auf 8.4/8.5/8.6 bleiben an `1fa8f31` gebunden. Keine Produktcode-, Schema-, ACP-/Datenbankeinstellungs-, Kategorie- oder Rechteänderung; der Browserdarstellungsschalter wurde vorübergehend durch Hell/Dunkel geschaltet und auf System zurückgesetzt. Keine Upgrade-Folge. Eigentümerabnahme und Gestaltungsentscheidungen in [SURFACES](docs/SURFACES.de.md) sind offen. Lokale Aufnahmen: `.local/evidence/category-gallery-redesign-discovery-2026-12-07.log`.
+
 
 ### Routineentscheidungen selbst treffen und die Abnahme bündeln
 
