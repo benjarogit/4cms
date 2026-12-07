@@ -466,6 +466,87 @@ def check_tag_integration(request, query):
 
 
 
+def check_home_box(request, query, password):
+    admin = "/tmp/home-box-acp.cookies"
+    guest = "/tmp/home-box-guest.cookies"
+    query("INSERT INTO fixture_categories (cat_id,cat_name,cat_description,auth_viewcat,auth_viewimage) VALUES "
+          "(52701,'Box public one','',0,0),(52702,'Box public two','',0,0),"
+          "(52703,'Box restricted','',9,0);"
+          "INSERT INTO fixture_images (image_id,cat_id,image_name,image_description,image_keywords,image_active) VALUES "
+          "(52701,52701,'Box visible one','','',1),"
+          "(52702,52701,'Box inactive','','',0),"
+          "(52703,52702,'Box visible two','','',1),"
+          "(52704,52703,'Box denied category','','',1);")
+    try:
+        status, page, _ = request("/admin/index.php", jar=admin)
+        token = FormValue("__csrf", page).value
+        require(status == 200 and token, "The box fixture met no ACP login form.")
+        require(request("/admin/index.php", {"loginusername": "fixtureadmin", "loginpassword": password,
+                                             "__csrf": token}, jar=admin)[0] == 302,
+                "The box fixture could not sign in to the ACP.")
+
+        def save(categories, order, title):
+            status, form, _ = request("/admin/settings.php?action=modifysettings&section=appearance&l=english", jar=admin)
+            csrf = FormValue("__csrf", form).value
+            revision = FormValue("settings_revision", form).value
+            require(status == 200 and csrf and revision, "The appearance settings did not open.")
+            fields = {"__csrf": csrf, "action": "updatesettings", "settings_section": "appearance",
+                      "settings_revision": revision, "setting_item[home_spotlight]": "1",
+                      "setting_item[home_popular_order]": "2", "setting_item[home_latest_order]": "3",
+                      "setting_item[home_categories_order]": "4", "setting_item[home_box_order]": str(order),
+                      "setting_item[home_box_title]": title}
+            if categories:
+                fields["setting_item[home_box_categories][]"] = categories
+            status, page, _ = request("/admin/settings.php?action=updatesettings&l=english", fields, jar=admin)
+            if status in (302, 303):
+                return
+            if status != 200 or "alert-danger" in page:
+                marker = page.find("alert-danger")
+                detail = page[max(0, marker - 120):marker + 220].replace("\n", " ") if marker >= 0 else page[:300]
+                raise AssertionError(f"Saving the home box settings failed: {status} {detail}")
+
+        def home():
+            status, page, _ = request("/index.php?l=english", jar=guest)
+            require(status == 200, "The gallery home page did not respond.")
+            return page
+
+        save(["52701", "52702"], 1, "Box fixture")
+        require(query("SELECT setting_value FROM fixture_settings WHERE setting_name='home_box_order';") == "1"
+                and query("SELECT setting_value FROM fixture_settings WHERE setting_name='home_box_categories';") == "52701,52702",
+                "The home box settings were not stored.")
+        page = home()
+        box = page.find('aria-labelledby="fourcms-gallery-box"')
+        popular = page.find('aria-labelledby="fourcms-gallery-latest"')
+        if box < 0:
+            snippet = page[page.find('fourcms-gallery-section'):page.find('fourcms-gallery-section') + 300]
+            raise AssertionError("Box missing. settings=" + query(
+                "SELECT CONCAT(setting_name, '=', setting_value) FROM fixture_settings WHERE setting_name LIKE 'home_%';")
+                + " images=" + query("SELECT COUNT(*) FROM fixture_images WHERE image_id IN (52701,52703);")
+                + " html=" + snippet.replace("\n", " "))
+        require(popular > box and "Box fixture" in page and 'href="#fourcms-gallery-box"' in page,
+                "The configured box is misordered or without its jump target.")
+        segment = page[box:popular]
+        require("image_id=52701" in segment and "image_id=52703" in segment,
+                "The box did not show its visible images.")
+        require("image_id=52702" not in segment and "image_id=52704" not in segment,
+                "The box showed an inactive image or one from a denied category.")
+
+        save([], 1, "Box fixture")
+        empty_page = home()
+        require('aria-labelledby="fourcms-gallery-box"' not in empty_page
+                and 'href="#fourcms-gallery-box"' not in empty_page,
+                "An empty box kept its section or jump target.")
+
+        save(["52701", "52702"], 0, "Box fixture")
+        require('aria-labelledby="fourcms-gallery-box"' not in home(),
+                "A hidden box was still rendered.")
+    finally:
+        save([], 0, "")
+        query("DELETE FROM fixture_images WHERE image_id IN (52701,52702,52703,52704);"
+              "DELETE FROM fixture_categories WHERE cat_id IN (52701,52702,52703);"
+              "DELETE FROM fixture_settings WHERE setting_name LIKE 'home_%';")
+    print("Home box: categories saved, order and visibility applied, empty box removed, hidden images excluded.")
+
 def check_contact_form(request, query, web, password):
     jar = "/tmp/contact-form.cookies"
     guest = "/tmp/contact-guest.cookies"
@@ -10663,7 +10744,8 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
-                comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False, contact_only=False):
+                comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False, contact_only=False,
+                box_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10978,6 +11060,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if box_only:
+            check_home_box(request, query, admin_password)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: home box passed.")
+            return
         if contact_only:
             check_contact_form(request, query, web, admin_password)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -11451,6 +11538,7 @@ if __name__ == "__main__":
     targeted.add_argument("--maintenance-only", action="store_true")
     targeted.add_argument("--session-only", action="store_true")
     targeted.add_argument("--contact-only", action="store_true")
+    targeted.add_argument("--box-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11459,4 +11547,5 @@ if __name__ == "__main__":
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
                 image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
                 comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
-                maintenance_only=args.maintenance_only, session_only=args.session_only, contact_only=args.contact_only)
+                maintenance_only=args.maintenance_only, session_only=args.session_only, contact_only=args.contact_only,
+                box_only=args.box_only)
