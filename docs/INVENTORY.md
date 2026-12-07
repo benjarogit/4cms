@@ -21,3 +21,5 @@ The archive baseline contains 76 PHP files. The implementation and risk observat
 | ACP maintenance · `admin/plugins/` | Cache clearing, file check, keyword migration, search-index rebuilding. | Preserve supported commands and protect them with ACP authorization and explicit confirmation where necessary. Test repair using synthetic data. |
 
 Upstream claims PHP 8.5 compatibility in its changelog. Source observations establish both compatibility improvements and remaining follow-up work. [Upstream changelog](https://github.com/4images/4images/blob/v1.11.0/docs/Changelog.txt)
+
+**Per-action traceability.** This matrix groups areas. Individual actions with original behaviour, current state, reference, decision, test state, revision and open parts live in the [surface register](SURFACES.md) and the [project status](PROJECT-STATUS.md); the levels recorded, compared, decided, implemented, tested and accepted stay separate. The first complete flow is the ACP media flow (list, filters, editor, approval, delete).

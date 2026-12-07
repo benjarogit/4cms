@@ -21,3 +21,5 @@ Die Archiv-Baseline enthält 76 PHP-Dateien. Die Befunde zur Umsetzung und zu Ri
 | ACP-Wartung · `admin/plugins/` | Cache leeren, Dateien prüfen, Schlüsselwörter migrieren und Suchindex neu aufbauen. | Wartungsfunktionen erhalten und durch ACP-Rechte und bei Bedarf ausdrückliche Bestätigung absichern. Reparatur mit synthetischen Daten testen. |
 
 Der Upstream-Changelog nennt PHP-8.5-Kompatibilität. Die Quellprüfung zeigt Verbesserungen und weiteren Prüfbedarf. [Upstream-Changelog](https://github.com/4images/4images/blob/v1.11.0/docs/Changelog.txt)
+
+**Nachvollziehbarkeit je Aktion.** Diese Matrix fasst Bereiche zusammen. Einzelne Aktionen mit Originalverhalten, Ist-Stand, Referenz, Entscheidung, Prüfstand, Revision und offenen Teilen stehen im [Oberflächenregister](SURFACES.de.md) und im [Projektstatus](PROJECT-STATUS.de.md); die Statusstufen erfasst, verglichen, entschieden, umgesetzt, getestet und abgenommen bleiben getrennt. Der erste vollständige Ablauf ist der ACP-Medienablauf (Liste, Filter, Editor, Freigabe, Löschen).

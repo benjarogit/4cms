@@ -19,6 +19,15 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 The maintenance center is grouped (“Refresh displays”, “Search index”, “System”) and offers “Run all due jobs”. The search index is a resumable job with progress in the job record. The fixture covers the token, lock, due and disabled jobs, counters, cache, search index, result and run-all; Chromium and Firefox check 320/1440 px in system, light and dark with keyboard use. The `LIMIT 5` crowding is solved without a schema change (two groups, filters before the limit, five visible at most); the word table stays a draft. Open remain the reference comparisons with a signed-in WoltLab/CrozzTube session.
 
+
+### Joint working mode · state 7 December 2026
+
+The handoff bundles three strands. **Function coverage:** the [function matrix](INVENTORY.md) is a coarse area overview; every single action with original behaviour, current state, reference, decision, test state, revision and open parts is tracked in the [surface register](SURFACES.md) and the [project status](PROJECT-STATUS.md). Status levels stay separate: recorded, compared, decided, implemented, tested, owner-accepted. Proven are tag management with synonyms, gallery search with removable filters, keyword chips with the snackbar, RSS, lazyload, maintenance jobs with the search index and the suggestion groups. **Comparison and design:** ACP flows were checked against WoltLab sources and the CrozzTube ACP where reachable without a login; gallery flows against AnkerGames, PortWatch and the WoltLab Plugin Store. Missing equivalents and unverified states stay in their sections. **GitHub and quality:** the target is `benjarogit/4cms`, upstream stays unchanged; default branch `master`, local work on `suite`, push blocked. Issues, PRs, workflows and settings change only with explicit approval. Both changelogs accompany each package; evidence is bound to the tested revision.
+
+**Next small check block.** Work out the ACP media flow (list, filters, editor, approval, delete) as the first complete function row with all seven status columns in the register and link the existing evidence. It needs no foreign login and closes the largest traceability gap.
+
+**Open owner decisions.** Word table for I-18 (stays a draft, not approved), live reference comparisons (signed-in WoltLab/CrozzTube session needed), GitHub publication (push, issues, PRs, settings only with approval).
+
 ### Scope decision · 7 December 2026
 
 4cms is a dev build on the way to a first release and targets **fresh installations only**. It does not take over existing data and provides no backward compatibility or database migration path for installed galleries. New tables and columns belong directly in the fresh schema; restore and switch-over rehearsals for legacy data are dropped. The existing upgrade notes in [UPDATING](UPDATING.md) stay marked as historical until a separate cleanup removes them. The owner made this decision on 7 December 2026.
