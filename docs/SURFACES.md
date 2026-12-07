@@ -680,6 +680,24 @@ CrozzTube’s Reports and Roles & Permissions pages separate page actions from i
 
 The integrated tree has 15 public entry files, one gallery installer and 22 administration entries including the four bundled maintenance plugins. The archive wizard runs separately from the checkout or package. Count a page with several tasks once here. Review each task and its intermediate states separately.
 
+
+### ACP media flow · complete function row
+
+Status levels kept separate: recorded, compared, decided, implemented, tested, accepted. Applies to published media; approval and delete are separate steps.
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Entry and list | yes | WoltLab media list, CrozzTube content | keep the Tabler list with grid/list | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-media-layout-*` | acceptance |
+| Search and filters | yes | WoltLab filter bar | keep removable filters and the return path | yes | PHP 8.4/8.5/8.6, Chromium/Firefox, without scripts | no | `.local/evidence/acp-image-filter-chips-*` | acceptance |
+| Image editor | yes | WoltLab editor, CrozzTube record actions | keep fields, date, visibility, chips | yes | PHP 8.4/8.5/8.6, both browsers, five forms | chips confirmed on 4 December | `keyword-chips-feedback-verification.log` | acceptance of the other fields |
+| Batch creation | yes | WoltLab multi-upload | one form per media, chips per entry | yes | PHP 8.4/8.5/8.6, both browsers | no | `keyword-input-*` | acceptance |
+| Approval | yes | WoltLab moderation notice | show visibility and credit at the entry | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/moderation-approval-*` | acceptance, live comparison |
+| Delete | yes | WoltLab delete confirmation | confirmation with consequences and return | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-image-delete-*` | acceptance |
+
+Missing equivalents: a live view of the WoltLab media list was not reachable signed in; CrozzTube content was read-only. The flow therefore stays at “compared” based on source and earlier observations, not a new live session.
+
+Next function row: **users and groups** (list, create/edit/delete account, groups and permissions). The ACP pages are recorded; comparison, decision and test state follow as their own package.
+
 ### Public gallery
 
 - **Navigation and discovery.** Follow the header, footer, search dialog with category paths and its script-free disclosure, album tree, account controls and appearance selector across the entire gallery. Start at `index.php` with no visible media, one item, then a mixed collection. Check the feature area, popular and recent shelves, category previews, browse controls and online list. Follow each link to its destination. Inspect the header and home templates, gallery script and `includes/page_header.php`.

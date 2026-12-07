@@ -681,6 +681,24 @@ CrozzTube trennt in der Meldungsübersicht und der Rollenverwaltung die Seitenak
 
 Die integrierte Anwendung enthält 15 öffentliche Einstiegsdateien, einen Galerie-Installer und 22 Einstiege in die Administration einschließlich der vier mitgelieferten Wartungsplugins. Der Archivassistent läuft separat aus dem Checkout oder Paket. Eine Seite mit mehreren Aufgaben zählt hier einmal. Jede Aufgabe und ihre Zwischenzustände sind einzeln zu prüfen.
 
+
+### ACP-Medienablauf · vollständige Funktionszeile
+
+Statusstufen getrennt: erfasst, verglichen, entschieden, umgesetzt, getestet, abgenommen. Gilt für veröffentlichte Medien; Freigaben und Löschen sind eigene Schritte.
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Einstieg und Liste | ja | WoltLab-Medienliste, CrozzTube-Inhalt | Tabler-Liste mit Raster/Liste behalten | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-media-layout-*` | Abnahme |
+| Suche und Filter | ja | WoltLab-Filterleiste | entfernbare Filter, Rückweg behalten | ja | PHP 8.4/8.5/8.6, Chromium/Firefox, ohne Skripte | nein | `.local/evidence/acp-image-filter-chips-*` | Abnahme |
+| Bildeditor | ja | WoltLab-Editor, CrozzTube-Datensatzaktionen | Felder, Datum, Sichtbarkeit, Chips behalten | ja | PHP 8.4/8.5/8.6, beide Browser, fünf Formulare | Chips am 4. Dezember bestätigt | `keyword-chips-feedback-verification.log` | Abnahme der übrigen Felder |
+| Stapelanlage | ja | WoltLab-Mehrfachupload | ein Formular je Medium, Chips je Eintrag | ja | PHP 8.4/8.5/8.6, beide Browser | nein | `keyword-input-*` | Abnahme |
+| Freigabe | ja | WoltLab-Moderationshinweis | Sichtbarkeit und Nachweis am Eintrag zeigen | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/moderation-approval-*` | Abnahme, Live-Vergleich |
+| Löschen | ja | WoltLab-Löschbestätigung | Bestätigung mit Folgen, Rückweg zur Liste | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-image-delete-*` | Abnahme |
+
+Fehlende Entsprechungen: eine Live-Sicht auf die WoltLab-Medienliste war zuletzt nicht angemeldet erreichbar; CrozzTube-Inhalte nur lesend. Der Ablauf bleibt deshalb bei „verglichen" auf Quell- und früheren Beobachtungen, nicht auf einer neuen Live-Sitzung.
+
+Nächste Funktionszeile: **Benutzer und Gruppen** (Liste, Konto anlegen/bearbeiten/löschen, Gruppen und Rechte). Erfasst sind die vorhandenen ACP-Seiten; Vergleich, Entscheidung und Prüfstand folgen als eigenes Paket.
+
 ### Öffentliche Galerie
 
 - **Navigation und Entdecken.** Kopf- und Fußbereich, Suchdialog mit Kategoriepfaden und aufklappbarer Suche ohne Skript, Albumbaum, Kontofunktionen und Darstellungswahl durch die gesamte Galerie verfolgen. Auf `index.php` ohne sichtbare Medien beginnen, dann mit einem Eintrag und einer gemischten Sammlung prüfen. Hervorgehobene Inhalte, beliebte und neue Medien, Kategorievorschauen, Anzeigeoptionen und Online-Liste einbeziehen. Die Zielseiten aller Links prüfen. Quellen sind die Vorlagen für Kopfbereich und Startseite, das Galerieskript und `includes/page_header.php`.
