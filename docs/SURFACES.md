@@ -890,7 +890,19 @@ Missing equivalents: no direct reference exists for e-cards; profile media were 
 
 Missing equivalents: the WoltLab dashboard exists only as a reference screenshot; a signed-in live comparison and the CrozzTube dashboard view are missing.
 
-Next function row: **setup and installation** (wizard, checks, error states, completion) as its own package.
+### Setup and installation · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Entry and lock | yes | WoltLab installer not live-checked | release key, locked state | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/acp-setup-*` | live comparison, acceptance |
+| Checks | yes | – | requirements, database, write access, upload limits | yes | 3 runtimes, installer and preflight runs | no | `acp-setup-installer-*`, `preflight-*` | acceptance |
+| Form and errors | yes | – | field errors, kept input, focus | yes | 3 runtimes, Chromium/Firefox 320 dark | no | `acp-setup-form-mobile-dark.png`, `acp-setup-http-*` | acceptance |
+| Completion and receipt | yes | – | summary, focus, return | yes | 3 runtimes, both browsers | no | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | acceptance |
+| Read-only and retry | yes | – | read-only install, repeated visit | yes | 3 runtimes | no | `acp-setup-http-php85-readonly.txt`, `acp-setup-installer-php85-readonly.txt` | acceptance |
+
+Missing equivalents: the WoltLab installer was not live-compared; the check focuses on the own fresh install.
+
+Next function row: **sign-in, registration and account recovery** (forms, errors, mail, return paths) as its own package.
 
 ### Public gallery
 

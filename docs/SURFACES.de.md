@@ -891,7 +891,19 @@ Fehlende Entsprechungen: Für E-Cards existiert keine direkte Referenz; Profilme
 
 Fehlende Entsprechungen: Das WoltLab-Dashboard liegt nur als Referenzscreenshot vor; ein angemeldeter Live-Vergleich und die CrozzTube-Dashboard-Ansicht fehlen.
 
-Nächste Funktionszeile: **Setup und Installation** (Assistent, Prüfungen, Fehlerzustände, Abschluss) als eigenes Paket.
+### Setup und Installation · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Einstieg und Sperre | ja | WoltLab-Installer nicht live geprüft | Freigabeschlüssel, gesperrter Zustand | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/acp-setup-*` | Live-Vergleich, Abnahme |
+| Prüfungen | ja | – | Anforderungen, Datenbank, Schreibrechte, Uploadgrenzen | ja | 3 Laufzeiten, Installer- und Preflight-Läufe | nein | `acp-setup-installer-*`, `preflight-*` | Abnahme |
+| Formular und Fehler | ja | – | Feldfehler, erhaltene Eingaben, Fokus | ja | 3 Laufzeiten, Chromium/Firefox 320 dunkel | nein | `acp-setup-form-mobile-dark.png`, `acp-setup-http-*` | Abnahme |
+| Abschluss und Beleg | ja | – | Zusammenfassung, Fokus, Rückweg | ja | 3 Laufzeiten, beide Browser | nein | `acp-setup-review-desktop.png`, `acp-setup-browser.txt` | Abnahme |
+| Schreibgeschützt und Wiederholung | ja | – | Read-only-Installation, erneuter Aufruf | ja | 3 Laufzeiten | nein | `acp-setup-http-php85-readonly.txt`, `acp-setup-installer-php85-readonly.txt` | Abnahme |
+
+Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; die Prüfung konzentriert sich auf die eigene Neuinstallation.
+
+Nächste Funktionszeile: **Anmeldung, Registrierung und Kontowiederherstellung** (Formulare, Fehler, Mail, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 
