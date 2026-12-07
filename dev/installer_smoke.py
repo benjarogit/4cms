@@ -465,6 +465,63 @@ def check_tag_integration(request, query):
 
 
 
+
+def check_contact_form(request, query, web, password):
+    jar = "/tmp/contact-form.cookies"
+    recipient = 52902
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_showemail,"
+          "user_allowemails) SELECT 52901,'Contact Sender','contact-sender@example.invalid',user_password,2,1,1 "
+          "FROM fixture_users WHERE user_id=1;"
+          "INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level,user_showemail,"
+          "user_allowemails) SELECT 52902,'Contact Recipient','contact-recipient@example.invalid',user_password,2,1,1 "
+          "FROM fixture_users WHERE user_id=1;")
+    try:
+        token = FormValue("__csrf", request("/login.php?l=english", jar=jar)[1]).value
+        status, _, _ = request("/login.php?l=english",
+            {"user_name": "Contact Sender", "user_password": password, "__csrf": token, "auto_login": "0",
+             "url": "index.php"}, jar=jar)
+        require(status in (302, 303), "The contact fixture could not sign in as the sender.")
+        status, profile, _ = request(f"/member.php?action=showprofile&user_id={recipient}&l=english", jar=jar)
+        link = re.search(r'href="([^"]*action=mailform[^"]*)"', profile)
+        require(status == 200 and link, "The profile did not offer the contact entry.")
+        route = re.sub(r'^\./', '/', html.unescape(link.group(1)))
+        status, page, _ = request(route, jar=jar)
+        csrf = FormValue("__csrf", page).value
+        require(status == 200 and csrf and 'name="subject"' in page and 'name="message"' in page,
+                "The contact form was not reachable through the profile entry.")
+
+        def mails():
+            return execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+                            'for mail in /run/fourcms-recovery/mail-*; do '
+                            'if [ -f "$mail" ] && grep -qi "^To: contact-recipient@example[.]invalid" "$mail"; '
+                            'then printf "%s\n" "$mail"; fi; done']).splitlines()
+
+        before = len(mails())
+        status, page, _ = request("/member.php?action=emailuser&l=english",
+            {"action": "emailuser", "user_id": str(recipient), "subject": "Contact fixture",
+             "message": "Synthetic contact message for the isolated harness.", "__csrf": csrf}, jar=jar)
+        require(status == 200 and "The email has been sent" in page,
+                "A valid contact mail did not report success.")
+        captured = mails()
+        require(len(captured) == before + 1, "The contact form did not deliver exactly one mail.")
+        body = execute(["docker", "exec", web, "cat", captured[-1]])
+        require("Synthetic contact message for the isolated harness." in body
+                and "contact-recipient@example.invalid" in body,
+                "The captured contact mail missed its recipient or body.")
+
+        query(f"UPDATE fixture_users SET user_showemail=0 WHERE user_id={recipient};")
+        status, page, _ = request("/member.php?action=emailuser&l=english",
+            {"action": "emailuser", "user_id": str(recipient), "subject": "Contact fixture blocked",
+             "message": "Must not be delivered.", "__csrf": csrf}, jar=jar)
+        require(status == 200 and "No user found!" in page and len(mails()) == len(captured),
+                "A locked recipient was not rejected with the exact notice or received mail.")
+    finally:
+        execute(["docker", "exec", "-u", "www-data", web, "sh", "-ec",
+                 'for mail in /run/fourcms-recovery/mail-*; do '
+                 'grep -qi "^To: contact-recipient@example[.]invalid" "$mail" && rm -f "$mail"; done; true'])
+        query("DELETE FROM fixture_users WHERE user_id IN (52901,52902);")
+    print("Contact form: success, one captured mail, locked recipient rejected, no extra mail.")
+
 def check_sessions(request, web):
     jar = "/tmp/setup-test.cookies"
     legacy = "/tmp/setup-old.cookies"
@@ -10557,7 +10614,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
-                comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False):
+                comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False, contact_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10872,6 +10929,11 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if contact_only:
+            check_contact_form(request, query, web, admin_password)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: contact form delivery passed.")
+            return
         if session_only:
             check_sessions(request, web)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -11339,6 +11401,7 @@ if __name__ == "__main__":
     targeted.add_argument("--rss-subscription-only", action="store_true")
     targeted.add_argument("--maintenance-only", action="store_true")
     targeted.add_argument("--session-only", action="store_true")
+    targeted.add_argument("--contact-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11347,4 +11410,4 @@ if __name__ == "__main__":
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
                 image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
                 comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
-                maintenance_only=args.maintenance_only, session_only=args.session_only)
+                maintenance_only=args.maintenance_only, session_only=args.session_only, contact_only=args.contact_only)
