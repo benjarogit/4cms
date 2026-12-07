@@ -709,7 +709,20 @@ Fehlende Entsprechungen: eine Live-Sicht auf die WoltLab-Medienliste war zuletzt
 
 Fehlende Entsprechungen: Die geöffneten ACP-Referenztabs waren nicht erreichbar; die tatsächlichen Rückwege der Referenzen nach dem Speichern bleiben ungeprüft. Vergleich stützt sich auf Handbuch und frühere Beobachtungen.
 
-Nächste Funktionszeile: **Einstellungen** (allgemeine Optionen, Sprache, Darstellung, Speichergrenzen) als eigenes Paket.
+### ACP-Einstellungen · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Übersicht und Einstellungssuche | ja | CrozzTube-Website-Konfiguration, WoltLab-ACP nicht angemeldet | Feldsuche über alle 62 Einstellungen, Treffer öffnet den Abschnitt | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | nein | `.local/evidence/finder-*` | Abnahme, Live-Vergleich |
+| Speichern und Rückmeldung | ja | CrozzTube gruppierte Felder | Fokus unter der Kopfzeile, neutraler Hinweis beim Neuladen, Beleg je Änderung | ja | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, beide Browser, ohne Skripte | nein | `.local/evidence/settings-receipts-*` | Abnahme |
+| Sprache und Darstellung | ja | WoltLab-Sprachwahl, CrozzTube-Branding | Sprachwahl im ACP, System/Hell/Dunkel | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*`, `acp-structure-*-settings.png` | Abnahme |
+| Speicher- und Uploadgrenzen | ja | WoltLab-Systemvoraussetzungen | Grenzen im Formular mit Hinweis und Prüfung | ja | `.local/evidence/acp-upload-limit-apply.txt`, Preflight-Läufe PHP 8.4/8.5/8.6 | nein | `preflight-*` | Abnahme |
+| Bildverarbeitung | ja | WoltLab-Bildverarbeitung | feste und proportionale Maße, Qualität, erhaltene Auswahl | ja | PHP 8.4/8.5/8.6, Chromium 918/1200, Firefox 360 ohne Skripte | nein | `.local/evidence/resizer-settings-*`, `thumbnail-settings-*` | Abnahme |
+| Seitennavigation | ja | WoltLab-Navigation | Pfade und Navigationseinstellungen speichern | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `.local/evidence/acp-breadcrumbs-*` | Abnahme |
+
+Fehlende Entsprechungen: Das WoltLab-ACP öffnete nur die Anmeldung; die geschützten Einstellungen sind nicht live verglichen. CrozzTube zeigt gruppierte Felder, jedoch keine Feldsuche auf der betrachteten Seite.
+
+Nächste Funktionszeile: **Kommentar-Moderation** (ACP-Liste, Freigabe, Löschen, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 

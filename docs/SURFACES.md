@@ -708,7 +708,20 @@ Missing equivalents: a live view of the WoltLab media list was not reachable sig
 
 Missing equivalents: the opened ACP reference tabs were unreachable; the references' actual return paths after saving remain unverified. The comparison relies on the manual and earlier observations.
 
-Next function row: **settings** (general options, language, appearance, storage limits) as its own package.
+### ACP settings · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Overview and settings search | yes | CrozzTube website configuration, WoltLab ACP not signed in | field search across all 62 settings, hit opens its section | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320/1080 | no | `.local/evidence/finder-*` | acceptance, live comparison |
+| Save and feedback | yes | CrozzTube grouped fields | focus below the header, neutral notice on reload, receipt per change | yes | PHP 8.4 MyISAM, 8.5.13/8.6.0 InnoDB, both browsers, without scripts | no | `.local/evidence/settings-receipts-*` | acceptance |
+| Language and appearance | yes | WoltLab language choice, CrozzTube branding | language in the ACP, system/light/dark | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/acp-design-settings-*`, `acp-palette-settings-*` | acceptance |
+| Storage and upload limits | yes | WoltLab system requirements | limits in the form with notice and check | yes | `acp-upload-limit-apply.txt`, preflight runs on 8.4/8.5/8.6 | no | `preflight-*` | acceptance |
+| Image processing | yes | WoltLab image handling | fixed and proportional sizes, quality, kept selection | yes | PHP 8.4/8.5/8.6, Chromium 918/1200, Firefox 360 without scripts | no | `.local/evidence/resizer-settings-*`, `thumbnail-settings-*` | acceptance |
+| Page navigation | yes | WoltLab navigation | save paths and navigation settings | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `.local/evidence/acp-breadcrumbs-*` | acceptance |
+
+Missing equivalents: the WoltLab ACP only showed its login; protected settings are not live-compared. CrozzTube shows grouped fields but no field search on the inspected page.
+
+Next function row: **comment moderation** (ACP list, approval, delete, return paths) as its own package.
 
 ### Public gallery
 
