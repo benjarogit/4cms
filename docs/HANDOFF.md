@@ -23,18 +23,18 @@ Chromium and Firefox passed in the browser at 390 px (German, dark) and 1440 px 
 
 ### Bundled acceptance · proposal for the next joint pass
 
-Start with tags and keywords by default and adjust the order if the evidence warrants it. Complete the feasible checks first and bring only the outstanding acceptance items to that pass. Keep the owner’s previous confirmations and update each open row when the owner accepts it. [Project rules](../AGENTS.md#starting-resuming-and-closing-a-work-package)
+Start with tags and keywords by default and adjust the order when the checks support it. Finish the feasible checks first and present only the open acceptance items in this pass. Preserve granted confirmations and update each open row after the owner accepts it. [Project rules](../AGENTS.md#starting-resuming-and-closing-a-work-package)
 
-1. **Tags and keywords** – synonyms and merge (demonstrated live, `afbb35a`), chips and snackbar, suggestions under crowding (I-18, `b9c9f7f`).
+1. **Tags and keywords** – synonyms and merge (demonstrated live, `afbb35a`), chips and snackbar, suggestions under crowding (I-18, `b9c9f7f`). To reproduce: store two test tags on a demo image, open the synonym at the main tag in the ACP tag editor, view the preview and confirm; then search the gallery for the synonym. Expected: the main tag in the filter and on the image, the old tag link stays valid, test data removed again.
 2. **Feeds** – I-16 is jointly accepted; no open row.
-3. **Media and review** – lazy thumbnails, image review, file audit, server import, image editor.
-4. **Categories** – tree and branch state, create/edit, move, order, visibility, delete.
-5. **Users and rights** – list, edit/delete account, groups.
-6. **Settings and system** – settings with search, maintenance jobs, backup/restore, templates, plugins, cache.
-7. **Gallery** – home, detail, search, albums, Lightbox, upload, profile, contact form, eCards, sign-in/registration/reset.
-8. **Per-action matrix** – bulk actions, single and ZIP download, tag refinement, search index maintenance, sign-out.
+3. **Media and review** – lazy thumbnails, image review, file audit, server import, image editor. To reproduce: release a pending image in the ACP and check it in the gallery; watch the home page loading; run the file audit; open the import preview. Expected: the release appears, reports and return paths match.
+4. **Categories** – tree and branch state, create/edit, move, order, visibility, delete. To reproduce: move a category with the preview, save, open the gallery view; change the order; test visibility. Expected: path and visibility at the target match, the row anchor stays.
+5. **Users and rights** – list, edit/delete account, groups. To reproduce: edit and save an account (return path and notice), delete with confirmation, check group rights. Expected: “User edited”, return with row anchor, stale draft refused.
+6. **Settings and system** – settings with search, maintenance jobs, backup/restore, templates, plugins, cache. To reproduce: field search across settings, “Run now” in the maintenance centre, export a backup, open the template list and a plugin page. Expected: hits open their section, jobs report their result, return paths match.
+7. **Gallery** – home, detail, search, albums, Lightbox, upload, profile, contact form, eCards, sign-in/registration/reset. To reproduce: use the regular entry per view and check error and empty states; send the contact form with two test accounts. Expected: return paths, rights and feedback as in the register.
+8. **Per-action matrix** – bulk actions, single and ZIP download, tag refinement, search index maintenance, sign out. To reproduce: trigger each action and check the result; repeat sign-out with the old cookie. Expected: actions only with permission, receipts single-use.
 
-Use the surface register for each item's revision, evidence and remaining gaps. The contact-form rights matrix and visual focus check are complete (harness, `dev/tests/contact-form.cjs`). Templates are compared live with WoltLab; for registration AnkerGames offers no own equivalent, as the registration linked there belongs to the external chat. Production mail delivery and production hosting for backup/restore require the corresponding infrastructure.
+Use the surface register for revision, evidence and open gaps per item. The contact-form rights matrix and visual focus check are complete (harness, `dev/tests/contact-form.cjs`). Templates are compared live with WoltLab; for registration AnkerGames offers no own equivalent, as the registration linked there belongs to the external chat. Production mail delivery and production hosting for backup/restore require the corresponding infrastructure.
 
 ### Maintenance · state 7 December 2026
 

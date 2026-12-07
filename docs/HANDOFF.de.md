@@ -25,14 +25,14 @@ Im Browser bestanden Chromium und Firefox bei 390 px (Deutsch, dunkel) und 1440 
 
 Beginne standardmäßig mit Tags und Stichwörtern und passe die Reihenfolge an, wenn die Prüfergebnisse dafür sprechen. Schließe zuerst die machbaren Prüfungen ab und lege in diesem Durchgang nur die offenen Abnahmepunkte vor. Erhalte bereits erteilte Bestätigungen und aktualisiere jede offene Zeile nach der Abnahme durch den Eigentümer. [Projektregeln](../AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)
 
-1. **Tags und Stichwörter** – Synonyme und Zusammenführung (live gezeigt, `afbb35a`), Chips und Snackbar, Vorschläge bei Gedränge (I-18, `b9c9f7f`).
+1. **Tags und Stichwörter** – Synonyme und Zusammenführung (live gezeigt, `afbb35a`), Chips und Snackbar, Vorschläge bei Gedränge (I-18, `b9c9f7f`). Nachvollziehen: zwei Testtags am Demo-Bild speichern, im ACP-Tag-Editor das Synonym am Haupttag prüfen, Vorschau ansehen und bestätigen; danach in der Galerie nach dem Synonym suchen. Erwartet: Haupttag im Filter und am Bild, alter Tag-Link bleibt gültig, Testdaten wieder entfernt.
 2. **Feeds** – I-16 ist gemeinsam abgenommen; keine offene Zeile.
-3. **Medien und Freigabe** – Lazy-Vorschaubilder, Bildfreigabe, Dateiprüfung, Serverimport, Bildeditor.
-4. **Kategorien** – Baum und Zweigzustand, Anlegen/Bearbeiten, Verschieben, Sortieren, Sichtbarkeit, Löschen.
-5. **Benutzer und Rechte** – Liste, Konto bearbeiten/löschen, Gruppen.
-6. **Einstellungen und System** – Einstellungen mit Suche, Wartungsaufträge, Sicherung/Wiederherstellung, Vorlagen, Plugins, Cache.
-7. **Galerie** – Startseite, Detail, Suche, Alben, Lightbox, Upload, Profil, Kontaktformular, E-Cards, Anmeldung/Registrierung/Rücksetzen.
-8. **Einzelaktionsmatrix** – Sammelaktionen, Einzel- und ZIP-Download, Tag-Verfeinerung, Suchindex-Wartung, Abmelden.
+3. **Medien und Freigabe** – Lazy-Vorschaubilder, Bildfreigabe, Dateiprüfung, Serverimport, Bildeditor. Nachvollziehen: ausstehendes Bild im ACP freigeben und in der Galerie prüfen; Ladeverhalten der Startseite beobachten; Dateiprüfung starten; Importvorschau öffnen. Erwartet: Freigabe erscheint, Berichte und Rückwege stimmen.
+4. **Kategorien** – Baum und Zweigzustand, Anlegen/Bearbeiten, Verschieben, Sortieren, Sichtbarkeit, Löschen. Nachvollziehen: Kategorie mit Vorschau verschieben, speichern, Galerie-Ansicht öffnen; Sortierung ändern; Sichtbarkeit testen. Erwartet: Pfad und Sichtbarkeit am Ziel stimmen, Zeilenanker bleibt.
+5. **Benutzer und Rechte** – Liste, Konto bearbeiten/löschen, Gruppen. Nachvollziehen: Konto bearbeiten und speichern (Rückweg und Meldung), Löschen mit Bestätigung, Gruppenrechte prüfen. Erwartet: „User edited“, Rückweg mit Zeilenanker, veralteter Entwurf wird abgewiesen.
+6. **Einstellungen und System** – Einstellungen mit Suche, Wartungsaufträge, Sicherung/Wiederherstellung, Vorlagen, Plugins, Cache. Nachvollziehen: Feldsuche über die Einstellungen, „Jetzt ausführen“ im Wartungscenter, Sicherung exportieren, Vorlagenliste und Plugin-Seite öffnen. Erwartet: Treffer öffnen den Abschnitt, Aufträge melden ihr Ergebnis, Rückwege stimmen.
+7. **Galerie** – Startseite, Detail, Suche, Alben, Lightbox, Upload, Profil, Kontaktformular, E-Cards, Anmeldung/Registrierung/Rücksetzen. Nachvollziehen: je Ansicht den regulären Einstieg nutzen, Fehler- und Leerzustände prüfen; Kontaktformular mit zwei Testkonten senden. Erwartet: Rückwege, Rechte und Rückmeldungen wie im Register.
+8. **Einzelaktionsmatrix** – Sammelaktionen, Einzel- und ZIP-Download, Tag-Verfeinerung, Suchindex-Wartung, Abmelden. Nachvollziehen: je Aktion auslösen und Ergebnis prüfen; Abmelden mit altem Cookie wiederholen. Erwartet: Aktionen nur mit Recht, Belege einmalig verwendbar.
 
 Nutze das Oberflächenregister für Revision, Nachweise und offene Prüflücken je Punkt. Rechte-Matrix und visuelle Fokusprüfung des Kontaktformulars sind abgeschlossen (Harness, `dev/tests/contact-form.cjs`). Vorlagen sind live mit WoltLab verglichen; für die Registrierung bietet AnkerGames keine eigene Entsprechung, die dort verlinkte Registrierung gehört zum externen Chat. Die produktive Mailzustellung und die Sicherung und Wiederherstellung im Produktionshosting setzen die entsprechende Infrastruktur voraus.
 
