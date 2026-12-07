@@ -964,14 +964,22 @@
     cursor: grab;
 }
 
-.fourcms-categories :is(.fourcms-category-tree, .fourcms-category-row) {
+.fourcms-category-row:has(> .fourcms-sort-handle) {
     user-select: none;
+}
+
+.fourcms-category-row :is(input, textarea) {
+    user-select: auto;
 }
 
 .fourcms-sort-note {
     margin: 0 0 .5rem;
-    color: var(--tblr-secondary);
+    color: var(--tblr-body-color);
     font-size: .8125rem;
+}
+
+.fourcms-categories.fourcms-category-filtering .fourcms-sort-note {
+    display: none;
 }
 
 .fourcms-sort-handle svg {

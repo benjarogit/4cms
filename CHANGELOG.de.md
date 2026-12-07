@@ -42,9 +42,13 @@ Vorschläge für ein Wort laufen jetzt in zwei unabhängigen Gruppen: Namen, die
 
 Die Kategoriezeile ist jetzt die einzige Ziehquelle, Links starten keinen eigenen Ziehvorgang, und die Textauswahl im Baum ist beim Sortieren ausgeschaltet. Ein sichtbarer Hinweis nennt Griff und Zeilenmenü; der Dialog zeigt die Zahl der mitziehenden Unterkategorien. Die Serverprüfung bewegte nur die gewählte Kategorie samt Zweig; Chromium und Firefox bestätigten die Auswahl und die leere Textauswahl. [Prüfung](docs/SURFACES.de.md#acp-kategorien-mit-detail-editor--vollständige-funktionszeile)
 
-### Startseiten-Box aus ausgewählten Kategorien
+### Startseiten-Boxen im ACP verwalten
 
-Einstellungen → Optik bietet eine vorkonfigurierte Box mit optionalem Titel, Kategorien-Mehrfachauswahl und Position 0–5. 0 blendet sie aus, 1–5 sortiert sie zwischen den vorhandenen Startseitenabschnitten. Angezeigt werden nur aktive Bilder innerhalb der Rechte des Besuchers; ohne Bilder entfallen Abschnitt, Trenner und Sprungziel. Eine Migration ist nicht nötig, fehlende Werte nutzen Standards. Geprüft in der Demo unter PHP 8.5.13, in Chromium und Firefox bei 320/1440 Pixeln, mit einem Ordnungstest und der Harness-Fixture `--box-only` auf PHP 8.4.28, 8.5.13 und 8.6.0. Die Aktionsflächen der Kacheln sitzen jetzt am Kartenende, damit die Höhen je Zeile übereinstimmen. Die Box nennt den Autor, nutzt WebP-Karten und den Rückweg „Zurück zur ausgewählten Box“; ausgeblendet löst sie keine Abfrage aus, und der erste Speichervorgang nutzt sichtbare Standardwerte. [Prüfung](docs/SURFACES.de.md#startseiten-box-aus-ausgewählten-kategorien--i-33-stufe-1)
+Einstellungen → Boxen ersetzt die einzelne Box aus „Optik“. Die Seite listet Boxen mit Name, Inhaltstyp, Position 1–5, Reihenfolge und Status; Anlegen und Bearbeiten bieten Kategorien-Mehrfachauswahl, Bildzahl und Deaktivieren, die Liste erlaubt Aktivieren/Deaktivieren und Löschen mit Bestätigung. Die Galerie sortiert aktive Boxen zwischen den Abschnitten ein; leere und deaktivierte Boxen entfallen samt Sprungziel und Trenner. Details aus einer Box führen zurück. Eine bisherige Einzelbox wird einmalig übernommen. Am Modell orientiert sich der Ablauf am WoltLab-Core (`Box.class.php`, `BoxAddForm`), vereinfacht auf eine Tabelle und einen Controller. „Standardboxen anlegen“ erzeugt Slider, Zufallsbild, neue Bilder, Kategorien und Konto als deaktivierte Boxen; aktiviert rendern sie an der gewählten Position. Fußzeilenlinks bleiben dem Menü-System vorbehalten. Geprüft in der Demo, in Chromium/Firefox und mit der Harness-Fixture `--box-only` auf PHP 8.4.28, 8.5.13 und 8.6.0. [Prüfung](docs/SURFACES.de.md#startseiten-boxen--i-33)
+
+### Einstellungen ohne Browserdialog verlassen
+
+Die Einstellungsseiten blockieren den Wechsel nicht mehr mit einem `beforeunload`-Dialog; der sichtbare Hinweis auf ungespeicherte Änderungen bleibt. Chromium und Firefox wechselten nach einer Änderung ohne Dialog. [Prüfung](docs/PROJECT-STATUS.de.md#einstellungen-ohne-sackgasse)
 
 ### Startseite im ACP konfigurieren
 

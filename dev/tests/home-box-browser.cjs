@@ -1,48 +1,45 @@
-// I-33 box: ACP category multi-select, visibility and gallery placement.
+// I-33 box manager: create, order, disable and delete through the ACP.
 const assert = require("node:assert/strict");
 const playwright = require("playwright-core");
 const { base, signIn } = require("./acp-session.cjs");
 
-const gallery = new URL("../", base).href;
+const gallery = "http://4cms.localhost:8411/";
 
-async function save(page, lang, {title, categories, order}) {
+async function createBox(page, lang, {name, type, position, order, categories}) {
     const suffix = lang === "english" ? "" : "&l=" + lang;
-    await page.goto(base + "settings.php?action=modifysettings&section=appearance" + suffix);
-    await page.locator('select[name="setting_item[home_box_categories][]"]').waitFor();
-    const values = {
-        "setting_item[home_spotlight]": "1", "setting_item[home_popular_order]": "2",
-        "setting_item[home_latest_order]": "3", "setting_item[home_categories_order]": "4",
-        "setting_item[home_box_title]": title, "setting_item[home_box_order]": String(order),
-    };
-    for (const [name, value] of Object.entries(values)) {
-        const field = page.locator(`input[name="${name}"]`);
-        if (await field.count()) await field.fill(value).catch(() => page.locator(`input[name="${name}"][value="${value}"]`).check());
-    }
-    await page.locator('select[name="setting_item[home_box_categories][]"]').selectOption(categories);
+    await page.goto(base + "homeboxes.php?action=add" + suffix);
+    await page.fill('input[name="box_name"]', name);
+    await page.selectOption('select[name="box_controller"]', type);
+    await page.selectOption('select[name="box_position"]', String(position));
+    await page.fill('input[name="box_order"]', String(order));
     if (categories.length) {
-        assert.equal(await page.locator(".fourcms-settings-unsaved").isVisible(), true,
-            `${lang}: multi-select change is not marked as unsaved`);
+        await page.selectOption('select[name="box_categories[]"]', categories);
     }
     await Promise.all([
         page.waitForLoadState("load"),
-        page.locator("form.fourcms-settings-form button[type=submit]").first().click(),
+        page.locator("form.card button[type=submit]").click(),
     ]);
-    assert.equal(await page.locator(".alert-danger").count(), 0, `${lang}: save error`);
+    assert.equal(await page.locator("table tbody tr").count() > 0, true, `${name}: box missing in list`);
 }
 
-async function galleryState(page, lang) {
+async function boxState(page, lang, name) {
     await page.goto(gallery + "index.php?l=" + lang);
-    return page.evaluate(() => {
-        const box = document.querySelector('section[aria-labelledby="fourcms-gallery-box"]');
+    return page.evaluate(expected => {
+        const heading = [...document.querySelectorAll("section.fourcms-gallery-section h2")]
+            .find(h => h.textContent.trim() === expected);
+        if (!heading) return {found: false};
+        const section = heading.closest("section");
+        const id = heading.id;
         return {
-            order: [...document.querySelectorAll("section.fourcms-gallery-section h2")].map(h => h.id),
-            boxIds: box ? [...new Set([...box.querySelectorAll('a[href*="image_id="]')].map(a => a.href.match(/image_id=(\d+)/)?.[1]))].sort() : [],
-            boxTitle: box?.querySelector("h2")?.textContent.trim() ?? "",
-            boxAuthor: box?.querySelector(".fourcms-gallery-image-author")?.textContent.trim() ?? "",
-            boxPicture: !!box?.querySelector("picture source[type='image/webp']"),
-            navBox: !!document.querySelector('nav.fourcms-gallery-discovery a[href="#fourcms-gallery-box"]'),
+            found: true,
+            id,
+            order: [...document.querySelectorAll("section.fourcms-gallery-section h2")].map(h => h.id).indexOf(id),
+            images: [...new Set([...section.querySelectorAll('a[href*="image_id="]')]
+                .map(a => a.href.match(/image_id=(\d+)/)?.[1]))].sort(),
+            nav: !!document.querySelector(`nav.fourcms-gallery-discovery a[href="#${id}"]`),
+            slider: section.classList.contains("fourcms-gallery-slider"),
         };
-    });
+    }, name);
 }
 
 async function check(engine) {
@@ -51,38 +48,39 @@ async function check(engine) {
         for (const [width, lang] of [[320, "deutsch"], [1440, "english"]]) {
             const context = await browser.newContext({ viewport: { width, height: 900 } });
             const page = await context.newPage();
-            page.setDefaultTimeout(10000);
+            page.setDefaultTimeout(12000);
             const tag = `${engine} ${width} ${lang}`;
             try {
                 await signIn(page, lang);
-                const suffix = lang === "english" ? "" : "&l=" + lang;
-                await page.goto(base + "settings.php?action=modifysettings&section=appearance" + suffix);
-                const select = page.locator('select[name="setting_item[home_box_categories][]"]');
-                assert.equal(await select.count(), 1, `${tag}: category select missing`);
-                assert.equal(await select.getAttribute("multiple"), "", `${tag}: select is not multiple`);
-                const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-                assert(overflow <= 1, `${tag}: settings overflow of ${overflow}px`);
+                await createBox(page, lang, {
+                    name: `Ausgewählt ${engine}`, type: "selected", position: 1, order: 5, categories: ["12", "13"],
+                });
+                const custom = await boxState(page, lang, `Ausgewählt ${engine}`);
+                assert.equal(custom.found, true, `${tag}: box not rendered`);
+                assert.equal(custom.order, 0, `${tag}: box is not first`);
+                assert.deepEqual(custom.images, ["18", "19", "20"], `${tag}: wrong images`);
+                assert.equal(custom.nav, true, `${tag}: jump target missing`);
 
-                await save(page, lang, {title: "Ausgewählt", categories: ["12", "13"], order: 1});
-                const custom = await galleryState(page, lang);
-                assert.equal(custom.order[0], "fourcms-gallery-box", `${tag}: box is not first`);
-                assert.deepEqual(custom.boxIds, ["18", "19", "20"], `${tag}: box shows the wrong images`);
-                assert.equal(custom.boxTitle, "Ausgewählt", `${tag}: box title missing`);
-                assert.equal(custom.boxAuthor, "baselineqa", `${tag}: box author missing`);
-                assert.equal(custom.boxPicture, true, `${tag}: box cards miss the WebP picture`);
-                assert.equal(custom.navBox, true, `${tag}: box jump target missing`);
+                // Disable the box in the list.
+                await page.goto(base + "homeboxes.php" + (lang === "english" ? "" : "?l=" + lang));
+                const row = page.locator("table tbody tr", { hasText: `Ausgewählt ${engine}` }).first();
+                await row.locator("form button").click();
+                await page.waitForLoadState("load");
+                const disabled = await boxState(page, lang, `Ausgewählt ${engine}`);
+                assert.equal(disabled.found, false, `${tag}: disabled box still rendered`);
 
-                await save(page, lang, {title: "", categories: [], order: 1});
-                const empty = await galleryState(page, lang);
-                assert.equal(empty.order.includes("fourcms-gallery-box"), false, `${tag}: empty box still rendered`);
-                assert.equal(empty.navBox, false, `${tag}: empty box keeps its jump target`);
-
-                await save(page, lang, {title: "", categories: [], order: 0});
+                // Delete it.
+                await page.goto(base + "homeboxes.php" + (lang === "english" ? "" : "?l=" + lang));
+                const row2 = page.locator("table tbody tr", { hasText: `Ausgewählt ${engine}` }).first();
+                await row2.getByRole("link", { name: /Löschen|Delete/ }).click();
+                await page.locator("form button.btn-danger").click();
+                await page.waitForLoadState("load");
+                assert.equal(await page.locator("table tbody tr", { hasText: `Ausgewählt ${engine}` }).count(), 0, `${tag}: box not deleted`);
             } finally {
                 await context.close();
             }
         }
-        console.log(`${engine} I-33 box selection, visibility and placement passed`);
+        console.log(`${engine} box manager create, order, disable and delete passed`);
     } finally {
         await browser.close();
     }

@@ -135,22 +135,17 @@
         return control.value !== control.defaultValue;
     }
 
-    function warn(event) {
-        event.preventDefault();
-        event.returnValue = true;
-    }
-
     function trackChanges() {
         const dirty = form.hasAttribute("data-returned-input") ||
             [...form.querySelectorAll('input:not([type="hidden"]), select, textarea')].some(changed);
         notice.hidden = !dirty;
-        if (dirty) window.addEventListener("beforeunload", warn);
-        else window.removeEventListener("beforeunload", warn);
     }
 
     form.addEventListener("input", trackChanges);
     form.addEventListener("change", trackChanges);
-    form.addEventListener("submit", () => window.removeEventListener("beforeunload", warn));
+    form.addEventListener("submit", () => {
+        notice.hidden = true;
+    });
     // History traversal can restore form controls after pageshow without input events.
     window.addEventListener("pageshow", () => setTimeout(() => {
         search();

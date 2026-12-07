@@ -42,9 +42,13 @@ Single-word suggestions now run as two independent groups: tag names starting wi
 
 The category row is now the only drag source, links no longer start their own drag, and text selection in the tree is disabled while ordering. A visible note names the handle and the row menu; the dialog shows how many subcategories move along. The server check moved only the chosen category and its branch; Chromium and Firefox confirmed the selection and the empty text selection. [Verification](docs/SURFACES.md#acp-categories-with-detail-editor--complete-function-row)
 
-### Home page box from selected categories
+### Manage home page boxes in the ACP
 
-Settings → Appearance offers a predefined box with optional title, category multi-select and position 0–5. 0 hides it, 1–5 places it among the existing home page sections. Only active images within the visitor's rights are shown; without images the section, separator and jump target disappear. No migration is needed and missing values use defaults. Checked on the PHP 8.5.13 demo, in Chromium and Firefox at 320/1440 pixels, with an ordering test and the `--box-only` harness fixture on PHP 8.4.28, 8.5.13 and 8.6.0. Tile action areas now sit at the card bottom so heights match per row. The box names the author, uses WebP cards and the “Back to selected categories” return; when hidden it runs no query, and the first save uses visible defaults. [Verification](docs/SURFACES.md#home-page-box-from-selected-categories--i-33-stage-1)
+Settings → Boxes replaces the single box from “Appearance”. The page lists boxes with name, content type, position 1–5, order and status; create and edit offer the category multi-select, image count and disable switch, while the list supports enable/disable and delete with confirmation. The gallery sorts active boxes among the sections; empty and disabled boxes drop out with jump target and separator. Details from a box return to it. An existing single box is adopted once. The flow follows the WoltLab core (`Box.class.php`, `BoxAddForm`), reduced to one table and one controller. “Create standard boxes” adds slider, random image, new images, categories and account as disabled boxes; enabled they render at the chosen position. Footer links remain reserved for the menu system. Checked on the demo, in Chromium/Firefox and with the `--box-only` harness fixture on PHP 8.4.28, 8.5.13 and 8.6.0. [Verification](docs/SURFACES.md#home-page-boxes--i-33)
+
+### Leave settings without a browser dialog
+
+The settings pages no longer block navigation with a `beforeunload` dialog; the visible notice about unsaved changes remains. Chromium and Firefox switched after a change without a dialog. [Verification](docs/PROJECT-STATUS.md#settings-without-a-dead-end)
 
 ### Configure the home page in the ACP
 

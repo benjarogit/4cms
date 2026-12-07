@@ -585,8 +585,10 @@ function enableCategoryOrdering(container) {
         const branch = dialog.querySelector("[data-move-branch]");
         const branchCount = branchSize(item);
         branch.hidden = branchCount === 0;
+        if (branch.dataset.text === undefined) branch.dataset.text = branch.textContent;
         if (branchCount) {
-            branch.textContent = (dialog.dataset.branchCount || "%d").replace("%d", String(branchCount));
+            const count = (dialog.dataset.branchCount || "%d").replace("%d", String(branchCount));
+            branch.textContent = branch.dataset.text + " · " + count;
         }
         const filtered = container.classList.contains("fourcms-category-filtering");
         filteredScope.hidden = !filtered;

@@ -809,7 +809,7 @@ Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeins
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Baum und Zweigzustand | ja | WoltLab-Artikel-/Medienkategorien live 7.12. (Anlageformular, Zeilenaktionen), CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-chromium.txt` | Abnahme |
 | Anlegen und Bearbeiten | ja | WoltLab-Editor (Eintrag oberhalb des Formulars) | aktueller Pfad, wirksame Berechtigung, Beleg | ja | 3 Laufzeiten, Chromium 1200, Firefox 360 dunkel ohne Skripte | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
-| Verschieben | ja | WoltLab-Drag-and-drop | Tastaturauswahl, Zielsuche, Ausschluss eigener Unterkategorien | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440, hell/dunkel; Ziehen nennt genau eine Kategorie, Links und Textauswahl starten keinen Ziehvorgang | nein | `.local/evidence/category-move-picker-*`, `category-move-filter-*`, `.local/evidence/category-drag-hardening.log` | Abnahme |
+| Verschieben | ja | WoltLab-Drag-and-drop | Tastaturauswahl, Zielsuche, Ausschluss eigener Unterkategorien | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440, hell/dunkel; Ziehen nennt genau eine Kategorie; Links ziehen ihre eigene Zeile, Textauswahl startet keinen Zug | nein | `.local/evidence/category-move-picker-*`, `category-move-filter-*`, `.local/evidence/category-drag-hardening.log` | Abnahme |
 | Sortieren und Position | ja | WoltLab-Reihenfolge | Zeilenfokus, Galerielink, Meldung einmalig | ja | 3 Laufzeiten, Chromium 320 hell, 1100 dunkel | nein | `.local/evidence/category-order-feedback-*` | Abnahme |
 | Sichtbarkeit und Rechte | ja | WoltLab-Berechtigungen | geerbte Rechte, Gastgrenzen | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/category-scoped-receipt-*`, `category-move-filter-*` | Abnahme |
 | Löschen und Wiederherstellen | ja | WoltLab-Löschprüfung | vorhandene Lösch- und Wiederherstellungsfälle | ja | 3 Laufzeiten | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
@@ -951,17 +951,19 @@ Fehlende Entsprechungen: Die Rechte-Matrix ist für Gast, gesperrtes Konto, Mitg
 
 Fehlende Entsprechungen: WoltLab bietet ein vollständiges Boxensystem mit Positionen und Gruppenbedingungen (I-33); CrozzTube ordnet Startseitenbereiche nicht frei. I-32 (Slideshow) und I-33 (Boxensystem) bleiben eigene Ausbaustufen.
 
-### Startseiten-Box aus ausgewählten Kategorien · I-33 Stufe 1
+### Startseiten-Boxen · I-33
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Einstieg und Auswahl | ja | WoltLab-Boxeditor (Position, Reihenfolge, „Box ist deaktiviert“, Inhalts-Controller), CrozzTube-Website-Konfiguration (gruppierte Schalter) | Titel, Kategorien-Mehrfachauswahl und Position in „Optik“ | ja | Demo: Auswahl 12+13, Speichern, Wiederherstellen; Chromium/Firefox 320/1440 | nein | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | Abnahme |
-| Sichtbarkeit und Sortierung | ja | WoltLab-Position/Reihenfolge | 0 blendet die Box aus, 1–5 sortiert sie zwischen den Abschnitten | ja | Demo: Position 1 vor Top-Bildern, Position 0 ohne Box | nein | `.local/evidence/home-box-verification.log` | Abnahme |
-| Sichtbare Bilder und Rechte | ja | WoltLab-Box mit Kategorie-Filter | nur aktive Bilder, Kategorie-/Bildrechte der Besucher, Autorenname | ja | Demo: drei Bilder aus 12/13, keine Fremdbilder; Autor baselineqa, WebP-Karten und Abfragefilter geprüft; Harness auf PHP 8.4.28/8.5.13/8.6.0 mit öffentlicher, inaktiver und gesperrter Kategorie | nein | `.local/evidence/home-box-verification.log`, `dev/installer_smoke.py --box-only` | Abnahme |
-| Herkunft und Rückweg | ja | WoltLab-Box-Detail | Detail aus der Box führt zum Sprungziel zurück, Leuchtkasten kennt die Box | ja | Demo: „Zurück zur ausgewählten Box“ am Bild, Leuchtkasten-Shelf akzeptiert box | nein | `.local/evidence/home-box-verification.log` | Abnahme |
-| Leere Box | ja | – | ohne Bilder entfallen Abschnitt, Trenner und Sprungziel | ja | Demo und Browser: leere Auswahl und Position 0 ohne Box/Sprungziel | nein | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | Abnahme |
+| Verwaltung | ja | WoltLab-Core-Boxen (`Box.class.php`: Position, showOrder, isDisabled, Controller; `BoxAddForm`), CrozzTube-Website-Konfiguration | eigene ACP-Seite „Boxen“ statt einzelner Einstellungsfelder | ja | Demo: Liste, Anlegen, Bearbeiten, Deaktivieren, Löschen; Harness 3 Laufzeiten | nein | `.local/evidence/home-box-manager.log`, `dev/installer_smoke.py --box-only` | Abnahme |
+| Standardboxen | ja | WoltLab-Systemboxen (Slider, Benutzer, Kategorien, Listen) | Slider, Zufallsbild, neue Bilder, Kategorien und Konto als vorkonfigurierte Typen; Fußzeilenlinks bleiben Menüs | ja | Demo: „Standardboxen anlegen“ erzeugt fünf deaktivierte Boxen; aktiviert erscheinen Slider, Zufallsbild, Listen, Kategorien und Konto korrekt | nein | `.local/evidence/home-box-manager.log` | Abnahme |
+| Position und Reihenfolge | ja | WoltLab-Position/Reihenfolge | Position 1–5 und Reihenfolge innerhalb der Position; mehrere Boxen | ja | Demo: zwei Boxen vor dem Latest-Bereich, einzelne Box auf Position 4 | nein | `.local/evidence/home-box-manager.log` | Abnahme |
+| Sichtbare Bilder und Rechte | ja | WoltLab-Box mit Kategorie-Filter | nur aktive Bilder, Kategorie-/Bildrechte, Autorenname, WebP-Karten | ja | Demo und Harness: sichtbare Bilder, inaktive und gesperrte Kategorie ausgeschlossen | nein | `.local/evidence/home-box-manager.log` | Abnahme |
+| Leer und deaktiviert | ja | WoltLab `isDisabled` und `hasContent()` | deaktivierte und leere Boxen entfallen mit Sprungziel und Trenner | ja | Demo und Harness: deaktivierte und leere Box ohne Abschnitt/Sprungziel | nein | `.local/evidence/home-box-manager.log` | Abnahme |
+| Herkunft und Rückweg | ja | WoltLab-Box-Detail | Detail aus einer Box führt zu ihrem Sprungziel zurück | ja | Demo: „Zurück zur ausgewählten Box“ bei `from_home=box-<id>` | nein | `.local/evidence/home-box-manager.log` | Abnahme |
+| Einstellungen verlassen | ja | – | kein blockierender Browserdialog; sichtbarer Hinweis bleibt | ja | Chromium/Firefox: nach Änderung Wechsel ohne Dialog, Hinweis sichtbar | nein | `.local/evidence/settings-navigation.log` | Abnahme |
 
-Fehlende Entsprechungen: WoltLab erlaubt beliebige Box-Controller und Gruppenbedingungen; 4cms liefert in dieser Stufe nur die vorkonfigurierte Kategorie-Box. CrozzTube ordnet Startseitenbereiche nicht frei. I-32 (Slideshow) bleibt offen.
+Fehlende Entsprechungen: WoltLab trennt Box, Inhalt, Seitentabelle und Seitenreihenfolge und erlaubt beliebige Controller sowie Bedingungen; 4cms nutzt eine Tabelle und einen festen Controller „Bilder aus ausgewählten Kategorien“. Weitere Controller, Seitentargeting und Bedingungen bleiben offen.
 
 ### Weitere Aktionen · Einzelaktionsmatrix
 

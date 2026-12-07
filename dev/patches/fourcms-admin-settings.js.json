@@ -1,11 +1,12 @@
 {
   "path": "admin/fourcms-admin-settings.js",
-  "after": "0eca7003b44151da824784233b5b686dc1df9b6006c54c45fe6229a4a003897e",
+  "after": "91bb8f8b0acc54cbc9f255eb6203fafb3238fcf8ffe51ca48f2af197d2902d27",
   "source": "fourcms-admin-settings.js",
   "replaceInputs": [
     "d494245070240dffa75bd93657da3192eae2581bfadadce9aee21a2ec9ca39d2",
     "3b99170fd4fb0f4d1068b6997d959a184fb2a4ff161526460c36df0c636ce214",
-    "8461cac90e10234fbffb447eef2c1577beadf288a4302581e3688c2b06f55854"
+    "8461cac90e10234fbffb447eef2c1577beadf288a4302581e3688c2b06f55854",
+    "0eca7003b44151da824784233b5b686dc1df9b6006c54c45fe6229a4a003897e"
   ],
   "createIfMissing": true
 }

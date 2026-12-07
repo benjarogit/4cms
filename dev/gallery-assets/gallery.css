@@ -1002,6 +1002,28 @@ html.dark .fourcms-gallery {
     gap: 1.5rem clamp(.75rem, 1.4vw, 1.125rem);
 }
 
+.fourcms-gallery .fourcms-gallery-slider .fourcms-gallery-grid {
+    display: flex;
+    gap: clamp(.75rem, 1.4vw, 1.125rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-block-end: .5rem;
+}
+
+.fourcms-gallery .fourcms-gallery-slider .fourcms-gallery-grid > li {
+    flex: 0 0 clamp(10rem, 24vw, 16rem);
+    scroll-snap-align: start;
+}
+
+.fourcms-box-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem .875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 .fourcms-gallery .fourcms-gallery-grid[data-view="grid"] .fourcms-gallery-image-frame {
     aspect-ratio: 1;
     overflow: hidden;

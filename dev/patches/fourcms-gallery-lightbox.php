@@ -228,8 +228,11 @@ function fourcmsLightboxIds(string $ids): array
 
 function fourcmsLightboxHomeShelf(mixed $value): ?string
 {
+    if (is_string($value) && preg_match('/\Abox-[1-9][0-9]{0,9}\z/', $value) === 1) {
+        return $value;
+    }
     return match ($value) {
-        'popular', 'latest', 'box' => $value,
+        'popular', 'latest' => $value,
         default => null,
     };
 }

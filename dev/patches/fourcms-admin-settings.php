@@ -57,8 +57,6 @@ function fourcmsSettingsSections(): array
             'homepage' => [
                 'home_spotlight' => 'radio', 'home_popular_order' => 'integer',
                 'home_latest_order' => 'integer', 'home_categories_order' => 'integer',
-                'home_box_title' => 'text', 'home_box_categories' => 'categories',
-                'home_box_order' => 'integer',
             ],
         ],
         'accounts' => [
@@ -204,38 +202,9 @@ function fourcmsSettingsOptions(): array
         'image_order' => $image_order_optionlist, 'image_sort' => $image_sort_optionlist,
         'upload_mode' => $upload_mode_optionlist, 'auto_thumbnail_resize_type' => $auto_thumbnail_resize_type_optionlist,
         'account_activation' => $account_activation_optionlist,
-        'home_box_categories' => fourcmsSettingsCategoryChoices(),
     ];
 }
 
-function fourcmsSettingsCategoryChoices(): array
-{
-    try {
-        $result = fourcmsSettingsQuery($GLOBALS['site_db']->connection,
-            'SELECT cat_id, cat_name, cat_parent_id FROM ' . CATEGORIES_TABLE . ' ORDER BY cat_order, cat_name');
-    } catch (Throwable) {
-        return [];
-    }
-    $rows = [];
-    while ($row = $result->fetch_row()) {
-        $rows[(int) $row[0]] = [(string) $row[1], (int) $row[2]];
-    }
-    $choices = [];
-    $walk = static function (int $parent, int $depth) use (&$walk, &$choices, $rows): void {
-        if ($depth > 8) {
-            return;
-        }
-        foreach ($rows as $id => $row) {
-            if ($row[1] !== $parent) {
-                continue;
-            }
-            $choices[$id] = ($depth === 0 ? '' : str_repeat('› ', $depth)) . $row[0];
-            $walk($id, $depth + 1);
-        }
-    };
-    $walk(0, 0);
-    return $choices;
-}
 
 function fourcmsSettingsRange(string $name): array
 {
@@ -244,7 +213,7 @@ function fourcmsSettingsRange(string $name): array
         'auto_thumbnail_quality', 'custom_row_steps' => [0, 100],
         'cat_cells', 'image_cells', 'default_image_rows' => [1, 100],
         'num_subcats', 'paging_range' => [0, 1000],
-        'home_popular_order', 'home_latest_order', 'home_categories_order', 'home_box_order' => [0, 5],
+        'home_popular_order', 'home_latest_order', 'home_categories_order' => [0, 5],
         'auto_thumbnail_dimension' => [1, 4096],
         'session_timeout' => [1, 2147483647],
         default => [0, 2147483647],

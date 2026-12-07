@@ -808,7 +808,7 @@ Missing equivalents: the references show public report and account entries; sign
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tree and branch state | yes | WoltLab article/media categories live 7 Dec (add form, row actions), CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-chromium.txt` | acceptance |
 | Create and edit | yes | WoltLab editor (record above the form) | current path, effective permission, receipt | yes | 3 runtimes, Chromium 1200, Firefox 360 dark without scripts | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
-| Move | yes | WoltLab drag and drop | keyboard choice, target search, exclude own subcategories | yes | 3 runtimes, Chromium/Firefox 320/918/1440, light/dark; dragging names exactly one category, links and text selection start no drag | no | `.local/evidence/category-move-picker-*`, `category-move-filter-*`, `.local/evidence/category-drag-hardening.log` | acceptance |
+| Move | yes | WoltLab drag and drop | keyboard choice, target search, exclude own subcategories | yes | 3 runtimes, Chromium/Firefox 320/918/1440, light/dark; dragging names exactly one category; links drag their own row, text selection starts no drag | no | `.local/evidence/category-move-picker-*`, `category-move-filter-*`, `.local/evidence/category-drag-hardening.log` | acceptance |
 | Sort and position | yes | WoltLab order | row focus, gallery link, single notice | yes | 3 runtimes, Chromium 320 light, 1100 dark | no | `.local/evidence/category-order-feedback-*` | acceptance |
 | Visibility and rights | yes | WoltLab permissions | inherited rights, guest limits | yes | 3 runtimes, both browsers | no | `.local/evidence/category-scoped-receipt-*`, `category-move-filter-*` | acceptance |
 | Delete and restore | yes | WoltLab delete check | existing delete and restore cases | yes | 3 runtimes | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
@@ -950,17 +950,19 @@ Missing equivalents: the rights matrix is evidenced for guest, locked account, m
 
 Missing equivalents: WoltLab offers a full box system with positions and group conditions (I-33); CrozzTube does not reorder home sections freely. I-32 (slideshow) and I-33 (box system) remain separate stages.
 
-### Home page box from selected categories · I-33 stage 1
+### Home page boxes · I-33
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entry and selection | yes | WoltLab box editor (position, order, “box is disabled”, content controller), CrozzTube website configuration (grouped switches) | title, category multi-select and position in “Appearance” | yes | demo: selection 12+13, save, restore; Chromium/Firefox 320/1440 | no | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | acceptance |
-| Visibility and order | yes | WoltLab position/order | 0 hides the box, 1–5 sorts it among the sections | yes | demo: position 1 before top images, position 0 without the box | no | `.local/evidence/home-box-verification.log` | acceptance |
-| Visible images and rights | yes | WoltLab box with category filter | only active images within the visitor's category/image rights, with the author name | yes | demo: three images from 12/13, no foreign images; author baselineqa, WebP cards and query filters checked; harness on PHP 8.4.28/8.5.13/8.6.0 with public, inactive and restricted categories | no | `.local/evidence/home-box-verification.log`, `dev/installer_smoke.py --box-only` | acceptance |
-| Origin and return | yes | WoltLab box detail | detail from the box returns to its jump target, the Lightbox knows the box | yes | demo: “Back to selected categories” on the image, Lightbox shelf accepts box | no | `.local/evidence/home-box-verification.log` | acceptance |
-| Empty box | yes | – | without images the section, separator and jump target disappear | yes | demo and browser: empty selection and position 0 without box/target | no | `.local/evidence/home-box-verification.log`, `dev/tests/home-box-browser.cjs` | acceptance |
+| Administration | yes | WoltLab core boxes (`Box.class.php`: position, showOrder, isDisabled, controller; `BoxAddForm`), CrozzTube website configuration | dedicated ACP page “Boxes” instead of individual settings fields | yes | demo: list, create, edit, disable, delete; harness 3 runtimes | no | `.local/evidence/home-box-manager.log`, `dev/installer_smoke.py --box-only` | acceptance |
+| Standard boxes | yes | WoltLab system boxes (slider, user, categories, lists) | slider, random image, new images, categories and account as predefined types; footer links stay menus | yes | demo: “Create standard boxes” adds five disabled boxes; enabled they render slider, random, lists, categories and account | no | `.local/evidence/home-box-manager.log` | acceptance |
+| Position and order | yes | WoltLab position/order | position 1–5 and order within the position; multiple boxes | yes | demo: two boxes before the latest section, one box at position 4 | no | `.local/evidence/home-box-manager.log` | acceptance |
+| Visible images and rights | yes | WoltLab box with category filter | only active images, category/image rights, author, WebP cards | yes | demo and harness: visible images, inactive and restricted category excluded | no | `.local/evidence/home-box-manager.log` | acceptance |
+| Empty and disabled | yes | WoltLab `isDisabled` and `hasContent()` | disabled and empty boxes drop out with target and separator | yes | demo and harness: disabled and empty box without section/target | no | `.local/evidence/home-box-manager.log` | acceptance |
+| Origin and return | yes | WoltLab box detail | detail from a box returns to its jump target | yes | demo: “Back to selected box” with `from_home=box-<id>` | no | `.local/evidence/home-box-manager.log` | acceptance |
+| Leaving settings | yes | – | no blocking browser dialog; visible notice remains | yes | Chromium/Firefox: switching after a change without a dialog, notice visible | no | `.local/evidence/settings-navigation.log` | acceptance |
 
-Missing equivalents: WoltLab allows arbitrary box controllers and group conditions; this 4cms stage ships only the predefined category box. CrozzTube does not reorder home sections freely. I-32 (slideshow) remains open.
+Missing equivalents: WoltLab separates box, content, page table and page order and allows arbitrary controllers and conditions; 4cms uses one table and one fixed controller (“Images from selected categories”). More controllers, page targeting and conditions remain open.
 
 ### Further actions · per-action matrix
 

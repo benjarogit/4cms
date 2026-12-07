@@ -1,0 +1,12 @@
+{
+  "path": "includes/fourcms-home-boxes.php",
+  "after": "bfba7c4524c096410c6c981017c50bfaeea2f05bad702dcb34eb813bf675ebbb",
+  "source": "fourcms-home-boxes.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "578e0c1fa13369d6ab28237c4f6984a602d5113fa1e49de0d2243876eefbfa78",
+    "d04bcab15c5df79c45eaeda9f9a90f35c817c546ff996253d020f72ed82a1dc4",
+    "ff1692a8c221a188ac02706184a0cb67391710cc62d777f36f1d89e38a771e60",
+    "587ed9a22064b3ee407642744ea3fc37c4158460d00b285b857fd63b6ff0467a"
+  ]
+}

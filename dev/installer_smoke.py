@@ -477,6 +477,7 @@ def check_home_box(request, query, password):
           "(52702,52701,'Box inactive','','',0),"
           "(52703,52702,'Box visible two','','',1),"
           "(52704,52703,'Box denied category','','',1);")
+    created = []
     try:
         status, page, _ = request("/admin/index.php", jar=admin)
         token = FormValue("__csrf", page).value
@@ -485,67 +486,76 @@ def check_home_box(request, query, password):
                                              "__csrf": token}, jar=admin)[0] == 302,
                 "The box fixture could not sign in to the ACP.")
 
-        def save(categories, order, title):
-            status, form, _ = request("/admin/settings.php?action=modifysettings&section=appearance&l=english", jar=admin)
+        def save_box(name, position, order, categories, disabled=False):
+            status, form, _ = request("/admin/homeboxes.php?action=add", jar=admin)
             csrf = FormValue("__csrf", form).value
-            revision = FormValue("settings_revision", form).value
-            require(status == 200 and csrf and revision, "The appearance settings did not open.")
-            fields = {"__csrf": csrf, "action": "updatesettings", "settings_section": "appearance",
-                      "settings_revision": revision, "setting_item[home_spotlight]": "1",
-                      "setting_item[home_popular_order]": "2", "setting_item[home_latest_order]": "3",
-                      "setting_item[home_categories_order]": "4", "setting_item[home_box_order]": str(order),
-                      "setting_item[home_box_title]": title}
+            require(status == 200 and csrf, "The box form did not open.")
+            fields = {"__csrf": csrf, "action": "save", "box_id": "0", "box_name": name,
+                      "box_controller": "selected", "box_position": str(position),
+                      "box_order": str(order), "box_limit": "8"}
             if categories:
-                fields["setting_item[home_box_categories][]"] = categories
-            status, page, _ = request("/admin/settings.php?action=updatesettings&l=english", fields, jar=admin)
-            if status in (302, 303):
-                return
-            if status != 200 or "alert-danger" in page:
-                marker = page.find("alert-danger")
-                detail = page[max(0, marker - 120):marker + 220].replace("\n", " ") if marker >= 0 else page[:300]
-                raise AssertionError(f"Saving the home box settings failed: {status} {detail}")
+                fields["box_categories[]"] = categories
+            if disabled:
+                fields["box_disabled"] = "1"
+            status, body, _ = request("/admin/homeboxes.php", fields, jar=admin)
+            if status not in (302, 303):
+                marker = body.find("alert-danger")
+                detail = body[max(0, marker - 100):marker + 200].replace("\n", " ") if marker >= 0 else body[:200]
+                raise AssertionError(f"Saving the box {name} failed: {status} {detail}")
+            box_id = query(f"SELECT box_id FROM fixture_fourcms_home_boxes WHERE box_name='{name}';")
+            require(box_id.isdigit(), f"The box {name} was not stored.")
+            created.append(int(box_id))
+            return int(box_id)
+
+        def act(action, box_id):
+            status, page, _ = request("/admin/homeboxes.php", jar=admin)
+            csrf = FormValue("__csrf", page).value
+            status, _, _ = request("/admin/homeboxes.php",
+                                   {"__csrf": csrf, "action": action, "box_id": str(box_id)}, jar=admin)
+            require(status in (302, 303), f"The box action {action} failed.")
 
         def home():
             status, page, _ = request("/index.php?l=english", jar=guest)
             require(status == 200, "The gallery home page did not respond.")
             return page
 
-        save(["52701", "52702"], 1, "Box fixture")
-        require(query("SELECT setting_value FROM fixture_settings WHERE setting_name='home_box_order';") == "1"
-                and query("SELECT setting_value FROM fixture_settings WHERE setting_name='home_box_categories';") == "52701,52702",
-                "The home box settings were not stored.")
+        first = save_box("Box fixture", 1, 5, ["52701", "52702"])
+        second = save_box("Second fixture", 1, 20, ["52701"])
         page = home()
-        box = page.find('aria-labelledby="fourcms-gallery-box"')
-        popular = page.find('aria-labelledby="fourcms-gallery-latest"')
-        if box < 0:
-            snippet = page[page.find('fourcms-gallery-section'):page.find('fourcms-gallery-section') + 300]
-            raise AssertionError("Box missing. settings=" + query(
-                "SELECT CONCAT(setting_name, '=', setting_value) FROM fixture_settings WHERE setting_name LIKE 'home_%';")
-                + " images=" + query("SELECT COUNT(*) FROM fixture_images WHERE image_id IN (52701,52703);")
-                + " html=" + snippet.replace("\n", " "))
-        require(popular > box and "Box fixture" in page and 'href="#fourcms-gallery-box"' in page,
-                "The configured box is misordered or without its jump target.")
-        segment = page[box:popular]
+        box_a = page.find(f'aria-labelledby="fourcms-gallery-box-{first}"')
+        box_b = page.find(f'aria-labelledby="fourcms-gallery-box-{second}"')
+        latest = page.find('aria-labelledby="fourcms-gallery-latest"')
+        require(0 <= box_a < box_b < latest and "Box fixture" in page and "Second fixture" in page
+                and f'href="#fourcms-gallery-box-{first}"' in page and f'href="#fourcms-gallery-box-{second}"' in page,
+                "The two boxes are missing, misordered or without jump targets.")
+        segment = page[box_a:box_b]
         require("image_id=52701" in segment and "image_id=52703" in segment,
-                "The box did not show its visible images.")
+                "The first box did not show its visible images.")
         require("image_id=52702" not in segment and "image_id=52704" not in segment,
-                "The box showed an inactive image or one from a denied category.")
+                "The first box showed an inactive image or one from a denied category.")
 
-        save([], 1, "Box fixture")
-        empty_page = home()
-        require('aria-labelledby="fourcms-gallery-box"' not in empty_page
-                and 'href="#fourcms-gallery-box"' not in empty_page,
+        act("toggle", second)
+        page = home()
+        require(f'aria-labelledby="fourcms-gallery-box-{second}"' not in page,
+                "A disabled box was still rendered.")
+        act("toggle", second)
+
+        empty = save_box("Empty fixture", 1, 30, [])
+        require(f'aria-labelledby="fourcms-gallery-box-{empty}"' not in home()
+                and f'href="#fourcms-gallery-box-{empty}"' not in home(),
                 "An empty box kept its section or jump target.")
 
-        save(["52701", "52702"], 0, "Box fixture")
-        require('aria-labelledby="fourcms-gallery-box"' not in home(),
-                "A hidden box was still rendered.")
+        for box_id in [first, second, empty]:
+            act("delete", box_id)
+        require("fourcms-gallery-box-" not in home(), "Deleting the boxes left a rendered section.")
     finally:
-        save([], 0, "")
-        query("DELETE FROM fixture_images WHERE image_id IN (52701,52702,52703,52704);"
-              "DELETE FROM fixture_categories WHERE cat_id IN (52701,52702,52703);"
-              "DELETE FROM fixture_settings WHERE setting_name LIKE 'home_%';")
-    print("Home box: categories saved, order and visibility applied, empty box removed, hidden images excluded.")
+        query("DELETE FROM fixture_fourcms_home_boxes;"
+              "DELETE FROM fixture_settings WHERE setting_name LIKE 'fourcms_home_boxes'"
+              " OR setting_name LIKE 'home_box%';"
+              "DELETE FROM fixture_images WHERE image_id IN (52701,52702,52703,52704);"
+              "DELETE FROM fixture_categories WHERE cat_id IN (52701,52702,52703);")
+    print("Home box manager: create, order, visibility, empty removal and delete passed.")
+
 
 def check_contact_form(request, query, web, password):
     jar = "/tmp/contact-form.cookies"
