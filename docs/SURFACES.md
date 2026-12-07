@@ -436,6 +436,8 @@ The same control now offers an explicit Add action for touch and keyboard use. A
 
 On 7 December 2026 the demo state was checked. The ACP image editor loads the chip field with its entry, explicit action and status region; “Blaue Stunde” stays one term when committed with Enter and the hidden field receives the comma-separated form. The owner's free note about keyword entry therefore matches the delivered scope. The earlier open points remain: screen-reader use, real touch devices and the direct comparison with the ACP references.
 
+After the owner's report every chip carries a visible × for removal. Tapping the chip still edits it but keeps the chip visible and marked; duplicates and removals are reported in a short snackbar. The earlier effect, where a click looked like a lost entry, is gone. Evidence: `.local/evidence/keyword-chips-feedback-verification.log`.
+
 **Media metadata · visibility and discussion choices**
 
 The previously reviewed CrozzTube ACP Content list shows visibility beside each record. The previously reviewed WoltLab ACP category editor groups permissions by task. In 4cms, the image editor and batch creation use separately labelled checkboxes for the two saved binary preferences. The gallery editor for a member’s own image offers the matching discussion control. Album permissions still govern access. The CrozzTube tab was unavailable for this check, and a direct comparison with both reference edit forms remains open.

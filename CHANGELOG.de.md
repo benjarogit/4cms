@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Stichwort-Chips direkt entfernen und bestätigen
+
+Jeder Stichwort-Chip trägt jetzt ein sichtbares × mit zugänglichem Namen neben der bisherigen Aktion zum Bearbeiten. Das Entfernen löscht nur diesen Begriff, behält die übrige Reihenfolge und aktualisiert den übermittelten Wert. Beim Bearbeiten bleibt der Chip sichtbar und markiert, sodass das Feld keinen Eintrag mehr zu verlieren scheint. Übernommene, geänderte, entfernte und doppelte Begriffe meldet eine kurze Snackbar mit Schließen-Aktion, Pause bei Hover oder Fokus, Escape und Rücksicht auf reduzierte Bewegung; Doppelte nennen den Tag. Derselbe Helfer steht anderen Suite-Skripten als `window.fourcmsSnackbar` zur Verfügung. Chromium und Firefox bestanden bei 320, 918 und 1440 Pixeln in Deutsch, Englisch und Spanisch für Bild-Editor, Stapelanlage, Freischaltung, Galerie-Upload und eigene Medien; das kommaseparierte Textfeld funktioniert weiterhin. [Prüfung](docs/PROJECT-STATUS.de.md#stichwort-chips-rückmeldung)
+
 ### Galerie-Feeds mit stabiler Kanalidentität
 
 Galerie-, Album- und Kommentarfeed leiten das Kanaldatum jetzt vom neuesten Eintrag ab statt von der Anfragezeit. Wiederholtes Abrufen sieht damit nicht mehr wie neuer Inhalt aus. Ein leerer Feed lässt das Datum weg. Jeder Kanal nennt seine Sprache und einen `atom:link` mit `rel="self"`, sodass Lesegeräte Feed und Adresse einordnen können. Bestehende Feed-Adressen, Eintragszahlen, Rechtefilter, Vorschauen und `private, no-store` bleiben unverändert. Eine Migration ist nicht nötig. [Prüfung](docs/PROJECT-STATUS.de.md#stabile-rss-kanaldaten)

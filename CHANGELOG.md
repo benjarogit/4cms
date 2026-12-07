@@ -8,6 +8,10 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
+### Remove and confirm keyword chips directly
+
+Each keyword chip now carries a visible × with an accessible name, next to the existing tap-to-edit action. Removing drops only that term, keeps the remaining order and updates the submitted value. Starting an edit keeps the chip in the list and marks it, so the field no longer appears to lose an entry. Committed, changed, removed and duplicate terms are announced in one transient snackbar with a close button, pause on hover or focus, Escape and reduced-motion support; duplicates name the tag. The same helper is exposed as `window.fourcmsSnackbar` for other suite scripts. Chromium and Firefox passed at 320, 918 and 1440 pixels in German, English and Spanish across the published editor, batch creation, approval queue, gallery upload and own-media edit; the comma-separated fallback still works. [Verification](docs/PROJECT-STATUS.md#keyword-chips-feedback)
+
 ### Give gallery feeds a stable channel identity
 
 Gallery, album and image-comment feeds now derive the channel date from their newest entry instead of the request time, so repeated polling no longer looks like new content. An empty feed omits the date. Each channel names its language and an `atom:link` with `rel="self"`, so readers can identify the feed and its address. Existing feed URLs, counts, permission filtering, enclosure previews and `private, no-store` stay unchanged. No migration is needed. [Verification](docs/PROJECT-STATUS.md#stable-rss-channel-data)

@@ -46,6 +46,12 @@ The fixture additionally covers two requests per scope, the language, the self l
 
 The joint acceptance in the demo's visible browser confirmed all three scopes on 7 December 2026: the gallery with ten entries, album 16 with two and the comment feed of image 26 with none. Language, self link and the stable channel date were correct; the empty feed carried no date before or after a reload. The gallery footer with “Neue Bilder abonnieren” and “Feed-Adresse kopieren” was the entry point. [Acceptance](../.local/evidence/rss-feed-acceptance-run1.log)
 
+### Keyword chips: feedback
+
+Following the owner's report, the chip interaction was reworked. Every chip shows a × for removal; tapping the chip still starts editing but keeps the chip visible and marked. Duplicate, removed, changed and committed terms appear in a short snackbar.
+
+Chromium and Firefox checked the image editor, batch creation, approval queue, gallery upload and own-media edit at 320, 918 and 1440 pixels in German, English and Spanish. Covered: the number of remove controls, their accessible names, the chip staying visible while editing, Escape, removal through × and the snackbar text. The comma-separated text field without scripts still works. In the demo two terms were entered and a duplicate rejected; without saving, the keyword field, nine tags and nine assignments stayed unchanged. [Evidence](../.local/evidence/keyword-chips-feedback-verification.log)
+
 ### Earlier work
 
 - Confirmed image credits · The existing PHP 8.5.13 demo verified the gallery upload with a keyboard and JavaScript disabled, the ACP batch and editor with publish and hide, and both server import views. [Details](#confirmed-image-credits)

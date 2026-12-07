@@ -45,6 +45,12 @@ Die Prüfung deckt zusätzlich zwei Abrufe je Umfang, Sprache, Selbstverweis und
 
 Die gemeinsame Abnahme im sichtbaren Browser der Demo bestätigte am 7. Dezember 2026 alle drei Umfänge: Galerie mit zehn Einträgen, Album 16 mit zwei und der Kommentarfeed von Bild 26 mit keinem Eintrag. Sprache, Selbstverweis und das stabile Kanaldatum stimmten; der leere Feed trug vor und nach dem Neuladen kein Datum. Einstieg war der Fußbereich der Galerie mit „Neue Bilder abonnieren“ und „Feed-Adresse kopieren“. [Abnahme](../.local/evidence/rss-feed-acceptance-run1.log)
 
+### Stichwort-Chips: Rückmeldung
+
+Auf Rückmeldung des Eigentümers wurde die Bedienung der Chips überarbeitet. Jeder Chip zeigt ein × zum Entfernen; das Antippen des Chips startet weiterhin die Bearbeitung, lässt den Chip aber sichtbar und markiert ihn. Doppelte, entfernte, geänderte und übernommene Begriffe erscheinen in einer kurzen Snackbar.
+
+Chromium und Firefox prüften bei 320, 918 und 1440 Pixeln in Deutsch, Englisch und Spanisch den Bild-Editor, die Stapelanlage, die Freischaltung, den Galerie-Upload und die Bearbeitung eigener Medien. Geprüft wurden die Anzahl der Entfernen-Schaltflächen, ihre zugänglichen Namen, der sichtbare Chip beim Bearbeiten, Escape, das Entfernen über × und der Text der Snackbar. Das kommaseparierte Textfeld ohne Skripte blieb erhalten. In der Demo wurden zwei Begriffe eingegeben und ein Duplikat abgelehnt; ohne Speichern blieben Stichwortfeld, neun Tags und neun Zuordnungen unverändert. [Nachweise](../.local/evidence/keyword-chips-feedback-verification.log)
+
 ### Frühere Arbeiten
 
 - Bestätigte Bildnachweise · Die bestehende Demo unter PHP 8.5.13 prüfte den Galerie-Upload per Tastatur ohne JavaScript, ACP-Stapel und Editor mit Veröffentlichung und Ausblenden sowie beide Serverimport-Ansichten. [Details](#bestätigte-bildnachweise)

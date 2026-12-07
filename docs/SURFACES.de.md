@@ -436,6 +436,8 @@ Dasselbe Feld bietet eine sichtbare Aktion für Touch und Tastatur. Ein Statusbe
 
 Am 7. Dezember 2026 wurde der Demo-Stand geprüft. Der Bild-Editor im ACP lädt das Chip-Feld mit Eingabezeile, sichtbarer Aktion und Statusbereich; „Blaue Stunde“ bleibt beim Abschluss mit Enter ein Begriff, und das verborgene Feld erhält die kommaseparierte Form. Damit entspricht die freie Notiz zur Stichworteingabe dem bereits ausgelieferten Umfang. Offen bleiben die früher vermerkten Punkte: Bedienung mit Screenreader, echte Touchgeräte und der direkte Vergleich mit den ACP-Referenzen.
 
+Nach der Rückmeldung des Eigentümers trägt jeder Chip ein sichtbares × zum Entfernen. Das Antippen des Chips bearbeitet weiterhin, lässt den Chip aber sichtbar und markiert ihn; Doppelte und Entferntes meldet eine kurze Snackbar. Damit entfällt die frühere Wirkung, dass ein Klick wie ein verschwundener Eintrag aussah. Die Prüfung liegt unter `.local/evidence/keyword-chips-feedback-verification.log`.
+
 **Medienmetadaten · Sichtbarkeit und Diskussion**
 
 Die zuvor betrachtete Inhaltsliste im CrozzTube-ACP zeigt die Sichtbarkeit beim jeweiligen Eintrag. Der zuvor betrachtete WoltLab-Kategorieeditor gruppiert Berechtigungen nach Aufgaben. In 4cms verwenden der Bildeditor und die Stapelanlage getrennt beschriftete Kontrollkästchen für beide Einstellungen. Im Galerie-Editor für eigene Bilder ist dieselbe Diskussionsoption verfügbar. Die Zugriffsrechte des Albums gelten weiterhin. Der CrozzTube-Tab war bei dieser Prüfung nicht erreichbar, und der direkte Vergleich mit beiden Referenzformularen steht aus.

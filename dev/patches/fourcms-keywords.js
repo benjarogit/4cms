@@ -5,38 +5,111 @@
     const suggestionRoute = document.querySelector('meta[name="fourcms-tag-suggestions"]')?.content;
     const copy = {
         de: {
-            help: "Enter oder Komma übernimmt einen Tag. Zum Ändern antippen oder mit Pfeil links und Enter wählen. Leeren Text mit Enter entfernen.",
+            help: "Enter oder Komma übernimmt einen Tag. Leerzeichen bleibt im Tag. Zum Ändern antippen, zum Entfernen das × wählen.",
             prompt: "Tag eingeben",
             edit: "Tag bearbeiten",
+            remove: tag => `Stichwort „${tag}“ entfernen`,
             added: tag => `„${tag}“ hinzugefügt.`,
             batch: count => `${count} Tags übernommen.`,
             changed: tag => `Tag zu „${tag}“ geändert.`,
             removed: tag => `„${tag}“ entfernt.`,
-            duplicate: "Diese Tags sind bereits in der Liste.",
+            editing: tag => `„${tag}“ bearbeiten. Enter übernimmt, Escape bricht ab.`,
+            duplicate: list => list.length === 1 ? `„${list[0]}“ ist bereits in der Liste.`
+                : `${list.join("“, „")} sind bereits in der Liste.`,
             suggestions: "Tag-Vorschläge",
+            dismiss: "Meldung schließen",
         },
         es: {
-            help: "Confirma con Intro o coma. Para editar, toca una etiqueta o elígela con la flecha izquierda e Intro. Borra el texto y pulsa Intro para quitarla.",
+            help: "Confirma con Intro o coma. El espacio permanece en la etiqueta. Toca para editar y usa × para quitar.",
             prompt: "Añadir etiqueta",
             edit: "Editar etiqueta",
+            remove: tag => `Quitar la etiqueta «${tag}»`,
             added: tag => `Se añadió «${tag}».`,
             batch: count => `Se guardaron ${count} etiquetas.`,
             changed: tag => `Se cambió la etiqueta a «${tag}».`,
             removed: tag => `Se eliminó «${tag}».`,
-            duplicate: "Estas etiquetas ya están en la lista.",
+            editing: tag => `Editando «${tag}». Intro confirma, Escape cancela.`,
+            duplicate: list => list.length === 1 ? `«${list[0]}» ya está en la lista.`
+                : `${list.join("», «")} ya están en la lista.`,
             suggestions: "Sugerencias de etiquetas",
+            dismiss: "Cerrar aviso",
         },
     }[language] ?? {
-        help: "Add tags with Enter or a comma. To edit, tap a tag or select it with Left Arrow and Enter. Clear its text and press Enter to remove it.",
+        help: "Add tags with Enter or a comma. A space stays inside the tag. Tap to edit and use × to remove.",
         prompt: "Add tag",
         edit: "Edit tag",
+        remove: tag => `Remove tag “${tag}”`,
         added: tag => `Added “${tag}”.`,
         batch: count => `Applied ${count} tags.`,
         changed: tag => `Changed tag to “${tag}”.`,
         removed: tag => `Removed “${tag}”.`,
-        duplicate: "These tags are already in the list.",
+        editing: tag => `Editing “${tag}”. Enter applies, Escape cancels.`,
+        duplicate: list => list.length === 1 ? `“${list[0]}” is already in the list.`
+            : `${list.join("”, “")} are already in the list.`,
         suggestions: "Tag suggestions",
+        dismiss: "Dismiss message",
     };
+
+    let snackbarRegion = null;
+    let snackbarTimer = 0;
+    let snackbarClose = null;
+
+    function dismissSnackbar() {
+        clearTimeout(snackbarTimer);
+        snackbarTimer = 0;
+        snackbarClose?.remove();
+        snackbarClose = null;
+        if (snackbarRegion) {
+            snackbarRegion.textContent = "";
+            snackbarRegion.hidden = true;
+        }
+    }
+
+    function notify(message, tone = "success") {
+        if (typeof message !== "string" || message === "") return;
+        if (!snackbarRegion) {
+            snackbarRegion = document.createElement("div");
+            snackbarRegion.className = "fourcms-keywords-snackbar";
+            snackbarRegion.setAttribute("role", "status");
+            snackbarRegion.setAttribute("aria-live", "polite");
+            snackbarRegion.setAttribute("aria-atomic", "true");
+            snackbarRegion.hidden = true;
+            document.body.append(snackbarRegion);
+        }
+        clearTimeout(snackbarTimer);
+        snackbarClose?.remove();
+        snackbarRegion.textContent = message;
+        snackbarRegion.dataset.tone = tone;
+        snackbarRegion.hidden = false;
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "fourcms-keywords-snackbar-close";
+        close.setAttribute("aria-label", copy.dismiss);
+        close.textContent = "×";
+        close.addEventListener("click", dismissSnackbar);
+        snackbarRegion.append(close);
+        snackbarClose = close;
+        const pause = () => clearTimeout(snackbarTimer);
+        const resume = () => {
+            clearTimeout(snackbarTimer);
+            snackbarTimer = setTimeout(dismissSnackbar, 6000);
+        };
+        snackbarRegion.onmouseenter = pause;
+        snackbarRegion.onmouseleave = resume;
+        snackbarRegion.onfocusin = pause;
+        snackbarRegion.onfocusout = resume;
+        snackbarRegion.onkeydown = event => {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                dismissSnackbar();
+            }
+        };
+        snackbarTimer = setTimeout(dismissSnackbar, 6000);
+    }
+
+    // Other suite scripts can reuse the same transient feedback.
+    window.fourcmsSnackbar = window.fourcmsSnackbar || notify;
+
 
     function enhanceSuggestions(entry, selectedTags, choose) {
         if (!suggestionRoute) return null;
@@ -175,9 +248,6 @@
         if (entry.getAttribute("aria-invalid") === "true") field.classList.add("is-invalid");
         const help = document.getElementById(source.dataset.fourcmsKeywords);
         if (help) help.textContent = copy.help;
-        const status = document.createElement("span");
-        status.className = "fourcms-keywords-status";
-        status.setAttribute("role", "status");
 
         let original = source.value;
         let tags = parse(original);
@@ -220,11 +290,12 @@
             entry.value = remaining;
             render();
             synchronize();
-            if (!submitted.length && previous !== null) status.textContent = copy.removed(previous);
-            if (submitted.length && !accepted.length) status.textContent = copy.duplicate;
-            if (accepted.length > 1) status.textContent = copy.batch(accepted.length);
+            if (!submitted.length && previous !== null) notify(copy.removed(previous), "info");
+            const rejected = [...new Set(submitted)].filter(tag => !accepted.includes(tag));
+            if (rejected.length) notify(copy.duplicate(rejected), "info");
+            if (accepted.length > 1) notify(copy.batch(accepted.length));
             if (accepted.length === 1 && accepted[0] !== previous) {
-                status.textContent = previous === null ? copy.added(accepted[0]) : copy.changed(accepted[0]);
+                notify(previous === null ? copy.added(accepted[0]) : copy.changed(accepted[0]));
             }
         }
 
@@ -240,6 +311,25 @@
             render();
             entry.focus();
             entry.select();
+            notify(copy.editing(tags[position]), "info");
+        }
+
+        function removeTag(position, focusIndex) {
+            if (position < 0 || position >= tags.length) return;
+            const removed = tags[position];
+            tags.splice(position, 1);
+            if (editing !== null) {
+                if (position === editing) {
+                    editing = null;
+                    entry.value = "";
+                }
+                else if (position < editing) editing--;
+            }
+            render();
+            synchronize();
+            notify(copy.removed(removed), "info");
+            const target = buttons[focusIndex] ?? entry;
+            target.focus();
         }
 
         function handleTagKey(event, position, index) {
@@ -251,23 +341,22 @@
             }
             if (event.key === "Backspace" || event.key === "Delete") {
                 event.preventDefault();
-                const removed = tags[position];
-                tags.splice(position, 1);
-                if (editing !== null && position < editing) editing--;
-                render();
-                synchronize();
-                (buttons[index] ?? entry).focus();
-                status.textContent = copy.removed(removed);
+                removeTag(position, index);
             }
         }
 
         function render() {
-            for (const button of buttons) button.remove();
+            for (const item of buttons.map(button => button.parentElement)) item?.remove();
             buttons = [];
             tags.forEach((tag, position) => {
-                if (position === editing) return;
+                const item = document.createElement("span");
+                item.className = "fourcms-keywords-item";
                 const button = document.createElement("button");
                 button.className = "fourcms-keywords-tag";
+                if (position === editing) {
+                    button.classList.add("is-editing");
+                    button.setAttribute("aria-current", "true");
+                }
                 button.type = "button";
                 button.tabIndex = -1;
                 button.textContent = tag;
@@ -275,9 +364,21 @@
                 button.addEventListener("click", () => edit(position));
                 const index = buttons.length;
                 button.addEventListener("keydown", event => handleTagKey(event, position, index));
+                const remove = document.createElement("button");
+                remove.className = "fourcms-keywords-remove";
+                remove.type = "button";
+                remove.tabIndex = -1;
+                remove.textContent = "×";
+                remove.setAttribute("aria-label", copy.remove(tag));
+                remove.addEventListener("click", event => {
+                    event.stopPropagation();
+                    removeTag(position, index);
+                });
+                remove.addEventListener("keydown", event => handleTagKey(event, position, index));
+                item.append(button, remove);
                 buttons.push(button);
+                entry.before(item);
             });
-            entry.before(...buttons);
         }
 
         function handleInput() {
@@ -323,7 +424,7 @@
                 editing = null;
                 render();
                 synchronize();
-                status.textContent = "";
+                dismissSnackbar();
             }
             if (event.key === "ArrowLeft" && entry.selectionStart === 0 && entry.selectionEnd === 0
                 && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && buttons.length) {
@@ -350,7 +451,7 @@
                 baseline = tags.join(",");
                 render();
                 synchronize();
-                status.textContent = "";
+                dismissSnackbar();
             });
         });
 
@@ -358,7 +459,7 @@
             if (event.target === field) entry.focus();
         });
         field.append(entry);
-        composer.append(field, status);
+        composer.append(field);
         if (suggestions) composer.append(suggestions.list);
         source.after(composer);
         render();

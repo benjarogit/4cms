@@ -20,9 +20,14 @@ async function exercise({ source, editor, entry }) {
     const original = await source.inputValue();
     const tags = editor.locator(".fourcms-keywords-tag");
     const before = await tags.count();
-    const status = editor.getByRole("status");
-    assert.equal(await editor.getByRole("button").count(), before);
+    const removes = editor.locator(".fourcms-keywords-remove");
+    const status = entry.page().locator(".fourcms-keywords-snackbar");
+    assert.equal(await removes.count(), before);
+    assert.equal(await editor.getByRole("button").count(), before * 2);
     assert(await entry.evaluate(input => input.parentElement.classList.contains("fourcms-keywords-field")));
+    if (before > 0) {
+        assert.match(await removes.first().getAttribute("aria-label"), /entfernen|quitar|remove/i);
+    }
     const touch = await entry.evaluate(() => matchMedia("(pointer: coarse)").matches);
     const activate = async tag => touch ? tag.tap() : tag.click();
     await source.evaluate(el => {
@@ -93,6 +98,18 @@ async function exercise({ source, editor, entry }) {
     await tags.last().press("Delete");
     assert(!(await source.inputValue()).includes("Noch ohne Enter QA"));
     assert(await entry.evaluate(el => el === document.activeElement));
+    await entry.fill("Zum Entfernen QA");
+    await entry.press("Enter");
+    const removeIndex = (await tags.allTextContents()).indexOf("Zum Entfernen QA");
+    assert(removeIndex >= 0, "The removal fixture tag was not added.");
+    await activate(tags.nth(removeIndex));
+    assert.equal(await editor.locator(".fourcms-keywords-tag.is-editing").count(), 1,
+        "Starting an edit removed the chip from the visible list.");
+    await entry.press("Escape");
+    await removes.nth(removeIndex).click();
+    assert(!(await source.inputValue()).includes("Zum Entfernen QA"),
+        "The remove control did not drop the tag from the submitted value.");
+    assert((await status.textContent()).includes("Zum Entfernen QA"));
     await entry.fill("L".repeat(220));
     await entry.press("Enter");
     assert(await editor.evaluate(el => el.scrollWidth <= el.clientWidth));
