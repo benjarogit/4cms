@@ -8,6 +8,10 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Routineentscheidungen selbst treffen und die Abnahme bündeln
+
+Die Projektregeln geben Agenten vor, Routineentscheidungen im freigegebenen Umfang selbst zu treffen, machbare Prüfungen abzuschließen und ausstehende Abnahmepunkte samt Nachweisen gemeinsam vorzulegen. Die Übergabe wendet die Regel auf den nächsten gemeinsamen Durchgang an. [Projektregeln](AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)
+
 ### Kontaktformular im Testharness prüfen
 
 Die vorhandene Installer-Prüfung führt jetzt zwei synthetische Mitglieder über den regulären Profileinstieg durch das Kontaktformular. Geprüft werden die Rechte von Gast, gesperrtem Konto, Mitglied und Administrator, die exakte Meldung bei leeren Feldern ohne Versand, die Abweisung eingeschleuster Kopfzeilen im Betreff, die Erfolgsmeldung mit Rückkehr zum Empfängerprofil, genau eine im lokalen Testpostfach aufgefangene Mail mit Empfänger und Inhalt sowie ein unbekannter und ein gesperrter Empfänger (`user_showemail=0`), die mit der exakten Meldung abgelehnt werden und keine Mail erhalten. Der frühere Fehlschlag lag im Test, der das Profil nach dem Sperren erneut öffnete, statt das bereits geholte Formular-Token zu verwenden. Testkonten und Mails werden im `finally` entfernt; die Demo bleibt ohne Mailtransport beim getrennt dokumentierten Fehlerpfad. Bestanden auf PHP 8.4.28, 8.5.13 und 8.6.0. [Prüfung](docs/SURFACES.de.md#kontaktformular-und-mitglieder-mail--funktionszeile)

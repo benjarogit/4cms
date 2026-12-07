@@ -19,7 +19,7 @@ Lies bei der Wiederaufnahme von UI-Arbeiten mit Orqen die [Projektregeln](../AGE
 
 ### Gebündelte Abnahme · Vorschlag für den nächsten gemeinsamen Durchgang
 
-Alles Folgende ist technisch geprüft, die Spalte „abgenommen“ ist im Oberflächenregister noch überall offen. Vorschlag für einen Durchgang je Bereich, danach werden die betroffenen Zeilen auf „abgenommen“ gesetzt:
+Beginne standardmäßig mit Tags und Stichwörtern und passe die Reihenfolge an, wenn die Prüfergebnisse dafür sprechen. Schließe zuerst die machbaren Prüfungen ab und lege in diesem Durchgang nur die offenen Abnahmepunkte vor. Erhalte bereits erteilte Bestätigungen und aktualisiere jede offene Zeile nach der Abnahme durch den Eigentümer. [Projektregeln](../AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)
 
 1. **Tags und Stichwörter** – Synonyme und Zusammenführung (live gezeigt, `afbb35a`), Chips und Snackbar, Vorschläge bei Gedränge (I-18, `b9c9f7f`).
 2. **Feeds** – I-16 ist gemeinsam abgenommen; keine offene Zeile.
@@ -30,7 +30,7 @@ Alles Folgende ist technisch geprüft, die Spalte „abgenommen“ ist im Oberfl
 7. **Galerie** – Startseite, Detail, Suche, Alben, Lightbox, Upload, Profil, Kontaktformular, E-Cards, Anmeldung/Registrierung/Rücksetzen.
 8. **Einzelaktionsmatrix** – Sammelaktionen, Einzel- und ZIP-Download, Tag-Verfeinerung, Suchindex-Wartung, Abmelden.
 
-Je Punkt nennt das Oberflächenregister Revision, Beleg und die offenen Reste. Offene Reste außerhalb der Abnahme: Rechte-Matrix je Konto beim Kontaktformular, visuelle Fokusprüfung im Kontaktformular, produktive Mailzustellung und Produktionshosting bei Sicherung/Wiederherstellung.
+Nutze das Oberflächenregister für Revision, Nachweise und offene Prüflücken je Punkt. Der oben beschriebene Testaufbau deckt die Rechte-Matrix des Kontaktformulars ab. Die visuelle Fokusprüfung ist offen. Die produktive Mailzustellung und die Sicherung und Wiederherstellung im Produktionshosting setzen die entsprechende Infrastruktur voraus.
 
 ### Wartung · Stand 7. Dezember 2026
 

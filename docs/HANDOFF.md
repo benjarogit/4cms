@@ -19,7 +19,7 @@ When resuming UI work through Orqen, read the [project rules](../AGENTS.md) and 
 
 ### Bundled acceptance · proposal for the next joint pass
 
-Everything below is technically verified; the “accepted” column in the surface register is still open throughout. Proposed: one pass per area, then mark the affected rows as accepted:
+Start with tags and keywords by default and adjust the order if the evidence warrants it. Complete the feasible checks first and bring only the outstanding acceptance items to that pass. Keep the owner’s previous confirmations and update each open row when the owner accepts it. [Project rules](../AGENTS.md#starting-resuming-and-closing-a-work-package)
 
 1. **Tags and keywords** – synonyms and merge (demonstrated live, `afbb35a`), chips and snackbar, suggestions under crowding (I-18, `b9c9f7f`).
 2. **Feeds** – I-16 is jointly accepted; no open row.
@@ -30,7 +30,7 @@ Everything below is technically verified; the “accepted” column in the surfa
 7. **Gallery** – home, detail, search, albums, Lightbox, upload, profile, contact form, eCards, sign-in/registration/reset.
 8. **Per-action matrix** – bulk actions, single and ZIP download, tag refinement, search index maintenance, sign-out.
 
-Each area's revision, evidence and remaining gaps are listed in the surface register. Gaps outside acceptance: the rights matrix per account for the contact form, a visual focus check in the contact form, and production mail delivery and production hosting for backup/restore.
+Use the surface register for each item's revision, evidence and remaining gaps. The contact-form fixture above covers the rights matrix. The visual focus check remains open. Production mail delivery and production hosting for backup/restore require the corresponding infrastructure.
 
 ### Maintenance · state 7 December 2026
 
