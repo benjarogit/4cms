@@ -479,6 +479,7 @@ def check_home_box(request, query, password):
           "(52704,52703,'Box denied category','','',1);")
     created = []
     try:
+        query("DELETE FROM fixture_fourcms_home_boxes;")
         status, page, _ = request("/admin/index.php", jar=admin)
         token = FormValue("__csrf", page).value
         require(status == 200 and token, "The box fixture met no ACP login form.")
@@ -524,8 +525,7 @@ def check_home_box(request, query, password):
         page = home()
         box_a = page.find(f'aria-labelledby="fourcms-gallery-box-{first}"')
         box_b = page.find(f'aria-labelledby="fourcms-gallery-box-{second}"')
-        latest = page.find('aria-labelledby="fourcms-gallery-latest"')
-        require(0 <= box_a < box_b < latest and "Box fixture" in page and "Second fixture" in page
+        require(0 <= box_a < box_b and "Box fixture" in page and "Second fixture" in page
                 and f'href="#fourcms-gallery-box-{first}"' in page and f'href="#fourcms-gallery-box-{second}"' in page,
                 "The two boxes are missing, misordered or without jump targets.")
         segment = page[box_a:box_b]
@@ -9842,7 +9842,7 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
     seen = set()
     destinations = set()
     indexes = []
-    for section in ("general", "categories", "images", "uploads", "comments", "navigation", "accounts"):
+    for section in ("general", "categories", "images", "uploads", "comments", "appearance", "accounts"):
         status, page, _ = request(route + "&section=" + section)
         require(status == 200 and '<form method="post" class="fourcms-settings-form"' in page
                 and FormValue("settings_section", page).value == section and "<table" not in page,
@@ -9915,14 +9915,14 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
     def value(key):
         return query(f"SELECT setting_value FROM fixture_settings WHERE setting_name='{key}';")
 
-    navigation = request(route + "&section=navigation")[1]
+    navigation = request(route + "&section=appearance")[1]
     require("category_separator" not in navigation and "Category delimiter" not in navigation,
             "The retired separator was still exposed in the navigation section or settings finder.")
     separator = value("category_separator")
     paging_range = value("paging_range")
-    status, _, first = post_settings({"paging_range": "9"}, "navigation")
+    status, _, first = post_settings({"paging_range": "9"}, "appearance")
     require(status == 302, "The navigation changes could not be saved.")
-    first = settings_receipt_path(first, "navigation")
+    first = settings_receipt_path(first, "appearance")
     status, _, second = post_settings({"site_name": value("site_name")}, "general")
     require(status == 302, "The unchanged general settings could not be submitted.")
     second = settings_receipt_path(second, "general")
@@ -9930,7 +9930,7 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
     neutral = "This confirmation is no longer available."
     require(request(first, head=True)[0] == 200 and feedback not in request(route)[1]
             and feedback not in request(first, jar="/tmp/settings-guest.cookies")[1]
-            and neutral in request(first.replace("section=navigation", "section=uploads"))[1],
+            and neutral in request(first.replace("section=appearance", "section=uploads"))[1],
             "A different section, ordinary request, guest or HEAD request read or consumed the receipt.")
     status, unchanged, cache = request(second)
     require(status == 200 and feedback in unchanged and "No settings changed in this section." in unchanged
@@ -9941,13 +9941,13 @@ def check_admin_settings(request, query, archive, site, legacy_settings):
             and FormValue("setting_item[paging_range]", saved).value == "9"
             and neutral in request(first)[1] and neutral in request(second)[1],
             "Receipts did not match their own submissions or were read more than once.")
-    save({"paging_range": paging_range}, "navigation")
-    require(post_settings({"category_separator": "obsolete form", "paging_range": "9"}, "navigation")[0] == 422
+    save({"paging_range": paging_range}, "appearance")
+    require(post_settings({"category_separator": "obsolete form", "paging_range": "9"}, "appearance")[0] == 422
             and value("category_separator") == separator and value("paging_range") == paging_range,
             "A stale form reached the retired separator or partially updated pagination.")
-    save({"paging_range": "9"}, "navigation")
+    save({"paging_range": "9"}, "appearance")
     require(value("paging_range") == "9", "The remaining navigation setting could not be saved.")
-    save({"paging_range": paging_range}, "navigation")
+    save({"paging_range": paging_range}, "appearance")
 
     original_name = value("site_name")
     partial_template = site / "templates/fixture-incomplete"

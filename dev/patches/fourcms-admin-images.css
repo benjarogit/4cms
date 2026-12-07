@@ -647,17 +647,6 @@
     table-layout: fixed;
 }
 
-.fourcms-tag-table :is(th, td) {
-    padding-block: .375rem;
-}
-
-.fourcms-tag-table thead th {
-    white-space: normal;
-    text-transform: none;
-    letter-spacing: normal;
-    font-size: .8125rem;
-}
-
 .fourcms-tag-table thead th:nth-child(2) {
     width: clamp(5rem, 26%, 11rem);
 }
@@ -678,12 +667,6 @@
 
 .fourcms-tag-table .fourcms-tag-action {
     text-align: end;
-}
-
-.fourcms-tag-action .btn {
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
 }
 
 .fourcms-tag-count {
@@ -739,7 +722,4 @@ a.fourcms-tag-count {
         width: 3.125rem;
     }
 
-    .fourcms-tag-table.card-table :is(td, th) {
-        padding-inline: .625rem;
-    }
 }

@@ -26,21 +26,12 @@ function fourcmsSettingLabel(string $key): array
         return match (fourcmsAdminLabels()[0]) {
             'de' => [
                 'home_spotlight' => ['Startseiten-Slider', 'Blendet die hervorgehobene Vorschau im Kopf der Startseite ein oder aus.'],
-                'home_popular_order' => ['Position „Top-Bilder“', '0 blendet den Abschnitt aus. 1–5 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
-                'home_latest_order' => ['Position „Neue Bilder“', '0 blendet den Abschnitt aus. 1–5 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
-                'home_categories_order' => ['Position „Kategorien“', '0 blendet den Abschnitt aus. 1–5 setzt seine Reihenfolge unter den Startseitenabschnitten.'],
             ][$key],
             'es' => [
                 'home_spotlight' => ['Portada destacada', 'Muestra u oculta la vista previa destacada en la cabecera de la página de inicio.'],
-                'home_popular_order' => ['Posición de «Más vistos»', '0 oculta la sección. 1–5 define su orden entre las secciones de la portada.'],
-                'home_latest_order' => ['Posición de «Nuevos archivos»', '0 oculta la sección. 1–5 define su orden entre las secciones de la portada.'],
-                'home_categories_order' => ['Posición de «Categorías»', '0 oculta la sección. 1–5 define su orden entre las secciones de la portada.'],
             ][$key],
             default => [
                 'home_spotlight' => ['Home page slider', 'Shows or hides the featured preview in the home page header.'],
-                'home_popular_order' => ['“Top images” position', '0 hides the section. 1–5 sets its order among the home page sections.'],
-                'home_latest_order' => ['“New images” position', '0 hides the section. 1–5 sets its order among the home page sections.'],
-                'home_categories_order' => ['“Categories” position', '0 hides the section. 1–5 sets its order among the home page sections.'],
             ][$key],
         };
     }
@@ -142,8 +133,7 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     }
     $id = 'settings-' . $key;
     $name = 'setting_item[' . $key . ']';
-    $defaults = ['home_spotlight' => '1', 'home_popular_order' => '2', 'home_latest_order' => '3',
-        'home_categories_order' => '4'];
+    $defaults = ['home_spotlight' => '1'];
     $current = (string) ($stored[$key] ?? ($defaults[$key] ??
         (in_array($type, ['radio', 'select'], true) ? '' : ($config[$key] ?? ''))));
     $value = $type === 'password' ? '' : (string) ($submitted[$key] ?? $current);
@@ -275,6 +265,10 @@ function fourcmsSettingsPage(string $action, array $rawPost): never
 {
     global $lang, $site_db, $site_sess, $csrf_protection_name, $csrf_protection_enable, $csrf_protection_backend;
     global $user_info;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' && ($_GET['section'] ?? null) === 'navigation') {
+        header('Location: ' . $site_sess->url(fourcmsSettingsUrl('appearance') . '#settings-paging_range'), true, 302);
+        exit;
+    }
     $allSections = fourcmsSettingsSections();
     $sectionInput = $action === 'updatesettings' ? ($rawPost['settings_section'] ?? null) : ($_GET['section'] ?? null);
     $validSection = is_string($sectionInput) && isset($allSections[$sectionInput]);

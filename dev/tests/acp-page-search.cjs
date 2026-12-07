@@ -174,8 +174,12 @@ async function checkDrawer(page, lang, scheme) {
     await page.keyboard.press("Tab");
     // Firefox includes the scrollable navigation region in the tab order.
     if (await drawer.locator("nav").evaluate(focused)) await page.keyboard.press("Tab");
-    assert(await drawer.locator(".fourcms-acp-overview").evaluate(focused));
+    assert(await drawer.locator(".fourcms-acp-overview").first().evaluate(focused),
+        "drawer focus: " + await page.evaluate(() => { const a = document.activeElement; return a.tagName + "." + a.className; }));
     const lastGroup = drawer.locator(".fourcms-acp-group > summary").last();
+    // The settings navigation lost its standalone pagination section, so use a
+    // shorter viewport to keep the scroll-into-view assertion meaningful.
+    await page.setViewportSize({ width: 320, height: 360 });
     await lastGroup.focus();
     assert(await drawer.locator("nav").evaluate(nav => nav.scrollTop > 0));
     assert(await close.evaluate(button => button.getBoundingClientRect().top >= 0));
@@ -207,7 +211,7 @@ async function checkDrawer(page, lang, scheme) {
     await drawer.evaluate(dialog => dialog.close());
     await page.locator(".fourcms-acp-sidebar:not([open]) > nav").waitFor({ state: "attached" });
     await trigger.click();
-    const overview = drawer.locator(".fourcms-acp-overview");
+    const overview = drawer.locator(".fourcms-acp-overview").first();
     const url = await overview.evaluate(a => a.href);
     await overview.press("Enter");
     await page.waitForURL(url);
@@ -218,7 +222,7 @@ async function checkDrawerPosition(browser) {
     page.setDefaultTimeout(5000);
     try {
         await signIn(page, "deutsch");
-        await page.goto(base + "settings.php?action=modifysettings&section=navigation&l=deutsch");
+        await page.goto(base + "settings.php?action=modifysettings&section=appearance&l=deutsch");
         await page.locator(".fourcms-acp-main").evaluate(element => { element.style.minHeight = "120rem"; });
         await page.evaluate(() => window.scrollTo({ top: 800, behavior: "instant" }));
         const pageScroll = () => page.evaluate(() => window.scrollY);
@@ -453,6 +457,6 @@ async function check(browser, lang, label, scheme) {
     }
 })().catch(error => {
     // Keep local account values and session URLs out of test output.
-    console.error(error.name, error.stack?.match(/acp-page-search\.cjs:\d+:\d+/g));
+    console.error(error.name, error.message, error.stack?.match(/acp-page-search\.cjs:\d+:\d+/g));
     process.exitCode = 1;
 });

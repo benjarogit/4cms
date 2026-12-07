@@ -1,12 +1,15 @@
 {
   "path": "includes/fourcms-home-boxes.php",
-  "after": "bfba7c4524c096410c6c981017c50bfaeea2f05bad702dcb34eb813bf675ebbb",
+  "after": "3c35c1e8c0dcd66f6ecf1303f6118c437dff469b6e5cf1c01acfca6ce4674b64",
   "source": "fourcms-home-boxes.php",
   "createIfMissing": true,
   "replaceInputs": [
     "578e0c1fa13369d6ab28237c4f6984a602d5113fa1e49de0d2243876eefbfa78",
     "d04bcab15c5df79c45eaeda9f9a90f35c817c546ff996253d020f72ed82a1dc4",
     "ff1692a8c221a188ac02706184a0cb67391710cc62d777f36f1d89e38a771e60",
-    "587ed9a22064b3ee407642744ea3fc37c4158460d00b285b857fd63b6ff0467a"
+    "587ed9a22064b3ee407642744ea3fc37c4158460d00b285b857fd63b6ff0467a",
+    "bfba7c4524c096410c6c981017c50bfaeea2f05bad702dcb34eb813bf675ebbb",
+    "9b696cafadf93c626fc21018c9ca0cf7401c222d9e8e856409fa61773a3f85c8",
+    "092c22e3d9bd2d68270eeab14b0c2ffe00375415dc7b30fd32caa3ecefa8ba6b"
   ]
 }

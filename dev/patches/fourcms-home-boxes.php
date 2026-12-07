@@ -55,10 +55,29 @@ function fourcmsHomeBoxSchema(): void
             . ' (box_name, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
             . ' VALUES (?, ?, ?, 10, ?, ?, 8)', [$name, 'selected', $position, 0,
                 $values['home_box_categories']]);
+    } elseif ($boxCount === 0) {
+        $types = fourcmsHomeBoxTypeLabels((string) ($config['language_dir'] ?? ''));
+        foreach ([['popular', 2, 10, 0], ['latest', 3, 10, 0], ['categories', 4, 10, 0],
+            ['slider', 1, 10, 1], ['random', 2, 20, 1], ['account', 5, 10, 1]] as [$type, $position, $order, $disabled]) {
+            fourcmsHomeBoxQuery('INSERT INTO ' . fourcmsHomeBoxTable()
+                . ' (box_name, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
+                . ' VALUES (?, ?, ?, ?, ?, \'\', 8)', [$types[$type], $type, $position, $order, $disabled]);
+        }
     }
     fourcmsHomeBoxQuery('INSERT INTO ' . SETTINGS_TABLE . " (setting_name, setting_value) VALUES ('fourcms_home_boxes','1')"
         . ' ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+    fourcmsHomeBoxClearCache();
     $ready = true;
+}
+
+function fourcmsHomeBoxClearCache(): void
+{
+    $directory = defined('CACHE_PATH') ? CACHE_PATH : ROOT_PATH . 'cache/';
+    foreach (glob(rtrim($directory, '/') . '/*') ?: [] as $file) {
+        if (is_file($file)) {
+            @unlink($file);
+        }
+    }
 }
 
 function fourcmsHomeBoxes(bool $enabledOnly = true): array
@@ -121,17 +140,29 @@ function fourcmsHomeBoxTypeLabels(string $language): array
 {
     return match ($language) {
         'deutsch' => ['slider' => 'Slider (neueste Bilder)', 'latest' => 'Neue Bilder',
-            'random' => 'Zufälliges Bild', 'categories' => 'Kategorien',
+            'popular' => 'Top-Bilder', 'random' => 'Zufälliges Bild', 'categories' => 'Kategorien',
             'account' => 'Konto (Anmeldung oder Benutzermenü)',
             'selected' => 'Bilder aus ausgewählten Kategorien'],
         'spanish' => ['slider' => 'Carrusel (imágenes nuevas)', 'latest' => 'Imágenes nuevas',
-            'random' => 'Imagen aleatoria', 'categories' => 'Categorías',
+            'popular' => 'Más vistas', 'random' => 'Imagen aleatoria', 'categories' => 'Categorías',
             'account' => 'Cuenta (acceso o menú de usuario)',
             'selected' => 'Imágenes de categorías seleccionadas'],
         default => ['slider' => 'Slider (newest images)', 'latest' => 'New images',
-            'random' => 'Random image', 'categories' => 'Categories',
+            'popular' => 'Top images', 'random' => 'Random image', 'categories' => 'Categories',
             'account' => 'Account (sign-in or user menu)',
             'selected' => 'Images from selected categories'],
+    };
+}
+
+function fourcmsHomeBoxTypeShortLabels(string $language): array
+{
+    return match ($language) {
+        'deutsch' => ['slider' => 'Slider', 'latest' => 'Neue Bilder', 'popular' => 'Top-Bilder',
+            'random' => 'Zufall', 'categories' => 'Kategorien', 'account' => 'Konto', 'selected' => 'Auswahl'],
+        'spanish' => ['slider' => 'Carrusel', 'latest' => 'Nuevas', 'popular' => 'Más vistas',
+            'random' => 'Aleatoria', 'categories' => 'Categorías', 'account' => 'Cuenta', 'selected' => 'Selección'],
+        default => ['slider' => 'Slider', 'latest' => 'New images', 'popular' => 'Top images',
+            'random' => 'Random', 'categories' => 'Categories', 'account' => 'Account', 'selected' => 'Selection'],
     };
 }
 
@@ -147,8 +178,11 @@ function fourcmsHomeBoxImages(array $ids, int $limit, string $order = 'newest'):
     if ($ids !== []) {
         $where .= ' AND i.cat_id IN (' . implode(',', $ids) . ')';
     }
-    $orderBy = $order === 'random' ? 'RAND()'
-        : 'i.image_date DESC, i.image_id DESC';
+    $orderBy = match ($order) {
+        'random' => 'RAND()',
+        'hits' => 'i.image_hits DESC, i.image_name ASC, i.image_id ASC',
+        default => 'i.image_date DESC, i.image_id DESC',
+    };
     $sql = 'SELECT i.*, c.cat_name, c.cat_parent_id, u.user_name FROM ' . IMAGES_TABLE . ' i'
         . ' INNER JOIN ' . CATEGORIES_TABLE . ' c ON c.cat_id = i.cat_id'
         . ' LEFT JOIN ' . USERS_TABLE . ' u ON u.user_id = i.user_id'
@@ -181,8 +215,8 @@ function fourcmsHomeBoxHtml(array $box, array $lang, array $config): string
     if ($type === 'selected' && $ids === []) {
         return '';
     }
-    if (in_array($type, ['selected', 'latest', 'slider', 'random'], true)) {
-        $items = fourcmsHomeBoxImages($ids, $type === 'random' ? 1 : $limit, $type === 'random' ? 'random' : 'newest');
+    if (in_array($type, ['selected', 'latest', 'slider', 'random', 'popular'], true)) {
+        $items = fourcmsHomeBoxImages($ids, $type === 'random' ? 1 : $limit, $type === 'random' ? 'random' : ($type === 'popular' ? 'hits' : 'newest'));
         if ($items === '') {
             return '';
         }

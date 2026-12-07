@@ -10,6 +10,7 @@ function fourcmsTagsAdminCopy(): array
     global $config;
     return match ($config['language_dir'] ?? '') {
         'deutsch' => [
+            'intro' => 'Tags bündeln Bilder über Kategorien hinweg. Umbenennen aktualisiert alle Zuordnungen.',
             'synonym_add' => 'Synonym hinzufügen',
             'synonym_name' => 'Synonymname',
             'synonyms' => 'Synonyme',
@@ -39,6 +40,7 @@ function fourcmsTagsAdminCopy(): array
             'edit_again' => 'Namen bearbeiten', 'page' => 'Seite %d von %d', 'prev' => 'Zurück', 'next' => 'Weiter',
         ],
         'spanish' => [
+            'intro' => 'Las etiquetas agrupan imágenes entre categorías. Al renombrar se actualizan todas las asignaciones.',
             'synonym_add' => 'Añadir sinónimo',
             'synonym_name' => 'Nombre del sinónimo',
             'synonyms' => 'Sinónimos',
@@ -68,6 +70,7 @@ function fourcmsTagsAdminCopy(): array
             'edit_again' => 'Editar nombre', 'page' => 'Página %d de %d', 'prev' => 'Anterior', 'next' => 'Siguiente',
         ],
         default => [
+            'intro' => 'Tags group images across categories. Renaming updates every assignment.',
             'synonym_add' => 'Add synonym',
             'synonym_name' => 'Synonym name',
             'synonyms' => 'Synonyms',
@@ -134,8 +137,8 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy, ?int $
     $page = $state['tag_page'] = (int) $list['page'];
     $pages = max(1, (int) ceil($list['total'] / 50));
     ?>
-    <section class="card" aria-labelledby="tag-list-title">
-        <div class="card-header"><h2 class="card-title" id="tag-list-title"><?= $e(sprintf($copy['total'], $list['total'])) ?></h2></div>
+    <section class="fourcms-acp-panel" aria-labelledby="tag-list-title">
+        <div class="fourcms-acp-panel-header"><h2 class="fourcms-acp-panel-title" id="tag-list-title"><?= $e(sprintf($copy['total'], $list['total'])) ?></h2></div>
         <form class="fourcms-tag-search" method="get" action="<?= fourcmsImagesHref('images.php') ?>">
             <?php
             fourcmsTagsAdminHidden(['action' => 'tags', 'tag_sort' => $state['tag_sort'], 'tag_direction' => $state['tag_direction']]);
@@ -161,9 +164,12 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy, ?int $
             <?php endif; ?>
         </form>
         <?php if (!$list['rows']): ?>
-            <p class="card-body mb-0"><?= $e($copy[$state['tag_query'] === '' && $state['tag_usage'] === '' ? 'empty' : 'nomatch']) ?></p>
+            <div class="fourcms-acp-empty">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 13 20 4 11V4h7z"/><circle cx="8.5" cy="8.5" r="1"/></svg>
+                <p class="fourcms-acp-empty-title"><?= $e($copy[$state['tag_query'] === '' && $state['tag_usage'] === '' ? 'empty' : 'nomatch']) ?></p>
+            </div>
         <?php else: ?>
-            <table class="table table-vcenter card-table fourcms-tag-table">
+            <table class="table fourcms-acp-table fourcms-tag-table" data-responsive>
                 <thead><tr>
                     <?php foreach (['name', 'usage'] as $column):
                         $active = $state['tag_sort'] === $column;
@@ -188,14 +194,14 @@ function fourcmsTagsAdminListView(array $state, array $list, array $copy, ?int $
                         $edit = fourcmsTagsOverviewRoute($state) . '&tag_id=' . $id . '#tag-editor';
                         ?>
                         <tr id="tag-<?= $id ?>" tabindex="-1"<?= $editing === $id ? ' class="fourcms-tag-editing"' : '' ?>>
-                            <th scope="row"><?= $e($name) ?></th>
-                            <td>
+                            <th scope="row" class="fourcms-acp-cell-primary" data-label="<?= $e($copy['name']) ?>"><?= $e($name) ?></th>
+                            <td data-label="<?= $e($copy['usage']) ?>">
                                 <?php if ($usage > 0): ?>
                                     <a class="fourcms-tag-count" href="<?= fourcmsImagesHref($images) ?>" aria-label="<?= $e(sprintf($copy['images'], $name, $usage)) ?>"><?= $usage ?></a>
                                 <?php else: ?><span class="fourcms-tag-count text-secondary">0</span><?php endif; ?>
                             </td>
-                            <td class="fourcms-tag-action">
-                                <a class="btn btn-icon btn-ghost-secondary" href="<?= fourcmsImagesHref($edit) ?>" aria-label="<?= $e(sprintf($copy['edit'], $name)) ?>" title="<?= $e($copy['rename']) ?>"<?= $editing === $id ? ' aria-current="true"' : '' ?>>
+                            <td class="fourcms-tag-action fourcms-acp-cell-actions" data-label="<?= $e($copy['actions']) ?>">
+                                <a class="fourcms-acp-icon-action" href="<?= fourcmsImagesHref($edit) ?>" aria-label="<?= $e(sprintf($copy['edit'], $name)) ?>" title="<?= $e($copy['rename']) ?>"<?= $editing === $id ? ' aria-current="true"' : '' ?>>
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 11-11a2.1 2.1 0 0 1 4 4L8 20H4zM13 7l4 4"/></svg>
                                 </a>
                             </td>
@@ -430,6 +436,7 @@ function fourcmsTagsAdminPage(array $input): never
     $e = 'fourcmsAdminEscape';
     ?>
     <div class="fourcms-images fourcms-tags">
+        <p class="fourcms-acp-lead"><?= $e($copy['intro']) ?></p>
         <?php if ($receipt):
             $message = match (true) {
                 isset($receipt['synonym']) => sprintf($copy['synonym_saved'], $receipt['new'], $receipt['old']),

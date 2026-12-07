@@ -64,7 +64,7 @@ async function check(engine) {
                 // Disable the box in the list.
                 await page.goto(base + "homeboxes.php" + (lang === "english" ? "" : "?l=" + lang));
                 const row = page.locator("table tbody tr", { hasText: `Ausgewählt ${engine}` }).first();
-                await row.locator("form button").click();
+                await row.locator('input[role="switch"]').click();
                 await page.waitForLoadState("load");
                 const disabled = await boxState(page, lang, `Ausgewählt ${engine}`);
                 assert.equal(disabled.found, false, `${tag}: disabled box still rendered`);

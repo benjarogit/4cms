@@ -12,6 +12,10 @@ The current development baseline and test results are recorded below. A public p
 
 The project rules now direct agents to make routine decisions within approved scope, finish feasible checks and present outstanding acceptance items together with evidence. The handoff applies this to the next joint review. [Project rules](AGENTS.md#starting-resuming-and-closing-a-work-package)
 
+### Unify ACP lists and make box activation direct
+
+The box manager, maintenance and tag catalogue now share one list structure: a page lead, a panel header with count and primary action, a data table with sentence-case headers, a status switch in the row, named icon actions and a deliberate empty state. Below 760 pixels each table becomes labelled cards, so 320-pixel layouts need no horizontal scrolling. Boxes use the pattern for direct activation and a compact name/content/position/status row; maintenance groups its jobs into panels and now sends CSRF tokens with every action; tags use the same panel and table. Shared styles live in `fourcms-admin.css`; page styles only add domain-specific widths and colours. WoltLab’s box grid and “Rebuild data” list were the references, with CrozzTube for the toolbar separation. Checked in Chromium and Firefox at 320, 768 and 1440 pixels, with the box harness on PHP 8.4.28, 8.5.13 and 8.6.0 and the maintenance and tag fixtures on PHP 8.5.13. Remaining lists follow in later stages. [Verification](docs/SURFACES.md#home-page-boxes--i-33)
+
 ### Complete the WoltLab ACP reference comparison
 
 The signed-in WoltLab ACP was compared fully read-only on 7 December 2026: media, tags with editor, users, categories, settings, templates and template groups, dashboard, system check, mail form and statistics. The comparison confirms the tag model of a main tag with synonyms and the list patterns. It also shows the deliberate 4cms additions: field search across all settings, destination preview when moving, recipient selection and preview before sending, plus content counters, storage usage and an online list on the dashboard.
@@ -44,7 +48,7 @@ The category row is now the only drag source, links no longer start their own dr
 
 ### Manage home page boxes in the ACP
 
-Settings → Boxes replaces the single box from “Appearance”. The page lists boxes with name, content type, position 1–5, order and status; create and edit offer the category multi-select, image count and disable switch, while the list supports enable/disable and delete with confirmation. The gallery sorts active boxes among the sections; empty and disabled boxes drop out with jump target and separator. Details from a box return to it. An existing single box is adopted once. The flow follows the WoltLab core (`Box.class.php`, `BoxAddForm`), reduced to one table and one controller. “Create standard boxes” adds slider, random image, new images, categories and account as disabled boxes; enabled they render at the chosen position. Footer links remain reserved for the menu system. Checked on the demo, in Chromium/Firefox and with the `--box-only` harness fixture on PHP 8.4.28, 8.5.13 and 8.6.0. [Verification](docs/SURFACES.md#home-page-boxes--i-33)
+Settings → Boxes replaces the single box from “Appearance”. The page lists boxes with name, ID, content type, position 1–5, order and a direct activation switch; create and edit offer the category multi-select, image count and disable switch, while the list supports delete with confirmation. The gallery sorts active boxes among the sections; empty and disabled boxes drop out with jump target and separator. Details from a box return to it. An existing single box is adopted once. The flow follows the WoltLab core (`Box.class.php`, `BoxAddForm`), reduced to one table with fixed controllers. “Create standard boxes” adds slider, top images, random image, new images, categories and account; fresh installations activate top images, new images and categories and leave slider, random and account disabled. Footer links remain reserved for the menu system. Checked on the demo, in Chromium/Firefox and with the `--box-only` harness fixture on PHP 8.4.28, 8.5.13 and 8.6.0. [Verification](docs/SURFACES.md#home-page-boxes--i-33)
 
 ### Leave settings without a browser dialog
 
@@ -52,7 +56,7 @@ The settings pages no longer block navigation with a `beforeunload` dialog; the 
 
 ### Configure the home page in the ACP
 
-Settings → Appearance allows hiding and showing the home page slider plus top images, new images and categories, and ordering them with positions 1–4. 0 hides a section; empty values keep the previous defaults. Hidden and empty sections drop out together with their jump target, so no empty separators remain. No migration is needed; the settings appear on the first save and missing values fall back to the defaults. Checked on the PHP 8.5.13 demo and with an ordering test on PHP 8.4.28, 8.5.13 and 8.6.0. Chromium and Firefox confirmed saving and order at 320 and 1440 pixels. Saved settings clear the page cache so the gallery follows immediately. [Verification](docs/SURFACES.md#home-page-configuration-in-the-acp--i-59)
+“Appearance” now contains only the home page slider and pagination; section order lives with the boxes and the former position fields are removed. Pagination moved from its own “Page navigation” section into “Appearance”, with old links redirecting. Saving clears the page cache. Checked on the demo and in Chromium/Firefox. [Verification](docs/SURFACES.md#home-page-configuration-in-the-acp--i-59)
 
 ### Reach maintenance from the ACP menu
 
