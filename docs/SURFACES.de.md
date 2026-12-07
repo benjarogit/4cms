@@ -926,6 +926,18 @@ Fehlende Entsprechungen: WoltLab- und CrozzTube-Anmeldeabläufe wurden nicht liv
 
 Fehlende Entsprechungen: Ein direkter Vergleich der Ranglistenlogik mit WoltLab/CrozzTube fehlt; PortWatch diente als Muster für Status am Eintrag.
 
+### Kontaktformular und Mitglieder-Mail · Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Einstieg und Rechte | ja | – | Kontakt nur für angemeldete Mitglieder; Gast erhält die Anmeldung | ja | HTTP: `member.php?action=mail&user_id=1` liefert für Gäste die Anmeldung | nein | `public-gallery-profile-contact-{1440,390}.png` | Rechte-Matrix je Konto |
+| Empfängerprüfung | ja | – | `user_showemail`/`user_allowemails` und globale Einstellung prüfen | ja | nicht separat geprüft | nein | – | eigener Test |
+| Formular und Fehler | ja | – | Felder, erhaltene Eingaben, Fokus | ja | nur Layout (Screenshots) | nein | `public-gallery-profile-contact-*` | Feld-/Fehlerprüfung |
+| Versand und Beleg | ja | – | lokale Testzustellung, Rückmeldung | ja | nicht geprüft | nein | – | Testpostfach |
+| Rückwege | ja | – | zurück zum Profil | ja | nicht geprüft | nein | – | eigener Test |
+
+Fehlende Entsprechungen: Für das Kontaktformular fehlen funktionale Prüfungen (Empfänger-/Absenderrechte, Fehler, Testzustellung); belegt ist bisher nur die Gestaltung und das Gastsperrverhalten.
+
 ### Weitere Aktionen · Einzelaktionsmatrix
 
 Ergänzende Aktionen, die noch keine eigene Funktionszeile haben. Statusstufen wie oben; „abgenommen" bleibt überall offen.

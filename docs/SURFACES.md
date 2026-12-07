@@ -925,6 +925,18 @@ Missing equivalents: WoltLab and CrozzTube sign-in flows were not live-compared;
 
 Missing equivalents: a direct comparison of the ranking logic with WoltLab/CrozzTube is missing; PortWatch served as the pattern for status at the row.
 
+### Contact form and member mail · function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Entry and rights | yes | – | contact only for signed-in members; guest gets the login | yes | HTTP: `member.php?action=mail&user_id=1` returns the login for guests | no | `public-gallery-profile-contact-{1440,390}.png` | rights matrix per account |
+| Recipient check | yes | – | check `user_showemail`/`user_allowemails` and the global setting | yes | not separately checked | no | – | dedicated test |
+| Form and errors | yes | – | fields, kept input, focus | yes | layout only (screenshots) | no | `public-gallery-profile-contact-*` | field/error check |
+| Delivery and receipt | yes | – | local test delivery, feedback | yes | not checked | no | – | test mailbox |
+| Return paths | yes | – | back to the profile | yes | not checked | no | – | dedicated test |
+
+Missing equivalents: functional checks for the contact form are missing (recipient/sender rights, errors, test delivery); only the layout and the guest lock are evidenced.
+
 ### Further actions · per-action matrix
 
 Additional actions without their own function row yet. Status levels as above; “accepted” remains open everywhere.
