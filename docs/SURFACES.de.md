@@ -816,7 +816,20 @@ Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeins
 
 Fehlende Entsprechungen: Der angemeldete WoltLab-Kategorieeditor und die CrozzTube-Kategorieverwaltung wurden nur in früheren Ansichten verglichen; ein neuer Live-Durchlauf steht aus.
 
-Nächste Funktionszeile: **ACP-Dateiprüfung und Serverimport** (Prüfung, Vorschau, Import, Rückwege) als eigenes Paket.
+### ACP-Dateiprüfung und Serverimport · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dateiprüfung ausführen | ja | keine Entsprechung geprüft | laufende und abgeschlossene Berichte, berichtsgebundene Auswahl | ja | PHP 8.4/8.5/8.6, Chromium 1200 hell, Firefox 320 dunkel ohne Skripte | nein | `.local/evidence/acp-file-audit-*` | Live-Vergleich, Abnahme |
+| Ergebnis und Rückweg | ja | keine Entsprechung geprüft | Fokus auf der Überschrift, Rückweg zur Zeile, Hinweis bei anderem Lauf | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/acp-file-audit-return-*` | Abnahme |
+| Einzelne Löschung | ja | keine Entsprechung geprüft | Beleg nach Löschung auf Seite zwei, fehlender Datensatz | ja | 3 Laufzeiten | nein | `.local/evidence/acp-file-audit-return-*` | Abnahme |
+| Import-Vorschau | ja | WoltLab-Mehrfachupload (frühere Ansicht) | Scan, Auswahl, Grenze und Zähler | ja | PHP 8.4/8.5/8.6, Chromium 918, Firefox 360 ohne Skripte | nein | `.local/evidence/import-preview-limit-*` | Abnahme |
+| Titel und Kategorie | ja | – | gemischte Auswahl, Titel erhalten, Feldhinweis | ja | 3 Laufzeiten, beide Browser | nein | `.local/evidence/import-title-*`, `import-classic-scope-*` | Abnahme |
+| Absenden und Beleg | ja | – | Formularziele, Anker, Weiterleitung zum Beleg | ja | 3 Laufzeiten, Chromium 1200, Firefox 360 ohne Skripte | nein | `.local/evidence/import-response-*` | Abnahme |
+
+Fehlende Entsprechungen: Für Dateiprüfung und Serverimport wurde kein direkter Live-Vergleich mit WoltLab oder CrozzTube durchgeführt; die Referenzen zeigen Medienlisten und Uploads, nicht die Reparaturansichten.
+
+Nächste Funktionszeile: **ACP-Templates und Plugins** (Bearbeitung, Prüfung, Rückwege) als eigenes Paket.
 
 ### Öffentliche Galerie
 

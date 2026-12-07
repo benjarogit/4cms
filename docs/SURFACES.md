@@ -815,7 +815,20 @@ Missing equivalents: the references show public report and account entries; sign
 
 Missing equivalents: the signed-in WoltLab category editor and the CrozzTube category management were only compared in earlier views; a new live pass is outstanding.
 
-Next function row: **ACP file audit and server import** (audit, preview, import, return paths) as its own package.
+### ACP file audit and server import · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Run the file audit | yes | no equivalent checked | running and finished reports, report-bound selection | yes | PHP 8.4/8.5/8.6, Chromium 1200 light, Firefox 320 dark without scripts | no | `.local/evidence/acp-file-audit-*` | live comparison, acceptance |
+| Result and return | yes | no equivalent checked | focus on the heading, return to the row, notice for another run | yes | 3 runtimes, both browsers | no | `.local/evidence/acp-file-audit-return-*` | acceptance |
+| Single deletion | yes | no equivalent checked | receipt after deletion on page two, missing record | yes | 3 runtimes | no | `.local/evidence/acp-file-audit-return-*` | acceptance |
+| Import preview | yes | WoltLab multi-upload (earlier view) | scan, selection, limit and counter | yes | PHP 8.4/8.5/8.6, Chromium 918, Firefox 360 without scripts | no | `.local/evidence/import-preview-limit-*` | acceptance |
+| Title and category | yes | – | mixed selection, title kept, field notice | yes | 3 runtimes, both browsers | no | `.local/evidence/import-title-*`, `import-classic-scope-*` | acceptance |
+| Submit and receipt | yes | – | form targets, anchor, redirect to the receipt | yes | 3 runtimes, Chromium 1200, Firefox 360 without scripts | no | `.local/evidence/import-response-*` | acceptance |
+
+Missing equivalents: no direct live comparison with WoltLab or CrozzTube was made for the file audit and server import; the references show media lists and uploads, not the repair views.
+
+Next function row: **ACP templates and plugins** (editing, review, return paths) as its own package.
 
 ### Public gallery
 
