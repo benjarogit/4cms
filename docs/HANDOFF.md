@@ -34,7 +34,7 @@ Start with tags and keywords by default and adjust the order if the evidence war
 7. **Gallery** – home, detail, search, albums, Lightbox, upload, profile, contact form, eCards, sign-in/registration/reset.
 8. **Per-action matrix** – bulk actions, single and ZIP download, tag refinement, search index maintenance, sign-out.
 
-Use the surface register for each item's revision, evidence and remaining gaps. The contact-form fixture above covers the rights matrix. The visual focus check remains open. Production mail delivery and production hosting for backup/restore require the corresponding infrastructure.
+Use the surface register for each item's revision, evidence and remaining gaps. The contact-form rights matrix and visual focus check are complete (harness, `dev/tests/contact-form.cjs`). Templates are compared live with WoltLab; for registration AnkerGames offers no own equivalent, as the registration linked there belongs to the external chat. Production mail delivery and production hosting for backup/restore require the corresponding infrastructure.
 
 ### Maintenance · state 7 December 2026
 
