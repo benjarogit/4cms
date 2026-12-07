@@ -6,6 +6,14 @@
 
 ## Lokal umgesetzt
 
+### Referenzvergleich im WoltLab-ACP
+
+Der angemeldete WoltLab-ACP wurde am 7. Dezember 2026 über die Einmal-Übergabe des WSC-Lokal-Dashboards nur lesend verglichen; Zugangsdaten wurden weder gelesen noch protokolliert. Beobachtet wurden Medienliste, Tag-Liste mit Editor (Name und kommagetrennte Synonyme), Benutzerliste, Artikel- und Medienkategorien, Konfiguration, Templates mit Templategruppen, Dashboard, Systemüberprüfung, das Mailformular für alle Benutzer und die Statistikansicht.
+
+Daraus ergeben sich die Abgrenzungen für 4cms: Die Konfiguration hat dort keine Feldsuche (4cms sucht über alle 62 Einstellungen), Kategorien zeigen keine Zielpfad-Vorschau (4cms zeigt Pfad und Sichtbarkeit vor dem Speichern), das Mailformular bietet keine Empfängerauswahl oder Vorschau, und das Dashboard zeigt Systemangaben ohne Inhaltskennzahlen, Speicherbelegung oder Online-Liste. Der Tag-Editor bestätigt das gemeinsame Modell aus Haupttag und Synonymen; 4cms ergänzt Vorschau und Bestätigung vor einer Zusammenführung.
+
+Keine Entsprechung in dieser QA-Instanz: Kommentarmoderation (nur Hinweise und fehlgeschlagene Anmeldungen), Sicherungsansicht und Galerie-Modul. Die Systemüberprüfung prüft Umgebung und Dateisystemzugriff, nicht die Vollständigkeit der Mediendateien. Der Installer-Vergleich setzt eine Neuinstallation der fremden QA-Instanz voraus und bleibt offen. Belege: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Offen bleibt die gemeinsame Abnahme.
+
 ### Tag-Verwaltung im ACP
 
 Auf der bestehenden Demo unter PHP 8.5.13 wurden die Listenbedienung und die Schutzmaßnahmen der Tag-Verwaltung geprüft. Die Liste zeigte neun Tags, die exakte Suche nach „Geometrie“ genau einen Treffer und die teilweise Suche „Geo“ zwei. Der Nutzungsfilter trennte acht benutzte von einem unbenutzten Tag, die Sortierung nach Bildzahl stellte den Tag mit zwei Bildern voran. Ein Aufruf mit `tag_step` ergab 405, eine fehlende Tag-ID 404, ein Formular ohne CSRF-Token 403 und ein leerer oder nur aus Leerzeichen bestehender Name mit gültigem Token 422 ohne neuen Datensatz.

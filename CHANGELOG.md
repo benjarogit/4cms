@@ -12,6 +12,12 @@ The current development baseline and test results are recorded below. A public p
 
 The project rules now direct agents to make routine decisions within approved scope, finish feasible checks and present outstanding acceptance items together with evidence. The handoff applies this to the next joint review. [Project rules](AGENTS.md#starting-resuming-and-closing-a-work-package)
 
+### Complete the WoltLab ACP reference comparison
+
+The signed-in WoltLab ACP was compared fully read-only on 7 December 2026: media, tags with editor, users, categories, settings, templates and template groups, dashboard, system check, mail form and statistics. The comparison confirms the tag model of a main tag with synonyms and the list patterns. It also shows the deliberate 4cms additions: field search across all settings, destination preview when moving, recipient selection and preview before sending, plus content counters, storage usage and an online list on the dashboard.
+
+This QA instance lacks comment moderation, a backup view and a gallery module; the system check tests only the environment. The installer comparison requires a reinstall and stays open. Product code is unchanged. [Verification](docs/SURFACES.md#live-reference-woltlab-acp--7-december-2026) · `50157b2`
+
 ### Check the ACP plugin list
 
 The list is built from the files under `admin/plugins` and shows the title from the file header or the filename as a fallback. A dedicated check confirms the four built-in entries, that unsafe file names and symbolic links are ignored, and that access requires an ACP session. Temporary check files are removed. Product behaviour is unchanged. [Verification](docs/SURFACES.md#acp-templates-and-plugins--complete-function-row)

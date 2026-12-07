@@ -12,6 +12,12 @@ Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein ö
 
 Die Projektregeln geben Agenten vor, Routineentscheidungen im freigegebenen Umfang selbst zu treffen, machbare Prüfungen abzuschließen und ausstehende Abnahmepunkte samt Nachweisen gemeinsam vorzulegen. Die Übergabe wendet die Regel auf den nächsten gemeinsamen Durchgang an. [Projektregeln](AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)
 
+### Referenzvergleich mit dem WoltLab-ACP vervollständigen
+
+Der angemeldete WoltLab-ACP wurde am 7. Dezember 2026 vollständig lesend verglichen: Medien, Tags mit Editor, Benutzer, Kategorien, Einstellungen, Templates und Templategruppen, Dashboard, Systemüberprüfung, Mailformular und Statistiken. Der Vergleich bestätigt das Tag-Modell aus Haupttag und Synonymen und die Listenmuster. Er zeigt zugleich die bewussten Ergänzungen von 4cms: Feldsuche über alle Einstellungen, Zielpfad-Vorschau beim Verschieben, Empfängerauswahl und Vorschau vor dem Versand sowie Inhaltskennzahlen, Speicherbelegung und Online-Liste im Dashboard.
+
+In dieser QA-Instanz fehlen Kommentarmoderation, Sicherungsansicht und Galerie-Modul; die Systemüberprüfung prüft nur die Umgebung. Der Installer-Vergleich setzt eine Neuinstallation voraus und bleibt offen. Am Produktcode ändert sich nichts. [Prüfung](docs/SURFACES.de.md#live-referenz-woltlab-acp--7-dezember-2026) · `50157b2`
+
 ### ACP-Plugin-Liste prüfen
 
 Die Liste entsteht aus den Dateien unter `admin/plugins` und zeigt den Titel aus der Dateikopfzeile oder ersatzweise den Dateinamen. Ein eigener Test bestätigt die vier mitgelieferten Einträge, das Ignorieren unsicherer Dateinamen und symbolischer Links sowie den Zugriff nur mit ACP-Sitzung. Die temporären Prüfdateien werden entfernt. Am Produktverhalten ändert sich nichts. [Prüfung](docs/SURFACES.de.md#acp-templates-und-plugins--vollständige-funktionszeile)

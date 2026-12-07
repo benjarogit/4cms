@@ -750,7 +750,7 @@ Fehlende Entsprechungen: Weder das WoltLab-ACP noch CrozzTube bieten eine Sicher
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Medium, Titel, Beschreibung | ja | AnkerGames-Detail | Angaben und Aktionen am Medium | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `gallery-detail-lint-*`, `detail-*` | Abnahme |
+| Medium, Titel, Beschreibung | ja | AnkerGames-Detail | Angaben und Aktionen am Medium | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | nein | `php-lint-matrix.txt`, `detail-*` | Abnahme |
 | Nachbarmedien | ja | AnkerGames „More from“, PortWatch Race | Titel und Vorschau/Symbol, Fokus auf dem Ziel | ja | 3 Laufzeiten, beide Browser, 320/1200 | nein | `neighbors-*`, `acp-comment-preview-*` | Abnahme |
 | Kommentare | ja | AnkerGames-Editor | direkte Formatierung, native Vorschau, Entwurf erhalten | ja | 3 Laufzeiten, beide Browser, dunkel bei 390 | ja (Vorschau am 4. Dez.) | `comment-composer-verification.log` | Abnahme der übrigen Zustände |
 | Gastprüfung | ja | – | Textfrage erst beim Absenden, Entwurf bleibt | ja | 3 Laufzeiten, beide Browser | nein | `guest-comment-check-verification.log` | Abnahme |
@@ -806,7 +806,7 @@ Fehlende Entsprechungen: Die Referenzen zeigen öffentliche Melde- und Kontoeins
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baum und Zweigzustand | ja | WoltLab-Artikel-/Medienkategorien live 7.12. (Anlageformular, Zeilenaktionen), CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-browser-*` | Abnahme |
+| Baum und Zweigzustand | ja | WoltLab-Artikel-/Medienkategorien live 7.12. (Anlageformular, Zeilenaktionen), CrozzTube Content | Sammelaktionen, getrennte Tabs, Filterrücksetzung | ja | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dunkel, 1200 hell, 360 ohne Skripte | nein | `.local/evidence/category-branch-state-*`, `categories-chromium.txt` | Abnahme |
 | Anlegen und Bearbeiten | ja | WoltLab-Editor (Eintrag oberhalb des Formulars) | aktueller Pfad, wirksame Berechtigung, Beleg | ja | 3 Laufzeiten, Chromium 1200, Firefox 360 dunkel ohne Skripte | nein | `.local/evidence/category-scoped-receipt-*` | Abnahme |
 | Verschieben | ja | WoltLab-Drag-and-drop | Tastaturauswahl, Zielsuche, Ausschluss eigener Unterkategorien | ja | 3 Laufzeiten, Chromium/Firefox 320/918/1440, hell/dunkel | nein | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | Abnahme |
 | Sortieren und Position | ja | WoltLab-Reihenfolge | Zeilenfokus, Galerielink, Meldung einmalig | ja | 3 Laufzeiten, Chromium 320 hell, 1100 dunkel | nein | `.local/evidence/category-order-feedback-*` | Abnahme |

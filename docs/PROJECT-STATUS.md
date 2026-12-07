@@ -6,6 +6,14 @@
 
 ## Delivered locally
 
+### Reference comparison in the WoltLab ACP
+
+The signed-in WoltLab ACP was compared read-only on 7 December 2026 through the one-time handover of the WSC Local dashboard; no credentials were read or logged. Observed: media list, tag list with editor (name and comma-separated synonyms), user list, article and media categories, configuration, templates with template groups, dashboard, system check, the email form for all users and the statistics view.
+
+This sets the boundaries for 4cms: the WoltLab configuration has no field search (4cms searches all 62 settings), categories show no destination preview (4cms shows path and visibility before saving), the mail form offers no recipient selection or preview, and the dashboard shows system data without content counters, storage usage or an online list. The tag editor confirms the shared model of a main tag with synonyms; 4cms adds the preview and confirmation before a merge.
+
+No equivalent in this QA instance: comment moderation (only notices and failed logins), backup view and gallery module. The system check tests the environment and filesystem access, not media file completeness. The installer comparison requires reinstalling the foreign QA instance and stays open. Evidence: `50157b2`, `SURFACES`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log`. Joint acceptance remains open.
+
 ### Tag administration in the ACP
 
 On the existing PHP 8.5.13 demo the list controls and safeguards of the tag administration were checked. The list showed nine tags, the exact search for “Geometrie” returned exactly one hit and the partial search “Geo” returned two. The usage filter separated eight used tags from one unused tag, and sorting by image count put the tag with two images first. A request with `tag_step` returned 405, a missing tag id 404, a form without a CSRF token 403, and an empty or blank name with a valid token 422 without creating a record.

@@ -749,7 +749,7 @@ Missing equivalents: neither the WoltLab ACP nor CrozzTube offers a backup view;
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Media, title, description | yes | AnkerGames detail | details and actions at the media | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `gallery-detail-lint-*`, `detail-*` | acceptance |
+| Media, title, description | yes | AnkerGames detail | details and actions at the media | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320–1440 | no | `php-lint-matrix.txt`, `detail-*` | acceptance |
 | Neighbouring media | yes | AnkerGames “More from”, PortWatch Race | title and preview/symbol, focus on the target | yes | 3 runtimes, both browsers, 320/1200 | no | `neighbors-*`, `acp-comment-preview-*` | acceptance |
 | Comments | yes | AnkerGames editor | direct formatting, native preview, draft kept | yes | 3 runtimes, both browsers, dark at 390 | yes (preview on 4 December) | `comment-composer-verification.log` | acceptance of the other states |
 | Guest check | yes | – | text question only on submit, draft kept | yes | 3 runtimes, both browsers | no | `guest-comment-check-verification.log` | acceptance |
@@ -805,7 +805,7 @@ Missing equivalents: the references show public report and account entries; sign
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tree and branch state | yes | WoltLab article/media categories live 7 Dec (add form, row actions), CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-browser-*` | acceptance |
+| Tree and branch state | yes | WoltLab article/media categories live 7 Dec (add form, row actions), CrozzTube content | bulk actions, separate tabs, filter reset | yes | PHP 8.4/8.5/8.6, Chromium/Firefox 320 dark, 1200 light, 360 without scripts | no | `.local/evidence/category-branch-state-*`, `categories-chromium.txt` | acceptance |
 | Create and edit | yes | WoltLab editor (record above the form) | current path, effective permission, receipt | yes | 3 runtimes, Chromium 1200, Firefox 360 dark without scripts | no | `.local/evidence/category-scoped-receipt-*` | acceptance |
 | Move | yes | WoltLab drag and drop | keyboard choice, target search, exclude own subcategories | yes | 3 runtimes, Chromium/Firefox 320/918/1440, light/dark | no | `.local/evidence/category-move-picker-*`, `category-move-filter-*` | acceptance |
 | Sort and position | yes | WoltLab order | row focus, gallery link, single notice | yes | 3 runtimes, Chromium 320 light, 1100 dark | no | `.local/evidence/category-order-feedback-*` | acceptance |
