@@ -1,0 +1,103 @@
+// Check the category drag source and accessible move path through the regular ACP.
+// The test uses existing demo categories, never submits a move, and cancels all drafts.
+const assert = require("node:assert/strict");
+const playwright = require("playwright-core");
+const { base, signIn } = require("./acp-session.cjs");
+
+async function categoryOrder(page) {
+    return page.locator(".fourcms-category-tree > li").evaluateAll(items =>
+        items.map(item => item.dataset.categoryId));
+}
+
+async function drag(page, source, target) {
+    await source.scrollIntoViewIfNeeded();
+    await target.scrollIntoViewIfNeeded();
+    const from = await source.boundingBox();
+    const to = await target.boundingBox();
+    assert(from && to, "The category drag source or destination is not visible.");
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+    await page.mouse.up();
+}
+
+async function check(engine) {
+    const browser = await playwright[engine].launch({ executablePath: process.env.BROWSER_BIN });
+    try {
+        for (const [width, language] of [[320, "deutsch"], [1440, "english"]]) {
+            const context = await browser.newContext({ viewport: { width, height: 900 } });
+            const page = await context.newPage();
+            page.setDefaultTimeout(12000);
+            try {
+                await signIn(page, language);
+                await page.goto(base + "categories.php?action=modifycats");
+                const row = page.locator('li[data-category-id="15"] > .fourcms-category-row');
+                const name = row.locator(".fourcms-category-name");
+                const handle = row.locator(".fourcms-sort-handle");
+                const destination = page.locator('li[data-category-id="2"] > .fourcms-category-row');
+                const initial = await categoryOrder(page);
+                assert(initial.length > 0, "The category tree did not render.");
+                assert.equal(await row.evaluate(element => element.draggable), false);
+                assert.equal(await handle.evaluate(element => element.draggable), true);
+                assert.equal(await row.evaluate(element => {
+                    const children = [...element.children];
+                    const content = element.getBoundingClientRect();
+                    const handle = element.querySelector(".fourcms-sort-handle").getBoundingClientRect();
+                    const info = element.querySelector(".fourcms-category-info").getBoundingClientRect();
+                    const menu = element.querySelector(".fourcms-category-menu").getBoundingClientRect();
+                    return children.indexOf(element.querySelector(".fourcms-sort-handle"))
+                        < children.indexOf(element.querySelector(".fourcms-category-info"))
+                        && children.indexOf(element.querySelector(".fourcms-category-info"))
+                        < children.indexOf(element.querySelector(".fourcms-category-menu"))
+                        && content.left <= handle.left && handle.left < info.left && info.left < menu.left;
+                }), true, "The drag handle, category information and row menu are not ordered from left to right.");
+                assert.equal(await row.evaluate(element => {
+                    const x = selector => element.querySelector(selector).getBoundingClientRect().x;
+                    return x(".fourcms-sort-handle") < x(".fourcms-category-info")
+                        && x(".fourcms-category-info") < x(".fourcms-category-menu");
+                }), true, "The visible handle, category information and row menu are not in the expected visual order.");
+                assert.equal(await row.evaluate(element =>
+                    [...element.children].indexOf(element.querySelector(".fourcms-sort-handle"))
+                    < [...element.children].indexOf(element.querySelector(".fourcms-category-info"))),
+                true, "The drag handle is not placed before the category information.");
+
+                await drag(page, name, destination);
+                assert.equal(await page.locator("dialog[open]").count(), 0,
+                    "Dragging the category name opened a move.");
+                assert.deepEqual(await categoryOrder(page), initial,
+                    "Dragging the category name changed the hierarchy.");
+
+                await drag(page, handle, destination);
+                const dialog = page.locator(".fourcms-sort-dialog");
+                await dialog.waitFor({ state: "visible" });
+                assert.match(await dialog.locator("h2").innerText(), /Küstenlicht \(#15\)/);
+                assert.match(await dialog.locator("[data-move-preview]").innerText(), /Pflanzen und Glas \/ Küstenlicht/);
+                assert.equal(await dialog.locator('[type="submit"]').isEnabled(), true);
+                await page.keyboard.press("Escape");
+                assert.equal(await page.locator("dialog[open]").count(), 0);
+                assert.deepEqual(await categoryOrder(page), initial,
+                    "Cancelling the destination preview changed the hierarchy.");
+
+                const menu = row.locator(".fourcms-category-menu");
+                await menu.locator("summary").focus();
+                await page.keyboard.press("Enter");
+                await menu.locator("[data-move-category]").focus();
+                await page.keyboard.press("Enter");
+                await dialog.waitFor({ state: "visible" });
+                await page.keyboard.press("Escape");
+                assert.deepEqual(await categoryOrder(page), initial,
+                    "Cancelling the row-menu move changed the hierarchy.");
+                console.log(`${engine} ${width}px ${language}: handle-only drag, move preview, keyboard menu and cancel passed`);
+            } finally {
+                await context.close();
+            }
+        }
+    } finally {
+        await browser.close();
+    }
+}
+
+check(process.argv[2]).catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+});

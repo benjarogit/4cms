@@ -119,6 +119,15 @@ function drag(element, type, clientY = 0) {
     }));
 }
 check(grip.checkVisibility() && input.checkVisibility(), 'Visible tree lacks search or ordering handles');
+const gripRow = grip.closest('.fourcms-category-row');
+check(!gripRow.draggable && grip.draggable
+    && grip.getAttribute('aria-label').startsWith('Ziehen oder Ziel wählen'),
+    'Drag affordance and instruction do not identify the same control');
+check(!drag(gripRow, 'dragstart') && !gripRow.closest('li').hasAttribute('data-dragging'),
+    'Dragging the row instead of its handle started a move');
+check(!drag(gripRow.querySelector('.fourcms-category-name'), 'dragstart')
+    && !gripRow.closest('li').hasAttribute('data-dragging'),
+    'Dragging the category name started a move');
 grip.click();
 check(dialog.open && dialog.querySelector('[type=submit]').disabled, 'Unchanged order should not submit');
 check(access.hidden, 'Same-parent ordering should not need a visibility preview');

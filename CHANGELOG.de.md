@@ -8,6 +8,19 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Kategorie-Ziehen an den sichtbaren Griff binden und Kategorien-UX neu prüfen
+
+Der Hinweis im ACP-Kategoriebaum sagte „am Griff ziehen“, technisch war jedoch die ganze Zeile ziehbar. Das Ziehen am Namen/Link konnte damit trotz Hinweis einen Umzug starten. Jetzt startet nur noch der sichtbare Griff die native Ziehaktion; er steht vor den Kategorieangaben, das Zeilenmenü bleibt am rechten Rand. Kategorienamen bleiben auswählbar und Links bleiben Navigation. Der zugängliche Name des Griffs unterscheidet Ziehen vom Aktivieren zur Zielwahl. Zielpfad-, Positions- und Sichtbarkeitsvorschau bleiben erhalten; Kategorien und Schema wurden nicht geändert.
+
+Die Prüfung folgt dem regulären ACP-Baumeinstieg über einen gespeicherten synthetischen Umzug bis zum öffentlichen Kategoriepfad. Die echte Demo-Kategorie wurde nicht verschoben. WoltLab-Core-6.3-Quelle und Live-Ansicht bestätigen einen Baum mit eigenem Ziehgriff, Titellink, direkter Aktivierung, Kontextmenü und einer Speicheraktion für Sortierung. Zeilenmenü-Verschieben und direkte Auf-/Abwärtsaktionen überlappen in 4cms weiterhin; die Gesamtabnahme ist offen.
+
+Prüfungen: `dev/tests/category_filter.py`; `dev/installer_smoke.py --categories-only` auf PHP 8.4.28, 8.5.13 und 8.6.0; `dev/tests/category-handle-browser.cjs` in Chromium und Firefox bei 320/1440 (Ziehen am Namen macht nichts, Griff zeigt Vorschau, Tastaturmenü, Escape bricht ab, gespeicherte Reihenfolge unverändert); öffentliche Kategorieansicht in beiden Browsern für Gast/Administrator bei 320/1440. Upgrade-Folge: keine; geändert wurden ACP-Darstellung/Interaktion und ihre Regressionstests. [Nachweis](docs/SURFACES.de.md#acp-kategorien-mit-detail-editor--vollständige-funktionszeile) · `.local/evidence/category-move-handle-live.log`
+
+### Kategorien zuerst; WoltLab-6.3-Referenzen für Boxen/Kopf/Fuß festhalten
+
+Der Handoff folgt jetzt der Eigentümer-Reihenfolge ACP-Kategorien → öffentliche Galerie. Die Hinweise erweitern I-32/I-33/I-72/I-83 und ergänzen I-84/I-85: doppelte Spotlight-/Box-Slider zusammenführen, Konto-/Online-/Footer-Widgets als Boxen prüfen, öffentlichen Kopf/Fuß mit getrennten Menüs und geschützter Credits-Zeile neu ordnen und den Sprungstreifen je Box erst nach Bestätigung entfernen. In diesem Paket wurden weder Box-Schema noch öffentlicher Kopf/Fuß geändert. Der frühere ACP-Listenpilot gilt ausdrücklich nicht als abgenommener Suite-Standard. [Ideen](docs/IDEEN.md) · [WoltLab-Vergleich](docs/SURFACES.de.md)
+
+
 ### Routineentscheidungen selbst treffen und die Abnahme bündeln
 
 Die Projektregeln geben Agenten vor, Routineentscheidungen im freigegebenen Umfang selbst zu treffen, machbare Prüfungen abzuschließen und ausstehende Abnahmepunkte samt Nachweisen gemeinsam vorzulegen. Die Übergabe wendet die Regel auf den nächsten gemeinsamen Durchgang an. [Projektregeln](AGENTS.de.md#arbeitspakete-beginnen-wieder-aufnehmen-und-abschließen)

@@ -37,6 +37,7 @@ function fourcmsCategoryViewLabels(): array
             'awaiting' => 'Zur Freigabe',
             'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
             'move_to' => 'Kategorie verschieben',
+            'drag_handle' => 'Ziehen oder Ziel wählen',
             'move_filtered_hint' => 'Wähle im Menü Aktionen der Kategorie den Eintrag Kategorie verschieben.',
             'move_filtered_scope' => 'Die Position wird unter allen Kategorien dieser Zielebene berechnet.',
             'move_hint' => 'An den Rand einer Zeile ziehen, um zu sortieren. Auf die Mitte ziehen, um die Kategorie darunter einzuordnen. Über den Griff kannst du das Ziel auch auswählen.',
@@ -109,6 +110,7 @@ function fourcmsCategoryViewLabels(): array
             'awaiting' => 'Por revisar',
             'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
             'move_to' => 'Mover categoría',
+            'drag_handle' => 'Arrastrar o elegir destino',
             'move_filtered_hint' => 'Elige Mover categoría en el menú de acciones de la categoría.',
             'move_filtered_scope' => 'La posición se calcula entre todas las categorías del nivel de destino.',
             'move_hint' => 'Arrastra hacia el borde de una fila para ordenar o hacia el centro para anidar. También puedes pulsar el control para elegir el destino.',
@@ -181,6 +183,7 @@ function fourcmsCategoryViewLabels(): array
             'awaiting' => 'Awaiting review',
             'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
             'move_to' => 'Move category',
+            'drag_handle' => 'Drag or choose a destination',
             'move_filtered_hint' => 'Choose Move category from the category’s Actions menu.',
             'move_filtered_scope' => 'The position includes all categories at the destination level.',
             'move_hint' => 'Drag to the edge of a row to reorder or to its center to nest. You can also activate the handle to choose a destination.',
@@ -392,7 +395,8 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                     data-move-retry-parent="<?= $moveError['parent'] ?>"
                     data-move-retry-position="<?= $moveError['position'] ?>"
                 <?php endif; ?>
-                data-move="<?= $escape($labels['move_to']) ?>" data-start="<?= $escape($labels['start']) ?>"
+                data-move="<?= $escape($labels['move_to']) ?>" data-drag-handle="<?= $escape($labels['drag_handle']) ?>"
+                data-start="<?= $escape($labels['start']) ?>"
                 data-after="<?= $escape($labels['after_item']) ?>" data-root="<?= $escape($labels['move_root']) ?>"
                 data-before="<?= $escape($labels['before_item']) ?>"
                 data-position-summary="<?= $escape($labels['position_summary']) ?>"

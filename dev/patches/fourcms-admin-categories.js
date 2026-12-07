@@ -634,18 +634,18 @@ function enableCategoryOrdering(container) {
             grip.type = "button";
             grip.className = "btn fourcms-sort-handle";
             grip.draggable = true;
-            grip.title = dialog.dataset.move + " · " + identity(item);
+            grip.title = dialog.dataset.dragHandle + " · " + identity(item);
             grip.setAttribute("aria-label", grip.title);
             grip.setAttribute("aria-haspopup", "dialog");
             grip.setAttribute("aria-describedby", "fourcms-sort-note");
             grip.innerHTML = '<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 6h0m6 0h0M7 12h0m6 0h0M7 18h0m6 0h0"/></svg>';
             grip.addEventListener("click", () => choose(item));
-            row.draggable = true;
-            // Links stay clickable but must not start their own drag image; the
-            // whole row is the single drag source so a move always names one item.
+            // Match the visible "drag the handle" instruction: only the grip
+            // starts a native drag. Keep the row itself and its links selectable.
+            row.draggable = false;
             for (const link of row.querySelectorAll("a")) link.draggable = false;
             row.addEventListener("dragstart", event => {
-                if (event.target.closest("button:not(.fourcms-sort-handle), summary, input, select, textarea")) {
+                if (event.target.closest(".fourcms-sort-handle") !== grip) {
                     event.preventDefault();
                     return;
                 }
@@ -660,7 +660,7 @@ function enableCategoryOrdering(container) {
                 event.dataTransfer.setData("application/x-fourcms-category", item.dataset.categoryId);
             });
             row.addEventListener("dragend", finishDrag);
-            row.append(grip);
+            row.insertBefore(grip, row.querySelector(".fourcms-category-info"));
         }
     }
     function destination(event) {

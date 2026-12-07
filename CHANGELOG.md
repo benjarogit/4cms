@@ -6,6 +6,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 ## Unreleased
 
+### Restrict category dragging to the visible handle and restart the category UX review
+
+The ACP category tree instructed “Drag the handle” but made the entire row draggable. Dragging a name/link could therefore begin a move despite the on-screen instruction. Only the visible handle now starts native dragging; it precedes the category details while the row menu stays at the trailing edge. Category names remain selectable and links remain navigation controls. The handle’s accessible name distinguishes drag from activating it to choose a destination. The existing destination path, position and inherited-visibility preview remain unchanged; no category data or schema was changed.
+
+The review follows the normal ACP tree entry through a saved synthetic move and the public category path. The current demo category was not moved. WoltLab 6.3 source/live review confirmed a node tree with a dedicated drag handle, row title link, quick activation, context menu and a save-sorting action. The 4cms row-menu move and direct up/down shortcuts still overlap; owner acceptance of the overall workflow remains open.
+
+Validation: `dev/tests/category_filter.py`; `dev/installer_smoke.py --categories-only` on PHP 8.4.28, 8.5.13 and 8.6.0; `dev/tests/category-handle-browser.cjs` in Chromium and Firefox at 320/1440 (name drag no-op, handle drag preview, keyboard menu, Escape cancel, saved order unchanged); public category checks in both browsers for guest/admin visibility at 320/1440. Upgrade impact: none; this changes only ACP presentation/interaction and its regression harness. [Evidence](docs/SURFACES.md#acp-categories-with-detail-editor--complete-function-row) · `.local/evidence/category-move-handle-live.log`
+
+### Record the category-first UX scope and WoltLab 6.3 box/header/footer references
+
+The handoff now starts with the owner’s category-backend → public-gallery review order. Owner notes extend I-32/I-33/I-72/I-83 and add I-84/I-85: consolidate the duplicate Spotlight/box sliders, consider account/online/footer widgets as boxes, rebuild the public header/footer around distinct menus and a protected credits row, and remove the per-box jump strip after confirmation. No box schema or public header/footer behavior changed in this package. The previous ACP list-pattern pilot is explicitly not treated as an accepted suite-wide design. [Ideas](docs/IDEEN.md) · [WoltLab comparison](docs/SURFACES.md)
+
 The current development baseline and test results are recorded below. A public package requires distribution rights review, an approved file inclusion list and release verification.
 
 ### Make routine decisions and bundle owner acceptance

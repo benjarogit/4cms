@@ -839,7 +839,7 @@
     .fourcms-categories .fourcms-category-row {
         position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem;
+        grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
         row-gap: 0;
     }
 
@@ -867,8 +867,18 @@
     }
 
     .fourcms-categories .fourcms-category-menu {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 1;
+    }
+
+    .fourcms-categories .fourcms-sort-handle {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .fourcms-categories.fourcms-category-filtering .fourcms-category-menu,
+    .fourcms-categories .fourcms-category-row:not(:has(> .fourcms-sort-handle)) .fourcms-category-menu {
+        grid-column: 2;
     }
 
     .fourcms-categories.fourcms-category-filtering .fourcms-category-row,
@@ -947,25 +957,14 @@
     display: none;
 }
 
-.fourcms-categories:not(.fourcms-category-filtering) .fourcms-category-row[draggable="true"] {
-    cursor: grab;
-}
-
-.fourcms-category-row[draggable="true"] :is(button, summary) {
-    cursor: pointer;
-}
-
 .fourcms-categories .fourcms-sort-handle {
     flex: none;
     display: inline-flex;
     width: 2.75rem;
     min-height: 2.75rem;
     padding: 0;
-    cursor: grab;
-}
-
-.fourcms-category-row:has(> .fourcms-sort-handle) {
     user-select: none;
+    cursor: grab;
 }
 
 .fourcms-category-row :is(input, textarea) {
@@ -991,6 +990,9 @@ li[data-category-id][data-dragging] > .fourcms-category-row {
     border-start-end-radius: .375rem;
     border-end-end-radius: .375rem;
     background: color-mix(in srgb, var(--fourcms-nav-indicator) 9%, var(--fourcms-acp-surface));
+}
+
+li[data-category-id][data-dragging] > .fourcms-category-row > .fourcms-sort-handle {
     cursor: grabbing;
 }
 
@@ -1002,12 +1004,6 @@ li[data-category-id][data-dragging] > .fourcms-category-row:dir(rtl) {
     li[data-category-id][data-dragging] > .fourcms-category-row {
         outline: 1px dashed Highlight;
         outline-offset: -2px;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .fourcms-category-row[draggable="true"] {
-        transition: background-color 120ms ease-out;
     }
 }
 
@@ -1178,13 +1174,6 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 .fourcms-sort-dialog :is(select, button) {
     max-inline-size: 100%;
     min-height: 2.75rem;
-}
-
-@media (max-width: 480px) {
-    .fourcms-categories .fourcms-sort-handle {
-        grid-column: 3;
-        grid-row: 1;
-    }
 }
 
 #category-result {

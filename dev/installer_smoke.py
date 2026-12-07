@@ -10755,7 +10755,7 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
                 comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False, contact_only=False,
-                box_only=False):
+                box_only=False, categories_only=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -11074,6 +11074,15 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             check_home_box(request, query, admin_password)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
             print(f"PHP {version}: home box passed.")
+            return
+        if categories_only:
+            require(not read_only, "The category workflow fixture requires its isolated writable installation.")
+            if query("SELECT COUNT(*) FROM fixture_categories WHERE cat_name='Fixture & albums';") == "0":
+                query("INSERT INTO fixture_categories (cat_name,cat_description,cat_hits) "
+                      "VALUES ('Fixture & albums','',24);")
+            check_categories(request, query, site, web, database, read_only=False)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: category workflow passed.")
             return
         if contact_only:
             check_contact_form(request, query, web, admin_password)
@@ -11549,6 +11558,7 @@ if __name__ == "__main__":
     targeted.add_argument("--session-only", action="store_true")
     targeted.add_argument("--contact-only", action="store_true")
     targeted.add_argument("--box-only", action="store_true")
+    targeted.add_argument("--categories-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11558,4 +11568,4 @@ if __name__ == "__main__":
                 image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
                 comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
                 maintenance_only=args.maintenance_only, session_only=args.session_only, contact_only=args.contact_only,
-                box_only=args.box_only)
+                box_only=args.box_only, categories_only=args.categories_only)
