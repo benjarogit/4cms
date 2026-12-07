@@ -34,7 +34,7 @@ Beginne standardmäßig mit Tags und Stichwörtern und passe die Reihenfolge an,
 7. **Galerie** – Startseite, Detail, Suche, Alben, Lightbox, Upload, Profil, Kontaktformular, E-Cards, Anmeldung/Registrierung/Rücksetzen.
 8. **Einzelaktionsmatrix** – Sammelaktionen, Einzel- und ZIP-Download, Tag-Verfeinerung, Suchindex-Wartung, Abmelden.
 
-Nutze das Oberflächenregister für Revision, Nachweise und offene Prüflücken je Punkt. Der oben beschriebene Testaufbau deckt die Rechte-Matrix des Kontaktformulars ab. Die visuelle Fokusprüfung ist offen. Die produktive Mailzustellung und die Sicherung und Wiederherstellung im Produktionshosting setzen die entsprechende Infrastruktur voraus.
+Nutze das Oberflächenregister für Revision, Nachweise und offene Prüflücken je Punkt. Rechte-Matrix und visuelle Fokusprüfung des Kontaktformulars sind abgeschlossen (Harness, `dev/tests/contact-form.cjs`). Vorlagen sind live mit WoltLab verglichen; für die Registrierung bietet AnkerGames keine eigene Entsprechung, die dort verlinkte Registrierung gehört zum externen Chat. Die produktive Mailzustellung und die Sicherung und Wiederherstellung im Produktionshosting setzen die entsprechende Infrastruktur voraus.
 
 ### Wartung · Stand 7. Dezember 2026
 

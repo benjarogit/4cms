@@ -832,13 +832,13 @@ Missing equivalents: no direct live comparison with WoltLab or CrozzTube was mad
 
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Find and show templates | yes | WoltLab template editor (earlier view) | search, list, recognise write protection | yes | PHP 8.4/8.5/8.6, rw and ro separately | no | `.local/evidence/templates-*` | live comparison, acceptance |
+| Find and show templates | yes | WoltLab templates live 7 Dec (list with app, name, last change; template group selector; groups with directory and counts) | search, list, recognise write protection | yes | 3 runtimes, read-write and read-only paths separate; live demo: set selector, search, file list | no | `.local/evidence/templates-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | acceptance |
 | Edit and review | yes | WoltLab editor | review the change before saving | yes | 3 runtimes, Chromium/Firefox, GTK fallback | no | `templates-browser.txt`, `templates-gtk.txt` | acceptance |
 | Plugin list | yes | WoltLab plugin management | existing maintenance tools in one place | yes | 3 runtimes (cache, file audit, search index, keywords); dedicated list test: four built-in entries, title from the file header, filename fallback, unsafe names and symlinks ignored, pages only with an ACP session | no | `.local/evidence/acp-plugins-verification.log`, `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | acceptance |
 | Run and return | yes | WoltLab ACP | receipt, focus, return per tool | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `acp-cache-browser*`, `acp-index-*` | acceptance |
 | Rights and errors | yes | – | admin right, error notices | yes | 3 runtimes | no | `acp-cache-*`, `acp-file-audit-*` | acceptance |
 
-Missing equivalents: the signed-in WoltLab template editor and a plugin management with install/uninstall were not live-compared; 4cms only offers the bundled maintenance tools (I-60 open).
+Missing equivalents: the WoltLab template list and groups were compared live on 7 December 2026; creating a template there requires an own template group first. Neither system offers a plugin manager with install and uninstall; 4cms currently ships only the bundled maintenance tools (I-60 open).
 
 ### ACP mail and statistics · complete function row
 
@@ -907,12 +907,12 @@ Missing equivalents: the WoltLab installer was not live-compared; the check focu
 | Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sign-in in the gallery context | yes | AnkerGames sign-in | return to card/search, notice for expired results | yes | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 without scripts | no | `.local/evidence/media-sign-in-*`, `gallery-login-origin-*` | acceptance |
-| Registration | yes | AnkerGames registration | form, terms, errors | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `.local/evidence/gallery-account-*` | live comparison, acceptance |
+| Registration | yes | AnkerGames has no own registration form (only Fluxer chat registration) | form, terms, errors | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `.local/evidence/gallery-account-*`, `.local/evidence/reference-comparison-2026-12-07.log` | acceptance |
 | Forgot password | yes | – | reset link, expiry, repeat lock | yes | 3 runtimes, isolated mail and HTTP check | no | `.local/evidence/account-recovery-*` | acceptance |
 | Account recovery | yes | – | 30-minute link, bound to hash and address, single use | yes | 3 runtimes, local test environment | no | `account-recovery-http.txt` | production delivery |
 | Error states | yes | – | wrong credentials, kept input, focus | yes | 3 runtimes, Chromium/Firefox 320/1440 | no | `.local/evidence/error-login-*` | acceptance |
 
-Missing equivalents: WoltLab and CrozzTube sign-in flows were not live-compared; the references show public forms without account details.
+Missing equivalents: AnkerGames has no own registration form; the registration linked there belongs to the external chat (Fluxer) and shows no gallery account details. WoltLab and CrozzTube sign-in flows were not live-compared.
 
 ### Rankings and top images · complete function row
 
@@ -967,6 +967,7 @@ Checked read-only while signed in through the WSC Local dashboard (“ACP öffne
 - **Tags** (`?tag-list/`): “Tag hinzufügen”, filter; columns ID, Name, **Synonym für**, language, usages; rows “test” and “xx test”. The editor (`?tag-edit/1-test/`) offers **Name** and **Synonyme** as a comma-separated list with a note that tags are separated by commas; “xx” is stored there as a synonym of “test”. Confirms the 4cms model (main tag + synonyms, usage count); 4cms adds the preview and confirmation before a merge.
 - **Users** (`?user-list/`): “Schnellsuche”, “Benutzer hinzufügen”, “Spalten”, “Filter”; columns ID, avatar, username, email, registration, last activity. 4cms keeps search/filter and row actions.
 - **Configuration** (`?option/8/`): tabs page/maintenance/system/emails/payment, fields with “einsprachig” and yes/no choices. No field search was visible in the header; 4cms adds one across all 62 settings.
+- **Templates** (`?template-list/`, `?template-group-list/`): “Template hinzufügen”, filter, selector “Templategruppe: Standardtemplates”; columns ID, App, Name, last change. The group list shows ID, name, directory, template and style counts. “Template hinzufügen” requires an own template group first; 4cms edits the files of the active set with search and write protection instead.
 - **Categories** (`?article-category-list/`, `?media-category-list/`): list with “Kategorie hinzufügen” and filter; the article list holds “Default Category”, the media list is empty (“Es wurden keine Einträge gefunden.”). The add form offers title, description, “HTML in der Beschreibung verwenden”, “Kategorie deaktivieren”, sort field, ascending/descending order, parent category and position. Row actions open the editor, a subcategory and deletion. The 4cms category list adds a path/ID filter, filter presets (no direct images, with inactive images, awaiting review, restricted visibility), expand/collapse all, and the “Current parent → Destination parent” preview with the target path and visibility; WoltLab shows no destination preview before saving. This QA instance has no gallery module, but the core category lists cover the flow.
 
 Access through the intended dashboard action; no credentials were read or logged.

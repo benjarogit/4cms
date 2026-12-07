@@ -833,13 +833,13 @@ Fehlende Entsprechungen: Für Dateiprüfung und Serverimport wurde kein direkter
 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Vorlagen finden und anzeigen | ja | WoltLab-Template-Editor (frühere Ansicht) | Suche, Liste, Schreibschutz erkennen | ja | PHP 8.4/8.5/8.6, rw und ro getrennt | nein | `.local/evidence/templates-*` | Live-Vergleich, Abnahme |
+| Vorlagen finden und anzeigen | ja | WoltLab-Templates live 7.12. (Liste mit App, Name, letzter Änderung; Templategruppen-Auswahl; Gruppen mit Verzeichnis und Zählern) | Suche, Liste, Schreibschutz erkennen | ja | PHP 8.4/8.5/8.6, rw und ro getrennt; Live-Demo: Satz-Auswahl, Suche, Dateiliste | nein | `.local/evidence/templates-*`, `.local/evidence/reference-comparison-woltlab-2026-12-07.log` | Abnahme |
 | Bearbeiten und prüfen | ja | WoltLab-Editor | Änderung vor dem Speichern prüfen | ja | 3 Laufzeiten, Chromium/Firefox, GTK-Rückfall | nein | `templates-browser.txt`, `templates-gtk.txt` | Abnahme |
 | Plugin-Liste | ja | WoltLab-Plugin-Verwaltung | vorhandene Wartungswerkzeuge an einem Ort | ja | 3 Laufzeiten (Cache, Dateiprüfung, Suchindex, Schlagwörter); eigener Listentest: vier mitgelieferte Einträge, Titel aus der Dateikopfzeile, Dateiname als Rückfall, unsichere Namen und symbolische Links ignoriert, Seiten nur mit ACP-Sitzung | nein | `.local/evidence/acp-plugins-verification.log`, `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | Abnahme |
 | Ausführung und Rückweg | ja | WoltLab-ACP | Beleg, Fokus, Rückweg je Werkzeug | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `acp-cache-browser*`, `acp-index-*` | Abnahme |
 | Rechte und Fehler | ja | – | Admin-Recht, Fehlerhinweise | ja | 3 Laufzeiten | nein | `acp-cache-*`, `acp-file-audit-*` | Abnahme |
 
-Fehlende Entsprechungen: Der angemeldete WoltLab-Template-Editor und eine Plugin-Verwaltung mit Installation/Deinstallation wurden nicht live verglichen; 4cms bietet bisher nur die mitgelieferten Wartungswerkzeuge (I-60 offen).
+Fehlende Entsprechungen: WoltLab-Templateliste und -gruppen wurden am 7. Dezember 2026 live verglichen; die Anlage verlangt dort zuerst eine eigene Templategruppe. Eine Plugin-Verwaltung mit Installation und Deinstallation fehlt in beiden Systemen; 4cms bietet bisher nur die mitgelieferten Wartungswerkzeuge (I-60 offen).
 
 ### ACP-Mail und Statistik · vollständige Funktionszeile
 
@@ -908,12 +908,12 @@ Fehlende Entsprechungen: Der WoltLab-Installer wurde nicht live verglichen; die 
 | Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Anmeldung im Galeriekontext | ja | AnkerGames-Anmeldung | Rücksprung zur Karte/Suche, Hinweis bei abgelaufenen Ergebnissen | ja | PHP 8.4/8.5/8.6, Chromium 1200, Firefox 320 ohne Skripte | nein | `.local/evidence/media-sign-in-*`, `gallery-login-origin-*` | Abnahme |
-| Registrierung | ja | AnkerGames-Registrierung | Formular, Bedingungen, Fehler | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `.local/evidence/gallery-account-*` | Live-Vergleich, Abnahme |
+| Registrierung | ja | AnkerGames ohne eigenes Registrierungsformular (nur Chat-Registrierung bei Fluxer) | Formular, Bedingungen, Fehler | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `.local/evidence/gallery-account-*`, `.local/evidence/reference-comparison-2026-12-07.log` | Abnahme |
 | Passwort vergessen | ja | – | Rücksetzlink, Ablauf, Wiederholsperre | ja | 3 Laufzeiten, isolierte Mail- und HTTP-Prüfung | nein | `.local/evidence/account-recovery-*` | Abnahme |
 | Kontowiederherstellung | ja | – | 30-Minuten-Link, Bindung an Hash und Adresse, einmalige Einlösung | ja | 3 Laufzeiten, lokale Testumgebung | nein | `account-recovery-http.txt` | produktive Zustellung |
 | Fehlerzustände | ja | – | falsche Zugangsdaten, erhaltene Eingaben, Fokus | ja | 3 Laufzeiten, Chromium/Firefox 320/1440 | nein | `.local/evidence/error-login-*` | Abnahme |
 
-Fehlende Entsprechungen: WoltLab- und CrozzTube-Anmeldeabläufe wurden nicht live verglichen; die Referenzen zeigen öffentliche Formulare ohne Kontodetails.
+Fehlende Entsprechungen: AnkerGames bietet kein eigenes Registrierungsformular; die dort verlinkte Registrierung gehört zum externen Chat (Fluxer) und zeigt keine Kontodetails der Galerie. WoltLab- und CrozzTube-Anmeldeabläufe wurden nicht live verglichen.
 
 ### Ranglisten und Top-Bilder · vollständige Funktionszeile
 
@@ -968,6 +968,7 @@ Angemeldet geprüft: **Content** (Filter Type/Category/Visibility/Status, „Mor
 - **Tags** (`?tag-list/`): „Tag hinzufügen“, Filter; Spalten ID, Name, **Synonym für**, Sprache, Verwendungen; Zeilen „test“ und „xx test“. Der Editor (`?tag-edit/1-test/`) bietet **Name** und **Synonyme** als kommagetrennte Liste mit dem Hinweis, dass mehrere Tags durch Komma zu trennen sind; „xx“ ist dort als Synonym von „test“ hinterlegt. Bestätigt das 4cms-Modell (Haupttag + Synonyme, Nutzungszahl); 4cms ergänzt die Vorschau und Bestätigung vor einer Zusammenführung.
 - **Benutzer** (`?user-list/`): „Schnellsuche", „Benutzer hinzufügen", „Spalten", „Filter"; Spalten ID, Avatar, Benutzername, E-Mail, Registrierung, Letzte Aktivität. 4cms behält Suche/Filter und Zeilenaktionen.
 - **Konfiguration** (`?option/8/`): Tabs Seite/Wartungsmodus/System/E-Mails/Zahlungsoptionen, Felder mit „einsprachig" und Ja/Nein-Auswahl. Eine Feldsuche war im Kopf nicht sichtbar; 4cms ergänzt sie über alle 62 Einstellungen.
+- **Templates** (`?template-list/`, `?template-group-list/`): „Template hinzufügen“, Filter, Auswahl „Templategruppe: Standardtemplates“; Spalten ID, App, Name, letzte Änderung. Die Gruppenliste zeigt ID, Name, Verzeichnis, Template- und Stilzahl. „Template hinzufügen“ verlangt zuerst eine eigene Templategruppe; 4cms bearbeitet stattdessen die Dateien des aktiven Satzes mit Suche und Schreibschutz.
 - **Kategorien** (`?article-category-list/`, `?media-category-list/`): Liste mit „Kategorie hinzufügen“ und Filter; die Artikelliste enthält „Default Category“, die Medienliste ist leer („Es wurden keine Einträge gefunden.“). Das Anlageformular bietet Titel, Beschreibung, „HTML in der Beschreibung verwenden“, „Kategorie deaktivieren“, Sortierung, Reihenfolge auf-/absteigend, „Übergeordnete Kategorie“ und Position. Die Zeilenaktionen öffnen Editor, Unterkategorie und Löschen. Die 4cms-Kategorienliste ergänzt Pfad-/ID-Filter, Filtervoreinstellungen (ohne direkte Bilder, mit inaktiven Bildern, Freigabe, eingeschränkte Sichtbarkeit), „Alles aufklappen/Zuklappen“ und die Vorschau „Current parent → Destination parent“ mit Zielpfad und Sichtbarkeit am Ziel; WoltLab zeigt keine Zielvorschau vor dem Speichern. Ein Galerie-Modul fehlt in dieser QA-Instanz, die Core-Kategorien decken den Ablauf aber ab.
 
 Zugang über die vorgesehene Dashboard-Aktion; keine Zugangsdaten gelesen oder protokolliert.
