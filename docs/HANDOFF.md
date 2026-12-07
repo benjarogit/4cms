@@ -37,7 +37,7 @@ The handoff bundles three strands. **Function coverage:** the [function matrix](
 
 **CrozzTube is compared live** (signed in): content with filter bar, “More Filters”, reset, bulk actions and empty state; reports with tabs, filters and review queue; website configuration with grouped sections and preview. Evidence: `d3cf133`, `SURFACES`, `.local/evidence/reference-comparison-2026-12-07.log`. The earlier “login needed” note is historical.
 
-**WoltLab** is checked through sources and documentation (marked as source evidence). Only the live observations of the stopped foreign QA stack `wsc-shr1nkr-qa` are missing: media list/filters, tag list/editor, users/groups, settings with field search, categories with moving. Starting that stack needs your approval; the remaining work continues without it.
+**WoltLab** is checked through sources and documentation (marked as source evidence). Launcher for later continuation: `/mnt/intern-1tb/Projekte - Vibe Coding/woltlab/lokal-webserver/wsc start shr1nkr-qa` (workbench outside HOME, hence not on PATH). The instance runs at https://shr1nkr-qa.localhost, HTTP port 8540; raw compose calls are unsuitable. The stored QA credentials were rejected on HTTP login, so a signed-in browser session is required. Only the live observations of the stopped foreign QA stack `wsc-shr1nkr-qa` are missing: media list/filters, tag list/editor, users/groups, settings with field search, categories with moving. Starting that stack needs your approval; the remaining work continues without it.
 
 ### Scope decision · 7 December 2026
 

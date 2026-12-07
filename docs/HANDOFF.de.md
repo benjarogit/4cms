@@ -37,7 +37,7 @@ Die Übergabe bündelt drei Stränge. **Funktionsabdeckung:** Die [Funktionsmatr
 
 **CrozzTube ist live verglichen** (angemeldet): Content mit Filterleiste, „More Filters", Reset, Massenaktionen und Leerzustand; Reports mit Tabs, Filtern und Review-Queue; Website-Konfiguration mit gruppierten Abschnitten und Vorschau. Belege: `d3cf133`, `SURFACES`, `.local/evidence/reference-comparison-2026-12-07.log`. Die frühere Meldung „Anmeldung nötig" ist historisch.
 
-**WoltLab** ist über Quellen und Dokumentation geprüft (als Quellbelege gekennzeichnet). Es fehlen nur die Live-Beobachtungen des gestoppten fremden QA-Stacks `wsc-shr1nkr-qa`: Medienliste/Filter, Tag-Liste/-Editor, Benutzer/Gruppen, Einstellungen mit Feldsuche, Kategorien mit Verschieben. Dafür ist deine Zustimmung zum Start dieses Stacks nötig; die übrige Arbeit läuft ohne ihn weiter.
+**WoltLab** ist über Quellen und Dokumentation geprüft (als Quellbelege gekennzeichnet). Launcher für die spätere Fortsetzung: `/mnt/intern-1tb/Projekte - Vibe Coding/woltlab/lokal-webserver/wsc start shr1nkr-qa` (Workbench außerhalb HOME, deshalb nicht im PATH). Die Instanz läuft unter https://shr1nkr-qa.localhost, HTTP-Port 8540; rohe Compose-Aufrufe sind ungeeignet. Die gespeicherten QA-Zugangsdaten wurden beim HTTP-Login abgelehnt, daher ist eine angemeldete Sitzung im Browser nötig. Es fehlen nur die Live-Beobachtungen des gestoppten fremden QA-Stacks `wsc-shr1nkr-qa`: Medienliste/Filter, Tag-Liste/-Editor, Benutzer/Gruppen, Einstellungen mit Feldsuche, Kategorien mit Verschieben. Dafür ist deine Zustimmung zum Start dieses Stacks nötig; die übrige Arbeit läuft ohne ihn weiter.
 
 ### Scope-Entscheidung · 7. Dezember 2026
 
