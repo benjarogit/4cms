@@ -828,7 +828,19 @@ Missing equivalents: the signed-in WoltLab category editor and the CrozzTube cat
 
 Missing equivalents: no direct live comparison with WoltLab or CrozzTube was made for the file audit and server import; the references show media lists and uploads, not the repair views.
 
-Next function row: **ACP templates and plugins** (editing, review, return paths) as its own package.
+### ACP templates and plugins · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Find and show templates | yes | WoltLab template editor (earlier view) | search, list, recognise write protection | yes | PHP 8.4/8.5/8.6, rw and ro separately | no | `.local/evidence/templates-*` | live comparison, acceptance |
+| Edit and review | yes | WoltLab editor | review the change before saving | yes | 3 runtimes, Chromium/Firefox, GTK fallback | no | `templates-browser.txt`, `templates-gtk.txt` | acceptance |
+| Plugin list | yes | WoltLab plugin management | existing maintenance tools in one place | yes | 3 runtimes (cache, file audit, search index, keywords) | no | `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | dedicated plugin-list test |
+| Run and return | yes | WoltLab ACP | receipt, focus, return per tool | yes | 3 runtimes, Chromium/Firefox 320–1440 | no | `acp-cache-browser*`, `acp-index-*` | acceptance |
+| Rights and errors | yes | – | admin right, error notices | yes | 3 runtimes | no | `acp-cache-*`, `acp-file-audit-*` | acceptance |
+
+Missing equivalents: the signed-in WoltLab template editor and a plugin management with install/uninstall were not live-compared; 4cms only offers the bundled maintenance tools (I-60 open).
+
+Next function row: **ACP mail and statistics** (templates, test delivery, metrics) as its own package.
 
 ### Public gallery
 

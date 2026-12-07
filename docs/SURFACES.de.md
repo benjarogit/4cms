@@ -829,7 +829,19 @@ Fehlende Entsprechungen: Der angemeldete WoltLab-Kategorieeditor und die CrozzTu
 
 Fehlende Entsprechungen: Für Dateiprüfung und Serverimport wurde kein direkter Live-Vergleich mit WoltLab oder CrozzTube durchgeführt; die Referenzen zeigen Medienlisten und Uploads, nicht die Reparaturansichten.
 
-Nächste Funktionszeile: **ACP-Templates und Plugins** (Bearbeitung, Prüfung, Rückwege) als eigenes Paket.
+### ACP-Templates und Plugins · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Vorlagen finden und anzeigen | ja | WoltLab-Template-Editor (frühere Ansicht) | Suche, Liste, Schreibschutz erkennen | ja | PHP 8.4/8.5/8.6, rw und ro getrennt | nein | `.local/evidence/templates-*` | Live-Vergleich, Abnahme |
+| Bearbeiten und prüfen | ja | WoltLab-Editor | Änderung vor dem Speichern prüfen | ja | 3 Laufzeiten, Chromium/Firefox, GTK-Rückfall | nein | `templates-browser.txt`, `templates-gtk.txt` | Abnahme |
+| Plugin-Liste | ja | WoltLab-Plugin-Verwaltung | vorhandene Wartungswerkzeuge an einem Ort | ja | 3 Laufzeiten (Cache, Dateiprüfung, Suchindex, Schlagwörter) | nein | `acp-cache-*`, `acp-file-audit-*`, `acp-index-*` | eigener Plugin-Listentest |
+| Ausführung und Rückweg | ja | WoltLab-ACP | Beleg, Fokus, Rückweg je Werkzeug | ja | 3 Laufzeiten, Chromium/Firefox 320–1440 | nein | `acp-cache-browser*`, `acp-index-*` | Abnahme |
+| Rechte und Fehler | ja | – | Admin-Recht, Fehlerhinweise | ja | 3 Laufzeiten | nein | `acp-cache-*`, `acp-file-audit-*` | Abnahme |
+
+Fehlende Entsprechungen: Der angemeldete WoltLab-Template-Editor und eine Plugin-Verwaltung mit Installation/Deinstallation wurden nicht live verglichen; 4cms bietet bisher nur die mitgelieferten Wartungswerkzeuge (I-60 offen).
+
+Nächste Funktionszeile: **ACP-Mail und Statistik** (Vorlagen, Testversand, Kennzahlen) als eigenes Paket.
 
 ### Öffentliche Galerie
 
