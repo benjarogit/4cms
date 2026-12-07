@@ -697,7 +697,19 @@ Statusstufen getrennt: erfasst, verglichen, entschieden, umgesetzt, getestet, ab
 
 Fehlende Entsprechungen: eine Live-Sicht auf die WoltLab-Medienliste war zuletzt nicht angemeldet erreichbar; CrozzTube-Inhalte nur lesend. Der Ablauf bleibt deshalb bei „verglichen" auf Quell- und früheren Beobachtungen, nicht auf einer neuen Live-Sitzung.
 
-Nächste Funktionszeile: **Benutzer und Gruppen** (Liste, Konto anlegen/bearbeiten/löschen, Gruppen und Rechte). Erfasst sind die vorhandenen ACP-Seiten; Vergleich, Entscheidung und Prüfstand folgen als eigenes Paket.
+### ACP-Benutzer und Gruppen · vollständige Funktionszeile
+
+| Schritt | erfasst | verglichen | entschieden | umgesetzt | getestet | abgenommen | Revision und Belege | offen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Benutzerliste und Suche | ja | WoltLab-Benutzerverwaltung | zwei unabhängige Suchen, Rückweg je Tab | ja | PHP 8.4/8.5/8.6, Chromium/Firefox | nein | `.local/evidence/directory-origin-*` | Abnahme |
+| Konto bearbeiten | ja | WoltLab-Handbuch, CrozzTube-Datensatzaktionen | Aktionen am Eintrag, Herkunft der Rückwege erhalten | ja | PHP 8.4/8.5/8.6, beide Browser, schmal ohne Skripte | nein | `.local/evidence/acp-user-delete-*`, `directory-origin-*` | Live-Rückweg nach dem Speichern |
+| Konto löschen | ja | WoltLab-Sammellöschung | Einzel- und Sammellöschung mit Beleg | ja | PHP 8.4/8.5/8.6, beide Browser | nein | `.local/evidence/acp-user-delete-*` | Abnahme |
+| Gruppen und Rechte | ja | WoltLab-Gruppenrechte | Mitgliedschaften und Kategorienrechte im Formular | ja | PHP 8.4/8.5/8.6, Chromium 1440/390/320, System/Hell/Dunkel | nein | `.local/evidence/acp-groups-http-php8*.txt`, `acp-groups-browser.txt` | Abnahme |
+| Datumsfilter | ja | WoltLab-Filter | getrennte Felder für Registrierung und Aktivität | ja | PHP 8.4/8.5/8.6, beide Browser, mit und ohne Skripte | nein | `.local/evidence/acp-user-date-range-*` | Abnahme |
+
+Fehlende Entsprechungen: Die geöffneten ACP-Referenztabs waren nicht erreichbar; die tatsächlichen Rückwege der Referenzen nach dem Speichern bleiben ungeprüft. Vergleich stützt sich auf Handbuch und frühere Beobachtungen.
+
+Nächste Funktionszeile: **Einstellungen** (allgemeine Optionen, Sprache, Darstellung, Speichergrenzen) als eigenes Paket.
 
 ### Öffentliche Galerie
 

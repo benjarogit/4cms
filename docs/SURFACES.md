@@ -696,7 +696,19 @@ Status levels kept separate: recorded, compared, decided, implemented, tested, a
 
 Missing equivalents: a live view of the WoltLab media list was not reachable signed in; CrozzTube content was read-only. The flow therefore stays at “compared” based on source and earlier observations, not a new live session.
 
-Next function row: **users and groups** (list, create/edit/delete account, groups and permissions). The ACP pages are recorded; comparison, decision and test state follow as their own package.
+### ACP users and groups · complete function row
+
+| Step | recorded | compared | decided | implemented | tested | accepted | Revision and evidence | open |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| User list and search | yes | WoltLab user management | two independent searches, per-tab return | yes | PHP 8.4/8.5/8.6, Chromium/Firefox | no | `.local/evidence/directory-origin-*` | acceptance |
+| Edit account | yes | WoltLab manual, CrozzTube record actions | actions at the row, keep return origins | yes | PHP 8.4/8.5/8.6, both browsers, narrow without scripts | no | `.local/evidence/acp-user-delete-*`, `directory-origin-*` | live return after saving |
+| Delete account | yes | WoltLab bulk delete | single and bulk delete with a receipt | yes | PHP 8.4/8.5/8.6, both browsers | no | `.local/evidence/acp-user-delete-*` | acceptance |
+| Groups and permissions | yes | WoltLab group rights | memberships and category rights in the form | yes | PHP 8.4/8.5.13/8.6, Chromium 1440/390/320, system/light/dark | no | `.local/evidence/acp-groups-http-php8*.txt`, `acp-groups-browser.txt` | acceptance |
+| Date filters | yes | WoltLab filters | separate registration and activity fields | yes | PHP 8.4/8.5/8.6, both browsers, with and without scripts | no | `.local/evidence/acp-user-date-range-*` | acceptance |
+
+Missing equivalents: the opened ACP reference tabs were unreachable; the references' actual return paths after saving remain unverified. The comparison relies on the manual and earlier observations.
+
+Next function row: **settings** (general options, language, appearance, storage limits) as its own package.
 
 ### Public gallery
 
