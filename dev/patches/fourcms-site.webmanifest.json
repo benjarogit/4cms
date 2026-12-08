@@ -1,6 +1,9 @@
 {
   "path": "templates/fourcms-site.webmanifest",
-  "after": "e6c1b3bfe424b9086814e5219a5e67fd721b0fa5a8efe49705e5df7c9e4ab67c",
+  "after": "b1b1d40592fddb762377a99cc9abd9d6cc6cd43785bd1ccc232f87fbeb400e38",
   "source": "fourcms-site.webmanifest",
-  "createIfMissing": true
+  "createIfMissing": true,
+  "replaceInputs": [
+    "e6c1b3bfe424b9086814e5219a5e67fd721b0fa5a8efe49705e5df7c9e4ab67c"
+  ]
 }

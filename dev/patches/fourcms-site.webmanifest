@@ -1,7 +1,7 @@
 {
   "name": "4cms",
   "short_name": "4cms",
-  "start_url": "./",
+  "start_url": "../",
   "display": "standalone",
   "background_color": "#172a3d",
   "theme_color": "#172a3d",

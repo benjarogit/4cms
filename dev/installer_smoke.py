@@ -10836,6 +10836,9 @@ def check_pages_language(request, query, web, apache_rewrite=False):
         require('fourcms-mark.svg' in public and 'rel="manifest"' in public
                 and '/templates/fourcms-og-default.png' in public,
                 "The public header did not reference the shipped mark, manifest and social preview.")
+        manifest_status, manifest_body, _ = request("/templates/fourcms-site.webmanifest")
+        require(manifest_status == 200 and '"start_url": "../"' in manifest_body,
+                "The web app manifest did not start at the gallery root.")
         head_checks = [
             '<meta property="og:title" content="Privacy and safety">' in public,
             '<meta name="description" content="How this gallery handles privacy and safety.">' in public,
