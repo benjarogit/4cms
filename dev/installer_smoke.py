@@ -5164,19 +5164,22 @@ def acp_trail(page):
 
 
 def check_dashboard(request, query, site):
+    def kpi(html, route):
+        match = re.search(r'<a class="fourcms-dash-kpi[^"]*" href="[^"]*' + re.escape(route) + r'[^"]*">(.*?)</a>',
+                          html, re.DOTALL)
+        value = re.search(r'fourcms-dash-kpi-value">(\d+)<', match[1]) if match else None
+        return int(value[1]) if value else None
+
     status, empty, _ = request("/admin/home.php")
-    require(status == 200 and empty.count("No entries found.") == 4 and "No ratings yet." in empty,
-            "The empty ACP dashboard did not render all ranking states.")
-    require("The review queue is empty." in empty and 'id="dashboard-review"' in empty
-            and 'data-has-pending' not in empty,
-            "The empty dashboard did not explain its review state.")
-    overview = empty.split('<div class="fourcms-dashboard">', 1)[1]
-    require(all(target in overview for target in (
-        'categories.php?action=modifycats', 'categories.php?action=addcat',
-        'images.php?action=modifyimages', 'images.php?action=addimages', 'users.php?action=modifyusers',
-        '<details data-dashboard-panel="storage">', '<details data-dashboard-panel="activity">',
-        '<details data-dashboard-panel="rankings" open>',
-    )), "Dashboard shortcuts or native disclosure defaults are missing.")
+    require(status == 200 and 'fourcms-dash-kpis' in empty and 'fourcms-dash-chart' in empty
+            and 'fourcms-dash-quick' in empty and 'id="dashboard-online"' in empty,
+            "The ACP dashboard did not render its KPI, chart, quick-access or presence blocks.")
+    require("No ratings yet." in empty, "The empty ACP dashboard did not explain the missing ratings.")
+    require(all(f'../admin/{target}' in empty for target in (
+        'categories.php?action=addcat', 'validateimages.php?action=validateimages', 'images.php?action=tags',
+        'pages.php', 'homeboxes.php', 'fourcms-admin-maintenance.php', 'settings.php',
+        'backup.php?action=modifybackups',
+    )), "Dashboard quick access lost an administration destination.")
     theme = re.search(r'<select[^>]*data-acp-theme[^>]*>(.*?)</select>', empty, re.DOTALL)
     initializer = re.search(r'<script src="[^"]*admin/fourcms-admin\.js"></script>', empty)
     stylesheet = re.search(r'<link rel="stylesheet" href="[^"]*admin/fourcms-tabler\.min\.css">', empty)
@@ -5212,7 +5215,7 @@ def check_dashboard(request, query, site):
     require(request("/admin/fourcms-admin-dashboard.php")[0] == 404,
             "The dashboard module was served outside the shared administration entry.")
     status, signin, _ = request("/admin/home.php", jar="/tmp/dashboard-guest.cookies")
-    require(status == 200 and 'name="loginusername"' in signin and 'id="dashboard-stats"' not in signin,
+    require(status == 200 and 'name="loginusername"' in signin and 'fourcms-dash-kpis' not in signin,
             "The dashboard exposed statistics before sign-in.")
 
     media = site / "data/media"
@@ -5255,46 +5258,40 @@ def check_dashboard(request, query, site):
     """)
     status, dashboard, _ = request("/admin/home.php")
     require(status == 200 and 'fourcms-admin-dashboard.css' in dashboard, "The dashboard view did not load.")
-    counts = re.search(r'<dl class="fourcms-dashboard-counts">(.*?)</dl>', dashboard, re.DOTALL)
-    require(counts and re.findall(r"<dd>(\d+)</dd>", counts[1]) == ["1", "5", "2"],
-            "The dashboard counted categories, active images or users incorrectly.")
-    require('Pending image uploads <span class="badge">1</span>' in dashboard
-            and 'aria-labelledby="dashboard-review" data-has-pending' in dashboard
-            and 'href="validateimages.php?action=validateimages"' in dashboard
-            and "Review pending uploads before they appear in the gallery." in dashboard,
+    require(kpi(dashboard, 'images.php?action=modifyimages') == 5
+            and kpi(dashboard, 'categories.php?action=modifycats') == 1
+            and kpi(dashboard, 'users.php?action=modifyusers') == 2,
+            "The dashboard KPI cards did not count categories, active images and users correctly.")
+    require(kpi(dashboard, 'validateimages.php?action=validateimages') == 1
+            and '../admin/validateimages.php?action=validateimages' in dashboard,
             "The dashboard did not count pending uploads separately or provide the review link.")
     require(f"{expected_size:.1f}\u00a0KB" in dashboard, "The media size followed the directory symlink.")
-    rankings = re.findall(r'<ol class="fourcms-dashboard-ranked">(.*?)</ol>', dashboard, re.DOTALL)
-    require(len(rankings) == 5 and all(len(re.findall(r"<li>", ranking)) == 5 for ranking in rankings[1:]),
-            "The dashboard did not show all ranked metrics with five entries each.")
-    require(re.findall(r'<data value="(\d+)">', rankings[1]) == ["60", "50", "40", "30", "20"]
-            and all(f"Total: {total}<" in dashboard for total in (24, 210, 21, 81)),
-            "The rankings lost their order or an inactive or lower-ranked image was excluded from the totals.")
-    require("Motiv-1 &lt;B&gt; &amp; Grüße" in rankings[1] and "details.php?image_id=901" in rankings[1],
+    rankings = re.findall(r'<ol class="fourcms-dash-rank-list">(.*?)</ol>', dashboard, re.DOTALL)
+    require(len(rankings) == 3 and len(re.findall(r"<li>", rankings[0])) == 5
+            and len(re.findall(r"<li>", rankings[2])) == 5 and rankings[1].strip(),
+            "The dashboard did not show the three main rankings with their entries.")
+    require(re.findall(r'details\.php\?image_id=(\d+)', rankings[0]) == ["901", "902", "903", "904", "905"],
+            "The hit ranking lost its order or excluded an inactive image from the totals.")
+    require("Motiv-1 &lt;B&gt; &amp; Grüße" in rankings[0] and "details.php?image_id=901" in rankings[0],
             "Ranked names were not escaped or lost their gallery links.")
-    require('max="5" value="0.9"' in rankings[2] and re.search(r'>0\.90? / 5</data>', rankings[2])
-            and 'Votes 6</small>' in rankings[2] and re.search(r'Highest 0\.90? / 5', dashboard)
-            and re.findall(r'details\.php\?image_id=(\d+)', rankings[2]) == ["901", "903", "905", "904", "902"],
+    require(re.findall(r'details\.php\?image_id=(\d+)', rankings[2]) == ["901", "903", "905", "904", "902"]
+            and "Votes 6" in rankings[2] and "0.90 / 5" in rankings[2],
             "The rating ranking lost the shared scale, vote count or descending score order with stable ties.")
+    require('categories.php?cat_id=9' in rankings[1], "The category ranking lost its public link.")
     query("UPDATE fixture_images SET image_votes=1,image_rating=8 WHERE image_id=907;")
     status, legacy_score, _ = request("/admin/home.php")
-    outlier = re.search(r'<li>\s*<div>\s*<a href="[^"]*details\.php\?image_id=907"[^>]*>.*?</li>',
+    outlier = re.search(r'<li>\s*<span class="fourcms-dash-rank">.*?details\.php\?image_id=907.*?</li>',
                         legacy_score, re.DOTALL)
-    require(status == 200 and outlier and 'Outside the rating scale' in outlier[0] and '<meter' not in outlier[0],
+    require(status == 200 and outlier and 'Outside the rating scale' in outlier[0] and '8.00 / 5' in outlier[0],
             "The dashboard presented an out-of-range stored score as a valid rating.")
     query("DELETE FROM fixture_images WHERE image_id=907;")
     online = dashboard.split('id="dashboard-online"', 1)[1].split("</section>", 1)[0]
     require(online.count("Hidden fixture") == 1 and "Invisible" in online and "Administrator" in online,
-            "Online activity lost user roles or showed a duplicate registered session.")
-    require("searchtext=192.0.2.14" in online and "192.0.2.13" not in online and online.count("192.0.2.10") == 1
-            and "192.0.2.12" not in online and "top.php" in online,
-            "Online activity did not use the most recent session or filter expired visitors.")
-    require("details.php?image_id=901" in online and "hidden-value" not in online and "fixture.invalid" not in online
-            and "Unavailable" in online, "Online links did not confine navigation to known gallery routes.")
-    require('details.php?image_id=902">download.php?image_id=902</a>' in online
-            and 'member.php?action=showprofile&amp;user_id=98">member.php?user_id=98</a>' in online,
-            "The activity links did not open the corresponding read-only views.")
-    print("ACP dashboard empty and populated data, ranking limits, online sessions, local links and media size passed.")
+            "Online presence lost user roles or showed a duplicate registered session.")
+    require(re.search(r'Guests · [1-9]\d*', online) and "192.0.2." not in online
+            and "fixture.invalid" not in online,
+            "Online presence did not aggregate guests, hide addresses or reject untrusted locations.")
+    print("ACP dashboard KPIs, trends, rankings, online presence and media size passed.")
 
 
 def check_admin_cache(request, web, query, password):
@@ -10987,8 +10984,9 @@ def check_pages_language(request, query, web, apache_rewrite=False):
         page_id = None
 
         status, dashboard, _ = request("/admin/home.php", jar=admin_jar)
-        require(status == 200 and "fourcms-dash-actions" in dashboard and "fourcms-dash-chart" in dashboard
-                and "dashboard-latest-media" in dashboard and "dashboard-health-title" in dashboard
+        require(status == 200 and "fourcms-dash-quick" in dashboard and "fourcms-dash-chart" in dashboard
+                and "fourcms-dash-chart-foot" in dashboard and "dashboard-latest-media" in dashboard
+                and "dashboard-health-title" in dashboard and "fourcms-dash-people" in dashboard
                 and "DB Error" not in dashboard,
                 "The administration overview did not render its linked statistics and system sections.")
         status, catalog, _ = request("/admin/languages.php", jar=admin_jar)
@@ -11011,7 +11009,7 @@ def check_pages_language(request, query, web, apache_rewrite=False):
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
                 comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False, contact_only=False,
-                box_only=False, categories_only=False, pages_only=False, apache_rewrite=False):
+                box_only=False, categories_only=False, pages_only=False, dashboard_only=False, apache_rewrite=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -11355,6 +11353,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             check_pages_language(request, query, web, apache_rewrite=apache_rewrite)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
             print(f"PHP {version}: Pages, language preference and SEO setting workflows passed.")
+            return
+        if dashboard_only:
+            require(not read_only, "The dashboard fixture requires its isolated writable installation.")
+            check_dashboard(request, query, site)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: ACP dashboard passed.")
             return
         if categories_only:
             require(not read_only, "The category workflow fixture requires its isolated writable installation.")
@@ -11843,6 +11847,7 @@ if __name__ == "__main__":
     targeted.add_argument("--box-only", action="store_true")
     targeted.add_argument("--categories-only", action="store_true")
     targeted.add_argument("--pages-only", action="store_true")
+    targeted.add_argument("--dashboard-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11855,4 +11860,4 @@ if __name__ == "__main__":
                 comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
                 maintenance_only=args.maintenance_only, session_only=args.session_only, contact_only=args.contact_only,
                 box_only=args.box_only, categories_only=args.categories_only, pages_only=args.pages_only,
-                apache_rewrite=args.apache_rewrite)
+                dashboard_only=args.dashboard_only, apache_rewrite=args.apache_rewrite)

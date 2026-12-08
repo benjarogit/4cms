@@ -17,8 +17,8 @@
     --fourcms-acp-surface: light-dark(#fdfdfc, #1d2834);
     --fourcms-acp-rule: light-dark(#d9e0e6, #354556);
     --fourcms-acp-hover: light-dark(#edf2f6, #283747);
-    --fourcms-acp-action: light-dark(#234762, #bad1e3);
-    --fourcms-acp-action-hover: light-dark(#18374f, #d3e2ef);
+    --fourcms-acp-action: light-dark(#1f5c99, #bad1e3);
+    --fourcms-acp-action-hover: light-dark(#17497a, #d3e2ef);
     --fourcms-acp-action-ink: light-dark(#f5f8fb, #152b3e);
     --fourcms-acp-pending: light-dark(#fff0c8, #4a3820);
     --fourcms-acp-pending-ink: light-dark(#704b16, #ffda8b);
@@ -1178,4 +1178,25 @@ html:has(.fourcms-acp-drawer[open]) {
     .fourcms-acp-table[data-responsive] tbody .fourcms-acp-cell-actions::before {
         display: none;
     }
+}
+
+/* 4cms administration identity: 4images-like blue with the existing warm accent. */
+.fourcms-acp {
+    --tblr-primary: #1f5c99;
+    --tblr-primary-rgb: 31, 92, 153;
+}
+
+.fourcms-acp-brand-mark {
+    flex: none;
+    color: var(--tblr-primary);
+}
+
+/* One button geometry across every ACP screen. */
+.fourcms-acp .btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.fourcms-acp .btn-sm {
+    border-radius: 6px;
 }
