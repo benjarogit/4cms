@@ -2,7 +2,7 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-08 · Local branch `suite` · tested commit `28b9bf0356b84672255499472bdeaa309290fa1d` · category presentation owner-accepted · shell review implemented; owner acceptance open · [Handoff](HANDOFF.md)
+2026-12-08 · Local branch `suite` · tested commit `ad3bbec8f2c053895e07518a30f3b47be3c7410d` · category presentation owner-accepted · shell review implemented; owner acceptance open · [Handoff](HANDOFF.md)
 
 ### Pages, SEO routes, EN/DE languages and the gallery shell · implemented and verified locally · 8 December 2026
 

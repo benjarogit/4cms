@@ -2,7 +2,7 @@
 
 [English](PROJECT-STATUS.md)
 
-08.12.2026 · Lokaler Branch `suite` · geprüfter Commit `28b9bf0356b84672255499472bdeaa309290fa1d` · Kategorienpaket vom Eigentümer abgenommen · Shell-Review umgesetzt; Abnahme offen · [Übergabe](HANDOFF.de.md)
+08.12.2026 · Lokaler Branch `suite` · geprüfter Commit `ad3bbec8f2c053895e07518a30f3b47be3c7410d` · Kategorienpaket vom Eigentümer abgenommen · Shell-Review umgesetzt; Abnahme offen · [Übergabe](HANDOFF.de.md)
 
 ### Seiten, SEO-Routen, EN/DE-Sprachen und Galerie-Shell · lokal umgesetzt und geprüft · 8. Dezember 2026
 
