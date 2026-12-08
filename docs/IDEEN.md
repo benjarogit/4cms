@@ -1,5 +1,7 @@
 # Ideen für 4cms
 
+> **GitHub-Abgleich:** Sortierte `I-XX`-Einträge werden durch `dev/sync_ideas.py` idempotent mit den Issues abgeglichen. Ein Push auf `suite`, der diese Datei ändert, startet `.github/workflows/sync-ideas.yml`. Freie Notizen ohne Kennung erscheinen zunächst als `needs-triage`-Issues; eine stabile Kennung vergibt die Sortierung. Der Abgleich dokumentiert nur den Stand und genehmigt keine Umsetzung.
+
 ## Deine neuen Ideen
 
 Schreib hier jederzeit frei weiter. Ein Stichpunkt genügt. Du kannst einen Eintrag direkt unter dieser Zeile ergänzen.

@@ -1,0 +1,30 @@
+name: Sync idea backlog
+
+on:
+  push:
+    branches: [suite]
+    paths:
+      - docs/IDEEN.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: idea-backlog-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the suite
+        uses: actions/checkout@v4
+
+      - name: Create or update idea issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GH_BRANCH: suite
+        run: python3 dev/sync_ideas.py
