@@ -53,14 +53,16 @@ async function check(engine) {
                 assert.equal(await row.evaluate(element => {
                     const children = [...element.children];
                     const content = element.getBoundingClientRect();
-                    const handle = element.querySelector(".fourcms-sort-handle").getBoundingClientRect();
+                    const rail = element.querySelector(".fourcms-category-leading");
+                    const handle = rail.querySelector(".fourcms-sort-handle").getBoundingClientRect();
                     const info = element.querySelector(".fourcms-category-info").getBoundingClientRect();
                     const side = element.querySelector(".fourcms-category-side");
                     const menu = side.querySelector(".fourcms-category-menu").getBoundingClientRect();
-                    return children.indexOf(element.querySelector(".fourcms-sort-handle"))
+                    return children.indexOf(rail)
                         < children.indexOf(element.querySelector(".fourcms-category-info"))
                         && children.indexOf(element.querySelector(".fourcms-category-info"))
                         < children.indexOf(side)
+                        && rail.contains(element.querySelector(".fourcms-sort-handle"))
                         && side.lastElementChild.classList.contains("fourcms-category-menu")
                         && content.left <= handle.left && handle.left < info.left && info.left < menu.left;
                 }), true, "The drag handle, category information and trailing action rail are not ordered from left to right.");
@@ -69,10 +71,32 @@ async function check(engine) {
                     return x(".fourcms-sort-handle") < x(".fourcms-category-info")
                         && x(".fourcms-category-info") < x(".fourcms-category-menu");
                 }), true, "The visible handle, category information and row menu are not in the expected visual order.");
-                assert.equal(await row.evaluate(element =>
-                    [...element.children].indexOf(element.querySelector(".fourcms-sort-handle"))
-                    < [...element.children].indexOf(element.querySelector(".fourcms-category-info"))),
-                true, "The drag handle is not placed before the category information.");
+                assert.equal(await row.evaluate(element => {
+                    const children = [...element.children];
+                    const rail = element.querySelector(".fourcms-category-leading");
+                    return children.indexOf(rail) < children.indexOf(element.querySelector(".fourcms-category-info"))
+                        && rail.contains(element.querySelector(".fourcms-sort-handle"));
+                }), true, "The drag handle is not placed before the category information.");
+
+                const controlOverlaps = await page.evaluate(() => {
+                    const hit = (a, b) => a && b
+                        && !(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1);
+                    return [...document.querySelectorAll("li[data-category-id] > .fourcms-category-row")]
+                        .flatMap(row => {
+                            const id = row.parentElement.dataset.categoryId;
+                            const toggle = row.querySelector(".fourcms-branch-toggle")?.getBoundingClientRect();
+                            const handle = row.querySelector(".fourcms-sort-handle")?.getBoundingClientRect();
+                            const info = row.querySelector(".fourcms-category-info")?.getBoundingClientRect();
+                            const side = row.querySelector(".fourcms-category-side")?.getBoundingClientRect();
+                            const found = [];
+                            if (hit(toggle, handle)) found.push(id + ":toggle/handle");
+                            if (hit(handle, info)) found.push(id + ":handle/info");
+                            if (hit(info, side)) found.push(id + ":info/side");
+                            return found;
+                        });
+                });
+                assert.deepEqual(controlOverlaps, [],
+                    "Category row controls overlap: " + controlOverlaps.join(", "));
 
                 await drag(page, name, destination);
                 assert.equal(await page.locator("dialog[open]").count(), 0,

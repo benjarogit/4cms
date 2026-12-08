@@ -222,7 +222,7 @@ const escapeSearch = new KeyboardEvent('keydown', {key:'Escape', bubbles:true, c
 check(!parentQuery.dispatchEvent(escapeSearch) && dialog.open && document.activeElement === parentToggle,
     'Escape did not close the picker and keep the move dialog open');
 cancelMove.click();
-const initialCount = toggle.textContent;
+const initialCount = toggle.title.match(/\((\d+)\)$/)?.[1] ?? '';
 check(toggle.getAttribute('aria-label').includes('Stadt'), 'Branch lacks its category name');
 check(branches[0].querySelector('summary').hidden, 'Duplicate branch controls');
 toggle.scrollIntoView({block:'center'});
@@ -260,7 +260,7 @@ check(!scope.value && branches.every(branch => !branch.open), 'Reset lost collap
 check(!document.querySelector('.fourcms-category-locate').checkVisibility(), 'Locate shown without a match');
 branches[0].open = true;
 search('PASSSTRASSEN', 'Stadt|Wege|Passstraßen');
-check(toggle.textContent === '1' && toggle.title.endsWith('(1)'), 'Branch includes filtered children');
+check(toggle.textContent === '' && toggle.title.endsWith('(1)'), 'Branch includes filtered children');
 check(document.querySelector('#category-path-hint').hidden, 'Example competes with results');
 check(document.querySelectorAll('.fourcms-category-match').length === 1, 'Ancestor counted as match');
 const menu = document.querySelector('.fourcms-category-match details');
@@ -282,7 +282,7 @@ check(document.activeElement === input && !input.value, 'Clear did not restore f
 check(branches[0].open && !branches[1].open, 'Original expansion lost');
 search('#3', 'Stadt|Wege|Passstraßen');
 input.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}));
-check(toggle.textContent === initialCount, 'Reset lost the full child count');
+check(toggle.title.endsWith('(' + initialCount + ')'), 'Reset lost the full child count');
 check(!input.value && branches[0].open && !branches[1].open, 'Escape did not restore tree');
 branches[0].open = false;
 branches[2].open = true;

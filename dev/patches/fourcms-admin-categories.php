@@ -103,9 +103,9 @@ function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $
         'title' => $title,
         'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=8e5410a85385">'
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=7f80a041e718">'
         . '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-snackbar.css?v=a6af5c0c097f">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=d11fc21727f9"></script>', $page);
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=8841b3f00c59"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void

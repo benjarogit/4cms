@@ -75,6 +75,20 @@
     font-variant-numeric: tabular-nums;
 }
 
+@media (max-width: 40rem) {
+    .fourcms-category-totals {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+    }
+
+    .fourcms-category-totals > div {
+        padding-inline: 0;
+        border-inline-start: 0;
+    }
+}
+
 .fourcms-category-totals a {
     display: inline-flex;
     align-items: center;
@@ -161,7 +175,8 @@
 }
 
 .fourcms-categories .fourcms-category-restricted {
-    border-color: transparent;
+    padding-inline: .4rem;
+    border-radius: var(--tblr-border-radius);
     background: var(--fourcms-acp-pending);
     color: var(--fourcms-acp-pending-ink);
 }
@@ -362,13 +377,13 @@
 }
 
 .fourcms-categories .fourcms-category-media-cell .fourcms-category-count {
-    min-inline-size: min(100%, 5rem);
-    justify-content: center;
-    padding-inline: .5rem;
-    border: 1px solid var(--fourcms-nav-rule);
+    min-inline-size: 0;
+    justify-content: flex-start;
+    padding-inline: 0;
+    border: 0;
     border-radius: var(--tblr-border-radius);
-    background: var(--fourcms-nav-surface);
-    color: var(--fourcms-nav-ink);
+    background: transparent;
+    color: var(--fourcms-nav-muted);
     text-decoration: none;
 }
 
@@ -601,22 +616,19 @@
 }
 
 .fourcms-categories .fourcms-branch-toggle:not([hidden]) {
-    position: absolute;
-    z-index: 1;
-    inset-block-start: .5rem;
-    inset-inline-start: 0;
+    position: static;
+    inset: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .35rem;
+    flex: none;
     width: 2.75rem;
     min-height: 2.75rem;
-    padding: .125rem;
-    flex-wrap: wrap;
+    padding: 0;
     border: 0;
     background: transparent;
     border-radius: var(--tblr-border-radius);
-    color: var(--tblr-body-color);
+    color: var(--fourcms-nav-muted);
     font-size: .8125rem;
     font-weight: 600;
     cursor: pointer;
@@ -933,8 +945,7 @@
     }
 
     .fourcms-categories .fourcms-branch-toggle:not([hidden]) {
-        inset-block-start: .375rem;
-        inset-inline-start: -.25rem;
+        inset: auto;
     }
 
     .fourcms-categories .fourcms-category-filter:not([hidden]) {
@@ -970,26 +981,6 @@
 
     .fourcms-categories .fourcms-category-expand a {
         min-height: 2.75rem;
-    }
-
-    .fourcms-categories .fourcms-category-menu {
-        grid-column: 3;
-        grid-row: 1;
-    }
-
-    .fourcms-categories .fourcms-sort-handle {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .fourcms-categories.fourcms-category-filtering .fourcms-category-menu,
-    .fourcms-categories .fourcms-category-row:not(:has(> .fourcms-sort-handle)) .fourcms-category-menu {
-        grid-column: 2;
-    }
-
-    .fourcms-categories.fourcms-category-filtering .fourcms-category-row,
-    .fourcms-categories .fourcms-category-row:not(:has(> .fourcms-sort-handle)) {
-        grid-template-columns: minmax(0, 1fr) 2.75rem;
     }
 
     .fourcms-categories .fourcms-category-filter button span {
@@ -1098,7 +1089,7 @@ li[data-category-id][data-dragging] > .fourcms-category-row {
     background: color-mix(in srgb, var(--fourcms-nav-indicator) 9%, var(--fourcms-acp-surface));
 }
 
-li[data-category-id][data-dragging] > .fourcms-category-row > .fourcms-sort-handle {
+li[data-category-id][data-dragging] > .fourcms-category-row > .fourcms-category-leading > .fourcms-sort-handle {
     cursor: grabbing;
 }
 
@@ -1303,25 +1294,45 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 /* Node tree inspired by WoltLab: handle, category link and row actions; 4cms adds visible access/media state. */
 .fourcms-categories li[data-category-id] > .fourcms-category-row {
     display: grid;
-    grid-template-columns: 2.75rem minmax(0, 1fr) minmax(28rem, 34rem);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: .625rem;
-    row-gap: .125rem;
-    min-height: 3rem;
-    padding: .375rem .5rem;
+    row-gap: .25rem;
+    min-height: 2.75rem;
+    padding: .25rem .5rem .25rem .25rem;
 }
 
-.fourcms-categories .fourcms-category-row > .fourcms-sort-handle {
+.fourcms-categories .fourcms-category-leading {
     grid-column: 1;
     grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: .125rem;
+}
+
+.fourcms-categories .fourcms-category-leading:empty {
+    display: none;
+}
+
+.fourcms-categories .fourcms-category-leading > :is(.fourcms-branch-toggle, .fourcms-sort-handle) {
+    flex: none;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+}
+
+.fourcms-categories .fourcms-category-row > .fourcms-category-leading > .fourcms-sort-handle {
+    grid-column: auto;
+    grid-row: auto;
 }
 
 .fourcms-categories .fourcms-category-info {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     grid-column: 2;
     grid-row: 1;
-    align-content: center;
-    gap: .125rem;
+    gap: .125rem .75rem;
     min-width: 0;
     padding: 0;
 }
@@ -1365,13 +1376,12 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 .fourcms-categories .fourcms-category-visibility {
     display: inline-flex;
     align-items: center;
-    gap: .25rem;
+    gap: .3rem;
     min-height: 1.5rem;
-    padding: .125rem .4rem;
-    border: 1px solid var(--fourcms-nav-rule);
-    border-radius: var(--tblr-border-radius);
-    background: var(--fourcms-nav-surface);
-    color: var(--fourcms-nav-ink);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fourcms-nav-muted);
     font-size: .75rem;
     font-weight: 600;
     line-height: 1.2;
@@ -1386,7 +1396,8 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 }
 
 .fourcms-categories .fourcms-category-restricted {
-    border-color: transparent;
+    padding-inline: .4rem;
+    border-radius: var(--tblr-border-radius);
     background: var(--fourcms-acp-pending);
     color: var(--fourcms-acp-pending-ink);
 }
@@ -1397,17 +1408,18 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 }
 
 .fourcms-categories .fourcms-category-side {
-    display: grid;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     grid-column: 3;
     grid-row: 1;
-    grid-template-columns: minmax(0, 1fr) 2.75rem;
-    align-items: center;
     gap: .5rem;
     min-width: 0;
 }
 
 .fourcms-categories .fourcms-category-media-cell {
     display: flex;
+    flex: 0 1 auto;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
@@ -1460,17 +1472,21 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 }
 
 .fourcms-categories .fourcms-category-side > .fourcms-category-menu {
-    grid-column: 2;
-    grid-row: 1;
-    width: 2.75rem;
+    flex: none;
+    width: 2.5rem;
+}
+
+.fourcms-categories .fourcms-category-side > .fourcms-category-menu > summary {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0;
 }
 
 /* The ACP sidebar reduces available content width, so stack by list width rather than viewport width. */
-@container category-list (max-width: 54rem) {
+@container category-list (max-width: 26rem) {
     .fourcms-categories li[data-category-id] > .fourcms-category-row {
-        grid-template-columns: 2.75rem minmax(0, 1fr);
+        grid-template-columns: auto minmax(0, 1fr);
         align-items: start;
-        row-gap: .125rem;
     }
 
     .fourcms-categories .fourcms-category-info {
@@ -1481,36 +1497,11 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
     .fourcms-categories .fourcms-category-side {
         grid-column: 2;
         grid-row: 2;
-        grid-template-columns: minmax(0, 1fr) 2.75rem;
-        align-items: center;
-        gap: .375rem .625rem;
+        justify-content: space-between;
+        gap: .25rem .5rem;
     }
 
     .fourcms-categories .fourcms-category-media-cell {
         justify-content: flex-start;
-    }
-
-    .fourcms-categories .fourcms-category-side > .fourcms-category-menu {
-        grid-column: 2;
-        grid-row: 1;
-    }
-}
-
-@container category-list (max-width: 32rem) {
-    .fourcms-categories .fourcms-category-side {
-        grid-template-columns: minmax(0, 1fr) 2.75rem;
-        align-items: start;
-    }
-
-    .fourcms-categories .fourcms-category-media-cell {
-        grid-column: 1;
-        grid-row: 2;
-        justify-content: flex-start;
-        padding-inline-start: .125rem;
-    }
-
-    .fourcms-categories .fourcms-category-side > .fourcms-category-menu {
-        grid-column: 2;
-        grid-row: 1 / span 2;
     }
 }

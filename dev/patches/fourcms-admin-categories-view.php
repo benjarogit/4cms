@@ -610,6 +610,7 @@ function fourcmsCategoryRenderTree(
             data-view-rule="<?= (int) $row['auth_viewcat'] ?>" data-view-level="<?= $visibility ?>"
             data-target-revision="<?= fourcmsCategoryTargetRevision($rows, $children, $id) ?>"<?php endif; ?>>
             <div class="fourcms-category-row">
+                <div class="fourcms-category-leading"></div>
                 <div class="fourcms-category-info">
                     <div class="fourcms-category-name-line">
                         <a class="fourcms-category-name"<?= $showReceipt ? ' id="category-name-' . $id . '"' : '' ?> href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($name) ?></a>

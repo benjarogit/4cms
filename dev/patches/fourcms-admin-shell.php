@@ -118,7 +118,7 @@ function fourcmsAdminGroups(): array
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],
-        ], 'images', [0 => $lang['nav_categories_main'], 1 => $lang['nav_images_main']]],
+        ], 'images', [1 => $lang['nav_images_main']]],
         [$lang['field_keywords'], [[$lang['field_keywords'], 'images.php?action=tags']], 'tags'],
         [$labels[13], [
             [$lang['nav_images_validate'], 'validateimages.php?action=validateimages'],

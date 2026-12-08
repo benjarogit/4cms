@@ -232,8 +232,6 @@ function enableBranch(item, branch, onChange) {
     button.className = "fourcms-branch-toggle";
     branch.id = item.id + "-branch";
     button.setAttribute("aria-controls", branch.id);
-    const count = document.createElement("span");
-    button.append(count);
     const label = summary.dataset.branchLabel;
     const expanded = () => button.setAttribute("aria-expanded", String(branch.open));
     button.addEventListener("click", () => {
@@ -242,12 +240,12 @@ function enableBranch(item, branch, onChange) {
         onChange();
     });
     branch.addEventListener("toggle", expanded);
-    item.prepend(button);
+    const rail = item.querySelector(":scope > .fourcms-category-row > .fourcms-category-leading");
+    rail.prepend(button);
     summary.hidden = true;
     return () => {
         button.hidden = branch.hidden;
         const visible = branch.querySelectorAll(":scope > ul > li:not([hidden])").length;
-        count.textContent = String(visible);
         button.title = label + " (" + visible + ")";
         button.setAttribute("aria-label", button.title);
         expanded();
@@ -660,7 +658,9 @@ function enableCategoryOrdering(container) {
                 event.dataTransfer.setData("application/x-fourcms-category", item.dataset.categoryId);
             });
             row.addEventListener("dragend", finishDrag);
-            row.insertBefore(grip, row.querySelector(".fourcms-category-info"));
+            const rail = row.querySelector(":scope > .fourcms-category-leading");
+            if (rail) rail.append(grip);
+            else row.insertBefore(grip, row.querySelector(".fourcms-category-info"));
         }
     }
     function destination(event) {
