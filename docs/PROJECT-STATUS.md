@@ -16,6 +16,8 @@
 
 **Branding and metadata.** The suite ships an aperture mark as SVG, ICO, Apple touch icon and 192/512 app icons, a 1200 × 630 social preview and a web app manifest. The ACP title is “4cms · Verwaltung” with `noindex,nofollow` and the shared icons; the public header uses the mark with the configured site name. Modern gallery pages emit description, canonical, Open Graph and Twitter card data; Settings → General owns the site description and sharing image, and Pages can override search title, description and image in both languages. Canonical URLs drop `sessionid` and `l`. **Verification.** The `--pages-only` fixture passes on PHP 8.4.28, 8.5.13 and 8.6.0 and covers stored Page metadata, public OG/canonical output, the site description/sharing image settings and the SEO toggle. Chromium covers 1440/390/320 px without overflow or page errors. Migration 004 was applied idempotently to the existing database and the fresh-install schema hash was updated. [Branding evidence](../.local/evidence/branding-meta-2026-12-08.log)
 
+**GitHub backlog.** The public `suite` branch is published and GitHub Issues are enabled. [#1](https://github.com/benjarogit/4cms/issues/1) indexes all idea issues; [#68](https://github.com/benjarogit/4cms/issues/68) tracks release readiness. `master` remains the untouched upstream import; the histories are unrelated, so no PR against it was opened. The next package is I-81 in [#9](https://github.com/benjarogit/4cms/issues/9).
+
 ## Delivered locally
 
 ### Reference comparison in the WoltLab ACP

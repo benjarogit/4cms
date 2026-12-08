@@ -16,6 +16,8 @@
 
 **Branding und Metadaten.** Die Suite liefert eine Blendenmarke als SVG, ICO, Apple-Touch-Icon sowie 192/512-App-Icons, eine 1200 × 630 große Vorschau und ein Web-App-Manifest. Der ACP-Titel lautet „4cms · Verwaltung“ mit `noindex,nofollow` und den gemeinsamen Icons; der öffentliche Kopf nutzt die Marke mit dem konfigurierten Galerienamen. Moderne Galerieseiten geben Beschreibung, Canonical, Open-Graph- und Twitter-Card-Daten aus; Einstellungen → Allgemein verwalten Seitenbeschreibung und Vorschaubild, Pages dürfen Suchtitel, Beschreibung und Bild in beiden Sprachen überschreiben. Kanonische Adressen entfernen `sessionid` und `l`. **Prüfung.** Das `--pages-only`-Fixture besteht auf PHP 8.4.28, 8.5.13 und 8.6.0 und deckt gespeicherte Page-Metadaten, öffentliche OG-/Canonical-Ausgabe, die Einstellungen für Seitenbeschreibung/Vorschaubild und den SEO-Schalter ab. Chromium deckt 1440/390/320 Pixel ohne Überlauf oder Seitenfehler ab. Migration 004 wurde idempotent auf der bestehenden Datenbank ausgeführt, der Schema-Hash der Neuinstallation aktualisiert. [Branding-Nachweis](../.local/evidence/branding-meta-2026-12-08.log)
 
+**GitHub-Backlog.** Der öffentliche Branch `suite` ist veröffentlicht, GitHub Issues sind aktiviert. [#1](https://github.com/benjarogit/4cms/issues/1) verzeichnet alle Ideen-Issues; [#68](https://github.com/benjarogit/4cms/issues/68) bündelt die Release-Bereitschaft. `master` bleibt der unveränderte Upstream-Import; die Historien sind unabhängig, daher wurde kein PR dagegen geöffnet. Das nächste Paket ist I-81 in [#9](https://github.com/benjarogit/4cms/issues/9).
+
 ## Lokal umgesetzt
 
 ### Referenzvergleich im WoltLab-ACP
