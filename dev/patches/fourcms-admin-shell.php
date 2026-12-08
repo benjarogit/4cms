@@ -279,12 +279,7 @@ function fourcmsAdminOpen(?array $page = null): void
 <div class="fourcms-acp<?= $signedIn ? '' : ' fourcms-acp-guest' ?>">
     <header class="fourcms-acp-top">
         <a class="fourcms-acp-brand" href="<?= $signedIn ? $home : $gallery ?>">
-            <svg class="fourcms-acp-brand-mark" width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-                <rect x="1" y="1" width="34" height="34" rx="8" fill="currentColor" opacity=".12"/>
-                <path d="M9 14V9h5M22 9h5v5M27 22v5h-5M14 27H9v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                <rect x="13" y="13" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-                <circle cx="18" cy="18" r="2.4" fill="currentColor"/>
-            </svg>
+            <img class="fourcms-acp-brand-mark" src="<?= ROOT_PATH ?>templates/fourcms-mark.svg" alt="" width="34" height="34">
             <span><strong>4cms</strong><small><?= $escape($admin) ?></small></span>
         </a>
         <div class="fourcms-acp-tools">

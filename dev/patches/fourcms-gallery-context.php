@@ -10,10 +10,13 @@ require_once ROOT_PATH . 'includes/fourcms-language.php';
 require_once ROOT_PATH . 'includes/fourcms-seo.php';
 require_once ROOT_PATH . 'includes/fourcms-product.php';
 require_once ROOT_PATH . 'includes/fourcms-home-boxes.php';
+require_once ROOT_PATH . 'includes/fourcms-meta.php';
 $galleryLoginDestination = $fourcmsLoginDestination ?? fourcmsGalleryCurrentBrowseDestination(
     $self_url, $HTTP_GET_VARS, $fourcmsSearchReference ?? null,
 );
 $site_template->register_vars('fourcms_gallery_lightbox_label', fourcmsLightboxLabels($config['language_dir'])[2]);
+// Keep the description condition compilable on every route; details overrides it.
+$site_template->register_vars('detail_meta_description', '');
 $site_template->register_vars([
     // The template engine keeps conditional content for unregistered variables.
     // show_error_page supplies the localized title only when rendering an error.
@@ -93,6 +96,7 @@ $site_template->register_vars(array_combine([
     'fourcms_gallery_system', 'fourcms_gallery_light', 'fourcms_gallery_dark',
 ], $galleryLabels));
 unset($galleryLabels);
+fourcmsGalleryMetaRegister($site_template);
 
 function fourcmsGalleryTrailLabel(): string
 {

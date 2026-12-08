@@ -78,6 +78,17 @@ Ein vollständiges ACP-Archiv enthält den Tag-Katalog und beide Zuordnungstabel
 
 Bestehende Installationen mit zentralen Tags können die aktualisierte Migration 002 erneut ausführen, um Synonyme zu aktivieren. Sie ergänzt im Katalog einen optionalen Verweis auf den Haupttag. Vorhandene Tag-IDs und Zuordnungen bleiben erhalten. Bei einer vollständigen Wiederherstellung im ACP bleiben Sicherungen aus der Zeit vor den Synonymen verwendbar. Ihre Tags starten ohne Synonymbeziehung. Bewahre für die Rücknahme zusammengehörige Dateisicherung und Datenbanksicherung auf.
 
+## Such- und Teilen-Metadaten für Pages
+
+Die Neuinstallation enthält die fünf Page-Metadatenspalten bereits. Sichere bei einer bestehenden Installation die Datenbank, stoppe Schreibzugriffe der Anwendung und führe die [Migration](../dev/migrations/004-pages-meta.php) mit `--check` und danach mit `--apply` aus. Das zweite Argument ist der private Pfad zur aktuellen Konfiguration; führe den Befehl aus der entpackten Suite außerhalb des Webroots mit PHP CLI und MySQLi aus.
+
+```sh
+php dev/migrations/004-pages-meta.php --check /privat/aktuell/config.php
+php dev/migrations/004-pages-meta.php --apply /privat/aktuell/config.php
+```
+
+Die Migration ergänzt nur fehlende Spalten `page_meta_title_en`, `page_meta_description_en`, `page_meta_title_de`, `page_meta_description_de` und `page_social_image` mit leeren Standardwerten; bestehende Page-Zeilen und Inhalte bleiben erhalten. Sie lässt sich fortsetzen, wenn zunächst nur einige Spalten angelegt wurden. Öffne nach dem Dateiupdate eine Seite im ACP, fülle die optionalen Such- und Teilen-Felder, speichere, öffne sie erneut und prüfe im Quelltext der öffentlichen Seite Beschreibung, kanonische Adresse sowie Open-Graph- und Twitter-Daten. Für die Rückkehr dienen die zusammengehörigen Datei- und Datenbanksicherungen vom Stand vor dem Update.
+
 ## Bildnachweise aktivieren
 
 Die Neuinstallation enthält die beiden Nachweisspalten bereits. Sichere bei einer bestehenden Installation die Datenbank, stoppe Schreibzugriffe der Anwendung und führe die [Migration](../dev/migrations/003-image-credit.php) mit `--check` und danach mit `--apply` aus. Das zweite Argument ist jeweils der private Pfad zur aktuellen Konfiguration. Führe den Befehl aus der entpackten Suite außerhalb des Webroots mit PHP CLI und MySQLi aus. Falls zunächst nur eine Spalte angelegt wurde, lässt sich die Migration fortsetzen. Bestehende Einträge starten ohne Bestätigung und können im ACP-Bildeditor geprüft werden. Übernimm die geänderten Dateien mit dem üblichen Update-Plan und prüfe die Detailansicht. Für die Rückkehr dienen die zusammengehörigen Datei- und Datenbanksicherungen vom Stand vor dem Update.

@@ -78,6 +78,17 @@ A full ACP archive includes the tag catalogue and both association tables. A com
 
 Existing installations with central tags can rerun the updated migration 002 to enable synonyms. It adds a nullable main-tag reference to the existing catalogue and leaves existing tag IDs and assignments intact. A complete ACP restore accepts pre-synonym backups and gives their tags no synonym relationship. Keep the paired file and database checkpoint for rollback.
 
+## Page search and sharing metadata
+
+Fresh setup already includes the five Page metadata columns. For an existing installation, back up the database, stop application writes and run the [migration](../dev/migrations/004-pages-meta.php) with `--check` and then `--apply`. Use the private current configuration path as the second argument and run the command from the extracted suite, outside the web root, with PHP CLI and MySQLi.
+
+```sh
+php dev/migrations/004-pages-meta.php --check /private/current/config.php
+php dev/migrations/004-pages-meta.php --apply /private/current/config.php
+```
+
+The migration only adds missing `page_meta_title_en`, `page_meta_description_en`, `page_meta_title_de`, `page_meta_description_de` and `page_social_image` columns with empty defaults; existing Page rows and content are preserved. It can resume after adding only some columns. After applying the suite files, open a Page in the ACP, fill the optional search and sharing fields, save, reopen and check the public page source for the description, canonical URL, Open Graph and Twitter data. Rollback uses the paired pre-update file and database backups.
+
 ## Enable image credits
 
 Fresh setup already includes the two image credit columns. For an existing installation, back up the database, stop application writes and run the [migration](../dev/migrations/003-image-credit.php) with `--check` and then `--apply`. Use the private current configuration path as the second argument. Run the command from the extracted suite, outside the web root, with PHP CLI and MySQLi. The migration can safely resume after it adds only one of the two columns. Existing rows start without approval and can be reviewed in the ACP image editor. Apply the changed files with the normal update plan and verify the detail view. Rollback uses the paired pre-update file and database backups.

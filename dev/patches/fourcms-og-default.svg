@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#172a3d"/>
+  <g fill="none" stroke="#24435f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M760 150V80h70"/>
+    <path d="M1070 80h70v70"/>
+  </g>
+  <g transform="translate(96 214)">
+    <rect width="200" height="200" rx="46" fill="#0f1e2d"/>
+    <g fill="none" stroke="#ffd478" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M47 78V47h31"/>
+      <path d="M122 47h31v31"/>
+      <path d="M153 122v31h-31"/>
+      <path d="M78 153H47v-31"/>
+      <rect x="70" y="70" width="60" height="60" rx="12" stroke-width="8"/>
+    </g>
+    <circle cx="100" cy="100" r="10.5" fill="#f6f9fc"/>
+  </g>
+  <text x="340" y="330" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="150" font-weight="700" letter-spacing="-4" fill="#f6f9fc">4cms</text>
+  <text x="345" y="398" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="40" font-weight="400" fill="#ffd478">Galerie-Suite für 4images</text>
+  <text x="345" y="455" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="25" font-weight="400" fill="#9db1c4">Unabhängige Modernisierung und Erweiterung</text>
+  <rect x="96" y="520" width="1008" height="2" fill="#2d4a64"/>
+  <text x="96" y="575" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="26" font-weight="600" fill="#9db1c4">4cms</text>
+  <text x="1104" y="575" text-anchor="end" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="26" fill="#9db1c4">für 4images 1.11</text>
+</svg>

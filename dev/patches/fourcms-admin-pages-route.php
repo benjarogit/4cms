@@ -41,6 +41,13 @@ function fourcmsPagesAdminCopy(): array
             'method' => 'Öffne das Formular, um Änderungen zu speichern.',
             'editor_hint' => 'Vor dem Aktivieren müssen Titel und Inhalt in beiden Sprachen vorhanden sein.',
             'open' => 'Öffentliche Seite ansehen',
+            'meta_heading' => 'Suche und Teilen',
+            'meta_hint' => 'Optional. Bleibt ein Feld leer, verwendet die Seite ihren Titel und die Seitenbeschreibung der Galerie.',
+            'meta_title_en' => 'Suchttitel (Englisch)', 'meta_title_de' => 'Suchttitel (Deutsch)',
+            'meta_description_en' => 'Suchbeschreibung (Englisch)', 'meta_description_de' => 'Suchbeschreibung (Deutsch)',
+            'social_image' => 'Vorschaubild beim Teilen',
+            'social_image_help' => 'Absolute Webadresse oder Pfad ab der Galerie-Wurzel. Empfohlen: 1200 × 630 Pixel.',
+            'meta_invalid' => 'Prüfe Titel, Beschreibung und Vorschaubild. Titel dürfen höchstens 255, Beschreibungen höchstens 320 Zeichen enthalten.',
         ],
         default => [
             'title' => 'Pages', 'description' => 'Manage public pages with English and German content.',
@@ -69,6 +76,13 @@ function fourcmsPagesAdminCopy(): array
             'method' => 'Open the form to save changes.',
             'editor_hint' => 'Before activation, provide a title and content in both languages.',
             'open' => 'View public page',
+            'meta_heading' => 'Search and sharing',
+            'meta_hint' => 'Optional. Empty fields fall back to the page title and the gallery description.',
+            'meta_title_en' => 'Search title (English)', 'meta_title_de' => 'Search title (German)',
+            'meta_description_en' => 'Search description (English)', 'meta_description_de' => 'Search description (German)',
+            'social_image' => 'Sharing image',
+            'social_image_help' => 'Absolute web address or path from the gallery root. 1200 × 630 pixels recommended.',
+            'meta_invalid' => 'Review the title, description and sharing image. Titles may contain up to 255 characters and descriptions up to 320.',
         ],
     };
 }
@@ -87,6 +101,11 @@ function fourcmsPagesAdminFieldValue(array $input, array $page, string $key): st
         'title_de' => 'page_title_de',
         'content_de' => 'page_content_de',
         'active' => 'page_active',
+        'meta_title_en' => 'page_meta_title_en',
+        'meta_description_en' => 'page_meta_description_en',
+        'meta_title_de' => 'page_meta_title_de',
+        'meta_description_de' => 'page_meta_description_de',
+        'social_image' => 'page_social_image',
     ];
     $value = $input[$key] ?? $page[$pageKeys[$key] ?? $key] ?? '';
     return is_string($value) ? $value : '';
@@ -94,7 +113,8 @@ function fourcmsPagesAdminFieldValue(array $input, array $page, string $key): st
 
 function fourcmsPagesAdminUnslashInput(array $input): array
 {
-    foreach (['id', 'updated_at', 'slug', 'title_en', 'content_en', 'title_de', 'content_de', 'active'] as $name) {
+    foreach (['id', 'updated_at', 'slug', 'title_en', 'content_en', 'title_de', 'content_de', 'active',
+        'meta_title_en', 'meta_title_de', 'meta_description_en', 'meta_description_de', 'social_image'] as $name) {
         if (isset($input[$name]) && is_string($input[$name])) {
             $input[$name] = stripslashes($input[$name]);
         }
@@ -157,6 +177,11 @@ function fourcmsPagesAdmin(): never
                             'title_de' => (string) $page['page_title_de'],
                             'content_de' => (string) $page['page_content_de'],
                             'active' => '1',
+                            'meta_title_en' => (string) ($page['page_meta_title_en'] ?? ''),
+                            'meta_description_en' => (string) ($page['page_meta_description_en'] ?? ''),
+                            'meta_title_de' => (string) ($page['page_meta_title_de'] ?? ''),
+                            'meta_description_de' => (string) ($page['page_meta_description_de'] ?? ''),
+                            'social_image' => (string) ($page['page_social_image'] ?? ''),
                         ]);
                     }
                     if (!fourcmsPageSetActive($postedId, $target, $expected)) {
@@ -173,6 +198,7 @@ function fourcmsPagesAdmin(): never
                     'slug' => $copy['slug_invalid'],
                     'title_en', 'title_de' => $copy['title_invalid'],
                     'content_en', 'content_de' => $copy['content_invalid'],
+                    'meta_title_en', 'meta_title_de', 'meta_description_en', 'meta_description_de', 'social_image' => $copy['meta_invalid'],
                     default => $copy['invalid'],
                 };
                 $fieldError = $exception->getMessage();
@@ -278,6 +304,50 @@ function fourcmsPagesAdmin(): never
                                 <?= $fieldError === 'content_de' ? 'aria-invalid="true" aria-describedby="fourcms-page-content-de-error"' : '' ?>><?= $escape(fourcmsPagesAdminFieldValue($draft, $page ?? [], 'content_de')) ?></textarea>
                             <?php if ($fieldError === 'content_de'): ?><p class="invalid-feedback d-block" id="fourcms-page-content-de-error"><?= $escape($error) ?></p><?php endif; ?>
                         </div>
+                        <details class="fourcms-page-meta mb-3"<?= in_array($fieldError, ['meta_title_en', 'meta_title_de', 'meta_description_en', 'meta_description_de', 'social_image'], true) ? ' open' : '' ?>>
+                            <summary class="fw-semibold"><?= $escape($copy['meta_heading']) ?></summary>
+                            <div class="border rounded p-3 mt-2">
+                                <p class="text-secondary"><?= $escape($copy['meta_hint']) ?></p>
+                                <div class="row">
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="fourcms-page-meta-title-en"><?= $escape($copy['meta_title_en']) ?></label>
+                                        <input class="form-control<?= $fieldError === 'meta_title_en' ? ' is-invalid' : '' ?>" id="fourcms-page-meta-title-en" name="meta_title_en" maxlength="255"
+                                            value="<?= $escape(fourcmsPagesAdminFieldValue($draft, $page ?? [], 'meta_title_en')) ?>"
+                                            <?= $fieldError === 'meta_title_en' ? 'aria-invalid="true" aria-describedby="fourcms-page-meta-title-en-error"' : '' ?>>
+                                        <?php if ($fieldError === 'meta_title_en'): ?><p class="invalid-feedback d-block" id="fourcms-page-meta-title-en-error"><?= $escape($error) ?></p><?php endif; ?>
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="fourcms-page-meta-title-de"><?= $escape($copy['meta_title_de']) ?></label>
+                                        <input class="form-control<?= $fieldError === 'meta_title_de' ? ' is-invalid' : '' ?>" id="fourcms-page-meta-title-de" name="meta_title_de" maxlength="255"
+                                            value="<?= $escape(fourcmsPagesAdminFieldValue($draft, $page ?? [], 'meta_title_de')) ?>"
+                                            <?= $fieldError === 'meta_title_de' ? 'aria-invalid="true" aria-describedby="fourcms-page-meta-title-de-error"' : '' ?>>
+                                        <?php if ($fieldError === 'meta_title_de'): ?><p class="invalid-feedback d-block" id="fourcms-page-meta-title-de-error"><?= $escape($error) ?></p><?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="fourcms-page-meta-description-en"><?= $escape($copy['meta_description_en']) ?></label>
+                                        <textarea class="form-control<?= $fieldError === 'meta_description_en' ? ' is-invalid' : '' ?>" id="fourcms-page-meta-description-en" name="meta_description_en" rows="3" maxlength="320"
+                                            <?= $fieldError === 'meta_description_en' ? 'aria-invalid="true" aria-describedby="fourcms-page-meta-description-en-error"' : '' ?>><?= $escape(fourcmsPagesAdminFieldValue($draft, $page ?? [], 'meta_description_en')) ?></textarea>
+                                        <?php if ($fieldError === 'meta_description_en'): ?><p class="invalid-feedback d-block" id="fourcms-page-meta-description-en-error"><?= $escape($error) ?></p><?php endif; ?>
+                                    </div>
+                                    <div class="col-lg-6 mb-3">
+                                        <label class="form-label" for="fourcms-page-meta-description-de"><?= $escape($copy['meta_description_de']) ?></label>
+                                        <textarea class="form-control<?= $fieldError === 'meta_description_de' ? ' is-invalid' : '' ?>" id="fourcms-page-meta-description-de" name="meta_description_de" rows="3" maxlength="320"
+                                            <?= $fieldError === 'meta_description_de' ? 'aria-invalid="true" aria-describedby="fourcms-page-meta-description-de-error"' : '' ?>><?= $escape(fourcmsPagesAdminFieldValue($draft, $page ?? [], 'meta_description_de')) ?></textarea>
+                                        <?php if ($fieldError === 'meta_description_de'): ?><p class="invalid-feedback d-block" id="fourcms-page-meta-description-de-error"><?= $escape($error) ?></p><?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label" for="fourcms-page-social-image"><?= $escape($copy['social_image']) ?></label>
+                                    <input class="form-control<?= $fieldError === 'social_image' ? ' is-invalid' : '' ?>" id="fourcms-page-social-image" name="social_image" maxlength="2048"
+                                        value="<?= $escape(fourcmsPagesAdminFieldValue($draft, $page ?? [], 'social_image')) ?>"
+                                        <?= $fieldError === 'social_image' ? 'aria-invalid="true" aria-describedby="fourcms-page-social-image-help fourcms-page-social-image-error"' : 'aria-describedby="fourcms-page-social-image-help"' ?>>
+                                    <div class="form-hint" id="fourcms-page-social-image-help"><?= $escape($copy['social_image_help']) ?></div>
+                                    <?php if ($fieldError === 'social_image'): ?><p class="invalid-feedback d-block" id="fourcms-page-social-image-error"><?= $escape($error) ?></p><?php endif; ?>
+                                </div>
+                            </div>
+                        </details>
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="fourcms-page-active" name="active" value="1"
                                 <?= (fourcmsPagesAdminFieldValue($draft, $page ?? [], 'active') === '1'

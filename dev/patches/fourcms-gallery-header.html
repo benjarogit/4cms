@@ -4,14 +4,29 @@
   <meta charset="{charset}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{if lang_error}{lang_error} · {endif lang_error}{prepend_head_title}{site_name}</title>
-  <meta name="description" content="{detail_meta_description}{site_name}">
+  <meta name="description" content="{if detail_meta_description}{detail_meta_description}{endif detail_meta_description}{ifnot detail_meta_description}{fourcms_meta_description}{endifnot detail_meta_description}">
   <meta name="keywords" content="{detail_meta_keywords}">
   <meta name="robots" content="index,follow">
   <meta name="revisit-after" content="10 days">
   <meta http-equiv="imagetoolbar" content="no">
+  <link rel="canonical" href="{fourcms_canonical}">
+  <meta property="og:site_name" content="{site_name}">
+  <meta property="og:type" content="{fourcms_meta_type}">
+  <meta property="og:title" content="{if fourcms_meta_title}{fourcms_meta_title}{endif fourcms_meta_title}{ifnot fourcms_meta_title}{prepend_head_title}{site_name}{endifnot fourcms_meta_title}">
+  <meta property="og:description" content="{if detail_meta_description}{detail_meta_description}{endif detail_meta_description}{ifnot detail_meta_description}{fourcms_meta_description}{endifnot detail_meta_description}">
+  <meta property="og:url" content="{fourcms_canonical}">
+  <meta property="og:image" content="{fourcms_meta_image}">
+  <meta property="og:image:alt" content="{fourcms_meta_image_alt}">
+  <meta property="og:locale" content="{fourcms_meta_locale}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{home_url}templates/fourcms-favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="{home_url}templates/fourcms-favicon.svg">
+  <link rel="apple-touch-icon" href="{home_url}templates/fourcms-apple-touch-icon.png">
+  <link rel="manifest" href="{home_url}templates/fourcms-site.webmanifest">
+  <meta name="theme-color" content="#172a3d">
   <script src="{template_url}/fourcms-gallery.js?v=ddcc45a6d81c"></script>
   <link rel="stylesheet" href="{template_url}/style.css">
-  <link rel="stylesheet" href="{template_url}/fourcms-gallery.css?v=1c67a5421366">
+  <link rel="stylesheet" href="{template_url}/fourcms-gallery.css?v=e7ec3c536516">
   <link rel="stylesheet" href="{home_url}templates/fourcms-gallery-shell.css?v=2a0921cf926f">
   <link rel="stylesheet" href="./templates/fourcms-snackbar.css?v=17cb1b5100ed">
   <script defer src="./templates/fourcms-snackbar.js?v=075fe8f707aa"></script>
@@ -20,7 +35,6 @@
   <link rel="stylesheet" href="./templates/fourcms-keywords.css?v=9d5a9ff7d951">
   <script defer src="./templates/fourcms-keywords.js?v=8c5b0a628d31"></script>
   {endif fourcms_gallery_keyword_input}
-  <link rel="shortcut icon" href="{home_url}favicon.ico">
   {if has_rss}<link rel="alternate" type="application/rss+xml" title="{rss_title}" href="{rss_url}{fourcms_gallery_rss_locale}">{endif has_rss}
   <script>
     var captcha_reload_count = 0;
@@ -50,12 +64,8 @@
   <header class="fourcms-gallery-header">
     <div class="fourcms-gallery-frame fourcms-gallery-masthead">
       <a id="fourcms-gallery-start" class="fourcms-gallery-brand inline-flex items-center gap-3" href="{url_home}">
-        <svg class="fourcms-gallery-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-          <path d="M7 14V8h7m8 0h7v6m0 8v6h-7m-8 0H7v-6" fill="none" stroke="currentColor" stroke-width="1.5"/>
-          <path d="m11 24 6-7 4 4 3-3 3 6H11z" fill="currentColor"/>
-          <circle cx="23" cy="14" r="2" fill="currentColor"/>
-        </svg>
-        <span>4images</span>
+        <img class="fourcms-gallery-mark" src="{home_url}templates/fourcms-mark.svg" alt="" width="36" height="36">
+        <span>{site_name}</span>
       </a>
       <details class="fourcms-gallery-nav" {fourcms_gallery_nav_initial}>
         <summary>

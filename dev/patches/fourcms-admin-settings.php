@@ -11,7 +11,7 @@ function fourcmsSettingsSections(): array
         'general' => [
             'website' => [
                 'site_name' => 'text', 'site_email' => 'email', 'template_dir' => 'select', 'language_dir' => 'select',
-                'seo_urls_enabled' => 'radio',
+                'seo_urls_enabled' => 'radio', 'site_description' => 'textarea', 'social_image' => 'text',
                 'date_format' => 'text', 'time_format' => 'text',
             ],
             'mail' => ['use_smtp' => 'radio', 'smtp_host' => 'text', 'smtp_username' => 'text', 'smtp_password' => 'password'],
@@ -305,6 +305,9 @@ function fourcmsSettingsValid(string $name, string $type, string $value, array $
     }
     return match ($name) {
         'site_email' => $value === '' || filter_var($value, FILTER_VALIDATE_EMAIL) !== false,
+        'site_description' => preg_match('/\A.{0,500}\z/us', $value) === 1,
+        'social_image' => $value === '' || (preg_match('#\A(?:https?://[^\s<>]+|/?[A-Za-z0-9._~!$&()*+,;=@%/-]+)\z#i', $value) === 1
+            && !str_starts_with($value, '//') && !str_contains($value, '..')),
         'smtp_host' => fourcmsSettingsMailHost($value),
         'upload_emails' => !array_filter(array_map('trim', explode(',', $value)),
             static fn ($email) => $email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)),

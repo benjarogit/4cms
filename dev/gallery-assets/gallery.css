@@ -234,12 +234,10 @@ html.dark .fourcms-gallery {
 }
 
 .fourcms-gallery-mark {
+    display: block;
     flex: none;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: .25rem;
-    background: var(--gallery-accent);
-    color: #172a3d;
 }
 
 .fourcms-gallery-nav > summary {

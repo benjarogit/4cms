@@ -1187,8 +1187,10 @@ html:has(.fourcms-acp-drawer[open]) {
 }
 
 .fourcms-acp-brand-mark {
+    display: block;
     flex: none;
-    color: var(--tblr-primary);
+    width: 2.125rem;
+    height: 2.125rem;
 }
 
 /* One button geometry across every ACP screen. */

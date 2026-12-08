@@ -25,7 +25,7 @@ ROLES = {
 }
 PATCH_ROOT = "dev/patches/"
 BROWSER_FILES = {"dev/browser/index.php", "dev/browser-view.php"}
-MIGRATION_FILES = {"dev/migrations/002-tags.php", "dev/migrations/003-image-credit.php"}
+MIGRATION_FILES = {"dev/migrations/002-tags.php", "dev/migrations/003-image-credit.php", "dev/migrations/004-pages-meta.php"}
 REQUIRED = {
     "dev/baseline.json", "dev/integrate.php", "dev/patch.php", "dev/prepare.php",
     "dev/patches/fourcms-gallery-LICENSE.txt", "dev/patches/fourcms-tabler-LICENSE.txt",

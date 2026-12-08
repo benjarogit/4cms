@@ -1,6 +1,6 @@
 {
   "path": "data/database/default/mysqli_default.sql",
-  "after": "c12e65eda0466177e6949d41d9b90360ed0b1ebd51a9a0bbbfbea4e4e59f07a4",
+  "after": "851afcee4d8518492337ec7f610ffbf86f1fca9b94d3997dd4cc930d06ed92c3",
   "inputs": {
     "5822b4314e67b6f1cc879726483a411db98050a04dd105307f1a8eb8dc509917": [
       {
@@ -106,7 +106,7 @@
       {
         "offset": 14444,
         "length": 0,
-        "text": "\n#\n# Table structure for table 4images_pages\n#\n\nCREATE TABLE 4images_pages (\n  page_id int(10) unsigned NOT NULL auto_increment,\n  page_slug varchar(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  page_title_en varchar(255) NOT NULL default '',\n  page_content_en mediumtext NOT NULL,\n  page_title_de varchar(255) NOT NULL default '',\n  page_content_de mediumtext NOT NULL,\n  page_active tinyint(1) unsigned NOT NULL default '0',\n  page_created_at int(10) unsigned NOT NULL default '0',\n  page_updated_at int(10) unsigned NOT NULL default '0',\n  PRIMARY KEY  (page_id),\n  UNIQUE KEY page_slug (page_slug),\n  KEY page_active (page_active)\n) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;\n"
+        "text": "\n#\n# Table structure for table 4images_pages\n#\n\nCREATE TABLE 4images_pages (\n  page_id int(10) unsigned NOT NULL auto_increment,\n  page_slug varchar(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  page_title_en varchar(255) NOT NULL default '',\n  page_content_en mediumtext NOT NULL,\n  page_title_de varchar(255) NOT NULL default '',\n  page_content_de mediumtext NOT NULL,\n  page_meta_title_en varchar(255) NOT NULL default '',\n  page_meta_description_en varchar(320) NOT NULL default '',\n  page_meta_title_de varchar(255) NOT NULL default '',\n  page_meta_description_de varchar(320) NOT NULL default '',\n  page_social_image varchar(2048) NOT NULL default '',\n  page_active tinyint(1) unsigned NOT NULL default '0',\n  page_created_at int(10) unsigned NOT NULL default '0',\n  page_updated_at int(10) unsigned NOT NULL default '0',\n  PRIMARY KEY  (page_id),\n  UNIQUE KEY page_slug (page_slug),\n  KEY page_active (page_active)\n) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;\n"
       },
       {
         "offset": 13606,

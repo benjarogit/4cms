@@ -1,0 +1,11 @@
+{
+  "path": "includes/fourcms-meta.php",
+  "after": "958b88d51e15fae419abb774daee061b95cd95b2818ef2ff85e76b8d6982c290",
+  "source": "fourcms-meta.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "573214bee38dbf83e0f4a147a6dfa585d265838039dcf65749859108ce056240",
+    "96614779e6d8a7d05d1d4b2de6ce340194f1186e0a97c5067881bf44f92e623e",
+    "6eea6bb3640b085f9922c07cac5c78afbc59c075d34b99756d42e32a61415b40"
+  ]
+}

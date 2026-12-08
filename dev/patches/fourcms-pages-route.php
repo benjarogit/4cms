@@ -8,6 +8,7 @@ require ROOT_PATH . 'includes/sessions.php';
 $user_access = get_permission();
 
 require_once ROOT_PATH . 'includes/fourcms-pages.php';
+require_once ROOT_PATH . 'includes/fourcms-meta.php';
 $copy = fourcmsPageLanguageCopy($config['language_dir']);
 $slug = $_GET['slug'] ?? null;
 $domAvailable = extension_loaded('dom');
@@ -30,13 +31,30 @@ if (!$domAvailable) {
 }
 
 $escapedTitle = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$site_template->register_vars([
+include ROOT_PATH . 'includes/page_header.php';
+
+$meta = [];
+if ($page !== null) {
+    $locale = ($config['language_dir'] ?? '') === 'deutsch' ? 'de' : 'en';
+    $metaTitle = fourcmsMetaText((string) ($page['page_meta_title_' . $locale] ?? ''), 255);
+    $metaDescription = fourcmsMetaText((string) ($page['page_meta_description_' . $locale] ?? ''));
+    if ($metaTitle !== '') {
+        $meta['fourcms_meta_title'] = htmlspecialchars($metaTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+    if ($metaDescription !== '') {
+        $meta['fourcms_meta_description'] = htmlspecialchars($metaDescription, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+    $socialImage = fourcmsMetaAbsolute(trim((string) ($page['page_social_image'] ?? '')));
+    if ($socialImage !== '') {
+        $meta['fourcms_meta_image'] = htmlspecialchars($socialImage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}
+$site_template->register_vars($meta + [
     'prepend_head_title' => $escapedTitle . ' · ',
     'clickstream' => '<a href="' . htmlspecialchars($site_sess->url(ROOT_PATH . 'index.php', '&'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
         . '">' . htmlspecialchars($copy['home'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>'
         . $config['category_separator'] . $escapedTitle,
 ]);
-include ROOT_PATH . 'includes/page_header.php';
 
 $pageMarkup = '';
 if ($config['template_dir'] === 'default_960px') {

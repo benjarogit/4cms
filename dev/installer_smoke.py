@@ -10766,8 +10766,8 @@ def check_pages_language(request, query, web, apache_rewrite=False):
                 "The Pages manager did not open through its ACP route.")
         return body, FormValue("__csrf", body).value
 
-    def save_page(body, token, *, active="1", content_en=None, content_de=None):
-        return request("/admin/pages.php", {
+    def save_page(body, token, *, active="1", content_en=None, content_de=None, meta=None):
+        fields = {
             "page_action": "save", "id": str(page_id or ""),
             "updated_at": FormValue("updated_at", body).value or "",
             "slug": page_slug, "title_en": "Privacy & Safety", "title_de": "Datenschutz & Sicherheit",
@@ -10777,15 +10777,28 @@ def check_pages_language(request, query, web, apache_rewrite=False):
                 '<a href="https://example.invalid/policy" target="_blank">safe link</a></p>',
             "content_de": content_de if content_de is not None else '<p>Grüße aus Berlin.</p>',
             "active": active, "__csrf": token,
-        }, jar=admin_jar)
+        }
+        fields.update(meta or {})
+        return request("/admin/pages.php", fields, jar=admin_jar)
 
     try:
         page_body, csrf = page_form()
         require(csrf, "The Pages form did not have a CSRF token.")
-        status, result, _ = save_page(page_body, csrf)
+        meta = {
+            "meta_title_en": "Privacy and safety", "meta_title_de": "Datenschutz und Sicherheit",
+            "meta_description_en": "How this gallery handles privacy and safety.",
+            "meta_description_de": "Wie diese Galerie Datenschutz und Sicherheit handhabt.",
+            "social_image": "templates/fourcms-og-default.png",
+        }
+        status, result, _ = save_page(page_body, csrf, meta=meta)
         require(status == 302, "The Pages editor did not save its bilingual draft.")
         page_id = query(f"SELECT page_id FROM fixture_pages WHERE page_slug='{page_slug}';")
         require(page_id.isdigit(), "The Pages save did not create its record.")
+        stored_meta = query(f"SELECT page_meta_title_en, page_meta_description_de, page_social_image"
+                            f" FROM fixture_pages WHERE page_id={page_id};")
+        require("Privacy and safety" in stored_meta and "Datenschutz und Sicherheit" in stored_meta
+                and "Wie diese Galerie" in stored_meta and "templates/fourcms-og-default.png" in stored_meta,
+                "The Pages save did not store the optional search and sharing fields: " + repr(stored_meta))
         stored = query(f"SELECT page_content_en FROM fixture_pages WHERE page_id={page_id};")
         safe_markers = [
             "<script" not in stored.lower(), "onclick" not in stored.lower(),
@@ -10799,7 +10812,8 @@ def check_pages_language(request, query, web, apache_rewrite=False):
         reopen_checks = [
             FormValue("slug", reopened).value == page_slug, "Privacy &amp; Safety" in reopened,
             "&lt;h2&gt;Details&lt;/h2&gt;" in reopened, "fourcms-jodit.js" in reopened,
-            "fourcms-jodit.css" in reopened,
+            "fourcms-jodit.css" in reopened, 'value="Privacy and safety"' in reopened,
+            'value="templates/fourcms-og-default.png"' in reopened,
         ]
         require(all(reopen_checks),
                 "The saved Pages record did not reopen with localized field values and its local editor assets.")
@@ -10816,6 +10830,20 @@ def check_pages_language(request, query, web, apache_rewrite=False):
         ]
         require(all(public_checks),
                 "The active public Page checks " + repr(public_checks) + " failed.")
+        for asset in ('fourcms-mark.svg', 'fourcms-favicon.svg', 'fourcms-site.webmanifest'):
+            asset_status, _, _ = request("/templates/" + asset)
+            require(asset_status == 200, "The shipped branding asset was not served: " + asset)
+        require('fourcms-mark.svg' in public and 'rel="manifest"' in public
+                and '/templates/fourcms-og-default.png' in public,
+                "The public header did not reference the shipped mark, manifest and social preview.")
+        head_checks = [
+            '<meta property="og:title" content="Privacy and safety">' in public,
+            '<meta name="description" content="How this gallery handles privacy and safety.">' in public,
+            '<meta property="og:image" content="http://' in public and "/templates/fourcms-og-default.png" in public,
+            '<link rel="canonical" href="http://' in public and "/pages.php?slug=" + page_slug in public,
+            '<meta property="og:locale" content="en_US">' in public,
+        ]
+        require(all(head_checks), "The public Page metadata checks " + repr(head_checks) + " failed.")
         status, public_de, _ = request("/pages.php?slug=" + page_slug + "&l=deutsch")
         require(status == 200 and 'lang="de"' in public_de and "Datenschutz &amp; Sicherheit" in public_de
                 and "Grüße aus Berlin." in public_de,
@@ -10899,13 +10927,28 @@ def check_pages_language(request, query, web, apache_rewrite=False):
                 "The SEO URL setting unexpectedly started enabled in the fresh fixture.")
         status, _, _ = request("/admin/settings.php?action=updatesettings&section=general", {
             "settings_section": "general", "settings_revision": revision,
-            "setting_item[seo_urls_enabled]": "1", "__csrf": settings_csrf,
+            "setting_item[seo_urls_enabled]": "1",
+            "setting_item[site_description]": "A fresh fixture gallery for metadata checks.",
+            "setting_item[social_image]": "templates/fourcms-og-default.png",
+            "__csrf": settings_csrf,
         }, jar=admin_jar)
         require(status == 302 and query("SELECT setting_value FROM fixture_settings WHERE setting_name='seo_urls_enabled';") == "1",
                 "The SEO URL option did not save through its ACP section.")
+        require(query("SELECT setting_value FROM fixture_settings WHERE setting_name='site_description';")
+                == "A fresh fixture gallery for metadata checks."
+                and query("SELECT setting_value FROM fixture_settings WHERE setting_name='social_image';")
+                == "templates/fourcms-og-default.png",
+                "The site description or sharing image did not save through the general settings section.")
         status, clean_home, _ = request("/index.php", jar=admin_jar)
         require(status == 200 and "/search/" in clean_home and "/top/" in clean_home,
                 "Enabling SEO URLs did not switch generated navigation links to clean paths.")
+        meta_checks = [
+            '<meta name="description" content="A fresh fixture gallery for metadata checks.">' in clean_home,
+            '<meta property="og:description" content="A fresh fixture gallery for metadata checks.">' in clean_home,
+            '/templates/fourcms-og-default.png' in clean_home,
+            '<link rel="canonical" href="http://' in clean_home,
+        ]
+        require(all(meta_checks), "The configured site metadata checks " + repr(meta_checks) + " failed.")
         editor, page_csrf = page_form(page_id)
         status, _, _ = request("/admin/pages.php?id=" + page_id, {
             "page_action": "save", "id": page_id,

@@ -1,0 +1,12 @@
+{
+  "name": "4cms",
+  "short_name": "4cms",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#172a3d",
+  "theme_color": "#172a3d",
+  "icons": [
+    { "src": "fourcms-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "fourcms-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

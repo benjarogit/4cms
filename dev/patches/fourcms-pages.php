@@ -155,7 +155,8 @@ function fourcmsPageFetch(string $slug): ?array
         return null;
     }
     $result = $site_db->connection->execute_query(
-        'SELECT page_id, page_slug, page_title_en, page_content_en, page_title_de, page_content_de, page_active, page_updated_at'
+        'SELECT page_id, page_slug, page_title_en, page_content_en, page_title_de, page_content_de, page_active, page_updated_at,'
+            . ' page_meta_title_en, page_meta_description_en, page_meta_title_de, page_meta_description_de, page_social_image'
             . ' FROM ' . fourcmsPagesTable() . ' WHERE page_slug = ? AND page_active = 1 LIMIT 1',
         [$slug]
     );
@@ -189,17 +190,22 @@ function fourcmsPageContent(array $page, string $language): string
     return fourcmsPageSanitizeHtml((string) ($page[$field] ?? ''));
 }
 
-/** @return array{slug:string,title_en:string,content_en:string,title_de:string,content_de:string,active:int} */
+/** @return array{slug:string,title_en:string,content_en:string,title_de:string,content_de:string,active:int,meta_title_en:string,meta_description_en:string,meta_title_de:string,meta_description_de:string,social_image:string} */
 function fourcmsPageValidateInput(array $input): array
 {
     $values = [];
-    foreach (['slug', 'title_en', 'content_en', 'title_de', 'content_de'] as $name) {
+    foreach (['slug', 'title_en', 'content_en', 'title_de', 'content_de',
+        'meta_title_en', 'meta_description_en', 'meta_title_de', 'meta_description_de', 'social_image'] as $name) {
         $value = $input[$name] ?? '';
         if (!is_string($value) || strlen($value) > ($name === 'content_en' || $name === 'content_de' ? 1048576 : 2048)
             || preg_match('/\A[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f]*\z/u', $value) !== 1) {
             throw new InvalidArgumentException('invalid');
         }
         $values[$name] = trim($value);
+    }
+    foreach (['meta_title_en', 'meta_title_de', 'meta_description_en', 'meta_description_de'] as $name) {
+        $normalized = preg_replace('/\s+/u', ' ', $values[$name]);
+        $values[$name] = is_string($normalized) ? $normalized : '';
     }
     if (!fourcmsPageSlugValid($values['slug'])) {
         throw new InvalidArgumentException('slug');
@@ -211,10 +217,20 @@ function fourcmsPageValidateInput(array $input): array
     $values['active'] = (int) $active;
     $values['content_en'] = fourcmsPageSanitizeHtml($values['content_en']);
     $values['content_de'] = fourcmsPageSanitizeHtml($values['content_de']);
-    foreach (['title_en', 'title_de'] as $name) {
+    foreach (['title_en', 'title_de', 'meta_title_en', 'meta_title_de'] as $name) {
         if (preg_match('/\A.{0,255}\z/us', $values[$name]) !== 1) {
             throw new InvalidArgumentException($name);
         }
+    }
+    foreach (['meta_description_en', 'meta_description_de'] as $name) {
+        if (preg_match('/\A.{0,320}\z/us', $values[$name]) !== 1) {
+            throw new InvalidArgumentException($name);
+        }
+    }
+    if ($values['social_image'] !== ''
+        && (preg_match('#\A(?:https?://[^\s<>]+|/?[A-Za-z0-9._~!$&()*+,;=@%/-]+)\z#i', $values['social_image']) !== 1
+            || str_starts_with($values['social_image'], '//') || str_contains($values['social_image'], '..'))) {
+        throw new InvalidArgumentException('social_image');
     }
     if ($values['active'] === 1) {
         foreach (['title_en', 'title_de'] as $name) {
@@ -239,10 +255,13 @@ function fourcmsPageSave(array $values, ?int $pageId, ?int $expectedUpdatedAt): 
     if ($pageId === null) {
         $site_db->connection->execute_query(
             'INSERT INTO ' . $table
-                . ' (page_slug, page_title_en, page_content_en, page_title_de, page_content_de, page_active, page_created_at, page_updated_at)'
-                . ' VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                . ' (page_slug, page_title_en, page_content_en, page_title_de, page_content_de, page_active,'
+                . ' page_meta_title_en, page_meta_description_en, page_meta_title_de, page_meta_description_de,'
+                . ' page_social_image, page_created_at, page_updated_at)'
+                . ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [$values['slug'], $values['title_en'], $values['content_en'], $values['title_de'], $values['content_de'],
-                $values['active'], $now, $now]
+                $values['active'], $values['meta_title_en'], $values['meta_description_en'], $values['meta_title_de'],
+                $values['meta_description_de'], $values['social_image'], $now, $now]
         );
         return (int) $site_db->connection->insert_id;
     }
@@ -252,9 +271,12 @@ function fourcmsPageSave(array $values, ?int $pageId, ?int $expectedUpdatedAt): 
     $site_db->connection->execute_query(
         'UPDATE ' . $table
             . ' SET page_slug = ?, page_title_en = ?, page_content_en = ?, page_title_de = ?, page_content_de = ?,'
-            . ' page_active = ?, page_updated_at = ? WHERE page_id = ? AND page_updated_at = ?',
+            . ' page_active = ?, page_meta_title_en = ?, page_meta_description_en = ?, page_meta_title_de = ?,'
+            . ' page_meta_description_de = ?, page_social_image = ?, page_updated_at = ?'
+            . ' WHERE page_id = ? AND page_updated_at = ?',
         [$values['slug'], $values['title_en'], $values['content_en'], $values['title_de'], $values['content_de'],
-            $values['active'], $now, $pageId, $expectedUpdatedAt]
+            $values['active'], $values['meta_title_en'], $values['meta_description_en'], $values['meta_title_de'],
+            $values['meta_description_de'], $values['social_image'], $now, $pageId, $expectedUpdatedAt]
     );
     if ($site_db->connection->affected_rows !== 1) {
         throw new RuntimeException('stale');
@@ -304,7 +326,8 @@ function fourcmsPageById(int $id): ?array
 {
     global $site_db;
     $result = $site_db->connection->execute_query(
-        'SELECT page_id, page_slug, page_title_en, page_content_en, page_title_de, page_content_de, page_active, page_updated_at'
+        'SELECT page_id, page_slug, page_title_en, page_content_en, page_title_de, page_content_de, page_active, page_updated_at,'
+            . ' page_meta_title_en, page_meta_description_en, page_meta_title_de, page_meta_description_de, page_social_image'
             . ' FROM ' . fourcmsPagesTable() . ' WHERE page_id = ? LIMIT 1',
         [$id]
     );

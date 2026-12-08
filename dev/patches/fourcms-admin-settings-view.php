@@ -22,6 +22,22 @@ function fourcmsSettingsHelp(string $help): void
 function fourcmsSettingLabel(string $key): array
 {
     global $setting;
+    if (in_array($key, ['site_description', 'social_image'], true)) {
+        return match (fourcmsAdminLabels()[0]) {
+            'de' => [
+                'site_description' => ['Seitenbeschreibung', 'Wird als Standardbeschreibung für Suchmaschinen und beim Teilen verwendet. Seiten und Medien können sie überschreiben.'],
+                'social_image' => ['Vorschaubild beim Teilen', 'Absolute Webadresse oder Pfad ab der Galerie-Wurzel. Leer lässt das 4cms-Standardbild verwenden. Empfohlen: 1200 × 630 Pixel.'],
+            ][$key],
+            'es' => [
+                'site_description' => ['Descripción del sitio', 'Se usa como descripción predeterminada para buscadores y al compartir. Las páginas y los archivos pueden reemplazarla.'],
+                'social_image' => ['Imagen de vista previa', 'Dirección web absoluta o ruta desde la raíz de la galería. Si está vacía se usa la imagen 4cms. Se recomiendan 1200 × 630 píxeles.'],
+            ][$key],
+            default => [
+                'site_description' => ['Site description', 'Used as the default description for search engines and sharing. Pages and media can override it.'],
+                'social_image' => ['Sharing image', 'Absolute web address or path from the gallery root. Leave empty to use the 4cms default image. 1200 × 630 pixels recommended.'],
+            ][$key],
+        };
+    }
     if ($key === 'seo_urls_enabled') {
         return match (fourcmsAdminLabels()[0]) {
             'de' => ['SEO-URLs aktivieren', 'Aktiviere diese Option erst, nachdem du die passenden Rewrite-Regeln für Apache/LiteSpeed, Nginx oder lighttpd eingerichtet und getestet hast. IIS ist noch nicht geprüft. Bestehende .php-Links bleiben gültig.'],
@@ -168,7 +184,8 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     $attributes .= $error === null ? '' : ' aria-invalid="true"';
     $classes = $error === null ? '' : ' is-invalid';
     $wide = in_array($type, ['textarea', 'password'], true) || in_array($key, [
-        'site_name', 'site_email', 'use_smtp', 'allowed_mediatypes', 'convert_tool_path', 'upload_emails',
+        'site_name', 'site_email', 'site_description', 'social_image', 'use_smtp', 'allowed_mediatypes',
+        'convert_tool_path', 'upload_emails',
     ], true);
     ?>
     <<?= $type === 'radio' ? 'fieldset id="' . $id . '"' : 'div' ?> class="fourcms-settings-field<?= $wide ? ' fourcms-settings-field-wide' : '' ?>">
