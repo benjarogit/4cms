@@ -618,65 +618,65 @@ function fourcmsCategoryRenderTree(
                             <span class="fourcms-category-subcount"><?= $childCount ?> <?= $escape($childCount === 1 ? $labels['subcategory'] : $lang['sub_categories']) ?></span>
                         <?php endif; ?>
                     </div>
-                    <div class="fourcms-category-meta-line">
-                        <?php
-                        $description = trim(preg_replace('/\s+/u', ' ', (string) ($row['cat_description'] ?? '')));
-                        if ($description !== '') {
-                            if (preg_match('/\A.{0,96}/us', $description, $excerpt) === 1) {
-                                $description = $excerpt[0] . ($excerpt[0] === $description ? '' : '…');
-                            }
-                            ?>
-                            <span class="fourcms-category-description"><?= $escape($description) ?></span>
-                        <?php } ?>
-                        <button type="button" class="btn btn-sm fourcms-category-locate" hidden
-                            aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
+                    <div class="fourcms-category-access-line">
+                        <span class="fourcms-category-visibility<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>">
+                            <?php if ($visibility === AUTH_ALL): ?>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.8 10s2.8-4.8 8.2-4.8 8.2 4.8 8.2 4.8-2.8 4.8-8.2 4.8S1.8 10 1.8 10Z"/><circle cx="10" cy="10" r="2.1"/></svg>
+                            <?php elseif ($visibility === AUTH_ADMIN): ?>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="8" width="13" height="9" rx="1.8"/><path d="M6.5 8V5.8a3.5 3.5 0 0 1 7 0V8"/></svg>
+                            <?php else: ?>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><path d="M2.5 16v-1.2a4.5 4.5 0 0 1 9 0V16m2-7.5a2.3 2.3 0 1 0 0-4.6M14 11a4.1 4.1 0 0 1 3.5 4v1"/></svg>
+                            <?php endif; ?>
+                            <?= $escape($access[$visibility] ?? $labels['view_unknown']) ?>
+                            <?php if ($linked && $visibility !== (int) $row['auth_viewcat']): ?>
+                                <span class="fourcms-category-inherited"><?= $escape($labels['view_inherited']) ?></span>
+                            <?php endif; ?>
+                        </span>
                     </div>
+                    <button type="button" class="btn btn-sm fourcms-category-locate" hidden
+                        aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
                 </div>
                 <div class="fourcms-category-side">
-                <div class="fourcms-category-status">
-                    <span class="fourcms-category-visibility<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>">
-                        <span class="visually-hidden"><?= $escape($lang['auth_viewcat']) ?> · </span>
-                        <?= $escape($access[$visibility] ?? $labels['view_unknown']) ?>
-                        <?php if ($linked && $visibility !== (int) $row['auth_viewcat']): ?>
-                            <span class="fourcms-category-inherited"><?= $escape($labels['view_inherited']) ?></span>
-                        <?php endif; ?>
-                    </span>
-                    <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>">
-                        <strong><?= $total ?></strong> <span><?= $escape($lang[$total === 1 ? 'image' : 'images']) ?></span>
-                        <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
-                    </a>
-                    <?php if ($inactive): ?>
-                        <span class="fourcms-category-state fourcms-category-inactive">
-                            <?= $escape($labels['inactive']) ?> <?= $inactive ?>
-                            <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
-                        </span>
-                    <?php endif; ?>
-                    <?php if ($pendingCount): ?>
-                        <a class="fourcms-category-state fourcms-category-pending" href="<?= fourcmsCategoryHref('validateimages.php?action=validateimages' . $query) ?>">
-                            <?= $escape($labels['awaiting']) ?> <?= $pendingCount ?>
+                    <div class="fourcms-category-media-cell">
+                        <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="1.8"/><circle cx="7" cy="8" r="1.35"/><path d="m4.5 14 4-4 2.5 2 2-1.7L16 13v2H4.5Z"/></svg>
+                            <strong><?= $total ?></strong> <span><?= $escape($lang[$total === 1 ? 'image' : 'images']) ?></span>
                             <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
                         </a>
-                    <?php endif; ?>
-                </div>
-                <details class="fourcms-category-menu" name="fourcms-category-actions">
-                    <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>" title="<?= $escape($labels['actions']) ?>">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
-                            <circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/>
-                        </svg>
-                    </summary>
-                    <div class="fourcms-category-actions">
-                        <a href="<?= fourcmsCategoryHref('images.php?action=addimages' . $query) ?>#image-create-batch"><?= $escape($lang['nav_images_add']) ?></a>
-                        <a class="fourcms-category-menu-add-child" href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
-                        <a data-category-gallery-link href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
-                        <button type="button" data-copy-category-gallery hidden><?= $escape($labels['copy_gallery']) ?></button>
-                        <label class="fourcms-category-copy-fallback" data-copy-category-fallback hidden>
-                            <span><?= $escape($labels['copy_gallery_manually']) ?></span>
-                            <input class="form-control" type="url" readonly>
-                        </label>
-                        <button type="button" data-move-category hidden aria-haspopup="dialog"><?= $escape($labels['move_to']) ?></button>
-                        <a class="fourcms-category-delete-link" href="<?= fourcmsCategoryHref('categories.php?action=removecat' . $query) ?>"><?= $escape($lang['delete']) ?></a>
+                        <?php if ($inactive): ?>
+                            <span class="fourcms-category-state fourcms-category-inactive">
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M2 10s2.8-4.8 8-4.8a8.6 8.6 0 0 1 5 1.6M18 10s-2.8 4.8-8 4.8a8.6 8.6 0 0 1-5-1.6M3 3l14 14"/></svg>
+                                <?= $escape($labels['inactive']) ?> <?= $inactive ?>
+                                <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
+                            </span>
+                        <?php endif; ?>
+                        <?php if ($pendingCount): ?>
+                            <a class="fourcms-category-state fourcms-category-pending" href="<?= fourcmsCategoryHref('validateimages.php?action=validateimages' . $query) ?>">
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 5.8V10l2.8 1.8"/></svg>
+                                <?= $escape($labels['awaiting']) ?> <?= $pendingCount ?>
+                                <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
+                            </a>
+                        <?php endif; ?>
                     </div>
-                </details>
+                    <details class="fourcms-category-menu" name="fourcms-category-actions">
+                        <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>" title="<?= $escape($labels['actions']) ?>">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+                                <circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/>
+                            </svg>
+                        </summary>
+                        <div class="fourcms-category-actions">
+                            <a href="<?= fourcmsCategoryHref('images.php?action=addimages' . $query) ?>#image-create-batch"><?= $escape($lang['nav_images_add']) ?></a>
+                            <a class="fourcms-category-menu-add-child" href="<?= fourcmsCategoryHref('categories.php?action=addcat&cat_parent_id=' . $id) ?>"><?= $escape($lang['add_subcategory']) ?></a>
+                            <a data-category-gallery-link href="<?= fourcmsCategoryHref('../categories.php?cat_id=' . $id) ?>"><?= $escape($labels['gallery']) ?></a>
+                            <button type="button" data-copy-category-gallery hidden><?= $escape($labels['copy_gallery']) ?></button>
+                            <label class="fourcms-category-copy-fallback" data-copy-category-fallback hidden>
+                                <span><?= $escape($labels['copy_gallery_manually']) ?></span>
+                                <input class="form-control" type="url" readonly>
+                            </label>
+                            <button type="button" data-move-category hidden aria-haspopup="dialog"><?= $escape($labels['move_to']) ?></button>
+                            <a class="fourcms-category-delete-link" href="<?= fourcmsCategoryHref('categories.php?action=removecat' . $query) ?>"><?= $escape($lang['delete']) ?></a>
+                        </div>
+                    </details>
                 </div>
             </div>
             <?php if ($showReceipt): ?>

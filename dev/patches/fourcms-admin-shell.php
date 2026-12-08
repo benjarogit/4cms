@@ -112,7 +112,7 @@ function fourcmsAdminGroups(): array
     $labels = fourcmsAdminLabels();
     $groups = [
         [$labels[12], [
-            [$lang['nav_categories_edit'], 'categories.php?action=modifycats'],
+            [$lang['nav_categories_main'], 'categories.php?action=modifycats'],
             [$lang['nav_images_edit'], 'images.php?action=modifyimages'],
             [$lang['nav_images_add'], 'images.php?action=addimages'],
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],

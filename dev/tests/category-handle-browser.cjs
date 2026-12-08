@@ -31,6 +31,11 @@ async function check(engine) {
             try {
                 await signIn(page, language);
                 await page.goto(base + "categories.php?action=modifycats");
+                assert.equal(
+                    await page.locator("main h1").innerText(),
+                    (await page.locator("nav .fourcms-acp-link[aria-current=page]").textContent()).trim(),
+                    "The category page title and active navigation label differ."
+                );
                 const row = page.locator('li[data-category-id="15"] > .fourcms-category-row');
                 const name = row.locator(".fourcms-category-name");
                 const handle = row.locator(".fourcms-sort-handle");
@@ -50,13 +55,15 @@ async function check(engine) {
                     const content = element.getBoundingClientRect();
                     const handle = element.querySelector(".fourcms-sort-handle").getBoundingClientRect();
                     const info = element.querySelector(".fourcms-category-info").getBoundingClientRect();
-                    const menu = element.querySelector(".fourcms-category-menu").getBoundingClientRect();
+                    const side = element.querySelector(".fourcms-category-side");
+                    const menu = side.querySelector(".fourcms-category-menu").getBoundingClientRect();
                     return children.indexOf(element.querySelector(".fourcms-sort-handle"))
                         < children.indexOf(element.querySelector(".fourcms-category-info"))
                         && children.indexOf(element.querySelector(".fourcms-category-info"))
-                        < children.indexOf(element.querySelector(".fourcms-category-menu"))
+                        < children.indexOf(side)
+                        && side.lastElementChild.classList.contains("fourcms-category-menu")
                         && content.left <= handle.left && handle.left < info.left && info.left < menu.left;
-                }), true, "The drag handle, category information and row menu are not ordered from left to right.");
+                }), true, "The drag handle, category information and trailing action rail are not ordered from left to right.");
                 assert.equal(await row.evaluate(element => {
                     const x = selector => element.querySelector(selector).getBoundingClientRect().x;
                     return x(".fourcms-sort-handle") < x(".fourcms-category-info")

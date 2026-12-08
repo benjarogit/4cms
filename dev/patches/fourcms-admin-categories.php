@@ -97,11 +97,13 @@ function fourcmsCategoryOutlineRoute(int $id = 0): string
 function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $returnId = 0): void
 {
     global $lang;
-    $page = $title === null ? null : [
+    $page = $title === null ? [
+        'title' => $lang['nav_categories_main'],
+    ] : [
         'title' => $title,
         'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=bfedeb3c02f0">'
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=8e5410a85385">'
         . '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-snackbar.css?v=a6af5c0c097f">'
         . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=d11fc21727f9"></script>', $page);
 }

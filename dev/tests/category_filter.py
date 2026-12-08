@@ -24,6 +24,7 @@ function fourcmsCategoryId($value) { return null; }
 function fourcmsCategoryToken() {}
 function fourcmsCategoryHeader() {}
 function fourcmsCategoryCopy() { return ['invalid_move' => 'Wähle ein gültiges Ziel']; }
+function fourcmsCategoryInventory(array &$rows) { return 0; }
 function show_admin_footer() {}
 $_GET['closeall'] = '1';
 $rows = $children = [];
@@ -73,7 +74,7 @@ fourcmsCategoryForm($rows, $children, [
 CHECKS = r"""
 const input = document.querySelector('#category-filter');
 const totals = [...document.querySelectorAll('.fourcms-category-totals dd')];
-if (totals.map(node => node.textContent.trim().split(' · ')[0]).join(',') !== '8,2,4'
+if (totals.map(node => node.textContent.trim().split(' · ')[0]).join(',') !== '8,2,4,2'
     || !totals[2].querySelector('a[href*="validateimages.php"]')) {
     throw new Error('Overview counted nested entries twice or lost the review link');
 }
@@ -82,6 +83,16 @@ const branches = [...document.querySelectorAll('.fourcms-category-branch')];
 function check(ok, reason) {
     if (!ok) throw new Error(reason);
 }
+const row3 = document.querySelector('#category-3 > .fourcms-category-row');
+check(row3.querySelector('.fourcms-category-info .fourcms-category-access-line')
+        && row3.querySelector('.fourcms-category-side .fourcms-category-media-cell')
+        && row3.querySelector('.fourcms-category-side > .fourcms-category-menu'),
+    'Category access, media states and actions lost their separate row regions');
+const rowParts = [row3.querySelector('.fourcms-category-info'), row3.querySelector('.fourcms-category-side')]
+    .map(node => node.getBoundingClientRect());
+check(rowParts[0].right <= rowParts[1].left + 1
+        || rowParts[0].bottom <= rowParts[1].top + 1,
+    'Category information overlaps the media and action rail');
 function search(value, expected) {
     input.value = value;
     input.dispatchEvent(new Event('input', {bubbles:true}));
@@ -448,6 +459,18 @@ def exercise(name, source, checks, enhance=True):
 
 if __name__ == "__main__":
     exercise("filter", LIST, CHECKS)
+    inherited = LIST.replace(
+        "$rows[12]['auth_viewcat'] = AUTH_USER;",
+        "$rows[10]['auth_viewcat'] = AUTH_USER;\n$rows[12]['auth_viewcat'] = AUTH_ALL;",
+    )
+    exercise("inherited visibility", inherited, r"""
+        const row = document.querySelector('#category-12');
+        const visibility = row.querySelector('.fourcms-category-access-line .fourcms-category-visibility');
+        if (row.dataset.viewRule === '0' && row.dataset.viewLevel === '2'
+            && visibility.textContent.includes('geerbt')) {
+            parent.document.body.dataset.result = 'passed';
+        }
+    """)
     no_categories = VIEW + "\nfourcmsCategoryList([], [], null, 2);"
     exercise("empty inventory", no_categories, r"""
         const panel = document.querySelector('.fourcms-category-empty');
