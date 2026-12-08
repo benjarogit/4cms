@@ -1,0 +1,9 @@
+{
+  "path": "includes/fourcms-html.php",
+  "after": "4793a1a9004a1e3230c3d3064b25e486d456329ad2c747045a9861ef2fc531ae",
+  "source": "fourcms-html.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "a1b7aaa0f2995f0560f4889a93284907d4feab2cd4548495b8d35fc6fdc25faa"
+  ]
+}

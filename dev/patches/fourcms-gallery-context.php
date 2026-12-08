@@ -11,6 +11,14 @@ require_once ROOT_PATH . 'includes/fourcms-seo.php';
 require_once ROOT_PATH . 'includes/fourcms-product.php';
 require_once ROOT_PATH . 'includes/fourcms-home-boxes.php';
 require_once ROOT_PATH . 'includes/fourcms-meta.php';
+require_once ROOT_PATH . 'includes/fourcms-category-policy.php';
+// Category descriptions are sanitized formatting in the 4cms theme; the legacy
+// templates keep the escaped plain-text variable below.
+$fourcmsCategoryDescription = isset($cat_cache[$cat_id ?? 0]['cat_description'])
+    ? (string) $cat_cache[$cat_id ?? 0]['cat_description'] : '';
+$site_template->register_vars('cat_description_html', ($config['template_dir'] ?? '') === 'default_960px'
+    ? fourcmsCategoryDescriptionHtml($fourcmsCategoryDescription) : '');
+unset($fourcmsCategoryDescription);
 $galleryLoginDestination = $fourcmsLoginDestination ?? fourcmsGalleryCurrentBrowseDestination(
     $self_url, $HTTP_GET_VARS, $fourcmsSearchReference ?? null,
 );

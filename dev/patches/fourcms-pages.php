@@ -7,6 +7,8 @@ if (!defined('ROOT_PATH')) {
     exit;
 }
 
+require_once __DIR__ . '/fourcms-html.php';
+
 function fourcmsPagesTable(): string
 {
     global $table_prefix;
@@ -59,93 +61,20 @@ function fourcmsPageBodyHasText(string $html): bool
     return is_string($text) && $text !== '';
 }
 
-function fourcmsPageSafeHref(string $href): ?string
-{
-    $href = trim(html_entity_decode($href, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-    if ($href === '' || strlen($href) > 2048 || preg_match('/[\x00-\x20\x7f\\\\]/', $href)) {
-        return null;
-    }
-    if (str_starts_with($href, '//')) {
-        return null;
-    }
-    if (preg_match('/\A([a-z][a-z0-9+.-]*):/i', $href, $match)) {
-        return in_array(strtolower($match[1]), ['http', 'https', 'mailto'], true) ? $href : null;
-    }
-    return $href;
-}
-
+/**
+ * Thin wrapper around the shared ACP allow-list so existing call sites keep
+ * their Pages-specific failure messages.
+ */
 function fourcmsPageSanitizeHtml(string $html): string
 {
-    if (!extension_loaded('dom') || strlen($html) > 1048576) {
+    if (!extension_loaded('dom')) {
         throw new RuntimeException('Pages editor content is unavailable.');
     }
-
-    $previous = libxml_use_internal_errors(true);
     try {
-        $document = new DOMDocument('1.0', 'UTF-8');
-        $loaded = $document->loadHTML(
-            '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="fourcms-page-root">'
-                . $html . '</div></body></html>',
-            LIBXML_NONET | LIBXML_HTML_NODEFDTD
-        );
-        if (!$loaded) {
-            throw new InvalidArgumentException('Page content could not be parsed.');
-        }
-        $root = $document->getElementById('fourcms-page-root');
-        if (!$root instanceof DOMElement) {
-            throw new InvalidArgumentException('Page content could not be parsed.');
-        }
-
-        return fourcmsPageSerializeChildren($root);
-    } finally {
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
+        return fourcmsHtmlSanitize($html);
+    } catch (InvalidArgumentException $exception) {
+        throw new InvalidArgumentException('Page content could not be parsed.', 0, $exception);
     }
-}
-
-function fourcmsPageSerializeChildren(DOMNode $parent): string
-{
-    $output = '';
-    foreach ($parent->childNodes as $child) {
-        if ($child instanceof DOMText || $child instanceof DOMCdataSection) {
-            $output .= htmlspecialchars($child->nodeValue ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            continue;
-        }
-        if (!$child instanceof DOMElement) {
-            continue;
-        }
-
-        $name = strtolower($child->tagName);
-        if (in_array($name, ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'form'], true)) {
-            continue;
-        }
-        $allowed = [
-            'p' => 'p', 'br' => 'br', 'b' => 'strong', 'strong' => 'strong',
-            'i' => 'em', 'em' => 'em', 'u' => 'u', 's' => 's', 'strike' => 's',
-            'h2' => 'h2', 'h3' => 'h3', 'ul' => 'ul', 'ol' => 'ol', 'li' => 'li',
-            'blockquote' => 'blockquote', 'a' => 'a',
-        ];
-        $content = fourcmsPageSerializeChildren($child);
-        if (!isset($allowed[$name])) {
-            $output .= $content;
-            continue;
-        }
-        $tag = $allowed[$name];
-        if ($tag === 'br') {
-            $output .= '<br>';
-            continue;
-        }
-        $attributes = '';
-        if ($tag === 'a' && $child->hasAttribute('href')) {
-            $href = fourcmsPageSafeHref($child->getAttribute('href'));
-            if ($href !== null) {
-                $attributes = ' href="' . htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
-            }
-        }
-        $output .= '<' . $tag . $attributes . '>' . $content . '</' . $tag . '>';
-    }
-
-    return $output;
 }
 
 function fourcmsPageFetch(string $slug): ?array

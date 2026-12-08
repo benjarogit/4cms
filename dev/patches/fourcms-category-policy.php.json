@@ -1,5 +1,8 @@
 {
   "path": "includes/fourcms-category-policy.php",
-  "after": "fc41a9c971f996abb0bc4266afe1dead2daadd8b144fdfb96f31c9c6d4e8fafe",
-  "source": "fourcms-category-policy.php"
+  "after": "975c1530e3bd0cfb158a89602a46b449a2a2fb5f49d2469ee70d5fc2de3140b4",
+  "source": "fourcms-category-policy.php",
+  "replaceInputs": [
+    "fc41a9c971f996abb0bc4266afe1dead2daadd8b144fdfb96f31c9c6d4e8fafe"
+  ]
 }

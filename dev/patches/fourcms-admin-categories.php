@@ -248,53 +248,21 @@ function fourcmsCategoryDefaults(array $rows, int $parent): array
     ] + $permissions;
 }
 
+/**
+ * Stores the category description as sanitized formatting. The allow-list is
+ * shared with the Pages editor and with the gallery output.
+ */
 function fourcmsCategoryDescription(string $text): string
 {
     if ($text === '' || !str_contains($text, '<')) {
         return $text;
     }
-
-    if (!class_exists(DOMDocument::class)) {
-        return htmlspecialchars(strip_tags($text), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    require_once ROOT_PATH . 'includes/fourcms-html.php';
+    try {
+        return fourcmsHtmlSanitize($text);
+    } catch (Throwable) {
+        return htmlspecialchars(strip_tags($text), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
-    $document = new DOMDocument('1.0', 'UTF-8');
-    // Keep formatted copy, ignoring document declarations and all executable markup.
-    $source = '<!doctype html><meta charset="UTF-8"><body>' . $text;
-    if (!$document->loadHTML($source, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) {
-        return htmlspecialchars(strip_tags($text), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    }
-    $body = $document->getElementsByTagName('body')->item(0);
-    $serialize = static function (DOMNode $parent) use (&$serialize): string {
-        $output = '';
-        foreach ($parent->childNodes as $node) {
-            if ($node instanceof DOMText) {
-                $output .= htmlspecialchars($node->nodeValue, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            } elseif ($node instanceof DOMElement) {
-                $tag = strtolower($node->tagName);
-                if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template'], true)) {
-                    continue;
-                }
-                $contents = $serialize($node);
-                if ($tag === 'br') {
-                    $output .= '<br>';
-                } elseif (in_array($tag, ['p', 'div', 'span', 'strong', 'b', 'bold', 'i', 'em', 'u', 'h1', 'h2', 'h3', 'h4', 'h5',
-                    'h6', 'ul', 'ol', 'li', 'a', 'blockquote', 'code'], true)) {
-                    $href = trim($node->getAttribute('href'));
-                    $url = parse_url($href);
-                    $safe = $href !== '' && !preg_match('/[\\\\\x00-\x20\x7f]/', $href) && is_array($url)
-                        && (isset($url['scheme'])
-                            ? in_array(strtolower($url['scheme']), ['http', 'https', 'mailto'], true)
-                            : !isset($url['host']) && !str_starts_with($href, '//'));
-                    $attribute = $tag === 'a' && $safe ? ' href="' . fourcmsAdminEscape($href) . '"' : '';
-                    $output .= '<' . $tag . $attribute . '>' . $contents . '</' . $tag . '>';
-                } else {
-                    $output .= $contents;
-                }
-            }
-        }
-        return $output;
-    };
-    return $body instanceof DOMNode ? $serialize($body) : '';
 }
 
 function fourcmsCategoryValues(array $input, array $rows, array $children, int $id): array

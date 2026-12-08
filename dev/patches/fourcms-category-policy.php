@@ -5,6 +5,36 @@ if (!defined('ROOT_PATH')) {
     exit;
 }
 
+/**
+ * Renders the stored category description for the 4cms gallery theme.
+ *
+ * Descriptions are stored as sanitized formatting (see fourcmsHtmlSanitize());
+ * older plain-text values keep their line breaks.
+ */
+function fourcmsCategoryDescriptionHtml(string $description): string
+{
+    $description = trim($description);
+    if ($description === '') {
+        return '';
+    }
+    if (!str_contains($description, '<')) {
+        return nl2br(htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+    }
+    require_once __DIR__ . '/fourcms-html.php';
+    try {
+        return fourcmsHtmlSanitize($description);
+    } catch (Throwable) {
+        return nl2br(htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+    }
+}
+
+/** Plain-text variant for feeds and legacy templates. */
+function fourcmsCategoryDescriptionText(string $description): string
+{
+    require_once __DIR__ . '/fourcms-html.php';
+    return fourcmsHtmlToText($description);
+}
+
 function fourcmsCategoryViewLevels(array $categories): array
 {
     $levels = [];

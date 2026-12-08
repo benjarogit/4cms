@@ -1384,6 +1384,7 @@ function get_categories($cat_id = 0, ?int $returnChild = null) {
       "cat_id" => $category_id,
       "cat_name" => format_text($cat_cache[$category_id]['cat_name'], 2),
       "cat_description" => htmlspecialchars(format_text($cat_cache[$category_id]['cat_description'], 1)),
+      "cat_description_html" => fourcmsCategoryDescriptionHtml((string) $cat_cache[$category_id]['cat_description']),
       "cat_hits" => $cat_cache[$category_id]['cat_hits'],
       "cat_is_new" => $is_new,
       "lang_new" => $lang['new'],
